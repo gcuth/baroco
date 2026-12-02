@@ -69,6 +69,57 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 #guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
 #guard startsWith [] []
 
+/-! ## Members by the lemma, with a syntax annotation -/
+
+/-- The lexicon of the tests of lemmas: two forms, and a lemma with a part of speech. -/
+def tagged : Lexicon :=
+  { classes := [("stock", [.form "delve", .form "paradigm", .tagged "leverage" "VERB"])]
+    register := [("paradigm", .technical)] }
+
+/-- The document of a text of one paragraph, where the reader `s1` gave each word the lemma
+and the part of speech of `rows`. With no rows, the paragraph has no parse. -/
+def parsed (text : String) (rows : List (String × Syntax.Upos)) : Doc :=
+  let blocks := segment text.toList
+  Doc.of blocks tagged <| if rows.isEmpty then [] else
+    (blocks.take 1).map fun block =>
+      (block.id, { reader := "s1", rows := (block.words.zip rows).map fun (word, lemma, upos) =>
+        { word := word.index, sentence := 0, form := word.form, lemma, upos, features := [],
+          head := none, relation := .root } })
+
+/-- The text of the tests of lemmas, and the rows of its words. -/
+def delved : String := "We delved into the leverage and leveraged it, and delve on."
+@[inherit_doc delved] def delvedRows : List (String × Syntax.Upos) :=
+  [("we", .pron), ("Delve", .verb), ("into", .adp), ("the", .det), ("leverage", .noun),
+   ("and", .cconj), ("leverage", .verb), ("it", .pron), (",", .punct), ("and", .cconj),
+   ("delve", .verb), ("on", .adp), (".", .punct)]
+
+/-- The first word and the reason of each hit of the class `stock`. -/
+def stockHits (document : Doc) : List (Nat × String) :=
+  (lexical "stock" document).map fun hit => (hit.span.start, hit.why)
+
+-- With no parse, a member matches by the form only, and a member with a part of speech
+-- matches nothing.
+#guard stockHits (parsed delved []) = [(10, "class stock")]
+-- With a parse, a member matches by the lemma too, and a member with a part of speech
+-- matches a word with this lemma and this part of speech. The lemma is compared by its key.
+#guard stockHits (parsed delved delvedRows) =
+  [(1, "class stock"), (6, "class stock"), (10, "class stock")]
+
+-- The rule does not give a hit by the lemma without the parse, so its finding names the
+-- reader. A hit by the form names no reader.
+#guard ((Pack.styW02.findings (parsed delved delvedRows)).map fun finding =>
+    (finding.place.map (·.span.start), finding.readers)) =
+  [(some 1, ["s1"]), (some 6, ["s1"]), (some 10, [])]
+
+-- A word whose lemma has the register `technical` is exempt where the rule exempts terms.
+#guard ((lexicalNonTechnical "stock" (parsed "The paradigms delved." [("the", .det),
+    ("paradigm", .noun), ("delve", .verb), (".", .punct)])).map (·.span.start)) = [2]
+#guard ((lexical "stock" (parsed "The paradigms delved." [("the", .det),
+    ("paradigm", .noun), ("delve", .verb), (".", .punct)])).map (·.span.start)) = [1, 2]
+
+-- The members of a class with a part of speech.
+#guard tagged.tagged "stock" = [("leverage", "VERB")] && tagged.tagged "hype" = []
+
 /-! ## The inside of a quotation -/
 
 /-- The quoted words of each paragraph of a text: for each quotation, its first word and the

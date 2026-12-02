@@ -126,6 +126,9 @@ FORM_RULE = (
 )
 MEMBER_RULE = f'{FORM_RULE}, or a lemma and a part of speech such as "leverage/VERB"'
 PACK_NAMES = '"tropes", "clarity", "format", "estimative" or "scholarly"'
+LAYER_FIELDS = ("reader", "sentences", "rows")
+"""The fields that the record of the words of a paragraph gets for an annotation in force."""
+
 FINDING_LIMIT = 30
 LINE_FAULT_LIMIT = 10
 """The number of lines with a fault of the form that a rejection of `syntax_put` names."""
@@ -737,14 +740,23 @@ def members_of(lexicon: Json, name: str) -> list[Any]:
     return members
 
 
-def inactive_entries(lexicon: Json) -> int:
-    """Return the number of members with a part of speech, such as `leverage/VERB`."""
+def inactive_entries(lexicon: Json, records: Sequence[Json] = ()) -> int:
+    """Return the number of members with a part of speech that did not apply in each paragraph.
+
+    A member such as `leverage/VERB` applies in a paragraph with a syntax
+    annotation in force. So the number is 0 if each paragraph of `records`
+    with a word has one, and the number of such members if not.
+    """
     names = sorted({name for document in documents_of(lexicon) for name in document["cls"]})
-    return sum(
-        1
-        for name in names
-        for member in members_of(lexicon, name)
-        if isinstance(member, str) and "/" in member
+    return (
+        0
+        if is_covered(records)
+        else sum(
+            1
+            for name in names
+            for member in members_of(lexicon, name)
+            if isinstance(member, str) and "/" in member
+        )
     )
 
 
@@ -774,8 +786,12 @@ def hits_of(
 ) -> list[tuple[int, int, int]]:
     """Return the hits of a class in text order: the number of the paragraph and the span.
 
-    A word gives a hit if the key of its form is a member of the class and is
-    not in `exempt`. A run of words gives a hit if it is a multiword member.
+    A word gives a hit if the key of its form is a member of the class. In a
+    paragraph with a syntax annotation in force, a word also gives a hit if
+    the key of its lemma is a member, or if its lemma and its part of speech
+    are a member such as `leverage/VERB`. A word whose form or lemma is in
+    `exempt` gives no hit. A run of words gives a hit if it is a multiword
+    member.
     """
     members = members_of(lexicon, name)
     forms = {member for member in members if isinstance(member, str)}
@@ -783,10 +799,13 @@ def hits_of(
     hits: list[tuple[int, int, int]] = []
     for number, record in enumerate(records):
         keys = [key(word["form"]) for word in record["words"]]
+        rows = record.get("rows", [("", "")] * len(keys))
+        lemmas = [key(lemma) for lemma, _ in rows]
+        tagged = [f"{key(lemma)}/{upos}" if lemma else "" for lemma, upos in rows]
         spans = [
             (start, start + 1)
             for start, form in enumerate(keys)
-            if form in forms and form not in exempt
+            if {form, lemmas[start], tagged[start]} & forms and not {form, lemmas[start]} & exempt
         ]
         spans += [
             (start, start + len(phrase))
@@ -1736,16 +1755,20 @@ def rule_findings(
     `strong`. The budget does not count the hits of this detector: each of
     them is a finding. A severity of the owner is the severity of each finding.
 
-    A finding of a rule that reads the syntax layer names the reader of the
-    annotation in force for its paragraph, if the paragraph has one. A finding
-    of such a rule about the document as a whole names each reader with an
-    annotation in force.
+    A finding rests on a syntax annotation if the rule does not give its hit
+    for the records without the syntax layer. Such a finding names the reader
+    of the annotation in force for its paragraph. A finding about the document
+    as a whole that the rule does not give without the layer names each reader
+    with an annotation in force.
     """
     own = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))[0]
     first_hits, more_hits = (
         [hit for hit in hits if records[hit[0]]["para"] not in waived]
         for hits in found_hits(rule, records, lexicon)
     )
+    annotated = any("reader" in record for record in records)
+    bare = without_layer(records)
+    known = found_hits(rule, bare, lexicon) if annotated else (first_hits, more_hits)
     plain: list[tuple[Hit, str]] = [(hit, rule["severity"]) for hit in first_hits]
     marked: list[tuple[Hit, str]] = [
         (hit, rule["severity"] if rule["uniform"] else own) for hit in more_hits
@@ -1772,7 +1795,8 @@ def rule_findings(
             "span": [start, stop],
             "quote": quote_of(record, paras[para], start, stop),
         }
-        readers = [record["reader"]] if reads_syntax(rule) and "reader" in record else []
+        is_known = hit in known[0 if (hit, severity) in plain else 1]
+        readers = [record["reader"]] if "reader" in record and not is_known else []
         message = f"{rule['title']} ({why}).{counted}"
         found.append(finding(rule, severity, message, evidence, place, readers=readers))
     whole: Callable[[list[Json]], list[str]] = rule.get("whole", no_reason)
@@ -1784,7 +1808,7 @@ def rule_findings(
             f"{rule['title']} ({why}).",
             {"rule": rule["title"], "why": why},
             {},
-            readers=in_force if reads_syntax(rule) else [],
+            readers=in_force if why not in whole(bare) else [],
         )
         for why in whole(records)
     ]
@@ -1940,14 +1964,20 @@ def current_findings(  # noqa: PLR0913 - the layers of a version and the choices
     return in_words + list(about_source) + [item for item in found if "para" not in item]
 
 
-def inactive_lines(lexicon: Json) -> list[str]:
-    """Return the line of text about the members with a part of speech, if there is one."""
-    count = inactive_entries(lexicon)
+def inactive_lines(lexicon: Json, records: Sequence[Json] = ()) -> list[str]:
+    """Return the line of text about the members with a part of speech that did not apply.
+
+    With an annotation in force for some paragraphs of `records`, the line
+    names the other paragraphs. There is no line if each member applied.
+    """
+    count = inactive_entries(lexicon, records)
     if count == 0:
         return []
     subject = "1 lexicon entry" if count == 1 else f"{count} lexicon entries"
     pronoun = "it needs" if count == 1 else "they need"
-    return [f"{subject} with a part of speech did not apply: {pronoun} the layer syntax."]
+    partly = any("reader" in record for record in records)
+    places = f" in {', '.join(gaps_of(records))}" if partly else ""
+    return [f"{subject} with a part of speech did not apply{places}: {pronoun} the layer syntax."]
 
 
 def finding_text(item: Json, places: Mapping[str, tuple[Json, str]]) -> str:
@@ -2051,10 +2081,10 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
         "packs": list(packs),
         "rules": rules,
         "in_force": in_force,
-        "inactive_entries": inactive_entries(lexicon),
+        "inactive_entries": inactive_entries(lexicon, records),
     }
     more = state_lines(rules, records) + waiver_lines(rules) + empty_pack_lines(packs)
-    return fields, lines + in_force_lines(in_force) + more + inactive_lines(lexicon)
+    return fields, lines + in_force_lines(in_force) + more + inactive_lines(lexicon, records)
 
 
 def in_force_lines(in_force: Sequence[Json]) -> list[str]:
@@ -2573,8 +2603,9 @@ def parsed(
     annotation of the words of its paragraph. The annotation in force for a
     paragraph is the current annotation of the first reader in the order of
     the names: the record of such a paragraph gets the name of the reader in
-    the field `reader`, and the sentences of the annotation in the field
-    `sentences`. The findings are the warnings and the notes of each current
+    the field `reader`, the sentences of the annotation in the field
+    `sentences`, and the lemma and the part of speech of each word in the
+    field `rows`. The findings are the warnings and the notes of each current
     annotation, in the order of the readers and then of the paragraphs.
     """
     with_layer = [dict(record) for record in records]
@@ -2590,7 +2621,16 @@ def parsed(
                 ends = list(itertools.accumulate(len(sentence) for sentence in sentences))
                 record["reader"] = reader
                 record["sentences"] = list(zip([0, *ends], ends, strict=False))
+                record["rows"] = [(row.lemma, row.upos) for rows in sentences for row in rows]
     return with_layer, remarks
+
+
+def without_layer(records: Sequence[Json]) -> list[Json]:
+    """Return the records of a version without its syntax layer."""
+    return [
+        {name: value for name, value in record.items() if name not in LAYER_FIELDS}
+        for record in records
+    ]
 
 
 def in_text_order(found: Sequence[Json], records: Sequence[Json]) -> list[Json]:
@@ -2875,7 +2915,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lines += ["## Checks", ""]
     in_source = [waiver for waiver in waivers if waiver["by"] == "source"]
     lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source, records)]
-    lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon)]
+    lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon, records)]
     in_force = [
         {"para": record["para"], "reader": record["reader"]}
         for record in records
@@ -2961,7 +3001,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             for record in records
             if "reader" in record
         ],
-        "inactive_entries": inactive_entries(lexicon),
+        "inactive_entries": inactive_entries(lexicon, records),
         "waivers": waivers,
         "drops": drops_of(lexicon),
         "registers": registered_words(records, lexicon),
@@ -3819,6 +3859,11 @@ JOINED = conllu(
 )
 
 
+# A lexicon for the members that need a lemma: the form `follow`, which is the lemma of
+# `follows`, and the auxiliary `do`.
+LEMMAS = lexicon_of(stock=["follow", "do/AUX"])
+
+
 def layered(annotations: Json | None, **fields: Any) -> Json:  # noqa: ANN401
     """Return a request about the first version of the draft of the syntax cases.
 
@@ -3959,6 +4004,30 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 SYNTAX_LOG,
                 annotations={"s1": {"p01": JOINED}},
             ),
+        ),
+        ("style_check", "members-by-lemma"): (
+            layered(SYNTAX_STORED, lexicon=LEMMAS, log=[]),
+            style_check(
+                SYNTAX_DRAFT.source,
+                SYNTAX,
+                LEMMAS,
+                SYNTAX_DRAFT.splits,
+                annotations=SYNTAX_STORED,
+            ),
+        ),
+        ("style_check", "members-by-lemma-in-one-paragraph"): (
+            layered({"s1": {"p01": ANNOTATED}}, lexicon=LEMMAS, log=[]),
+            style_check(
+                SYNTAX_DRAFT.source,
+                SYNTAX,
+                LEMMAS,
+                SYNTAX_DRAFT.splits,
+                annotations={"s1": {"p01": ANNOTATED}},
+            ),
+        ),
+        ("style_check", "members-with-no-annotation"): (
+            layered(None, lexicon=LEMMAS, log=[]),
+            style_check(SYNTAX_DRAFT.source, SYNTAX, LEMMAS, SYNTAX_DRAFT.splits),
         ),
         ("style_check", "stale-annotation"): (
             layered({"s1": {"p02": UNSPLIT}}),

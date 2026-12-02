@@ -30,7 +30,7 @@
     }
   ],
   "stale": [],
-  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 35 rules.\nF-0004 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 35 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -107,7 +107,7 @@
   },
   "findings": [
     {
-      "key": "d0ad60d74bb2aab3",
+      "key": "414540f89be11600",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -124,44 +124,15 @@
       "repairs": [
         "Join the sentence to the sentence before it or after it."
       ],
-      "readers": [
-        "parser"
-      ],
+      "readers": [],
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0003"
     }
   ],
   "findings_total": 1,
-  "append": [
-    {
-      "key": "d0ad60d74bb2aab3",
-      "check": "STY-P01",
-      "severity": "error",
-      "para": "p02",
-      "span": [
-        0,
-        5
-      ],
-      "quote": "It doesn't follow.",
-      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
-      "evidence": {
-        "rule": "Short sentence for effect",
-        "why": "a paragraph of one sentence with 4 words"
-      },
-      "repairs": [
-        "Join the sentence to the sentence before it or after it."
-      ],
-      "readers": [
-        "parser"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0004"
-    }
-  ],
+  "append": [],
   "packs": [
     "tropes",
     "clarity",

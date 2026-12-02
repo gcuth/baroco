@@ -41,7 +41,7 @@ def encodeReport (report : Content) : Json :=
     ("packs", report.run.packsJson),
     ("rules", report.run.rulesJson),
     ("in_force", report.run.inForceJson),
-    ("inactive_entries", report.run.doc.lexicon.taggedCount),
+    ("inactive_entries", report.run.inactiveEntries),
     ("waivers", Json.arr <| List.toArray <|
       (report.waivers.map fun (entry, reason) =>
         Json.mkObj [("by", "tool"), ("finding", findingId entry.id), ("reason", reason)]) ++

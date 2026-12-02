@@ -122,13 +122,14 @@ def layered : List Rule :=
 /-- A style check of a text of two paragraphs, `An ox. An ox. An ox.` and `Be so.`, where
 each of the readers `readers` gave an annotation of the paragraphs with their numbers. The
 layer is in the order of the names of the readers. -/
-def annotated (readers : List (String × List Nat)) : StyleRun :=
+def annotated (readers : List (String × List Nat))
+    (lexicon : Lexicon := { classes := [("stock", ["ox"])] }) : StyleRun :=
   let blocks := segment "An ox. An ox. An ox.\n\nBe so.".toList
   let layer := (readers.mergeSort fun first second => first.1 ≤ second.1).flatMap
     fun (reader, paras) =>
       (blocks.filter fun block => paras.contains block.id.number).map (current reader)
   { packs := [{ name := "test", rules := layered }], settings := [], log := Log.empty, layer
-    doc := Doc.of blocks { classes := [("stock", ["ox"])] } (parsesOf layer) }
+    doc := Doc.of blocks lexicon (parsesOf layer) }
 
 /-- The check, the paragraph and the readers of each current finding of a style check. -/
 def found (checked : StyleRun) : List (String × Option String × List String) :=
@@ -195,6 +196,21 @@ def found (checked : StyleRun) : List (String × Option String × List String) :
     line.startsWith "Syntax" || line.startsWith "Run without the layer syntax") =
   ["Run without the layer syntax: STY-S04, STY-W04."]
 
+/-- A lexicon with one member that has a part of speech. -/
+def withTag : Lexicon := { classes := [("stock", [.tagged "leverage" "VERB"])] }
+
+-- A member with a part of speech does not apply in a paragraph with no annotation in force.
+#guard (annotated [] withTag).inactiveEntries = 1
+#guard (annotated [] withTag).inactiveLines =
+  ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
+#guard (annotated [("s1", [2])] withTag).inactiveEntries = 1
+#guard (annotated [("s1", [2])] withTag).inactiveLines =
+  ["1 lexicon entry with a part of speech did not apply in p01: it needs the layer syntax."]
+#guard (annotated [("s1", [1, 2])] withTag).inactiveEntries = 0
+#guard (annotated [("s1", [1, 2])] withTag).inactiveLines = []
+#guard ((Json.mkObj (annotated [("s1", [1, 2])] withTag).fields).getObjVal?
+    "inactive_entries").toOption.map (·.compress) = some "0"
+
 -- The lines of a report about the syntax layer.
 #guard (annotated []).syntaxLines = ["No syntax annotation is in force."]
 #guard (annotated [("s1", [1, 2])]).syntaxLines = ["Syntax in force: s1 for p01, p02."]
@@ -232,9 +248,7 @@ def waived : Log :=
   [(1, false), (2, false), (3, true)]
 
 -- The count of the lexicon entries with a part of speech.
-#guard inactiveLines { classes := [] } = []
-#guard inactiveLines { classes := [("stock", [.tagged "leverage" "VERB"])] } =
-  ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
+#guard (run "a").inactiveLines = [] && (run "a").inactiveEntries = 0
 #guard ({ packs := [{ name := "test", rules := [Pack.styW02] }], settings := [], log := Log.empty,
           doc := Doc.of (segment "a b".toList)
             { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])] }

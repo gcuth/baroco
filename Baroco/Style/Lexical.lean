@@ -5,6 +5,13 @@ import Baroco.Style.Rule
 
 Lexical rules share one detector. The detector takes the name of a class of
 the lexicon, so a new banned word or phrase is a change of data.
+
+A member of a class matches a word by the key of its form. In a paragraph
+with a syntax annotation in force, a member also matches a word by the key of
+the lemma of its row, and a member with a part of speech, such as
+`leverage/VERB`, matches a word with this lemma and this part of speech. The
+rule does not give such a hit without the annotation, so its finding names the
+reader.
 -/
 
 namespace Baroco.Style
@@ -18,35 +25,48 @@ def startsWith (forms : List String) (words : List Word) : Bool :=
   | _ :: _, [] => false
   | form :: more, word :: rest => word.key == form && startsWith more rest
 
-/-- The hits of a class from the first of `words` on. A word gives a hit if its form is a
-member of the class, and for each multiword member that starts at the word. With
-`exemptTechnical`, a word whose register is `technical` gives no hit. -/
+/-- Is the word a member of the class `name`? The form of the word is a member, or the lemma
+of the row `row` of the word in a syntax annotation is a member, or the lemma and the part
+of speech of the row are a member with a part of speech. -/
+private def isMember (lexicon : Lexicon) (name : String) (word : Word)
+    (row : Option Syntax.Row) : Bool :=
+  lexicon.has name word.form ||
+  row.any fun found =>
+    (lexicon.members name).contains (formKey found.lemma) ||
+    (lexicon.tagged name).contains (formKey found.lemma, found.upos.name)
+
+/-- The hits of a class from the first of `words` on, in the paragraph `para`. A word gives a
+hit if it is a member of the class (`isMember`), and for each multiword member that starts
+at the word. With `exemptTechnical`, a word gives no hit if its form, or the lemma of its
+row, has the register `technical`. -/
 private def lexicalFrom (lexicon : Lexicon) (name : String) (exemptTechnical : Bool)
-    (para : ParaId) : List Word → List Hit
+    (para : Para) : List Word → List Hit
   | [] => []
   | word :: rest =>
     let why := s!"class {name}"
-    let exempt := exemptTechnical && lexicon.registerOf word.form == some .technical
+    let row := para.rowOf word.index
+    let isTerm := lexicon.registerOf word.form == some .technical ||
+      row.any fun found => lexicon.registerOf found.lemma == some .technical
     let single : List Hit :=
-      if lexicon.has name word.form && !exempt then
-        [{ para, span := ⟨word.index, word.index + 1⟩, why }]
+      if isMember lexicon name word row && !(exemptTechnical && isTerm) then
+        [{ para := para.block.id, span := ⟨word.index, word.index + 1⟩, why }]
       else []
     let multiword : List Hit := (lexicon.phrases name).filterMap fun forms =>
       if startsWith forms (word :: rest) then
-        some { para, span := ⟨word.index, word.index + forms.length⟩, why }
+        some { para := para.block.id, span := ⟨word.index, word.index + forms.length⟩, why }
       else none
     single ++ multiword ++ lexicalFrom lexicon name exemptTechnical para rest
 
-/-- The hits of the class `name` of the lexicon: each word of the document whose form is a
-member of the class, and each run of words that is a multiword member. -/
+/-- The hits of the class `name` of the lexicon: each word of the document that is a member
+of the class, and each run of words that is a multiword member. -/
 def lexical (name : String) (doc : Doc) : List Hit :=
-  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name false para.block.id para.words
+  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name false para para.words
 
 /-- The hits of the class `name`, without the words that the lexicon registers as
 `technical`: the owner or a reader decided that such a word is a term of the field in this
 workspace. -/
 def lexicalNonTechnical (name : String) (doc : Doc) : List Hit :=
-  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name true para.block.id para.words
+  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name true para para.words
 
 /--
 The hits of the characters of the class `name`: each word whose form is a member

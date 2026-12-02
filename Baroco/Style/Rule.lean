@@ -24,8 +24,9 @@ refines the result, and a report names the refining layers that were absent.
 
 A paragraph can have a parse: the syntax annotation of a reader that is in
 force for the paragraph. Its sentences are then the sentences of the
-annotation. A finding of a rule that reads the syntax layer names the reader
-on whose annotation it rests.
+annotation. A finding rests on an annotation if the rule does not give its
+hit for the document without the annotations. Such a finding names the reader
+of the annotation.
 -/
 
 namespace Baroco.Style
@@ -146,6 +147,11 @@ private def quotedFrom (opened : Option Nat) : List Word → List Span
         ⟨first + 1, word.index⟩ :: quotedFrom none rest
       else quotedFrom opened rest
 
+/-- The provisional sentences of a block: the split at the end marks, for a paragraph with no
+syntax annotation in force. -/
+private def provisional (lexicon : Lexicon) (block : Block) (words : List Word) : List Span :=
+  sentences (lexicon.has abbreviationClass) words (standIns block words)
+
 /-- The document for some blocks and a lexicon. `parses` holds the syntax annotation in
 force for each block that has one. -/
 def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × Parse) := []) :
@@ -156,9 +162,20 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × P
       { block, words, parse
         sentences := match parse with
           | some found => Syntax.sentenceSpans found.rows
-          | none => sentences (lexicon.has abbreviationClass) words (standIns block words)
+          | none => provisional lexicon block words
         quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
+
+/-- The document without its syntax annotations: each paragraph has no parse, and its
+sentences are the provisional sentences. -/
+def Doc.plain (doc : Doc) : Doc :=
+  { doc with paras := doc.paras.map fun para =>
+      { para with parse := none, sentences := provisional doc.lexicon para.block para.words } }
+
+/-- The row of the word with the number `word` in the syntax annotation in force for the
+paragraph, if the paragraph has one. -/
+def Para.rowOf (para : Para) (word : Nat) : Option Syntax.Row :=
+  para.parse.bind fun found => Syntax.rowAt found.rows word
 
 /-- The reader of the syntax annotation in force for a paragraph. -/
 def Doc.readerOf (doc : Doc) (para : ParaId) : Option String :=
@@ -239,7 +256,8 @@ structure Rule where
   finding keeps its key. -/
   detectWhole : Doc → List String := fun _ => []
 
-/-- Does the rule read the syntax layer, where a paragraph has an annotation in force? -/
+/-- Does this build read the syntax layer for the rule, where a paragraph has an annotation
+in force? -/
 def Rule.readsSyntax (rule : Rule) : Bool :=
   rule.needs.contains .syntax || rule.built.contains .syntax
 
@@ -284,8 +302,12 @@ For a rule with a budget, `over` holds the number of the hit among the `total`
 hits of the document. The message gives these numbers. The evidence gives only
 the budget, so the key of the finding stays the same when another hit of the
 document changes.
+
+`reader` is the reader on whose syntax annotation the hit rests, if it rests
+on one. The finding names this reader.
 -/
-def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit) : Finding :=
+def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit)
+    (reader : Option String := none) : Finding :=
   let counted := match over with
     | some (number, total, budget) =>
       s!" This is hit {number} of {total}; the budget is {budget.describe}."
@@ -296,20 +318,24 @@ def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit
     message := s!"{rule.title} ({hit.why}).{counted}"
     evidence := [("rule", .text rule.title), ("why", .text hit.why)] ++
       (over.map fun (_, _, budget) => ("budget", Datum.text budget.describe)).toList
-    repairs := rule.repairs }
+    repairs := rule.repairs
+    readers := reader.toList }
 
 /-- The findings for some hits of a rule with a budget that permits `allowed` of the `total`
-hits that the budget counts. `seen` is the number of counted hits before these hits. -/
-private def overBudget (rule : Rule) (budget : Budget) (allowed total : Nat) :
-    Nat → List Hit → List Finding
+hits that the budget counts. `seen` is the number of counted hits before these hits, and
+`readerOf` gives the reader on whose annotation a hit rests. -/
+private def overBudget (rule : Rule) (budget : Budget) (allowed total : Nat)
+    (readerOf : Hit → Option String) : Nat → List Hit → List Finding
   | _, [] => []
   | seen, hit :: rest =>
     if hit.severity.isSome then
-      rule.finding none hit :: overBudget rule budget allowed total seen rest
+      rule.finding none hit (readerOf hit) ::
+        overBudget rule budget allowed total readerOf seen rest
     else
       let number := seen + 1
-      (if number > allowed then [rule.finding (some (number, total, budget)) hit] else []) ++
-        overBudget rule budget allowed total number rest
+      (if number > allowed then [rule.finding (some (number, total, budget)) hit (readerOf hit)]
+       else []) ++
+        overBudget rule budget allowed total readerOf number rest
 
 /-- The finding of a rule about the document as a whole, for the reason `why`. -/
 def Rule.wholeFinding (rule : Rule) (why : String) : Finding :=
@@ -329,25 +355,29 @@ after the first hits of the text that the budget permits. The budget counts
 only the hits with the reaction of the rule. A hit with a severity of its own
 is always a finding.
 
-A finding of a rule that reads the syntax layer names the reader on whose
-annotation it rests: the reader of the annotation in force for its paragraph,
-if the paragraph has one. A finding about the document as a whole names each
-reader with an annotation in force.
+A finding rests on a syntax annotation if the rule does not give its hit for
+the document without the annotations (`Doc.plain`). Such a finding names the
+reader of the annotation in force for its paragraph. A finding about the
+document as a whole that the rule does not give without the annotations names
+each reader with an annotation in force. Each other finding names no reader,
+so it is the same finding before and after a reader gives an annotation.
 -/
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let hits := rule.hits doc
+  let plain := if doc.readers.isEmpty then none else some doc.plain
+  let known := (plain.map rule.hits).getD []
+  let readerOf (hit : Hit) : Option String :=
+    if plain.isSome && !known.contains hit then doc.readerOf hit.para else none
   let inWords := match rule.budget with
-    | none => hits.map (rule.finding none)
+    | none => hits.map fun hit => rule.finding none hit (readerOf hit)
     | some budget =>
       overBudget rule budget (budget.allowed doc.wordCount)
-        (hits.filter (·.severity.isNone)).length 0 hits
-  let found := inWords ++ (rule.detectWhole doc).map rule.wholeFinding
-  if rule.readsSyntax then
-    found.map fun finding =>
-      { finding with readers := match finding.place with
-          | some place => (doc.readerOf place.para).toList
-          | none => doc.readers }
-  else found
+        (hits.filter (·.severity.isNone)).length readerOf 0 hits
+  inWords ++ (rule.detectWhole doc).map fun why =>
+    { rule.wholeFinding why with
+      readers :=
+        if plain.any fun bare => !(rule.detectWhole bare).contains why then doc.readers
+        else [] }
 
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/

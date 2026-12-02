@@ -207,9 +207,9 @@ A word class is data. `lexicon/base.json` holds the closed classes for every tex
 
 | Kind | Example | Use |
 |---|---|---|
-| a form in lower case | `"delve"` | matches a word with this form; the forms of a verb are listed one by one, because the lexical checks run before a syntax annotation gives lemmas |
+| a form in lower case | `"delve"` | matches a word with this form; in a paragraph with a syntax annotation in force, it also matches a word with this lemma. The forms of a verb are listed one by one, because the lexical checks run before a syntax annotation gives lemmas |
 | a multiword member | `["it", "is", "worth", "noting"]` | matches words with these forms that follow each other in one paragraph |
-| a lemma and a part of speech | `"leverage/VERB"` | applies only with a syntax annotation; without one, each response counts these members in `inactive_entries` |
+| a lemma and a part of speech | `"leverage/VERB"` | matches a word with this lemma and this part of speech, in a paragraph with a syntax annotation in force; a response counts these members in `inactive_entries` if a paragraph with a word has no such annotation |
 
 A lexicon document writes a form as its key: ASCII letters in lower case, the apostrophe `'` and the hyphen `-`. A word of a text is compared by the key of its form. Thus `Here’s`, with the right single quotation mark, matches `here` and `'s`, and a compound with a non-breaking hyphen matches the member with `-`. A letter outside ASCII keeps its case, so `École` does not match `école`. A mark of one character is its own key: the member `’` of the class `decor` matches only that mark.
 
@@ -364,7 +364,7 @@ The MCP tool `syntax_put` takes the handle of the last version of a document in 
 
 The syntax layer of a version is the current annotations of its readers. `style_check`, `report`, `doc_status` and `doc_revise` get the annotations of the workspace in the field `syntax` of their requests, and validate each of them again. For the style rules, one annotation is in force for a paragraph: the current annotation of the reader whose name is first in the order of the names (decision D39 in `TODO.md`). The sentences of such a paragraph are the sentences of the annotation, and not the provisional sentences. The field `in_force` of a response names the reader for each paragraph, and the text has a line such as `Syntax in force: s1 for p01, p02.`
 
-A finding of a rule that reads the syntax layer, in a paragraph with an annotation in force, names the reader in its field `readers`. The readers of a finding are in its key. So such a finding is another finding than the finding that the rule gave before the annotation, and it has a new id and no decision.
+A finding rests on an annotation if the rule does not give its hit for the document without the annotations: for example, a short sentence that only the annotation cuts, or a word that matches a member of a class by its lemma. Such a finding names the reader of the annotation in force for its paragraph, in its field `readers`. The readers of a finding are in its key, so the triage can blame the reading. A finding that the rule gives without the annotations too names no reader: it is the same finding before and after a reader gives an annotation, with its id and its decision. A lemma is compared by its key, as a form is. The detectors that read a closed list of forms, such as the forms of `do`, compare forms only (decision D40 in `TODO.md`).
 
 The warnings and the notes of each current annotation, of each reader, are current findings of the document. `doc_status` counts them in tier T1, which the response has if the version has a current annotation.
 

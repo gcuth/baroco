@@ -86,35 +86,48 @@ def resting (rules : List Rule) (document : Doc) : List (String × Option String
   (findings rules document).map fun finding =>
     (finding.check, finding.place.map (·.para.toString), finding.readers)
 
--- A finding of a rule that reads the sentences names the reader of the annotation in force.
-#guard resting [{ Pack.styP01 with budget := none }] (doc [3, 16]) =
+-- A finding names the reader of the annotation in force if the rule does not give its hit
+-- without the annotation. The parse `[6, 13]` joins two short sentences: the hit is new.
+#guard resting [{ Pack.styP01 with budget := none }] (doc [6, 13]) =
   [("STY-P01", some "p01", ["s1"])]
+-- The parse `[3, 16]` keeps the first short sentence of the provisional split, so the rule
+-- gives this hit without the annotation too: the finding names no reader.
+#guard resting [{ Pack.styP01 with budget := none }] (doc [3, 16]) =
+  [("STY-P01", some "p01", [])]
 -- With no parse, a finding names no reader.
 #guard resting [{ Pack.styP01 with budget := none }] (doc) =
   [("STY-P01", some "p01", []), ("STY-P01", some "p01", [])]
--- A rule that does not read the syntax layer names no reader: a lexical rule, and a rule
--- whose refinement by the layer is not in this build.
+-- A rule that does not read the annotation gives each hit without it too.
 #guard resting [Pack.styW02, Pack.styW04] two =
   [("STY-W02", some "p02", []), ("STY-W04", some "p02", [])]
 #guard Pack.styW04.refines = [.syntax] && Pack.styW04.built = [] && !Pack.styW04.readsSyntax
 #guard Pack.styP01.built = [.syntax] && Pack.styP01.readsSyntax
 #guard Pack.styE03.readsSyntax && Pack.styQ03.readsSyntax && !Pack.styW02.readsSyntax
 
-/-- A rule for the tests that reads the syntax layer: it gives a hit at the first word of
-each paragraph, and a finding about the document as a whole. -/
+/-- A rule for the tests that reads the parses: it gives a hit at the first word of each
+paragraph with a parse, a hit at the second word of each paragraph, and a finding about the
+document as a whole whose reason is the number of parses. -/
 def probe : Rule :=
   { id := "STY-X01", title := "Probe", needs := [.words, .syntax], severity := .warn, repairs := []
-    detect := fun document => document.paras.map fun para =>
-      { para := para.block.id, span := ⟨0, 1⟩, why := "first word" }
-    detectWhole := fun _ => ["whole"] }
+    detect := fun document => document.paras.flatMap fun para =>
+      (if para.parse.isSome then
+        [{ para := para.block.id, span := ⟨0, 1⟩, why := "first word" }] else []) ++
+      [{ para := para.block.id, span := ⟨1, 2⟩, why := "second word" }]
+    detectWhole := fun document =>
+      [s!"{(document.paras.filter (·.parse.isSome)).length} parses", "whole"] }
 
--- A finding in a paragraph names the reader of that paragraph, or no reader. A finding about
--- the document as a whole names each reader with an annotation in force.
+-- A hit that needs the parse names the reader of its paragraph. A finding about the
+-- document as a whole that the rule does not give without the parses names each reader
+-- with an annotation in force.
 #guard resting [probe] (doc [19]) =
-  [("STY-X01", some "p01", ["s1"]), ("STY-X01", some "p02", []), ("STY-X01", none, ["s1"])]
+  [("STY-X01", some "p01", ["s1"]), ("STY-X01", some "p01", []), ("STY-X01", some "p02", []),
+   ("STY-X01", none, ["s1"]), ("STY-X01", none, [])]
 #guard resting [probe] two =
-  [("STY-X01", some "p01", ["s2"]), ("STY-X01", some "p02", ["parser"]),
-   ("STY-X01", none, ["parser", "s2"])]
+  [("STY-X01", some "p01", ["s2"]), ("STY-X01", some "p01", []),
+   ("STY-X01", some "p02", ["parser"]), ("STY-X01", some "p02", []),
+   ("STY-X01", none, ["parser", "s2"]), ("STY-X01", none, [])]
+-- The document without its parses has the provisional sentences.
+#guard sentences (doc [19]).plain = sentences (doc) && (doc [19]).plain.readers = []
 
 /-! ## The kernel evaluates a document with a parse -/
 

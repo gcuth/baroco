@@ -151,7 +151,7 @@ def renderMarkdown (report : Content) : String :=
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
-    (report.run.emptyPackLines ++ inactiveLines report.run.doc.lexicon ++
+    (report.run.emptyPackLines ++ report.run.inactiveLines ++
       report.run.syntaxLines).map ("- " ++ ·) ++
     ["- Tiers T2 to T5: not in this build.",
      "",

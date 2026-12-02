@@ -9,7 +9,8 @@ change to the banned words is a change of data, not of code.
 A member of a class is one of three kinds: a form in lower case; a multiword
 entry, which is a list of forms; or a lemma with a part of speech, such as
 `leverage/VERB`. An entry with a part of speech applies only when a syntax
-annotation gives lemmas and parts of speech.
+annotation gives lemmas and parts of speech. With such an annotation, a form
+is also compared with the lemma of a word.
 
 The lexicon writes each form as its key (`Source.formKey`): ASCII letters in
 lower case and, in a form of two characters or more, the typewriter apostrophe
@@ -104,6 +105,13 @@ def members (lexicon : Lexicon) (name : String) : List String :=
 def phrases (lexicon : Lexicon) (name : String) : List (List String) :=
   (lexicon.entries name).filterMap fun entry => match entry with
     | .phrase forms => some forms
+    | _ => none
+
+/-- The members of the class `name` that are a lemma with a part of speech: the key of the
+lemma and the name of the part of speech. -/
+def tagged (lexicon : Lexicon) (name : String) : List (String × String) :=
+  (lexicon.entries name).filterMap fun entry => match entry with
+    | .tagged lemma upos => some (lemma, upos)
     | _ => none
 
 /-- Is `form` a member of the class `name`? The form is compared by its key. -/

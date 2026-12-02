@@ -877,3 +877,46 @@ def test_oracle_names_the_registers_of_the_words_of_a_document() -> None:
     ]
     _, plain = CASES["report", "no-findings"]
     assert plain["text"].endswith("## Registers\n\nNone.\n")
+
+
+def test_oracle_names_a_reader_only_where_a_finding_needs_the_annotation() -> None:
+    """A finding that the rules give without the annotations keeps its id and names no reader."""
+    _, same = CASES["style_check", "syntax-layer"]
+    assert same["in_force"] == [
+        {"para": "p01", "reader": "s1"},
+        {"para": "p02", "reader": "parser"},
+    ]
+    assert [(item["id"], item["readers"]) for item in same["findings"]] == [
+        ("F-0001", []),
+        ("F-0002", []),
+        ("F-0003", []),
+    ]
+    assert same["append"] == []
+    _, joined = CASES["style_check", "sentences-of-an-annotation"]
+    assert [(item["check"], item["span"], item["readers"]) for item in joined["findings"]] == [
+        ("STY-P01", [0, 6], ["s1"]),
+        ("STY-W02", [1, 2], []),
+        ("SYN-FEAT", [1, 2], ["s1"]),
+        ("STY-P01", [0, 5], []),
+    ]
+    assert [item["id"] for item in joined["append"]] == ["F-0004", "F-0005"]
+
+
+def test_oracle_matches_a_member_by_the_lemma_of_an_annotation() -> None:
+    """With an annotation in force, a member matches by the lemma, and by the lemma and the tag."""
+    _, bare = CASES["style_check", "members-with-no-annotation"]
+    assert [item["quote"] for item in of_check(bare, STOCK)] == ["follow"]
+    assert bare["inactive_entries"] == 1
+    _, layered = CASES["style_check", "members-by-lemma"]
+    assert [(item["quote"], item["readers"]) for item in of_check(layered, STOCK)] == [
+        ("follows", ["s1"]),
+        ("does", ["parser"]),
+        ("follow", []),
+    ]
+    assert layered["inactive_entries"] == 0
+    _, partly = CASES["style_check", "members-by-lemma-in-one-paragraph"]
+    assert [item["quote"] for item in of_check(partly, STOCK)] == ["follows", "follow"]
+    assert partly["inactive_entries"] == 1
+    assert partly["text"].splitlines()[-1] == (
+        "1 lexicon entry with a part of speech did not apply in p02: it needs the layer syntax."
+    )

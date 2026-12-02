@@ -219,6 +219,26 @@ def inForceLines (run : StyleRun) : List String :=
       s!"{reader} for {", ".intercalate ids}"
     [s!"Syntax in force: {"; ".intercalate named}."]
 
+/-- The number of lexicon entries with a part of speech that did not apply in each
+paragraph: each such entry, if a paragraph with a word has no annotation in force. -/
+def inactiveEntries (run : StyleRun) : Nat :=
+  if !run.inForce.isEmpty && run.gaps.isEmpty then 0 else run.doc.lexicon.taggedCount
+
+/-- The line of text about the lexicon entries with a part of speech that did not apply. With
+an annotation in force for some paragraphs, the line names the other paragraphs. There is no
+line when each such entry applied, or when the lexicon has none. -/
+def inactiveLines (run : StyleRun) : List String :=
+  let places :=
+    if run.inForce.isEmpty then ""
+    else s!" in {", ".intercalate (run.gaps.map (·.toString))}"
+  match run.inactiveEntries with
+  | 0 => []
+  | 1 =>
+    [s!"1 lexicon entry with a part of speech did not apply{places}: it needs the layer syntax."]
+  | count =>
+    [s!"{count} lexicon entries with a part of speech did not apply{places}: they need the " ++
+     "layer syntax."]
+
 /-- The lines of a report about the syntax layer: the annotations in force, and the
 paragraphs with a word that have none. -/
 def syntaxLines (run : StyleRun) : List String :=
@@ -289,18 +309,9 @@ def fields (run : StyleRun) : List (String × Json) :=
   findingsFields run.doc.blocks run.listed run.entries run.decisions ++
   [("packs", run.packsJson), ("rules", run.rulesJson),
    ("in_force", run.inForceJson),
-   ("inactive_entries", run.doc.lexicon.taggedCount)]
+   ("inactive_entries", run.inactiveEntries)]
 
 end StyleRun
-
-/-- The line of text about the lexicon entries with a part of speech, which do not apply
-without a syntax annotation. There is no line when the lexicon has no such entry. -/
-def inactiveLines (lexicon : Lexicon) : List String :=
-  match lexicon.taggedCount with
-  | 0 => []
-  | 1 => ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
-  | count =>
-    [s!"{count} lexicon entries with a part of speech did not apply: they need the layer syntax."]
 
 /-- The lines of text for the result of the style rules on a document. -/
 def StyleRun.lines (run : StyleRun) : List String :=
@@ -328,7 +339,7 @@ def StyleRun.lines (run : StyleRun) : List String :=
    | again => [s!"Open again, because the text still has the fault: {", ".intercalate again}."]) ++
   run.inForceLines ++ run.stateLines ++ run.waiverLines ++
   run.emptyPackLines ++
-  inactiveLines run.doc.lexicon
+  run.inactiveLines
 
 /-- A list of names for a message: `"a", "b" or "c"`. -/
 private def alternatives (names : List String) : String :=
