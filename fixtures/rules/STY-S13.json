@@ -1,0 +1,209 @@
+{
+  "rule": "STY-S13",
+  "cases": [
+    {
+      "name": "twelve words before the subject",
+      "text": "After the long and hard debate on the reform of the tax, the court agreed.",
+      "syntax": {
+        "p01": [
+          [
+            "After after ADP 6 case",
+            "the the DET 6 det",
+            "long long ADJ 6 amod",
+            "and and CCONJ 5 cc",
+            "hard hard ADJ 3 conj",
+            "debate debate NOUN 16 obl",
+            "on on ADP 9 case",
+            "the the DET 9 det",
+            "reform reform NOUN 6 nmod",
+            "of of ADP 12 case",
+            "the the DET 12 det",
+            "tax tax NOUN 9 nmod",
+            ", , PUNCT 6 punct",
+            "the the DET 15 det",
+            "court court NOUN 16 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 16 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            13,
+            15
+          ],
+          "quote": "the court"
+        }
+      ]
+    },
+    {
+      "name": "a clause before the subject",
+      "text": "When the committee of the old city had at last read the long report, the mayor resigned.",
+      "syntax": {
+        "p01": [
+          [
+            "When when SCONJ 11 mark",
+            "the the DET 3 det",
+            "committee committee NOUN 11 nsubj",
+            "of of ADP 7 case",
+            "the the DET 7 det",
+            "old old ADJ 7 amod",
+            "city city NOUN 3 nmod",
+            "had have AUX 11 aux Mood=Ind|Tense=Past|VerbForm=Fin",
+            "at at ADP 11 advmod",
+            "last last ADJ 9 fixed",
+            "read read VERB 18 advcl Tense=Past|VerbForm=Part",
+            "the the DET 14 det",
+            "long long ADJ 14 amod",
+            "report report NOUN 11 obj",
+            ", , PUNCT 11 punct",
+            "the the DET 17 det",
+            "mayor mayor NOUN 18 nsubj",
+            "resigned resign VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 18 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            15,
+            17
+          ],
+          "quote": "the mayor"
+        }
+      ]
+    },
+    {
+      "name": "in the second sentence",
+      "text": "It ended. After the long and hard debate on the reform of the tax, the court agreed.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "After after ADP 6 case",
+            "the the DET 6 det",
+            "long long ADJ 6 amod",
+            "and and CCONJ 5 cc",
+            "hard hard ADJ 3 conj",
+            "debate debate NOUN 16 obl",
+            "on on ADP 9 case",
+            "the the DET 9 det",
+            "reform reform NOUN 6 nmod",
+            "of of ADP 12 case",
+            "the the DET 12 det",
+            "tax tax NOUN 9 nmod",
+            ", , PUNCT 6 punct",
+            "the the DET 15 det",
+            "court court NOUN 16 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 16 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            18
+          ],
+          "quote": "the court"
+        }
+      ]
+    },
+    {
+      "name": "eleven words before the subject",
+      "text": "After the long and hard debate on the reform of tax, the court agreed.",
+      "syntax": {
+        "p01": [
+          [
+            "After after ADP 6 case",
+            "the the DET 6 det",
+            "long long ADJ 6 amod",
+            "and and CCONJ 5 cc",
+            "hard hard ADJ 3 conj",
+            "debate debate NOUN 15 obl",
+            "on on ADP 9 case",
+            "the the DET 9 det",
+            "reform reform NOUN 6 nmod",
+            "of of ADP 11 case",
+            "tax tax NOUN 9 nmod",
+            ", , PUNCT 6 punct",
+            "the the DET 14 det",
+            "court court NOUN 15 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 15 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "the subject is at the start",
+      "text": "The court agreed after the long and hard debate on the reform of the tax.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "after after ADP 9 case",
+            "the the DET 9 det",
+            "long long ADJ 9 amod",
+            "and and CCONJ 8 cc",
+            "hard hard ADJ 6 conj",
+            "debate debate NOUN 3 obl",
+            "on on ADP 12 case",
+            "the the DET 12 det",
+            "reform reform NOUN 9 nmod",
+            "of of ADP 15 case",
+            "the the DET 15 det",
+            "tax tax NOUN 12 nmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a root with no subject",
+      "text": "After the long and hard debate on the reform of the tax, go home.",
+      "syntax": {
+        "p01": [
+          [
+            "After after ADP 6 case",
+            "the the DET 6 det",
+            "long long ADJ 6 amod",
+            "and and CCONJ 5 cc",
+            "hard hard ADJ 3 conj",
+            "debate debate NOUN 14 obl",
+            "on on ADP 9 case",
+            "the the DET 9 det",
+            "reform reform NOUN 6 nmod",
+            "of of ADP 12 case",
+            "the the DET 12 det",
+            "tax tax NOUN 9 nmod",
+            ", , PUNCT 6 punct",
+            "go go VERB 0 root Mood=Imp|VerbForm=Fin",
+            "home home ADV 14 advmod",
+            ". . PUNCT 14 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "After the long and hard debate on the reform of the tax, the court agreed.",
+      "hits": []
+    }
+  ]
+}

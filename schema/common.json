@@ -264,7 +264,7 @@
       }
     },
     "budget": {
-      "description": "A budget: the number of hits that a rule permits. With `per`, the limit is for each `per` words of the document, rounded up; without it, the limit is for the document. A rule with a budget gives a finding only for each hit over the budget.",
+      "description": "A budget: the number of hits that a rule permits. With `per`, the limit is for each `per` words of the document, rounded up; without it, the limit is for the document. With the unit `clauses`, the limit is for each `per` clauses of the paragraphs that have a syntax annotation in force. A rule with a budget gives a finding only for each hit over the budget.",
       "type": "object",
       "required": [
         "limit"
@@ -277,7 +277,19 @@
         "per": {
           "type": "integer",
           "minimum": 1
+        },
+        "unit": {
+          "description": "What `per` counts. With no field, `per` counts words. A response gives the field only for the unit `clauses`.",
+          "enum": [
+            "words",
+            "clauses"
+          ]
         }
+      },
+      "dependentRequired": {
+        "unit": [
+          "per"
+        ]
       }
     },
     "packChoice": {
@@ -299,7 +311,7 @@
       }
     },
     "packs": {
-      "description": "The packs that ran, in the order of the catalogue. A pack with no rule in this build is in the list and runs nothing.",
+      "description": "The packs that ran, in the order of the catalogue.",
       "type": "array",
       "uniqueItems": true,
       "items": {

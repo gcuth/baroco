@@ -71,25 +71,33 @@ inductive Budget where
   | count (limit : Nat)
   /-- At most `limit` hits for each `per` words of the document. -/
   | rate (limit per : Nat)
+  /-- At most `limit` hits for each `per` clauses of the paragraphs with a syntax annotation
+  in force. -/
+  | share (limit per : Nat)
   deriving DecidableEq, Repr
 
 /--
-The number of hits that a budget permits in a document of `words` words.
+The number of hits that a budget permits in a document of `words` words and
+`clauses` clauses. A budget for each number of clauses is the same in words:
+`1 for each 10 clauses` permits 1 hit in a text of 10 clauses and 2 hits in a
+text of 11 clauses.
 
 A rate permits `limit × words / per` hits, rounded up: the budget `1 for each
 200 words` permits 1 hit in a text of 150 words and 2 hits in a text of 250
 words. A rule is over its budget when `hits × per > limit × words`, apart from
 the rounding.
 -/
-def Budget.allowed (budget : Budget) (words : Nat) : Nat :=
+def Budget.allowed (budget : Budget) (words clauses : Nat) : Nat :=
   match budget with
   | .count limit => limit
   | .rate limit per => if per == 0 then 0 else (limit * words + per - 1) / per
+  | .share limit per => if per == 0 then 0 else (limit * clauses + per - 1) / per
 
 /-- A budget in words, such as `2 for each document`. -/
 def Budget.describe : Budget → String
   | .count limit => s!"{limit} for each document"
   | .rate limit per => s!"{limit} for each {per} words"
+  | .share limit per => s!"{limit} for each {per} clauses"
 
 /-- A parse: the syntax annotation that is in force for a paragraph. -/
 structure Parse where
@@ -207,6 +215,11 @@ def Doc.wordCount (doc : Doc) : Nat :=
 punctuation mark is not a word here. -/
 def Doc.parsedWordCount (doc : Doc) : Nat :=
   ((doc.paras.filter (·.parse.isSome)).map fun para => Source.wordCount para.words).sum
+
+/-- The number of clauses of the paragraphs that have a syntax annotation in force. -/
+def Doc.clauseCount (doc : Doc) : Nat :=
+  (doc.paras.map fun para =>
+    ((para.parse.map fun parse => (Syntax.clauseHeads parse.rows).length).getD 0)).sum
 
 /-- One place where a rule gives a hit. -/
 structure Hit where
@@ -379,7 +392,7 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let inWords := match rule.budget with
     | none => hits.map fun hit => rule.finding none hit (readerOf hit)
     | some budget =>
-      overBudget rule budget (budget.allowed words)
+      overBudget rule budget (budget.allowed words doc.clauseCount)
         (hits.filter (·.severity.isNone)).length readerOf 0 hits
   inWords ++ (rule.detectWhole doc).map fun why =>
     { rule.wholeFinding why with

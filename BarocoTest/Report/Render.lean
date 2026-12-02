@@ -51,8 +51,7 @@ def content (floor : Baroco.Report.Severity) : Content :=
           rules := [Pack.styW02, needsSyntax, Pack.styW08,
             { Pack.styW02 with id := "STY-W04", title := "Doing work", refines := [.syntax] },
             { Pack.styW02 with id := "STY-X01", title := "Both",
-                               refines := [.syntax, .reading] }] },
-        { name := "two", rules := [] }]
+                               refines := [.syntax, .reading] }] }]
       settings := [("STY-W08", { off := some true })]
       log := { findings := [], dispositions :=
         [{ finding := 2, status := .waived, blame := .text, reason := "A reason." }] }
@@ -103,7 +102,6 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- STY-W08 (Intensifiers): off.\n" ++
   "- STY-W04 (Doing work): run without the layer syntax.\n" ++
   "- STY-X01 (Both): run without the layers syntax and reading.\n" ++
-  "- The pack two has no rule in this build.\n" ++
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- No syntax annotation is in force.\n" ++
   "- Tiers T2 to T5: not in this build.\n\n" ++

@@ -1,0 +1,166 @@
+{
+  "rule": "STY-S11",
+  "cases": [
+    {
+      "name": "a light verb",
+      "text": "An investigation of the fire took place.",
+      "syntax": {
+        "p01": [
+          [
+            "An a DET 2 det",
+            "investigation investigation NOUN 6 nsubj",
+            "of of ADP 5 case",
+            "the the DET 5 det",
+            "fire fire NOUN 2 nmod",
+            "took take VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "place place NOUN 6 obj",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            6
+          ],
+          "quote": "An investigation of the fire took"
+        }
+      ]
+    },
+    {
+      "name": "a copula",
+      "text": "The decisions were hard.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "decisions decision NOUN 4 nsubj",
+            "were be AUX 4 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "hard hard ADJ 0 root",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "The decisions were"
+        }
+      ]
+    },
+    {
+      "name": "a passive of a light verb",
+      "text": "The decision was made by the board.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "decision decision NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "made make VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            "by by ADP 7 case",
+            "the the DET 7 det",
+            "board board NOUN 4 obl:agent",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "The decision was made"
+        }
+      ]
+    },
+    {
+      "name": "a form of be as the head of the clause",
+      "text": "The decision is that we go.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "decision decision NOUN 3 nsubj",
+            "is be AUX 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 6 mark",
+            "we we PRON 6 nsubj",
+            "go go VERB 3 ccomp Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "The decision is"
+        }
+      ]
+    },
+    {
+      "name": "the action noun is the object",
+      "text": "The court took a decision.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "took take VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "a a DET 5 det",
+            "decision decision NOUN 3 obj",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a verb that is not light",
+      "text": "The investigation ended.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "investigation investigation NOUN 3 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a subject that is no action noun",
+      "text": "The court was right.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 4 nsubj",
+            "was be AUX 4 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "right right ADJ 0 root",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "An investigation of the fire took place.",
+      "hits": []
+    }
+  ]
+}

@@ -297,13 +297,6 @@ def rulesJson (run : StyleRun) : Json :=
 /-- The names of the packs that run. -/
 def packsJson (run : StyleRun) : Json := Json.arr (run.packs.map fun pack => (pack.name : Json)).toArray
 
-/-- The line of text about the packs that run and have no rule in this build, or no line. -/
-def emptyPackLines (run : StyleRun) : List String :=
-  match (run.packs.filter (·.rules.isEmpty)).map (·.name) with
-  | [] => []
-  | [name] => [s!"The pack {name} has no rule in this build."]
-  | names => [s!"The packs {" and ".intercalate names} have no rule in this build."]
-
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
   findingsFields run.doc.blocks run.listed run.entries run.decisions ++
@@ -337,9 +330,7 @@ def StyleRun.lines (run : StyleRun) : List String :=
   (match run.decisions.map fun decision => findingId decision.finding with
    | [] => []
    | again => [s!"Open again, because the text still has the fault: {", ".intercalate again}."]) ++
-  run.inForceLines ++ run.stateLines ++ run.waiverLines ++
-  run.emptyPackLines ++
-  run.inactiveLines
+  run.inForceLines ++ run.stateLines ++ run.waiverLines ++ run.inactiveLines
 
 /-- A list of names for a message: `"a", "b" or "c"`. -/
 private def alternatives (names : List String) : String :=

@@ -18,6 +18,8 @@ open Baroco.Wire
 def lexicon : Lexicon :=
   { classes := [("do", ["do", "does", "did", "doing", "done"]), ("not", ["not", "n't"]),
                 ("significance-verb", ["highlighting", "underscoring"]),
+                ("nominal", ["investigation", "decision"]), ("light", ["take", "make", "took"]),
+                ("be", ["is", "was", "were"]),
                 ("significance", ["crucial", "key"]), ("vague", ["role", "moment"]),
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
@@ -246,6 +248,75 @@ def fragment : List (List String) :=
     ". . PUNCT 2 punct"], ["Leaving leave VERB 0 root VerbForm=Ger", "now now ADV 1 advmod",
     ". . PUNCT 1 punct"]]]) = []
 
+/-! ## Passive clauses with no agent -/
+
+/-- `The plan was approved. The report was written by the team. It failed.` -/
+def passives : List (List String) :=
+  [["The the DET 2 det", "plan plan NOUN 4 nsubj:pass", "was be AUX 4 aux:pass",
+    "approved approve VERB 0 root", ". . PUNCT 4 punct"],
+   ["The the DET 2 det", "report report NOUN 4 nsubj:pass", "was be AUX 4 aux:pass",
+    "written write VERB 0 root", "by by ADP 7 case", "the the DET 7 det",
+    "team team NOUN 4 obl:agent", ". . PUNCT 4 punct"],
+   ["It it PRON 2 nsubj", "failed fail VERB 0 root", ". . PUNCT 2 punct"]]
+
+-- A passive clause with no agent: the hit is the passive auxiliary and the verb. A passive
+-- clause with an agent and an active clause are no hits.
+#guard (agentlessPassives (doc [passives])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) = [(2, 4, "a passive clause with no agent")]
+#guard (doc [passives]).clauseCount = 3 && (doc [bare "It was approved"]).clauseCount = 0
+#guard spans agentlessPassives (doc [bare "The plan was approved"]) = []
+-- A passive clause with no auxiliary: the hit is the verb.
+#guard spans agentlessPassives (doc [[["Plans plan NOUN 2 nsubj:pass",
+    "approved approve VERB 0 root"]]]) = [("p01", 1, 2)]
+
+/-! ## An action that is the subject of a light verb or of a copula -/
+
+-- The hit is the noun phrase of the subject and the verb or the copula.
+#guard (hiddenActions (doc [[["An a DET 2 det", "investigation investigation NOUN 6 nsubj",
+    "of of ADP 5 case", "the the DET 5 det", "fire fire NOUN 2 nmod", "took take VERB 0 root",
+    "place place NOUN 6 obj", ". . PUNCT 6 punct"]]])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 6, "the action noun \"investigation\" is the subject of the light verb \"took\"")]
+#guard (hiddenActions (doc [[["The the DET 2 det", "decisions decision NOUN 4 nsubj",
+    "were be AUX 4 cop", "hard hard ADJ 0 root", ". . PUNCT 4 punct"]]])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 3, "the action noun \"decisions\" is the subject of the copula \"were\"")]
+#guard spans hiddenActions (doc [[["The the DET 2 det", "decision decision NOUN 4 nsubj:pass",
+    "was be AUX 4 aux:pass", "made make VERB 0 root", ". . PUNCT 4 punct"]]]) = [("p01", 0, 4)]
+-- A form of `be` that is the head of its clause is a copula too.
+#guard (hiddenActions (doc [[["The the DET 2 det", "decision decision NOUN 3 nsubj",
+    "is be AUX 0 root", "that that SCONJ 6 mark", "we we PRON 6 nsubj", "go go VERB 3 ccomp",
+    ". . PUNCT 3 punct"]]])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 3, "the action noun \"decision\" is the subject of the copula \"is\"")]
+-- A subject that is no action noun, a verb that is no light verb, and an action noun that
+-- is the object.
+#guard spans hiddenActions (doc [[["The the DET 2 det", "court court NOUN 3 nsubj",
+    "took take VERB 0 root", "a a DET 5 det", "decision decision NOUN 3 obj",
+    ". . PUNCT 3 punct"]]]) = []
+#guard spans hiddenActions (doc [[["The the DET 2 det", "investigation investigation NOUN 3 nsubj",
+    "ended end VERB 0 root", ". . PUNCT 3 punct"]]]) = []
+#guard spans hiddenActions (doc [bare "The decision was hard"]) = []
+
+/-! ## A subject that starts late -/
+
+/-- A sentence with `count` words before its subject: `In w w ... w, the court agreed.` -/
+def late (count : Nat) : List (List String) :=
+  [["In in ADP 2 case", s!"w w NOUN {count + 4} obl"] ++
+   (List.replicate (count - 2) "w w NOUN 2 nmod") ++
+   [s!", , PUNCT 2 punct", s!"the the DET {count + 3} det",
+    s!"court court NOUN {count + 4} nsubj", s!"agreed agree VERB 0 root",
+    s!". . PUNCT {count + 4} punct"]]
+
+-- The subject starts after 12 words or more: the hit is the noun phrase of the subject. A
+-- punctuation mark is no word in this count.
+#guard (lateSubjects (doc [late 12])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(13, 15, "the subject starts after 12 words")]
+#guard spans lateSubjects (doc [late 11]) = []
+#guard (lateSubjects (doc [late 20])).map (·.why) = ["the subject starts after 20 words"]
+-- A sentence whose root has no subject, and a paragraph with no parse.
+#guard spans lateSubjects (doc [[["Go go VERB 0 root", "! ! PUNCT 1 punct"]]]) = []
+#guard spans lateSubjects (doc [bare "In the end the court agreed"]) = []
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -266,6 +337,15 @@ def fragment : List (List String) :=
    (some "p03", "Triad or semicolon chain (2 semicolons in one sentence).")]
 #guard Pack.styS07.needs = [.words, .syntax] && Pack.styS07.severity == .ban
 #guard Pack.styS09.needs = [.words, .syntax] && Pack.styS09.severity == .ban
+-- The budget of the rule of the passive clauses counts the clauses of the paragraphs with a
+-- parse: 1 passive clause with no agent for each 10 clauses.
+#guard Pack.styS10.budget = some (.share 1 10) && Pack.styS10.needs = [.words, .syntax]
+#guard (Pack.styS10.findings (doc [passives])).length = 0
+#guard ((Pack.styS10.findings (doc [passives, passives])).map fun finding =>
+    (finding.place.map (·.para.toString), finding.message)) =
+  [(some "p02", "Agentless passive (a passive clause with no agent). This is hit 2 of 2; " ++
+     "the budget is 1 for each 10 clauses.")]
+#guard Pack.clarity.rules.map (·.id) = ["STY-S10", "STY-S11", "STY-S13"]
 -- The rule of the copula substitutes has the members of its class and the copula verbs.
 #guard spans Pack.styW06.detect (doc [advance, bare "It serves as a sign"]) =
   [("p02", 1, 3), ("p01", 2, 6)]
@@ -290,6 +370,12 @@ def small : Doc :=
 
 example : ((adverbLoad small).map (·.span.start), (copulaVerbs small).length,
     (doingWorkRefined small).length) = ([1], 0, 0) := by
+  decide +kernel
+
+example : ((triads small).length, (trailingParticiples small).length,
+    (gerundFragments small).length, (agentlessPassives small).length,
+    (hiddenActions small).length, (lateSubjects small).length, small.clauseCount) =
+    (0, 0, 0, 0, 0, 0, 1) := by
   decide +kernel
 
 end BarocoTest.Style.Structural

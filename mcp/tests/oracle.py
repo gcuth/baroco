@@ -145,7 +145,9 @@ PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tro
     "E": "estimative",
     "Q": "scholarly",
 }
-"""The pack of a rule of this build, by the letter of its id."""
+"""The pack of a rule, by the letter of its id, for the rules that are not in `clarity`."""
+CLARITY_FROM = {"S": 10, "P": 4}
+"""The first number of the rules of the pack `clarity`, for each of its two letters."""
 CITATION_KEY = re.compile(r"@[A-Za-z0-9_:.-]*")
 """A citation key: `@` and the characters of the key."""
 LOCATOR = re.compile(r"[0-9\u00a7\u00b6]")
@@ -173,6 +175,10 @@ LONG_QUOTE = 12
 WORK_GAP = 3
 TRIAD = 3
 """The number of conjuncts of a triad."""
+PASSIVE = {"nsubj:pass", "csubj:pass", "aux:pass"}
+"""The relations of the dependents that make a clause passive."""
+LATE_SUBJECT = 12
+"""The smallest number of words before the subject of a sentence that makes the subject late."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -675,6 +681,8 @@ def configured(
     for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
+        if "budget" in shown:
+            shown["budget"] = shown_budget(shown["budget"])
         off = change.get("off", rule.get("off", False))
         absent = rule.get("needs") == "syntax" and not present
         state = {
@@ -732,14 +740,35 @@ def registers_of(lexicon: Json) -> Json:
 def budget_text(budget: Json) -> str:
     """Return a budget in words."""
     if "per" in budget:
-        return f"{budget['limit']} for each {budget['per']} words"
+        return f"{budget['limit']} for each {budget['per']} {budget.get('unit', 'words')}"
     return f"{budget['limit']} for each document"
 
 
-def allowed_hits(budget: Json, words: int) -> int:
-    """Return the number of hits that a budget permits in a document of `words` words."""
+def allowed_hits(budget: Json, words: int, clauses: int) -> int:
+    """Return the number of hits that a budget permits in a text.
+
+    The text has `words` words and `clauses` clauses. A budget with the unit
+    `clauses` counts the clauses, and each other budget with the field `per`
+    counts the words.
+    """
     limit, per = int(budget["limit"]), int(budget.get("per", 0))
-    return -(-limit * words // per) if per else limit
+    size = clauses if budget.get("unit") == "clauses" else words
+    return -(-limit * size // per) if per else limit
+
+
+def shown_budget(budget: Json) -> Json:
+    """Return a budget as a response gives it: the unit `words` has no field."""
+    return {name: value for name, value in budget.items() if (name, value) != ("unit", "words")}
+
+
+def clause_count(records: Sequence[Json]) -> int:
+    """Return the number of clauses of the paragraphs with an annotation in force."""
+    return sum(
+        1
+        for record in records
+        for word in record.get("rows", [])
+        if syntax.is_clause_head(record["rows"], word)
+    )
 
 
 def members_of(lexicon: Json, name: str) -> list[Any]:
@@ -1087,6 +1116,95 @@ def gerund_fragments(records: list[Json], _lexicon: Json) -> list[Hit]:
             if root_in_ing and not can_be_finite and full:
                 why = "a sentence with a form in -ing as its root and no finite verb"
                 hits.append((number, start, stop, why))
+    return hits
+
+
+def agentless_passives(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a passive clause with no agent.
+
+    A clause is passive if its head has a dependent with the relation
+    `nsubj:pass`, `csubj:pass` or `aux:pass`. Its agent is a dependent with
+    the relation `obl:agent`. A hit is the passive auxiliaries and the verb.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            below = syntax.children(rows, row.word)
+            relations = {child.relation for child in below}
+            if (
+                syntax.is_clause_head(rows, row)
+                and relations & PASSIVE
+                and "obl:agent" not in relations
+            ):
+                auxiliaries = [child for child in below if child.relation == "aux:pass"]
+                span = syntax.span_of([row, *auxiliaries])
+                hits.append((number, *span, "a passive clause with no agent"))
+    return hits
+
+
+def weak_verb(
+    rows: Sequence[syntax.Word], lexicon: Json, clause: syntax.Word
+) -> tuple[syntax.Word, str] | None:
+    """Return the verb of a clause that says little, with its kind, if the clause has one.
+
+    The verb is the head of the clause if it is a verb of the class `light`,
+    or a copula: the head of the clause if it is a form of `be`, or the
+    dependent of the head with the relation `cop`.
+    """
+    is_verb = clause.upos in {"VERB", "AUX"}
+    if is_verb and in_class(lexicon, "light", clause):
+        return clause, "light verb"
+    if is_verb and in_class(lexicon, "be", clause):
+        return clause, "copula"
+    copulas = [child for child in syntax.children(rows, clause.word) if child.relation == "cop"]
+    return (copulas[0], "copula") if copulas else None
+
+
+def hidden_actions(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of an action noun that is the subject of a verb that says little.
+
+    The subject of the clause is a noun of the class `nominal`. A hit is the
+    words from the noun phrase of the subject to the verb.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            subject = syntax.own_subject(rows, row) if syntax.is_clause_head(rows, row) else None
+            verb = weak_verb(rows, lexicon, row)
+            if subject is None or verb is None:
+                continue
+            if subject.upos == "NOUN" and in_class(lexicon, "nominal", subject):
+                span = syntax.span_of([verb[0], *syntax.noun_phrase(rows, subject)])
+                why = (
+                    f'the action noun "{key(subject.form)}" is the subject of '
+                    f'the {verb[1]} "{key(verb[0].form)}"'
+                )
+                hits.append((number, *span, why))
+    return hits
+
+
+def late_subjects(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence where 12 words or more come before the subject of its root.
+
+    The subject starts at the first word of its subtree. A hit is the noun
+    phrase of the subject.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        spans: list[tuple[int, int]] = record["sentences"] if rows else []
+        for start, stop in spans:
+            roots = [row for row in rows[start:stop] if row.head is None]
+            subject = syntax.own_subject(rows, roots[0])
+            if subject is None:
+                continue
+            first, _ = syntax.span_of(syntax.subtree(rows, subject.word))
+            before = word_count([{"words": record["words"][start:first]}])
+            if before >= LATE_SUBJECT:
+                span = syntax.span_of(syntax.noun_phrase(rows, subject))
+                hits.append((number, *span, f"the subject starts after {before} words"))
     return hits
 
 
@@ -1606,11 +1724,21 @@ def catalogue() -> list[Json]:
     The field `built` of a rule holds the refining layers that this build reads for it.
     """
     return [
-        {"pack": PACK_OF[rule["id"][4]]}
+        {"pack": pack_of(rule["id"])}
         | ({"built": ["syntax"]} if rule["id"] in SENTENCE_RULES else {})
         | rule
         for rule in rules_of_the_build()
     ]
+
+
+def pack_of(rule: str) -> str:
+    """Return the pack of a rule, by its id (the specification, appendix A).
+
+    The pack `clarity` holds the rules `STY-S10` and later, and `STY-P04` and
+    later. Each other rule is in the pack of its letter.
+    """
+    letter, number = rule[4], int(rule[5:])
+    return "clarity" if number >= CLARITY_FROM.get(letter, number + 1) else PACK_OF[letter]
 
 
 def reads_syntax(rule: Json) -> bool:
@@ -1872,6 +2000,31 @@ def rules_of_the_build() -> list[Json]:
             "refines": ["syntax"],
         },
         {
+            "id": "STY-S10",
+            "title": "Agentless passive",
+            "severity": "warn",
+            "repair": "Name who does the action, or say why the agent is not important.",
+            "budget": {"limit": 1, "per": 10, "unit": "clauses"},
+            "find": agentless_passives,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S11",
+            "title": "Action hidden in a noun",
+            "severity": "warn",
+            "repair": "Use a verb for the action: say who does what.",
+            "find": hidden_actions,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S13",
+            "title": "Late subject",
+            "severity": "warn",
+            "repair": "Move the subject to the start of the sentence, or divide the sentence.",
+            "find": late_subjects,
+            "needs": "syntax",
+        },
+        {
             "id": "STY-F01",
             "title": "Em dashes",
             "severity": "ban",
@@ -1994,7 +2147,8 @@ def rule_findings(
     `strong`. The budget does not count the hits of this detector: each of
     them is a finding. A severity of the owner is the severity of each finding.
     The budget of a rule that needs the syntax layer counts the words of the
-    paragraphs with an annotation in force.
+    paragraphs with an annotation in force. A budget for a number of clauses
+    counts the clauses of these paragraphs.
 
     A finding rests on a syntax annotation if the rule does not give its hit
     for the records without the syntax layer. Such a finding names the reader
@@ -2018,7 +2172,11 @@ def rule_findings(
     counted_records = [
         record for record in records if rule.get("needs") != "syntax" or "reader" in record
     ]
-    first = 0 if budget is None else allowed_hits(budget, word_count(counted_records))
+    first = (
+        0
+        if budget is None
+        else allowed_hits(budget, word_count(counted_records), clause_count(records))
+    )
     numbers = {hit: number for number, (hit, _) in enumerate(sorted(plain), 1)}
     found: list[Json] = []
     for hit, severity in sorted(plain + marked, key=lambda pair: pair[0][:3]):
@@ -2132,18 +2290,6 @@ def state_lines(rules: list[Json], records: Sequence[Json] = ()) -> list[str]:
             if names
         ]
     return lines
-
-
-def empty_pack_lines(packs: tuple[str, ...]) -> list[str]:
-    """Return the line of text about the packs that have no rule in this build, or no line."""
-    full = {rule["pack"] for rule in catalogue()}
-    empty = [pack for pack in packs if pack not in full]
-    if not empty:
-        return []
-    subject = (
-        f"The pack {empty[0]} has" if len(empty) == 1 else f"The packs {' and '.join(empty)} have"
-    )
-    return [f"{subject} no rule in this build."]
 
 
 def check_line(rule: Json) -> str:
@@ -2333,7 +2479,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
         "in_force": in_force,
         "inactive_entries": inactive_entries(lexicon, records),
     }
-    more = state_lines(rules, records) + waiver_lines(rules) + empty_pack_lines(packs)
+    more = state_lines(rules, records) + waiver_lines(rules)
     return fields, lines + in_force_lines(in_force) + more + inactive_lines(lexicon, records)
 
 
@@ -3167,7 +3313,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lines += ["## Checks", ""]
     in_source = [waiver for waiver in waivers if waiver["by"] == "source"]
     lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source, records)]
-    lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon, records)]
+    lines += [f"- {line}" for line in inactive_lines(lexicon, records)]
     in_force = [
         {"para": record["para"], "reader": record["reader"]}
         for record in records
@@ -4266,6 +4412,95 @@ def shapes(annotations: Json | None) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# A paragraph of four sentences for the first rules of the pack `clarity`: two passive
+# clauses with no agent, an action noun as the subject of a light verb, and a late subject.
+CLEAR_TEXT = (
+    "The first plan was approved. The long report was written. "
+    "An investigation of the fire took place. "
+    "After the long and hard debate on the reform of the tax, the court agreed."
+)
+CLEAR = [CLEAR_TEXT]
+CLEAR_DRAFT = Draft(CLEAR_TEXT + "\n", CLEAR, {})
+PASSIVE_PART = "Tense=Past|VerbForm=Part|Voice=Pass"
+
+
+def passive_rows(adjective: str, noun: str, verb: str, lemma: str) -> list[str]:
+    """Return the rows of a sentence of the form `The first plan was approved`."""
+    return [
+        row(1, "The", "DET", 3, "det"),
+        row(2, adjective, "ADJ", 3, "amod"),
+        row(3, noun, "NOUN", 5, "nsubj:pass"),
+        row(4, "was", "AUX", 5, "aux:pass", lemma="be", feats=PAST),
+        row(5, verb, "VERB", 0, "root", lemma=lemma, feats=PASSIVE_PART),
+        row(6, ".", "PUNCT", 5, "punct"),
+    ]
+
+
+CLEAR_STORED = {
+    "s1": {
+        "p01": conllu(
+            passive_rows("first", "plan", "approved", "approve"),
+            passive_rows("long", "report", "written", "write"),
+            [
+                row(1, "An", "DET", 2, "det", lemma="a"),
+                row(2, "investigation", "NOUN", 6, "nsubj"),
+                row(3, "of", "ADP", 5, "case"),
+                row(4, "the", "DET", 5, "det"),
+                row(5, "fire", "NOUN", 2, "nmod"),
+                row(6, "took", "VERB", 0, "root", lemma="take", feats=PAST),
+                row(7, "place", "NOUN", 6, "obj"),
+                row(8, ".", "PUNCT", 6, "punct"),
+            ],
+            [
+                row(1, "After", "ADP", 6, "case"),
+                row(2, "the", "DET", 6, "det"),
+                row(3, "long", "ADJ", 6, "amod"),
+                row(4, "and", "CCONJ", 5, "cc"),
+                row(5, "hard", "ADJ", 3, "conj"),
+                row(6, "debate", "NOUN", 16, "obl"),
+                row(7, "on", "ADP", 9, "case"),
+                row(8, "the", "DET", 9, "det"),
+                row(9, "reform", "NOUN", 6, "nmod"),
+                row(10, "of", "ADP", 12, "case"),
+                row(11, "the", "DET", 12, "det"),
+                row(12, "tax", "NOUN", 9, "nmod"),
+                row(13, ",", "PUNCT", 6, "punct"),
+                row(14, "the", "DET", 15, "det"),
+                row(15, "court", "NOUN", 16, "nsubj"),
+                row(16, "agreed", "VERB", 0, "root", lemma="agree", feats=PAST),
+                row(17, ".", "PUNCT", 16, "punct"),
+            ],
+        )
+    }
+}
+CLEAR_LEXICON = lexicon_of(nominal=["investigation"], light=["take"], be=["was"])
+# The owner permits 1 passive clause for each 2 clauses, permits no action noun, and gives the
+# rule of the late subject a budget in words.
+CLEAR_SETTINGS: Json = CLEAR_LEXICON | {
+    "house": {
+        "schema": SCHEMA,
+        "cls": {},
+        "rules": {
+            "STY-S10": {"budget": {"limit": 1, "per": 2, "unit": "clauses"}},
+            "STY-S11": {"budget": {"limit": 0, "per": 10, "unit": "clauses"}},
+            "STY-S13": {"budget": {"limit": 1, "per": 100, "unit": "words"}},
+        },
+    }
+}
+
+
+def clear(annotations: Json | None, lexicon: Json = CLEAR_LEXICON) -> Json:
+    """Return a request of `style_check` for the draft of the first rules of clarity."""
+    record, _ = layers(CLEAR_DRAFT.source, CLEAR, {})
+    request: Json = {
+        "schema": SCHEMA,
+        "source": CLEAR_DRAFT.source,
+        "blocks": record,
+        "lexicon": lexicon,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -4442,6 +4677,18 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 TREES_LEXICON,
                 annotations={"s1": {"p02": TREES_STORED["s1"]["p02"]}},
             ),
+        ),
+        ("style_check", "clarity"): (
+            clear(CLEAR_STORED),
+            style_check(CLEAR_DRAFT.source, CLEAR, CLEAR_LEXICON, annotations=CLEAR_STORED),
+        ),
+        ("style_check", "clarity-with-no-annotation"): (
+            clear(None),
+            style_check(CLEAR_DRAFT.source, CLEAR, CLEAR_LEXICON),
+        ),
+        ("style_check", "budget-for-clauses"): (
+            clear(CLEAR_STORED, CLEAR_SETTINGS),
+            style_check(CLEAR_DRAFT.source, CLEAR, CLEAR_SETTINGS, annotations=CLEAR_STORED),
         ),
         ("style_check", "shapes-of-sentences"): (
             shapes(SHAPES_STORED),
@@ -5030,7 +5277,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             version(SEVERAL, packs=["format", "tropes"]),
             style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS, packs=["format", "tropes"]),
         ),
-        ("style_check", "pack-with-no-rule"): (
+        ("style_check", "pack-that-needs-syntax"): (
             version(SEVERAL, packs=["clarity"]),
             style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS, packs=["clarity"]),
         ),

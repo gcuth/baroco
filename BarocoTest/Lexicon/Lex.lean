@@ -249,6 +249,29 @@ def withRules (rules : String) : String :=
     "null" "null") =
   .error ("The field \"lexicon.base.rules.STY-W02.budget.per\" must be a whole number of words " ++
           "that is 1 or more.")
+-- A budget for each number of clauses has the unit `clauses`.
+#guard settings (request (withRules
+    "{\"STY-W02\": {\"budget\": {\"limit\": 1, \"per\": 5, \"unit\": \"clauses\"}}}") "null"
+    "null") = .ok [("STY-W02", { budget := some (.share 1 5) })]
+#guard settings (request (withRules
+    "{\"STY-W02\": {\"budget\": {\"limit\": 1, \"per\": 0, \"unit\": \"clauses\"}}}") "null"
+    "null") =
+  .error ("The field \"lexicon.base.rules.STY-W02.budget.per\" must be a whole number of " ++
+          "clauses that is 1 or more.")
+#guard settings (request (withRules
+    "{\"STY-W08\": {\"budget\": {\"limit\": 1, \"per\": 5, \"unit\": \"words\"}}}") "null"
+    "null") = .ok [("STY-W08", { budget := some (.rate 1 5) })]
+#guard settings (request (withRules
+    "{\"STY-W08\": {\"budget\": {\"limit\": 1, \"per\": 5, \"unit\": \"lines\"}}}") "null"
+    "null") =
+  .error ("The field \"lexicon.base.rules.STY-W08.budget.unit\" must be \"words\" or " ++
+          "\"clauses\".")
+#guard settings (request (withRules
+    "{\"STY-W08\": {\"budget\": {\"limit\": 1, \"unit\": \"clauses\"}}}") "null" "null") =
+  .error ("The field \"lexicon.base.rules.STY-W08.budget.unit\" needs the field \"per\": a " ++
+          "budget for each document has no unit.")
+#guard (budgetJson (.share 1 10)).compress = "{\"limit\":1,\"per\":10,\"unit\":\"clauses\"}"
+#guard (budgetJson (.rate 1 200)).compress = "{\"limit\":1,\"per\":200}"
 #guard settings (request (withRules "{\"STY-W02\": {\"budget\": {\"per\": 100}}}") "null" "null") =
   .error "The value at \"lexicon.base.rules.STY-W02.budget\" has no field \"limit\"."
 #guard settings (request (withRules "[]") "null" "null") =

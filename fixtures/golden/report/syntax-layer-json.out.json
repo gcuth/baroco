@@ -340,6 +340,32 @@
         "status": "run"
       },
       {
+        "id": "STY-S10",
+        "pack": "clarity",
+        "title": "Agentless passive",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 10,
+          "unit": "clauses"
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-S11",
+        "pack": "clarity",
+        "title": "Action hidden in a noun",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-S13",
+        "pack": "clarity",
+        "title": "Late subject",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
         "id": "STY-F01",
         "pack": "format",
         "title": "Em dashes",

@@ -1,0 +1,13 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "rules": {
+    "STY-S10": {
+      "budget": {
+        "limit": 1,
+        "per": 5,
+        "unit": "lines"
+      }
+    }
+  }
+}

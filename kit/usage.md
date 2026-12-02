@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The build also takes the syntax annotation of a paragraph and validates it. The style rules that read sentences read the sentences of an annotation. The first rules that read the tree of an annotation are available: `STY-W04` with the subject of the clause, `STY-W06` with the verbs `mark` and `represent`, `STY-S05` with coordinations of three like words, `STY-W09` (adverbs in `-ly`), `STY-S07` (a participle clause at the end of a sentence) and `STY-S09` (a fragment with a form in `-ing`). The other rules that need a syntax annotation, and the checks that need a reading, are not available yet.
+This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The build also takes the syntax annotation of a paragraph and validates it. The style rules that read sentences read the sentences of an annotation. The first rules that read the tree of an annotation are available: `STY-W04` with the subject of the clause, `STY-W06` with the verbs `mark` and `represent`, `STY-S05` with coordinations of three like words, `STY-W09` (adverbs in `-ly`), `STY-S07` (a participle clause at the end of a sentence) and `STY-S09` (a fragment with a form in `-ing`). The pack `clarity` has three rules, which need an annotation: `STY-S10` (passive clauses with no agent), `STY-S11` (an action noun as the subject of a verb that says little) and `STY-S13` (a subject after 12 words or more). The other rules that need a syntax annotation, and the checks that need a reading, are not available yet.
 
 ## Order of calls
 
@@ -78,7 +78,7 @@ The rule `STY-F05` finds each heading. It is off by default, and a result names 
 
 The author can waive a rule for one block of text in the source. The waiver is a comment on lines of its own before the block: `<!-- baroco: allow STY-F01 because the dashes are in a quoted title -->`. The rule then gives no finding in this block, and its hits there do not count for a budget. A result names these blocks in a line such as `Waived in the source: STY-F01 in p03.` The report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and waives nothing gives the finding `SRC-WAIVER`: correct the comment.
 
-Some rules have a budget: for example, 2 em dashes for each document. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
+Some rules have a budget: for example, 2 em dashes for each document, or 1 passive clause with no agent for each 10 clauses. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
 
 A rule can have two reactions. `STY-P01` gives a warning for a short sentence over its budget, and an error for a paragraph of one short sentence.
 

@@ -13,7 +13,7 @@ open Baroco.Report
 open Baroco.Style
 open Baroco.Wire
 
-/-- A rule that needs a syntax annotation, which this build does not have. -/
+/-- A rule that needs a syntax annotation. -/
 def needsSyntax : Rule :=
   { id := "STY-S10", title := "Agentless passives", needs := [.words, .syntax], severity := .warn,
     repairs := [], detect := fun _ => [] }
@@ -294,27 +294,23 @@ def chosen (packs : List Pack) : StyleRun :=
   { packs, settings := [], log := Log.empty
     doc := Doc.of (segment "a x".toList) { classes := [("stock", ["x"])] } }
 
-/-- A pack with stock vocabulary, a pack with the rule that needs syntax, and a pack with no
-rule. -/
-def three : List Pack :=
-  [{ name := "one", rules := [Pack.styW02] }, { name := "two", rules := [needsSyntax] },
-   { name := "three", rules := [] }]
+/-- A pack with stock vocabulary and a pack with the rule that needs syntax. -/
+def two : List Pack :=
+  [{ name := "one", rules := [Pack.styW02] }, { name := "two", rules := [needsSyntax] }]
 
-#guard (chosen three).rules.map (·.id) = ["STY-W02", "STY-S10"]
+#guard (chosen two).rules.map (·.id) = ["STY-W02", "STY-S10"]
 -- The response names the packs, and each rule has the name of its pack.
-#guard ((Json.mkObj (chosen three).fields).getObjVal? "packs").toOption.map (·.compress) =
-  some "[\"one\",\"two\",\"three\"]"
-#guard ((Json.mkObj (chosen three).fields).getObjVal? "rules" >>= (·.getArr?)).toOption.map
+#guard ((Json.mkObj (chosen two).fields).getObjVal? "packs").toOption.map (·.compress) =
+  some "[\"one\",\"two\"]"
+#guard ((Json.mkObj (chosen two).fields).getObjVal? "rules" >>= (·.getArr?)).toOption.map
     (·.toList.map fun rule => (rule.getObjValAs? String "pack").toOption) =
   some [some "one", some "two"]
--- The text says which packs have no rule.
-#guard (chosen three).lines =
+#guard (chosen two).lines =
   ["Style: 1 finding from 1 rule.",
    "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
-   "Not run, because the layer syntax is absent: STY-S10.",
-   "The pack three has no rule in this build."]
-#guard (chosen [{ name := "a", rules := [] }, { name := "b", rules := [] }]).lines =
-  ["Style: 0 findings from 0 rules.", "The packs a and b have no rule in this build."]
+   "Not run, because the layer syntax is absent: STY-S10."]
+-- With no pack, no rule runs.
+#guard (chosen []).lines = ["Style: 0 findings from 0 rules."]
 
 deriving instance DecidableEq for Except
 

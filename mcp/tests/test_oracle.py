@@ -221,10 +221,9 @@ def test_oracle_finds_the_patterns_of_words() -> None:
         "STY-T05": ["reading"],
         "STY-T06": ["syntax"],
     }
-    assert response["text"].splitlines()[-3:] == [
+    assert response["text"].splitlines()[-2:] == [
         refined_line(response, "syntax"),
         refined_line(response, "reading"),
-        "The pack clarity has no rule in this build.",
     ]
     assert refined_line(response, "reading") == (
         "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04."
@@ -376,18 +375,19 @@ def test_oracle_runs_the_packs_that_a_request_names() -> None:
     _, response = CASES["style_check", "two-packs"]
     assert response["packs"] == ["tropes", "format"]
     assert {rule["pack"] for rule in response["rules"]} == {"tropes", "format"}
-    assert "The packs" not in response["text"]
     _, every = CASES["style_check", "several-rules-in-text-order"]
     assert every["packs"] == list(oracle.PACKS)
     assert response["findings"] == every["findings"]
     _, one = CASES["doc_open", "one-pack"]
     assert {item["check"][:5] for item in one["findings"]} == {"STY-E"}
     assert one["text"].splitlines()[2] == "Style: 4 findings from 4 rules."
-    _, empty = CASES["style_check", "pack-with-no-rule"]
-    assert (empty["rules"], empty["findings"]) == ([], [])
-    assert empty["text"].splitlines() == [
+    # Each rule of the pack `clarity` in this build needs the syntax layer.
+    _, clarity = CASES["style_check", "pack-that-needs-syntax"]
+    assert {rule["status"] for rule in clarity["rules"]} == {"not-run"}
+    assert clarity["findings"] == []
+    assert clarity["text"].splitlines() == [
         "Style: 0 findings from 0 rules.",
-        "The pack clarity has no rule in this build.",
+        "Not run, because the layer syntax is absent: STY-S10, STY-S11, STY-S13.",
     ]
 
 

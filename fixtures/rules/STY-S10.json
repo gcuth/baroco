@@ -1,0 +1,371 @@
+{
+  "rule": "STY-S10",
+  "cases": [
+    {
+      "name": "two passives in three clauses",
+      "text": "The plan was approved. The report was written. It failed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "report report NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "written write VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            7,
+            9
+          ],
+          "quote": "was written"
+        }
+      ]
+    },
+    {
+      "name": "a passive with an agent between two with none",
+      "text": "The plan was approved. The report was written by the team. The motion was rejected.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "report report NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "written write VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            "by by ADP 7 case",
+            "the the DET 7 det",
+            "team team NOUN 4 obl:agent",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "motion motion NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "rejected reject VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            15,
+            17
+          ],
+          "quote": "was rejected"
+        }
+      ]
+    },
+    {
+      "name": "a passive in each of two paragraphs",
+      "text": "The plan was approved.\n\nThe motion was rejected.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ]
+        ],
+        "p02": [
+          [
+            "The the DET 2 det",
+            "motion motion NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "rejected reject VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "was rejected"
+        }
+      ]
+    },
+    {
+      "name": "an adverb between the auxiliary and the verb",
+      "text": "The plan was approved. The report was quickly written.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "report report NOUN 5 nsubj:pass",
+            "was be AUX 5 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "quickly quickly ADV 5 advmod",
+            "written write VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 5 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            7,
+            10
+          ],
+          "quote": "was quickly written"
+        }
+      ]
+    },
+    {
+      "name": "two passives in ten clauses",
+      "text": "The plan was approved. The motion was rejected. It ran. It ran. It ran. It ran. It ran. It ran. It ran. It ran.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "motion motion NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "rejected reject VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            7,
+            9
+          ],
+          "quote": "was rejected"
+        }
+      ]
+    },
+    {
+      "name": "two passives in eleven clauses",
+      "text": "The plan was approved. The motion was rejected. It ran. It ran. It ran. It ran. It ran. It ran. It ran. It ran. It ran.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "motion motion NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "rejected reject VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "one passive is in the budget",
+      "text": "The plan was approved. It failed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "each passive has an agent",
+      "text": "The plan was approved by the board. The report was written by the team.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "approved approve VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            "by by ADP 7 case",
+            "the the DET 7 det",
+            "board board NOUN 4 obl:agent",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "report report NOUN 4 nsubj:pass",
+            "was be AUX 4 aux:pass Mood=Ind|Tense=Past|VerbForm=Fin",
+            "written write VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            "by by ADP 7 case",
+            "the the DET 7 det",
+            "team team NOUN 4 obl:agent",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "active clauses",
+      "text": "The board approved the plan. The team wrote the report.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "board board NOUN 3 nsubj",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 5 det",
+            "plan plan NOUN 3 obj",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "team team NOUN 3 nsubj",
+            "wrote write VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 5 det",
+            "report report NOUN 3 obj",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The plan was approved. The report was written. It failed.",
+      "hits": []
+    }
+  ]
+}

@@ -23,18 +23,25 @@ def filler (count : Nat) : String := " ".intercalate (List.replicate count "word
 
 /-! ## The number of hits that a budget permits -/
 
-#guard (Budget.count 2).allowed 0 = 2 && (Budget.count 2).allowed 5000 = 2
--- A rate permits `limit × words / per` hits, rounded up.
-#guard (Budget.rate 1 200).allowed 0 = 0
-#guard (Budget.rate 1 200).allowed 1 = 1
-#guard (Budget.rate 1 200).allowed 200 = 1
-#guard (Budget.rate 1 200).allowed 201 = 2
-#guard (Budget.rate 2 100).allowed 250 = 5
-#guard (Budget.rate 2 100).allowed 251 = 6
-#guard (Budget.rate 1 0).allowed 100 = 0
+-- The two numbers are the words and the clauses of the text.
+#guard (Budget.count 2).allowed 0 0 = 2 && (Budget.count 2).allowed 5000 100 = 2
+-- A rate permits `limit × words / per` hits, rounded up. It does not count the clauses.
+#guard (Budget.rate 1 200).allowed 0 9 = 0
+#guard (Budget.rate 1 200).allowed 1 9 = 1
+#guard (Budget.rate 1 200).allowed 200 9 = 1
+#guard (Budget.rate 1 200).allowed 201 9 = 2
+#guard (Budget.rate 2 100).allowed 250 9 = 5
+#guard (Budget.rate 2 100).allowed 251 9 = 6
+#guard (Budget.rate 1 0).allowed 100 9 = 0
+-- A share permits `limit × clauses / per` hits, rounded up. It does not count the words.
+#guard (Budget.share 1 10).allowed 5000 0 = 0 && (Budget.share 1 10).allowed 0 1 = 1
+#guard (Budget.share 1 10).allowed 0 10 = 1 && (Budget.share 1 10).allowed 0 11 = 2
+#guard (Budget.share 2 10).allowed 0 25 = 5 && (Budget.share 2 10).allowed 0 26 = 6
+#guard (Budget.share 1 0).allowed 0 100 = 0
 
 #guard (Budget.count 2).describe = "2 for each document"
 #guard (Budget.rate 1 200).describe = "1 for each 200 words"
+#guard (Budget.share 1 10).describe = "1 for each 10 clauses"
 
 /-! ## A rule with a budget gives findings only for the hits over the budget -/
 
@@ -144,15 +151,15 @@ def offByDefault : Rule := { Pack.styW02 with off := true }
    "STY-W09", "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-S07", "STY-S09",
    "STY-P01", "STY-P03", "STY-T01", "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-C02",
-   "STY-C07", "STY-F01", "STY-F02", "STY-F03", "STY-F04", "STY-F05", "STY-E01", "STY-E02",
-   "STY-E03", "STY-E04", "STY-Q03"]
+   "STY-C07", "STY-S10", "STY-S11", "STY-S13", "STY-F01", "STY-F02", "STY-F03", "STY-F04",
+   "STY-F05", "STY-E01", "STY-E02", "STY-E03", "STY-E04", "STY-Q03"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 
 /-! ## The packs -/
 
 #guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
-#guard Style.packs.map (·.rules.length) = [29, 0, 5, 4, 1]
+#guard Style.packs.map (·.rules.length) = [29, 3, 5, 4, 1]
 #guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
 -- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
 #guard Pack.format.rules.all (·.id.startsWith "STY-F")

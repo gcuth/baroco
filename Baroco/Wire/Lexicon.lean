@@ -147,22 +147,36 @@ def severityName : Style.Severity → String
   | .warn => "warn"
   | .note => "note"
 
-/-- The JSON form of a budget: `{"limit": 2}` for each document, or `{"limit": 1, "per": 200}`
-for each 200 words. -/
+/-- The JSON form of a budget: `{"limit": 2}` for each document, `{"limit": 1, "per": 200}`
+for each 200 words, or `{"limit": 1, "per": 10, "unit": "clauses"}` for each 10 clauses. -/
 def budgetJson : Style.Budget → Lean.Json
   | .count limit => Lean.Json.mkObj [("limit", limit)]
   | .rate limit per => Lean.Json.mkObj [("limit", limit), ("per", per)]
+  | .share limit per => Lean.Json.mkObj [("limit", limit), ("per", per), ("unit", "clauses")]
 
-/-- The budget at a cursor. -/
+/-- The budget at a cursor. The field `unit` says what the field `per` counts: `words`,
+which is also the unit with no field, or `clauses`. -/
 private def budget (cursor : Cursor) : Decoded Style.Budget := do
-  let fields ← cursor.object ["limit", "per"]
+  let fields ← cursor.object ["limit", "per", "unit"]
   let limit ← (← fields.required "limit").nat
-  match fields.optional "per" with
-  | none => pure (.count limit)
-  | some perCursor =>
+  let unit ← (fields.optional "unit").mapM fun unitCursor => do
+    let name ← unitCursor.string
+    unless name == "words" || name == "clauses" do
+      unitCursor.mustBe "\"words\" or \"clauses\""
+    pure (unitCursor, name)
+  match fields.optional "per", unit with
+  | none, none => pure (.count limit)
+  | none, some (unitCursor, _) =>
+    throw <| badRequest <|
+      s!"The field \"{unitCursor.path}\" needs the field \"per\": a budget for each " ++
+      "document has no unit."
+  | some perCursor, _ =>
     let per ← perCursor.nat
-    if per == 0 then perCursor.mustBe "a whole number of words that is 1 or more"
-    pure (.rate limit per)
+    let clauses := unit.any (·.2 == "clauses")
+    if per == 0 then
+      perCursor.mustBe <|
+        s!"a whole number of {if clauses then "clauses" else "words"} that is 1 or more"
+    pure (if clauses then .share limit per else .rate limit per)
 
 /-- The setting of one rule at a cursor. -/
 private def setting (cursor : Cursor) : Decoded Style.Setting := do

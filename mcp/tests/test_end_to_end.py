@@ -172,7 +172,6 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
         f"Not run, because the layer syntax is absent: {', '.join(absent)}.",
         f"Run without the layer syntax: {refined['syntax']}.",
         f"Run without the layer reading: {refined['reading']}.",
-        "The pack clarity has no rule in this build.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
     assert off == ["STY-F05"]

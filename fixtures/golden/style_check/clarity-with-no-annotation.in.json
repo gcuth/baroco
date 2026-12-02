@@ -1,0 +1,34 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The first plan was approved. The long report was written. An investigation of the fire took place. After the long and hard debate on the reform of the tax, the court agreed.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "4fbbbcbb666e67186fdf8fb6bc6ae409f361866573866964f94531834bf9961b",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 173,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "nominal": [
+          "investigation"
+        ],
+        "light": [
+          "take"
+        ],
+        "be": [
+          "was"
+        ]
+      }
+    }
+  }
+}

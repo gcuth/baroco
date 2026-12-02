@@ -214,4 +214,101 @@ def gerundFragments (doc : Doc) : List Hit :=
               why := "a sentence with a form in -ing as its root and no finite verb" }
         else none
 
+/-! ## Passive clauses with no agent -/
+
+/-- The hits of agentless passives: a passive clause whose head has no dependent with the
+relation `obl:agent`. The hit is the passive auxiliaries and the verb of the clause. A
+paragraph with no annotation gives no hit. -/
+def agentlessPassives (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      (clauseHeads parse.rows).filterMap fun clause =>
+        if isPassive parse.rows clause && (agentOf parse.rows clause).isNone then
+          let auxiliaries := (children parse.rows clause.word).filter (·.relation == .auxPass)
+          (spanOf (clause :: auxiliaries)).map fun span =>
+            { para := para.block.id, span, why := "a passive clause with no agent" }
+        else none
+
+/-! ## An action that is the subject of a light verb or of a copula -/
+
+/-- The name of the class of the lexicon with the nouns that name an action, such as
+`investigation` and `decision`. -/
+def nominalClass : String := "nominal"
+
+/-- The name of the class of the lexicon with the verbs that say little themselves, such as
+`make`, `take` and `give`. -/
+def lightClass : String := "light"
+
+/-- The name of the class of the lexicon with the forms of the verb `be`. -/
+def beClass : String := "be"
+
+/-- The verb of a clause that says little, with its kind: the head of the clause if it is a
+verb of the class `light`, or a copula. The copula is the head of the clause if it is a form
+of `be`, as in `the decision is that we go`, or the dependent of the head with the relation
+`cop`, as in `the decision was hard`. -/
+def weakVerb (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option (Row × String) :=
+  if clause.isVerb && inClass lexicon lightClass clause then some (clause, "light verb")
+  else if clause.isVerb && inClass lexicon beClass clause then some (clause, "copula")
+  else ((children rows clause.word).find? (·.relation == .cop)).map (·, "copula")
+
+/--
+The hits of hidden actions: a clause whose subject is a noun of the class
+`nominal`, where the verb of the clause is in the class `light` or is a
+copula, as in `an investigation of the fire took place`. The action is in the
+noun, and the verb says little.
+
+The hit is the words from the noun phrase of the subject to the verb or the
+copula. A paragraph with no annotation gives no hit.
+-/
+def hiddenActions (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      (clauseHeads rows).filterMap fun clause =>
+        (ownSubject rows clause).bind fun subject =>
+          if subject.upos == .noun && inClass doc.lexicon nominalClass subject then
+            (weakVerb doc.lexicon rows clause).bind fun (verb, kind) =>
+              (spanOf (verb :: nounPhrase rows subject)).map fun span =>
+                { para := para.block.id, span
+                  why := s!"the action noun \"{formKey subject.form}\" is the subject of " ++
+                    s!"the {kind} \"{formKey verb.form}\"" }
+          else none
+
+/-! ## A subject that starts late -/
+
+/-- The smallest number of words before the subject of a sentence that makes the subject
+late. -/
+def lateSubjectLimit : Nat := 12
+
+/--
+The hits of late subjects: a sentence where 12 words or more come before the
+subject of its root. The subject starts at the first word of its subtree. The
+count is the word count of a text: a punctuation mark is no word.
+
+The hit is the noun phrase of the subject. A sentence whose root has no
+subject is no hit, and a paragraph with no annotation gives no hit.
+-/
+def lateSubjects (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      (sentenceRows rows).filterMap fun sentence =>
+        (sentence.find? (·.head.isNone)).bind fun root =>
+          (ownSubject rows root).bind fun subject =>
+            (spanOf sentence).bind fun whole =>
+            (spanOf (subtree rows subject.word)).bind fun phrase =>
+              let before := wordCount <|
+                (para.words.drop whole.start).take (phrase.start - whole.start)
+              if before ≥ lateSubjectLimit then
+                (spanOf (nounPhrase rows subject)).map fun span =>
+                  { para := para.block.id, span
+                    why := s!"the subject starts after {before} words" }
+              else none
+
 end Baroco.Style
