@@ -90,6 +90,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "lexicon",
         "finding_set",
         "report",
+        "syntax_put",
     )
     for tool in tools:
         assert tool.description
@@ -401,6 +402,72 @@ async def test_report_sends_the_version_the_log_and_the_format(stub: Stub, works
     assert chosen.structured_content["request"]["format"] == "json"
     assert chosen.structured_content["request"]["min_severity"] == "warn"
     assert len(store.load_log(workspace, handle)) == 3  # noqa: PLR2004
+
+
+# A stand-in for `baroco` that accepts each annotation, with one new finding.
+ACCEPT = """
+import json, sys
+request = json.load(sys.stdin)
+kept = {name: request[name] for name in ("reader", "para", "conllu")}
+print(json.dumps({
+    "schema": "baroco/0.1",
+    "accepted": True,
+    "text": "Accepted.",
+    "request": request,
+    "annotation": kept,
+    "append": [{"id": "F-0002", "key": "fedcba9876543210"}],
+}))
+"""
+
+# A stand-in for `baroco` that rejects each annotation for an error of a check.
+REFUSE = """
+import json
+response = {"schema": "baroco/0.1", "accepted": False, "text": "Rejected.", "append": []}
+print(json.dumps(response))
+"""
+
+
+async def test_syntax_put_stores_the_annotation_and_the_new_findings(
+    stub: Stub, workspace: Path
+) -> None:
+    """An accepted annotation goes to its file, and its new findings go to the log."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    arguments = {"doc": handle, "para": "p01", "reader": "s1", "conllu": "1\tA\n"}
+    async with Client(server.build_server(settings(stub(ACCEPT), workspace))) as client:
+        result = await client.call_tool("syntax_put", arguments)
+    assert not result.is_error
+    assert text_of(result) == "Accepted."
+    request = result.structured_content["request"]
+    assert (request["para"], request["reader"], request["conllu"]) == ("p01", "s1", "1\tA\n")
+    assert (request["source"], request["log"]) == (
+        "A b.",
+        [{"id": "F-0001", "key": "0123456789abcdef"}],
+    )
+    assert "doc" not in request
+    # The fields for the workspace are not in the result.
+    assert "annotation" not in result.structured_content
+    assert "append" not in result.structured_content
+    path = store.version_dir(workspace, handle) / "syntax" / "s1" / "p01.conllu"
+    assert path.read_text(encoding="utf-8") == "1\tA\n"
+    assert [record["id"] for record in store.load_log(workspace, handle)] == ["F-0001", "F-0002"]  # type: ignore[index, call-overload]
+
+
+async def test_syntax_put_stores_nothing_for_a_rejected_annotation(
+    stub: Stub, workspace: Path
+) -> None:
+    """An annotation with an error is a result, and the workspace does not change."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    arguments = {"doc": handle, "para": "p01", "reader": "s1", "conllu": "1\tA\n"}
+    async with Client(server.build_server(settings(stub(REFUSE), workspace))) as client:
+        result = await client.call_tool("syntax_put", arguments)
+    assert not result.is_error
+    assert result.structured_content["accepted"] is False
+    assert not (store.version_dir(workspace, handle) / "syntax").exists()
+    assert len(store.load_log(workspace, handle)) == 1
 
 
 # ---------------------------------------------------------------- settings

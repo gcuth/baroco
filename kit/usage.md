@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The checks that need a syntax annotation or a reading are not available yet.
+This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The build also takes the syntax annotation of a paragraph and validates it. The style rules do not read an annotation yet, and the checks that need a reading are not available yet.
 
 ## Order of calls
 
@@ -16,6 +16,8 @@ This build has the checks that need no annotation: it cuts a draft into paragrap
 6. `report` with the handle, for every finding with its decision.
 7. After a change of the draft, `doc_revise` with the handle and the whole revised text. The result has the handle of the next version, for example `essay-3f9a@v002`. Give this handle to each later call.
 8. `doc_status` with the handle, at any time, to see what is done and which call is next.
+
+A syntax annotation is the work of a reader, paragraph by paragraph: `words` for the word table of a paragraph, and then `syntax_put` with the annotation of that paragraph. The section "Syntax annotations" says how.
 
 ## Tools
 
@@ -30,6 +32,7 @@ This build has the checks that need no annotation: it cuts a draft into paragrap
 | `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register. `put`: the record of the decisions |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the waivers, the lexicon overrides, and the words with a register and who decided each one |
+| `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation |
 
 ## Findings
 
@@ -116,6 +119,56 @@ A finding that is in the two versions keeps its id and its decision. A finding i
 ## Words
 
 The server fixes the words of each paragraph. A paragraph has an id: `p01`, `p02`, and so on. A word has a number in its paragraph; the first word has the number 0. A punctuation mark is a word in this sense, but it does not count in a word count. A contraction such as `don't` is two words: `do` and `n't`. A hyphenated compound is one word.
+
+## Syntax annotations
+
+A syntax annotation gives each word of a paragraph its lemma, its part of speech, its features, its head and its relation, as a treebank of Universal Dependencies does. A reader makes it: a model session, a parser or a person. The reader has a name, for example `s1`: lower-case letters, digits and hyphens, with a letter first.
+
+For each paragraph:
+
+1. Call `words` for the word table of the paragraph.
+2. Write one row for each word, in order, with the form of the word exactly as the table has it. Do not correct a form, and do not cut a word in another way. A contraction is two words in the table, and a word with a hyphen is one word.
+3. Call `syntax_put` with the handle of the last version, the paragraph id, the name of the reader and the rows.
+4. If the annotation is rejected, correct the rows that the findings name, and send the whole annotation again.
+
+The rows are CoNLL-U text. A row has ten columns with a tab between each two of them, and no spaces in their place: the id of the word in its sentence, the form, the lemma, the part of speech, `_`, the features or `_`, the id of the head, the relation, `_`, and `_`. A blank line ends a sentence, and the ids start again at 1 in each sentence. The head of the root of a sentence is 0. A line that starts with `#` is a comment. A range line such as `2-3` can give the form of a token of two words.
+
+```
+1	It	it	PRON	_	_	4	nsubj	_	_
+2	does	do	AUX	_	Mood=Ind|Tense=Pres|VerbForm=Fin	4	aux	_	_
+3	n't	not	PART	_	_	4	advmod	_	_
+4	follow	follow	VERB	_	VerbForm=Inf	0	root	_	_
+5	.	.	PUNCT	_	_	4	punct	_	_
+```
+
+The parts of speech are the 17 tags of Universal Dependencies, such as `NOUN`, `VERB`, `AUX` and `PUNCT`. The relations are the 37 universal relations, such as `nsubj`, `obj` and `obl`, and the subtypes for English, such as `nsubj:pass`, `aux:pass`, `obl:agent`, `acl:relcl`, `nmod:poss` and `compound:prt`. Give each verb and each auxiliary the feature `VerbForm`, and each finite verb the feature `Tense`.
+
+Where a careful reader could attach a word in a second way, record the second analysis in the last column: `Alt=<head>:<relation>:live`. Write `remote` in the place of `live` for an analysis that is possible but not probable.
+
+An error rejects the annotation, and the server does not store it:
+
+| Check | The rows must be such that |
+|---|---|
+| `SYN-ECHO` | each row has the form of its word, character for character |
+| `SYN-COVER` | the rows cover each word of the paragraph, in order, once |
+| `SYN-ROOT` | each sentence has one root |
+| `SYN-CYCLE` | each head is a row of the sentence and not the row itself, and no heads make a cycle |
+| `SYN-LABEL` | each part of speech and each relation is in the lists |
+
+The findings of a rejected annotation have no id: they are not findings of the document. A text with a fault of the form, such as spaces in the place of tabs, is an error of the tool, and its text names each line with a fault.
+
+An accepted annotation can have warnings and notes. They are findings of the document, with ids, and `finding_set` records a decision about each of them.
+
+| Check | Severity | Meaning |
+|---|---|---|
+| `SYN-LABEL` | note | a relation has a subtype that is not in the list; the checks read the relation with no subtype |
+| `SYN-FEAT` | warn | a verb or an auxiliary has no feature `VerbForm`, or a finite verb has no feature `Tense` |
+| `SYN-PUNCT` | warn | a punctuation mark is the head of a word |
+| `SYN-ESCAPE` | warn | more than 2 words in 100 of the paragraph have the tag `X` or the relation `dep` |
+| `SYN-NONPROJ` | note | a word between a word and its head is not below that head: an arc crosses a different arc |
+| `SYN-LONG` | note | a sentence has more than 60 words: its annotation is less reliable |
+
+An accepted annotation replaces the earlier annotation of the paragraph by the same reader. `syntax_put` takes the handle of the last version only. A paragraph with no word, such as a paragraph that is one code span, has no annotation.
 
 ## Rules for every tool
 

@@ -8,7 +8,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 Milestones M0 (skeleton) and M1 (words and lexical style) are complete. This build has tier T0, which needs no annotation by a model: `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
 
-The work on milestone M2 (syntax and structural style) is in progress. The executable has the subcommand `syntax_put`, which validates the syntax annotation of a paragraph; the MCP server has no tool for it yet, and no style rule reads an annotation yet. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+The work on milestone M2 (syntax and structural style) is in progress. `syntax_put` validates the syntax annotation of a paragraph by a reader, and the workspace stores an accepted annotation. No style rule reads an annotation yet. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about half a second; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of the milestone.
 
@@ -133,7 +133,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records`, `append` and `local` as structured content: these three fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local` and `annotation` as structured content: these four fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Markdown
 
@@ -354,6 +354,8 @@ The checks run in this order. Each finding points at words of the paragraph and 
 
 `SYN-ECHO` and `SYN-COVER` come from an edit report: a shortest list of the words with no row, the rows of no word and the rows with a form that is not the form of their word. If the forms of the rows are not the words of the paragraph, a row has no sure place, so the other checks do not run. `Baroco/Syntax/Edit.lean` follows the token diff of StoryLangLib.
 
+The MCP tool `syntax_put` takes the handle of the last version of a document in the field `doc`, with `para`, `reader` and `conllu`.
+
 An annotation with an error is rejected: the response has `accepted: false`, and its findings say which rows to correct. These findings have no id, and the findings log gets no record. An annotation with no error is accepted. Its warnings and its notes are findings of the document, with ids and decisions as the findings of the style rules have them. The field `annotation` of the response holds the text for the workspace: the text of the request with a line feed after each line and with no blank line at its end.
 
 ## Golden tests
@@ -384,15 +386,19 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
       source.md                the source, byte for byte
       blocks.json              layer L0
       p01.words.json ...       layer L1, one file for each paragraph
+      syntax/<reader>/p01.conllu ...
+                               layer L2: the annotation of a paragraph by a reader
       findings.jsonl           the findings log: findings and decisions; it only grows
     v002/ ...                  the next version, with the same files
   lexicon/local.json           the local lexicon: the decisions for this workspace
   log/calls.jsonl              one record for each tool call
 ```
 
-The executable makes each record, with its SHA-256 stamp. The server writes records, reads them and compares them. A record file is indented JSON, so the workspace suits version control.
+The executable makes each record, with its SHA-256 stamp, and the text of each annotation. The server writes them, reads them and compares them. A record file is indented JSON and an annotation is CoNLL-U text, so the workspace suits version control.
 
-A document has one line of versions. `doc_revise` takes the last version only, and the server writes the files of a new version in one step: they go to a directory with another name, which then gets the name of the version. No later call changes the source or a layer record of a version. The findings log of a new version starts with the records of the log of the version before it.
+A document has one line of versions. `doc_revise` takes the last version only, and the server writes the files of a new version in one step: they go to a directory with another name, which then gets the name of the version. No later call changes the source, the blocks or the records of the words of a version. The findings log of a new version starts with the records of the log of the version before it.
+
+`syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 

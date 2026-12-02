@@ -19,6 +19,7 @@ from mcp.types import (
 )
 
 from baroco_mcp import procs, server, store
+from tests import oracle
 from tests.helpers import PENDING_TOOLS, settings
 
 pytestmark = pytest.mark.anyio
@@ -313,7 +314,7 @@ async def test_doc_revise_takes_the_last_version_only(tmp_path: Path) -> None:
     later = revised.structured_content["doc"]
     assert [para["status"] for para in revised.structured_content["paras"]] == ["unchanged", "new"]
     for result, expected in (
-        (again, f'is not the last version of the document. Revise "{later}".'),
+        (again, f'is not the last version of the document. The last version is "{later}".'),
         (both, "Give the text of the draft or the path of its file, not both."),
         (unknown, 'There is no document "essay-0000". Call doc_open first.'),
         (empty, "The text has no paragraph."),
@@ -602,6 +603,121 @@ async def test_a_technical_term_of_the_local_lexicon_is_exempt(tmp_path: Path) -
     ]
     assert [item["quote"] for item in after.structured_content["findings"]] == ["paradigm"]
     assert after.structured_content["findings"][0]["id"] == "F-0002"
+
+
+# ---------------------------------------------------------------- syntax annotations
+
+
+def annotations(workspace: Path, handle: str) -> dict[str, str]:
+    """Return the text of each annotation of a version, by its path under `syntax`."""
+    directory = store.version_dir(workspace, handle) / "syntax"
+    return {
+        str(path.relative_to(directory)): path.read_text(encoding="utf-8")
+        for path in directory.rglob("*.conllu")
+    }
+
+
+async def test_syntax_put_stores_an_accepted_annotation(tmp_path: Path) -> None:
+    """An accepted annotation is a file of the version.
+
+    Its warnings and its notes are findings of the log. The same annotation
+    again changes nothing.
+    """
+    arguments = {"para": "p01", "reader": "s1", "conllu": oracle.REMARKED}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        first = await client.call_tool("syntax_put", {"doc": handle, **arguments})
+        log = store.load_log(tmp_path, handle)
+        second = await client.call_tool("syntax_put", {"doc": handle, **arguments})
+    content = first.structured_content
+    assert (content["accepted"], content["sentences"], content["rows"]) == (True, 2, 6)
+    assert [item["check"] for item in content["findings"]] == [
+        "SYN-LABEL",
+        "SYN-FEAT",
+        "SYN-ESCAPE",
+    ]
+    assert all(item["readers"] == ["s1"] for item in content["findings"])
+    assert "annotation" not in content
+    assert "append" not in content
+    assert annotations(tmp_path, handle) == {"s1/p01.conllu": oracle.REMARKED}
+    recorded = [record["id"] for record in log if isinstance(record, dict) and "id" in record]
+    assert [item["id"] for item in content["findings"]] == recorded[-3:]
+    assert second.structured_content == content
+    assert store.load_log(tmp_path, handle) == log
+
+
+async def test_syntax_put_stores_no_annotation_with_an_error(tmp_path: Path) -> None:
+    """An annotation with an error is a result that names the rows to correct.
+
+    The workspace takes the corrected annotation, with line feeds and with no
+    blank line at its end.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        log = store.load_log(tmp_path, handle)
+        refused = await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p02", "reader": "s1", "conllu": oracle.UNSPLIT}
+        )
+        nothing = (annotations(tmp_path, handle), store.load_log(tmp_path, handle))
+        corrected = await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p02", "reader": "s1", "conllu": oracle.RANGED}
+        )
+    assert not refused.is_error
+    content = refused.structured_content
+    assert content["accepted"] is False
+    assert [(item["check"], item["span"], item["quote"]) for item in content["findings"]] == [
+        ("SYN-COVER", [1, 2], "does"),
+        ("SYN-ECHO", [2, 3], "n't"),
+    ]
+    assert all("id" not in item for item in content["findings"])
+    (block,) = refused.content
+    assert isinstance(block, TextContent)
+    assert block.text.startswith("Rejected the annotation of p02 by the reader s1: 2 errors.")
+    assert nothing == ({}, log)
+    assert corrected.structured_content["accepted"] is True
+    stored = annotations(tmp_path, handle)["s1/p02.conllu"]
+    assert stored == oracle.RANGED.replace("\r\n", "\n").rstrip("\n") + "\n"
+    assert stored.startswith("# text = It doesn't follow.\n1\tIt\t")
+
+
+async def test_syntax_put_refuses_what_it_cannot_validate(tmp_path: Path) -> None:
+    """A call that the server cannot use is an error, and the workspace stores nothing.
+
+    The cases are a text that is not CoNLL-U text, a paragraph that the
+    document does not have, a name that is not the name of a reader, and a
+    version that is not the last one.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        good = {"doc": handle, "para": "p01", "reader": "s1", "conllu": oracle.ANNOTATED}
+        results = [
+            await client.call_tool("syntax_put", good | {"conllu": oracle.NOT_CONLLU}),
+            await client.call_tool("syntax_put", good | {"para": "p09"}),
+            await client.call_tool("syntax_put", good | {"reader": "Reader 1"}),
+        ]
+        revised = await client.call_tool(
+            "doc_revise", {"doc": handle, "text": oracle.SYNTAX_DRAFT.source + "\nOne more.\n"}
+        )
+        results.append(await client.call_tool("syntax_put", good))
+        later = revised.structured_content["doc"]
+        accepted = await client.call_tool("syntax_put", good | {"doc": later})
+    expected = [
+        'The field "conllu" is not correct CoNLL-U text. Lines with a fault: 5.\nLine 1: ',
+        'There is no paragraph "p09". The paragraphs are: p01, p02.',
+        'The field "reader" must be the name of a reader',
+        f'is not the last version of the document. The last version is "{later}".',
+    ]
+    for result, text in zip(results, expected, strict=True):
+        assert result.is_error
+        (problem,) = result.content
+        assert isinstance(problem, TextContent)
+        assert text in problem.text
+    assert annotations(tmp_path, handle) == {}
+    assert accepted.structured_content["accepted"] is True
+    assert annotations(tmp_path, later) == {"s1/p01.conllu": oracle.ANNOTATED}
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

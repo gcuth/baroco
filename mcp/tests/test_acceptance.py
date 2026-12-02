@@ -27,6 +27,19 @@ WORDS = 5000
 SECONDS = 2.0
 """The time limit of the performance condition."""
 
+TOOLS = {
+    "guide",
+    "doc_open",
+    "doc_revise",
+    "doc_status",
+    "words",
+    "style_check",
+    "lexicon",
+    "finding_set",
+    "report",
+}
+"""The tools of the milestone."""
+
 
 def long_draft() -> str:
     """Return a draft of more than 5,000 words: paragraphs of sentences of common words.
@@ -84,7 +97,8 @@ async def test_a_session_uses_each_tool_of_the_milestone(tmp_path: Path) -> None
                 name, arguments
             )
         tools = [tool.name for tool in (await client.list_tools()).tools]
-    assert {name.split()[0] for name in results} == set(tools)
+    assert {name.split()[0] for name in results} == TOOLS
+    assert set(tools) >= TOOLS
     assert not [name for name, result in results.items() if result.is_error]
     (report,) = results["report"].content
     assert isinstance(report, TextContent)

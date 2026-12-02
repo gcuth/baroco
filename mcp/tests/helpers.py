@@ -8,7 +8,7 @@ REPO = Path(__file__).resolve().parents[2]
 BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
 LEXICON = REPO / "lexicon"
 
-PENDING_TOOLS: frozenset[str] = frozenset({"syntax_put"})
+PENDING_TOOLS: frozenset[str] = frozenset()
 """The subcommands of the executable that the server does not yet offer as tools."""
 
 

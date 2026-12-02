@@ -4,17 +4,19 @@ Each tool is one subcommand of the `baroco` executable, with the same name.
 A tool reads from the workspace what the subcommand needs, sends one request,
 and stores in the workspace what the response has for it: the layer records
 in the field `records`, the new records of the findings log in the field
-`append`, and the local lexicon in the field `local`. The result of the tool
-is the field `text` for the reader, and the response without these three
-fields as structured content. An error of the tool
-carries the text that says how to correct the input.
+`append`, the local lexicon in the field `local`, and the syntax annotation
+of a paragraph in the field `annotation`. The result of the tool is the field
+`text` for the reader, and the response without these four fields as
+structured content. An error of the tool carries the text that says how to
+correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
 
-The tools are in four groups: the tools that make a version of a document,
-the tools that only read, the tool for the lexicon, and the tools that give
-findings and record decisions about them.
+The tools are in five groups: the tools that make a version of a document,
+the tools that only read, the tool for the lexicon, the tools that give
+findings and record decisions about them, and the tools that take the layers
+of a reader.
 """
 
 import functools
@@ -48,10 +50,11 @@ TOOLS = (
     "lexicon",
     "finding_set",
     "report",
+    "syntax_put",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
-STORED = frozenset({"records", "append", "local"})
+STORED = frozenset({"records", "append", "local", "annotation"})
 """The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
@@ -511,6 +514,57 @@ def finding_tools(context: Context) -> list[Tool]:
     return [style_check, finding_set, report]
 
 
+def reader_tools(context: Context) -> list[Tool]:
+    """Return the tools that take the layers of a reader."""
+    chosen, writing = context.settings, context.writing
+    binary, workspace = chosen.binary, chosen.workspace
+
+    @tool
+    async def syntax_put(doc: str, para: str, reader: str, conllu: str) -> CallToolResult:
+        """Give the syntax annotation of one paragraph, and get the result of its validation.
+
+        Annotate the words of the paragraph as a treebank of Universal
+        Dependencies does. Get the words from the tool `words`, and give one
+        row to each word, with its form exactly as it is there. The result
+        says if the annotation is accepted. An annotation with an error is not
+        stored: correct the rows that the findings name, and send the whole
+        annotation again. An accepted annotation replaces the earlier
+        annotation of the paragraph by the same reader. Its warnings and its
+        notes are findings of the document.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            para: The id of the paragraph, for example `p01`.
+            reader: The name of the reader who made the annotation, for example `s1`:
+                lower-case letters, digits and hyphens, with a letter first.
+            conllu: The annotation as CoNLL-U text. A row has ten columns with a tab
+                between each two of them: ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD,
+                DEPREL, DEPS, MISC. A blank line ends a sentence, and the ids start
+                again at 1 in each sentence. The head 0 is the root. A range line such
+                as `2-3` gives the form of a token of two words. The column MISC can
+                give a second analysis: `Alt=<head>:<relation>:<live|remote>`.
+
+        """
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "log": store.load_log(workspace, doc),
+                "para": para,
+                "reader": reader,
+                "conllu": conllu,
+            }
+            response = await ask(binary, "syntax_put", request)
+            if "annotation" in response:
+                store.save_annotation(
+                    workspace, doc, cast("Mapping[str, JSON]", response["annotation"])
+                )
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    return [syntax_put]
+
+
 def build_server(chosen: Settings) -> MCPServer:
     """Return the server for some settings."""
     server = MCPServer(
@@ -525,6 +579,7 @@ def build_server(chosen: Settings) -> MCPServer:
         *reading_tools(context),
         *lexicon_tools(context),
         *finding_tools(context),
+        *reader_tools(context),
     ]
     tools = {made_tool.__name__: made_tool for made_tool in made}
     for name in TOOLS:

@@ -7,17 +7,20 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/source.md
     docs/<doc-id>/v001/blocks.json
     docs/<doc-id>/v001/p01.words.json
+    docs/<doc-id>/v001/syntax/<reader>/p01.conllu
     docs/<doc-id>/v001/findings.jsonl
     docs/<doc-id>/v002/...
     lexicon/local.json
     log/calls.jsonl
 
-The executable makes each record, with its SHA-256 stamp. This module only
-writes records, reads them and compares them.
+The executable makes each record, with its SHA-256 stamp, and the text of
+each annotation. This module only writes them, reads them and compares them.
 
 A document has one line of versions: `v001`, `v002`, and so on. A version is
-written once, in one step, and no later call changes its source or its layer
-records. Its findings log only grows.
+written once, in one step, and no later call changes its source, its blocks
+or the records of its words. A reader adds the syntax annotation of a
+paragraph, or replaces the one that the same reader gave before. The findings
+log only grows.
 """
 
 import json
@@ -88,6 +91,12 @@ RECORD_NAME = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*")
 VERSION_NAME = re.compile(r"v[0-9]{3,}")
 """The form of the name of the directory of a version."""
 
+READER_NAME = re.compile(r"[a-z][a-z0-9-]*")
+"""The form of the name of a reader."""
+
+PARA_ID = re.compile(r"p[0-9]{2,}")
+"""The form of the id of a paragraph."""
+
 
 class StoreError(Exception):
     """The workspace cannot give what a call needs. The message says how to correct the call."""
@@ -140,7 +149,10 @@ def require_last_version(root: Path, handle: str) -> None:
     last = _versions(directory.parent)[-1]
     if last != directory.name:
         doc, _ = _handle_parts(handle)
-        message = f'"{handle}" is not the last version of the document. Revise "{doc}@{last}".'
+        message = (
+            f'"{handle}" is not the last version of the document. '
+            f'The last version is "{doc}@{last}".'
+        )
         raise StoreError(message)
 
 
@@ -257,6 +269,32 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
         raise StoreError(message)
     log = [*load_log(root, before), *cast("Sequence[JSON]", response["append"])]
     _save_version(directory, text, _records(response), log)
+
+
+def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> None:
+    """Write the syntax annotation of a paragraph by a reader.
+
+    `annotation` is the field `annotation` of a response of `syntax_put`: the
+    name of the reader, the id of the paragraph and the text. The text
+    becomes the file `syntax/<reader>/<para>.conllu` of the version. It
+    replaces an annotation of the same paragraph by the same reader. To write
+    the same annotation again changes nothing.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or the name of the reader or the id of the paragraph is
+            not safe as the name of a file.
+
+    """
+    reader, para = str(annotation["reader"]), str(annotation["para"])
+    directory = version_dir(root, handle)
+    if READER_NAME.fullmatch(reader) is None or PARA_ID.fullmatch(para) is None:
+        message = (
+            f'The executable gave the reader "{reader}" and the paragraph "{para}", which are '
+            "not the names of an annotation."
+        )
+        raise StoreError(message)
+    _write(directory / "syntax" / reader / f"{para}.conllu", str(annotation["conllu"]).encode())
 
 
 def load_source(root: Path, handle: str) -> str:

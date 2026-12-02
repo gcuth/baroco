@@ -421,7 +421,9 @@ def test_only_the_last_version_can_be_revised(tmp_path: Path) -> None:
     store.require_last_version(tmp_path, before)
     store.save_revision(tmp_path, before, response, text)
     store.require_last_version(tmp_path, str(response["doc"]))
-    expected = re.escape(f'is not the last version of the document. Revise "{response["doc"]}".')
+    expected = re.escape(
+        f'is not the last version of the document. The last version is "{response["doc"]}".'
+    )
     with pytest.raises(store.StoreError, match=expected):
         store.require_last_version(tmp_path, before)
     with pytest.raises(store.StoreError, match="There is no document"):
@@ -436,7 +438,7 @@ def test_versions_are_in_the_order_of_their_numbers(tmp_path: Path) -> None:
         (document / name).mkdir()
     last = before.replace("@v001", "@v1000")
     store.require_last_version(tmp_path, last)
-    with pytest.raises(store.StoreError, match=re.escape(f'Revise "{last}".')):
+    with pytest.raises(store.StoreError, match=re.escape(f'The last version is "{last}".')):
         store.require_last_version(tmp_path, before.replace("@v001", "@v999"))
     expected = re.escape('has no version "v002". Its versions are: v001, v999, v1000.')
     with pytest.raises(store.StoreError, match=expected):
@@ -524,3 +526,66 @@ def test_save_local_lexicon_writes_the_document_of_the_workspace(tmp_path: Path)
     store.save_local_lexicon(tmp_path, later)
     assert json.loads(path.read_text(encoding="utf-8")) == later
     assert not list(tmp_path.rglob("*.tmp"))
+
+
+# ---------------------------------------------------------------- annotations
+
+ANNOTATION = "1\tIt\tit\tPRON\t_\t_\t0\troot\t_\t_\n"
+
+
+def test_save_annotation_writes_the_file_of_the_reader_and_the_paragraph(tmp_path: Path) -> None:
+    """An annotation is the file `syntax/<reader>/<para>.conllu` of the version, byte for byte."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    store.save_annotation(tmp_path, handle, {"reader": "s1", "para": "p02", "conllu": ANNOTATION})
+    path = store.version_dir(tmp_path, handle) / "syntax" / "s1" / "p02.conllu"
+    assert path.read_bytes() == ANNOTATION.encode()
+    assert sorted(item.name for item in path.parent.iterdir()) == ["p02.conllu"]
+
+
+def test_save_annotation_replaces_the_annotation_of_the_same_reader(tmp_path: Path) -> None:
+    """A later annotation of a paragraph by a reader replaces the earlier one.
+
+    Another reader has another file. To write the same annotation again changes nothing.
+    """
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    directory = store.version_dir(tmp_path, handle) / "syntax"
+    later = ANNOTATION.replace("PRON", "NOUN")
+    for reader, content in (("s1", ANNOTATION), ("s1", later), ("s1", later), ("parser", "")):
+        store.save_annotation(
+            tmp_path, handle, {"reader": reader, "para": "p01", "conllu": content}
+        )
+    assert sorted(str(path.relative_to(directory)) for path in directory.rglob("*.conllu")) == [
+        "parser/p01.conllu",
+        "s1/p01.conllu",
+    ]
+    assert (directory / "s1" / "p01.conllu").read_text(encoding="utf-8") == later
+    assert (directory / "parser" / "p01.conllu").read_bytes() == b""
+
+
+@pytest.mark.parametrize(
+    ("reader", "para"),
+    [("../s1", "p01"), ("s1", "../p01"), ("S1", "p01"), ("", "p01"), ("s1", "1"), ("s1/x", "p01")],
+)
+def test_save_annotation_refuses_a_name_that_is_not_safe(
+    tmp_path: Path, reader: str, para: str
+) -> None:
+    """The name of a reader and the id of a paragraph become the names of a directory and a file."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    with pytest.raises(store.StoreError, match="not the names of an annotation"):
+        store.save_annotation(
+            tmp_path, str(response["doc"]), {"reader": reader, "para": para, "conllu": ANNOTATION}
+        )
+    assert not (store.version_dir(tmp_path, str(response["doc"])) / "syntax").exists()
+
+
+def test_save_annotation_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """An annotation is for a version of a document of the workspace."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_annotation(
+            tmp_path, "essay-0000@v001", {"reader": "s1", "para": "p01", "conllu": ANNOTATION}
+        )
