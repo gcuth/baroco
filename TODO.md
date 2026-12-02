@@ -180,7 +180,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.2** (v0.47.3) `Wire/Conllu.lean`: CoNLL-U text to raw rows: ten columns, comments, sentences, range lines, `Alt=<head>:<relation>:<live|remote>` in MISC. Errors name the line.
 - [x] **M2.3** (v0.47.4) `Syntax/Row.lean`: typed rows; sentence-local ids to paragraph word ids.
 - [x] **M2.4** (v0.47.5) `Syntax/Edit.lean`: the edit report for the forms of the rows against the words of the paragraph (port of the token diff, total and structural).
-- [ ] **M2.5** `Syntax/Wf.lean`, errors: `SYN-ECHO` and `SYN-COVER` from the edit report, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
+- [x] **M2.5** (v0.47.6) `Syntax/Wf.lean`, errors: `SYN-ECHO` and `SYN-COVER` from the edit report, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
 - [ ] **M2.6** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
 - [ ] **M2.7** Ten malformed files, each with the expected check and word id.
 - [ ] **M2.8** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.

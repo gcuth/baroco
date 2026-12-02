@@ -43,6 +43,7 @@ import Baroco.Style.Sentences
 import Baroco.Syntax.Edit
 import Baroco.Syntax.Row
 import Baroco.Syntax.UD
+import Baroco.Syntax.Wf
 import Baroco.Version
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli
