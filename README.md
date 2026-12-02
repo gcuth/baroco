@@ -28,7 +28,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `scripts/` | the check script and the version script |
-| `LICENSES/` | the notices of third-party material |
+| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon), and the Unicode Character Database (tables of the check for NFC) |
 
 ## Build
 
@@ -159,6 +159,8 @@ A block of text has inline spans. `Baroco/Source/Inline.lean` finds them.
 The rules of the scanner are simple to state. A backslash before a punctuation mark makes the mark plain text. No space follows the opening delimiter of emphasis, and no space is before the closing delimiter. A delimiter `_` inside a word is plain text, and so is a run of three delimiters or more. The text of a link is scanned by itself, so emphasis does not go across the end of a link. Markup that is not complete is plain text, and the tokenizer reads it.
 
 The segmenter and the inline scanner can be wrong, so their result is not on trust. `Cover.check` in `Baroco/Source/Cover.lean` is a small function that reads the result as data and does not call them. It accepts a result only if the blocks are the slices of the source at their byte ranges and each byte outside them is whitespace; if each byte of a block of text is in one token, in one stretch of markup, or is whitespace; if the words of each token make up the token; if each typed span has the shape of its type; and if no two spans cross. Each fault gives the finding `SRC-COVER`, an error that blames the tool. The kernel evaluates the check.
+
+The server does not change a character of a draft. A draft that is not in Unicode Normalization Form C can have one word in two forms, and such a word does not match its entry in the lexicon. `Baroco/Source/Nfc.lean` runs the quick check of Unicode Standard Annex #15, which has three results. A draft that is not in NFC, or that is possibly not in it, gives the finding `SRC-NFC`, a note about the document as a whole that names the first character with the fault. The result "possibly" is for a character that can combine with the character before it, such as a combining accent: only the normalization itself decides such a text, and the library does not have its tables. The two tables of the quick check are in `Baroco/Source/NfcData.lean`. This module is generated: `uv run python -m tests.unicode_tables` in the directory `mcp` writes it from the Unicode data of Python, and a test compares the two. The tables are of Unicode 14.0, so a character of a later version is read as a character with no fault.
 
 Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. In CommonMark, a code block or a comment with no end goes on to the end of the source, and text after the end of a comment on its line is in the block of the comment. The checks do not read these lines, so each of these blocks gives the finding too. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
 

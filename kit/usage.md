@@ -90,6 +90,8 @@ The checks do not read a code block or an HTML comment. They also do not read a 
 
 A code block that no fence closes and a comment that no `-->` closes go on to the end of the draft, and text after the end of a comment on its line is in the block of the comment. The checks do not read these lines, and each of these blocks gives the finding `SRC-UNSUPPORTED` too. Close the block, or put the text on a line of its own.
 
+The finding `SRC-NFC` is a note: the draft is not in Unicode NFC, or it is possibly not in it. For example, the letter `é` is the letter `e` and a combining accent. A word in such a form does not match its entry in the lexicon. Convert the draft to NFC.
+
 The finding `SRC-COVER` means that the server cut the source wrongly. It is a fault of the tool and not of the text: set the blame `tool` and report it.
 
 ## Words

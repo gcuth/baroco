@@ -1,0 +1,577 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-bb95@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 15
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "text": "Opened doc-bb95@v001: 1 paragraph, 15 words.\np01: 15 words\nSource: 1 finding.\nStyle: 0 findings from 35 rules.\nF-0001 SRC-NFC note: The text is possibly not in Unicode NFC. The character U+0301 at the byte 8 can combine with the character before it.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "bb95dd651d1c3b25864e1b6b5d3ca4fda0b90f66beb9b29abdcbd9f72934532a",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 67,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "1d11fc72947511ccf752e88f8fc601738f3d728f7465fe04f708e1285f1ea794",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "cafe\u0301",
+          "start": 4,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "on",
+          "start": 11,
+          "end": 13
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 14,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "corner",
+          "start": 18,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": "of",
+          "start": 25,
+          "end": 27
+        },
+        {
+          "i": 6,
+          "form": "the",
+          "start": 28,
+          "end": 31
+        },
+        {
+          "i": 7,
+          "form": "street",
+          "start": 32,
+          "end": 38
+        },
+        {
+          "i": 8,
+          "form": "is",
+          "start": 39,
+          "end": 41
+        },
+        {
+          "i": 9,
+          "form": "open",
+          "start": 42,
+          "end": 46
+        },
+        {
+          "i": 10,
+          "form": "for",
+          "start": 47,
+          "end": 50
+        },
+        {
+          "i": 11,
+          "form": "most",
+          "start": 51,
+          "end": 55
+        },
+        {
+          "i": 12,
+          "form": "of",
+          "start": 56,
+          "end": 58
+        },
+        {
+          "i": 13,
+          "form": "the",
+          "start": 59,
+          "end": 62
+        },
+        {
+          "i": 14,
+          "form": "day",
+          "start": 63,
+          "end": 66
+        },
+        {
+          "i": 15,
+          "form": ".",
+          "start": 66,
+          "end": 67
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "cafe\u0301"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "on"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "corner"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "of"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "the"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "street"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "is"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "open"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "for"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "most"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "of"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "the"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "day"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "221b48d1df6fde14",
+      "check": "SRC-NFC",
+      "severity": "note",
+      "message": "The text is possibly not in Unicode NFC. The character U+0301 at the byte 8 can combine with the character before it.",
+      "evidence": {
+        "result": "maybe",
+        "character": "U+0301"
+      },
+      "repairs": [
+        "Convert the text to Unicode NFC. The checks read each character as it is, so a word that is not in NFC does not match its entry in the lexicon."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "221b48d1df6fde14",
+      "check": "SRC-NFC",
+      "severity": "note",
+      "message": "The text is possibly not in Unicode NFC. The character U+0301 at the byte 8 can combine with the character before it.",
+      "evidence": {
+        "result": "maybe",
+        "character": "U+0301"
+      },
+      "repairs": [
+        "Convert the text to Unicode NFC. The checks read each character as it is, so a word that is not in NFC does not match its entry in the lexicon."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

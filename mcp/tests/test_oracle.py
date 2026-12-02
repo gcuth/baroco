@@ -636,3 +636,29 @@ def test_oracle_finds_a_citation_with_no_locator_for_a_quotation() -> None:
         "the citation @lee2019 has no page or section",
     ]
     assert {item["severity"] for item in found} == {"warn"}
+
+
+def test_oracle_reports_a_source_that_is_not_in_nfc() -> None:
+    """The quick check says "no" for a letter with oxia and "maybe" for a combining accent."""
+    _, certain = CASES["doc_open", "not-in-nfc"]
+    (finding,) = of_check(certain, "SRC-NFC")
+    assert (finding["severity"], finding["evidence"]) == (
+        "note",
+        {"result": "no", "character": "U+1F79"},
+    )
+    assert finding["message"] == (
+        "The text is not in Unicode NFC. The first fault is the character U+1F79 at the byte 26."
+    )
+    assert "para" not in finding
+    _, possible = CASES["doc_open", "possibly-not-in-nfc"]
+    (finding,) = of_check(possible, "SRC-NFC")
+    assert finding["evidence"] == {"result": "maybe", "character": "U+0301"}
+    assert finding["message"] == (
+        "The text is possibly not in Unicode NFC. The character U+0301 at the byte 8 can "
+        "combine with the character before it."
+    )
+    # The word with the combining accent is one word of five characters.
+    assert possible["records"]["p01.words"]["words"][1]["form"] == "cafe\u0301"
+    assert oracle.nfc_fault("A text in NFC: caf\u00e9.") is None
+    # The accent is before the dot below: the two are not in canonical order.
+    assert oracle.nfc_fault("a\u0301\u0323") == ("no", 3, "\u0323")

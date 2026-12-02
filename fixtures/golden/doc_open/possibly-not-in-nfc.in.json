@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The cafe\u0301 on the corner of the street is open for most of the day.\n"
+}

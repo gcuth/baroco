@@ -14,6 +14,7 @@ import hashlib
 import itertools
 import json
 import re
+import unicodedata
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
@@ -72,6 +73,16 @@ EMPHASIS = {"emph": "emphasis", "strong": "strong emphasis"}
 """The types of span that are emphasis, each with its name in the reason of a hit."""
 BLOCK_NAMES = {"item": "a list item", "para": "a paragraph"}
 """The kinds of block that a rule about emphasis reads, each with its name in a reason."""
+NFC_NEVER = {"\u1f79"}
+"""The characters of the cases that a text in NFC does not have: the Greek letter omicron
+with the accent oxia. NFC has the letter with the accent tonos in its place."""
+NFC_REPAIR = (
+    "Convert the text to Unicode NFC. The checks read each character as it is, "
+    "so a word that is not in NFC does not match its entry in the lexicon."
+)
+NFC_MAYBE = {"\u0301"}
+"""The characters of the cases that can combine with the character before them: the
+combining acute accent."""
 FIRST_LINE = 40
 """The largest number of characters of the first line of a construct in a finding."""
 WAIVER_FORM = "<!-- baroco: allow <rule-id> because <reason> -->"
@@ -83,14 +94,16 @@ MALFORMED = "malformed"
 """What a comment says that starts with `baroco:` and has not the form of a waiver."""
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
-TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019\u2010\u2011-][^\W\d_]+)*|[^\w\s]")
+LETTER = r"(?:[^\W\d_]|[\u0300-\u036f])"
+"""A letter, or a combining mark: such a mark is a part of its word."""
+TOKEN = re.compile(rf"\d+(?:[.,]\d+)*|{LETTER}+(?:['\u2019\u2010\u2011-]{LETTER}+)*|[^\w\s]")
 LEXICAL = re.compile(r"[^\W_]")
 """A letter or a digit. A word with none is a punctuation mark."""
 LOWER = str.maketrans({chr(code): chr(code + 32) for code in range(ord("A"), ord("Z") + 1)})
 """The ASCII capital letters, each with its small letter."""
 JOINERS = str.maketrans({"\u2019": "'", "\u2010": "-", "\u2011": "-"})
 """The apostrophe and the hyphens that a word can have, each with the character of a key."""
-HIDDEN = ("\u00a0", "\u2010", "\u2011")
+HIDDEN = ("\u00a0", "\u2010", "\u2011", "\u0301", "\u1f79")
 """The no-break space, the hyphen and the non-breaking hyphen: a fixture file escapes them."""
 FORM_RULE = (
     'a form in lower case with no space and no "/", and with "\'" for each apostrophe and '
@@ -313,13 +326,70 @@ def first_line(text: str) -> str:
     return line if len(line) <= FIRST_LINE else line[:FIRST_LINE] + "..."
 
 
-def source_findings(source: str) -> list[Json]:
-    """Return the findings about a source: one for each construct that the segmenter skips.
+def nfc_fault(source: str) -> tuple[str, int, str] | None:
+    """Return what the quick check for Unicode NFC finds in a source, if it finds a fault.
 
-    The evidence has no byte offset, so the key of a finding does not change
-    when the text before the construct changes.
+    The result is `no` or `maybe`, with the byte offset and the character of
+    the first fault. The check is that of Unicode Standard Annex #15. The
+    oracle states by hand which characters of the cases have a fault, and it
+    compares its result with the normalization of Python.
     """
-    found: list[Json] = []
+    last, possible, offset = 0, None, 0
+    for char in source:
+        order = unicodedata.combining(char)
+        if (order and order < last) or char in NFC_NEVER:
+            assert not unicodedata.is_normalized("NFC", source)
+            return ("no", offset, char)
+        if char in NFC_MAYBE and possible is None:
+            possible = ("maybe", offset, char)
+        last, offset = order, offset + len(char.encode())
+    assert possible is not None or unicodedata.is_normalized("NFC", source)
+    return possible
+
+
+def nfc_findings(source: str) -> list[Json]:
+    """Return the finding about a source that is not in Unicode NFC, or possibly not in it."""
+    fault = nfc_fault(source)
+    if fault is None:
+        return []
+    result, offset, char = fault
+    name = f"U+{ord(char):04X}"
+    evidence = {"result": result, "character": name}
+    messages = {
+        "no": (
+            "The text is not in Unicode NFC. The first fault is the character "
+            f"{name} at the byte {offset}."
+        ),
+        "maybe": (
+            f"The text is possibly not in Unicode NFC. The character {name} at the byte "
+            f"{offset} can combine with the character before it."
+        ),
+    }
+    return [
+        {
+            "key": finding_key("SRC-NFC", {}, evidence),
+            "check": "SRC-NFC",
+            "severity": "note",
+            "message": messages[result],
+            "evidence": evidence,
+            "repairs": [NFC_REPAIR],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+        }
+    ]
+
+
+def source_findings(source: str) -> list[Json]:
+    """Return the findings about a source.
+
+    The finding about Unicode NFC is first. Then each construct that the
+    segmenter skips gives a finding. The evidence has no byte offset, so the
+    key of a finding does not change when the text before the construct
+    changes.
+    """
+    found: list[Json] = nfc_findings(source)
     seen: list[tuple[str, str]] = []
     shape = MARKDOWN.get(source, PLAIN)
     for block, (_, text, what) in zip(other_blocks(source), shape.others, strict=True):
@@ -2350,6 +2420,12 @@ with_markdown(
         others=[],
     ),
 )
+# Two texts that are not in Unicode NFC. The Greek word has an omicron with the accent oxia,
+# which is not in NFC. The letter `e` with a combining acute accent is possibly not in it.
+OXIA = (
+    "Aristotle uses the word \u03bb\u1f79\u03b3\u03bf\u03c2 in this part of the book for a reason."
+)
+DECOMPOSED = "The cafe\u0301 on the corner of the street is open for most of the day."
 # Blocks that start with emphasis, and blocks that do not.
 STARTS = [
     "- **Speed:** the tool reads a draft of this size in one second.",
@@ -2645,6 +2721,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "citations"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE},
             doc_open(CITED_SOURCE, None, CITED, NO_CLASS),
+        ),
+        ("doc_open", "not-in-nfc"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": OXIA + "\n"},
+            doc_open(OXIA + "\n", None, [OXIA], NO_CLASS),
+        ),
+        ("doc_open", "possibly-not-in-nfc"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": DECOMPOSED + "\n"},
+            doc_open(DECOMPOSED + "\n", None, [DECOMPOSED], NO_CLASS),
         ),
         ("doc_open", "emphasis-at-the-start"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STARTS_SOURCE},

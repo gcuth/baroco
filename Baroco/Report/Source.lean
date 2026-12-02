@@ -1,5 +1,6 @@
 import Baroco.Report.Finding
 import Baroco.Source.Cover
+import Baroco.Source.Nfc
 
 /-!
 # Findings about the source
@@ -11,6 +12,10 @@ report.
 The segmenter can be wrong. `Cover.check` validates its result, and each fault
 that the check finds gives the finding `SRC-COVER`: an error, and a fault of
 the tool.
+
+The server does not change a character of the source. A source that is not in
+Unicode NFC, or that is possibly not in it, gives the finding `SRC-NFC`: a
+note.
 
 Each of these findings is about the document as a whole: it has no words.
 -/
@@ -65,9 +70,39 @@ def coverFindings (source : List Char) (parts : List Part) : List Finding :=
       evidence := [("fault", .text fault)]
       repairs := ["Report the fault with the source text."] }
 
-/-- The findings about a source with the blocks `parts`: the faults of the segmentation, and
-one finding for each construct that the segmenter does not read, in source order. -/
+/-- The code point of a character in the form `U+00E9`, with four hexadecimal digits or
+more. -/
+def codePointName (c : Char) : String :=
+  let digits := (Nat.toDigits 16 c.toNat).map Char.toUpper
+  "U+" ++ String.ofList (List.replicate (4 - digits.length) '0' ++ digits)
+
+/-- The finding for a source that is not in Unicode NFC, or that is possibly not in it. A
+source has one such finding at most: for the first character that shows the fault. The
+evidence has no byte offset, so the finding keeps its key when the text before the character
+changes. -/
+def nfcFindings (source : List Char) : List Finding :=
+  let finding (result message : String) (char : Char) : Finding :=
+    { check := "SRC-NFC"
+      severity := .note
+      place := none
+      message
+      evidence := [("result", .text result), ("character", .text (codePointName char))]
+      repairs := ["Convert the text to Unicode NFC. The checks read each character as it is, " ++
+                  "so a word that is not in NFC does not match its entry in the lexicon."] }
+  match nfcCheck source with
+  | .yes => []
+  | .no offset char =>
+    [finding "no" ("The text is not in Unicode NFC. The first fault is the character " ++
+       s!"{codePointName char} at the byte {offset}.") char]
+  | .maybe offset char =>
+    [finding "maybe" (s!"The text is possibly not in Unicode NFC. The character " ++
+       s!"{codePointName char} at the byte {offset} can combine with the character before it.")
+       char]
+
+/-- The findings about a source with the blocks `parts`: the faults of the segmentation, the
+finding about Unicode NFC, and one finding for each construct that the segmenter does not
+read, in source order. -/
 def sourceFindings (source : List Char) (parts : List Part) : List Finding :=
-  coverFindings source parts ++ unsupportedFrom [] (otherBlocks parts)
+  coverFindings source parts ++ nfcFindings source ++ unsupportedFrom [] (otherBlocks parts)
 
 end Baroco.Report

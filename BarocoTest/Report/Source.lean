@@ -50,6 +50,33 @@ def found (source : String) : List Finding := sourceFindings source.toList (layo
    [("what", .text thematicBreak), ("first", .text "---"), ("occurrence", .count 2)]]
 #guard (found "Text.\n\n---").map (·.evidence) = (found "A longer text.\n\n---").map (·.evidence)
 
+/-! ## A source that is not in Unicode NFC -/
+
+#guard codePointName 'A' = "U+0041" && codePointName (Char.ofNat 0x301) = "U+0301"
+#guard codePointName (Char.ofNat 0x1F600) = "U+1F600" && codePointName (Char.ofNat 0) = "U+0000"
+
+-- A text in NFC gives no finding.
+#guard nfcFindings "Na\u00efve caf\u00e9.".toList = [] && nfcFindings [] = []
+-- A character that NFC does not have: the finding is a note about the document.
+#guard nfcFindings "2 \u212b long.".toList =
+  [{ check := "SRC-NFC", severity := .note, place := none,
+     message := "The text is not in Unicode NFC. The first fault is the character U+212B " ++
+                "at the byte 2.",
+     evidence := [("result", .text "no"), ("character", .text "U+212B")],
+     repairs := ["Convert the text to Unicode NFC. The checks read each character as it is, " ++
+                 "so a word that is not in NFC does not match its entry in the lexicon."] }]
+-- A character that can combine: the check does not decide.
+#guard (nfcFindings "cafe\u0301.".toList).map (fun finding => (finding.message, finding.evidence)) =
+  [("The text is possibly not in Unicode NFC. The character U+0301 at the byte 4 can " ++
+    "combine with the character before it.",
+    [("result", .text "maybe"), ("character", .text "U+0301")])]
+-- One finding for a source, at the first fault. The evidence has no byte offset.
+#guard (nfcFindings "a\u0340 b\u0340 \u212b".toList).length = 1
+#guard (nfcFindings "cafe\u0301.".toList).map (·.evidence) =
+  (nfcFindings "The cafe\u0301.".toList).map (·.evidence)
+-- The finding is with the findings about the source, after a fault of the segmentation.
+#guard (found "---\n\ncafe\u0301").map (·.check) = ["SRC-NFC", "SRC-UNSUPPORTED"]
+
 /-! ## A fault of the segmentation -/
 
 -- The segmenter gives no fault for these sources.
