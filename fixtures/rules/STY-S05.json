@@ -1,0 +1,62 @@
+{
+  "rule": "STY-S05",
+  "cases": [
+    {
+      "name": "two semicolons",
+      "text": "We came; we saw; we left.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            9
+          ],
+          "quote": "We came; we saw; we left."
+        }
+      ]
+    },
+    {
+      "name": "three semicolons in the second sentence",
+      "text": "It works. One; two; three; four.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            11
+          ],
+          "quote": "One; two; three; four."
+        }
+      ]
+    },
+    {
+      "name": "in the second paragraph",
+      "text": "A start.\n\nOne; two; three.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            6
+          ],
+          "quote": "One; two; three."
+        }
+      ]
+    },
+    {
+      "name": "one semicolon",
+      "text": "We came; we left.",
+      "hits": []
+    },
+    {
+      "name": "semicolons in two sentences",
+      "text": "One; two. Three; four.",
+      "hits": []
+    },
+    {
+      "name": "commas",
+      "text": "We came, we saw, we left.",
+      "hits": []
+    }
+  ]
+}

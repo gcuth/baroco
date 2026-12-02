@@ -1,0 +1,67 @@
+{
+  "rule": "STY-S03",
+  "cases": [
+    {
+      "name": "a short answer",
+      "text": "Why does this matter? Because it does.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            9
+          ],
+          "quote": "Why does this matter? Because it does."
+        }
+      ]
+    },
+    {
+      "name": "an answer of one word",
+      "text": "It is odd. Is this a problem? No. We go on.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            11
+          ],
+          "quote": "Is this a problem? No."
+        }
+      ]
+    },
+    {
+      "name": "the second of two questions",
+      "text": "Is it true? Is it false? No.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            10
+          ],
+          "quote": "Is it false? No."
+        }
+      ]
+    },
+    {
+      "name": "a long answer",
+      "text": "Why does this matter? It matters because the second premise needs it in each case.",
+      "hits": []
+    },
+    {
+      "name": "a question at the end",
+      "text": "It is so. Why does this matter?",
+      "hits": []
+    },
+    {
+      "name": "no question",
+      "text": "It matters. It does.",
+      "hits": []
+    },
+    {
+      "name": "the answer in the next paragraph",
+      "text": "Why does this matter?\n\nBecause it does.",
+      "hits": []
+    }
+  ]
+}

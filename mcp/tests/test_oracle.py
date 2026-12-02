@@ -61,7 +61,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         ("F-0002", "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 19 rules; 2 open.")
+    assert response["text"].startswith("Style: 3 findings from 24 rules; 2 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -109,7 +109,7 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
         for rule in oracle.catalogue()
     ]
     assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 2 findings from 18 rules."
+    assert response["text"].splitlines()[0] == "Style: 2 findings from 23 rules."
     assert "Off: STY-W08." in response["text"].splitlines()
 
 
@@ -174,13 +174,45 @@ def test_oracle_finds_the_patterns_of_words() -> None:
         ("STY-T06", "broader trend"),
     ]
     without = {rule["id"]: rule["without"] for rule in response["rules"] if "without" in rule}
-    assert without == {
+    assert {rule: without[rule] for rule in ("STY-W04", "STY-W06", "STY-T05", "STY-T06")} == {
         "STY-W04": ["syntax"],
         "STY-W06": ["syntax"],
         "STY-T05": ["reading"],
         "STY-T06": ["syntax"],
     }
     assert response["text"].splitlines()[-2:] == [
-        "Run without the layer syntax: STY-W04, STY-W06, STY-T06.",
-        "Run without the layer reading: STY-T05.",
+        (
+            "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, "
+            "STY-P03, STY-T06."
+        ),
+        "Run without the layer reading: STY-S03, STY-T05.",
     ]
+
+
+def test_oracle_finds_the_patterns_of_sentences() -> None:
+    """Each rule that reads sentences gives its hit, and a long quote has its short form."""
+    _, response = CASES["doc_open", "sentences"]
+    assert [(item["check"], item["para"], item["span"]) for item in response["findings"]] == [
+        ("STY-S02", "p01", [0, 12]),
+        ("STY-S03", "p01", [12, 21]),
+        ("STY-S04", "p02", [0, 12]),
+        ("STY-S05", "p02", [12, 21]),
+        ("STY-P03", "p03", [0, 15]),
+    ]
+    assert response["findings"][1]["quote"] == "Why does this matter? Because it does."
+    assert (
+        'F-0005 STY-P03 warn p03 [0, 15) "First, we plan. Second ... we test.": '
+        "List written as prose (3 sentences open with an ordinal)."
+    ) in response["text"].splitlines()
+
+
+def test_oracle_splits_sentences_and_finds_runs() -> None:
+    """The sentences of the oracle end at end marks, and runs are maximal."""
+    record = oracle.words_record("p01", "Really?! yes, so. No. Then more", {})
+    assert oracle.sentences_of(record) == [(0, 7), (7, 9), (9, 11)]
+    asked = oracle.words_record("p01", "Really?! Yes.", {})
+    assert oracle.sentences_of(asked) == [(0, 3), (3, 5)]
+    assert oracle.is_question(asked, (0, 3))
+    assert not oracle.is_question(asked, (3, 5))
+    assert oracle.runs([1, 1, 2, 1, 1, 1]) == [(0, 2), (2, 3), (3, 6)]
+    assert oracle.runs([]) == []

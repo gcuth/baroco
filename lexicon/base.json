@@ -360,6 +360,10 @@
       "✗",
       "✘"
     ],
+    "denial": [
+      "no",
+      "not"
+    ],
     "do": [
       "do",
       "does",
@@ -709,6 +713,25 @@
         "clear",
         "that"
       ]
+    ],
+    "ordinal": [
+      "first",
+      "second",
+      "third",
+      "fourth",
+      "fifth",
+      "sixth",
+      "seventh",
+      "eighth",
+      "ninth",
+      "tenth",
+      "firstly",
+      "secondly",
+      "thirdly",
+      "fourthly",
+      "fifthly",
+      "lastly",
+      "finally"
     ],
     "problem-noun": [
       "paradox",

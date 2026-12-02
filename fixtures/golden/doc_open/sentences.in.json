@@ -1,0 +1,20 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "denial": [
+          "no",
+          "not"
+        ],
+        "ordinal": [
+          "first",
+          "second",
+          "third"
+        ]
+      }
+    }
+  },
+  "text": "Not a bug. Not a feature. A design flaw. Why does this matter? Because it does.\n\nWe need time. We need money. We need luck. We came; we saw; we left.\n\nFirst, we plan. Second, we build. Third, we test.\n"
+}

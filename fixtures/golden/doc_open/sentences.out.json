@@ -1,0 +1,1129 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-eb04@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 16
+    },
+    {
+      "id": "p02",
+      "words": 15
+    },
+    {
+      "id": "p03",
+      "words": 9
+    }
+  ],
+  "text": "Opened doc-eb04@v001: 3 paragraphs, 40 words.\np01: 16 words\np02: 15 words\np03: 9 words\nStyle: 5 findings from 24 rules.\nF-0001 STY-S02 error p01 [0, 12) \"Not a bug. Not a feature. A design flaw.\": Countdown of denials (2 sentences that open with a denial, then a short sentence).\nF-0002 STY-S03 error p01 [12, 21) \"Why does this matter? Because it does.\": Question answered at once (a question, then a sentence of at most 8 words).\nF-0003 STY-S04 error p02 [0, 12) \"We need time. We need money. We need luck.\": Repeated openings (3 sentences open with \"we need\").\nF-0004 STY-S05 warn p02 [12, 21) \"We came; we saw; we left.\": Triad or semicolon chain (2 semicolons in one sentence).\nF-0005 STY-P03 warn p03 [0, 15) \"First, we plan. Second ... we test.\": List written as prose (3 sentences open with an ordinal).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "eb040b6d10837db636d3c346bc855c6a29f73c2a9b22f379cd2a26413cd0fc5c",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 79,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 81,
+          "end": 149,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 151,
+          "end": 200,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "16f3a56f06e17381496ab4a6d8b8681cd5f4ed061272b6f3700c1bf050506db6",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Not",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "a",
+          "start": 4,
+          "end": 5
+        },
+        {
+          "i": 2,
+          "form": "bug",
+          "start": 6,
+          "end": 9
+        },
+        {
+          "i": 3,
+          "form": ".",
+          "start": 9,
+          "end": 10
+        },
+        {
+          "i": 4,
+          "form": "Not",
+          "start": 11,
+          "end": 14
+        },
+        {
+          "i": 5,
+          "form": "a",
+          "start": 15,
+          "end": 16
+        },
+        {
+          "i": 6,
+          "form": "feature",
+          "start": 17,
+          "end": 24
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 24,
+          "end": 25
+        },
+        {
+          "i": 8,
+          "form": "A",
+          "start": 26,
+          "end": 27
+        },
+        {
+          "i": 9,
+          "form": "design",
+          "start": 28,
+          "end": 34
+        },
+        {
+          "i": 10,
+          "form": "flaw",
+          "start": 35,
+          "end": 39
+        },
+        {
+          "i": 11,
+          "form": ".",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 12,
+          "form": "Why",
+          "start": 41,
+          "end": 44
+        },
+        {
+          "i": 13,
+          "form": "does",
+          "start": 45,
+          "end": 49
+        },
+        {
+          "i": 14,
+          "form": "this",
+          "start": 50,
+          "end": 54
+        },
+        {
+          "i": 15,
+          "form": "matter",
+          "start": 55,
+          "end": 61
+        },
+        {
+          "i": 16,
+          "form": "?",
+          "start": 61,
+          "end": 62
+        },
+        {
+          "i": 17,
+          "form": "Because",
+          "start": 63,
+          "end": 70
+        },
+        {
+          "i": 18,
+          "form": "it",
+          "start": 71,
+          "end": 73
+        },
+        {
+          "i": 19,
+          "form": "does",
+          "start": 74,
+          "end": 78
+        },
+        {
+          "i": 20,
+          "form": ".",
+          "start": 78,
+          "end": 79
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Not"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "a"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "bug"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "."
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "Not"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "a"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "feature"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "."
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "A"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "design"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "flaw"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "."
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "Why"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "does"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "this"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "matter"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "?"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "Because"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "it"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "does"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "c4a7f55288ba925524332d1be4c460807770826434d853b8bf3d1cd49d44480a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "need",
+          "start": 3,
+          "end": 7
+        },
+        {
+          "i": 2,
+          "form": "time",
+          "start": 8,
+          "end": 12
+        },
+        {
+          "i": 3,
+          "form": ".",
+          "start": 12,
+          "end": 13
+        },
+        {
+          "i": 4,
+          "form": "We",
+          "start": 14,
+          "end": 16
+        },
+        {
+          "i": 5,
+          "form": "need",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 6,
+          "form": "money",
+          "start": 22,
+          "end": 27
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 27,
+          "end": 28
+        },
+        {
+          "i": 8,
+          "form": "We",
+          "start": 29,
+          "end": 31
+        },
+        {
+          "i": 9,
+          "form": "need",
+          "start": 32,
+          "end": 36
+        },
+        {
+          "i": 10,
+          "form": "luck",
+          "start": 37,
+          "end": 41
+        },
+        {
+          "i": 11,
+          "form": ".",
+          "start": 41,
+          "end": 42
+        },
+        {
+          "i": 12,
+          "form": "We",
+          "start": 43,
+          "end": 45
+        },
+        {
+          "i": 13,
+          "form": "came",
+          "start": 46,
+          "end": 50
+        },
+        {
+          "i": 14,
+          "form": ";",
+          "start": 50,
+          "end": 51
+        },
+        {
+          "i": 15,
+          "form": "we",
+          "start": 52,
+          "end": 54
+        },
+        {
+          "i": 16,
+          "form": "saw",
+          "start": 55,
+          "end": 58
+        },
+        {
+          "i": 17,
+          "form": ";",
+          "start": 58,
+          "end": 59
+        },
+        {
+          "i": 18,
+          "form": "we",
+          "start": 60,
+          "end": 62
+        },
+        {
+          "i": 19,
+          "form": "left",
+          "start": 63,
+          "end": 67
+        },
+        {
+          "i": 20,
+          "form": ".",
+          "start": 67,
+          "end": 68
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "need"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "time"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "."
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "We"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "need"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "money"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "."
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "We"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "need"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "luck"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "."
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "We"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "came"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": ";"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "we"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "saw"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": ";"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "we"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "left"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "26248ac83ec28b4ef58a64acc0af6d0aaedd666047d03317897582fd96dfac3a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "First",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": ",",
+          "start": 5,
+          "end": 6
+        },
+        {
+          "i": 2,
+          "form": "we",
+          "start": 7,
+          "end": 9
+        },
+        {
+          "i": 3,
+          "form": "plan",
+          "start": 10,
+          "end": 14
+        },
+        {
+          "i": 4,
+          "form": ".",
+          "start": 14,
+          "end": 15
+        },
+        {
+          "i": 5,
+          "form": "Second",
+          "start": 16,
+          "end": 22
+        },
+        {
+          "i": 6,
+          "form": ",",
+          "start": 22,
+          "end": 23
+        },
+        {
+          "i": 7,
+          "form": "we",
+          "start": 24,
+          "end": 26
+        },
+        {
+          "i": 8,
+          "form": "build",
+          "start": 27,
+          "end": 32
+        },
+        {
+          "i": 9,
+          "form": ".",
+          "start": 32,
+          "end": 33
+        },
+        {
+          "i": 10,
+          "form": "Third",
+          "start": 34,
+          "end": 39
+        },
+        {
+          "i": 11,
+          "form": ",",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 12,
+          "form": "we",
+          "start": 41,
+          "end": 43
+        },
+        {
+          "i": 13,
+          "form": "test",
+          "start": 44,
+          "end": 48
+        },
+        {
+          "i": 14,
+          "form": ".",
+          "start": 48,
+          "end": 49
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "First"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": ","
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "we"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "plan"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "."
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "Second"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": ","
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "we"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "build"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "."
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "Third"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": ","
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "we"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "test"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "0d4a580942b92395",
+      "check": "STY-S02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        12
+      ],
+      "quote": "Not a bug. Not a feature. A design flaw.",
+      "message": "Countdown of denials (2 sentences that open with a denial, then a short sentence).",
+      "evidence": {
+        "rule": "Countdown of denials",
+        "why": "2 sentences that open with a denial, then a short sentence"
+      },
+      "repairs": [
+        "State the positive claim first."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6a6010d42f60818a",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        21
+      ],
+      "quote": "Why does this matter? Because it does.",
+      "message": "Question answered at once (a question, then a sentence of at most 8 words).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a question, then a sentence of at most 8 words"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "9c294bb5d9936b32",
+      "check": "STY-S04",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        12
+      ],
+      "quote": "We need time. We need money. We need luck.",
+      "message": "Repeated openings (3 sentences open with \"we need\").",
+      "evidence": {
+        "rule": "Repeated openings",
+        "why": "3 sentences open with \"we need\""
+      },
+      "repairs": [
+        "Vary the openings, or join the sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "8c9fdadfa310ceec",
+      "check": "STY-S05",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        12,
+        21
+      ],
+      "quote": "We came; we saw; we left.",
+      "message": "Triad or semicolon chain (2 semicolons in one sentence).",
+      "evidence": {
+        "rule": "Triad or semicolon chain",
+        "why": "2 semicolons in one sentence"
+      },
+      "repairs": [
+        "Divide the sentence."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "d9ba54564da4e389",
+      "check": "STY-P03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        0,
+        15
+      ],
+      "quote": "First, we plan. Second, we build. Third, we test.",
+      "message": "List written as prose (3 sentences open with an ordinal).",
+      "evidence": {
+        "rule": "List written as prose",
+        "why": "3 sentences open with an ordinal"
+      },
+      "repairs": [
+        "Write a list, or connect the points in prose."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "findings_total": 5,
+  "append": [
+    {
+      "key": "0d4a580942b92395",
+      "check": "STY-S02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        12
+      ],
+      "quote": "Not a bug. Not a feature. A design flaw.",
+      "message": "Countdown of denials (2 sentences that open with a denial, then a short sentence).",
+      "evidence": {
+        "rule": "Countdown of denials",
+        "why": "2 sentences that open with a denial, then a short sentence"
+      },
+      "repairs": [
+        "State the positive claim first."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6a6010d42f60818a",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        21
+      ],
+      "quote": "Why does this matter? Because it does.",
+      "message": "Question answered at once (a question, then a sentence of at most 8 words).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a question, then a sentence of at most 8 words"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "9c294bb5d9936b32",
+      "check": "STY-S04",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        12
+      ],
+      "quote": "We need time. We need money. We need luck.",
+      "message": "Repeated openings (3 sentences open with \"we need\").",
+      "evidence": {
+        "rule": "Repeated openings",
+        "why": "3 sentences open with \"we need\""
+      },
+      "repairs": [
+        "Vary the openings, or join the sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "8c9fdadfa310ceec",
+      "check": "STY-S05",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        12,
+        21
+      ],
+      "quote": "We came; we saw; we left.",
+      "message": "Triad or semicolon chain (2 semicolons in one sentence).",
+      "evidence": {
+        "rule": "Triad or semicolon chain",
+        "why": "2 semicolons in one sentence"
+      },
+      "repairs": [
+        "Divide the sentence."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "d9ba54564da4e389",
+      "check": "STY-P03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        0,
+        15
+      ],
+      "quote": "First, we plan. Second, we build. Third, we test.",
+      "message": "List written as prose (3 sentences open with an ordinal).",
+      "evidence": {
+        "rule": "List written as prose",
+        "why": "3 sentences open with an ordinal"
+      },
+      "repairs": [
+        "Write a list, or connect the points in prose."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P03",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

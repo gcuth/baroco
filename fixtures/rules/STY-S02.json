@@ -1,0 +1,67 @@
+{
+  "rule": "STY-S02",
+  "cases": [
+    {
+      "name": "two denials",
+      "text": "Not a bug. Not a feature. A design flaw.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            12
+          ],
+          "quote": "Not a bug. Not a feature. A design flaw."
+        }
+      ]
+    },
+    {
+      "name": "three denials",
+      "text": "No rules. No limits. No fear. Only freedom.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            12
+          ],
+          "quote": "No rules. No limits. No fear. Only freedom."
+        }
+      ]
+    },
+    {
+      "name": "after another sentence",
+      "text": "It failed. Not once. Not twice. Many times.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            12
+          ],
+          "quote": "Not once. Not twice. Many times."
+        }
+      ]
+    },
+    {
+      "name": "one denial",
+      "text": "Not a bug. A design flaw.",
+      "hits": []
+    },
+    {
+      "name": "a long sentence after the denials",
+      "text": "Not a bug. Not a feature. It is the result of a choice that the team made.",
+      "hits": []
+    },
+    {
+      "name": "no sentence after the denials",
+      "text": "It is a flaw. Not a bug. Not a feature.",
+      "hits": []
+    },
+    {
+      "name": "words that only start like a denial",
+      "text": "Nothing is lost. Notably, it works. Fine.",
+      "hits": []
+    }
+  ]
+}

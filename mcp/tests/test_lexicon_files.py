@@ -103,10 +103,10 @@ def test_base_lexicon_has_the_classes_of_the_rule_catalogue() -> None:
     """Each class that a rule of appendix A names is in the base lexicon."""
     named = {
         "abbreviation", "analogy", "animate", "attribution", "candour", "certainty", "classroom",
-        "conclusion", "confidence", "copula-substitute", "decor", "do", "em-dash",
+        "conclusion", "confidence", "copula-substitute", "decor", "denial", "do", "em-dash",
         "emphasis-adverb", "estimative-first", "estimative-second", "filler", "force-word",
         "grand-noun", "hype", "imagine", "intensifier", "light", "likelihood-vague", "not",
-        "obvious", "problem-noun", "scope", "significance", "significance-verb", "sincerity",
-        "stock", "suspense", "throat", "trend", "vague", "weasel",
+        "obvious", "ordinal", "problem-noun", "scope", "significance", "significance-verb",
+        "sincerity", "stock", "suspense", "throat", "trend", "vague", "weasel",
     }  # fmt: skip
     assert named <= set(BASE["cls"])

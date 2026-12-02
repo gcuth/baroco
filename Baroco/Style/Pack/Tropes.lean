@@ -1,5 +1,6 @@
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
+import Baroco.Style.Sentences
 
 /-!
 # The pack `tropes`
@@ -68,9 +69,40 @@ def styW08 : Rule :=
 private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { banned id title repair detect with severity := .warn }
 
+/-- A rule that reads the sentences. Without a syntax annotation, the sentences are the
+provisional sentences, so the syntax layer refines the rule. -/
+private def onSentences (rule : Rule) : Rule := { rule with refines := .syntax :: rule.refines }
+
+/-- `STY-S02`: countdown of denials. -/
+def styS02 : Rule :=
+  onSentences <| banned "STY-S02" "Countdown of denials" "State the positive claim first."
+    countdown
+
+/-- `STY-S03`: question answered at once. On words, the rule finds a question before a short
+sentence. A reading adds the questions that a reader marks as rhetorical. -/
+def styS03 : Rule :=
+  onSentences { banned "STY-S03" "Question answered at once" "State the answer as a claim."
+                  answered with refines := [.reading] }
+
+/-- `STY-S04`: repeated openings. -/
+def styS04 : Rule :=
+  onSentences <| banned "STY-S04" "Repeated openings" "Vary the openings, or join the sentences."
+    repeatedOpenings
+
+/-- `STY-S05`: triads and semicolon chains. On words, the rule finds a sentence with two
+semicolons or more. A syntax annotation adds the coordinations of three conjuncts. -/
+def styS05 : Rule :=
+  onSentences <| warned "STY-S05" "Triad or semicolon chain" "Divide the sentence."
+    semicolonChains
+
 /-- `STY-S06`: filler transitions. -/
 def styS06 : Rule :=
   banned "STY-S06" "Filler transition" "Start with the claim itself." (lexical "throat")
+
+/-- `STY-P03`: list written as prose. -/
+def styP03 : Rule :=
+  onSentences <| warned "STY-P03" "List written as prose"
+    "Write a list, or connect the points in prose." ordinalRuns
 
 /-- `STY-T01`: false suspense. -/
 def styT01 : Rule :=
@@ -118,7 +150,8 @@ def styC01 : Rule :=
 
 /-- The rules of the pack `tropes`, in the order of the specification, appendix A. -/
 def tropes : List Rule :=
-  [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS06, styT01, styT02,
-   styT03, styT04, styT05, styT06, styT09, styT10, styC01]
+  [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03, styS04,
+   styS05, styS06, styP03, styT01, styT02, styT03, styT04, styT05, styT06, styT09, styT10,
+   styC01]
 
 end Baroco.Style.Pack

@@ -138,10 +138,56 @@
         "status": "run"
       },
       {
+        "id": "STY-S02",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax",
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
         "id": "STY-S06",
         "title": "Filler transition",
         "severity": "ban",
         "status": "run"
+      },
+      {
+        "id": "STY-P03",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
       },
       {
         "id": "STY-T01",

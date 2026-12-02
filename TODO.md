@@ -35,6 +35,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D15 | Work is on the branch `develop`. Nothing is pushed. | The owner reviews before `main` changes. |
 | D16 | A word is compared with a word list by the key of its form: ASCII letters in lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen. A letter outside ASCII keeps its case. | §12.2 gives lower-cased keys and no more. A writer can type either apostrophe. Lean core has no Unicode case tables, and the lexicon is English. |
 | D17 | The words part of `STY-W04` gives no hit when a punctuation mark, a form of `not` or a second form of `do` is between the form of `do` and `work`. A hit starts at the nearest form of `do`. | In `does not work`, the word `work` is the verb. Appendix A gives only "a form of `do`, at most three words, `work`"; without this limit, a common sentence is an error. Questions such as `does it work` stay hits until the syntax layer refines the rule. |
+| D18 | The rules that read sentences count the words with a letter or a digit. A short sentence in `STY-S02` has at most 8 words, the limit that `STY-S03` gives for the answer. In `STY-S03`, the sentence after the question is not a question itself. A pattern of sentences is in one paragraph. The paragraph part of `STY-P03` gives one finding, at the ordinal of the first paragraph. The class `ordinal` also holds `finally` and `lastly`. | Appendix A leaves these points open. A finding points at words of one paragraph (§13). |
 
 ## Owner actions
 
@@ -114,28 +115,29 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.29** (v0.19.0) Quotes in finding lines: the message of a style finding names the rule and the reason and does not repeat the words; a line of text shows the quoted words after the place, and a quote of more than 12 words in a short form (§13 keeps `quote` and `message` apart).
 - [x] **M1.30** (v0.19.1) Provisional sentences, runs of end marks: end marks that follow each other, as in `?!`, end one sentence, and a word in lower case after them continues it.
 - [x] **M1.31** (v0.19.2) Provisional sentences, straight quotation marks: after an end mark, the mark `"` stays with the sentence only if the sentence has an open quotation; if not, it opens the next sentence.
-- [ ] **M1.32** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
-- [ ] **M1.33** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
-- [ ] **M1.34** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
-- [ ] **M1.35** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
+- [x] **M1.32** (v0.20.0) Sentence rules (D18): `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P03`. They read the provisional sentences, so the syntax layer refines them.
+- [ ] **M1.33** `STY-P01`, short sentences for effect: a rule with two reactions. A hit can have a severity of its own, and the budget of the rule does not count such a hit.
+- [ ] **M1.34** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
+- [ ] **M1.35** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
+- [ ] **M1.36** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
 
 ### Markdown
 
-- [ ] **M1.36** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
-- [ ] **M1.37** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
-- [ ] **M1.38** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
-- [ ] **M1.39** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
-- [ ] **M1.40** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
-- [ ] **M1.41** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
-- [ ] **M1.42** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [ ] **M1.37** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
+- [ ] **M1.38** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
+- [ ] **M1.39** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [ ] **M1.40** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
+- [ ] **M1.41** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
+- [ ] **M1.42** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
+- [ ] **M1.43** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.43** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.44** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.45** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.46** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.47** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.44** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.45** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.46** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.47** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.48** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

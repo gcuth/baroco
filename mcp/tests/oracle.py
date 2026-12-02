@@ -11,6 +11,7 @@ directory `mcp`.
 """
 
 import hashlib
+import itertools
 import json
 import re
 from collections.abc import Callable
@@ -56,6 +57,12 @@ VERSION = "{{version}}"
 SHOWN = ("id", "title", "severity", "budget")
 """The fields of a rule of the catalogue that a response has."""
 LAYERS = ("words", "syntax", "reading", "markdown")
+END_MARKS = (".", "?", "!")
+"""The marks that end a sentence in the texts of the cases."""
+SHORT_SENTENCE = 8
+"""The largest number of words of a short sentence."""
+REPEATS = 3
+"""The smallest number of sentences or paragraphs in a row that make a repeated pattern."""
 LONG_QUOTE = 12
 """The largest number of words of a quote that a line of text shows whole."""
 WORK_GAP = 3
@@ -396,6 +403,152 @@ def adjacent(*pairs: tuple[str, str]) -> Detector:
     return find
 
 
+def sentences_of(record: Json) -> list[tuple[int, int]]:
+    """Return the sentences of a paragraph: for each, its first word and the word after its last.
+
+    A sentence ends at a full stop, a question mark or an exclamation mark,
+    unless the next word is one more end mark, starts with a small letter, or
+    is a comma, a semicolon or a colon. The texts of the cases have no
+    abbreviation, no initial and no quotation mark after an end mark, so the
+    oracle needs no more of the rules of the provisional split.
+    """
+    forms = [word["form"] for word in record["words"]]
+    spans: list[tuple[int, int]] = []
+    start = 0
+    for place, form in enumerate(forms):
+        following = forms[place + 1] if place + 1 < len(forms) else "End"
+        goes_on = following in END_MARKS or following in ",;:" or following[0].islower()
+        if form in END_MARKS and not goes_on:
+            spans.append((start, place + 1))
+            start = place + 1
+    return [*spans, (start, len(forms))] if start < len(forms) else spans
+
+
+def sentence_keys(record: Json, span: tuple[int, int]) -> list[str]:
+    """Return the keys of the words of a sentence. A punctuation mark is not a word here."""
+    forms = [word["form"] for word in record["words"][span[0] : span[1]]]
+    return [key(form) for form in forms if LEXICAL.search(form)]
+
+
+def is_short(record: Json, span: tuple[int, int]) -> bool:
+    """Say whether a sentence has a word, and at most 8 words."""
+    return 0 < len(sentence_keys(record, span)) <= SHORT_SENTENCE
+
+
+def is_question(record: Json, span: tuple[int, int]) -> bool:
+    """Say whether one of the end marks at the end of a sentence is a question mark."""
+    forms = [word["form"] for word in record["words"][span[0] : span[1]]]
+    marks = list(itertools.takewhile(lambda form: form in END_MARKS, reversed(forms)))
+    return "?" in marks
+
+
+def runs(keys: list[Any]) -> list[tuple[int, int]]:
+    """Return the maximal runs of equal keys: for each, its first place and the place after it."""
+    sizes = [len(list(group)) for _, group in itertools.groupby(keys)]
+    ends = list(itertools.accumulate(sizes))
+    return list(zip([0, *ends], ends, strict=False))
+
+
+def opens_with(record: Json, span: tuple[int, int], forms: set[str]) -> bool:
+    """Say whether the first word of a sentence is one of `forms`."""
+    return sentence_keys(record, span)[:1] in [[form] for form in forms]
+
+
+def countdown(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of sentences that open with a denial, then a short sentence.
+
+    A hit is two sentences or more in a row that open with a word of the class
+    `denial`, with the short sentence after them, which does not.
+    """
+    denial = forms_of(lexicon, "denial")
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        denies = [opens_with(record, span, denial) for span in spans]
+        for first, after in runs(denies):
+            count = after - first
+            if (
+                denies[first]
+                and count > 1
+                and after < len(spans)
+                and is_short(record, spans[after])
+            ):
+                why = f"{count} sentences that open with a denial, then a short sentence"
+                hits.append((number, spans[first][0], spans[after][1], why))
+    return hits
+
+
+def answered(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a question before a short sentence that is not a question."""
+    why = f"a question, then a sentence of at most {SHORT_SENTENCE} words"
+    return [
+        (number, asked[0], answer[1], why)
+        for number, record in enumerate(records)
+        for asked, answer in itertools.pairwise(sentences_of(record))
+        if is_question(record, asked)
+        and not is_question(record, answer)
+        and is_short(record, answer)
+    ]
+
+
+def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of three sentences or more in a row with the same first two words."""
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        openings = [sentence_keys(record, span)[:2] for span in spans]
+        for first, after in runs(openings):
+            words = openings[first]
+            if len(words) > 1 and after - first >= REPEATS:
+                why = f'{after - first} sentences open with "{words[0]} {words[1]}"'
+                hits.append((number, spans[first][0], spans[after - 1][1], why))
+    return hits
+
+
+def semicolon_chains(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence with two semicolons or more."""
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        for start, stop in sentences_of(record):
+            count = sum(1 for word in record["words"][start:stop] if word["form"] == ";")
+            if count > 1:
+                hits.append((number, start, stop, f"{count} semicolons in one sentence"))
+    return hits
+
+
+def ordinal_runs(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a list that is written as prose.
+
+    A hit is three sentences or more of one paragraph in a row that open with
+    a word of the class `ordinal`. Three paragraphs or more in a row that open
+    with such a word give a hit too: the ordinal of the first paragraph.
+    """
+    ordinal = forms_of(lexicon, "ordinal")
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        opens = [opens_with(record, span, ordinal) for span in spans]
+        hits += [
+            (
+                number,
+                spans[first][0],
+                spans[after - 1][1],
+                f"{after - first} sentences open with an ordinal",
+            )
+            for first, after in runs(opens)
+            if opens[first] and after - first >= REPEATS
+        ]
+    starts = [opens_with(record, sentences_of(record)[0], ordinal) for record in records]
+    for first, after in runs(starts):
+        if starts[first] and after - first >= REPEATS:
+            words = records[first]["words"]
+            place = next(word["w"] for word in words if LEXICAL.search(word["form"]))
+            hits.append(
+                (first, place, place + 1, f"{after - first} paragraphs open with an ordinal")
+            )
+    return hits
+
+
 TECHNICAL = "If the word is a term of the field, register it as technical."
 
 
@@ -467,11 +620,51 @@ def catalogue() -> list[Json]:
             "find": of_classes("intensifier"),
         },
         {
+            "id": "STY-S02",
+            "title": "Countdown of denials",
+            "severity": "ban",
+            "repair": "State the positive claim first.",
+            "find": countdown,
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-S03",
+            "title": "Question answered at once",
+            "severity": "ban",
+            "repair": "State the answer as a claim.",
+            "find": answered,
+            "refines": ["syntax", "reading"],
+        },
+        {
+            "id": "STY-S04",
+            "title": "Repeated openings",
+            "severity": "ban",
+            "repair": "Vary the openings, or join the sentences.",
+            "find": repeated_openings,
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-S05",
+            "title": "Triad or semicolon chain",
+            "severity": "warn",
+            "repair": "Divide the sentence.",
+            "find": semicolon_chains,
+            "refines": ["syntax"],
+        },
+        {
             "id": "STY-S06",
             "title": "Filler transition",
             "severity": "ban",
             "repair": "Start with the claim itself.",
             "find": of_classes("throat"),
+        },
+        {
+            "id": "STY-P03",
+            "title": "List written as prose",
+            "severity": "warn",
+            "repair": "Write a list, or connect the points in prose.",
+            "find": ordinal_runs,
+            "refines": ["syntax"],
         },
         {
             "id": "STY-T01",
@@ -930,6 +1123,19 @@ PATTERNS_LEXICON: Json = {
         },
     }
 }
+# Three paragraphs with a hit of each rule that reads sentences.
+SENTENCES = [
+    "Not a bug. Not a feature. A design flaw. Why does this matter? Because it does.",
+    "We need time. We need money. We need luck. We came; we saw; we left.",
+    "First, we plan. Second, we build. Third, we test.",
+]
+SENTENCES_SOURCE = "\n\n".join(SENTENCES) + "\n"
+SENTENCES_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {"denial": ["no", "not"], "ordinal": ["first", "second", "third"]},
+    }
+}
 # STY-T09 reads the class `hype` before the class `filler`. In the two-paragraph document,
 # the hit of the class `filler` is first, so a budget of 1 permits it.
 ORDERED: Json = {
@@ -997,6 +1203,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "patterns-of-words"): (
             {"schema": SCHEMA, "lexicon": PATTERNS_LEXICON, "text": PATTERNS + "\n"},
             doc_open(PATTERNS + "\n", None, [PATTERNS], PATTERNS_LEXICON, PATTERNS_SPLITS),
+        ),
+        ("doc_open", "sentences"): (
+            {"schema": SCHEMA, "lexicon": SENTENCES_LEXICON, "text": SENTENCES_SOURCE},
+            doc_open(SENTENCES_SOURCE, None, SENTENCES, SENTENCES_LEXICON),
         ),
         ("doc_open", "no-text"): (
             open_base | {"title": "Essay"},

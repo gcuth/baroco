@@ -1,0 +1,67 @@
+{
+  "rule": "STY-P03",
+  "cases": [
+    {
+      "name": "three sentences",
+      "text": "First, we plan. Second, we build. Third, we test.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            15
+          ],
+          "quote": "First, we plan. Second, we build. Third, we test."
+        }
+      ]
+    },
+    {
+      "name": "with no commas, inside a paragraph",
+      "text": "We act. First we plan. Second we build. Finally we test. Then we rest.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            15
+          ],
+          "quote": "First we plan. Second we build. Finally we test."
+        }
+      ]
+    },
+    {
+      "name": "three paragraphs",
+      "text": "Intro.\n\nFirst, we plan.\n\nSecond, we build it. It is hard.\n\nFinally, we test.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "First"
+        }
+      ]
+    },
+    {
+      "name": "two sentences",
+      "text": "First, we plan. Second, we build. Then we test.",
+      "hits": []
+    },
+    {
+      "name": "a sentence between",
+      "text": "First, we plan. Then we build. Second, we test. Third, we rest.",
+      "hits": []
+    },
+    {
+      "name": "two paragraphs",
+      "text": "First, we plan.\n\nSecond, we build.",
+      "hits": []
+    },
+    {
+      "name": "the ordinal is not the first word",
+      "text": "The first is red. The second is blue. The third is green.",
+      "hits": []
+    }
+  ]
+}

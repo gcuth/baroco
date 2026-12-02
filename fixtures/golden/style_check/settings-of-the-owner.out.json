@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 18 rules.\nF-0001 STY-W02 note p02 [0, 1) \"Naïve\": Stock vocabulary (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2) \"café\": Stock vocabulary (class stock). This is hit 3 of 3; the budget is 1 for each document.\nOff: STY-W08.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Style: 2 findings from 23 rules.\nF-0001 STY-W02 note p02 [0, 1) \"Naïve\": Stock vocabulary (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2) \"café\": Stock vocabulary (class stock). This is hit 3 of 3; the budget is 1 for each document.\nOff: STY-W08.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
   "findings": [
     {
       "key": "491742b81cdb6b46",
@@ -169,10 +169,56 @@
       "status": "off"
     },
     {
+      "id": "STY-S02",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
       "id": "STY-S06",
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-P03",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-T01",

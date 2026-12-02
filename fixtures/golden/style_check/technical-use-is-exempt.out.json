@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 5 findings from 19 rules.\nF-0001 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0003 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0005 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Style: 5 findings from 24 rules.\nF-0001 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0003 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0005 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
   "findings": [
     {
       "key": "bb44c71aac73054f",
@@ -308,10 +308,56 @@
       "status": "run"
     },
     {
+      "id": "STY-S02",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
       "id": "STY-S06",
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-P03",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-T01",

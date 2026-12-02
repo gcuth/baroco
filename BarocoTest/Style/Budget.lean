@@ -101,8 +101,8 @@ def settings : Settings :=
 #guard (Pack.styF01.severity, Pack.styF01.budget) = (.ban, some (.count 2))
 #guard (Style.rules.map (·.id)) =
   ["STY-W01", "STY-W02", "STY-W03", "STY-W04", "STY-W05", "STY-W06", "STY-W07", "STY-W08",
-   "STY-S06", "STY-T01", "STY-T02", "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09",
-   "STY-T10", "STY-C01", "STY-F01"]
+   "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P03", "STY-T01", "STY-T02",
+   "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-F01"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 

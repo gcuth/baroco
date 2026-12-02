@@ -1,0 +1,75 @@
+{
+  "rule": "STY-S04",
+  "cases": [
+    {
+      "name": "three sentences",
+      "text": "We need time. We need money. We need luck.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            12
+          ],
+          "quote": "We need time. We need money. We need luck."
+        }
+      ]
+    },
+    {
+      "name": "four sentences inside a paragraph",
+      "text": "So. It is red. IT IS blue. It is green. It is gold. Then more.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            18
+          ],
+          "quote": "It is red. IT IS blue. It is green. It is gold."
+        }
+      ]
+    },
+    {
+      "name": "two runs",
+      "text": "We need air. We need bread. We need coal. It is dry. It is early. It is fine.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            12
+          ],
+          "quote": "We need air. We need bread. We need coal."
+        },
+        {
+          "para": "p01",
+          "span": [
+            12,
+            24
+          ],
+          "quote": "It is dry. It is early. It is fine."
+        }
+      ]
+    },
+    {
+      "name": "two sentences",
+      "text": "We need time. We need money. They left.",
+      "hits": []
+    },
+    {
+      "name": "another second word",
+      "text": "We need time. We want money. We need luck.",
+      "hits": []
+    },
+    {
+      "name": "a sentence between",
+      "text": "We need time. It is late. We need money. We need luck.",
+      "hits": []
+    },
+    {
+      "name": "three paragraphs",
+      "text": "We need time.\n\nWe need money.\n\nWe need luck.",
+      "hits": []
+    }
+  ]
+}

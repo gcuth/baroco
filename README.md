@@ -154,7 +154,12 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-W06` | Copula substitute | `tropes` | words | syntax | ban | none | class `copula-substitute` |
 | `STY-W07` | Sincerity marker | `tropes` | words | none | ban | none | class `sincerity` |
 | `STY-W08` | Intensifiers | `tropes` | words | none | warn | 1 for each 200 words | class `intensifier` |
+| `STY-S02` | Countdown of denials | `tropes` | words | syntax | ban | none | two sentences or more in a row that open with a word of the class `denial`, then a sentence of at most 8 words that does not |
+| `STY-S03` | Question answered at once | `tropes` | words | syntax, reading | ban | none | a sentence that ends in `?`, then a sentence of at most 8 words that is not a question |
+| `STY-S04` | Repeated openings | `tropes` | words | syntax | ban | none | three sentences or more in a row with the same first two words |
+| `STY-S05` | Triad or semicolon chain | `tropes` | words | syntax | warn | none | a sentence with two semicolons or more |
 | `STY-S06` | Filler transition | `tropes` | words | none | ban | none | class `throat` |
+| `STY-P03` | List written as prose | `tropes` | words | syntax | warn | none | three sentences of one paragraph, or three paragraphs, in a row that open with a word of the class `ordinal` |
 | `STY-T01` | False suspense | `tropes` | words | none | ban | none | class `suspense` |
 | `STY-T02` | Classroom frame | `tropes` | words | none | ban | none | class `classroom` |
 | `STY-T03` | Analogy frame | `tropes` | words | none | warn | none | class `analogy` |
@@ -167,6 +172,8 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
 
 Some rules of the specification list more than one layer. Such a rule runs when the layers that it needs are present, and each other layer refines its result: the column "Refined by" names it. This build has only the layer of words, so such a rule gives an approximation. For example, `STY-W04` cannot see that the subject of `do` is a person. Each response names the absent layers in the field `without` of the rule, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.`, and the report says `run without the layer syntax`.
+
+Some rules read sentences. With no syntax annotation, these are the provisional sentences: a paragraph is cut at `.`, `?`, `!` and `…`, with exceptions for the class `abbreviation`, for initials, and for an end mark before a word in lower case. This split can be wrong, so each of these rules names `syntax` in "Refined by". A pattern of sentences is in one paragraph, and a count of words does not count punctuation marks. The finding for three paragraphs that open with ordinals points at the ordinal of the first paragraph.
 
 The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.
 
