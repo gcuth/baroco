@@ -1,0 +1,82 @@
+import Baroco.Oblig.Gen
+import Baroco.Wire.Decode
+
+/-!
+# The record of an obligation
+
+`schema/obligation.json` describes the format. The record has the fields of
+the specification, section 8.1. The words of an obligation are in the field
+`span`, as the words of a finding are. The field `source` says what raised
+the obligation: a sentence, a clause of a syntax annotation, or a trigger of
+the lexicon. For a trigger, the field `trigger` has its text.
+
+A response does not list the places where a narrow trigger raised nothing: a
+long text has many of them. It gives their number for each trigger.
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Oblig
+
+/-- The record of an obligation. -/
+def obligationJson (obligation : Obligation) : Json :=
+  let fields : List (String × Json) :=
+    [("id", obligation.id), ("kind", obligation.kind.name), ("para", obligation.para.toString),
+     ("span", Json.arr #[obligation.span.start, obligation.span.stop]),
+     ("question", obligation.question), ("answer_type", obligation.answerType),
+     ("source", obligation.origin.name)]
+  Json.mkObj <|
+    fields ++ (obligation.origin.triggerText.map fun text => ("trigger", (text : Json))).toList
+
+/-- One line of text for an obligation: its id, its words and its question. -/
+def obligationLine (obligation : Obligation) : String :=
+  s!"{obligation.id} [{obligation.span.start}, {obligation.span.stop}) {obligation.question}"
+
+/-- The numbers of some obligations by kind, as text: `UNIT 4, REF 1`. A kind with no
+obligation is not in the text. -/
+def kindCounts (obligations : List Obligation) : String :=
+  ", ".intercalate <| Kind.all.filterMap fun kind =>
+    let count := (obligations.filter (·.kind == kind)).length
+    if count == 0 then none else some s!"{kind.name} {count}"
+
+/-- The line of text that counts some obligations, in all and by kind. -/
+def obligationsLine (obligations : List Obligation) : String :=
+  if obligations.isEmpty then "Obligations: 0."
+  else s!"Obligations: {obligations.length} ({kindCounts obligations})."
+
+/-- The numbers of the silent places of the narrow triggers, as a response has them. -/
+def silentJson (counts : List (Kind × String × Nat)) : Json :=
+  Json.arr (counts.map fun (kind, trigger, count) =>
+    Json.mkObj [("kind", kind.name), ("trigger", trigger), ("count", count)]).toArray
+
+/-- The line of text about the silent places of the narrow triggers, or no line if there is
+no such place. -/
+def silentLines (counts : List (Kind × String × Nat)) : List String :=
+  if counts.isEmpty then []
+  else
+    let total := (counts.map (·.2.2)).sum
+    let named := counts.map fun (kind, trigger, count) => s!"{kind.name} {trigger} {count}"
+    [s!"Places where a narrow form raised no obligation: {total} ({", ".intercalate named})."]
+
+/-- The kinds in the field `kinds` of a request, in the order of the kinds. A request with
+no field `kinds` names each kind. -/
+def Fields.kinds (fields : Fields) : Decoded (List Kind) :=
+  match fields.optional "kinds" with
+  | none => pure Kind.all
+  | some cursor => do
+    let items ← cursor.array
+    let names ← items.mapM fun item => do
+      let name ← item.string
+      unless (Kind.parse name).isSome do
+        item.mustBe (alternatives (Kind.all.map (·.name)))
+      pure name
+    if names.isEmpty then
+      throw <| badRequest s!"The field \"{cursor.path}\" must name one kind at least."
+    for (item, index) in items.zipIdx do
+      let name := names.getD index ""
+      if (names.take index).contains name then
+        throw <| badRequest s!"The field \"{item.path}\" repeats the kind \"{name}\"."
+    pure (Kind.all.filter fun kind => names.contains kind.name)
+
+end Baroco.Wire

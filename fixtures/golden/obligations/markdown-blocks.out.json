@@ -1,0 +1,86 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        12
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:UNIT:0",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        0,
+        2
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p04:UNIT:0",
+      "kind": "UNIT",
+      "para": "p04",
+      "span": [
+        0,
+        7
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p05:UNIT:0",
+      "kind": "UNIT",
+      "para": "p05",
+      "span": [
+        0,
+        9
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p06:UNIT:0",
+      "kind": "UNIT",
+      "para": "p06",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "one",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 6 (UNIT 6).\nO:p01:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:0 [0, 12) What does this sentence say, with what force, and who says it?\nO:p03:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p04:UNIT:0 [0, 7) What does this sentence say, with what force, and who says it?\nO:p05:UNIT:0 [0, 9) What does this sentence say, with what force, and who says it?\nO:p06:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 1 (REF one 1)."
+}

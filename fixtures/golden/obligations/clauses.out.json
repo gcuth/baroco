@@ -1,0 +1,169 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"know\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:REF:3",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "What does the clause with the head \"holds\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:ATTR:4",
+      "kind": "ATTR",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "holds"
+    },
+    {
+      "id": "O:p01:UNIT:6",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does the clause with the head \"Recall\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:BACK:6",
+      "kind": "BACK",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does \"Recall\" point at?",
+      "answer_type": "pointer",
+      "source": "trigger",
+      "trigger": "recall"
+    },
+    {
+      "id": "O:p01:REF:8",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "question": "What does \"one\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "one"
+    },
+    {
+      "id": "O:p01:UNIT:9",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "question": "What does the clause with the head \"fails\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:CONN:10",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "question": "Which relation does \"before\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "before"
+    },
+    {
+      "id": "O:p01:REF:11",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:12",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "What does the clause with the head \"ends\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "that",
+      "count": 2
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 12 (UNIT 6, REF 3, CONN 1, ATTR 1, BACK 1).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"know\" say, with what force, and who says it?\nO:p01:REF:3 [3, 4) What does \"it\" refer to?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"holds\" say, with what force, and who says it?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:6 [6, 7) What does the clause with the head \"Recall\" say, with what force, and who says it?\nO:p01:BACK:6 [6, 7) What does \"Recall\" point at?\nO:p01:REF:8 [8, 9) What does \"one\" refer to?\nO:p01:UNIT:9 [9, 10) What does the clause with the head \"fails\" say, with what force, and who says it?\nO:p01:CONN:10 [10, 11) Which relation does \"before\" signal, and between which units?\nO:p01:REF:11 [11, 12) What does \"it\" refer to?\nO:p01:UNIT:12 [12, 13) What does the clause with the head \"ends\" say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 2 (REF that 2).\nSyntax in force: s1 for p01."
+}

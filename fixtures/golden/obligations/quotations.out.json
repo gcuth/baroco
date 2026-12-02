@@ -1,0 +1,102 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        22
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:12",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "What does \"his\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "his"
+    },
+    {
+      "id": "O:p01:REF:19",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        4
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:UNIT:0",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        0,
+        17
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:REF:0",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"He\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "he"
+    },
+    {
+      "id": "O:p03:REF:2",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        2,
+        3
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "that",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 7 (UNIT 3, REF 4).\nO:p01:UNIT:0 [0, 22) What does this sentence say, with what force, and who says it?\nO:p01:REF:12 [12, 13) What does \"his\" refer to?\nO:p01:REF:19 [19, 20) What does \"it\" refer to?\nO:p02:UNIT:0 [0, 4) What does this sentence say, with what force, and who says it?\nO:p03:UNIT:0 [0, 17) What does this sentence say, with what force, and who says it?\nO:p03:REF:0 [0, 1) What does \"He\" refer to?\nO:p03:REF:2 [2, 3) What does \"it\" refer to?\nPlaces where a narrow form raised no obligation: 1 (REF that 1)."
+}

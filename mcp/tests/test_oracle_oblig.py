@@ -1,0 +1,230 @@
+"""The model of the obligations gives what cases that are made by hand state.
+
+The Lean tests of `Baroco/Oblig/Gen.lean` state the same cases for the
+library. So the library and the model of the oracle have one set of
+expectations, and the golden cases compare the two on whole responses.
+"""
+
+from tests import oracle_oblig as oblig
+from tests import oracle_syntax as syntax
+
+WORKED = (
+    "Every event has a cause . So there is something that caused every event . "
+    "If something caused every event , it existed before anything else . "
+    "Therefore something existed before anything else ."
+)
+"""The words of the worked example of the specification, appendix C."""
+
+TRIGGERS: dict[str, list[oblig.Trigger]] = {
+    "REF": [
+        ("it", {}),
+        ("this", {}),
+        ("that", {"narrow": ["PRON", "DET"]}),
+        ("one", {"narrow": ["PRON"]}),
+    ],
+    "CONN": [
+        ("so", {}),
+        ("if", {}),
+        ("even if", {}),
+        ("therefore", {}),
+        ("it follows that", {}),
+        ("before", {"narrow": ["SCONJ", "CCONJ"]}),
+    ],
+    "ATTR": [("on this view", {}), ("on * 's account", {})],
+}
+
+
+def view(
+    words: str, rows: list[syntax.Word] | None = None, breaks: tuple[int, ...] = ()
+) -> oblig.Para:
+    """Return the view of a paragraph with the id `p01`.
+
+    `words` holds the words with a space between each two of them. A sentence
+    ends after a full stop or a question mark, or before a word whose number
+    is in `breaks` if the paragraph has rows.
+    """
+    forms = words.split(" ")
+    ends = [number + 1 for number, form in enumerate(forms) if form in {".", "?"}]
+    if rows is not None:
+        ends = [*breaks, len(forms)]
+    elif not ends or ends[-1] != len(forms):
+        ends.append(len(forms))
+    sentences = [
+        oblig.Sentence(
+            start,
+            stop,
+            sum(1 for form in forms[start:stop] if form[0].isalnum()),
+            forms[stop - 1] == "?",
+        )
+        for start, stop in zip([0, *ends], ends, strict=False)
+    ]
+    return oblig.Para(
+        "p01",
+        [form.lower() for form in forms],
+        [form[0].isalnum() for form in forms],
+        sentences,
+        lambda start, stop: " ".join(forms[start:stop]),
+        rows,
+    )
+
+
+def rows_of(*rows: tuple[str, int | None, str]) -> list[syntax.Word]:
+    """Return typed rows: each row is its part of speech, its head and its relation."""
+    return [
+        syntax.Word(number, "", "", upos, {}, head, relation, None)
+        for number, (upos, head, relation) in enumerate(rows)
+    ]
+
+
+def ids(para: oblig.Para) -> list[str]:
+    """Return the ids of the obligations of a paragraph."""
+    return [item["id"] for item in oblig.raised(para, TRIGGERS)[0]]
+
+
+def test_the_worked_example_gives_eight_obligations_and_three_silent_places() -> None:
+    """Appendix C: four units, three connectives and one reference; `that` and `before` twice."""
+    found, silent = oblig.raised(view(WORKED), TRIGGERS)
+    assert [item["id"] for item in found] == [
+        "O:p01:UNIT:0",
+        "O:p01:UNIT:6",
+        "O:p01:CONN:6",
+        "O:p01:UNIT:15",
+        "O:p01:CONN:15",
+        "O:p01:REF:21",
+        "O:p01:UNIT:27",
+        "O:p01:CONN:27",
+    ]
+    assert silent == [("REF", "that"), ("CONN", "before"), ("CONN", "before")]
+    assert oblig.silent_counts(silent) == [
+        {"kind": "REF", "trigger": "that", "count": 1},
+        {"kind": "CONN", "trigger": "before", "count": 2},
+    ]
+
+
+def test_a_record_has_the_fields_of_its_kind() -> None:
+    """A unit has no trigger; a connective has the text of its trigger and quotes the words."""
+    found, _ = oblig.raised(view(WORKED), TRIGGERS)
+    assert found[0] == {
+        "id": "O:p01:UNIT:0",
+        "kind": "UNIT",
+        "para": "p01",
+        "span": [0, 6],
+        "question": "What does this sentence say, with what force, and who says it?",
+        "answer_type": "units",
+        "source": "sentence",
+    }
+    assert found[2] == {
+        "id": "O:p01:CONN:6",
+        "kind": "CONN",
+        "para": "p01",
+        "span": [6, 7],
+        "question": 'Which relation does "So" signal, and between which units?',
+        "answer_type": "relation",
+        "source": "trigger",
+        "trigger": "so",
+    }
+
+
+def test_a_question_mark_raises_a_question() -> None:
+    """A sentence that ends in a question mark raises a question after its unit."""
+    assert ids(view("It follows . So what ? We ask .")) == [
+        "O:p01:UNIT:0",
+        "O:p01:REF:0",
+        "O:p01:UNIT:3",
+        "O:p01:CONN:3",
+        "O:p01:QUEST:3",
+        "O:p01:UNIT:6",
+    ]
+    assert ids(view("? !")) == []
+
+
+def test_the_longest_trigger_wins_in_one_kind() -> None:
+    """`Even if` is one connective, and the kinds do not hide each other."""
+    assert ids(view("Even if it holds , so what ?")) == [
+        "O:p01:UNIT:0",
+        "O:p01:CONN:0",
+        "O:p01:QUEST:0",
+        "O:p01:REF:2",
+        "O:p01:CONN:5",
+    ]
+    assert ids(view("It follows that the point holds .")) == [
+        "O:p01:UNIT:0",
+        "O:p01:REF:0",
+        "O:p01:CONN:0",
+    ]
+    assert ids(view("On this view the point holds .")) == [
+        "O:p01:UNIT:0",
+        "O:p01:ATTR:0",
+        "O:p01:REF:1",
+    ]
+
+
+def test_a_trigger_can_have_a_form_for_any_word() -> None:
+    """The form `*` is one word with a letter or a digit."""
+    found, _ = oblig.raised(view("On Smith 's account the point holds ."), TRIGGERS)
+    assert found[1]["span"] == [0, 4]
+    assert found[1]["trigger"] == "on * 's account"
+    assert ids(view("On , 's account the point holds .")) == ["O:p01:UNIT:0"]
+
+
+def test_the_head_of_a_clause_raises_a_unit() -> None:
+    """With rows, each clause has a unit at its head, and a narrow form reads its row."""
+    rows = rows_of(
+        ("SCONJ", 2, "mark"),
+        ("PRON", 2, "nsubj"),
+        ("VERB", 7, "advcl"),
+        ("DET", 4, "det"),
+        ("NOUN", 2, "obj"),
+        ("PUNCT", 2, "punct"),
+        ("PRON", 7, "nsubj"),
+        ("VERB", None, "root"),
+        ("ADP", 9, "case"),
+        ("PRON", 7, "obl"),
+        ("ADV", 9, "advmod"),
+        ("PUNCT", 7, "punct"),
+    )
+    para = view("If something caused every event , it existed before anything else .", rows)
+    found, silent = oblig.raised(para, TRIGGERS)
+    assert [(item["id"], item["source"]) for item in found] == [
+        ("O:p01:UNIT:0", "sentence"),
+        ("O:p01:CONN:0", "trigger"),
+        ("O:p01:UNIT:2", "clause"),
+        ("O:p01:REF:6", "trigger"),
+        ("O:p01:UNIT:7", "clause"),
+    ]
+    assert found[2]["span"] == [2, 3]
+    assert found[2]["question"] == (
+        'What does the clause with the head "caused" say, with what force, and who says it?'
+    )
+    assert silent == [("CONN", "before")]
+
+
+def test_a_clause_at_the_first_word_has_the_unit_of_the_sentence() -> None:
+    """A sentence whose first word is the head of a clause has one unit at this word."""
+    rows = rows_of(
+        ("VERB", None, "root"),
+        ("PRON", 3, "nsubj"),
+        ("PRON", 3, "nsubj"),
+        ("VERB", 0, "ccomp"),
+        ("PUNCT", 0, "punct"),
+    )
+    found, silent = oblig.raised(view("Recall that it holds .", rows), TRIGGERS)
+    assert [(item["id"], item["source"], item["span"]) for item in found] == [
+        ("O:p01:UNIT:0", "clause", [0, 1]),
+        ("O:p01:REF:1", "trigger", [1, 2]),
+        ("O:p01:REF:2", "trigger", [2, 3]),
+        ("O:p01:UNIT:3", "clause", [3, 4]),
+    ]
+    assert silent == []
+
+
+def test_the_lines_of_a_result() -> None:
+    """The text counts the obligations by kind, and the silent places by trigger."""
+    found, silent = oblig.raised(view(WORKED), TRIGGERS)
+    assert oblig.count_line(found) == "Obligations: 8 (UNIT 4, REF 1, CONN 3)."
+    assert oblig.count_line([]) == "Obligations: 0."
+    assert oblig.line(found[5]) == 'O:p01:REF:21 [21, 22) What does "it" refer to?'
+    assert oblig.silent_lines(oblig.silent_counts(silent)) == [
+        "Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
+    ]
+    assert oblig.silent_lines([]) == []

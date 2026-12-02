@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. The checks of a reading (tiers T2 to T5) are not in this build.
+This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers. The tools that take a reading, and the checks of a reading (tiers T2 to T5), are not in this build.
 
 ## Order of calls
 
@@ -33,6 +33,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation |
+| `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
 
@@ -181,6 +182,27 @@ An accepted annotation replaces the earlier annotation of the paragraph by the s
 The style rules read the annotations. For a paragraph with a correct annotation, the sentences are those of the annotation, and a member of a word class matches a word by its lemma too: `delved` matches the member `delve`. A member with a part of speech, such as `leverage/VERB`, matches a word with this lemma and this part of speech. A finding that the rules do not give without the annotation names the reader in the field `readers`: read the row of the word before you blame the text. Each other finding keeps its id and its decision. If two readers gave a paragraph, the rules read the annotation of the reader whose name is first in the order of the names. The text of a result names the annotation in force: `Syntax in force: s1 for p01, p02.`
 
 `doc_status` says what is left to do. Its text has a line for each reader, for example `Layer syntax of the reader s1: stale for p02; absent for p03.` An annotation is `current` if it is a correct annotation of the words of its paragraph, and `stale` if it is not. The state `absent` means that the reader gave an annotation of other paragraphs and not of this one. While a reader has a paragraph with no current annotation, the next call that `doc_status` names is `syntax_put` for the first such paragraph.
+
+## Obligations
+
+An obligation is a question that the server puts to the reader of a text, at some words of a paragraph. The server computes the obligations from the words, the trigger forms of the lexicon and the syntax annotation, so a reader cannot leave a question out. `obligations` lists them: for the whole document, or for the paragraphs and the kinds that the call names.
+
+| Kind | Raised by | Question | Answer |
+|---|---|---|---|
+| `UNIT` | each sentence with a word; in a paragraph with a syntax annotation in force, also the head of each clause | what does it say, with what force, and who says it? | `units` |
+| `REF` | a pronoun or a demonstrative: `it`, `they`, `this`, `the former`; `that` and `one` are narrow | what does it refer to? | `reference` |
+| `CONN` | a connective: `so`, `because`, `if`, `however`, `it follows that`; `for`, `as`, `before`, `after` and `until` are narrow | which relation does it signal, and between which units? | `relation` |
+| `ATTR` | a reporting verb or a frame: `argues`, `according to`, `on * 's account` | whose view is it, how far does the view extend, and does the author endorse it? | `attribution` |
+| `STANCE` | a word of assurance or a hedge: `surely`, `of course`, `perhaps`, `seems` | what in the text supports the marked claim? | `support` |
+| `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
+| `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
+| `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+
+An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01:CONN:6`, its words in the field `span`, and its question as text. A line of the result has the three: `O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?`
+
+- The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`.
+- A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
+- In a paragraph with a syntax annotation, the head of each clause raises a `UNIT` at its word. A unit that has this word answers it. A sentence whose first word is the head of a clause has one `UNIT` at this word.
 
 ## Rules for every tool
 

@@ -1,0 +1,12 @@
+{
+  "id": "O:p12:QUEST:3",
+  "kind": "QUEST",
+  "para": "p12",
+  "span": [
+    3,
+    6
+  ],
+  "question": "Is this a real question, and where does the text answer it?",
+  "answer_type": "question",
+  "source": "sentence"
+}

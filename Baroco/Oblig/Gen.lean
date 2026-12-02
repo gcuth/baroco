@@ -142,6 +142,11 @@ def gen (doc : Doc) : Raised :=
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }
 
+/-- The obligations and the silent places of the kinds `kinds`. -/
+def Raised.ofKinds (raised : Raised) (kinds : List Kind) : Raised :=
+  { obligations := raised.obligations.filter fun obligation => kinds.contains obligation.kind
+    silent := raised.silent.filter fun place => kinds.contains place.kind }
+
 /-- The number of silent places of each narrow trigger: the kind, the text of the trigger and
 the number of its places. The triggers are in the order of their first silent place. -/
 def Raised.silentCounts (raised : Raised) : List (Kind × String × Nat) :=

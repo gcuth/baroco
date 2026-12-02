@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:UNIT:17",
+  "kind": "UNIT",
+  "para": "p01",
+  "span": [
+    17,
+    18
+  ],
+  "question": "What does the clause with the head \"caused\" say, with what force, and who says it?",
+  "answer_type": "units",
+  "source": "clause"
+}

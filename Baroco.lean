@@ -5,6 +5,7 @@ import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Lexicon
+import Baroco.Command.Obligations
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.SyntaxPut
@@ -65,6 +66,7 @@ import Baroco.Wire.Finding
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
+import Baroco.Wire.Oblig
 import Baroco.Wire.Reader
 import Baroco.Wire.Report
 import Baroco.Wire.Sha256

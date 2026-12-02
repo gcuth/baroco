@@ -305,6 +305,14 @@ def annotated : List Doc :=
   [(Kind.ref, "that", 2), (Kind.ref, "one", 2), (Kind.conn, "before", 1)]
 #guard (gen (doc "It follows.")).silentCounts = []
 
+/-! ## The kinds of a result -/
+
+-- A result can keep the obligations and the silent places of some kinds only.
+#guard (fun raised : Raised => (raised.obligations.map (·.id), raised.silentCounts))
+    ((gen (doc worked)).ofKinds [.ref, .quest]) =
+  (["O:p01:REF:21"], [(Kind.ref, "that", 1)])
+#guard ((gen (doc worked)).ofKinds Kind.all) = gen (doc worked)
+
 /-! ## The kernel evaluates the generator -/
 
 example : ids (doc "It follows. So what?") =

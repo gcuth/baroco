@@ -1,0 +1,13 @@
+{
+  "id": "O:p02:ATTR:0",
+  "kind": "ATTR",
+  "para": "p02",
+  "span": [
+    0,
+    4
+  ],
+  "question": "Whose view does \"On Smith's account\" introduce, how far does the view extend, and does the author endorse it?",
+  "answer_type": "attribution",
+  "source": "trigger",
+  "trigger": "on * 's account"
+}

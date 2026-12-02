@@ -52,6 +52,7 @@ TOOLS = (
     "finding_set",
     "report",
     "syntax_put",
+    "obligations",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
@@ -348,7 +349,41 @@ def reading_tools(context: Context) -> list[Tool]:
         request = {**store.load_version(workspace, doc), "paras": paras}
         return result(await ask(binary, "words", request))
 
-    return [guide, doc_status, words]
+    @tool
+    async def obligations(
+        doc: str, paras: list[str] | None = None, kinds: list[str] | None = None
+    ) -> CallToolResult:
+        """Give the obligations of a document: the questions that a reader of the text answers.
+
+        The sentences and the trigger forms of the lexicon raise the
+        obligations. A sentence raises a `UNIT`, and a `QUEST` too if it ends
+        in a question mark. A pronoun raises a `REF`, a connective a `CONN`, a
+        reporting verb an `ATTR`, a word of assurance a `STANCE`, a forward
+        reference a `PROM` and a back reference a `BACK`. In a paragraph with
+        a syntax annotation, the head of each clause raises a `UNIT` too. Each
+        obligation has its id, its words as a span of word numbers, and its
+        question. The result also counts the places where a narrow form, such
+        as `that`, raised no obligation. The call changes nothing in the
+        workspace.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            paras: The ids of the paragraphs, for example `["p01", "p02"]`. Without this
+                argument, the result has the obligations of each paragraph.
+            kinds: The kinds of obligation, for example `["REF", "CONN"]`. Without this
+                argument, the result has each kind.
+
+        """
+        request = {
+            **store.load_version(workspace, doc),
+            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+            "syntax": store.load_annotations(workspace, doc),
+            "paras": paras,
+            "kinds": kinds,
+        }
+        return result(await ask(binary, "obligations", request))
+
+    return [guide, doc_status, words, obligations]
 
 
 def lexicon_tools(context: Context) -> list[Tool]:

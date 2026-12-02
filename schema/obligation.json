@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:obligation",
+  "title": "An obligation",
+  "description": "A question that the server puts to the reader of a text, at some words of a paragraph (the specification, section 8.1). The server computes the obligations from the words, the triggers of the lexicon and the syntax annotation in force. A reading answers each one.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "para",
+    "span",
+    "question",
+    "answer_type",
+    "source"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "The id: `O:<paragraph>:<KIND>:<first word>`. The id does not change when other paragraphs change.",
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "urn:baroco:schema:common#/$defs/obligationKind"
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId"
+    },
+    "span": {
+      "$ref": "urn:baroco:schema:common#/$defs/span",
+      "description": "The words that raise the question: the words of a sentence, the head of a clause, or the words that a trigger matches. The specification names this field `at`."
+    },
+    "question": {
+      "description": "The question, as text for a reader. The question of a trigger and of a clause quotes the words of the text.",
+      "type": "string",
+      "minLength": 1
+    },
+    "answer_type": {
+      "description": "The form of the answer that discharges the obligation. Each kind has one form.",
+      "enum": [
+        "units",
+        "reference",
+        "relation",
+        "attribution",
+        "support",
+        "question",
+        "promise",
+        "pointer"
+      ]
+    },
+    "source": {
+      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, or a trigger of the lexicon.",
+      "enum": [
+        "sentence",
+        "clause",
+        "trigger"
+      ]
+    },
+    "trigger": {
+      "description": "The text of the trigger of the lexicon that raised the obligation.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "kind": {
+          "const": "UNIT"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:UNIT:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "units"
+        },
+        "source": {
+          "enum": [
+            "sentence",
+            "clause"
+          ]
+        },
+        "trigger": false
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "REF"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:REF:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "reference"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "CONN"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:CONN:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "relation"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "ATTR"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:ATTR:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "attribution"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "STANCE"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:STANCE:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "support"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "QUEST"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:QUEST:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "question"
+        },
+        "source": {
+          "const": "sentence"
+        },
+        "trigger": false
+      }
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "PROM"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:PROM:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "promise"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "BACK"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:BACK:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "pointer"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    }
+  ]
+}

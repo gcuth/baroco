@@ -1,0 +1,13 @@
+{
+  "id": "O:p01:UNIT:0",
+  "kind": "UNIT",
+  "para": "p01",
+  "span": [
+    0,
+    6
+  ],
+  "question": "What does this sentence say, with what force, and who says it?",
+  "answer_type": "units",
+  "source": "sentence",
+  "trigger": "so"
+}

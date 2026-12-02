@@ -1,0 +1,65 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:REF:14",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p02:REF:3",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does \"this\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p02:REF:13",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "question": "What does \"they\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "they"
+    },
+    {
+      "id": "O:p02:QUEST:21",
+      "kind": "QUEST",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "question": "Is this a real question, and where does the text answer it?",
+      "answer_type": "question",
+      "source": "sentence"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "that",
+      "count": 4
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 4 (REF 3, QUEST 1).\nO:p01:REF:14 [14, 15) What does \"it\" refer to?\nO:p02:REF:3 [3, 4) What does \"this\" refer to?\nO:p02:REF:13 [13, 14) What does \"they\" refer to?\nO:p02:QUEST:21 [21, 25) Is this a real question, and where does the text answer it?\nPlaces where a narrow form raised no obligation: 4 (REF that 4)."
+}

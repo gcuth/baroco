@@ -91,6 +91,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "finding_set",
         "report",
         "syntax_put",
+        "obligations",
     )
     for tool in tools:
         assert tool.description
@@ -317,6 +318,44 @@ async def test_words_refuses_a_handle_that_the_workspace_does_not_have(
     assert 'There is no document "essay-3f9a". Call doc_open first.' in text_of(unknown)
     assert malformed.is_error
     assert '"../etc" is not a handle.' in text_of(malformed)
+
+
+# ---------------------------------------------------------------- obligations
+
+
+async def test_obligations_sends_the_version_the_lexicon_and_the_annotations(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """The request has the layers that raise obligations, and the choices of the caller."""
+    handle = "essay-3f9a@v001"
+    shared = tmp_path / "lexicon"
+    shared.mkdir()
+    (shared / "base.json").write_text('{"base": true}', encoding="utf-8")
+    (shared / "triggers.json").write_text('{"trigger": {"REF": {"it": {}}}}', encoding="utf-8")
+    async with Client(server.build_server(settings(stub(OPEN), workspace, shared))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "first"})
+    async with Client(server.build_server(settings(stub(ECHO), workspace, shared))) as client:
+        whole = await client.call_tool("obligations", {"doc": handle})
+        part = await client.call_tool(
+            "obligations", {"doc": handle, "paras": ["p01"], "kinds": ["REF", "CONN"]}
+        )
+    request = whole.structured_content["request"]
+    assert request["source"] == "A b."
+    assert request["blocks"] == store.load_record(workspace, handle, "blocks")
+    assert request["lexicon"] == {
+        "base": {"base": True},
+        "triggers": {"trigger": {"REF": {"it": {}}}},
+        "house": None,
+        "local": None,
+    }
+    assert request["syntax"] == {"s1": {"p01": "first"}}
+    assert "paras" not in request
+    assert "kinds" not in request
+    chosen_fields = part.structured_content["request"]
+    assert (chosen_fields["paras"], chosen_fields["kinds"]) == (["p01"], ["REF", "CONN"])
+    # The tool reads the workspace and writes nothing to the findings log.
+    assert len(store.load_log(workspace, handle)) == 1
 
 
 # ---------------------------------------------------------------- lexicon and style_check

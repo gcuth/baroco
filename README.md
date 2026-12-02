@@ -6,13 +6,13 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: the lexicon has the triggers that raise obligations.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, and the readings that answer them are not in this build.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
 Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its lemma, its part of speech, its head and its relation, as a treebank of Universal Dependencies does. `syntax_put` validates the annotation of a paragraph, and the workspace stores an accepted annotation. The style rules then read the sentences and the tree of the annotation in force for a paragraph: the rules of the pack `clarity` and some rules of the pack `tropes` need the annotation, and other rules give a narrower or a more complete result with it. A finding that a live alternative of the annotation removes has the flag `analysis-dependent`. The lexicon audit reads lemmas and lists the verbs and the nouns that need a decision on a class, and the report says whether the pack `clarity` is certified for the document.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, and the section "Syntax annotations" describes the layer. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, and the section "Obligations" describes the questions. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -112,6 +112,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu` and `log` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace |
+| `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
 
@@ -244,7 +245,7 @@ A trigger is a form, or forms that follow each other, that raise an obligation: 
 - A narrow trigger names parts of speech in the field `narrow`. Most uses of such a form raise no question: `that` is mostly no pronoun, and `for` is mostly a preposition. A narrow trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.
 - A later document replaces a trigger of the same kind with the same forms.
 
-`lexicon` with the operation `get` gives the triggers of the merged lexicon in the field `triggers`. The obligations that the triggers raise are the work of milestone M3.
+`lexicon` with the operation `get` gives the triggers of the merged lexicon in the field `triggers`. The section "Obligations" says what the triggers raise.
 
 `lexicon/common-words.txt` holds the forms that each reader knows: about 69,000 keys, one on each line. It comes from the word lists of SCOWL up to the size 50, the size of a medium dictionary, with the spellings of each region; `lexicon/NOTICE.md` names the version and the changes. A word of a draft that is not in the list needs a register in the local lexicon. The list is the same for each text, and no tool changes it.
 
@@ -440,13 +441,64 @@ The warnings and the notes of each current annotation, of each reader, are curre
 
 An annotation with an error is rejected: the response has `accepted: false`, and its findings say which rows to correct. These findings have no id, and the findings log gets no record. An annotation with no error is accepted. Its warnings and its notes are findings of the document, with ids and decisions as the findings of the style rules have them. The field `annotation` of the response holds the text for the workspace: the text of the request with a line feed after each line and with no blank line at its end.
 
+## Obligations
+
+An obligation is a question that the server puts to the reader of a text, at some words of a paragraph. The server computes the obligations from the words, the triggers of the lexicon and the syntax annotation in force, so a reader cannot leave a question out. `obligations` gives them for a version of a document. A request can name paragraphs in the field `paras` and kinds in the field `kinds`.
+
+| Kind | Raised by | Question | Answer |
+|---|---|---|---|
+| `UNIT` | each sentence with a word; in a paragraph with a syntax annotation in force, also the head of each clause | what does it say, with what force, and who says it? | `units` |
+| `REF` | a pronoun or a demonstrative: `it`, `they`, `this`, `the former`; `that` and `one` are narrow | what does it refer to? | `reference` |
+| `CONN` | a connective: `so`, `because`, `if`, `however`, `it follows that`; `for`, `as`, `before`, `after` and `until` are narrow | which relation does it signal, and between which units? | `relation` |
+| `ATTR` | a reporting verb or a frame: `argues`, `according to`, `on * 's account` | whose view is it, how far does the view extend, and does the author endorse it? | `attribution` |
+| `STANCE` | a word of assurance or a hedge: `surely`, `of course`, `perhaps`, `seems` | what in the text supports the marked claim? | `support` |
+| `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
+| `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
+| `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+
+The record of an obligation (`schema/obligation.json`) has these fields:
+
+- `id`: `O:<paragraph>:<KIND>:<first word>`, for example `O:p01:CONN:6`. The obligations of a paragraph are a function of the words of this paragraph, so an id does not change when another paragraph changes.
+- `kind`, `para`, and `span`: the words that raise the question. The specification names the last field `at`; it is `span` here, as in a finding.
+- `question`: the question as text. The question of a trigger and of a clause quotes the words of the text: `Which relation does "So" signal, and between which units?`
+- `answer_type`: the name of the form of answer of the kind, from the table.
+- `source`: `sentence`, `clause` or `trigger`. For a trigger, the field `trigger` has its text, for example `on * 's account`.
+
+The rules:
+
+- In one kind, the trigger with the most forms wins at a word, and no trigger of the kind starts inside its words: `even if` raises one `CONN`.
+- The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`. A reader answers such a question in a few words.
+- Quoted words raise obligations too. A reading can say that the question is for the author of the quoted words.
+- A narrow trigger raises an obligation only where the syntax annotation in force gives its first word one of the parts of speech of the trigger: `that` as a pronoun or a determiner, `before` as a conjunction. Each other place of a narrow trigger is a silent place. The response gives the number of silent places of each trigger in the field `silent`, and its text has the line `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
+- In a paragraph with a syntax annotation in force, the sentences are those of the annotation, and the head of each clause raises a `UNIT` at its word. A unit that has this word answers it: the unit of the clause, or the unit of a clause that the clause is a part of. A sentence whose first word is the head of a clause (`Recall that ...`) has one `UNIT` at this word, that of the clause.
+- An annotation removes no question of a trigger that is not narrow.
+
+The response has each obligation of the paragraphs and of the kinds of the request: a reader answers each one, so the list has no limit. The field `in_force` names the reader of the syntax annotation in force for each of these paragraphs.
+
+For the paragraph of the worked example of the specification, appendix C, `obligations` gives the 8 obligations of the kinds of this build, and three silent places:
+
+```
+Obligations: 8 (UNIT 4, REF 1, CONN 3).
+O:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?
+O:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?
+O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?
+O:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?
+O:p01:CONN:15 [15, 16) Which relation does "If" signal, and between which units?
+O:p01:REF:21 [21, 22) What does "it" refer to?
+O:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?
+O:p01:CONN:27 [27, 28) Which relation does "Therefore" signal, and between which units?
+Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
+```
+
+The kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` come with milestone M4. `obligations` reads a draft of 5,000 words in about 0.3 seconds.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
 
 Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
-`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. The tests of this model and the Lean tests of the library state the same cases.
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. The tests of these models and the Lean tests of the library state the same cases.
 
 ## Rule fixtures
 
@@ -510,6 +562,8 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `report.request`, `report.response` | the subcommand `report` |
 | `lexicon.request`, `lexicon.response` | the subcommand `lexicon` |
 | `syntax_put.request`, `syntax_put.response` | the subcommand `syntax_put` |
+| `obligations.request`, `obligations.response` | the subcommand `obligations` |
+| `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |

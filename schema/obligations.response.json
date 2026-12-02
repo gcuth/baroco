@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:obligations.response",
+  "title": "Response of obligations",
+  "description": "The obligations of the paragraphs and of the kinds that the request names.",
+  "type": "object",
+  "required": [
+    "schema",
+    "obligations",
+    "silent",
+    "in_force",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "obligations": {
+      "description": "Each obligation: for each paragraph in the order of the request, the obligations in the order of their first words. Two obligations at one word are in the order of the kinds. The list has no limit, because a reader answers each obligation.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:obligation"
+      }
+    },
+    "silent": {
+      "description": "The narrow triggers that matched words and raised no obligation there, each with the number of these places, in the order of the first place of each. A narrow trigger raises an obligation only where a syntax annotation in force gives its first word one of its parts of speech.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "trigger",
+          "count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "urn:baroco:schema:common#/$defs/obligationKind"
+          },
+          "trigger": {
+            "description": "The text of the trigger.",
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "description": "The number of places where the trigger raised nothing.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "in_force": {
+      "$ref": "urn:baroco:schema:common#/$defs/inForce",
+      "description": "The syntax annotation in force for each paragraph of the response that has one: the obligations of the paragraph rest on the annotation of this reader."
+    },
+    "text": {
+      "description": "The result as text: a line that counts the obligations by kind, a line for each obligation with its id, its words and its question, a line that counts the places where a narrow form raised nothing, and a line that names the annotations in force.",
+      "type": "string"
+    }
+  }
+}

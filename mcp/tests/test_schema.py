@@ -347,6 +347,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "rejected-with-no-finding",
         lambda r: r["findings"].clear(),
     ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "no-silent-places",
+        lambda r: r.pop("silent"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "silent-place-with-no-count",
+        lambda r: r["silent"][0].update(count=0),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "connective-with-no-trigger",
+        lambda r: r["obligations"][2].pop("trigger"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "unit-with-the-answer-of-a-reference",
+        lambda r: r["obligations"][0].update(answer_type="reference"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "clauses"),
+        "question-of-a-clause",
+        lambda r: r["obligations"][1].update(kind="QUEST", id="O:p01:QUEST:1"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "clauses"),
+        "annotation-in-force-with-no-reader",
+        lambda r: r["in_force"][0].pop("reader"),
+    ),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""

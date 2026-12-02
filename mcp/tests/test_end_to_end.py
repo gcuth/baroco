@@ -911,6 +911,99 @@ async def test_style_rules_read_the_annotation_of_a_reader(tmp_path: Path) -> No
     assert "SYN-FEAT warn, words [1, 2)" in text.text
 
 
+async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: Path) -> None:
+    """The specification, appendix C: 8 obligations of the kinds of M3, and 3 silent places.
+
+    The server reads the triggers of the repository, which are those of
+    appendix B. A call can name paragraphs and kinds.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        whole = await client.call_tool("obligations", {"doc": handle})
+        some = await client.call_tool(
+            "obligations", {"doc": handle, "paras": ["p01"], "kinds": ["CONN", "REF"]}
+        )
+        unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["SCOPE"]})
+    found = whole.structured_content["obligations"]
+    assert [(item["kind"], item["span"][0]) for item in found] == [
+        ("UNIT", 0),
+        ("UNIT", 6),
+        ("CONN", 6),
+        ("UNIT", 15),
+        ("CONN", 15),
+        ("REF", 21),
+        ("UNIT", 27),
+        ("CONN", 27),
+    ]
+    assert found[5] == {
+        "id": "O:p01:REF:21",
+        "kind": "REF",
+        "para": "p01",
+        "span": [21, 22],
+        "question": 'What does "it" refer to?',
+        "answer_type": "reference",
+        "source": "trigger",
+        "trigger": "it",
+    }
+    assert whole.structured_content["silent"] == [
+        {"kind": "REF", "trigger": "that", "count": 1},
+        {"kind": "CONN", "trigger": "before", "count": 2},
+    ]
+    assert whole.structured_content == oracle.obligations(oracle.WORKED_DRAFT, oracle.STARTING)
+    assert [item["id"] for item in some.structured_content["obligations"]] == [
+        "O:p01:CONN:6",
+        "O:p01:CONN:15",
+        "O:p01:REF:21",
+        "O:p01:CONN:27",
+    ]
+    (text,) = some.content
+    assert isinstance(text, TextContent)
+    assert text.text.splitlines()[0] == "Obligations: 4 (REF 1, CONN 3)."
+    assert unknown.is_error
+
+
+async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:
+    """With an annotation, each clause has a unit and a narrow form reads its part of speech."""
+    rows = oracle.clause_rows("SCONJ")
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.CLAUSES_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        before = await client.call_tool("obligations", {"doc": handle})
+        put = await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p01", "reader": "s1", "conllu": rows}
+        )
+        after = await client.call_tool("obligations", {"doc": handle})
+
+    def ids(result: Any) -> list[str]:  # noqa: ANN401
+        """Return the ids of the obligations of a result."""
+        return [item["id"] for item in result.structured_content["obligations"]]
+
+    assert put.structured_content["accepted"] is True
+    assert before.structured_content["in_force"] == []
+    assert after.structured_content["in_force"] == [{"para": "p01", "reader": "s1"}]
+    # The annotation adds the units of the five clauses, `one` as a pronoun and `before` as a
+    # conjunction. It removes no question of a trigger.
+    assert sorted(set(ids(after)) - set(ids(before))) == sorted(
+        [
+            "O:p01:UNIT:1",
+            "O:p01:UNIT:4",
+            "O:p01:REF:8",
+            "O:p01:UNIT:9",
+            "O:p01:CONN:10",
+            "O:p01:UNIT:12",
+        ]
+    )
+    assert set(ids(before)) <= set(ids(after))
+    clauses = [
+        item["span"]
+        for item in after.structured_content["obligations"]
+        if item["source"] == "clause"
+    ]
+    assert clauses == [[1, 2], [4, 5], [6, 7], [9, 10], [12, 13]]
+    assert [item["trigger"] for item in after.structured_content["silent"]] == ["that"]
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

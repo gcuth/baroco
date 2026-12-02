@@ -1,0 +1,13 @@
+{
+  "id": "O:p01:CONN:6",
+  "kind": "CONN",
+  "para": "p01",
+  "span": [
+    6,
+    7
+  ],
+  "question": "Which relation does \"So\" signal, and between which units?",
+  "answer_type": "relation",
+  "source": "trigger",
+  "trigger": "so"
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:obligations.request",
+  "title": "Request of obligations",
+  "description": "Give the obligations of a version of a document.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version."
+    },
+    "paras": {
+      "description": "The paragraphs whose obligations the response lists, in the order of the result: one paragraph or more, each named once. Without this field, or with `null`, the response lists the obligations of each paragraph in text order.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
+    },
+    "kinds": {
+      "description": "The kinds of obligation that the response lists: one kind or more, each named once. Without this field, or with `null`, the response lists each kind.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/obligationKind"
+      }
+    }
+  }
+}

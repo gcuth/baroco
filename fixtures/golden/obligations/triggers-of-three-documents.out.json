@@ -1,0 +1,99 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:9",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        9,
+        21
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:ATTR:9",
+      "kind": "ATTR",
+      "para": "p01",
+      "span": [
+        9,
+        13
+      ],
+      "question": "Whose view does \"On Smith's account\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "on * 's account"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        8
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:UNIT:8",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        8,
+        21
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:UNIT:21",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:QUEST:21",
+      "kind": "QUEST",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "question": "Is this a real question, and where does the text answer it?",
+      "answer_type": "question",
+      "source": "sentence"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "it",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 7 (UNIT 5, ATTR 1, QUEST 1).\nO:p01:UNIT:0 [0, 9) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:9 [9, 21) What does this sentence say, with what force, and who says it?\nO:p01:ATTR:9 [9, 13) Whose view does \"On Smith's account\" introduce, how far does the view extend, and does the author endorse it?\nO:p02:UNIT:0 [0, 8) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:8 [8, 21) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:21 [21, 25) What does this sentence say, with what force, and who says it?\nO:p02:QUEST:21 [21, 25) Is this a real question, and where does the text answer it?\nPlaces where a narrow form raised no obligation: 1 (REF it 1)."
+}

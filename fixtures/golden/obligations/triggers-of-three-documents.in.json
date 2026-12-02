@@ -1,0 +1,76 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Smith argues that the mind is a machine. On Smith's account, it follows that thought is computation.\n\nOf course, this view has critics. I will argue below that they are right, as noted above. Is that so?\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c22ad945b26ecec86f6e50532a3ccfd418b4e7c4dc948d86957e4823f9044e68",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 100,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 102,
+        "end": 203,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "it": {},
+          "she": {}
+        }
+      }
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "CONN": {
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          }
+        },
+        "ATTR": {
+          "on * 's account": {}
+        }
+      }
+    },
+    "house": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "it": {
+            "narrow": [
+              "PRON"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

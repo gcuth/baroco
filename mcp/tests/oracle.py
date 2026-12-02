@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
+from tests import oracle_oblig as oblig
 from tests import oracle_syntax as syntax
 
 Json = dict[str, Any]
@@ -140,8 +141,7 @@ SHOWN = ("id", "pack", "title", "severity", "budget")
 LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
-TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK")
-"""The kinds of obligation with trigger forms, in the order of the specification."""
+KIND_NAMES = '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM" or "BACK"'
 PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
 """The packs, in the order of the specification."""
 PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
@@ -667,7 +667,23 @@ def triggers_of(lexicon: Json) -> Json:
     for document in documents_of(lexicon):
         for kind, entries in document.get("trigger", {}).items():
             merged[kind] = merged.get(kind, {}) | entries
-    return {kind: merged[kind] for kind in TRIGGER_KINDS if merged.get(kind)}
+    return {kind: merged[kind] for kind in oblig.TRIGGER_KINDS if merged.get(kind)}
+
+
+def trigger_lists(lexicon: Json) -> dict[str, list[oblig.Trigger]]:
+    """Return the triggers of each kind, in the order in which the lexicon holds them.
+
+    A document gives the triggers of a kind in the order of their texts. A
+    trigger that a later document replaces has the place of the later
+    document.
+    """
+    found: dict[str, dict[str, Json]] = {kind: {} for kind in oblig.TRIGGER_KINDS}
+    for document in documents_of(lexicon):
+        for kind, entries in document.get("trigger", {}).items():
+            for text in sorted(entries):
+                found[kind].pop(text, None)
+                found[kind][text] = entries[text]
+    return {kind: list(entries.items()) for kind, entries in found.items()}
 
 
 def drops_of(lexicon: Json) -> list[Json]:
@@ -4235,6 +4251,80 @@ def syntax_put(draft: Draft, para: str, reader: str, conllu: str, log: Sequence[
     }
 
 
+def view_of(record: Json, text: str) -> oblig.Para:
+    """Return what the obligations of a paragraph depend on, from its records."""
+    forms = [word["form"] for word in record["words"]]
+    sentences = [
+        oblig.Sentence(
+            span[0], span[1], len(sentence_keys(record, span)), is_question(record, span)
+        )
+        for span in sentences_of(record)
+    ]
+    return oblig.Para(
+        record["para"],
+        [key(form) for form in forms],
+        [LEXICAL.search(form) is not None for form in forms],
+        sentences,
+        lambda start, stop: quote_of(record, text, start, stop),
+        record.get("rows"),
+    )
+
+
+def obligations_request(draft: Draft, lexicon: Json | None, **fields: Any) -> Json:  # noqa: ANN401
+    """Return a request of `obligations` for the first version of a draft."""
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record}
+    if lexicon is not None:
+        request["lexicon"] = lexicon
+    return request | fields
+
+
+def obligations(
+    draft: Draft,
+    lexicon: Json,
+    *,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    paras: Sequence[str] | None = None,
+    kinds: Sequence[str] | None = None,
+) -> Json:
+    """Return the response of `obligations` for the first version of a draft.
+
+    `annotations` are the syntax annotations of the version. `paras` names
+    the paragraphs of the response, and `kinds` names its kinds; without
+    them the response has each paragraph and each kind.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, annotations or {})
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    triggers = trigger_lists(lexicon)
+    found: list[Json] = []
+    silent: list[tuple[str, str]] = []
+    in_force: list[Json] = []
+    for para in paras or list(places):
+        record, text = places[para]
+        raised, quiet = oblig.raised(view_of(record, text), triggers)
+        found += [item for item in raised if kinds is None or item["kind"] in kinds]
+        silent += [item for item in quiet if kinds is None or item[0] in kinds]
+        if "reader" in record:
+            in_force.append({"para": para, "reader": record["reader"]})
+    counts = oblig.silent_counts(silent)
+    lines = [
+        oblig.count_line(found),
+        *(oblig.line(item) for item in found),
+        *oblig.silent_lines(counts),
+        *in_force_lines(in_force),
+    ]
+    return {
+        "schema": SCHEMA,
+        "obligations": found,
+        "silent": counts,
+        "in_force": in_force,
+        "text": "\n".join(lines),
+    }
+
+
 def bad_conllu(conllu: str) -> Json:
     """Return the response of `syntax_put` to a text that is not correct CoNLL-U text."""
     _, faults = syntax.read_conllu(conllu)
@@ -5618,6 +5708,63 @@ NOT_CONLLU = conllu(
 SPACED = "\n".join(["1 It it PRON _ _ 0 root _ _"] * 12)
 
 
+# The lexicon of the cases of `obligations`: no class, and the triggers document of the
+# repository, which has the starting triggers of the specification, appendix B.
+STARTING: Json = lexicon_of() | {
+    "triggers": json.loads(
+        (GOLDEN.parents[1] / "lexicon" / "triggers.json").read_text(encoding="utf-8")
+    )
+}
+# A draft with a trigger of each kind, with triggers of more than one form, and with narrow
+# forms.
+UPTAKE = [
+    (
+        "Smith argues that the mind is a machine. On Smith's account, it follows that thought "
+        "is computation."
+    ),
+    (
+        "Of course, this view has critics. I will argue below that they are right, as noted "
+        "above. Is that so?"
+    ),
+]
+UPTAKE_DRAFT = Draft("\n\n".join(UPTAKE) + "\n", UPTAKE, {"p01": {10: ("Smith", "'s")}})
+# A draft for the obligations that rest on a syntax annotation: the heads of five clauses,
+# and the narrow forms `that`, `one` and `before`.
+CLAUSES = ["We know that it holds. Recall that one fails before it ends."]
+CLAUSES_DRAFT = Draft(CLAUSES[0] + "\n", CLAUSES, {})
+IMPERATIVE = "Mood=Imp|VerbForm=Fin"
+
+
+def clause_rows(first_that: str) -> str:
+    """Return the annotation of the draft of the clauses, with a tag for its first `that`."""
+    return conllu(
+        [
+            row(1, "We", "PRON", 2, "nsubj"),
+            row(2, "know", "VERB", 0, "root", feats=FINITE),
+            row(3, "that", first_that, 5, "mark" if first_that == "SCONJ" else "nsubj"),
+            row(4, "it", "PRON", 5, "nsubj" if first_that == "SCONJ" else "obj"),
+            row(5, "holds", "VERB", 2, "ccomp", lemma="hold", feats=FINITE),
+            row(6, ".", "PUNCT", 2, "punct"),
+        ],
+        [
+            row(1, "Recall", "VERB", 0, "root", feats=IMPERATIVE),
+            row(2, "that", "SCONJ", 4, "mark"),
+            row(3, "one", "PRON", 4, "nsubj"),
+            row(4, "fails", "VERB", 1, "ccomp", lemma="fail", feats=FINITE),
+            row(5, "before", "SCONJ", 7, "mark"),
+            row(6, "it", "PRON", 7, "nsubj"),
+            row(7, "ends", "VERB", 4, "advcl", lemma="end", feats=FINITE),
+            row(8, ".", "PUNCT", 1, "punct"),
+        ],
+    )
+
+
+CLAUSES_CHANGED_DRAFT = Draft(
+    CLAUSES[0].replace("ends", "stops") + "\n", [CLAUSES[0].replace("ends", "stops")], {}
+)
+QUOTED_DRAFT = Draft(QUOTED_SOURCE, QUOTED, {})
+
+
 def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
     """Return a request about the two-paragraph document, with the fields `changes`."""
     request: Json = {"schema": SCHEMA, "source": TWO_SOURCE, "blocks": TWO_BLOCKS}
@@ -6831,6 +6978,110 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "paragraph-id"): (
             syntax_request(SYNTAX_DRAFT, "first", "s1", ANNOTATED),
             rejected("bad-request", 'The field "para" must be a paragraph id such as "p01".'),
+        ),
+        ("obligations", "worked-example"): (
+            obligations_request(WORKED_DRAFT, STARTING),
+            obligations(WORKED_DRAFT, STARTING),
+        ),
+        ("obligations", "each-kind"): (
+            obligations_request(UPTAKE_DRAFT, STARTING),
+            obligations(UPTAKE_DRAFT, STARTING),
+        ),
+        ("obligations", "paragraphs-of-the-request"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, paras=["p02", "p01"]),
+            obligations(UPTAKE_DRAFT, STARTING, paras=["p02", "p01"]),
+        ),
+        ("obligations", "kinds-of-the-request"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["QUEST", "REF"], paras=None),
+            obligations(UPTAKE_DRAFT, STARTING, kinds=["QUEST", "REF"]),
+        ),
+        ("obligations", "no-obligation"): (
+            obligations_request(WORKED_DRAFT, STARTING, kinds=["PROM", "BACK"]),
+            obligations(WORKED_DRAFT, STARTING, kinds=["PROM", "BACK"]),
+        ),
+        ("obligations", "clauses"): (
+            obligations_request(
+                CLAUSES_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
+            ),
+            obligations(CLAUSES_DRAFT, STARTING, annotations={"s1": {"p01": clause_rows("SCONJ")}}),
+        ),
+        ("obligations", "clauses-with-no-annotation"): (
+            obligations_request(CLAUSES_DRAFT, STARTING),
+            obligations(CLAUSES_DRAFT, STARTING),
+        ),
+        ("obligations", "annotations-of-two-readers"): (
+            obligations_request(
+                CLAUSES_DRAFT,
+                STARTING,
+                syntax={
+                    "s2": {"p01": clause_rows("SCONJ")},
+                    "parser": {"p01": clause_rows("PRON")},
+                },
+            ),
+            obligations(
+                CLAUSES_DRAFT,
+                STARTING,
+                annotations={
+                    "s2": {"p01": clause_rows("SCONJ")},
+                    "parser": {"p01": clause_rows("PRON")},
+                },
+            ),
+        ),
+        ("obligations", "stale-annotation"): (
+            obligations_request(
+                CLAUSES_CHANGED_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
+            ),
+            obligations(
+                CLAUSES_CHANGED_DRAFT,
+                STARTING,
+                annotations={"s1": {"p01": clause_rows("SCONJ")}},
+            ),
+        ),
+        ("obligations", "triggers-of-three-documents"): (
+            obligations_request(UPTAKE_DRAFT, TRIGGERED),
+            obligations(UPTAKE_DRAFT, TRIGGERED),
+        ),
+        ("obligations", "markdown-blocks"): (
+            obligations_request(BLOCKS_DRAFT, STARTING),
+            obligations(BLOCKS_DRAFT, STARTING),
+        ),
+        ("obligations", "quotations"): (
+            obligations_request(QUOTED_DRAFT, STARTING),
+            obligations(QUOTED_DRAFT, STARTING),
+        ),
+        ("obligations", "paragraph-with-no-word"): (
+            obligations_request(NO_WORDS_DRAFT, STARTING),
+            obligations(NO_WORDS_DRAFT, STARTING),
+        ),
+        ("obligations", "unknown-kind"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "SCOPE"]),
+            rejected("bad-request", f'The field "kinds[1]" must be {KIND_NAMES}.'),
+        ),
+        ("obligations", "no-kind"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=[]),
+            rejected("bad-request", 'The field "kinds" must name one kind at least.'),
+        ),
+        ("obligations", "repeated-kind"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "UNIT", "REF"]),
+            rejected("bad-request", 'The field "kinds[2]" repeats the kind "REF".'),
+        ),
+        ("obligations", "unknown-paragraph"): (
+            obligations_request(UPTAKE_DRAFT, STARTING, paras=["p01", "p09"]),
+            rejected("unknown-paragraph", no_paragraph),
+        ),
+        ("obligations", "no-lexicon"): (
+            obligations_request(UPTAKE_DRAFT, None),
+            rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("obligations", "annotation-of-an-unknown-paragraph"): (
+            obligations_request(
+                CLAUSES_DRAFT, STARTING, syntax={"s1": {"p02": clause_rows("SCONJ")}}
+            ),
+            rejected(
+                "unknown-paragraph",
+                'The annotation "syntax.s1.p02" is for the paragraph "p02", and the version has '
+                "no such paragraph. The paragraphs are: p01.",
+            ),
         ),
     }
 

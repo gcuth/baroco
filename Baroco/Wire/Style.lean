@@ -36,12 +36,6 @@ def needsName : Needs → String
   | .reading => "reading"
   | .markdown => "markdown"
 
-/-- The parse of each current annotation, by its paragraph. The annotations are in the order
-of the names of their readers, so the first parse of a paragraph is the annotation in force
-for it. -/
-def parsesOf (layer : List Current) : List (ParaId × Parse) :=
-  layer.map fun current => (current.block.id, { reader := current.reader, rows := current.rows })
-
 /-- What a style check did with a rule. -/
 inductive RuleState where
   /-- The rule is off: by a setting of the owner, or by default. -/

@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:CONN:6",
+  "kind": "CONN",
+  "para": "p01",
+  "span": [
+    6,
+    7
+  ],
+  "answer_type": "relation",
+  "source": "trigger",
+  "trigger": "so"
+}

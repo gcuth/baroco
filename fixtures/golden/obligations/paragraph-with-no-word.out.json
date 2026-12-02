@@ -1,0 +1,33 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:0",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 2 (UNIT 1, REF 1).\nO:p01:UNIT:0 [0, 3) What does this sentence say, with what force, and who says it?\nO:p01:REF:0 [0, 1) What does \"It\" refer to?"
+}

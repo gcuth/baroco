@@ -1,3 +1,4 @@
+import Baroco.Doc
 import Baroco.Syntax.Wf
 import Baroco.Wire.Conllu
 import Baroco.Wire.Document
@@ -82,6 +83,12 @@ def annotationsFor (blocks : List Block) (annotations : List Annotation) :
 def currentAnnotations (blocks : List Block) (annotations : List Annotation) : List Current :=
   (annotationsFor blocks annotations).filterMap fun (annotation, block) =>
     annotation.current block
+
+/-- The parse of each current annotation, by its paragraph. The annotations are in the order
+of the names of their readers, so the first parse of a paragraph is the annotation in force
+for it. -/
+def parsesOf (layer : List Current) : List (ParaId × Parse) :=
+  layer.map fun current => (current.block.id, { reader := current.reader, rows := current.rows })
 
 /-- The annotation in force for each block that has a current annotation: the block and the
 name of the reader, in text order. The current annotations `layer` are in the order of the

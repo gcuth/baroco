@@ -493,6 +493,19 @@
         }
       },
       "description": "A word of a list of the lexicon audit: a word that needs a decision."
+    },
+    "obligationKind": {
+      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3.",
+      "enum": [
+        "UNIT",
+        "REF",
+        "CONN",
+        "ATTR",
+        "STANCE",
+        "QUEST",
+        "PROM",
+        "BACK"
+      ]
     }
   }
 }
