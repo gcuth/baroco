@@ -453,6 +453,36 @@
           }
         }
       }
+    },
+    "undecided": {
+      "type": "object",
+      "required": [
+        "word",
+        "count",
+        "para",
+        "span"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "description": "The key of the word: of its lemma in a paragraph with a syntax annotation in force, and of its form in each other paragraph.",
+          "type": "string",
+          "minLength": 2
+        },
+        "count": {
+          "description": "The number of places of the word in the document.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId",
+          "description": "The paragraph of the first place."
+        },
+        "span": {
+          "$ref": "urn:baroco:schema:common#/$defs/span"
+        }
+      },
+      "description": "A word of a list of the lexicon audit: a word that needs a decision."
     }
   }
 }

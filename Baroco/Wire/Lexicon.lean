@@ -1,4 +1,5 @@
 import Std.Data.HashSet
+import Baroco.Lexicon.Audit
 import Baroco.Style.Rule
 import Baroco.Syntax.UD
 import Baroco.Wire.Reader
@@ -126,6 +127,12 @@ def memberJson : Member → Lean.Json
   | .form form => form
   | .tagged lemma upos => s!"{lemma}/{upos}"
   | .phrase forms => Lean.Json.arr (forms.map Lean.Json.str).toArray
+
+/-- The words of a list of an audit, as a response has them. -/
+def undecidedJson (words : List Undecided) : Lean.Json :=
+  Lean.Json.arr (words.map fun word => Lean.Json.mkObj
+    [("word", word.word), ("count", word.count), ("para", word.para.toString),
+     ("span", Lean.Json.arr #[word.span.start, word.span.stop])]).toArray
 
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do

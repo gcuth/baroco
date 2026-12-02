@@ -17,12 +17,9 @@ from mcp.types import TextContent
 
 from baroco_mcp import procs, server
 from tests import oracle
-from tests.helpers import BINARY, PENDING_TOOLS, REPO, settings
+from tests.helpers import BINARY, PENDING_TOOLS, REPO, WORDS, long_draft, settings
 
 pytestmark = pytest.mark.anyio
-
-WORDS = 5000
-"""The size of the draft of the performance condition, in words."""
 
 SECONDS = 2.0
 """The time limit of the performance condition."""
@@ -39,28 +36,6 @@ TOOLS = {
     "report",
 }
 """The tools of the milestone."""
-
-
-def long_draft() -> str:
-    """Return a draft of more than 5,000 words: paragraphs of sentences of common words.
-
-    The words are those of the README of the repository. A fixed rule chooses
-    the next word, so the draft is the same in each run, and no two paragraphs
-    are equal.
-    """
-    readme = (REPO / "README.md").read_text(encoding="utf-8")
-    pool = sorted(set(re.findall(r"[a-z]{3,}", readme)))
-    paragraphs: list[str] = []
-    place, count = 0, 0
-    while count < WORDS:
-        sentences: list[str] = []
-        for length in (12, 17, 9, 21, 14):
-            words = [pool[(place + step * step * 7 + step) % len(pool)] for step in range(length)]
-            place += 31 * length + 5
-            count += length
-            sentences.append(" ".join(words).capitalize() + ".")
-        paragraphs.append(" ".join(sentences))
-    return "\n\n".join(paragraphs) + "\n"
 
 
 async def test_a_session_uses_each_tool_of_the_milestone(tmp_path: Path) -> None:

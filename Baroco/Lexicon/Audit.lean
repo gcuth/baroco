@@ -135,26 +135,52 @@ private def note (found : List Undecided) (para : ParaId) (index : Nat) (key : S
   else found ++ [{ word := key, count := 1, para, span := ⟨index, index + 1⟩ }]
 
 /--
-The audit of some blocks. `isCommon` says whether a key is in the list of
-common words. `rowsOf` gives the rows of the syntax annotation in force for a
+The words of some blocks that need a decision, in the order of their first
+places. `rowsOf` gives the rows of the syntax annotation in force for a
 paragraph, if the paragraph has one: the row with the number of a word is the
 row of this word.
+
+`needed` says whether a word needs a decision. It gets the key of the form of
+the word, the row of the word if its paragraph has rows, and the key under
+which the word is in the list: the key of its lemma, or of its form if it has
+no lemma.
 -/
-def audit (isCommon : String → Bool) (lexicon : Lexicon) (blocks : List Block)
-    (rowsOf : ParaId → Option (List Syntax.Row)) : Audit :=
-  blocks.foldl (init := {}) fun found block =>
+private def collect (blocks : List Block) (rowsOf : ParaId → Option (List Syntax.Row))
+    (needed : String → Option Syntax.Row → String → Bool) : List Undecided :=
+  blocks.foldl (init := []) fun found block =>
     let rows := rowsOf block.id
     (auditedKeys block).foldl (init := found) fun found (index, key) =>
       let row := rows.bind (·[index]?)
-      let lemma := row.bind lemmaKey
-      let entry := lemma.getD key
-      let add (words : List Undecided) (needed : Bool) : List Undecided :=
-        if needed then note words block.id index entry else words
-      let classified := row.any (isClassified lexicon key)
-      { words := add found.words
-          (!isDecided isCommon lexicon key && !lemma.any (isDecided isCommon lexicon))
-        verbs := add found.verbs (row.any (·.upos == .verb) && !classified)
-        nouns := add found.nouns
-          (row.any (·.upos == .noun) && looksNominal entry && !classified) }
+      let entry := (row.bind lemmaKey).getD key
+      if needed key row entry then note found block.id index entry else found
+
+/-- The verbs of some blocks with no decision on the class `animate`: each word with the part
+of speech `VERB` in a paragraph with rows whose form and lemma have no entry in the
+lexicon. -/
+def undecidedVerbs (lexicon : Lexicon) (blocks : List Block)
+    (rowsOf : ParaId → Option (List Syntax.Row)) : List Undecided :=
+  collect blocks rowsOf fun key row _ =>
+    row.any fun found => found.upos == .verb && !isClassified lexicon key found
+
+/-- The nouns of some blocks that look like nominalisations, with no decision on the class
+`nominal`: each word with the part of speech `NOUN` in a paragraph with rows that looks like
+a nominalisation, and whose form and lemma have no entry in the lexicon. -/
+def undecidedNouns (lexicon : Lexicon) (blocks : List Block)
+    (rowsOf : ParaId → Option (List Syntax.Row)) : List Undecided :=
+  collect blocks rowsOf fun key row entry =>
+    row.any fun found =>
+      found.upos == .noun && looksNominal entry && !isClassified lexicon key found
+
+/--
+The audit of some blocks. `isCommon` says whether a key is in the list of
+common words. `rowsOf` gives the rows of the syntax annotation in force for a
+paragraph, if the paragraph has one.
+-/
+def audit (isCommon : String → Bool) (lexicon : Lexicon) (blocks : List Block)
+    (rowsOf : ParaId → Option (List Syntax.Row)) : Audit :=
+  { words := collect blocks rowsOf fun key row _ =>
+      !isDecided isCommon lexicon key && !(row.bind lemmaKey).any (isDecided isCommon lexicon)
+    verbs := undecidedVerbs lexicon blocks rowsOf
+    nouns := undecidedNouns lexicon blocks rowsOf }
 
 end Baroco

@@ -2953,12 +2953,66 @@ def in_force_lines(in_force: Sequence[Json]) -> list[str]:
 
     The line names, for each reader in the order of the names, the paragraphs.
     """
-    readers = sorted({item["reader"] for item in in_force})
-    named = [
-        f"{reader} for {', '.join(item['para'] for item in in_force if item['reader'] == reader)}"
-        for reader in readers
+    return [f"Syntax in force: {by_reader(in_force)}."] if in_force else []
+
+
+def by_reader(items: Sequence[Json]) -> str:
+    """Return some annotations as text: for each reader in the order of the names, the paragraphs.
+
+    An annotation is a paragraph and the name of a reader, as in `s1 for p01, p02; s2 for p03`.
+    """
+    return "; ".join(
+        f"{reader} for {', '.join(item['para'] for item in items if item['reader'] == reader)}"
+        for reader in sorted({item["reader"] for item in items})
+    )
+
+
+def stored_states(
+    annotations: Mapping[str, Mapping[str, str]], records: Sequence[Json]
+) -> list[Json]:
+    """Return the stored annotations of a version, each with its state `current` or `stale`.
+
+    The annotations are in the order of the names of the readers, and then of
+    the paragraphs. A paragraph with no word has no annotation.
+    """
+    return [
+        {
+            "reader": reader,
+            "para": record["para"],
+            "state": "current"
+            if is_current(annotations[reader][record["para"]], record)
+            else "stale",
+        }
+        for reader in sorted(annotations)
+        for record in records
+        if record["words"] and record["para"] in annotations[reader]
     ]
-    return [f"Syntax in force: {'; '.join(named)}."] if named else []
+
+
+def added_members(lexicon: Json) -> list[Json]:
+    """Return the members that readers added to classes: those of the later documents first."""
+    return [
+        {"cls": name, "member": member, "reader": readers[member]}
+        for document in reversed(documents_of(lexicon))
+        for name, readers in sorted(document.get("added", {}).items())
+        for member in sorted(readers)
+    ]
+
+
+def uncertified(verbs: Sequence[Json], nouns: Sequence[Json], records: Sequence[Json]) -> list[str]:
+    """Return the reasons why the pack `clarity` is not certified for a document, or none.
+
+    The pack is certified if each paragraph with a word has a syntax
+    annotation in force, and the lists of the audit are empty.
+    """
+    reasons = ["the lists of the audit are not empty"] if verbs or nouns else []
+    gaps = gaps_of(records)
+    if not any("reader" in record for record in records):
+        reasons.append("no paragraph has a syntax annotation in force")
+    elif gaps:
+        has = "has" if len(gaps) == 1 else "have"
+        reasons.append(f"{', '.join(gaps)} {has} no syntax annotation in force")
+    return reasons
 
 
 def described(
@@ -3398,33 +3452,7 @@ def lexicon_audit(
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     with_layer, _ = parsed(records, draft.paras, annotations or {})
-    lists: dict[str, dict[str, Json]] = {"undecided": {}, "verbs": {}, "nouns": {}}
-    for record in with_layer:
-        rows: Sequence[syntax.Word] | None = record.get("rows")
-        firsts = [
-            word
-            for word, before in zip(record["words"], [None, *record["words"]], strict=False)
-            if before is None or before["tok"] != word["tok"]
-        ]
-        for word in firsts:
-            form = key(word["form"])
-            if not is_vocabulary(form):
-                continue
-            row: syntax.Word | None = None if rows is None else rows[int(word["w"])]
-            lemma = "" if row is None or not is_vocabulary(key(row.lemma)) else key(row.lemma)
-            entry = lemma or form
-            upos = "" if row is None or is_classified(form, row, lexicon) else row.upos
-            needed: dict[str, bool] = {
-                "undecided": not is_decided(form, lexicon, common)
-                and not (lemma and is_decided(lemma, lexicon, common)),
-                "verbs": upos == "VERB",
-                "nouns": upos == "NOUN" and looks_nominal(entry),
-            }
-            place = {"para": record["para"], "span": [word["w"], word["w"] + 1]}
-            for name in [name for name, need in needed.items() if need]:
-                lists[name].setdefault(entry, {"word": entry, "count": 0} | place)["count"] += 1
-    found = list(lists["undecided"].values())
-    verbs, nouns = list(lists["verbs"].values()), list(lists["nouns"].values())
+    found, verbs, nouns = audit_lists(with_layer, lexicon, common)
     several = len(found) != 1
     lines = [
         (
@@ -3481,6 +3509,44 @@ def lexicon_audit(
         "in_force": in_force,
         "text": "\n".join(lines),
     }
+
+
+def audit_lists(
+    with_layer: Sequence[Json], lexicon: Json, common: Sequence[str]
+) -> tuple[list[Json], list[Json], list[Json]]:
+    """Return the three lists of an audit of the records of a version with its syntax layer.
+
+    The lists are the words with no register, the verbs with no decision on
+    the class `animate`, and the nouns that look like nominalisations with no
+    decision on the class `nominal`.
+    """
+    lists: dict[str, dict[str, Json]] = {"undecided": {}, "verbs": {}, "nouns": {}}
+    for record in with_layer:
+        rows: Sequence[syntax.Word] | None = record.get("rows")
+        firsts = [
+            word
+            for word, before in zip(record["words"], [None, *record["words"]], strict=False)
+            if before is None or before["tok"] != word["tok"]
+        ]
+        for word in firsts:
+            form = key(word["form"])
+            if not is_vocabulary(form):
+                continue
+            row: syntax.Word | None = None if rows is None else rows[int(word["w"])]
+            lemma = "" if row is None or not is_vocabulary(key(row.lemma)) else key(row.lemma)
+            entry = lemma or form
+            upos = "" if row is None or is_classified(form, row, lexicon) else row.upos
+            needed: dict[str, bool] = {
+                "undecided": not is_decided(form, lexicon, common)
+                and not (lemma and is_decided(lemma, lexicon, common)),
+                "verbs": upos == "VERB",
+                "nouns": upos == "NOUN" and looks_nominal(entry),
+            }
+            place = {"para": record["para"], "span": [word["w"], word["w"] + 1]}
+            for name in [name for name, need in needed.items() if need]:
+                lists[name].setdefault(entry, {"word": entry, "count": 0} | place)["count"] += 1
+    found = list(lists["undecided"].values())
+    return found, list(lists["verbs"].values()), list(lists["nouns"].values())
 
 
 def lexical_keys(text: str) -> list[str]:
@@ -3884,11 +3950,13 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lexicon: Json,
     *,
     records: Sequence[Json],
+    states: Sequence[Json],
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
     `waivers` are the waivers of the report: by the tool and in the source.
-    `records` are the records of the words, with the syntax layer.
+    `records` are the records of the words, with the syntax layer, and
+    `states` are the stored annotations with their states.
     """
     blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
@@ -3922,10 +3990,23 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         if "reader" in record
     ]
     without = gaps_of(records)
+    stale = [item for item in states if item["state"] == "stale"]
+    others = [
+        item
+        for item in states
+        if item["state"] == "current"
+        and {"para": item["para"], "reader": item["reader"]} not in in_force
+    ]
     lines += [f"- {line}" for line in in_force_lines(in_force)]
     if not in_force:
         lines.append("- No syntax annotation is in force.")
-    elif without:
+    elif others:
+        lines.append(f"- Current syntax annotations that are not in force: {by_reader(others)}.")
+    if stale:
+        lines.append(
+            f"- Stale syntax annotations: {by_reader(stale)}. No check reads a stale annotation."
+        )
+    if in_force and without:
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
     lines += ["- Tiers T2 to T5: not in this build.", "", "## Waivers", ""]
     lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
@@ -3934,6 +4015,9 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         f'- The class {drop["cls"]} does not have "{member_text(drop["member"])}": '
         "a lexicon document drops it."
         for drop in drops_of(lexicon)
+    ] + [
+        f'- The class {item["cls"]} has "{item["member"]}": the reader {item["reader"]} added it.'
+        for item in added_members(lexicon)
     ] or ["None."]
     lines += ["", "## Registers", ""]
     lines += [
@@ -3941,7 +4025,38 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         + (f"decided by {item['reader']}" if "reader" in item else "in a lexicon file")
         for item in registered_words(records, lexicon)
     ] or ["None."]
+    _, verbs, nouns = audit_lists(records, lexicon, [])
+    lines += ["", "## Lexicon audit", ""]
+    if in_force:
+        lines.append(
+            f"- Verbs with no decision on the class animate: {named(verbs)}."
+            if verbs
+            else "- Each verb has a decision on the class animate."
+        )
+        lines.append(
+            "- Nouns that look like nominalisations, with no decision on the class nominal: "
+            f"{named(nouns)}."
+            if nouns
+            else "- Each noun that looks like a nominalisation has a decision on the class nominal."
+        )
+    else:
+        lines.append(
+            "- The audit of the verbs and of the nouns needs the layer syntax: no paragraph has "
+            "an annotation in force."
+        )
+    reasons = uncertified(verbs, nouns, records)
+    lines.append(
+        f"- The pack clarity is not certified for this document: {', and '.join(reasons)}."
+        if reasons
+        else "- The pack clarity is certified for this document: each paragraph has a syntax "
+        "annotation in force, and the lists of the audit are empty."
+    )
     return "\n".join([*lines, ""])
+
+
+def named(words: Sequence[Json]) -> str:
+    """Return the words of a list of an audit, with a comma between each two of them."""
+    return ", ".join(word["word"] for word in words)
 
 
 def report(  # noqa: PLR0913 - the version, its layers and the form of the report
@@ -3968,9 +4083,13 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     waivers = waivers_of(
         found, log, [(waiver, left_out(waiver, records, lexicon)) for waiver in in_source]
     )
+    states = stored_states(annotations or {}, plain)
     if form == "markdown":
-        text = report_markdown(handle, draft, found, waivers, lexicon, records=records)
+        text = report_markdown(
+            handle, draft, found, waivers, lexicon, records=records, states=states
+        )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
+    _, verbs, nouns = audit_lists(records, lexicon, [])
     still_open = sum(1 for item in found if item["status"] == "open")
     content = {
         "doc": handle,
@@ -4001,9 +4120,13 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             for record in records
             if "reader" in record
         ],
+        "syntax": states,
         "inactive_entries": inactive_entries(lexicon, records),
         "waivers": waivers,
         "drops": drops_of(lexicon),
+        "added": added_members(lexicon),
+        "audit": {"verbs": verbs, "nouns": nouns},
+        "certified": [] if uncertified(verbs, nouns, records) else ["clarity"],
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -5404,6 +5527,20 @@ SYNTAX_PARTIAL = {
 }
 
 
+# The lexicon of the syntax cases with a member that a reader added to a class, and the same
+# lexicon with a decision for the verb of the draft: the register of its lemma.
+SYNTAX_ADDED: Json = SYNTAX_LEXICON | {
+    "local": {
+        "schema": SCHEMA,
+        "cls": {"animate": ["argue", "lead/VERB"]},
+        "added": {"animate": {"argue": "b1", "lead/VERB": "owner"}},
+    }
+}
+SYNTAX_DECIDED: Json = SYNTAX_LEXICON | {
+    "local": {"schema": SCHEMA, "cls": {}, "register": {"follow": "plain"}}
+}
+
+
 def status_request(annotations: Json | None = None) -> Json:
     """Return a request of `doc_status` for the first version of the draft of the syntax cases."""
     _, records = layers(SYNTAX_DRAFT.source, SYNTAX, SYNTAX_DRAFT.splits)
@@ -5635,6 +5772,54 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 SYNTAX_LOG,
                 "markdown",
                 annotations={"s1": {"p01": JOINED}},
+            ),
+        ),
+        ("report", "stale-annotation-and-two-readers"): (
+            layered(SYNTAX_PARTIAL | {"s2": {"p01": ANNOTATED}}, doc=SYNTAX_VERSION.handle)
+            | {"format": "markdown", "lexicon": SYNTAX_ADDED},
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_ADDED,
+                SYNTAX_LOG,
+                "markdown",
+                annotations=SYNTAX_PARTIAL | {"s2": {"p01": ANNOTATED}},
+            ),
+        ),
+        ("report", "stale-annotation-and-two-readers-json"): (
+            layered(SYNTAX_PARTIAL | {"s2": {"p01": ANNOTATED}}, doc=SYNTAX_VERSION.handle)
+            | {"format": "json", "lexicon": SYNTAX_ADDED},
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_ADDED,
+                SYNTAX_LOG,
+                "json",
+                annotations=SYNTAX_PARTIAL | {"s2": {"p01": ANNOTATED}},
+            ),
+        ),
+        ("report", "certified-pack"): (
+            layered(SYNTAX_STORED, doc=SYNTAX_VERSION.handle)
+            | {"format": "markdown", "lexicon": SYNTAX_DECIDED},
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_DECIDED,
+                SYNTAX_LOG,
+                "markdown",
+                annotations=SYNTAX_STORED,
+            ),
+        ),
+        ("report", "certified-pack-json"): (
+            layered(SYNTAX_STORED, doc=SYNTAX_VERSION.handle)
+            | {"format": "json", "lexicon": SYNTAX_DECIDED},
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_DECIDED,
+                SYNTAX_LOG,
+                "json",
+                annotations=SYNTAX_STORED,
             ),
         ),
         ("report", "syntax-layer-json"): (

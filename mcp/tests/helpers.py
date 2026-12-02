@@ -1,5 +1,6 @@
 """Helpers that more than one test module uses."""
 
+import re
 from pathlib import Path
 
 from baroco_mcp import server
@@ -11,7 +12,32 @@ LEXICON = REPO / "lexicon"
 PENDING_TOOLS: frozenset[str] = frozenset()
 """The subcommands of the executable that the server does not yet offer as tools."""
 
+WORDS = 5000
+"""The size of the draft of the performance conditions, in words."""
+
 
 def settings(binary: Path, workspace: Path, lexicon: Path = LEXICON) -> server.Settings:
     """Return the settings of a server for a test."""
     return server.Settings(binary=binary, workspace=workspace, lexicon=lexicon)
+
+
+def long_draft() -> str:
+    """Return a draft of more than 5,000 words: paragraphs of sentences of common words.
+
+    The words are those of the README of the repository. A fixed rule chooses
+    the next word, so the draft is the same in each run, and no two paragraphs
+    are equal.
+    """
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    pool = sorted(set(re.findall(r"[a-z]{3,}", readme)))
+    paragraphs: list[str] = []
+    place, count = 0, 0
+    while count < WORDS:
+        sentences: list[str] = []
+        for length in (12, 17, 9, 21, 14):
+            words = [pool[(place + step * step * 7 + step) % len(pool)] for step in range(length)]
+            place += 31 * length + 5
+            count += length
+            sentences.append(" ".join(words).capitalize() + ".")
+        paragraphs.append(" ".join(sentences))
+    return "\n\n".join(paragraphs) + "\n"

@@ -1,3 +1,4 @@
+import Baroco.Wire.Annotations
 import Baroco.Wire.Document
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
@@ -8,7 +9,8 @@ import Baroco.Wire.Report
 
 `report` gives every current finding of a version of a document, as Markdown
 or as JSON. Each pack runs. The other subcommands list 30 findings at most; `report` lists all
-of them.
+of them. The report also names the syntax annotations of the version with their states, and
+the words that the lexicon audit asks about.
 -/
 
 namespace Baroco.Command
@@ -25,7 +27,9 @@ def report (version : String) : Wire.Handler := fun request => do
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
-  let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
+  let stored := (Wire.annotationsFor document.blocks (← fields.annotations document)).map
+    fun (annotation, block) => (annotation, block, annotation.current block)
+  let layer := stored.filterMap (·.2.2)
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
@@ -49,7 +53,9 @@ def report (version : String) : Wire.Handler := fun request => do
     blocks := document.blocks
     entries := run.entries
     floor
-    run }
+    run
+    annotations := stored.map fun (annotation, block, current) =>
+      (annotation.reader, block.id, current.isSome) }
   let summary :=
     s!"Report for {report.doc}: {report.shown.length} " ++
     s!"finding{if report.shown.length == 1 then "" else "s"}, {report.stillOpen} open."

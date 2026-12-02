@@ -85,12 +85,6 @@ private def wordLines (words : List Undecided) : List String :=
   (if rest == 0 then [] else
     [s!"... and {counted rest "more word"}. The structured content has each word."])
 
-/-- The words of a list of an audit, as a response has them. -/
-private def wordsJson (words : List Undecided) : Json :=
-  Json.arr (words.map fun word => Json.mkObj
-    [("word", word.word), ("count", word.count), ("para", word.para.toString),
-     ("span", Json.arr #[word.span.start, word.span.stop])]).toArray
-
 /-- The lines of text for a list of an audit that needs the syntax layer. `all` says that
 each word has a decision, `some` names the words with no decision, and `advice` says what to
 do with them. -/
@@ -139,9 +133,9 @@ private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
          "syntax annotation is in force there."])
   pure [
     ("doc", handle.toString),
-    ("undecided", wordsJson found.words),
-    ("verbs", wordsJson found.verbs),
-    ("nouns", wordsJson found.nouns),
+    ("undecided", Wire.undecidedJson found.words),
+    ("verbs", Wire.undecidedJson found.verbs),
+    ("nouns", Wire.undecidedJson found.nouns),
     ("in_force", Wire.inForceJson inForce),
     ("text", "\n".intercalate (words ++ classes))]
 

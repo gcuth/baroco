@@ -514,9 +514,16 @@
       }
     ],
     "in_force": [],
+    "syntax": [],
     "inactive_entries": 0,
     "waivers": [],
     "drops": [],
+    "added": [],
+    "audit": {
+      "verbs": [],
+      "nouns": []
+    },
+    "certified": [],
     "registers": [
       {
         "word": "follow",

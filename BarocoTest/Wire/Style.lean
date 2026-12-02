@@ -211,11 +211,12 @@ def withTag : Lexicon := { classes := [("stock", [.tagged "leverage" "VERB"])] }
 #guard ((Json.mkObj (annotated [("s1", [1, 2])] withTag).fields).getObjVal?
     "inactive_entries").toOption.map (·.compress) = some "0"
 
--- The lines of a report about the syntax layer.
-#guard (annotated []).syntaxLines = ["No syntax annotation is in force."]
-#guard (annotated [("s1", [1, 2])]).syntaxLines = ["Syntax in force: s1 for p01, p02."]
-#guard (annotated [("s1", [2])]).syntaxLines =
+-- The lines of a report about the annotations in force and about the paragraphs with none.
+#guard (annotated []).inForceLines = [] && (annotated [("s1", [1, 2])]).gapLines = []
+#guard (annotated [("s1", [1, 2])]).inForceLines = ["Syntax in force: s1 for p01, p02."]
+#guard (annotated [("s1", [2])]).inForceLines ++ (annotated [("s1", [2])]).gapLines =
   ["Syntax in force: s1 for p02.", "No syntax annotation is in force for p01."]
+#guard byReader [(⟨1⟩, "s2"), (⟨2⟩, "s1"), (⟨3⟩, "s2")] = "s1 for p02; s2 for p01, p03"
 
 -- The fields of a response name the annotation in force for each paragraph.
 #guard ((Json.mkObj (annotated [("s1", [1]), ("parser", [2])]).fields).getObjVal? "in_force").toOption.map

@@ -5,8 +5,10 @@ import Baroco.Wire.Lexicon
 # The JSON form of a report
 
 The JSON form has the same content as the Markdown form: every shown finding
-by paragraph, the findings about the document, the checks, the waivers, the
-lexicon overrides and the registers of the words.
+by paragraph, the findings about the document, the checks, the syntax
+annotations with their states, the waivers, the lexicon overrides, the
+registers of the words, and the lists of the lexicon audit with the packs
+that are certified.
 -/
 
 namespace Baroco.Wire
@@ -41,6 +43,9 @@ def encodeReport (report : Content) : Json :=
     ("packs", report.run.packsJson),
     ("rules", report.run.rulesJson),
     ("in_force", report.run.inForceJson),
+    ("syntax", Json.arr <| List.toArray <| report.annotations.map fun (reader, para, isCurrent) =>
+      Json.mkObj [("reader", reader), ("para", para.toString),
+                  ("state", if isCurrent then "current" else "stale")]),
     ("inactive_entries", report.run.inactiveEntries),
     ("waivers", Json.arr <| List.toArray <|
       (report.waivers.map fun (entry, reason) =>
@@ -50,6 +55,12 @@ def encodeReport (report : Content) : Json :=
                     ("reason", waiver.reason), ("hits", hits)]),
     ("drops", Json.arr <| List.toArray <| report.run.doc.lexicon.drops.map fun (name, member) =>
       Json.mkObj [("cls", name), ("member", memberJson member)]),
+    ("added", Json.arr <| List.toArray <| report.run.doc.lexicon.added.map
+      fun (name, member, reader) =>
+        Json.mkObj [("cls", name), ("member", memberJson member), ("reader", reader)]),
+    ("audit", Json.mkObj [("verbs", undecidedJson report.verbs),
+                          ("nouns", undecidedJson report.nouns)]),
+    ("certified", Json.arr (report.certified.map Json.str).toArray),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

@@ -1,4 +1,5 @@
 import Baroco.Counted
+import Baroco.Lexicon.Audit
 import Baroco.Wire.Style
 
 /-!
@@ -7,9 +8,15 @@ import Baroco.Wire.Style
 A report gives every current finding of a version of a document, in text
 order: for each paragraph its findings, then the findings about the document
 as a whole. The closing sections say which checks ran and which did not, name
-the syntax annotations in force, and list the waivers, the lexicon overrides
-and the registers of the words, so that a reader sees what the report does
-not cover.
+the syntax annotations and their states, and list the waivers, the lexicon
+overrides, the registers of the words and the words that the lexicon audit
+asks about, so that a reader sees what the report does not cover.
+
+A pack is certified for a document if its rules could flag each word that
+they ask about. In this build, the pack `clarity` is the pack whose rules
+read classes that the audit asks about. It is certified if each paragraph
+with a word has a syntax annotation in force, and each verb and each noun
+that the audit asks about has a decision.
 
 The Markdown form is plain: no emphasis, one list item for each finding.
 -/
@@ -36,6 +43,10 @@ structure Content where
   floor : Severity
   /-- The style check: the rules, the settings, the document and the findings log. -/
   run : StyleRun
+  /-- The stored syntax annotations of the version: the name of the reader, the paragraph, and
+  the answer to "is the annotation current?", in the order of the readers and then of the
+  paragraphs. -/
+  annotations : List (String × ParaId × Bool) := []
 
 namespace Content
 
@@ -93,6 +104,64 @@ def registers (report : Content) : List (String × Register × Option String) :=
 def words (report : Content) : Nat :=
   (report.blocks.map fun block => wordCount block.words).sum
 
+/-- The stale annotations: each is a paragraph and the name of a reader. No check reads a
+stale annotation. -/
+def stale (report : Content) : List (ParaId × String) :=
+  report.annotations.filterMap fun (reader, para, isCurrent) =>
+    if isCurrent then none else some (para, reader)
+
+/-- The current annotations that are not in force: another reader has the annotation in force
+for the paragraph. Each is a paragraph and the name of a reader. -/
+def notInForce (report : Content) : List (ParaId × String) :=
+  report.run.layer.filterMap fun current =>
+    let pair := (current.block.id, current.reader)
+    if report.run.inForce.contains pair then none else some pair
+
+/-- The lines about the syntax layer: the annotations in force, the current annotations
+that are not in force, the stale annotations, and the paragraphs with a word that have no
+annotation in force. -/
+def syntaxLines (report : Content) : List String :=
+  let stale := match report.stale with
+    | [] => []
+    | pairs =>
+      [s!"Stale syntax annotations: {byReader pairs}. No check reads a stale annotation."]
+  if report.run.inForce.isEmpty then "No syntax annotation is in force." :: stale
+  else
+    report.run.inForceLines ++
+    (match report.notInForce with
+     | [] => []
+     | pairs => [s!"Current syntax annotations that are not in force: {byReader pairs}."]) ++
+    stale ++ report.run.gapLines
+
+/-- The rows of the annotation in force for a paragraph, if the paragraph has one. -/
+private def rowsOf (report : Content) (para : ParaId) : Option (List Syntax.Row) :=
+  (report.run.doc.paras.find? (·.block.id == para)).bind fun found => found.parse.map (·.rows)
+
+/-- The verbs of the document with no decision on the class `animate`. -/
+def verbs (report : Content) : List Undecided :=
+  undecidedVerbs report.run.doc.lexicon report.blocks report.rowsOf
+
+/-- The nouns of the document that look like nominalisations, with no decision on the class
+`nominal`. -/
+def nouns (report : Content) : List Undecided :=
+  undecidedNouns report.run.doc.lexicon report.blocks report.rowsOf
+
+/-- The reasons why the pack `clarity` is not certified for the document: a list of the audit
+is not empty, or a paragraph with a word has no annotation in force. -/
+def uncertified (report : Content) : List String :=
+  let run := report.run
+  let gaps := run.gaps.map (·.toString)
+  (if report.verbs.isEmpty && report.nouns.isEmpty then []
+   else ["the lists of the audit are not empty"]) ++
+  (if run.inForce.isEmpty then ["no paragraph has a syntax annotation in force"]
+   else if gaps.isEmpty then []
+   else [s!"{", ".intercalate gaps} {if gaps.length == 1 then "has" else "have"} no syntax " ++
+         "annotation in force"])
+
+/-- The packs that are certified for the document. -/
+def certified (report : Content) : List String :=
+  if report.uncertified.isEmpty then ["clarity"] else []
+
 end Content
 
 /-- The list item for a finding. -/
@@ -129,10 +198,33 @@ def renderMarkdown (report : Content) : String :=
     s!"- {waiver.rule} in {waiver.target} (comment in the source, {hits} " ++
     s!"hit{if hits == 1 then "" else "s"} left out): {waiver.reason}"
   let waivers := if byTool.isEmpty && inSource.isEmpty then ["None."] else byTool ++ inSource
-  let overrides := match report.run.doc.lexicon.drops with
+  let lexicon := report.run.doc.lexicon
+  let overrides :=
+    match (lexicon.drops.map fun (name, member) =>
+        s!"- The class {name} does not have \"{member.text}\": a lexicon document drops it.") ++
+      lexicon.added.map fun (name, member, reader) =>
+        s!"- The class {name} has \"{member.text}\": the reader {reader} added it." with
     | [] => ["None."]
-    | drops => drops.map fun (name, member) =>
-        s!"- The class {name} does not have \"{member.text}\": a lexicon document drops it."
+    | lines => lines
+  let named (words : List Undecided) : String := ", ".intercalate (words.map (·.word))
+  let audit :=
+    if report.run.inForce.isEmpty then
+      ["- The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an " ++
+       "annotation in force."]
+    else
+      [if report.verbs.isEmpty then "- Each verb has a decision on the class animate."
+       else s!"- Verbs with no decision on the class animate: {named report.verbs}.",
+       if report.nouns.isEmpty then
+         "- Each noun that looks like a nominalisation has a decision on the class nominal."
+       else
+         "- Nouns that look like nominalisations, with no decision on the class nominal: " ++
+         s!"{named report.nouns}."]
+  let certification := match report.uncertified with
+    | [] =>
+      "- The pack clarity is certified for this document: each paragraph has a syntax " ++
+      "annotation in force, and the lists of the audit are empty."
+    | reasons =>
+      s!"- The pack clarity is not certified for this document: {", and ".intercalate reasons}."
   let registers := match report.registers with
     | [] => ["None."]
     | decided => decided.map fun (word, register, reader) =>
@@ -151,12 +243,13 @@ def renderMarkdown (report : Content) : String :=
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
-    (report.run.inactiveLines ++ report.run.syntaxLines).map ("- " ++ ·) ++
+    (report.run.inactiveLines ++ report.syntaxLines).map ("- " ++ ·) ++
     ["- Tiers T2 to T5: not in this build.",
      "",
      "## Waivers",
      ""] ++ waivers ++
     ["", "## Lexicon overrides", ""] ++ overrides ++
-    ["", "## Registers", ""] ++ registers ++ [""]
+    ["", "## Registers", ""] ++ registers ++
+    ["", "## Lexicon audit", ""] ++ audit ++ [certification, ""]
 
 end Baroco.Report

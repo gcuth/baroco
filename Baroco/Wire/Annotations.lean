@@ -90,16 +90,18 @@ def inForce (blocks : List Block) (layer : List Current) : List (ParaId × Strin
   blocks.filterMap fun block =>
     (layer.find? (·.block.id == block.id)).map fun current => (block.id, current.reader)
 
+/-- Some annotations as text: for each reader, in the order of the names, the paragraphs, as
+in `s1 for p01, p02; s2 for p03`. An annotation is a paragraph and the name of a reader. -/
+def byReader (pairs : List (ParaId × String)) : String :=
+  let readers := ((pairs.map (·.2)).eraseDups).mergeSort fun first second => first ≤ second
+  "; ".intercalate <| readers.map fun reader =>
+    let ids := (pairs.filter (·.2 == reader)).map (·.1.toString)
+    s!"{reader} for {", ".intercalate ids}"
+
 /-- The line of text about the annotations in force: for each reader, in the order of the
 names, the paragraphs. There is no line if no paragraph has an annotation in force. -/
 def inForceLines (pairs : List (ParaId × String)) : List String :=
-  match ((pairs.map (·.2)).eraseDups).mergeSort fun first second => first ≤ second with
-  | [] => []
-  | readers =>
-    let named := readers.map fun reader =>
-      let ids := (pairs.filter (·.2 == reader)).map (·.1.toString)
-      s!"{reader} for {", ".intercalate ids}"
-    [s!"Syntax in force: {"; ".intercalate named}."]
+  if pairs.isEmpty then [] else [s!"Syntax in force: {byReader pairs}."]
 
 /-- The annotation in force for each paragraph that has one, as a response has it. -/
 def inForceJson (pairs : List (ParaId × String)) : Json :=

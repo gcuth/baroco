@@ -71,7 +71,11 @@
             "inactive_entries",
             "packs",
             "registers",
-            "in_force"
+            "in_force",
+            "syntax",
+            "added",
+            "audit",
+            "certified"
           ],
           "additionalProperties": false,
           "properties": {
@@ -273,6 +277,94 @@
             },
             "in_force": {
               "$ref": "urn:baroco:schema:common#/$defs/inForce"
+            },
+            "syntax": {
+              "description": "The stored syntax annotations of the version, in the order of the names of the readers and then of the paragraphs. An annotation is `current` if it is a correct annotation of the words of its paragraph, and `stale` if it is not: no check reads a stale annotation.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "reader",
+                  "para",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "reader": {
+                    "$ref": "urn:baroco:schema:common#/$defs/reader"
+                  },
+                  "para": {
+                    "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                  },
+                  "state": {
+                    "enum": [
+                      "current",
+                      "stale"
+                    ]
+                  }
+                }
+              }
+            },
+            "added": {
+              "description": "The members that readers added to classes of the lexicon, those of the later documents first.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "cls",
+                  "member",
+                  "reader"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cls": {
+                    "type": "string",
+                    "pattern": "^[a-z]+(-[a-z]+)*$"
+                  },
+                  "member": {
+                    "type": "string",
+                    "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})(/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X))?$"
+                  },
+                  "reader": {
+                    "$ref": "urn:baroco:schema:common#/$defs/reader"
+                  }
+                }
+              }
+            },
+            "audit": {
+              "description": "The lists of the lexicon audit that the pack `clarity` needs. They read the paragraphs with a syntax annotation in force.",
+              "type": "object",
+              "required": [
+                "verbs",
+                "nouns"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "verbs": {
+                  "description": "The verbs with no decision on the class `animate`.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "urn:baroco:schema:common#/$defs/undecided"
+                  }
+                },
+                "nouns": {
+                  "description": "The nouns that look like nominalisations, with no decision on the class `nominal`.",
+                  "type": "array",
+                  "items": {
+                    "$ref": "urn:baroco:schema:common#/$defs/undecided"
+                  }
+                }
+              }
+            },
+            "certified": {
+              "description": "The packs that are certified for the document. The pack `clarity` is certified if each paragraph with a word has a syntax annotation in force, and the lists of `audit` are empty.",
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "clarity"
+                ]
+              }
             }
           }
         },

@@ -117,7 +117,12 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- The class throat does not have \"in fact\": a lexicon document drops it.\n\n" ++
   "## Registers\n\n" ++
   "- one: plain, in a lexicon file\n" ++
-  "- three: technical, decided by b1\n"
+  "- three: technical, decided by b1\n\n" ++
+  "## Lexicon audit\n\n" ++
+  "- The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an " ++
+  "annotation in force.\n" ++
+  "- The pack clarity is not certified for this document: no paragraph has a syntax " ++
+  "annotation in force.\n"
 
 -- With a higher lowest severity, the report counts what it does not show.
 #guard ((renderMarkdown (content .error)).splitOn "\n").take 9 =
@@ -129,5 +134,83 @@ def content (floor : Baroco.Report.Severity) : Content :=
 -- A report with no shown finding about the document says so.
 #guard ((renderMarkdown (content .error)).splitOn "\n").contains
   "No finding is about the document as a whole."
+
+/-! ## A report of a version with a syntax layer -/
+
+/-- The blocks of a source with two paragraphs. -/
+def two : List Block := segment "We read payments.\n\nIt follows.".toList
+
+/-- The rows of the first paragraph. The audit and the report read the form, the lemma and the
+part of speech. -/
+def rows : List Baroco.Syntax.Row :=
+  [("We", "we", Baroco.Syntax.Upos.pron), ("read", "read", .verb), ("payments", "payment", .noun),
+   (".", ".", .punct)].zipIdx.map fun ((form, lemma, upos), word) =>
+    { word, sentence := 0, form, lemma, upos, features := []
+      head := if word == 1 then none else some 1
+      relation := if word == 1 then .root else .dep }
+
+/-- A report of the two paragraphs. The first paragraph has a current annotation by each of
+the readers `s1` and `s2`, and the reader `s1` has a stale annotation of the second
+paragraph. A reader added a member to a class of the lexicon. -/
+def layered (classes : List (String × List Baroco.Member) := [("animate", ["argue"])]) :
+    Content :=
+  let current (reader : String) : Option Current :=
+    two.head?.map fun block => { reader, block, rows, remarks := [] }
+  { doc := "doc-0000@v001", version := "1.2.3", sha := "00", blocks := two, entries := []
+    floor := .note
+    annotations := [("s1", ⟨1⟩, true), ("s1", ⟨2⟩, false), ("s2", ⟨1⟩, true)]
+    run := {
+      packs := [], settings := [], log := { findings := [], dispositions := [] }
+      layer := (current "s1").toList ++ (current "s2").toList
+      doc := Doc.of two
+        { classes, added := [("animate", .form "argue", "b1")] }
+        [(⟨1⟩, { reader := "s1", rows })] } }
+
+-- The verbs and the nouns of the paragraphs with an annotation in force that need a decision.
+#guard ((layered).verbs.map (·.word), (layered).nouns.map (·.word)) = (["read"], ["payment"])
+#guard (layered).certified = []
+-- With a decision for each of them, the pack is still not certified: a paragraph has no
+-- annotation in force.
+#guard (fun report : Content => (report.verbs, report.nouns, report.certified))
+    (layered [("animate", ["argue", "read"]), ("nominal", ["payment"])]) = ([], [], [])
+-- The current annotations that are not in force are those of a second reader, and the
+-- stale annotations are no annotations of the words of their paragraphs.
+#guard (layered).notInForce = [(⟨1⟩, "s2")] && (layered).stale = [(⟨2⟩, "s1")]
+
+#guard ((renderMarkdown layered).splitOn "\n").drop 10 =
+  ["## Checks", "",
+   "- Syntax in force: s1 for p01.",
+   "- Current syntax annotations that are not in force: s2 for p01.",
+   "- Stale syntax annotations: s1 for p02. No check reads a stale annotation.",
+   "- No syntax annotation is in force for p02.",
+   "- Tiers T2 to T5: not in this build.", "",
+   "## Waivers", "", "None.", "",
+   "## Lexicon overrides", "",
+   "- The class animate has \"argue\": the reader b1 added it.", "",
+   "## Registers", "", "None.", "",
+   "## Lexicon audit", "",
+   "- Verbs with no decision on the class animate: read.",
+   "- Nouns that look like nominalisations, with no decision on the class nominal: payment.",
+   "- The pack clarity is not certified for this document: the lists of the audit are not " ++
+     "empty, and p02 has no syntax annotation in force.", ""]
+
+/-- A report of one paragraph with an annotation in force, and with a decision for each word
+that the audit asks about. -/
+def certified : Content :=
+  let one := two.take 1
+  { layered with
+    blocks := one, annotations := [("s1", ⟨1⟩, true)]
+    run := { layered.run with
+      layer := layered.run.layer.take 1
+      doc := Doc.of one { classes := [("animate", ["read"]), ("nominal", ["payment"])] }
+        [(⟨1⟩, { reader := "s1", rows })] } }
+
+#guard certified.certified = ["clarity"]
+#guard ((renderMarkdown certified).splitOn "\n").drop 27 =
+  ["## Lexicon audit", "",
+   "- Each verb has a decision on the class animate.",
+   "- Each noun that looks like a nominalisation has a decision on the class nominal.",
+   "- The pack clarity is certified for this document: each paragraph has a syntax " ++
+     "annotation in force, and the lists of the audit are empty.", ""]
 
 end BarocoTest.Report.Render

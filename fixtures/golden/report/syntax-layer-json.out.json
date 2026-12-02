@@ -504,9 +504,42 @@
         "reader": "parser"
       }
     ],
+    "syntax": [
+      {
+        "reader": "parser",
+        "para": "p02",
+        "state": "current"
+      },
+      {
+        "reader": "s1",
+        "para": "p01",
+        "state": "current"
+      },
+      {
+        "reader": "s1",
+        "para": "p02",
+        "state": "current"
+      }
+    ],
     "inactive_entries": 0,
     "waivers": [],
     "drops": [],
+    "added": [],
+    "audit": {
+      "verbs": [
+        {
+          "word": "follow",
+          "count": 1,
+          "para": "p02",
+          "span": [
+            3,
+            4
+          ]
+        }
+      ],
+      "nouns": []
+    },
+    "certified": [],
     "registers": []
   },
   "append": []

@@ -232,16 +232,12 @@ def inactiveLines (run : StyleRun) : List String :=
     [s!"{count} lexicon entries with a part of speech did not apply{places}: they need the " ++
      "layer syntax."]
 
-/-- The lines of a report about the syntax layer: the annotations in force, and the
-paragraphs with a word that have none. -/
-def syntaxLines (run : StyleRun) : List String :=
-  if run.inForce.isEmpty then ["No syntax annotation is in force."]
-  else
-    run.inForceLines ++
-    (match run.gaps with
-     | [] => []
-     | gaps =>
-       [s!"No syntax annotation is in force for {", ".intercalate (gaps.map (·.toString))}."])
+/-- The line of a report about the paragraphs with a word and with no annotation in force,
+or no line. -/
+def gapLines (run : StyleRun) : List String :=
+  match run.gaps with
+  | [] => []
+  | gaps => [s!"No syntax annotation is in force for {", ".intercalate (gaps.map (·.toString))}."]
 
 /-- The annotation in force for each paragraph that has one, as a response has it. -/
 def inForceJson (run : StyleRun) : Json := Wire.inForceJson run.inForce

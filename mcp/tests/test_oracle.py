@@ -947,15 +947,51 @@ def test_oracle_names_the_registers_of_the_words_of_a_document() -> None:
         {"word": "caf\u00e9", "register": "plain"},
     ]
     _, text = CASES["report", "registers"]
-    assert text["text"].split("## Registers")[1].splitlines() == [
+    registers = text["text"].split("## Registers")[1].split("## Lexicon audit")[0]
+    assert registers.splitlines() == [
         "",
         "",
         "- follow: plain, decided by b1",
         "- na\u00efve: technical, decided by owner",
         "- caf\u00e9: plain, in a lexicon file",
+        "",
     ]
     _, plain = CASES["report", "no-findings"]
-    assert plain["text"].endswith("## Registers\n\nNone.\n")
+    assert "## Registers\n\nNone.\n\n## Lexicon audit\n" in plain["text"]
+
+
+def test_oracle_reports_the_syntax_layer_and_the_audit() -> None:
+    """The report names the annotations with their states, and the words that need a decision."""
+    _, report = CASES["report", "stale-annotation-and-two-readers-json"]
+    content = report["report"]
+    # The reader `parser` is first in the order of the names: its annotation is in force for
+    # the second paragraph. The annotation of the reader `s1` for that paragraph is stale.
+    assert content["in_force"] == [
+        {"para": "p01", "reader": "s1"},
+        {"para": "p02", "reader": "parser"},
+    ]
+    assert [(item["reader"], item["para"], item["state"]) for item in content["syntax"]] == [
+        ("parser", "p02", "current"),
+        ("s1", "p01", "current"),
+        ("s1", "p02", "stale"),
+        ("s2", "p01", "current"),
+    ]
+    assert content["added"] == [
+        {"cls": "animate", "member": "argue", "reader": "b1"},
+        {"cls": "animate", "member": "lead/VERB", "reader": "owner"},
+    ]
+    assert [word["word"] for word in content["audit"]["verbs"]] == ["follow"]
+    assert (content["audit"]["nouns"], content["certified"]) == ([], [])
+    _, text = CASES["report", "stale-annotation-and-two-readers"]
+    lines = text["text"].splitlines()
+    start = lines.index("- Syntax in force: parser for p02; s1 for p01.")
+    assert lines[start + 1 : start + 3] == [
+        "- Current syntax annotations that are not in force: s2 for p01.",
+        "- Stale syntax annotations: s1 for p02. No check reads a stale annotation.",
+    ]
+    _, certified = CASES["report", "certified-pack-json"]
+    assert certified["report"]["certified"] == ["clarity"]
+    assert certified["report"]["audit"] == {"verbs": [], "nouns": []}
 
 
 def test_oracle_names_a_reader_only_where_a_finding_needs_the_annotation() -> None:
