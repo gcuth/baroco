@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The tool has three parts, and each part has one task of its own. `parse` reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.\n\nThe first part is the oldest part of them. @smith2020 says that it has more tests than the others [@jones2021, p. 4]. the last words follow a citation in brackets.\n"
+}

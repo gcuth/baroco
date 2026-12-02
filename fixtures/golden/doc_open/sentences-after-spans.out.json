@@ -1,0 +1,1309 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-d311@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 44
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 26
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "text": "Opened doc-d311@v001: 2 paragraphs, 70 words.\np01: 44 words\np02: 26 words\nStyle: 1 finding from 34 rules.\nF-0001 STY-S04 error p01 [16, 49) \"reads the draft and cuts it ... the report.\": Repeated openings (3 sentences open with \"reads the\").\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "d311ca20ddbbb6a4d444f517cb2b2bc57e322c1740d0a9918d79c2add02cad47",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 245,
+          "spans": [
+            {
+              "type": "code",
+              "start": 65,
+              "end": 72
+            },
+            {
+              "type": "code",
+              "start": 122,
+              "end": 129
+            },
+            {
+              "type": "code",
+              "start": 184,
+              "end": 192
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 247,
+          "end": 410,
+          "spans": [
+            {
+              "type": "cite",
+              "start": 43,
+              "end": 53
+            },
+            {
+              "type": "cite",
+              "start": 98,
+              "end": 116
+            }
+          ]
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "c8957acd069195aeb1de5ada0a0b9ad9c9d5e1749bbc9d9efabb1eacb3412319",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "tool",
+          "start": 4,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "has",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 3,
+          "form": "three",
+          "start": 13,
+          "end": 18
+        },
+        {
+          "i": 4,
+          "form": "parts",
+          "start": 19,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": ",",
+          "start": 24,
+          "end": 25
+        },
+        {
+          "i": 6,
+          "form": "and",
+          "start": 26,
+          "end": 29
+        },
+        {
+          "i": 7,
+          "form": "each",
+          "start": 30,
+          "end": 34
+        },
+        {
+          "i": 8,
+          "form": "part",
+          "start": 35,
+          "end": 39
+        },
+        {
+          "i": 9,
+          "form": "has",
+          "start": 40,
+          "end": 43
+        },
+        {
+          "i": 10,
+          "form": "one",
+          "start": 44,
+          "end": 47
+        },
+        {
+          "i": 11,
+          "form": "task",
+          "start": 48,
+          "end": 52
+        },
+        {
+          "i": 12,
+          "form": "of",
+          "start": 53,
+          "end": 55
+        },
+        {
+          "i": 13,
+          "form": "its",
+          "start": 56,
+          "end": 59
+        },
+        {
+          "i": 14,
+          "form": "own",
+          "start": 60,
+          "end": 63
+        },
+        {
+          "i": 15,
+          "form": ".",
+          "start": 63,
+          "end": 64
+        },
+        {
+          "i": 16,
+          "form": "reads",
+          "start": 73,
+          "end": 78
+        },
+        {
+          "i": 17,
+          "form": "the",
+          "start": 79,
+          "end": 82
+        },
+        {
+          "i": 18,
+          "form": "draft",
+          "start": 83,
+          "end": 88
+        },
+        {
+          "i": 19,
+          "form": "and",
+          "start": 89,
+          "end": 92
+        },
+        {
+          "i": 20,
+          "form": "cuts",
+          "start": 93,
+          "end": 97
+        },
+        {
+          "i": 21,
+          "form": "it",
+          "start": 98,
+          "end": 100
+        },
+        {
+          "i": 22,
+          "form": "into",
+          "start": 101,
+          "end": 105
+        },
+        {
+          "i": 23,
+          "form": "blocks",
+          "start": 106,
+          "end": 112
+        },
+        {
+          "i": 24,
+          "form": "of",
+          "start": 113,
+          "end": 115
+        },
+        {
+          "i": 25,
+          "form": "text",
+          "start": 116,
+          "end": 120
+        },
+        {
+          "i": 26,
+          "form": ".",
+          "start": 120,
+          "end": 121
+        },
+        {
+          "i": 27,
+          "form": "reads",
+          "start": 130,
+          "end": 135
+        },
+        {
+          "i": 28,
+          "form": "the",
+          "start": 136,
+          "end": 139
+        },
+        {
+          "i": 29,
+          "form": "blocks",
+          "start": 140,
+          "end": 146
+        },
+        {
+          "i": 30,
+          "form": "and",
+          "start": 147,
+          "end": 150
+        },
+        {
+          "i": 31,
+          "form": "gives",
+          "start": 151,
+          "end": 156
+        },
+        {
+          "i": 32,
+          "form": "the",
+          "start": 157,
+          "end": 160
+        },
+        {
+          "i": 33,
+          "form": "findings",
+          "start": 161,
+          "end": 169
+        },
+        {
+          "i": 34,
+          "form": "of",
+          "start": 170,
+          "end": 172
+        },
+        {
+          "i": 35,
+          "form": "each",
+          "start": 173,
+          "end": 177
+        },
+        {
+          "i": 36,
+          "form": "rule",
+          "start": 178,
+          "end": 182
+        },
+        {
+          "i": 37,
+          "form": ".",
+          "start": 182,
+          "end": 183
+        },
+        {
+          "i": 38,
+          "form": "reads",
+          "start": 193,
+          "end": 198
+        },
+        {
+          "i": 39,
+          "form": "the",
+          "start": 199,
+          "end": 202
+        },
+        {
+          "i": 40,
+          "form": "findings",
+          "start": 203,
+          "end": 211
+        },
+        {
+          "i": 41,
+          "form": "and",
+          "start": 212,
+          "end": 215
+        },
+        {
+          "i": 42,
+          "form": "gives",
+          "start": 216,
+          "end": 221
+        },
+        {
+          "i": 43,
+          "form": "the",
+          "start": 222,
+          "end": 225
+        },
+        {
+          "i": 44,
+          "form": "text",
+          "start": 226,
+          "end": 230
+        },
+        {
+          "i": 45,
+          "form": "of",
+          "start": 231,
+          "end": 233
+        },
+        {
+          "i": 46,
+          "form": "the",
+          "start": 234,
+          "end": 237
+        },
+        {
+          "i": 47,
+          "form": "report",
+          "start": 238,
+          "end": 244
+        },
+        {
+          "i": 48,
+          "form": ".",
+          "start": 244,
+          "end": 245
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "tool"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "has"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "three"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "parts"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": ","
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "and"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "each"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "part"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "has"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "one"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "task"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "of"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "its"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "own"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "."
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "reads"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "the"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "draft"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "and"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "cuts"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "it"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "into"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "blocks"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "of"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "text"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "."
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "reads"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "the"
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": "blocks"
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "and"
+        },
+        {
+          "w": 31,
+          "tok": 31,
+          "form": "gives"
+        },
+        {
+          "w": 32,
+          "tok": 32,
+          "form": "the"
+        },
+        {
+          "w": 33,
+          "tok": 33,
+          "form": "findings"
+        },
+        {
+          "w": 34,
+          "tok": 34,
+          "form": "of"
+        },
+        {
+          "w": 35,
+          "tok": 35,
+          "form": "each"
+        },
+        {
+          "w": 36,
+          "tok": 36,
+          "form": "rule"
+        },
+        {
+          "w": 37,
+          "tok": 37,
+          "form": "."
+        },
+        {
+          "w": 38,
+          "tok": 38,
+          "form": "reads"
+        },
+        {
+          "w": 39,
+          "tok": 39,
+          "form": "the"
+        },
+        {
+          "w": 40,
+          "tok": 40,
+          "form": "findings"
+        },
+        {
+          "w": 41,
+          "tok": 41,
+          "form": "and"
+        },
+        {
+          "w": 42,
+          "tok": 42,
+          "form": "gives"
+        },
+        {
+          "w": 43,
+          "tok": 43,
+          "form": "the"
+        },
+        {
+          "w": 44,
+          "tok": 44,
+          "form": "text"
+        },
+        {
+          "w": 45,
+          "tok": 45,
+          "form": "of"
+        },
+        {
+          "w": 46,
+          "tok": 46,
+          "form": "the"
+        },
+        {
+          "w": 47,
+          "tok": 47,
+          "form": "report"
+        },
+        {
+          "w": 48,
+          "tok": 48,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "e7fbe861feb52a00b9a29722d4fe0f18888bba9aca01bdd5a9a6f13162fba1aa",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "first",
+          "start": 4,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": "part",
+          "start": 10,
+          "end": 14
+        },
+        {
+          "i": 3,
+          "form": "is",
+          "start": 15,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 18,
+          "end": 21
+        },
+        {
+          "i": 5,
+          "form": "oldest",
+          "start": 22,
+          "end": 28
+        },
+        {
+          "i": 6,
+          "form": "part",
+          "start": 29,
+          "end": 33
+        },
+        {
+          "i": 7,
+          "form": "of",
+          "start": 34,
+          "end": 36
+        },
+        {
+          "i": 8,
+          "form": "them",
+          "start": 37,
+          "end": 41
+        },
+        {
+          "i": 9,
+          "form": ".",
+          "start": 41,
+          "end": 42
+        },
+        {
+          "i": 10,
+          "form": "says",
+          "start": 54,
+          "end": 58
+        },
+        {
+          "i": 11,
+          "form": "that",
+          "start": 59,
+          "end": 63
+        },
+        {
+          "i": 12,
+          "form": "it",
+          "start": 64,
+          "end": 66
+        },
+        {
+          "i": 13,
+          "form": "has",
+          "start": 67,
+          "end": 70
+        },
+        {
+          "i": 14,
+          "form": "more",
+          "start": 71,
+          "end": 75
+        },
+        {
+          "i": 15,
+          "form": "tests",
+          "start": 76,
+          "end": 81
+        },
+        {
+          "i": 16,
+          "form": "than",
+          "start": 82,
+          "end": 86
+        },
+        {
+          "i": 17,
+          "form": "the",
+          "start": 87,
+          "end": 90
+        },
+        {
+          "i": 18,
+          "form": "others",
+          "start": 91,
+          "end": 97
+        },
+        {
+          "i": 19,
+          "form": ".",
+          "start": 116,
+          "end": 117
+        },
+        {
+          "i": 20,
+          "form": "the",
+          "start": 118,
+          "end": 121
+        },
+        {
+          "i": 21,
+          "form": "last",
+          "start": 122,
+          "end": 126
+        },
+        {
+          "i": 22,
+          "form": "words",
+          "start": 127,
+          "end": 132
+        },
+        {
+          "i": 23,
+          "form": "follow",
+          "start": 133,
+          "end": 139
+        },
+        {
+          "i": 24,
+          "form": "a",
+          "start": 140,
+          "end": 141
+        },
+        {
+          "i": 25,
+          "form": "citation",
+          "start": 142,
+          "end": 150
+        },
+        {
+          "i": 26,
+          "form": "in",
+          "start": 151,
+          "end": 153
+        },
+        {
+          "i": 27,
+          "form": "brackets",
+          "start": 154,
+          "end": 162
+        },
+        {
+          "i": 28,
+          "form": ".",
+          "start": 162,
+          "end": 163
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "first"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "part"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "is"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "oldest"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "part"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "of"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "them"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "."
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "says"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "that"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "it"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "has"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "more"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "tests"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "than"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "the"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "others"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "."
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "the"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "last"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "words"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "follow"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "a"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "citation"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "in"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "brackets"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "8d084f47539bfcc4",
+      "check": "STY-S04",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        49
+      ],
+      "message": "Repeated openings (3 sentences open with \"reads the\").",
+      "evidence": {
+        "rule": "Repeated openings",
+        "why": "3 sentences open with \"reads the\""
+      },
+      "repairs": [
+        "Vary the openings, or join the sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "8d084f47539bfcc4",
+      "check": "STY-S04",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        49
+      ],
+      "message": "Repeated openings (3 sentences open with \"reads the\").",
+      "evidence": {
+        "rule": "Repeated openings",
+        "why": "3 sentences open with \"reads the\""
+      },
+      "repairs": [
+        "Vary the openings, or join the sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
+      "id": "F-0001"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

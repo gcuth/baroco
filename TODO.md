@@ -46,6 +46,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D26 | A rule does not read a hit whose words are all quoted: between two double quotation marks of one paragraph, or in a block quotation. A mark with no partner quotes nothing, and a single quotation mark is no mark of a quotation. The rules of the pack `format` read quotations. | §12.4 exempts the inside of quotations "unless a rule says otherwise", and §12.5 gives a waiver for dashes in a quoted title, so `STY-F01` reads quotations. A single mark can be an apostrophe; a mark with no partner must not hide the rest of a paragraph. |
 | D27 | A waiver in the source is an HTML comment on lines of its own. It is for the next block of text, and it takes the hits of its rule in this block out: they are no findings, and they do not count for a budget. A waiver gives no status to a finding. Each response names the waived blocks of a rule, and the report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and is no waiver in effect gives the finding `SRC-WAIVER` (warn): it has another form, it is inside a block of text, no rule has its id, or no block of text follows it. | §12.5 gives the form and the example of dashes in a quoted title. `STY-F01` has a budget: if a waiver only gave the status `waived` to findings, the dashes of the title would use the budget, and the dashes of the author would be findings. A comment inside a block of text does not say which block it is for, and a waiver for the wrong block hides findings, so it is no waiver. P11: no waiver and no failed waiver is silent. |
 | D28 | A block starts with emphasis when a mark of emphasis or of strong emphasis starts at the first byte of its content, after its marker. `STY-F02` reads list items and strong emphasis; `STY-F04` reads paragraphs and both kinds. The hit is the words of the mark, and a mark with no word gives no hit. The layer `markdown` is present in each document, because the segmenter always runs. | Appendix A gives the two detections in one line each. The rule reads the first mark only, so emphasis around strong emphasis in a list item is no hit: the simple rule is easy to state and to check. |
+| D29 | A code span, mathematics and a citation key with no brackets have no words, and each stands for a word of its sentence. The provisional split reads such a span as a stand-in: it can start a sentence after an end mark, and it has no word number. A citation in brackets, a footnote reference and a comment are no stand-ins: they follow the words that they belong to. | A sentence often starts with a key, as in `@smith2020 says ...`, or with a code span. The key is hidden, so the next word is in lower case, and without a stand-in the split joined such a sentence to the sentence before it. Each rule that reads sentences then read a wrong sentence. |
 
 ## Owner actions
 
@@ -147,16 +148,17 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.48** (v0.33.0) Blocks with no end (D24): a code block that no fence closes, an HTML comment that no `-->` closes, and an HTML comment with text after its end are constructs that the segmenter does not read, so each gives `SRC-UNSUPPORTED`.
 - [x] **M1.49** (v0.34.0) `STY-F02` and `STY-F04` (D28): the layer `markdown` is present; a rule reads the emphasis at the start of a list item or of a paragraph.
 - [x] **M1.50** (v0.35.0) `STY-F05`: headings. A rule can be off by default, and a setting of the owner turns it on.
-- [ ] **M1.51** `STY-Q03` (pack `scholarly`): a citation for a direct quotation with no page or section.
-- [ ] **M1.52** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [x] **M1.51** (v0.36.0) Sentences after a span with no words (D29): a code span, mathematics or a citation key with no brackets stands for a word, so it can start a sentence after an end mark.
+- [ ] **M1.52** `STY-Q03` (pack `scholarly`): a citation for a direct quotation with no page or section.
+- [ ] **M1.53** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.53** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.54** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.55** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.56** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.57** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.54** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.55** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.56** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.57** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.58** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

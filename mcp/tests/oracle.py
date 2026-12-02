@@ -61,6 +61,8 @@ BLOCK_KINDS: dict[str, str] = {}
 BLOCK_LEVELS: dict[str, int] = {}
 """The level of each heading of the cases, by the SHA-256 of its text."""
 BLOCK_SPANS: dict[str, list[Json]] = {}
+BLOCK_TEXTS: dict[str, str] = {}
+"""The text of each block of text of the cases that has spans, by its SHA-256."""
 """The typed spans of each block of text of the cases that has spans, by the SHA-256 of its text."""
 """The kind of each block of text of the cases that is not a paragraph, by the SHA-256 of the
 text of the block. A rule about paragraphs reads the kind of a block here."""
@@ -231,6 +233,7 @@ def with_markdown(source: str, paras: list[str], shape: Shape) -> None:
             BLOCK_KINDS[sha(text)] = shape.kinds[para]
         if para in shape.spans:
             BLOCK_SPANS[sha(text)] = shape.spans[para]
+            BLOCK_TEXTS[sha(text)] = text
         if para in shape.levels:
             BLOCK_LEVELS[sha(text)] = shape.levels[para]
 
@@ -758,22 +761,45 @@ def adjacent(*pairs: tuple[str, str]) -> Detector:
     return find
 
 
+def stand_ins(record: Json) -> set[int]:
+    """Return the numbers of the words of a block that follow a span that stands for a word.
+
+    A code span, mathematics and a citation key with no brackets have no
+    words, and each stands for a word of its sentence.
+    """
+    text = BLOCK_TEXTS.get(record["sha"], "").encode()
+    found: set[int] = set()
+    for span in BLOCK_SPANS.get(record["sha"], []):
+        bare = span["type"] == "cite" and text[span["start"] : span["start"] + 1] != b"["
+        if span["type"] in {"code", "math"} or bare:
+            after = [
+                word["w"]
+                for word in record["words"]
+                if record["tokens"][word["tok"]]["start"] >= span["end"]
+            ]
+            found.add(after[0] if after else len(record["words"]))
+    return found
+
+
 def sentences_of(record: Json) -> list[tuple[int, int]]:
     """Return the sentences of a paragraph: for each, its first word and the word after its last.
 
     A sentence ends at a full stop, a question mark or an exclamation mark,
     unless the next word is one more end mark, starts with a small letter, or
-    is a comma, a semicolon or a colon. The texts of the cases have no
-    abbreviation, no initial and no quotation mark after an end mark, so the
-    oracle needs no more of the rules of the provisional split.
+    is a comma, a semicolon or a colon. A span that stands for a word can
+    start a sentence after an end mark, also before such a word. The texts of
+    the cases have no abbreviation, no initial and no quotation mark after an
+    end mark, so the oracle needs no more of the rules of the provisional
+    split.
     """
     forms = [word["form"] for word in record["words"]]
+    starters = stand_ins(record)
     spans: list[tuple[int, int]] = []
     start = 0
     for place, form in enumerate(forms):
         following = forms[place + 1] if place + 1 < len(forms) else "End"
         goes_on = following in END_MARKS or following in ",;:" or following[0].islower()
-        if form in END_MARKS and not goes_on:
+        if form in END_MARKS and (place + 1 in starters or not goes_on):
             spans.append((start, place + 1))
             start = place + 1
     return [*spans, (start, len(forms))] if start < len(forms) else spans
@@ -2172,6 +2198,46 @@ with_markdown(
         others=[],
     ),
 )
+# A paragraph where three sentences start with a code span, and one where a sentence starts
+# with a citation key. The words after each span are in lower case.
+STAND_INS = [
+    (
+        "The tool has three parts, and each part has one task of its own. `parse` reads the "
+        "draft and cuts it into blocks of text. `check` reads the blocks and gives the findings "
+        "of each rule. `report` reads the findings and gives the text of the report."
+    ),
+    (
+        "The first part is the oldest part of them. @smith2020 says that it has more tests "
+        "than the others [@jones2021, p. 4]. the last words follow a citation in brackets."
+    ),
+]
+STAND_INS_SOURCE = "\n\n".join(STAND_INS) + "\n"
+
+
+def span_of(kind: str, text: str, part: str) -> Json:
+    """Return the inline span of a kind for the first place of `part` in the text of a block."""
+    start = len(text[: text.index(part)].encode())
+    return inline(kind, start, start + len(part.encode()))
+
+
+with_markdown(
+    STAND_INS_SOURCE,
+    STAND_INS,
+    Shape(
+        kinds={},
+        levels={},
+        spans={
+            "p01": [
+                span_of("code", STAND_INS[0], part) for part in ("`parse`", "`check`", "`report`")
+            ],
+            "p02": [
+                span_of("cite", STAND_INS[1], "@smith2020"),
+                span_of("cite", STAND_INS[1], "[@jones2021, p. 4]"),
+            ],
+        },
+        others=[],
+    ),
+)
 # Blocks that start with emphasis, and blocks that do not.
 STARTS = [
     "- **Speed:** the tool reads a draft of this size in one second.",
@@ -2459,6 +2525,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "headings"): (
             {"schema": SCHEMA, "lexicon": HEADINGS_ON, "text": BLOCKS_SOURCE},
             doc_open(BLOCKS_SOURCE, None, BLOCKS, HEADINGS_ON),
+        ),
+        ("doc_open", "sentences-after-spans"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STAND_INS_SOURCE},
+            doc_open(STAND_INS_SOURCE, None, STAND_INS, NO_CLASS),
         ),
         ("doc_open", "emphasis-at-the-start"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STARTS_SOURCE},

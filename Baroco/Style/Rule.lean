@@ -136,7 +136,7 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
   { paras := blocks.map fun block =>
       let words := block.words
       { block, words
-        sentences := sentences (lexicon.has abbreviationClass) words
+        sentences := sentences (lexicon.has abbreviationClass) words (standIns block words)
         quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
 

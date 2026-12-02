@@ -591,3 +591,17 @@ def test_oracle_has_a_rule_that_is_off_by_default() -> None:
     assert [item["message"] for item in found] == ["Heading (level 1)."]
     assert f"Style: 1 finding from {RULES + 1} rules." in turned_on["text"].splitlines()
     assert not any(line.startswith("Off:") for line in turned_on["text"].splitlines())
+
+
+def test_oracle_starts_a_sentence_at_a_span_that_stands_for_a_word() -> None:
+    """A code span and a citation key with no brackets can start a sentence."""
+    _, records = oracle.layers(oracle.STAND_INS_SOURCE, oracle.STAND_INS, {})
+    assert oracle.stand_ins(records[0]) == {16, 27, 38}
+    assert oracle.sentences_of(records[0]) == [(0, 16), (16, 27), (27, 38), (38, 49)]
+    # A citation in brackets starts no sentence: the words after it go on in lower case.
+    assert oracle.stand_ins(records[1]) == {10}
+    assert oracle.sentences_of(records[1]) == [(0, 10), (10, 29)]
+    # Three sentences in a row start with the words "reads the".
+    _, opened = CASES["doc_open", "sentences-after-spans"]
+    found = of_check(opened, "STY-S04")
+    assert [(item["para"], item["span"]) for item in found] == [("p01", [16, 49])]

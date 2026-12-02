@@ -15,6 +15,11 @@ brackets and more end marks after an end mark stay with the sentence, so `?!`
 ends one sentence. The straight quotation mark `"` closes a sentence only if
 the sentence has an open quotation; if not, it opens the next sentence.
 
+A code span, mathematics and a citation key with no brackets have no words,
+and each stands for a word of its sentence: `@smith2020 says no.` is a
+sentence. The split reads such a span as a stand-in. A stand-in can start a
+sentence after an end mark, also before a word in lower case.
+
 The split is a heuristic, and a wrong split is possible. For example, an
 abbreviation at the end of a sentence hides the end.
 -/
@@ -47,36 +52,60 @@ or a colon, continue the sentence before them. -/
 private def canStart (form : String) : Bool :=
   !([",", ";", ":"].contains form) && !(form.toList.head?.any Char.isLower)
 
+/-- What the split reads at one place of a paragraph. -/
+inductive Piece where
+  /-- A word with the form `form`. -/
+  | word (form : String)
+  /-- A span with no words that stands for a word. It has no word number. -/
+  | standIn
+  deriving DecidableEq, Repr
+
+/-- Does the piece stay with a sentence that an end mark closed? -/
+private def Piece.joinsEnd : Piece → Bool
+  | .word form => Source.joinsEnd form
+  | .standIn => false
+
+/-- Can a sentence start with the piece? -/
+private def Piece.canStart : Piece → Bool
+  | .word form => Source.canStart form
+  | .standIn => true
+
 /--
 Does the word `form` end a sentence?
 
-`before` is the form of the word before it, and `after` are the forms of the
-words after it. The first word of `after` that does not stay with the sentence
-decides: it must be a word that can start a sentence.
+`before` is the form of the word before it, if a word is directly before it,
+and `after` are the pieces after it. The first piece of `after` that does not
+stay with the sentence decides: a sentence must can start with it.
 -/
 def endsSentence (isAbbreviation : String → Bool) (before : Option String) (form : String)
-    (after : List String) : Bool :=
+    (after : List Piece) : Bool :=
   isEndMark form &&
   !(form == "." && before.any fun word => isAbbreviation (formKey word) || isInitial word) &&
-  ((after.dropWhile joinsEnd).head?.all canStart)
+  ((after.dropWhile Piece.joinsEnd).head?.all Piece.canStart)
 
 /-- The straight quotation mark. It opens a quotation and it closes one. -/
 def straightQuote : String := "\""
 
 /--
-The sentences of some words from the word number `index` on.
+The sentences of some pieces from the word number `index` on.
 
 `start` is the number of the first word of the current sentence, `before` is
-the form of the word before `index`, and `ended` says that an end mark closed
-the current sentence, so that only closing marks and end marks can still join
-it. `quoted` says that the current sentence has a straight quotation mark with
-no partner: only then does the next straight quotation mark close the
-sentence. If not, the mark opens the next sentence.
+the form of the word directly before the piece, and `ended` says that an end
+mark closed the current sentence, so that only closing marks and end marks can
+still join it. `quoted` says that the current sentence has a straight
+quotation mark with no partner: only then does the next straight quotation
+mark close the sentence. If not, the mark opens the next sentence.
+
+A stand-in has no word number. After an end mark, it starts the next sentence.
 -/
 private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
-    (before : Option String) (ended quoted : Bool) : List String → List Span
+    (before : Option String) (ended quoted : Bool) : List Piece → List Span
   | [] => if start < index then [⟨start, index⟩] else []
-  | form :: rest =>
+  | .standIn :: rest =>
+    if ended then
+      ⟨start, index⟩ :: sentencesFrom isAbbreviation index index none false false rest
+    else sentencesFrom isAbbreviation start index none ended quoted rest
+  | .word form :: rest =>
     let ends := endsSentence isAbbreviation before form rest
     let isQuote := form == straightQuote
     let joins := if isQuote then quoted else joinsEnd form
@@ -87,9 +116,27 @@ private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
       sentencesFrom isAbbreviation start (index + 1) (some form) (ended || ends)
         (quoted != isQuote) rest
 
+/-- Does the mark of a block stand for a word: is it a code span, mathematics, or a citation
+key with no brackets? -/
+private def standsForWord (block : Block) (mark : Mark) : Bool :=
+  match mark.kind with
+  | .code | .math => true
+  | .cite => ((dropBytes mark.start block.text).bind List.head?) != some '['
+  | _ => false
+
+/-- The numbers of the words of a block that follow a stand-in: for each span of the block
+that stands for a word, the number of the first word after it. A stand-in after the last
+word has the number after the last word. `words` are the words of the block. -/
+def standIns (block : Block) (words : List Word) : List Nat :=
+  (block.marks.filter (standsForWord block)).map fun mark =>
+    ((words.find? (·.start ≥ mark.stop)).map (·.index)).getD words.length
+
 /-- The provisional sentences of the words of a paragraph: spans that cover the words in
-order. `isAbbreviation` says whether the key of a form is an abbreviation. -/
-def sentences (isAbbreviation : String → Bool) (words : List Word) : List Span :=
-  sentencesFrom isAbbreviation 0 0 none false false (words.map (·.form))
+order. `isAbbreviation` says whether the key of a form is an abbreviation. `standIns` are
+the numbers of the words that follow a stand-in. -/
+def sentences (isAbbreviation : String → Bool) (words : List Word)
+    (standIns : List Nat := []) : List Span :=
+  sentencesFrom isAbbreviation 0 0 none false false <| words.flatMap fun word =>
+    (if standIns.contains word.index then [Piece.standIn] else []) ++ [.word word.form]
 
 end Baroco.Source
