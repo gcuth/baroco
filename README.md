@@ -10,7 +10,7 @@ The project is at milestone M0 (skeleton). The executable has one subcommand, `g
 
 ## Build
 
-The build needs [elan](https://github.com/leanprover/elan). The file `lean-toolchain` pins the Lean version.
+The Lean part needs [elan](https://github.com/leanprover/elan). The file `lean-toolchain` pins the Lean version. The Python part, in `mcp/`, needs [uv](https://docs.astral.sh/uv/) and Python 3.11 or later.
 
 ```sh
 lake build    # build the library and the executable
@@ -20,6 +20,14 @@ lake lint     # run the Lean linters
 ```
 
 A build fails on each compiler warning and each linter warning.
+
+```sh
+cd mcp
+uv sync            # create the Python environment from uv.lock
+uv run pytest      # run the Python tests
+```
+
+The Python checks are `ruff` with every rule, `mypy --strict`, `pyright` in strict mode, and `pytest` with 100% branch coverage. `mcp/pyproject.toml` lists each exception with its reason.
 
 ## Command line
 
@@ -60,7 +68,7 @@ The checking path is every Lean file under `Baroco/` outside `Baroco/Wire/`. It 
 
 ## Versions
 
-`lakefile.toml` holds the version. To change it, run `scripts/bump.sh <major.minor.patch>`. Each version has a Git tag `v<version>`.
+`lakefile.toml` holds the version, and `mcp/pyproject.toml` repeats it. To change both, run `scripts/bump.sh <major.minor.patch>`. A test fails when the two differ. Each version has a Git tag `v<version>`.
 
 ## Licence
 

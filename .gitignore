@@ -1,2 +1,10 @@
 # cache and other artifacts produced by Lean's Lake build tool
 .lake/
+
+# Python: virtual environments, caches and coverage data
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage

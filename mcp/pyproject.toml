@@ -1,0 +1,81 @@
+[project]
+name = "baroco-mcp"
+version = "0.3.1"
+description = "MCP server for baroco, a local checker for argumentative prose."
+license = "MIT"
+authors = [{ name = "Galen Cuthbertson" }]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.3,<3",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "baroco_mcp"
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # the formatter owns trailing commas
+    "CPY001", # `LICENSE` covers each file; no file repeats the notice
+    "D203",   # conflicts with D211: no blank line before a class docstring
+    "D213",   # conflicts with D212: the summary is on the first line
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101", # `assert` is how pytest states an expectation
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["baroco_mcp", "tests"]
+warn_unreachable = true
+enable_error_code = [
+    "explicit-override",
+    "ignore-without-code",
+    "possibly-undefined",
+    "redundant-expr",
+    "redundant-self",
+    "truthy-bool",
+    "truthy-iterable",
+    "unused-awaitable",
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+pythonVersion = "3.11"
+include = ["baroco_mcp", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+xfail_strict = true
+filterwarnings = ["error"]
+addopts = [
+    "--strict-config",
+    "--strict-markers",
+    "-ra",
+    "--cov=baroco_mcp",
+    "--cov-branch",
+    "--cov-report=term-missing:skip-covered",
+    "--cov-fail-under=100",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "shellcheck-py>=0.11.0.1",
+]

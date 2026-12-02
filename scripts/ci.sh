@@ -22,4 +22,24 @@ lake test
 step "lake lint"
 lake lint
 
+step "python environment"
+cd "$root/mcp"
+uv sync --locked --quiet
+
+step "shellcheck"
+uv run --locked shellcheck "$root"/scripts/*.sh
+
+step "ruff"
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+
+step "mypy"
+uv run --locked mypy
+
+step "pyright"
+uv run --locked pyright
+
+step "pytest"
+uv run --locked pytest -q
+
 printf '\nAll checks passed.\n'
