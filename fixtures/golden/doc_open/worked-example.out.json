@@ -7,7 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 28 rules.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 32 rules.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -622,6 +622,39 @@
       "title": "Decorative character",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
     }
   ],
   "inactive_entries": 0,

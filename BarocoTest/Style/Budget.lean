@@ -104,7 +104,7 @@ def settings : Settings :=
    "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P01", "STY-P03", "STY-T01",
    "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-C02",
-   "STY-C07", "STY-F01", "STY-F03"]
+   "STY-C07", "STY-F01", "STY-F03", "STY-E01", "STY-E02", "STY-E03", "STY-E04"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 

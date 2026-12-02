@@ -1,0 +1,70 @@
+{
+  "rule": "STY-E04",
+  "cases": [
+    {
+      "name": "an adjective",
+      "text": "It is certain that the plan fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "certain"
+        }
+      ]
+    },
+    {
+      "name": "an adverb",
+      "text": "This is definitely wrong in each case.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "definitely"
+        }
+      ]
+    },
+    {
+      "name": "two words",
+      "text": "The claim is undoubtedly false and the reply is impossible.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "undoubtedly"
+        },
+        {
+          "para": "p01",
+          "span": [
+            9,
+            10
+          ],
+          "quote": "impossible"
+        }
+      ]
+    },
+    {
+      "name": "a term of the scale",
+      "text": "It is almost certain that the plan fails.",
+      "hits": []
+    },
+    {
+      "name": "a term of the other column",
+      "text": "It is nearly certain that the plan fails.",
+      "hits": []
+    },
+    {
+      "name": "a noun with the same stem",
+      "text": "A certainty of that kind is rare.",
+      "hits": []
+    }
+  ]
+}

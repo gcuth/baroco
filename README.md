@@ -175,12 +175,18 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-C07` | Flat rhythm | `tropes` | words | syntax | note | none | the document has 12 sentences or more, and the coefficient of variation of their lengths is under 0.35 |
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
 | `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
+| `STY-E01` | Vague likelihood word | `estimative` | words | reading | warn | none | class `likelihood-vague` |
+| `STY-E02` | Mixed scale terms | `estimative` | words | none | warn | none | when a document has terms of both classes `estimative-first` and `estimative-second`: each term of the class that is not the class of the first term of the document |
+| `STY-E03` | Likelihood and confidence together | `estimative` | words | syntax | warn | none | a sentence with a term of the estimative scale and a member of the class `confidence`: the words from the first of them to the last |
+| `STY-E04` | Certainty word | `estimative` | words | reading | warn | none | class `certainty`, without the words that are a part of a term of the scale, such as `certain` in `almost certain` |
 
 Some rules of the specification list more than one layer. Such a rule runs when the layers that it needs are present, and each other layer refines its result: the column "Refined by" names it. This build has only the layer of words, so such a rule gives an approximation. For example, `STY-W04` cannot see that the subject of `do` is a person. Each response names the absent layers in the field `without` of the rule, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.`, and the report says `run without the layer syntax`.
 
 Some rules read sentences. With no syntax annotation, these are the provisional sentences: a paragraph is cut at `.`, `?`, `!` and `…`, with exceptions for the class `abbreviation`, for initials, and for an end mark before a word in lower case. This split can be wrong, so each of these rules names `syntax` in "Refined by". A pattern of sentences is in one paragraph, and a count of words does not count punctuation marks. The finding for three paragraphs that open with ordinals points at the ordinal of the first paragraph.
 
 A rule can have a second reaction for the hits of one kind. `STY-P01` gives a warning for a short sentence, and a ban for a paragraph of one short sentence. The budget of a rule does not count the hits of the second kind: each of them is a finding. For `STY-P01`, a sentence ends in an end mark, so a title is not a sentence.
+
+The classes `estimative-first` and `estimative-second` hold the two columns of terms of the estimative scale of ICD 203. A term inside a longer term, such as `likely` in `very likely`, is not a term of its own.
 
 For `STY-C02`, a run of words is a run of the keys of the words with a letter or a digit, so punctuation marks and capital letters do not hide a copy. The rule sorts the runs of the document with a merge sort, so its time grows as `n log n` with the number of words.
 

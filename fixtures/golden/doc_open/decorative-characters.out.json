@@ -7,7 +7,7 @@
       "words": 11
     }
   ],
-  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 28 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 32 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -671,6 +671,39 @@
       "title": "Decorative character",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
     }
   ],
   "inactive_entries": 0

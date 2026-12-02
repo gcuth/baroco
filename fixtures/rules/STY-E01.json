@@ -1,0 +1,70 @@
+{
+  "rule": "STY-E01",
+  "cases": [
+    {
+      "name": "a modal verb",
+      "text": "It may rain tomorrow in the north.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "may"
+        }
+      ]
+    },
+    {
+      "name": "two vague words",
+      "text": "This could possibly fail in the end.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "could"
+        },
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "possibly"
+        }
+      ]
+    },
+    {
+      "name": "an adjective",
+      "text": "A delay of one day is possible.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            7
+          ],
+          "quote": "possible"
+        }
+      ]
+    },
+    {
+      "name": "a plain statement",
+      "text": "It will rain tomorrow in the north.",
+      "hits": []
+    },
+    {
+      "name": "a word that only starts like a member",
+      "text": "The mayor spoke for an hour.",
+      "hits": []
+    },
+    {
+      "name": "a word that holds a member",
+      "text": "A delay of one day is impossible.",
+      "hits": []
+    }
+  ]
+}

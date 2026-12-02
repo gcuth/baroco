@@ -1,0 +1,62 @@
+{
+  "rule": "STY-E03",
+  "cases": [
+    {
+      "name": "the confidence before the term",
+      "text": "We judge with high confidence that rain is likely.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            9
+          ],
+          "quote": "high confidence that rain is likely"
+        }
+      ]
+    },
+    {
+      "name": "the term before the confidence",
+      "text": "Rain is probable, and we have low confidence in the data.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            9
+          ],
+          "quote": "probable, and we have low confidence"
+        }
+      ]
+    },
+    {
+      "name": "a term of two words",
+      "text": "It is almost certain that the plan fails, and we say so with moderate confidence.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            16
+          ],
+          "quote": "almost certain that the plan fails, and we say so with moderate confidence"
+        }
+      ]
+    },
+    {
+      "name": "two sentences",
+      "text": "Rain is likely. We have low confidence in the data.",
+      "hits": []
+    },
+    {
+      "name": "no term of the scale",
+      "text": "We have high confidence in the data.",
+      "hits": []
+    },
+    {
+      "name": "no level of confidence",
+      "text": "Rain is likely tomorrow in the north.",
+      "hits": []
+    }
+  ]
+}

@@ -215,7 +215,9 @@ def test_oracle_finds_the_patterns_of_words() -> None:
         refined_line(response, "syntax"),
         refined_line(response, "reading"),
     ]
-    assert refined_line(response, "reading") == "Run without the layer reading: STY-S03, STY-T05."
+    assert refined_line(response, "reading") == (
+        "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04."
+    )
 
 
 def test_oracle_finds_the_patterns_of_sentences() -> None:
@@ -341,3 +343,18 @@ def test_oracle_finds_duplicated_text() -> None:
         [1, 31],
         "a run of 30 words repeats words of p01",
     )
+
+
+def test_oracle_finds_estimative_language() -> None:
+    """Each rule of the pack `estimative` gives its hit in the paragraph of estimates."""
+    _, response = CASES["doc_open", "estimates"]
+    assert [(item["check"], item["quote"]) for item in response["findings"]] == [
+        ("STY-E03", "likely tomorrow, and we judge this with high confidence"),
+        ("STY-E02", "probable"),
+        ("STY-E01", "may"),
+        ("STY-E04", "certain"),
+    ]
+    assert {item["severity"] for item in response["findings"]} == {"warn"}
+    # The word `certain` in `almost certain`, at the words 28 and 29, is a part of a term of
+    # the scale: the hit is the last word `certain` of the paragraph.
+    assert response["findings"][3]["span"] == [39, 40]

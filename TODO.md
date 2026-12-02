@@ -39,6 +39,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D19 | A hit can have a severity of its own, for a rule with two reactions in appendix A. The budget of the rule does not count such a hit. A severity of the owner is the severity of each finding of the rule. In `STY-P01`, a sentence ends in an end mark; a paragraph of one short sentence gives one hit, a ban, and it is not also a short sentence. | Appendix A gives `warn; ban` for `STY-P01` and for four later rules. A title is not a sentence for effect. One setting for one rule is the simplest reading of §12.6. |
 | D20 | A rule can give a finding about the document as a whole, with no place. `STY-C07` reads each sentence of the document that has a word, uses the standard deviation of the population, and compares squares by cross-multiplication. Its reason has no number, so the finding keeps its key when the text changes. | Appendix A gives the limit 0.35 and the number 12 only. Whole numbers keep the function total and exact for the kernel (P8). §13 has findings at the level of the document. |
 | D21 | In `STY-C02`, two paragraphs share enough when the shared runs of 5 words are half or more of the distinct runs of each of them. The hit is the later paragraph. A repeated run of 12 words or more is a hit at its second place, and not in a paragraph that already has a hit of the first kind. | Appendix A says "share at least half of their word 5-grams". Half of the runs of the smaller paragraph only would make a short common phrase a copy; the repeated run catches a short paragraph inside a long one. |
+| D22 | `STY-E02` gives a hit for each term of the column of the estimative scale that is not the column of the first term of the document. `STY-E03` gives one hit for a sentence: the words from the first term or level to the last. A term inside a longer term is not a term, and a certainty word inside a term of the scale is not a hit of `STY-E04`. | Appendix A names the fault and not the words; a finding points at words (P3). `almost certain` is a term of the scale and not a claim of certainty. |
 
 ## Owner actions
 
@@ -124,7 +125,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.35** (v0.22.0) `STY-F03`, decorative characters: each word with a character of the class `decor`.
 - [x] **M1.36** (v0.23.0) Findings about the document as a whole (D20); `STY-C07`, flat rhythm, by cross-multiplication.
 - [x] **M1.37** (v0.24.0) `STY-C02`, duplicated text (D21): paragraphs that share half of their runs of 5 words; a repeated run of 12 words or more.
-- [ ] **M1.38** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
+- [x] **M1.38** (v0.25.0) Estimative rules (D22), in the pack `estimative`: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
 - [ ] **M1.39** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
 
 ### Markdown

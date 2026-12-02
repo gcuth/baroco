@@ -62,6 +62,8 @@ END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
 EFFECT_WORDS = 4
+SCALE_COLUMNS = ("estimative-first", "estimative-second")
+"""The classes with the two columns of terms of the estimative scale."""
 SHARED_RUN = 5
 """The number of words of a run that two paragraphs can share."""
 REPEATED_RUN = 12
@@ -585,6 +587,70 @@ def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def is_inside(inner: Hit, outer: Hit) -> bool:
+    """Say whether the words of one hit are words of another hit, in one paragraph."""
+    return inner[0] == outer[0] and outer[1] <= inner[1] and inner[2] <= outer[2]
+
+
+def scale_terms(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the terms of the estimative scale, each with its column as the reason.
+
+    A term inside a longer term, such as `likely` in `very likely`, is not a
+    term of its own.
+    """
+    found: list[Hit] = [
+        (*hit, f"class {column}")
+        for column in SCALE_COLUMNS
+        for hit in hits_of(column, set(), records, lexicon)
+    ]
+    return [
+        term
+        for term in found
+        if not any(is_inside(term, other) and term[:3] != other[:3] for other in found)
+    ]
+
+
+def mixed_scale(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the terms of the column that is not the column of the first term of the document."""
+    terms = sorted(scale_terms(records, lexicon), key=lambda hit: hit[:3])
+    first = terms[0][3] if terms else ""
+    return [
+        (*term[:3], f"{term[3]} in a document that starts with {first}")
+        for term in terms
+        if term[3] != first
+    ]
+
+
+def with_confidence(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a term of the scale and a level of confidence in one sentence.
+
+    A hit is the words from the first of them to the last.
+    """
+    terms = scale_terms(records, lexicon)
+    levels: list[Hit] = [(*hit, "") for hit in hits_of("confidence", set(), records, lexicon)]
+    why = "a term of the estimative scale and a level of confidence in one sentence"
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        for start, stop in sentences_of(record):
+            sentence: Hit = (number, start, stop, "")
+            both = [[hit for hit in kind if is_inside(hit, sentence)] for kind in (terms, levels)]
+            if all(both):
+                found = both[0] + both[1]
+                hits.append(
+                    (number, min(hit[1] for hit in found), max(hit[2] for hit in found), why)
+                )
+    return hits
+
+
+def certainty_words(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the members of the class `certainty` that are not a part of a term of the scale."""
+    terms = scale_terms(records, lexicon)
+    words: list[Hit] = [
+        (*hit, "class certainty") for hit in hits_of("certainty", set(), records, lexicon)
+    ]
+    return [word for word in words if not any(is_inside(word, term) for term in terms)]
+
+
 def runs_of(keys: list[str], size: int) -> list[str]:
     """Return each run of `size` keys that follow each other, as one text."""
     return [" ".join(keys[place : place + size]) for place in range(len(keys) - size + 1)]
@@ -919,6 +985,37 @@ def catalogue() -> list[Json]:
             "severity": "ban",
             "repair": "Use a plain character: a straight quotation mark, or a word for an arrow.",
             "find": characters("decor"),
+        },
+        {
+            "id": "STY-E01",
+            "title": "Vague likelihood word",
+            "severity": "warn",
+            "repair": "Use a term of the estimative scale.",
+            "find": of_classes("likelihood-vague"),
+            "refines": ["reading"],
+        },
+        {
+            "id": "STY-E02",
+            "title": "Mixed scale terms",
+            "severity": "warn",
+            "repair": "Use the terms of one column of the scale.",
+            "find": mixed_scale,
+        },
+        {
+            "id": "STY-E03",
+            "title": "Likelihood and confidence together",
+            "severity": "warn",
+            "repair": "Give the likelihood and the confidence in two sentences.",
+            "find": with_confidence,
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-E04",
+            "title": "Certainty word",
+            "severity": "warn",
+            "repair": "Give the grounds, or use a term of the estimative scale.",
+            "find": certainty_words,
+            "refines": ["reading"],
         },
     ]
 
@@ -1372,6 +1469,24 @@ PATTERNS_LEXICON: Json = {
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
 DECOR_LEXICON = lexicon_of(decor=["\u2192", "\u201c", "\u201d", "\u2019", "\u2022"])
+# A paragraph with a hit of each rule of the pack `estimative`.
+ESTIMATES = (
+    "Rain is likely tomorrow, and we judge this with high confidence. Snow is probable in the "
+    "north, and it may fall early. It is almost certain that the roads close, but nothing "
+    "here is certain."
+)
+ESTIMATES_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "estimative-first": ["likely", ["very", "likely"], ["almost", "certain"]],
+            "estimative-second": ["probable", ["nearly", "certain"]],
+            "confidence": [["high", "confidence"], ["low", "confidence"]],
+            "certainty": ["certain", "definitely"],
+            "likelihood-vague": ["may", "might"],
+        },
+    }
+}
 # The second paragraph is nearly a copy of the first paragraph. The fourth paragraph has 13
 # words of the third paragraph.
 COPIES = [
@@ -1493,6 +1608,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "duplicated-text"): (
             {"schema": SCHEMA, "lexicon": lexicon_of(), "text": COPIES_SOURCE},
             doc_open(COPIES_SOURCE, None, COPIES, lexicon_of()),
+        ),
+        ("doc_open", "estimates"): (
+            {"schema": SCHEMA, "lexicon": ESTIMATES_LEXICON, "text": ESTIMATES + "\n"},
+            doc_open(ESTIMATES + "\n", None, [ESTIMATES], ESTIMATES_LEXICON),
         ),
         ("doc_open", "flat-rhythm"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": FLAT_SOURCE},

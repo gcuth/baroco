@@ -1,0 +1,932 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-1d2b@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 35
+    }
+  ],
+  "text": "Opened doc-1d2b@v001: 1 paragraph, 35 words.\np01: 35 words\nStyle: 4 findings from 32 rules.\nF-0001 STY-E03 warn p01 [2, 12) \"likely tomorrow, and we judge this with high confidence\": Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).\nF-0002 STY-E02 warn p01 [15, 16) \"probable\": Mixed scale terms (class estimative-second in a document that starts with class estimative-first).\nF-0003 STY-E01 warn p01 [22, 23) \"may\": Vague likelihood word (class likelihood-vague).\nF-0004 STY-E04 warn p01 [39, 40) \"certain\": Certainty word (class certainty).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "1d2b13a05e71be637f59a60940825da3ce3958211be13e911e794845b27549c2",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 190,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "4536b7b2f17f0c60fbb62bd3736537af22dd19eb90dc489b53875419a8b5adab",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Rain",
+          "start": 0,
+          "end": 4
+        },
+        {
+          "i": 1,
+          "form": "is",
+          "start": 5,
+          "end": 7
+        },
+        {
+          "i": 2,
+          "form": "likely",
+          "start": 8,
+          "end": 14
+        },
+        {
+          "i": 3,
+          "form": "tomorrow",
+          "start": 15,
+          "end": 23
+        },
+        {
+          "i": 4,
+          "form": ",",
+          "start": 23,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": "and",
+          "start": 25,
+          "end": 28
+        },
+        {
+          "i": 6,
+          "form": "we",
+          "start": 29,
+          "end": 31
+        },
+        {
+          "i": 7,
+          "form": "judge",
+          "start": 32,
+          "end": 37
+        },
+        {
+          "i": 8,
+          "form": "this",
+          "start": 38,
+          "end": 42
+        },
+        {
+          "i": 9,
+          "form": "with",
+          "start": 43,
+          "end": 47
+        },
+        {
+          "i": 10,
+          "form": "high",
+          "start": 48,
+          "end": 52
+        },
+        {
+          "i": 11,
+          "form": "confidence",
+          "start": 53,
+          "end": 63
+        },
+        {
+          "i": 12,
+          "form": ".",
+          "start": 63,
+          "end": 64
+        },
+        {
+          "i": 13,
+          "form": "Snow",
+          "start": 65,
+          "end": 69
+        },
+        {
+          "i": 14,
+          "form": "is",
+          "start": 70,
+          "end": 72
+        },
+        {
+          "i": 15,
+          "form": "probable",
+          "start": 73,
+          "end": 81
+        },
+        {
+          "i": 16,
+          "form": "in",
+          "start": 82,
+          "end": 84
+        },
+        {
+          "i": 17,
+          "form": "the",
+          "start": 85,
+          "end": 88
+        },
+        {
+          "i": 18,
+          "form": "north",
+          "start": 89,
+          "end": 94
+        },
+        {
+          "i": 19,
+          "form": ",",
+          "start": 94,
+          "end": 95
+        },
+        {
+          "i": 20,
+          "form": "and",
+          "start": 96,
+          "end": 99
+        },
+        {
+          "i": 21,
+          "form": "it",
+          "start": 100,
+          "end": 102
+        },
+        {
+          "i": 22,
+          "form": "may",
+          "start": 103,
+          "end": 106
+        },
+        {
+          "i": 23,
+          "form": "fall",
+          "start": 107,
+          "end": 111
+        },
+        {
+          "i": 24,
+          "form": "early",
+          "start": 112,
+          "end": 117
+        },
+        {
+          "i": 25,
+          "form": ".",
+          "start": 117,
+          "end": 118
+        },
+        {
+          "i": 26,
+          "form": "It",
+          "start": 119,
+          "end": 121
+        },
+        {
+          "i": 27,
+          "form": "is",
+          "start": 122,
+          "end": 124
+        },
+        {
+          "i": 28,
+          "form": "almost",
+          "start": 125,
+          "end": 131
+        },
+        {
+          "i": 29,
+          "form": "certain",
+          "start": 132,
+          "end": 139
+        },
+        {
+          "i": 30,
+          "form": "that",
+          "start": 140,
+          "end": 144
+        },
+        {
+          "i": 31,
+          "form": "the",
+          "start": 145,
+          "end": 148
+        },
+        {
+          "i": 32,
+          "form": "roads",
+          "start": 149,
+          "end": 154
+        },
+        {
+          "i": 33,
+          "form": "close",
+          "start": 155,
+          "end": 160
+        },
+        {
+          "i": 34,
+          "form": ",",
+          "start": 160,
+          "end": 161
+        },
+        {
+          "i": 35,
+          "form": "but",
+          "start": 162,
+          "end": 165
+        },
+        {
+          "i": 36,
+          "form": "nothing",
+          "start": 166,
+          "end": 173
+        },
+        {
+          "i": 37,
+          "form": "here",
+          "start": 174,
+          "end": 178
+        },
+        {
+          "i": 38,
+          "form": "is",
+          "start": 179,
+          "end": 181
+        },
+        {
+          "i": 39,
+          "form": "certain",
+          "start": 182,
+          "end": 189
+        },
+        {
+          "i": 40,
+          "form": ".",
+          "start": 189,
+          "end": 190
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Rain"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "is"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "likely"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "tomorrow"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": ","
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "and"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "we"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "judge"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "this"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "with"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "high"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "confidence"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "."
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "Snow"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "is"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "probable"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "in"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "the"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "north"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": ","
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "and"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "it"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "may"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "fall"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "early"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "."
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "It"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "is"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "almost"
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": "certain"
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "that"
+        },
+        {
+          "w": 31,
+          "tok": 31,
+          "form": "the"
+        },
+        {
+          "w": 32,
+          "tok": 32,
+          "form": "roads"
+        },
+        {
+          "w": 33,
+          "tok": 33,
+          "form": "close"
+        },
+        {
+          "w": 34,
+          "tok": 34,
+          "form": ","
+        },
+        {
+          "w": 35,
+          "tok": 35,
+          "form": "but"
+        },
+        {
+          "w": 36,
+          "tok": 36,
+          "form": "nothing"
+        },
+        {
+          "w": 37,
+          "tok": 37,
+          "form": "here"
+        },
+        {
+          "w": 38,
+          "tok": 38,
+          "form": "is"
+        },
+        {
+          "w": 39,
+          "tok": 39,
+          "form": "certain"
+        },
+        {
+          "w": 40,
+          "tok": 40,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "63e7020d3c55a2e5",
+      "check": "STY-E03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        2,
+        12
+      ],
+      "message": "Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).",
+      "evidence": {
+        "rule": "Likelihood and confidence together",
+        "why": "a term of the estimative scale and a level of confidence in one sentence"
+      },
+      "repairs": [
+        "Give the likelihood and the confidence in two sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "likely tomorrow, and we judge this with high confidence",
+      "id": "F-0001"
+    },
+    {
+      "key": "68a89eec07a91746",
+      "check": "STY-E02",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "message": "Mixed scale terms (class estimative-second in a document that starts with class estimative-first).",
+      "evidence": {
+        "rule": "Mixed scale terms",
+        "why": "class estimative-second in a document that starts with class estimative-first"
+      },
+      "repairs": [
+        "Use the terms of one column of the scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "probable",
+      "id": "F-0002"
+    },
+    {
+      "key": "0f8b2c0b6ed2f1a2",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "may",
+      "id": "F-0003"
+    },
+    {
+      "key": "e0f86c177b9fe025",
+      "check": "STY-E04",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        39,
+        40
+      ],
+      "message": "Certainty word (class certainty).",
+      "evidence": {
+        "rule": "Certainty word",
+        "why": "class certainty"
+      },
+      "repairs": [
+        "Give the grounds, or use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "certain",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "63e7020d3c55a2e5",
+      "check": "STY-E03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        2,
+        12
+      ],
+      "message": "Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).",
+      "evidence": {
+        "rule": "Likelihood and confidence together",
+        "why": "a term of the estimative scale and a level of confidence in one sentence"
+      },
+      "repairs": [
+        "Give the likelihood and the confidence in two sentences."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "likely tomorrow, and we judge this with high confidence",
+      "id": "F-0001"
+    },
+    {
+      "key": "68a89eec07a91746",
+      "check": "STY-E02",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "message": "Mixed scale terms (class estimative-second in a document that starts with class estimative-first).",
+      "evidence": {
+        "rule": "Mixed scale terms",
+        "why": "class estimative-second in a document that starts with class estimative-first"
+      },
+      "repairs": [
+        "Use the terms of one column of the scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "probable",
+      "id": "F-0002"
+    },
+    {
+      "key": "0f8b2c0b6ed2f1a2",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "may",
+      "id": "F-0003"
+    },
+    {
+      "key": "e0f86c177b9fe025",
+      "check": "STY-E04",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        39,
+        40
+      ],
+      "message": "Certainty word (class certainty).",
+      "evidence": {
+        "rule": "Certainty word",
+        "why": "class certainty"
+      },
+      "repairs": [
+        "Give the grounds, or use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "certain",
+      "id": "F-0004"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

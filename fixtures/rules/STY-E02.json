@@ -1,0 +1,70 @@
+{
+  "rule": "STY-E02",
+  "cases": [
+    {
+      "name": "the second column after the first",
+      "text": "Rain is likely. Snow is probable.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            7
+          ],
+          "quote": "probable"
+        }
+      ]
+    },
+    {
+      "name": "the first column after the second",
+      "text": "Snow is probable in the north.\n\nRain is very likely, and hail is unlikely.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "very likely"
+        },
+        {
+          "para": "p02",
+          "span": [
+            8,
+            9
+          ],
+          "quote": "unlikely"
+        }
+      ]
+    },
+    {
+      "name": "terms of more than one word",
+      "text": "A delay is highly improbable, and a strike is almost certain.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            10,
+            12
+          ],
+          "quote": "almost certain"
+        }
+      ]
+    },
+    {
+      "name": "terms of the first column",
+      "text": "Rain is likely, and snow is very unlikely.",
+      "hits": []
+    },
+    {
+      "name": "terms of the second column",
+      "text": "Rain is probable, and snow is highly improbable.",
+      "hits": []
+    },
+    {
+      "name": "no term of the scale",
+      "text": "It rained for the whole day.",
+      "hits": []
+    }
+  ]
+}
