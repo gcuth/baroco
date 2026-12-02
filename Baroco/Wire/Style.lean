@@ -74,6 +74,9 @@ structure StyleRun where
   /-- The paragraphs whose findings the response lists. With no choice, the response lists
   each finding. The rules read the whole document in each case. -/
   only : Option (List ParaId) := none
+  /-- The decisions that the style check made itself. The log `log` has them, and their
+  records go to the log of the workspace with the records of the new findings. -/
+  decisions : List Disposition := []
 
 namespace StyleRun
 
@@ -115,6 +118,19 @@ def withSource (run : StyleRun) (source : List Char) (parts : List Part) : Style
 /-- The blocks for which the source waives the rule with the id `rule`, in source order. -/
 def waivedFor (run : StyleRun) (rule : String) : List ParaId :=
   ((run.waivers.filter (·.rule == rule)).map (·.target)).eraseDups
+
+/-- The reason of the decision that opens a finding again. -/
+def stillThere : String := "The next version of the text still has the finding."
+
+/-- The style check of the next version of a document. The log is the log of the version
+before it. A finding with the decision `fixed` that is still a finding was not corrected, so
+it is open again: the style check makes this decision. -/
+def reopening (run : StyleRun) : StyleRun :=
+  let again : List Disposition := (run.entries.filter (·.status == .fixed)).map fun entry =>
+    { finding := entry.id, status := .open, blame := .open, reason := stillThere }
+  { run with
+    log := { run.log with dispositions := run.log.dispositions ++ again }
+    decisions := again }
 
 /-- The findings that the response lists: each current finding, or the findings in the
 paragraphs that the caller chose. A finding about the document as a whole is in no
@@ -188,7 +204,7 @@ def emptyPackLines (run : StyleRun) : List String :=
 
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
-  findingsFields run.doc.blocks run.listed run.entries ++
+  findingsFields run.doc.blocks run.listed run.entries run.decisions ++
   [("packs", run.packsJson), ("rules", run.rulesJson),
    ("inactive_entries", run.doc.lexicon.taggedCount)]
 
@@ -220,7 +236,11 @@ def StyleRun.lines (run : StyleRun) : List String :=
   [s!"Style: {fromRules} finding{if fromRules == 1 then "" else "s"}{places} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
-  findingsLines run.doc.blocks entries ++ run.stateLines ++ run.waiverLines ++
+  findingsLines run.doc.blocks entries ++
+  (match run.decisions.map fun decision => findingId decision.finding with
+   | [] => []
+   | again => [s!"Open again, because the text still has the fault: {", ".intercalate again}."]) ++
+  run.stateLines ++ run.waiverLines ++
   run.emptyPackLines ++
   inactiveLines run.doc.lexicon
 

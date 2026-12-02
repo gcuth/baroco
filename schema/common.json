@@ -295,6 +295,57 @@
           "scholarly"
         ]
       }
+    },
+    "textKind": {
+      "description": "The kind of the block: a paragraph, a heading, a list item, a block quotation or a footnote definition.",
+      "enum": [
+        "para",
+        "heading",
+        "item",
+        "quote",
+        "footnote"
+      ]
+    },
+    "records": {
+      "description": "The layer records of the version, for the workspace. The name of a record is the name of its file without `.json`. The MCP server stores these records and does not return them to the client.",
+      "type": "object",
+      "required": [
+        "blocks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "$ref": "urn:baroco:schema:blocks",
+          "description": "The record of layer L0."
+        }
+      },
+      "patternProperties": {
+        "^p[0-9]{2,}\\.words$": {
+          "$ref": "urn:baroco:schema:words",
+          "description": "The record of layer L1 for one paragraph."
+        }
+      }
+    },
+    "otherBlocks": {
+      "description": "The numbers of the blocks that hold no text for annotation: code blocks, HTML comments, and constructs that the segmenter does not read. Each construct of the last kind also gives the finding `SRC-UNSUPPORTED`.",
+      "type": "object",
+      "required": [
+        "code",
+        "comment",
+        "unsupported"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        },
+        "comment": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        },
+        "unsupported": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        }
+      }
     }
   }
 }

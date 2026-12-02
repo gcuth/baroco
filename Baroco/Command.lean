@@ -1,4 +1,5 @@
 import Baroco.Command.DocOpen
+import Baroco.Command.DocRevise
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Report
@@ -21,6 +22,7 @@ The subcommands, in the order that `--help` and the MCP server list them.
 def commands (topics : List Command.Topic) (version : String) : List (String × Wire.Handler) :=
   [("guide", Command.guide topics),
    ("doc_open", Command.docOpen),
+   ("doc_revise", Command.docRevise),
    ("words", Command.words),
    ("style_check", Command.styleCheck),
    ("finding_set", Command.findingSet),

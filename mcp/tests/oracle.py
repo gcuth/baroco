@@ -15,7 +15,7 @@ import itertools
 import json
 import re
 import unicodedata
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -34,6 +34,17 @@ class Draft:
     """The texts of the paragraphs of the source, in order."""
     splits: Splits
     """For each paragraph, the words of each token that is more than one word."""
+
+
+@dataclass(frozen=True, slots=True)
+class Version:
+    """A version of a document of the cases, as the workspace has it."""
+
+    handle: str
+    record: Json
+    """The record of layer L0."""
+    paras: list[str]
+    """The texts of the blocks of text, in order."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +94,8 @@ NFC_REPAIR = (
 NFC_MAYBE = {"\u0301"}
 """The characters of the cases that can combine with the character before them: the
 combining acute accent."""
+STILL_THERE = "The next version of the text still has the finding."
+"""The reason of the decision that opens a finding again."""
 FIRST_LINE = 40
 """The largest number of characters of the first line of a construct in a finding."""
 WAIVER_FORM = "<!-- baroco: allow <rule-id> because <reason> -->"
@@ -295,11 +308,22 @@ def other_blocks(source: str) -> list[Json]:
     return blocks
 
 
-def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Json]]:
+def layers(
+    source: str,
+    paras: list[str],
+    splits: Splits,
+    ids: Sequence[str] = (),
+    last: str | None = None,
+) -> tuple[Json, list[Json]]:
     """Return the record of layer L0 and the records of layer L1 of a source.
 
     `paras` are the texts of the blocks of text of the source, in order. Each
     of them is a paragraph, if `MARKDOWN` does not give the source a structure.
+
+    `ids` are the ids of the blocks of a later version of a document, and
+    `last` is its last id. With no ids, the blocks have the ids of a first
+    version: `p01`, `p02`, and so on. The splits and the structure of a source
+    name a block by its place: `p02` is the second block of text.
     """
     shape = MARKDOWN.get(source, PLAIN)
     raw, offset = source.encode(), 0
@@ -308,17 +332,23 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
     for number, text in enumerate(paras, 1):
         start = raw.index(text.encode(), offset)
         offset = start + len(text.encode())
-        para = f"p{number:02d}"
-        spans = shape.spans.get(para, [])
-        level = {"level": shape.levels[para]} if para in shape.levels else {}
-        kind = shape.kinds.get(para, "para")
+        place = f"p{number:02d}"
+        para = ids[number - 1] if ids else place
+        spans = shape.spans.get(place, [])
+        level = {"level": shape.levels[place]} if place in shape.levels else {}
+        kind = shape.kinds.get(place, "para")
         blocks.append(
             {"kind": kind, "id": para, "start": start, "end": offset, "spans": spans} | level
         )
-        records.append(words_record(para, text, splits.get(para, {}), spans))
+        records.append(words_record(para, text, splits.get(place, {}), spans))
     in_order = sorted(blocks + other_blocks(source), key=lambda block: block["start"])
-    last = f"p{len(paras):02d}"
-    return {"schema": SCHEMA, "sha": sha(source), "last_id": last, "blocks": in_order}, records
+    record = {
+        "schema": SCHEMA,
+        "sha": sha(source),
+        "last_id": last or f"p{len(paras):02d}",
+        "blocks": in_order,
+    }
+    return record, records
 
 
 def first_line(text: str) -> str:
@@ -434,15 +464,18 @@ def directive(comment: str) -> tuple[str, str] | str | None:
     return (words[2], " ".join(words[4:])) if is_waiver else MALFORMED
 
 
-def source_comments(source: str, paras: list[str]) -> list[tuple[str, int, int, str | None]]:
+def source_comments(
+    source: str, paras: list[str], ids: Sequence[str] = ()
+) -> list[tuple[str, int, int, str | None]]:
     """Return the comments of a source in source order: the text, the bytes and the place.
 
     The place of a comment on lines of its own is the id of the next block of
     text, or `None` when no block of text follows. The place of a comment
-    inside a block of text is `INSIDE`.
+    inside a block of text is `INSIDE`. `ids` are the ids of the blocks of a
+    later version.
     """
     alone = [text for _, text, _ in MARKDOWN.get(source, PLAIN).others]
-    blocks = layers(source, paras, {})[0]["blocks"]
+    blocks = layers(source, paras, {}, ids)[0]["blocks"]
     texts = iter(paras)
     found: list[tuple[str, int, int, str | None]] = []
     for number, block in enumerate(blocks):
@@ -488,17 +521,20 @@ def waiver_fault(said: tuple[str, str] | str, place: str | None) -> tuple[str, s
     return None
 
 
-def source_waivers(source: str, paras: list[str]) -> tuple[list[Json], list[Json]]:
+def source_waivers(
+    source: str, paras: list[str], ids: Sequence[str] = ()
+) -> tuple[list[Json], list[Json]]:
     """Return the waivers in a source, and the findings for the comments that waive nothing.
 
     A waiver is an HTML comment on lines of its own: it is for the next block
     of text. A comment for the checker that is no waiver in effect gives a
-    finding. The waivers and the findings are in source order.
+    finding. The waivers and the findings are in source order. `ids` are the
+    ids of the blocks of a later version.
     """
     waivers: list[Json] = []
     found: list[Json] = []
     seen: list[tuple[str, str]] = []
-    for text, start, end, place in source_comments(source, paras):
+    for text, start, end, place in source_comments(source, paras, ids):
         said = directive(text)
         if said is None:
             continue
@@ -1821,6 +1857,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     only: list[str] | None = None,
     about_source: list[Json] | None = None,
     waivers: Sequence[Json] = (),
+    reopen: bool = False,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
@@ -1829,11 +1866,18 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     paragraphs, and the log still gets each new finding of the document.
     `about_source` holds the findings about the source, for a result that
     lists them with the findings of the rules. `waivers` are the waivers of
-    the source.
+    the source. `reopen` is for a later version of a document, whose log is
+    the log of the version before it: a finding with the decision `fixed` is
+    open again, because the text still has it.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
     every = with_source(style_findings(records, paras, lexicon, packs, waivers), about_source or [])
-    current, new = recorded(every, log)
+    again: list[Json] = [
+        {"finding": item["id"], "status": "open", "blame": "open", "reason": STILL_THERE}
+        for item in recorded(every, log)[0]
+        if reopen and item["status"] == "fixed"
+    ]
+    current, new = recorded(every, log + again)
     found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
     rules = rules_of(lexicon, packs, waivers)
@@ -1858,16 +1902,57 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     if rest > 0:
         noun = "finding" if rest == 1 else "findings"
         lines.append(f"... and {rest} more {noun}. Call report for all findings.")
+    if again:
+        names = ", ".join(record["finding"] for record in again)
+        lines.append(f"Open again, because the text still has the fault: {names}.")
     fields = {
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
-        "append": new,
+        "append": again + new,
         "packs": list(packs),
         "rules": rules,
         "inactive_entries": inactive_entries(lexicon),
     }
     more = state_lines(rules) + waiver_lines(rules) + empty_pack_lines(packs)
     return fields, lines + more + inactive_lines(lexicon)
+
+
+def described(
+    source: str, records: list[Json], statuses: Mapping[str, str]
+) -> tuple[Json, list[str]]:
+    """Return the fields and the lines of text that describe the blocks of a version.
+
+    `statuses` says what each block of text is to the version before it. A
+    first version has no status.
+    """
+    kinds = MARKDOWN.get(source, PLAIN).kinds
+    blocks: list[Json] = []
+    lines: list[str] = []
+    for number, record in enumerate(records, 1):
+        kind = kinds.get(f"p{number:02d}", "para")
+        count = sum(1 for word in record["words"] if LEXICAL.search(word["form"]))
+        status = statuses.get(record["para"])
+        notes = [kind] * (kind != "para") + [status or ""] * (status in {"changed", "new"})
+        noted = f" ({', '.join(notes)})" if notes else ""
+        lines.append(f"{record['para']}{noted}: {plural(count, 'word')}")
+        named = {"status": status} if status else {}
+        blocks.append({"id": record["para"], "kind": kind, "words": count} | named)
+    nouns = {
+        "code": "code block",
+        "comment": "HTML comment",
+        "unsupported": "unsupported construct",
+    }
+    others = [block["kind"] for block in other_blocks(source)]
+    present = [plural(others.count(kind), noun) for kind, noun in nouns.items() if kind in others]
+    lines += [f"Not read as text: {', '.join(present)}."] if present else []
+    fields = {"paras": blocks, "other_blocks": {kind: others.count(kind) for kind in nouns}}
+    return fields, lines
+
+
+def size_of(fields: Json) -> str:
+    """Return the number of blocks of text and the number of words of a version, as a text."""
+    total = sum(block["words"] for block in fields["paras"])
+    return f"{plural(len(fields['paras']), 'paragraph')}, {plural(total, 'word')}"
 
 
 def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made splits of a draft
@@ -1881,9 +1966,6 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
 ) -> Json:
     """Return the response of `doc_open`. `packs` names the packs that run."""
     blocks, records = layers(source, paras, splits or {})
-    counts = [
-        sum(1 for word in record["words"] if LEXICAL.search(word["form"])) for record in records
-    ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
     waivers, faults = source_waivers(source, paras)
@@ -1896,37 +1978,137 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
         about_source=source_findings(source) + faults,
         waivers=waivers,
     )
-    kinds = MARKDOWN.get(source, PLAIN).kinds
-    others = [block["kind"] for block in other_blocks(source)]
-    lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
-    lines += [
-        f"{para} ({kinds[para]}): {plural(count, 'word')}"
-        if para in kinds
-        else f"{para}: {plural(count, 'word')}"
-        for para, count in zip([record["para"] for record in records], counts, strict=True)
-    ]
-    nouns = {
-        "code": "code block",
-        "comment": "HTML comment",
-        "unsupported": "unsupported construct",
-    }
-    present = [plural(others.count(kind), noun) for kind, noun in nouns.items() if kind in others]
-    lines += [f"Not read as text: {', '.join(present)}."] if present else []
+    version, lines = described(source, records, {})
     response: Json = {
         "schema": SCHEMA,
         "doc": handle,
-        "paras": [
-            {"id": record["para"], "kind": kinds.get(record["para"], "para"), "words": count}
-            for record, count in zip(records, counts, strict=True)
-        ],
-        "other_blocks": {kind: others.count(kind) for kind in nouns},
-        "text": "\n".join(lines + style_lines),
+        **version,
+        "text": "\n".join([f"Opened {handle}: {size_of(version)}.", *lines, *style_lines]),
         "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
         **fields,
     }
     if title is not None:
         response["title"] = title
     return response
+
+
+def lexical_keys(text: str) -> list[str]:
+    """Return the keys of the words of a block that have a letter or a digit.
+
+    The texts of the cases for a revision have no token of two words.
+    """
+    record = words_record("p00", text, {}, BLOCK_SPANS.get(sha(text), []))
+    return [key(word["form"]) for word in record["words"] if LEXICAL.search(word["form"])]
+
+
+def likeness(first: list[str], second: list[str]) -> Fraction:
+    """Return how much two blocks are alike: the share of their runs of words that both have.
+
+    The runs are of two words, or of one word if a block has one word. The
+    share is of the block with more distinct runs.
+    """
+    size = min(2, len(first), len(second))
+    if size == 0:
+        return Fraction(0)
+    runs = [
+        {tuple(keys[at : at + size]) for at in range(len(keys) - size + 1)}
+        for keys in (first, second)
+    ]
+    return Fraction(len(runs[0] & runs[1]), max(len(runs[0]), len(runs[1])))
+
+
+def align(
+    old: list[tuple[str, str]], last: int, new: list[str]
+) -> tuple[list[tuple[str, str]], list[str], int]:
+    """Return the alignment of the blocks of a new text with the blocks of the version before.
+
+    `old` holds the id and the text of each old block, and `last` is the
+    number of the last id. The result has the id and the status of each new
+    block, the ids of the removed blocks, and the number of the new last id.
+
+    First, each new block takes the first free old block with its text. Then
+    each other new block, in text order, takes the free old block that is most
+    like it, if the two share half of their runs or more. Each other new block
+    gets the next id.
+    """
+    free = list(old)
+    same: list[str | None] = []
+    for text in new:
+        partner = next((item for item in free if item[1] == text), None)
+        free = [item for item in free if item is not partner]
+        same.append(partner[0] if partner else None)
+    changes: list[tuple[str, str]] = []
+    for text, found in zip(new, same, strict=True):
+        scored = [
+            (likeness(lexical_keys(text), lexical_keys(other)), -place, para)
+            for place, (para, other) in enumerate(free)
+        ]
+        best = max(scored, default=(Fraction(0), 0, ""))
+        if found is not None:
+            changes.append((found, "unchanged"))
+        elif best[0] >= Fraction(1, 2):
+            free = [item for item in free if item[0] != best[2]]
+            changes.append((best[2], "changed"))
+        else:
+            last += 1
+            changes.append((f"p{last:02d}", "new"))
+    return changes, [para for para, _ in free], last
+
+
+def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fields of a request
+    before: Version,
+    source: str,
+    paras: list[str],
+    lexicon: Json,
+    log: list[Json] | None = None,
+    *,
+    packs: list[str] | None = None,
+) -> Json:
+    """Return the response of `doc_revise`.
+
+    `before` is the version that the author revised. `source` is the new
+    text, and `paras` are the texts of its blocks of text.
+    """
+    ids = [block["id"] for block in before.record["blocks"] if "id" in block]
+    changes, removed, last = align(
+        list(zip(ids, before.paras, strict=True)), int(before.record["last_id"][1:]), paras
+    )
+    new_ids = [para for para, _ in changes]
+    blocks, records = layers(source, paras, {}, new_ids, f"p{last:02d}")
+    waivers, faults = source_waivers(source, paras, new_ids)
+    fields, style_lines = style(
+        records,
+        paras,
+        lexicon,
+        log or [],
+        chosen=packs,
+        about_source=source_findings(source) + faults,
+        waivers=waivers,
+        reopen=True,
+    )
+    document, number = before.handle.split("@v")
+    revised = f"{document}@v{int(number) + 1:03d}"
+    version, lines = described(source, records, dict(changes))
+    statuses = [status for _, status in changes]
+    counts = ", ".join(
+        f"{statuses.count(status)} {status}" for status in ("unchanged", "changed", "new")
+    )
+    summary = [
+        f"Revised {before.handle} to {revised}: {size_of(version)}.",
+        f"Paragraphs: {counts}, {len(removed)} removed.",
+        *lines[: len(paras)],
+        *([f"Removed: {', '.join(removed)}."] if removed else []),
+        *lines[len(paras) :],
+    ]
+    return {
+        "schema": SCHEMA,
+        "doc": revised,
+        **version,
+        "removed": removed,
+        "text": "\n".join(summary + style_lines),
+        "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
+        **fields,
+    }
 
 
 def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made splits of a draft
@@ -2422,6 +2604,39 @@ with_markdown(
         others=[],
     ),
 )
+# Three versions of a text. In the second version, two paragraphs change places, one
+# paragraph is new, one is removed, and the last paragraph has other words at its end. In
+# the third version, a paragraph is new again, and its id is not the id of the removed one.
+REVISED = [
+    "We delve into the question of the first part of this small text.",
+    "The second paragraph says a thing that no reader of it needs.",
+    "A third paragraph is robust as it is in each version of the text.",
+    "The last paragraph has some words that the author changes later.",
+]
+REVISED_SOURCE = "\n\n".join(REVISED) + "\n"
+REVISED_HANDLE = f"doc-{sha(REVISED_SOURCE)[:4]}@v001"
+REVISED_LEXICON = lexicon_of(stock=["delve", "robust"])
+REVISED_RECORD = layers(REVISED_SOURCE, REVISED, {})[0]
+FIRST_VERSION = Version(REVISED_HANDLE, REVISED_RECORD, REVISED)
+REVISED_LOG: list[Json] = doc_open(REVISED_SOURCE, None, REVISED, REVISED_LEXICON)["append"]
+DECIDED_LOG: list[Json] = [
+    *REVISED_LOG,
+    finding_set(REVISED_LOG[0]["id"], "fixed", "text", "")["record"],
+    finding_set(REVISED_LOG[1]["id"], "waived", "text", "A term.")["record"],
+]
+SECOND = [
+    REVISED[2],
+    REVISED[0],
+    "A new paragraph comes into the text with words of its own here.",
+    "The last paragraph has some words that the author changed today.",
+]
+SECOND_SOURCE = "\n\n".join(SECOND) + "\n"
+SECOND_HANDLE = REVISED_HANDLE.replace("@v001", "@v002")
+SECOND_RESPONSE = doc_revise(FIRST_VERSION, SECOND_SOURCE, SECOND, REVISED_LEXICON, REVISED_LOG)
+SECOND_RECORD: Json = SECOND_RESPONSE["records"]["blocks"]
+SECOND_VERSION = Version(SECOND_HANDLE, SECOND_RECORD, SECOND)
+THIRD = [SECOND[1], "One more paragraph ends the text of the third version here.", SECOND[3]]
+THIRD_SOURCE = "\n\n".join(THIRD) + "\n"
 # Two texts that are not in Unicode NFC. The Greek word has an omicron with the accent oxia,
 # which is not in NFC. The letter `e` with a combining acute accent is possibly not in it.
 OXIA = (
@@ -2723,6 +2938,92 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "citations"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE},
             doc_open(CITED_SOURCE, None, CITED, NO_CLASS),
+        ),
+        ("doc_revise", "second-version"): (
+            {
+                "schema": SCHEMA,
+                "doc": REVISED_HANDLE,
+                "source": REVISED_SOURCE,
+                "blocks": REVISED_RECORD,
+                "log": REVISED_LOG,
+                "text": SECOND_SOURCE,
+                "lexicon": REVISED_LEXICON,
+            },
+            SECOND_RESPONSE,
+        ),
+        ("doc_revise", "third-version"): (
+            {
+                "schema": SCHEMA,
+                "doc": SECOND_HANDLE,
+                "source": SECOND_SOURCE,
+                "blocks": SECOND_RECORD,
+                "text": THIRD_SOURCE,
+                "lexicon": REVISED_LEXICON,
+                "packs": ["tropes"],
+            },
+            doc_revise(SECOND_VERSION, THIRD_SOURCE, THIRD, REVISED_LEXICON, packs=["tropes"]),
+        ),
+        ("doc_revise", "decisions-of-the-version-before"): (
+            {
+                "schema": SCHEMA,
+                "doc": REVISED_HANDLE,
+                "source": REVISED_SOURCE,
+                "blocks": REVISED_RECORD,
+                "log": DECIDED_LOG,
+                "text": SECOND_SOURCE,
+                "lexicon": REVISED_LEXICON,
+            },
+            doc_revise(FIRST_VERSION, SECOND_SOURCE, SECOND, REVISED_LEXICON, DECIDED_LOG),
+        ),
+        ("doc_revise", "no-paragraph"): (
+            {
+                "schema": SCHEMA,
+                "doc": REVISED_HANDLE,
+                "source": REVISED_SOURCE,
+                "blocks": REVISED_RECORD,
+                "text": "\n",
+                "lexicon": REVISED_LEXICON,
+            },
+            rejected(
+                "empty-document",
+                'The text has no paragraph. Give the text of the draft in the field "text".',
+            ),
+        ),
+        ("doc_revise", "record-of-another-source"): (
+            {
+                "schema": SCHEMA,
+                "doc": REVISED_HANDLE,
+                "source": SECOND_SOURCE,
+                "blocks": REVISED_RECORD,
+                "text": SECOND_SOURCE,
+                "lexicon": REVISED_LEXICON,
+            },
+            rejected(
+                "bad-blocks",
+                'The field "blocks.sha" is not the SHA-256 of the source: the record is for '
+                "another source.",
+            ),
+        ),
+        ("doc_revise", "no-handle"): (
+            {
+                "schema": SCHEMA,
+                "source": REVISED_SOURCE,
+                "blocks": REVISED_RECORD,
+                "text": SECOND_SOURCE,
+                "lexicon": REVISED_LEXICON,
+            },
+            rejected("bad-request", 'The request has no field "doc".'),
+        ),
+        ("doc_revise", "handle-with-no-version"): (
+            {
+                "schema": SCHEMA,
+                "doc": REVISED_HANDLE.split("@", maxsplit=1)[0],
+                "source": REVISED_SOURCE,
+                "blocks": REVISED_RECORD,
+                "text": SECOND_SOURCE,
+                "lexicon": REVISED_LEXICON,
+            },
+            rejected("bad-request", 'The field "doc" must be a handle such as "essay-3f9a@v001".'),
         ),
         ("doc_open", "not-in-nfc"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": OXIA + "\n"},

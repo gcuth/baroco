@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_revise.response",
+  "title": "Response of doc_revise",
+  "description": "The next version of a document: its handle, what each block of text is to the version before it, its layer records, and the findings of the style rules that need only these layers. The new version takes the findings log of the version before it.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "paras",
+    "removed",
+    "text",
+    "records",
+    "findings",
+    "findings_total",
+    "rules",
+    "append",
+    "inactive_entries",
+    "packs",
+    "other_blocks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the new version."
+    },
+    "paras": {
+      "description": "The blocks of text of the new version, in text order, each with its id, its kind, its number of words and its status. A block that is a block of the version before it keeps its id.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "kind": {
+            "$ref": "urn:baroco:schema:common#/$defs/textKind"
+          },
+          "words": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          },
+          "status": {
+            "description": "`unchanged`: a block of the version before, with the same text. `changed`: a block of the version before, with another text. `new`: no block of the version before.",
+            "enum": [
+              "unchanged",
+              "changed",
+              "new"
+            ]
+          }
+        }
+      }
+    },
+    "removed": {
+      "description": "The ids of the blocks of text of the version before that the new version does not have. No later version uses such an id again.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    },
+    "records": {
+      "$ref": "urn:baroco:schema:common#/$defs/records"
+    },
+    "findings": {
+      "$ref": "urn:baroco:schema:common#/$defs/findings"
+    },
+    "findings_total": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of all findings."
+    },
+    "rules": {
+      "$ref": "urn:baroco:schema:common#/$defs/rules"
+    },
+    "append": {
+      "$ref": "urn:baroco:schema:common#/$defs/append"
+    },
+    "inactive_entries": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
+    },
+    "packs": {
+      "$ref": "urn:baroco:schema:common#/$defs/packs"
+    },
+    "other_blocks": {
+      "$ref": "urn:baroco:schema:common#/$defs/otherBlocks"
+    }
+  }
+}

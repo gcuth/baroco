@@ -1,0 +1,792 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-4f62@v003",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 13,
+      "status": "unchanged"
+    },
+    {
+      "id": "p06",
+      "kind": "para",
+      "words": 11,
+      "status": "new"
+    },
+    {
+      "id": "p04",
+      "kind": "para",
+      "words": 11,
+      "status": "unchanged"
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "removed": [
+    "p03",
+    "p05"
+  ],
+  "text": "Revised doc-4f62@v002 to doc-4f62@v003: 3 paragraphs, 35 words.\nParagraphs: 2 unchanged, 0 changed, 1 new, 2 removed.\np01: 13 words\np06 (new): 11 words\np04: 11 words\nRemoved: p03, p05.\nStyle: 1 finding from 26 rules.\nF-0001 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "f37dc4bf6c3961d8585ea79fb70f1f0fd91918ddc0c777fee5908573a4081151",
+      "last_id": "p06",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 64,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p06",
+          "start": 66,
+          "end": 125,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p04",
+          "start": 127,
+          "end": 191,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "ed9d1282e9501d147feb05c1d7dc69192664a38e6e139b0185ea490dbfba1356",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "delve",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "into",
+          "start": 9,
+          "end": 13
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 14,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "question",
+          "start": 18,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "of",
+          "start": 27,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "the",
+          "start": 30,
+          "end": 33
+        },
+        {
+          "i": 7,
+          "form": "first",
+          "start": 34,
+          "end": 39
+        },
+        {
+          "i": 8,
+          "form": "part",
+          "start": 40,
+          "end": 44
+        },
+        {
+          "i": 9,
+          "form": "of",
+          "start": 45,
+          "end": 47
+        },
+        {
+          "i": 10,
+          "form": "this",
+          "start": 48,
+          "end": 52
+        },
+        {
+          "i": 11,
+          "form": "small",
+          "start": 53,
+          "end": 58
+        },
+        {
+          "i": 12,
+          "form": "text",
+          "start": 59,
+          "end": 63
+        },
+        {
+          "i": 13,
+          "form": ".",
+          "start": 63,
+          "end": 64
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "delve"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "into"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "question"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "of"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "the"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "first"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "part"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "of"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "this"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "small"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "text"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "."
+        }
+      ]
+    },
+    "p06.words": {
+      "schema": "baroco/0.1",
+      "para": "p06",
+      "sha": "04b4725e3685a8154e963d5758641ea2b23cf6ed0cc922b7209c48aa5f195b5a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "One",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "more",
+          "start": 4,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 9,
+          "end": 18
+        },
+        {
+          "i": 3,
+          "form": "ends",
+          "start": 19,
+          "end": 23
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 24,
+          "end": 27
+        },
+        {
+          "i": 5,
+          "form": "text",
+          "start": 28,
+          "end": 32
+        },
+        {
+          "i": 6,
+          "form": "of",
+          "start": 33,
+          "end": 35
+        },
+        {
+          "i": 7,
+          "form": "the",
+          "start": 36,
+          "end": 39
+        },
+        {
+          "i": 8,
+          "form": "third",
+          "start": 40,
+          "end": 45
+        },
+        {
+          "i": 9,
+          "form": "version",
+          "start": 46,
+          "end": 53
+        },
+        {
+          "i": 10,
+          "form": "here",
+          "start": 54,
+          "end": 58
+        },
+        {
+          "i": 11,
+          "form": ".",
+          "start": 58,
+          "end": 59
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "One"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "more"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "ends"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "text"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "of"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "the"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "third"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "version"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "here"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "."
+        }
+      ]
+    },
+    "p04.words": {
+      "schema": "baroco/0.1",
+      "para": "p04",
+      "sha": "4c430fd0f3aa88109166479bbac2ba880ac31b383f487a255914f6005a0a6766",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "last",
+          "start": 4,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 9,
+          "end": 18
+        },
+        {
+          "i": 3,
+          "form": "has",
+          "start": 19,
+          "end": 22
+        },
+        {
+          "i": 4,
+          "form": "some",
+          "start": 23,
+          "end": 27
+        },
+        {
+          "i": 5,
+          "form": "words",
+          "start": 28,
+          "end": 33
+        },
+        {
+          "i": 6,
+          "form": "that",
+          "start": 34,
+          "end": 38
+        },
+        {
+          "i": 7,
+          "form": "the",
+          "start": 39,
+          "end": 42
+        },
+        {
+          "i": 8,
+          "form": "author",
+          "start": 43,
+          "end": 49
+        },
+        {
+          "i": 9,
+          "form": "changed",
+          "start": 50,
+          "end": 57
+        },
+        {
+          "i": 10,
+          "form": "today",
+          "start": 58,
+          "end": 63
+        },
+        {
+          "i": 11,
+          "form": ".",
+          "start": 63,
+          "end": 64
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "last"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "has"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "some"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "words"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "that"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "the"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "author"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "changed"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "today"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "c5553bba045104ca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "c5553bba045104ca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "packs": [
+    "tropes"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

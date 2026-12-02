@@ -1,0 +1,55 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-4f62@v002",
+  "source": "A third paragraph is robust as it is in each version of the text.\n\nWe delve into the question of the first part of this small text.\n\nA new paragraph comes into the text with words of its own here.\n\nThe last paragraph has some words that the author changed today.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "cbe01f03a4d75d193f7154988bb2640e882d894e8237d3b84d743acd04be8c90",
+    "last_id": "p05",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p03",
+        "start": 0,
+        "end": 65,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 67,
+        "end": 131,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p05",
+        "start": 133,
+        "end": 196,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p04",
+        "start": 198,
+        "end": 262,
+        "spans": []
+      }
+    ]
+  },
+  "text": "We delve into the question of the first part of this small text.\n\nOne more paragraph ends the text of the third version here.\n\nThe last paragraph has some words that the author changed today.\n",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "robust"
+        ]
+      }
+    }
+  },
+  "packs": [
+    "tropes"
+  ]
+}

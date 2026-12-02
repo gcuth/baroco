@@ -1,6 +1,7 @@
 """The golden fixture files are the responses that the oracle describes."""
 
 import json
+from fractions import Fraction
 
 import pytest
 
@@ -662,3 +663,72 @@ def test_oracle_reports_a_source_that_is_not_in_nfc() -> None:
     assert oracle.nfc_fault("A text in NFC: caf\u00e9.") is None
     # The accent is before the dot below: the two are not in canonical order.
     assert oracle.nfc_fault("a\u0301\u0323") == ("no", 3, "\u0323")
+
+
+def test_oracle_aligns_the_blocks_of_two_versions() -> None:
+    """A block that stays or changes keeps its id; a new block gets the next id."""
+    _, second = CASES["doc_revise", "second-version"]
+    assert second["doc"] == oracle.REVISED_HANDLE.replace("@v001", "@v002")
+    assert [(para["id"], para["status"]) for para in second["paras"]] == [
+        ("p03", "unchanged"),
+        ("p01", "unchanged"),
+        ("p05", "new"),
+        ("p04", "changed"),
+    ]
+    assert second["removed"] == ["p02"]
+    record = second["records"]["blocks"]
+    assert record["last_id"] == "p05"
+    assert [block["id"] for block in record["blocks"]] == ["p03", "p01", "p05", "p04"]
+    assert sorted(second["records"]) == [
+        "blocks",
+        "p01.words",
+        "p03.words",
+        "p04.words",
+        "p05.words",
+    ]
+    assert second["text"].splitlines()[:7] == [
+        f"Revised {oracle.REVISED_HANDLE} to {second['doc']}: 4 paragraphs, 51 words.",
+        "Paragraphs: 2 unchanged, 1 changed, 1 new, 1 removed.",
+        "p03: 14 words",
+        "p01: 13 words",
+        "p05 (new): 13 words",
+        "p04 (changed): 11 words",
+        "Removed: p02.",
+    ]
+    # The third version does not use the id of the removed paragraph again.
+    _, third = CASES["doc_revise", "third-version"]
+    assert third["doc"].endswith("@v003")
+    assert [(para["id"], para["status"]) for para in third["paras"]] == [
+        ("p01", "unchanged"),
+        ("p06", "new"),
+        ("p04", "unchanged"),
+    ]
+    assert third["removed"] == ["p03", "p05"]
+    assert third["records"]["blocks"]["last_id"] == "p06"
+
+
+def test_oracle_keeps_the_log_in_the_next_version() -> None:
+    """A finding of the two versions keeps its id; the decision `fixed` does not stay."""
+    _, second = CASES["doc_revise", "second-version"]
+    assert [(item["id"], item["para"], item["quote"]) for item in second["findings"]] == [
+        ("F-0002", "p03", "robust"),
+        ("F-0001", "p01", "delve"),
+    ]
+    assert second["append"] == []
+    _, decided = CASES["doc_revise", "decisions-of-the-version-before"]
+    assert [(item["id"], item["status"]) for item in decided["findings"]] == [
+        ("F-0002", "waived"),
+        ("F-0001", "open"),
+    ]
+    assert decided["append"] == [
+        {
+            "finding": "F-0001",
+            "status": "open",
+            "blame": "open",
+            "reason": "The next version of the text still has the finding.",
+        }
+    ]
+    assert "Open again, because the text still has the fault: F-0001." in decided["text"]
+    assert oracle.likeness(["a", "b", "c"], ["a", "b", "x"]) == Fraction(1, 2)
+    assert oracle.likeness(["results"], ["the", "results"]) == Fraction(1, 2)
+    assert oracle.likeness([], ["a"]) == 0

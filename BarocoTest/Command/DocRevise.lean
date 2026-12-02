@@ -1,0 +1,160 @@
+import Baroco.Command.DocOpen
+import Baroco.Command.DocRevise
+import Baroco.Wire.Cli
+
+/-!
+# Tests for the subcommand `doc_revise`
+
+The golden tests in `fixtures/golden/doc_revise` compare whole responses. These
+tests look at single fields.
+-/
+
+namespace BarocoTest.Command.DocRevise
+
+open Lean (Json)
+open Baroco
+open Baroco.Source
+
+/-- A lexicon whose class `stock` has the word `delve`. -/
+def lexicon : Json :=
+  Json.mkObj [("base", Json.mkObj [("schema", "baroco/0.1"),
+    ("cls", Json.mkObj [("stock", Json.arr #["delve"])])])]
+
+/-- The fields of a request that hold the first version of the text `old`. -/
+def firstVersion (old : String) : List (String × Json) :=
+  let parts := layout old.toList
+  [("schema", "baroco/0.1"), ("doc", "essay-0a1b@v001"), ("source", old), ("lexicon", lexicon),
+   ("blocks", Wire.encodeBlocks old.toList parts (Wire.lastId parts))]
+
+/-- The response of `doc_revise` to the request with the fields `fields`. -/
+def respond (fields : List (String × Json)) : Json :=
+  (Json.parse (Wire.respond Command.docRevise (Json.mkObj fields).compress).stdout).toOption.getD
+    .null
+
+/-- The response to a request that revises the first version of the text `old` with the text
+`new`. `log` is the findings log of the first version. -/
+def response (old new : String) (log : List Json := []) : Json :=
+  respond (firstVersion old ++ [("text", (new : Json)), ("log", Json.arr log.toArray)])
+
+/-- A field of a response, as compact JSON. -/
+def field (response : Json) (name : String) : Option String :=
+  (response.getObjVal? name).toOption.map (·.compress)
+
+/-- The lines of the text of a response. -/
+def lines (response : Json) : List String :=
+  ((response.getObjValAs? String "text").toOption.getD "").splitOn "\n"
+
+/-- The code of a rejection. -/
+def code (response : Json) : Option String :=
+  (response.getObjVal? "error" >>= (·.getObjValAs? String "code")).toOption
+
+/-- Two paragraphs with nine words or more each. The first has a word of the lexicon. -/
+def first : String := "We delve into the question of the first part here."
+@[inherit_doc first] def second : String := "The second part of the text has no fault at all."
+@[inherit_doc first] def third : String := "A third block of words comes last in this version."
+
+/-! ## The new version -/
+
+-- The handle is the next version of the document.
+#guard field (response s!"{first}\n\n{second}" s!"{first}\n\n{second}") "doc" =
+  some "\"essay-0a1b@v002\""
+-- Each block of text has its id and what it is to the version before it.
+#guard field (response s!"{first}\n\n{second}"
+    s!"{third}\n\nWe dig into the question of the first part here.") "paras" =
+  some ("[{\"id\":\"p03\",\"kind\":\"para\",\"status\":\"new\",\"words\":10}," ++
+        "{\"id\":\"p01\",\"kind\":\"para\",\"status\":\"changed\",\"words\":10}]")
+#guard field (response s!"{first}\n\n{second}"
+    s!"{third}\n\nWe dig into the question of the first part here.") "removed" = some "[\"p02\"]"
+#guard field (response s!"{first}\n\n{second}" s!"{second}\n\n{first}") "removed" = some "[]"
+
+-- The text names the two versions, counts the changes and lists the blocks.
+#guard (lines (response s!"{first}\n\n{second}"
+    s!"{third}\n\n# We dig into the question of the first part here.\n\n```\ncode\n```")).take 6 =
+  ["Revised essay-0a1b@v001 to essay-0a1b@v002: 2 paragraphs, 20 words.",
+   "Paragraphs: 0 unchanged, 1 changed, 1 new, 1 removed.",
+   "p03 (new): 10 words",
+   "p01 (heading, changed): 10 words",
+   "Removed: p02.",
+   "Not read as text: 1 code block."]
+#guard (lines (response s!"{first}\n\n{second}" s!"{second}\n\n{first}")).take 4 =
+  ["Revised essay-0a1b@v001 to essay-0a1b@v002: 2 paragraphs, 21 words.",
+   "Paragraphs: 2 unchanged, 0 changed, 0 new, 0 removed.",
+   "p02: 11 words",
+   "p01: 10 words"]
+
+-- The record of the blocks has the ids of the alignment and the new last id. The response
+-- has the record of the words of each block of the new version.
+#guard ((response s!"{first}\n\n{second}" s!"{third}\n\n{second}").getObjVal? "records" >>=
+    (·.getObjVal? "blocks")).toOption.map (fun record =>
+      ((record.getObjValAs? String "last_id").toOption,
+       (record.getObjVal? "blocks" >>= (·.getArr?)).toOption.map fun blocks =>
+         blocks.toList.map fun block => (block.getObjValAs? String "id").toOption)) =
+  some (some "p03", some [some "p03", some "p02"])
+#guard (((response s!"{first}\n\n{second}" s!"{third}\n\n{second}").getObjVal? "records").toOption.bind
+    fun records => records.getObj?.toOption.map fun fields => fields.toList.map (·.1)) =
+  some ["blocks", "p02.words", "p03.words"]
+
+/-! ## The findings log of the new version -/
+
+/-- The key of the finding of the first version of a text with one finding. -/
+def keyOf (old : String) : String :=
+  let opened := (Json.parse (Wire.respond Command.docOpen
+    (Json.mkObj [("schema", "baroco/0.1"), ("text", old), ("lexicon", lexicon)]).compress).stdout)
+  ((opened.toOption.bind fun response =>
+    (response.getObjVal? "append" >>= (·.getArrVal? 0) >>= (·.getObjValAs? String "key")).toOption)).getD ""
+
+/-- The log of the first version of the text `old`, which has one finding, with the decision
+`status` about the finding. -/
+def decided (old status : String) : List Json :=
+  [Json.mkObj [("id", "F-0001"), ("key", keyOf old)],
+   Json.mkObj [("finding", "F-0001"), ("status", status), ("blame", "text"), ("reason", "A reason.")]]
+
+/-- The id and the status of each finding of a response. -/
+def statuses (response : Json) : List (Option String × Option String) :=
+  ((response.getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.map fun finding =>
+    ((finding.getObjValAs? String "id").toOption, (finding.getObjValAs? String "status").toOption)
+
+-- A finding of a block that does not change keeps its id and its decision.
+#guard statuses (response s!"{first}\n\n{second}" s!"{third}\n\n{first}"
+    (decided s!"{first}\n\n{second}" "waived")) = [(some "F-0001", some "waived")]
+#guard field (response s!"{first}\n\n{second}" s!"{third}\n\n{first}"
+    (decided s!"{first}\n\n{second}" "waived")) "append" = some "[]"
+-- The decision `fixed` does not stay: the text of the new version still has the fault. The
+-- finding is open again, and the log gets the record of this.
+#guard statuses (response s!"{first}\n\n{second}" s!"{third}\n\n{first}"
+    (decided s!"{first}\n\n{second}" "fixed")) = [(some "F-0001", some "open")]
+#guard field (response s!"{first}\n\n{second}" s!"{third}\n\n{first}"
+    (decided s!"{first}\n\n{second}" "fixed")) "append" =
+  some ("[{\"blame\":\"open\",\"finding\":\"F-0001\",\"reason\":\"The next version of the " ++
+        "text still has the finding.\",\"status\":\"open\"}]")
+#guard (lines (response s!"{first}\n\n{second}" s!"{third}\n\n{first}"
+    (decided s!"{first}\n\n{second}" "fixed"))).filter (·.startsWith "Open again") =
+  ["Open again, because the text still has the fault: F-0001."]
+-- A finding of a block that changes is the same finding if its span and its words stay. If
+-- the span moves, the finding is new, and the old finding is no more.
+#guard statuses (response s!"{first}\n\n{second}"
+    s!"We delve into the question of the first part now.\n\n{second}"
+    (decided s!"{first}\n\n{second}" "waived")) = [(some "F-0001", some "waived")]
+#guard statuses (response s!"{first}\n\n{second}"
+    s!"Now we delve into the question of the first part.\n\n{second}"
+    (decided s!"{first}\n\n{second}" "waived")) = [(some "F-0002", some "open")]
+-- With no log, each finding is new.
+#guard statuses (respond (firstVersion first ++ [("text", (first : Json))])) =
+  [(some "F-0001", some "open")]
+
+/-! ## Rejections -/
+
+#guard code (response first "") = some "empty-document"
+#guard code (response first " \n ") = some "empty-document"
+-- The handle must be a handle, and the record of the blocks must describe the source.
+#guard code (respond (firstVersion first ++ [("text", (first : Json)), ("doc", "essay")])) =
+  some "bad-request"
+#guard code (respond ((firstVersion first).filter (·.1 != "doc") ++ [("text", (first : Json))])) =
+  some "bad-request"
+#guard code (respond ((firstVersion first).filter (·.1 != "source") ++
+    [("text", (first : Json)), ("source", (second : Json))])) = some "bad-blocks"
+#guard code (respond (firstVersion first ++ [("text", (first : Json)), ("title", "A")])) =
+  some "bad-request"
+#guard code (respond (firstVersion first)) = some "bad-request"
+
+end BarocoTest.Command.DocRevise

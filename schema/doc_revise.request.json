@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_revise.request",
+  "title": "Request of doc_revise",
+  "description": "Make the next version of a document from a new text. The request holds the version that the author revised: its handle, its source, its record of layer L0 and its findings log.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "source",
+    "blocks",
+    "text",
+    "lexicon"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version that the author revised."
+    },
+    "source": {
+      "description": "The source text of that version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of that version."
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "text": {
+      "description": "The text of the new version, in Markdown.",
+      "type": "string"
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "packs": {
+      "$ref": "urn:baroco:schema:common#/$defs/packChoice"
+    }
+  }
+}

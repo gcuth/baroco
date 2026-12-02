@@ -1,0 +1,52 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-4f62@v001",
+  "source": "We delve into the question of the first part of this small text.\n\nThe second paragraph says a thing that no reader of it needs.\n\nA third paragraph is robust as it is in each version of the text.\n\nThe last paragraph has some words that the author changes later.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "4f6224d89d5b0325f41528b3a13294a1b318a52ceb3487ec328dc3c3d6f435bc",
+    "last_id": "p04",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 64,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 66,
+        "end": 127,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p03",
+        "start": 129,
+        "end": 194,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p04",
+        "start": 196,
+        "end": 260,
+        "spans": []
+      }
+    ]
+  },
+  "text": "\n",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "robust"
+        ]
+      }
+    }
+  }
+}

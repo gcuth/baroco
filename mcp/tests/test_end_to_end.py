@@ -39,7 +39,7 @@ def built_binary() -> None:
 
 
 # Subcommands of the executable that the server does not yet offer as tools.
-PENDING_TOOLS: set[str] = set()
+PENDING_TOOLS: set[str] = {"doc_revise"}
 
 
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:

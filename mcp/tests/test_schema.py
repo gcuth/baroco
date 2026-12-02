@@ -95,6 +95,36 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-rules", lambda r: r.pop("rules")),
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-append", lambda r: r.pop("append")),
     (
+        "doc_revise",
+        expected("doc_revise", "second-version"),
+        "no-removed-paragraphs",
+        lambda r: r.pop("removed"),
+    ),
+    (
+        "doc_revise",
+        expected("doc_revise", "second-version"),
+        "paragraph-without-status",
+        lambda r: r["paras"][0].pop("status"),
+    ),
+    (
+        "doc_revise",
+        expected("doc_revise", "second-version"),
+        "unknown-status",
+        lambda r: r["paras"][0].update(status="moved"),
+    ),
+    (
+        "doc_revise",
+        expected("doc_revise", "second-version"),
+        "removed-paragraph-twice",
+        lambda r: r.update(removed=["p02", "p02"]),
+    ),
+    (
+        "doc_open",
+        expected("doc_open", "two-paragraphs"),
+        "paragraph-with-status",
+        lambda r: r["paras"][0].update(status="new"),
+    ),
+    (
         "style_check",
         expected("style_check", "findings"),
         "no-total",

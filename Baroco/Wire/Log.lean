@@ -148,13 +148,24 @@ def findingLine (blocks : List Block) (entry : Entry) : String :=
   let decided := if entry.status == .open then "" else s!" [{entry.status}]"
   s!"{findingId entry.id} {finding.check} {finding.severity}{place}: {finding.message}{decided}"
 
+/-- The record of a decision. -/
+def encodeDisposition (decision : Disposition) : Json :=
+  Json.mkObj [
+    ("finding", findingId decision.finding),
+    ("status", decision.status.toString),
+    ("blame", decision.blame.toString),
+    ("reason", decision.reason)]
+
 /-- The fields of a response that hold findings: the first `findingLimit` of the findings
-`listed`, their number, and in `append` the records of the new findings among `all` current
-findings, for the log. -/
-def findingsFields (blocks : List Block) (listed all : List Entry) : List (String × Json) :=
+`listed`, their number, and in `append` the new records for the log. These are the
+decisions `decisions` that the subcommand made, and the records of the new findings among
+`all` current findings. -/
+def findingsFields (blocks : List Block) (listed all : List Entry)
+    (decisions : List Disposition := []) : List (String × Json) :=
   [("findings", Json.arr ((listed.take findingLimit).map (encodeEntry blocks)).toArray),
    ("findings_total", listed.length),
-   ("append", Json.arr ((all.filter (·.isNew)).map (encodeEntry blocks)).toArray)]
+   ("append", Json.arr (decisions.map encodeDisposition ++
+      (all.filter (·.isNew)).map (encodeEntry blocks)).toArray)]
 
 /-- The lines of text for some findings: the first `findingLimit` findings, and a line that
 counts the rest. -/
@@ -163,14 +174,6 @@ def findingsLines (blocks : List Block) (entries : List Entry) : List String :=
   (entries.take findingLimit).map (findingLine blocks) ++
   (if rest == 0 then [] else
     [s!"... and {rest} more finding{if rest == 1 then "" else "s"}. Call report for all findings."])
-
-/-- The record of a decision. -/
-def encodeDisposition (decision : Disposition) : Json :=
-  Json.mkObj [
-    ("finding", findingId decision.finding),
-    ("status", decision.status.toString),
-    ("blame", decision.blame.toString),
-    ("reason", decision.reason)]
 
 /-- A list of names for a message: `"a", "b"`. -/
 private def quotedNames (names : List String) : String :=

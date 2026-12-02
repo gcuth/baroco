@@ -93,6 +93,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
 | `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words and the Markdown structure, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `doc_revise` | `doc`, `source`, `blocks`, `text`, `lexicon`, `log` and `packs` (optional) | the handle of the next version of a document, the status of each block of text (`unchanged`, `changed` or `new`), the ids of the removed blocks, the findings, and in `records` the layer records of the new version |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
@@ -167,6 +168,24 @@ Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORT
 Some rules are about paragraphs only: the second kind of `STY-P01`, the paragraph part of `STY-P03`, and `STY-F04` do not read a heading, a list item, a block quotation or a footnote definition.
 
 The Markdown structure is a layer of each document, with the name `markdown`. `STY-F02` and `STY-F04` read it: a block starts with emphasis when a mark of emphasis or of strong emphasis starts at the first byte of its content, after its marker. The rule reads this first mark only. Emphasis with no word, for example strong emphasis around a code span, gives no hit, because a hit points at words.
+
+## Versions
+
+An author revises a draft, and `doc_revise` makes the next version of the document from the new text. A handle names one version: `essay-3f9a@v002` is the second version of the document `essay-3f9a`.
+
+A paragraph id does not change between versions. `Baroco/Source/Align.lean` aligns the blocks of text of the new text with the blocks of the version before it, and each block of the new text has one of three statuses:
+
+| Status | Meaning | Id |
+|---|---|---|
+| `unchanged` | a block of the version before, with the same kind, text and markup | the id of that block, also when the block moves |
+| `changed` | a block of the version before, with another text | the id of that block |
+| `new` | no block of the version before | the next id that no version used |
+
+A block of the version before with no partner in the new text is removed. The record of layer L0 holds the last id that a version used, so no later version uses the id of a removed block again.
+
+The alignment does not read the order of the blocks. First, each new block takes the first free old block with the same text. Then each other new block, in text order, takes the free old block that is most like it. Two blocks are alike when they share half or more of their distinct runs of two words, counted against the block with more runs. A run is of the keys of the words with a letter or a digit, so punctuation marks, capital letters and markup do not count. A block with one word is compared by its words, and a block with no word has no partner with another text.
+
+The new version takes the findings log of the version before it. The quoted words of a finding are in its key, so a finding is the same finding in the two versions when its check, its evidence, its paragraph, its span and its quoted words are the same. Such a finding keeps its id and its decision: a waiver stays. The decision `fixed` does not stay. If a finding with this decision is still in the new text, the fault was not corrected, so `doc_revise` opens the finding again and puts the record of this in the log.
 
 ## Lexicon
 

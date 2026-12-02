@@ -1,0 +1,102 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-4f62@v001",
+  "source": "We delve into the question of the first part of this small text.\n\nThe second paragraph says a thing that no reader of it needs.\n\nA third paragraph is robust as it is in each version of the text.\n\nThe last paragraph has some words that the author changes later.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "4f6224d89d5b0325f41528b3a13294a1b318a52ceb3487ec328dc3c3d6f435bc",
+    "last_id": "p04",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 64,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 66,
+        "end": 127,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p03",
+        "start": 129,
+        "end": 194,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p04",
+        "start": 196,
+        "end": 260,
+        "spans": []
+      }
+    ]
+  },
+  "log": [
+    {
+      "key": "c5553bba045104ca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "7ca3891f51a24140",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "robust",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "A third paragraph is robust as it is in each version of the text.\n\nWe delve into the question of the first part of this small text.\n\nA new paragraph comes into the text with words of its own here.\n\nThe last paragraph has some words that the author changed today.\n",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "robust"
+        ]
+      }
+    }
+  }
+}

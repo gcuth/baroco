@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "empty-document",
+    "message": "The text has no paragraph. Give the text of the draft in the field \"text\"."
+  }
+}

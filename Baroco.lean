@@ -1,9 +1,11 @@
 import Baroco.Command
 import Baroco.Command.DocOpen
+import Baroco.Command.DocRevise
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
+import Baroco.Command.Version
 import Baroco.Command.Words
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
