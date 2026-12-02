@@ -66,6 +66,9 @@ def name : Kind → String
 /-- The kind with the name `name`. -/
 def parse (name : String) : Option Kind := all.find? (·.name == name)
 
+/-- The place of a kind in the order of the kinds. -/
+def rank (kind : Kind) : Nat := (all.takeWhile (· != kind)).length
+
 /-- Do forms of the lexicon raise the kind? A sentence raises the kinds `UNIT` and `QUEST`,
 so these two have no trigger forms. -/
 def hasTriggers : Kind → Bool
@@ -198,6 +201,52 @@ def triggerText : Origin → Option String
 
 end Origin
 
+/-- The key of an obligation: its paragraph, its kind and its first word. A paragraph has
+one obligation of a kind at a word, at most. -/
+structure Key where
+  /-- The paragraph. -/
+  para : ParaId
+  /-- The kind. -/
+  kind : Kind
+  /-- The number of the first word. -/
+  word : Nat
+  deriving DecidableEq, Repr
+
+namespace Key
+
+/-- The text of a key: `O`, the paragraph, the kind and the first word, as in
+`O:p01:CONN:6`. -/
+def toString (key : Key) : String := s!"O:{key.para}:{key.kind.name}:{key.word}"
+
+/-- The parts of some characters between the colons. -/
+private def parts (text : List Char) : List (List Char) :=
+  text.foldr (init := [[]]) fun char found =>
+    match found with
+    | part :: rest => if char == ':' then [] :: part :: rest else (char :: part) :: rest
+    | [] => [[char]]
+
+/-- The key with the text `text`, if `text` is the text of a key. -/
+def parse (text : String) : Option Key :=
+  match parts text.toList with
+  | [['O'], para, kind, word] =>
+    match ParaId.parse (String.ofList para), Kind.parse (String.ofList kind) with
+    | some para, some kind =>
+      let key : Key := { para, kind, word := numberOf word }
+      if key.toString == text then some key else none
+    | _, _ => none
+  | _ => none
+
+/-- Is the key `first` before the key `second`: by the paragraph, then by the word, then by
+the kind? This is the order of the obligations of a document whose paragraphs are in the
+order of their ids. -/
+def isBefore (first second : Key) : Bool :=
+  first.para.number < second.para.number ||
+  (first.para == second.para &&
+    (first.word < second.word ||
+     (first.word == second.word && first.kind.rank < second.kind.rank)))
+
+end Key
+
 /-- An obligation: a question at some words of a paragraph. -/
 structure Obligation where
   /-- The kind. -/
@@ -214,10 +263,13 @@ structure Obligation where
 
 namespace Obligation
 
-/-- The id of an obligation: `O`, the paragraph, the kind and the first word, as in
-`O:p01:CONN:6`. The id does not change when another paragraph changes. -/
-def id (obligation : Obligation) : String :=
-  s!"O:{obligation.para}:{obligation.kind.name}:{obligation.span.start}"
+/-- The key of an obligation. -/
+def key (obligation : Obligation) : Key :=
+  { para := obligation.para, kind := obligation.kind, word := obligation.span.start }
+
+/-- The id of an obligation: the text of its key, as in `O:p01:CONN:6`. The id does not
+change when another paragraph changes. -/
+def id (obligation : Obligation) : String := obligation.key.toString
 
 /-- The name of the form of answer that discharges the obligation. -/
 def answerType (obligation : Obligation) : String := obligation.kind.answerType

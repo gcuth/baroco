@@ -18,6 +18,9 @@ import Baroco.Lexicon.Lex
 import Baroco.Lexicon.Trigger
 import Baroco.Oblig.Gen
 import Baroco.Oblig.Kind
+import Baroco.Read.Answer
+import Baroco.Read.Reader
+import Baroco.Read.Reading
 import Baroco.Report.Finding
 import Baroco.Report.Render
 import Baroco.Report.Source

@@ -17,6 +17,7 @@ open Baroco.Source
 #guard Kind.all.all fun kind => Kind.parse kind.name == some kind
 -- A name is in upper case, and a kind of a later milestone is no kind of this build.
 #guard Kind.parse "CONN" = some .conn && Kind.parse "conn" = none && Kind.parse "SCOPE" = none
+#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7]
 -- A sentence raises the kinds `UNIT` and `QUEST`: they have no trigger forms.
 #guard (Kind.all.filter (·.hasTriggers)).map (·.name) =
   ["REF", "CONN", "ATTR", "STANCE", "PROM", "BACK"]
@@ -50,6 +51,21 @@ open Baroco.Source
 def at_ (kind : Kind) (start stop : Nat) (origin : Origin := .sentence) : Obligation :=
   { kind, para := ⟨2⟩, span := ⟨start, stop⟩, question := "What?", origin }
 
+-- The key of an obligation has its paragraph, its kind and its first word, and the id is the
+-- text of the key. A text is the id of a key if the key has exactly this text.
+#guard (at_ .conn 6 7 (.trigger "so")).key = ⟨⟨2⟩, .conn, 6⟩
+#guard Key.parse "O:p02:CONN:6" = some ⟨⟨2⟩, .conn, 6⟩
+#guard Key.parse "O:p120:BACK:0" = some ⟨⟨120⟩, .back, 0⟩
+#guard [at_ .conn 6 7, at_ .unit 0 5, at_ .back 120 122].all fun obligation =>
+  Key.parse obligation.id == some obligation.key
+#guard ["", "O:p02:CONN", "O:p02:CONN:6:1", "o:p02:CONN:6", "O:p2:CONN:6", "O:p02:conn:6",
+        "O:p02:SCOPE:6", "O:p02:CONN:06", "O:p02:CONN:", "O:p02:CONN:x", "O:p02:CONN:6 ",
+        "F-0001"].all fun text => Key.parse text == none
+-- The keys of a paragraph are in the order of the words, and then of the kinds.
+#guard (Key.mk ⟨1⟩ .conn 6).isBefore ⟨⟨1⟩, .unit, 7⟩ && (Key.mk ⟨1⟩ .unit 6).isBefore ⟨⟨1⟩, .conn, 6⟩
+#guard (Key.mk ⟨1⟩ .back 9).isBefore ⟨⟨2⟩, .unit, 0⟩ && !(Key.mk ⟨1⟩ .conn 6).isBefore ⟨⟨1⟩, .conn, 6⟩
+#guard !(Key.mk ⟨2⟩ .unit 0).isBefore ⟨⟨1⟩, .back, 9⟩
+
 -- The id has the paragraph, the kind and the first word: it does not change when another
 -- paragraph changes.
 #guard (at_ .conn 6 7 (.trigger "so")).id = "O:p02:CONN:6"
@@ -67,6 +83,9 @@ example : (Kind.parse "REF", Link.parse "inference") = (some .ref, some .inferen
 
 example : ((at_ .conn 6 7).id, Kind.conn.naReasons.map (·.name)) =
     ("O:p02:CONN:6", ["quoted"]) := by
+  decide +kernel
+
+example : (Key.parse "O:p02:CONN:6", Key.parse "O:p02:CONN:06") = (some ⟨⟨2⟩, .conn, 6⟩, none) := by
   decide +kernel
 
 end BarocoTest.Oblig.Kind

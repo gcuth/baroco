@@ -125,9 +125,6 @@ private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : R
       { raised with silent := raised.silent ++
           [{ kind, para := para.block.id, span, trigger := trigger.text }] }
 
-/-- The place of a kind in the order of the kinds. -/
-private def rank (kind : Kind) : Nat := (Kind.all.takeWhile (· != kind)).length
-
 /-- The obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
   doc.paras.foldl (init := {}) fun raised para =>
@@ -137,7 +134,7 @@ def gen (doc : Doc) : Raised :=
     { obligations := raised.obligations ++ sortBy
         (fun first second =>
           first.span.start < second.span.start ||
-          (first.span.start == second.span.start && rank first.kind < rank second.kind))
+          (first.span.start == second.span.start && first.kind.rank < second.kind.rank))
         found
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }

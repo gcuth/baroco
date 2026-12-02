@@ -456,6 +456,15 @@ structure Span where
   stop : Nat
   deriving DecidableEq, Repr
 
+/-- A place: a span of words in one paragraph. A finding points at a place, and a reading
+names the words that it means by their place. -/
+structure Place where
+  /-- The paragraph. -/
+  para : ParaId
+  /-- The words. -/
+  span : Span
+  deriving DecidableEq, Repr
+
 /-- Is the span `first` before the span `second` in text order: by the first word, then by
 the word after the last word? -/
 def Span.isBefore (first second : Span) : Bool :=

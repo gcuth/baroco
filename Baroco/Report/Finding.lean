@@ -111,14 +111,6 @@ inductive Datum where
   | texts (values : List String)
   deriving DecidableEq, Repr
 
-/-- The place of a finding: a span of words in one paragraph. -/
-structure Place where
-  /-- The paragraph. -/
-  para : ParaId
-  /-- The words. -/
-  span : Span
-  deriving DecidableEq, Repr
-
 /-- One reported problem. -/
 structure Finding where
   /-- The id of the check, such as `STY-W02`. -/

@@ -1,0 +1,255 @@
+import Baroco.Oblig.Kind
+
+/-!
+# The answers of a reading
+
+A reading answers an obligation with an answer of the form of its kind (the
+specification, section 8.2), or with a reason from the closed list of the
+kind. This module has the forms.
+
+* `REF`: the word is a mention of a chain; or it is bound by an antecedent;
+  or it is an expletive; or it points at a part of the discourse; or it is
+  generic.
+* `CONN`: an inference from premise units to a conclusion unit, with its
+  mode; or one of the other relations, from one unit or more to a unit; or
+  no relation. A side of a relation that is not an inference can be some
+  words, because a clause of a conditional is frequently no unit.
+* `ATTR`: the holder of the view, the words to which the view extends, and
+  the endorsement of the author.
+* `STANCE`: the units that support the marked claim. An empty list says that
+  nothing in the text supports it.
+* `QUEST`: a real question, with the unit that answers it if there is one;
+  or a rhetorical question, with the unit that it asserts.
+* `PROM`: what is promised, and the unit that delivers it. The delivery can
+  be outside the text, or missing.
+* `BACK`: the unit or the words that the reference points at, if the reader
+  found them.
+
+The kind `UNIT` has no form here: the units of the reading answer it.
+
+An answer can have alternatives: other answers that a careful reader could
+give. An alternative is `live` or `remote`. For a reference, the alternatives
+are the rival referents of the specification.
+-/
+
+namespace Baroco.Read
+
+open Baroco.Source
+open Baroco.Oblig
+
+/-- The status of an alternative. -/
+inductive Status where
+  /-- A careful reader could take the text in this way. -/
+  | live
+  /-- The reading is possible and not probable. -/
+  | remote
+  deriving DecidableEq, Repr
+
+namespace Status
+
+/-- Each status. -/
+def all : List Status := [.live, .remote]
+
+/-- The name of a status on the wire. -/
+def name : Status → String
+  | .live => "live"
+  | .remote => "remote"
+
+/-- The status with the name `name`. -/
+def parse (name : String) : Option Status := all.find? (·.name == name)
+
+end Status
+
+/-- The mode of an inference. -/
+inductive Mode where
+  /-- The text presents the conclusion as following of necessity. -/
+  | deductive
+  /-- The text presents support. -/
+  | defeasible
+  deriving DecidableEq, Repr
+
+namespace Mode
+
+/-- Each mode. -/
+def all : List Mode := [.deductive, .defeasible]
+
+/-- The name of a mode on the wire. -/
+def name : Mode → String
+  | .deductive => "deductive"
+  | .defeasible => "defeasible"
+
+/-- The mode with the name `name`. -/
+def parse (name : String) : Option Mode := all.find? (·.name == name)
+
+end Mode
+
+/-- Who holds what some words say. -/
+inductive Holder where
+  /-- The author of the text. -/
+  | author
+  /-- The reader whom the text addresses. -/
+  | reader
+  /-- Nobody: the text supposes that somebody holds it. -/
+  | hypothetical
+  /-- People in general. -/
+  | common
+  /-- An opponent or a source, by its id. The id of a source is its citation key. -/
+  | named (id : String)
+  deriving DecidableEq, Repr
+
+namespace Holder
+
+/-- The holders that are words of the closed list. Each other name is an id. -/
+def words : List Holder := [.author, .reader, .hypothetical, .common]
+
+/-- The name of a holder on the wire. -/
+def name : Holder → String
+  | .author => "author"
+  | .reader => "reader"
+  | .hypothetical => "hypothetical"
+  | .common => "common"
+  | .named id => id
+
+/-- The holder with the name `name`: a word of the closed list, or an id. -/
+def parse (name : String) : Holder := (words.find? (·.name == name)).getD (.named name)
+
+end Holder
+
+/-- Does the author endorse a view that the text reports? -/
+inductive Endorse where
+  /-- The author endorses the view. -/
+  | yes
+  /-- The author rejects the view. -/
+  | no
+  /-- The author reports the view and takes no side. -/
+  | neutral
+  /-- The text does not show the position of the author. -/
+  | unclear
+  deriving DecidableEq, Repr
+
+namespace Endorse
+
+/-- Each value. -/
+def all : List Endorse := [.yes, .no, .neutral, .unclear]
+
+/-- The name of a value on the wire. -/
+def name : Endorse → String
+  | .yes => "yes"
+  | .no => "no"
+  | .neutral => "neutral"
+  | .unclear => "unclear"
+
+/-- The value with the name `name`. -/
+def parse (name : String) : Option Endorse := all.find? (·.name == name)
+
+end Endorse
+
+/-- What an answer points at: a unit of the reading, or some words. -/
+inductive Target where
+  /-- A unit, by its id. -/
+  | unit (id : String)
+  /-- Some words. -/
+  | words (place : Place)
+  deriving DecidableEq, Repr
+
+/-- How a word refers. -/
+inductive Referent where
+  /-- The word is a mention of a chain of the reading. -/
+  | chain (id : String)
+  /-- A quantifier phrase binds the word: the antecedent is the words of the phrase. -/
+  | bound (ante : Place)
+  /-- The word refers to nothing: `it` in `it follows that`. -/
+  | expletive
+  /-- The word points at a part of the discourse: the words of that part. -/
+  | discourse (range : Place)
+  /-- The word refers to no one thing: `one` for people in general. -/
+  | generic
+  deriving DecidableEq, Repr
+
+/-- The name on the wire of the way in which a word refers. -/
+def Referent.name : Referent → String
+  | .chain _ => "chain"
+  | .bound _ => "bound"
+  | .expletive => "expletive"
+  | .discourse _ => "discourse"
+  | .generic => "generic"
+
+/-- Where the text delivers what it promises. -/
+inductive Delivery where
+  /-- A unit of the reading delivers it. -/
+  | unit (id : String)
+  /-- The text delivers it outside the paragraphs of the document. -/
+  | outside
+  /-- The reader found no delivery. -/
+  | missing
+  deriving DecidableEq, Repr
+
+/-- The body of an answer: an answer of the form of one kind, with no alternative. -/
+inductive Body where
+  /-- `REF`: how the word refers. The antecedent of a cataphoric reference comes after the
+  word. -/
+  | reference (referent : Referent) (cataphoric : Bool := false)
+  /-- `CONN`: the text offers the premise units as reasons to accept the conclusion unit. -/
+  | inference (premises : List String) (conclusion : String) (mode : Mode)
+  /-- `CONN`: a relation that is no inference, from one side or more to a side. -/
+  | relation (link : Link) (source : List Target) (target : Target)
+  /-- `CONN`: the word signals no relation between units here. -/
+  | unrelated
+  /-- `ATTR`: whose view the words introduce, how far the view extends, and the endorsement
+  of the author. -/
+  | attribution (holder : Holder) (extent : Place) (endorse : Endorse)
+  /-- `STANCE`: the units that support the marked claim. -/
+  | support (units : List String)
+  /-- `QUEST`: a real question, with the unit that answers it. -/
+  | question (answer : Option String)
+  /-- `QUEST`: a rhetorical question, with the unit that it asserts. -/
+  | rhetorical (asserts : String)
+  /-- `PROM`: what the text promises, and where it delivers it. -/
+  | promise (gloss : String) (delivered : Delivery)
+  /-- `BACK`: what the reference points at. -/
+  | pointer (target : Option Target)
+  deriving DecidableEq, Repr
+
+/-- The kind of obligation that a body answers. -/
+def Body.kind : Body → Kind
+  | .reference .. => .ref
+  | .inference .. | .relation .. | .unrelated => .conn
+  | .attribution .. => .attr
+  | .support _ => .stance
+  | .question _ | .rhetorical _ => .quest
+  | .promise .. => .prom
+  | .pointer _ => .back
+
+/-- An alternative: another answer that a careful reader could give. -/
+structure Alt where
+  /-- The other answer. -/
+  body : Body
+  /-- How probable the other answer is. -/
+  status : Status
+  /-- Why the reader names it. -/
+  why : String := ""
+  deriving DecidableEq, Repr
+
+/-- The answer of a reading to an obligation. -/
+inductive Answer where
+  /-- The question does not apply, for a reason of the closed list of the kind. -/
+  | na (reason : NaReason)
+  /-- An answer, with the alternatives that the reader names. -/
+  | given (body : Body) (alts : List Alt := [])
+  deriving DecidableEq, Repr
+
+namespace Answer
+
+/-- The body of an answer, if the answer gives one. -/
+def body : Answer → Option Body
+  | .na _ => none
+  | .given found _ => some found
+
+/-- The alternatives of an answer. -/
+def alternatives : Answer → List Alt
+  | .na _ => []
+  | .given _ alts => alts
+
+end Answer
+
+end Baroco.Read
