@@ -8,6 +8,9 @@ import Baroco.Wire.Words
 
 `doc_open` makes the first version of a document from its text: the handle,
 the blocks (layer L0) and the words of each paragraph (layer L1).
+
+The field `records` of the response holds the layer records for the workspace.
+The name of a record is the name of its file without `.json`.
 -/
 
 namespace Baroco.Command
@@ -37,13 +40,15 @@ def docOpen : Wire.Handler := fun request => do
   let summary :=
     s!"Opened {handle}: {counted blocks.length "paragraph"}, {counted total "word"}." ::
     counts.map fun (id, count) => s!"{id}: {counted count "word"}"
+  let records : List (String × Json) :=
+    ("blocks", Wire.encodeBlocks source blocks) ::
+    blocks.map fun block => (s!"{block.id}.words", Wire.encodeWords block)
   let fields : List (String × Json) :=
     [("doc", handle.toString),
-     ("blocks", Wire.encodeBlocks source blocks),
-     ("words", Json.arr (blocks.map Wire.encodeWords).toArray),
      ("paras", Json.arr (counts.map fun (id, count) =>
         Json.mkObj [("id", id.toString), ("words", count)]).toArray),
-     ("text", "\n".intercalate summary)]
+     ("text", "\n".intercalate summary),
+     ("records", Json.mkObj records)]
   pure <| Json.mkObj (fields ++ (title.map fun title => ("title", (title : Json))).toList)
 
 end Baroco.Command

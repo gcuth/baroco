@@ -30,10 +30,11 @@ def code (request : String) : UInt32 := (Wire.respond (Command.guide topics) req
 /-! ## No topic: the list of topics and the recommended first call -/
 
 #guard out "{\"schema\": \"baroco/0.1\"}" =
-  "{\"first_call\":{\"arguments\":{\"topic\":\"usage\"},\"tool\":\"guide\"}," ++
+  "{\"first_call\":{\"arguments\":{},\"tool\":\"doc_open\"}," ++
   "\"schema\":\"baroco/0.1\"," ++
   "\"text\":\"Topics:\\n- usage: Usage of baroco\\n- read-blind: Protocol: read blind\\n\\n" ++
-  "First call: guide with the topic \\\"usage\\\".\"," ++
+  "First call: doc_open with the text of the draft, or with the path of its file. " ++
+  "The topic \\\"usage\\\" describes each tool.\"," ++
   "\"topics\":[{\"name\":\"usage\",\"title\":\"Usage of baroco\"}," ++
   "{\"name\":\"read-blind\",\"title\":\"Protocol: read blind\"}]}\n"
 

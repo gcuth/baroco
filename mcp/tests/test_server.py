@@ -76,7 +76,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
     """The tool list is the list of `server.TOOLS`, and each tool says what it does."""
     async with Client(server.build_server(stub(ECHO), workspace)) as client:
         tools = (await client.list_tools()).tools
-    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide"]
+    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide", "doc_open"]
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"
@@ -85,7 +85,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
 async def test_guide_takes_an_optional_topic(stub: Stub, workspace: Path) -> None:
     """The input of `guide` is one optional string."""
     async with Client(server.build_server(stub(ECHO), workspace)) as client:
-        (guide,) = (await client.list_tools()).tools
+        guide = (await client.list_tools()).tools[0]
     assert list(guide.input_schema["properties"]) == ["topic"]
     assert "required" not in guide.input_schema
 
@@ -173,6 +173,103 @@ async def test_a_call_of_an_unknown_tool_is_in_the_call_log(stub: Stub, workspac
     assert result.is_error
     (record,) = call_log(workspace)
     assert (record["tool"], record["outcome"]) == ("no_such_tool", "error")
+
+
+# ---------------------------------------------------------------- doc_open
+
+# A stand-in for `baroco doc_open`: one paragraph with the text of the request.
+OPEN = """
+import json, sys
+request = json.load(sys.stdin)
+blocks = {"schema": "baroco/0.1", "sha": "0" * 64, "blocks": [], "seen": request["text"]}
+print(json.dumps({
+    "schema": "baroco/0.1",
+    "doc": "essay-3f9a@v001",
+    "title": request.get("title", "none"),
+    "paras": [{"id": "p01", "words": 2}],
+    "text": "Opened essay-3f9a@v001: 1 paragraph, 2 words.",
+    "records": {"blocks": blocks},
+}))
+"""
+
+
+async def test_doc_open_stores_the_records_and_returns_the_rest(
+    stub: Stub, workspace: Path
+) -> None:
+    """The layer records go to the workspace; the result has the handle and the paragraphs."""
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        result = await client.call_tool("doc_open", {"text": "A b.", "title": "Essay"})
+    assert not result.is_error
+    assert text_of(result) == "Opened essay-3f9a@v001: 1 paragraph, 2 words."
+    assert result.structured_content == {
+        "schema": "baroco/0.1",
+        "doc": "essay-3f9a@v001",
+        "title": "Essay",
+        "paras": [{"id": "p01", "words": 2}],
+        "text": "Opened essay-3f9a@v001: 1 paragraph, 2 words.",
+    }
+    assert store.load_source(workspace, "essay-3f9a@v001") == "A b."
+    assert store.load_record(workspace, "essay-3f9a@v001", "blocks")["seen"] == "A b."
+
+
+async def test_doc_open_reads_the_text_from_a_file(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """With a path, the text is the content of the file, byte for byte."""
+    draft = tmp_path / "draft.md"
+    draft.write_bytes("Naïve — one.\r\n".encode())
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        result = await client.call_tool("doc_open", {"path": str(draft)})
+    assert not result.is_error
+    assert store.load_source(workspace, "essay-3f9a@v001") == "Naïve — one.\r\n"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        pytest.param({}, "Give the text of the draft or the path of its file.", id="neither"),
+        pytest.param(
+            {"text": "A b.", "path": "draft.md"},
+            "Give the text of the draft or the path of its file, not both.",
+            id="both",
+        ),
+        pytest.param(
+            {"path": "no-such-file.md"},
+            'The file "no-such-file.md" cannot be read (No such file or directory).',
+            id="missing-file",
+        ),
+    ],
+)
+async def test_doc_open_refuses_an_input_that_it_cannot_use(
+    stub: Stub, workspace: Path, arguments: dict[str, str], expected: str
+) -> None:
+    """The error text says what to give."""
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        result = await client.call_tool("doc_open", arguments)
+    assert result.is_error
+    assert expected in text_of(result)
+    assert not (workspace / "docs").exists()
+
+
+async def test_doc_open_refuses_a_file_that_is_not_utf8(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """A file with bytes that are not UTF-8 is not a draft."""
+    draft = tmp_path / "draft.md"
+    draft.write_bytes(b"caf\xe9")
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        result = await client.call_tool("doc_open", {"path": str(draft)})
+    assert result.is_error
+    assert f'The file "{draft}" is not UTF-8 text.' in text_of(result)
+
+
+async def test_a_fault_of_the_workspace_is_a_tool_error(stub: Stub, workspace: Path) -> None:
+    """An error of the store reaches the caller with its text."""
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+        result = await client.call_tool("doc_open", {"text": "Another text."})
+    assert result.is_error
+    assert 'A document with the id "essay-3f9a" exists with another text.' in text_of(result)
 
 
 # ---------------------------------------------------------------- settings

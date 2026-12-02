@@ -18,7 +18,7 @@ from mcp.types import (
     TextContent,
 )
 
-from baroco_mcp import procs, server
+from baroco_mcp import procs, server, store
 
 pytestmark = pytest.mark.anyio
 
@@ -38,7 +38,7 @@ def built_binary() -> None:
 
 
 # Subcommands of the executable that the server does not yet offer as tools.
-PENDING_TOOLS = {"doc_open"}
+PENDING_TOOLS: set[str] = set()
 
 
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:
@@ -61,7 +61,7 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
     async with Client(server.build_server(BINARY, tmp_path)) as client:
         result = await client.call_tool("guide", {})
     assert not result.is_error
-    assert result.structured_content["first_call"]["tool"] == "guide"
+    assert result.structured_content["first_call"]["tool"] == "doc_open"
     assert {"name": "usage", "title": "Usage of baroco"} in result.structured_content["topics"]
 
 
@@ -82,6 +82,37 @@ async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path
     assert result.is_error
     assert isinstance(block, TextContent)
     assert block.text.endswith('There is no topic "style". The topics are: usage.')
+
+
+async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) -> None:
+    """The tool gives the handle and the word counts, and the workspace has the layers."""
+    text = "It doesn't follow.\n\nNaïve café — 3.14!\n"
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        result = await client.call_tool("doc_open", {"text": text})
+    assert not result.is_error
+    assert result.structured_content["doc"] == "doc-56f3@v001"
+    assert result.structured_content["paras"] == [
+        {"id": "p01", "words": 4},
+        {"id": "p02", "words": 3},
+    ]
+    assert "records" not in result.structured_content
+    assert store.load_source(tmp_path, "doc-56f3@v001") == text
+    words = store.load_record(tmp_path, "doc-56f3@v001", "p01.words")["words"]
+    assert isinstance(words, list)
+    assert len(words) == 5  # noqa: PLR2004
+
+
+async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None:
+    """The correction of the executable is the error text of the tool."""
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        result = await client.call_tool("doc_open", {"text": " \n"})
+    (block,) = result.content
+    assert result.is_error
+    assert isinstance(block, TextContent)
+    assert block.text.endswith(
+        'The text has no paragraph. Give the text of the draft in the field "text".'
+    )
+    assert not (tmp_path / "docs").exists()
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

@@ -1,20 +1,24 @@
 """The MCP server of baroco.
 
 Each tool is one subcommand of the `baroco` executable, with the same name.
-The server sends one request to the subcommand and returns its response: the
-field `text` for the reader, and the whole response as structured content.
-An error of the tool carries the text that says how to correct the input.
+A tool reads from the workspace what the subcommand needs, sends one request,
+and stores the field `records` of the response in the workspace. The result
+of the tool is the field `text` for the reader, and the response without
+`records` as structured content. An error of the tool carries the text that
+says how to correct the input.
 """
 
+import functools
 import os
 import time
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any
+from typing import Any, ParamSpec
 
+import anyio
 from mcp.server import MCPServer
 from mcp.server.context import CallNext, HandlerResult, ServerMiddleware, ServerRequestContext
 from mcp.server.mcpserver.exceptions import ToolError
@@ -25,7 +29,7 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide",)
+TOOLS = ("guide", "doc_open")
 """The tools, in the order of the tool list. The order is fixed."""
 
 CALL_SECONDS = 60.0
@@ -55,20 +59,75 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
     )
 
 
-async def ask(binary: Path, subcommand: str, arguments: Mapping[str, JSON]) -> CallToolResult:
+Parameters = ParamSpec("Parameters")
+
+
+def tool(
+    function: Callable[Parameters, Awaitable[CallToolResult]],
+) -> Callable[Parameters, Awaitable[CallToolResult]]:
+    """Make a tool from a function: each error that the function expects becomes a tool error.
+
+    The expected errors are a rejected request, a fault of the executable and
+    a fault of the workspace. The text of the tool error is the text of the
+    error, which says how to correct the call.
+    """
+
+    @functools.wraps(function)
+    async def wrapped(*args: Parameters.args, **kwargs: Parameters.kwargs) -> CallToolResult:
+        try:
+            return await function(*args, **kwargs)
+        except (procs.Rejected, procs.Failed, store.StoreError) as error:
+            raise ToolError(str(error)) from error
+
+    return wrapped
+
+
+async def ask(binary: Path, subcommand: str, arguments: Mapping[str, JSON]) -> dict[str, JSON]:
     """Send the arguments that are not `None` to a subcommand and return its response.
 
     Raises:
-        ToolError: The subcommand rejected the request, or the executable has a fault.
+        procs.Rejected: The subcommand rejected the request.
+        procs.Failed: The executable has a fault.
 
     """
     request = {name: value for name, value in arguments.items() if value is not None}
-    try:
-        response = await procs.call(binary, subcommand, request, timeout=CALL_SECONDS)
-    except (procs.Rejected, procs.Failed) as error:
-        raise ToolError(str(error)) from error
+    return await procs.call(binary, subcommand, request, timeout=CALL_SECONDS)
+
+
+def result(response: Mapping[str, JSON]) -> CallToolResult:
+    """Return the result of a tool for a response of a subcommand.
+
+    The field `text` is the text for the reader. The response without the
+    field `records`, which is for the workspace, is the structured content.
+    """
     text = TextContent(type="text", text=str(response.get("text", "")))
-    return CallToolResult(content=[text], structured_content=response)
+    structured = {name: value for name, value in response.items() if name != "records"}
+    return CallToolResult(content=[text], structured_content=structured)
+
+
+async def read_draft(text: str | None, path: str | None) -> str:
+    """Return the text of a draft that a caller gave as text or as the path of a file.
+
+    Raises:
+        ToolError: The caller gave both or neither, or the file is not a readable UTF-8 text.
+
+    """
+    if text is not None and path is not None:
+        message = "Give the text of the draft or the path of its file, not both."
+        raise ToolError(message)
+    if text is not None:
+        return text
+    if path is None:
+        message = "Give the text of the draft or the path of its file."
+        raise ToolError(message)
+    try:
+        return (await anyio.Path(path).read_bytes()).decode()
+    except OSError as error:
+        message = f'The file "{path}" cannot be read ({error.strerror}).'
+        raise ToolError(message) from error
+    except UnicodeDecodeError as error:
+        message = f'The file "{path}" is not UTF-8 text.'
+        raise ToolError(message) from error
 
 
 def error_text(result: HandlerResult) -> str | None:
@@ -112,6 +171,7 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
         middleware=[call_logger(workspace)],
     )
 
+    @tool
     async def guide(topic: str | None = None) -> CallToolResult:
         """Give the usage text and the protocol texts of baroco.
 
@@ -122,9 +182,34 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
             topic: The name of a topic, for example `usage`.
 
         """
-        return await ask(binary, "guide", {"topic": topic})
+        return result(await ask(binary, "guide", {"topic": topic}))
 
-    tools = {"guide": guide}
+    @tool
+    async def doc_open(
+        text: str | None = None, path: str | None = None, title: str | None = None
+    ) -> CallToolResult:
+        """Open a draft and get the handle of its first version.
+
+        Give the text of the draft, or the path of a file that holds the text,
+        not both. The result has the handle of the document, for example
+        `essay-3f9a@v001`, and the paragraphs with their ids and word counts.
+        Give the handle to the other tools.
+
+        Args:
+            text: The text of the draft, in Markdown.
+            path: The path of a UTF-8 file that holds the text of the draft.
+            title: A title. The id of the document takes its name from the title.
+
+        """
+        draft = await read_draft(text, path)
+        response = await ask(binary, "doc_open", {"text": draft, "title": title})
+        store.save_document(workspace, response, draft)
+        return result(response)
+
+    tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
+        "guide": guide,
+        "doc_open": doc_open,
+    }
     for name in TOOLS:
         server.add_tool(tools[name])
     return server

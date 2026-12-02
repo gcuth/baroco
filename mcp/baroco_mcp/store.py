@@ -15,7 +15,7 @@ writes records, reads them and compares them.
 
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, TypeAlias, cast
@@ -128,17 +128,24 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
     """Write the first version of a document.
 
     `response` is a response of `doc_open` and `text` is the text of its
-    request. To save the same document again changes nothing.
+    request. The field `records` of the response holds the layer records; each
+    becomes one file. To save the same document again changes nothing.
 
     Raises:
-        StoreError: Another text has the document id of the response.
+        StoreError: Another text has the document id of the response, or a
+            record has a name that is not the name of a record.
 
     """
     doc, version = _handle_parts(str(response["doc"]))
     document = root / "docs" / doc
-    blocks = response["blocks"]
+    # The schema `doc_open.response` gives the form of the response.
+    records = cast("Mapping[str, JSON]", response["records"])
+    unsafe = [name for name in records if RECORD_NAME.fullmatch(name) is None]
+    if unsafe:
+        message = f'The executable gave "{unsafe[0]}", which is not the name of a record.'
+        raise StoreError(message)
     existing = document / version / "blocks.json"
-    if existing.is_file() and json.loads(existing.read_bytes()) != blocks:
+    if existing.is_file() and json.loads(existing.read_bytes()) != records["blocks"]:
         message = f'A document with the id "{doc}" exists with another text. Give another title.'
         raise StoreError(message)
     meta: dict[str, JSON] = {"schema": SCHEMA, "doc": doc}
@@ -146,10 +153,8 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
         meta["title"] = response["title"]
     _write_record(document / "meta.json", meta)
     _write(document / version / "source.md", text.encode())
-    _write_record(existing, blocks)
-    # The schema `doc_open.response` gives the form of the response.
-    for record in cast("Sequence[Mapping[str, JSON]]", response["words"]):
-        _write_record(document / version / f"{record['para']}.words.json", record)
+    for name, record in records.items():
+        _write_record(document / version / f"{name}.json", record)
 
 
 def load_source(root: Path, handle: str) -> str:

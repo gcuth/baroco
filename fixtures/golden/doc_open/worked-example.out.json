@@ -1,21 +1,29 @@
 {
   "schema": "baroco/0.1",
   "doc": "worked-example-bd0d@v001",
-  "blocks": {
-    "schema": "baroco/0.1",
-    "sha": "bd0d29d3719a2fc79ca0fe6ba2407e5ee6a064d39871b660fdc0880faebf0555",
-    "blocks": [
-      {
-        "kind": "para",
-        "id": "p01",
-        "start": 0,
-        "end": 187,
-        "spans": []
-      }
-    ]
-  },
-  "words": [
+  "paras": [
     {
+      "id": "p01",
+      "words": 29
+    }
+  ],
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words",
+  "title": "Worked example",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "bd0d29d3719a2fc79ca0fe6ba2407e5ee6a064d39871b660fdc0880faebf0555",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 187,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
       "schema": "baroco/0.1",
       "para": "p01",
       "sha": "b687c34788899e38bd0b75b8aeaa6e39c2ce0312a90db0ffb78d6d6b7cda522d",
@@ -398,13 +406,5 @@
         }
       ]
     }
-  ],
-  "paras": [
-    {
-      "id": "p01",
-      "words": 29
-    }
-  ],
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words",
-  "title": "Worked example"
+  }
 }

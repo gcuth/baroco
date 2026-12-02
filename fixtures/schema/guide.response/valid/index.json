@@ -7,10 +7,8 @@
     }
   ],
   "first_call": {
-    "tool": "guide",
-    "arguments": {
-      "topic": "usage"
-    }
+    "tool": "doc_open",
+    "arguments": {}
   },
-  "text": "Topics:\n- usage: Usage of baroco\n\nFirst call: guide with the topic \"usage\"."
+  "text": "Topics:\n- usage: Usage of baroco\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool."
 }

@@ -4,15 +4,26 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build is the skeleton of the system. Only the tool `guide` is available. No check is available yet.
+This build cuts a draft into paragraphs and words. No check is available yet.
+
+## Order of calls
+
+1. `doc_open` with the text of the draft, or with the path of its file. The result has the handle of the document, for example `essay-3f9a@v001`.
+2. Give the handle to each later call.
 
 ## Tools
 
 | Tool | Input | Output |
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
+| `doc_open` | `text` or `path`; `title` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts |
+
+## Words
+
+The server fixes the words of each paragraph. A paragraph has an id: `p01`, `p02`, and so on. A word has a number in its paragraph; the first word has the number 0. A punctuation mark is a word in this sense, but it does not count in a word count. A contraction such as `don't` is two words: `do` and `n't`. A hyphenated compound is one word.
 
 ## Rules for every tool
 
 - A tool result has a text for the reader and structured content with the same data.
 - When the input of a tool is not valid, the result is an error. The error text says how to correct the input.
+- The server keeps its files in the workspace: the directory `.baroco/` where the server starts, or the directory in the environment variable `BAROCO_HOME`.

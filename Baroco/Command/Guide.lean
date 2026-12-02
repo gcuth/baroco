@@ -26,7 +26,12 @@ def Topic.title (topic : Topic) : String :=
 
 /-- The call that a session makes first. -/
 def firstCall : Json :=
-  Json.mkObj [("tool", "guide"), ("arguments", Json.mkObj [("topic", "usage")])]
+  Json.mkObj [("tool", "doc_open"), ("arguments", Json.mkObj [])]
+
+/-- The first call, in words. -/
+def firstCallText : String :=
+  "First call: doc_open with the text of the draft, or with the path of its file. " ++
+  "The topic \"usage\" describes each tool."
 
 /-- The response to a request with no topic: the topics and the first call. -/
 private def index (topics : List Topic) : Json :=
@@ -35,7 +40,7 @@ private def index (topics : List Topic) : Json :=
     ("topics", Json.arr (topics.map fun topic =>
       Json.mkObj [("name", topic.name), ("title", topic.title)]).toArray),
     ("first_call", firstCall),
-    ("text", s!"Topics:\n{String.join lines}\nFirst call: guide with the topic \"usage\".")]
+    ("text", s!"Topics:\n{String.join lines}\n{firstCallText}")]
 
 /-- The subcommand `guide` for the texts `topics`. -/
 def guide (topics : List Topic) : Wire.Handler := fun request => do

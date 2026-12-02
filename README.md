@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the executable cuts a text into blocks, tokens and words (`doc_open`). The MCP server has one tool, `guide`. No check is available yet.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace. No check is available yet. `kit/usage.md` describes the tools.
 
 ## Layout
 
@@ -84,7 +84,9 @@ echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Ess
 | Subcommand | Request | Response |
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
-| `doc_open` | `text`, `title` (optional) | the handle of the first version of a document, the record of its blocks (layer L0), the record of the words of each paragraph (layer L1), and the word count of each paragraph |
+| `doc_open` | `text`, `title` (optional) | the handle of the first version of a document, the word count of each paragraph, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+
+The field `records` of a response holds the layer records for the workspace. The name of a record is the name of its file without `.json`. The MCP server stores these records and does not return them to the client.
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
@@ -106,7 +108,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader and the whole response of the subcommand as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records` as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Golden tests
 

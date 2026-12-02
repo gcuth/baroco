@@ -103,6 +103,13 @@ def opened(case: str) -> tuple[str, dict[str, JSON]]:
     return request["text"], response
 
 
+def records_of(response: dict[str, JSON]) -> dict[str, JSON]:
+    """Return the layer records of a response."""
+    records = response["records"]
+    assert isinstance(records, dict)
+    return records
+
+
 def test_save_document_writes_the_files_of_the_first_version(tmp_path: Path) -> None:
     """A document has `meta.json`, and its version has the source and the layer records."""
     text, response = opened("two-paragraphs")
@@ -119,10 +126,11 @@ def test_save_document_writes_the_files_of_the_first_version(tmp_path: Path) -> 
         "schema": "baroco/0.1",
         "doc": "doc-56f3",
     }
-    assert json.loads((version / "blocks.json").read_text(encoding="utf-8")) == response["blocks"]
-    words = response["words"]
-    assert isinstance(words, list)
-    assert json.loads((version / "p02.words.json").read_text(encoding="utf-8")) == words[1]
+    records = records_of(response)
+    assert json.loads((version / "blocks.json").read_text(encoding="utf-8")) == records["blocks"]
+    assert (
+        json.loads((version / "p02.words.json").read_text(encoding="utf-8")) == records["p02.words"]
+    )
 
 
 def test_save_document_keeps_the_title(tmp_path: Path) -> None:
@@ -153,9 +161,8 @@ def test_records_are_plain_text_for_version_control(tmp_path: Path) -> None:
     written = (tmp_path / "docs" / "doc-56f3" / "v001" / "p02.words.json").read_text(
         encoding="utf-8"
     )
-    words = response["words"]
-    assert isinstance(words, list)
-    assert written == json.dumps(words[1], indent=2, ensure_ascii=False) + "\n"
+    record = records_of(response)["p02.words"]
+    assert written == json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     assert "Naïve" in written
 
 
@@ -181,14 +188,23 @@ def test_save_document_refuses_an_id_that_another_text_has(tmp_path: Path) -> No
     assert store.load_source(tmp_path, "doc-56f3@v001") == text
 
 
+def test_save_document_refuses_a_record_name_that_is_not_a_file_name(tmp_path: Path) -> None:
+    """A record with a name that could leave the directory of the version is not written."""
+    text, response = opened("two-paragraphs")
+    records = records_of(response)
+    unsafe = {**response, "records": {**records, "../outside": records["blocks"]}}
+    with pytest.raises(store.StoreError, match="is not the name of a record"):
+        store.save_document(tmp_path, unsafe, text)
+    assert not (tmp_path / "docs" / "doc-56f3" / "outside.json").exists()
+
+
 def test_load_record_reads_a_layer_record(tmp_path: Path) -> None:
     """A record is read by the name of its file without `.json`."""
     text, response = opened("two-paragraphs")
     store.save_document(tmp_path, response, text)
-    assert store.load_record(tmp_path, "doc-56f3@v001", "blocks") == response["blocks"]
-    words = response["words"]
-    assert isinstance(words, list)
-    assert store.load_record(tmp_path, "doc-56f3@v001", "p01.words") == words[0]
+    records = records_of(response)
+    assert store.load_record(tmp_path, "doc-56f3@v001", "blocks") == records["blocks"]
+    assert store.load_record(tmp_path, "doc-56f3@v001", "p01.words") == records["p01.words"]
 
 
 @pytest.mark.parametrize(
