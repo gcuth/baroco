@@ -39,8 +39,10 @@ private def index (topics : List Topic) : Json :=
 
 /-- The subcommand `guide` for the texts `topics`. -/
 def guide (topics : List Topic) : Wire.Handler := fun request => do
-  Wire.onlyFields ["topic"] request
-  match ← Wire.optString request "topic" with
+  let topic ← Wire.fromRequest do
+    let fields ← (Wire.Cursor.top request).object ["topic"]
+    (fields.optional "topic").mapM (·.string)
+  match topic with
   | none => pure (index topics)
   | some name =>
     match topics.find? (·.name == name) with

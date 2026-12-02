@@ -1,0 +1,102 @@
+import Baroco.Source.Block
+import Baroco.Wire.Decode
+import Baroco.Wire.Envelope
+import Baroco.Wire.Sha256
+
+/-!
+# The record of layer L0
+
+The record lists the blocks of one version of a source. `schema/blocks.json`
+describes the format.
+
+The decoder does not trust the record for the structure of the source: it
+cuts the source again and takes only the paragraph ids from the record. A
+record that does not describe the source is a fault.
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Source
+
+/-- One block of the record. -/
+private def blockJson (block : Block) : Json :=
+  Json.mkObj [
+    ("kind", "para"),
+    ("id", block.id.toString),
+    ("start", block.start),
+    ("end", block.stop),
+    ("spans", Json.arr #[])]
+
+/-- The record of layer L0 for a source and its blocks. The stamp is the SHA-256 of the
+source. -/
+def encodeBlocks (source : List Char) (blocks : List Block) : Json :=
+  Json.mkObj [
+    ("schema", schemaId),
+    ("sha", sha256Chars source),
+    ("blocks", Json.arr (blocks.map blockJson).toArray)]
+
+/-- A block of a record before it is compared with the source. -/
+private structure Stored where
+  /-- The place of the block in the record. -/
+  path : String
+  /-- The id of the block. -/
+  id : ParaId
+  /-- The first byte of the block. -/
+  start : Nat
+  /-- The byte after the last byte of the block. -/
+  stop : Nat
+
+/-- Read one block of a record. -/
+private def stored (cursor : Cursor) : Decoded Stored := do
+  let fields ← cursor.object ["kind", "id", "start", "end", "spans"]
+  let kind ← fields.required "kind"
+  unless (← kind.string) == "para" do
+    throw s!"The field \"{kind.path}\" must be \"para\"."
+  let idCursor ← fields.required "id"
+  let some id := ParaId.parse (← idCursor.string)
+    | throw s!"The field \"{idCursor.path}\" must be a paragraph id such as \"p01\"."
+  let spans ← fields.required "spans"
+  unless (← spans.array).isEmpty do
+    throw s!"The field \"{spans.path}\" must be an empty list."
+  pure {
+    path := cursor.path
+    id
+    start := ← (← fields.required "start").nat
+    stop := ← (← fields.required "end").nat }
+
+/-- Give the blocks of the source the ids of the record, and check that the record
+describes these blocks. `seen` holds the ids of the earlier blocks. -/
+private def reconcile (seen : List ParaId) : Nat → List Stored → List Block → Decoded (List Block)
+  | _, [], _ | _, _, [] => pure []
+  | index, record :: records, block :: blocks => do
+    unless record.start == block.start && record.stop == block.stop do
+      throw <|
+        s!"The field \"{record.path}\" is at the bytes {record.start} to {record.stop}, and " ++
+        s!"block {index} of the source is at the bytes {block.start} to {block.stop}."
+    if seen.contains record.id then
+      throw s!"The field \"{record.path}.id\" repeats the id \"{record.id}\"."
+    let rest ← reconcile (record.id :: seen) (index + 1) records blocks
+    pure ({ block with id := record.id } :: rest)
+
+/-- The blocks of `source`, with the paragraph ids of the record at `cursor`. -/
+def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Block) := do
+  let fields ← cursor.object ["schema", "sha", "blocks"]
+  let schema ← fields.required "schema"
+  unless (← schema.string) == schemaId do
+    throw s!"The field \"{schema.path}\" must be \"{schemaId}\"."
+  let sha ← fields.required "sha"
+  unless (← sha.string) == sha256Chars source do
+    throw <|
+      s!"The field \"{sha.path}\" is not the SHA-256 of the source: the record is for " ++
+      "another source."
+  let list ← fields.required "blocks"
+  let records ← (← list.array).mapM stored
+  let blocks := segment source
+  unless records.length == blocks.length do
+    throw <|
+      s!"The field \"{list.path}\" has {records.length} " ++
+      s!"block{if records.length == 1 then "" else "s"}, and the source has {blocks.length}."
+  reconcile [] 0 records blocks
+
+end Baroco.Wire

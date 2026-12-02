@@ -160,6 +160,12 @@ def wordsFrom (index : Nat) : List Token → List Word
 /-- The words of the tokens of a text, in order. -/
 def words (tokens : List Token) : List Word := wordsFrom 0 tokens
 
+/-- Does the word have a letter or a digit? A punctuation mark does not. -/
+def Word.isLexical (word : Word) : Bool := word.form.toList.any isWordChar
+
+/-- The number of words that have a letter or a digit. This is the word count of a text. -/
+def wordCount (words : List Word) : Nat := (words.filter Word.isLexical).length
+
 /-! ## Theorems
 
 The tokenizer only groups characters (`pieces_flatten`), the tokens are the

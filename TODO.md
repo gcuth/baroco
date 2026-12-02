@@ -78,7 +78,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.4** (v0.4.6) Words (§7.2 rule 4): the closed clitic list, `cannot`, hyphenated compounds stay whole, byte range of each word.
 - [x] **M1.5** (v0.4.7) Blocks, first part (`Source/Block.lean`): lines, blank lines, paragraphs with byte ranges, ids `p01`...
 - [x] **M1.6** (v0.4.8) SHA-256 (`Wire/Sha256.lean`), for the stamps of layer records (D3). The tests compare it with the reference implementation in Python.
-- [ ] **M1.7** Wire formats for blocks and words (`Wire/Blocks.lean`, `Wire/Words.lean`): encoder, decoder, compact text table; round-trip tests.
+- [x] **M1.7** (v0.4.9) Wire formats for blocks and words (`Wire/Decode.lean`, `Wire/Blocks.lean`, `Wire/Words.lean`): strict decoders with messages that name the place of a fault; the blocks record with its decoder, which cuts the source again and takes only the ids from the record; the words record and the compact table. The words record has no decoder: the words are a function of the source.
 - [ ] **M1.8** `doc_open` subcommand, first part: text to blocks and word tables with word counts. Golden tests include appendix C (34 words with the listed ids).
 - [ ] **M1.9** `store.py`, documents: document id, handle `<doc-id>@v<nnn>`, `meta.json`, `source.md`, `blocks.json`, `pNN.words.json` with the stamps that `baroco` computed (§6.5).
 - [ ] **M1.10** `doc_open` and `words` tools (and the `words` subcommand).

@@ -1,4 +1,4 @@
-import Baroco.Source.Bytes
+import Baroco.Source.Token
 
 /-!
 # Blocks
@@ -106,5 +106,11 @@ def blocksFrom (number : Nat) («open» : List Line) : List Line → List Block
 
 /-- The blocks of a source, in order, with the ids `p01`, `p02`, ... -/
 def segment (source : List Char) : List Block := blocksFrom 1 [] (lines source)
+
+/-- The tokens of a block, with byte offsets from the start of the block. -/
+def Block.tokens (block : Block) : List Token := tokenize block.text
+
+/-- The words of a block. -/
+def Block.words (block : Block) : List Word := Source.words block.tokens
 
 end Baroco.Source
