@@ -1,5 +1,8 @@
 {
   "schema": "baroco/0.1",
+  "paras": {
+    "p01": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
   "reader": {
     "id": "b1",
     "role": "critic",

@@ -1,5 +1,6 @@
 {
   "schema": "baroco/0.1",
+  "paras": {},
   "reader": {
     "id": "b1",
     "role": "blind",
@@ -9,8 +10,7 @@
       "words"
     ]
   },
-  "chains": null,
-  "units": null,
-  "answers": null,
-  "gist": null
+  "chains": [],
+  "units": [],
+  "answers": {}
 }

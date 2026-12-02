@@ -22,6 +22,7 @@ import Baroco.Oblig.Kind
 import Baroco.Read.Answer
 import Baroco.Read.Reader
 import Baroco.Read.Reading
+import Baroco.Read.Stored
 import Baroco.Read.Unit
 import Baroco.Read.Wf
 import Baroco.Report.Finding

@@ -1,0 +1,94 @@
+import Baroco.Read.Reading
+
+/-!
+# A stored reading and the text that it reads
+
+The workspace keeps a reading with a stamp for each paragraph that the
+reading reads: the SHA-256 of the text of the paragraph (the specification,
+section 6.5). A paragraph whose text has another stamp now is stale for the
+reading, and so is a paragraph that the document does not have.
+
+The items of a stale paragraph take no part in a check: its units, the
+mentions of chains in it, the answers to its obligations and each answer
+that names words of it. An item of another paragraph that names a removed
+item goes too: a unit in the context of a removed supposition, an answer
+that names a removed unit or a removed chain, and a gist whose thesis is
+removed. So the part that stays is a well-formed reading again. The removed
+answers leave their obligations open, and the reader answers them again.
+-/
+
+namespace Baroco.Read
+
+open Baroco.Source
+open Baroco.Oblig
+
+/-- The paragraphs that a reading reads: those of its units, of the mentions of its chains,
+of its answers and of the words that its answers name, in the order of their numbers. -/
+def Reading.paras (reading : Reading) : List ParaId :=
+  let found :=
+    reading.units.map (·.place.para) ++
+    reading.chains.flatMap (·.mentions.map (·.para)) ++
+    reading.answers.flatMap fun (key, answer) =>
+      key.para :: answer.bodies.flatMap (·.places.map (·.para))
+  sortBy (fun first second => first.number < second.number) found.eraseDups
+
+/-- The units whose context is the root or one of the units, after each unit with no such
+context is removed, and then each unit in the context of a removed unit. `fuel` is not
+smaller than the number of units. -/
+private def settled : Nat → List TextUnit → List TextUnit
+  | 0, units => units
+  | fuel + 1, units =>
+    let ids := units.map (·.id)
+    let kept := units.filter fun unit =>
+      match unit.ctx with
+      | .root => true
+      | .within opener => ids.contains opener
+    if kept.length == units.length then units else settled fuel kept
+
+/-- The reading without the items of the paragraphs `stale`, and without each item that
+names a removed item. A chain goes if each of its mentions is removed. A gist goes if its
+thesis is removed. -/
+def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
+  let gone (place : Place) : Bool := stale.contains place.para
+  let chains := reading.chains.filterMap fun chain =>
+    let mentions := chain.mentions.filter (!gone ·)
+    if mentions.isEmpty && !chain.mentions.isEmpty then none else some { chain with mentions }
+  let units := settled reading.units.length (reading.units.filter (!gone ·.place))
+  let hasUnit (id : String) : Bool := units.any (·.id == id)
+  let hasChain (id : String) : Bool := chains.any (·.id == id)
+  { reading with
+    chains, units
+    answers := reading.answers.filter fun (key, answer) =>
+      !stale.contains key.para && answer.bodies.all fun body =>
+        body.places.all (!gone ·) && body.units.all hasUnit && body.chains.all hasChain
+    gist := reading.gist.bind fun gist =>
+      if gist.thesis.all hasUnit then
+        some { gist with supports := gist.supports.filter hasUnit
+                         unargued := gist.unargued.filter hasUnit }
+      else none }
+
+/-- A stored reading: a reading, and the stamp of each paragraph that it reads. -/
+structure Stored where
+  /-- The reading. -/
+  reading : Reading
+  /-- For a paragraph, the SHA-256 of its text when the server stored the reading. -/
+  stamps : List (ParaId × String)
+  deriving DecidableEq, Repr
+
+/-- A reading with the stamp of each paragraph that it reads. `stampOf` gives the stamp of a
+paragraph of the document. -/
+def stamp (stampOf : ParaId → Option String) (reading : Reading) : Stored :=
+  { reading, stamps := reading.paras.filterMap fun para => (stampOf para).map (para, ·) }
+
+/-- The part of a stored reading that is current for a document, and the stale paragraphs. A
+paragraph that the reading reads is stale if the document has no such paragraph, or if its
+stamp is not the stamp of the stored reading. -/
+def Stored.current (stored : Stored) (stampOf : ParaId → Option String) :
+    Reading × List ParaId :=
+  let stale := stored.reading.paras.filter fun para =>
+    match stampOf para, stored.stamps.lookup para with
+    | some now, some before => now != before
+    | _, _ => true
+  (stored.reading.without stale, stale)
+
+end Baroco.Read

@@ -1,4 +1,4 @@
-import Baroco.Read.Reading
+import Baroco.Read.Stored
 import Baroco.Wire.Blocks
 import Baroco.Wire.Reader
 
@@ -14,6 +14,11 @@ The section `answers` is an object: the id of an obligation, and the answer.
 The form of an answer is the form of the kind in the id. The decoder gives
 the answers in the order of the obligations, so a reading that the server
 merged is the same after it is written and read again.
+
+The record of a stored reading has the reading and, in the field `paras`,
+the stamp of each paragraph that the reading reads: the SHA-256 of the text
+of the paragraph. The executable writes this record, and the MCP server keeps
+it as the file of the reader.
 
 A fault of the form of a reading has the code `bad-request`, and the schema
 rejects the same reading. A reading with the right form can still name a unit
@@ -426,5 +431,47 @@ def readingJson (reading : Reading) : List (String × Json) :=
    ("answers", Json.mkObj (reading.answers.map fun (key, found) =>
       (key.toString, answerJson found)))] ++
   (reading.gist.map fun found => ("gist", gistJson found)).toList
+
+/-! ## A stored reading -/
+
+/-- The fields of the record of a stored reading. -/
+def storedFields : List String := ["schema", "paras"] ++ readingFields
+
+/-- Is `text` a SHA-256 in lower-case hexadecimal: 64 digits? -/
+def isSha256 (text : String) : Bool :=
+  text.length == 64 && text.toList.all fun c => c.isDigit || ('a' ≤ c && c ≤ 'f')
+
+/-- The stamps in the object at a cursor: the id of a paragraph, and the SHA-256 of its text. -/
+private def stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
+  let fields ← cursor.anyObject
+  fields.fields.toList.mapM fun (name, _) => do
+    let some para := ParaId.parse name
+      | throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{name}\", which is not a paragraph " ++
+          "id such as \"p01\"."
+    let found ← fields.required name
+    let sha ← found.string
+    unless isSha256 sha do
+      found.mustBe "a SHA-256: 64 hexadecimal digits in lower case"
+    pure (para, sha)
+
+/-- The stored reading in the record at a cursor. The record has each section, and the gist
+if the reader gave one. -/
+def Cursor.stored (cursor : Cursor) : Decoded Stored := do
+  let fields ← cursor.object storedFields
+  let schema ← fields.required "schema"
+  unless (← schema.string) == schemaId do
+    schema.mustBe s!"\"{schemaId}\""
+  for name in ["chains", "units", "answers"] do
+    if (fields.optional name).isNone then
+      throw <| badRequest s!"The record at \"{cursor.path}\" has no section \"{name}\"."
+  pure { reading := ← fields.reading, stamps := ← stamps (← fields.required "paras") }
+
+/-- The record of a stored reading. -/
+def storedJson (stored : Stored) : Json :=
+  Json.mkObj <|
+    [("schema", (schemaId : Json)),
+     ("paras", Json.mkObj (stored.stamps.map fun (para, sha) => (para.toString, (sha : Json))))] ++
+    readingJson stored.reading
 
 end Baroco.Wire

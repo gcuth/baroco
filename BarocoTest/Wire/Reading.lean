@@ -300,4 +300,46 @@ def forms : List (String × String × Answer) :=
     (·.answers.map (·.1.toString)) ==
   .ok ["O:p01:REF:9", "O:p01:REF:10", "O:p01:CONN:10", "O:p02:REF:0"]
 
+/-! ## The record of a stored reading -/
+
+/-- A SHA-256 of the tests. -/
+def sha : String := String.ofList (List.replicate 64 'a')
+
+/-- The stored reading in a JSON text, or the message of the rejection. -/
+def stored (text : String) : Except String Stored :=
+  match Json.parse text with
+  | .error message => .error message
+  | .ok json =>
+    match ({ path := "reading", value := json } : Cursor).stored with
+    | .ok found => .ok found
+    | .error rejection => .error s!"{rejection.code}: {rejection.message}"
+
+/-- The record of the reading of the worked example, as JSON text: the reading with the
+schema id and the stamp of its paragraph. -/
+def record : String :=
+  "{\"schema\": \"baroco/0.1\", \"paras\": {\"p01\": \"" ++ sha ++ "\"}, " ++ worked.drop 1
+
+-- The record has the reading and the stamp of each paragraph, and it is the same after a
+-- round trip.
+#guard stored record == .ok { reading, stamps := [(⟨1⟩, sha)] }
+#guard (storedJson { reading, stamps := [(⟨1⟩, sha)] }).compress = compact record
+#guard (stored (storedJson { reading, stamps := [(⟨1⟩, sha)] }).compress) ==
+  .ok { reading, stamps := [(⟨1⟩, sha)] }
+-- A record has its schema id, its stamps and each section.
+#guard stored ("{" ++ worked.drop 1) ==
+  .error "bad-request: The value at \"reading\" has no field \"schema\"."
+#guard stored (record.replace "baroco/0.1" "baroco/9.9") ==
+  .error "bad-request: The field \"reading.schema\" must be \"baroco/0.1\"."
+#guard stored ("{\"schema\": \"baroco/0.1\", \"paras\": {}, \"reader\": " ++ b1 ++ ", " ++
+    "\"chains\": [], \"units\": []}") ==
+  .error "bad-request: The record at \"reading\" has no section \"answers\"."
+#guard stored (record.replace sha "abc") ==
+  .error ("bad-request: The field \"reading.paras.p01\" must be a SHA-256: 64 hexadecimal " ++
+          "digits in lower case.")
+#guard stored (record.replace "\"p01\": \"a" "\"1\": \"a") ==
+  .error ("bad-request: The field \"reading.paras\" has the name \"1\", which is not a " ++
+          "paragraph id such as \"p01\".")
+#guard isSha256 sha && !isSha256 (String.ofList (List.replicate 63 'a')) &&
+  !isSha256 (sha.replace "a" "A") && !isSha256 (sha.replace "a" "g")
+
 end BarocoTest.Wire.Reading

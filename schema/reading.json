@@ -2,47 +2,48 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:reading",
   "title": "A reading",
-  "description": "What one reader says about the text of a version (the specification, section 7.4): the record of the reader, the chains of layer L3, the units and the answers of layer L4, and a gist. A reader can send the sections in more than one call, and the server merges them by id.",
+  "description": "The record of the reading of a version by one reader (the specification, section 7.4): the record of the reader, the chains of layer L3, the units and the answers of layer L4, and a gist. A reader can send the sections in more than one call, and the server merges them by id. The executable writes this record, and the workspace keeps it as the file `readings/<reader>/reading.json` of the version.",
   "type": "object",
   "required": [
     "schema",
-    "reader"
+    "paras",
+    "reader",
+    "chains",
+    "units",
+    "answers"
   ],
   "additionalProperties": false,
   "properties": {
     "schema": {
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
+    "paras": {
+      "description": "The stamp of each paragraph that the reading reads: the SHA-256 of the text of the paragraph when the executable wrote the record. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:common#/$defs/sha256"
+      }
+    },
     "reader": {
       "$ref": "#/$defs/reader"
     },
     "chains": {
-      "type": [
-        "array",
-        "null"
-      ],
+      "type": "array",
       "items": {
         "$ref": "#/$defs/chain"
       }
     },
     "units": {
-      "type": [
-        "array",
-        "null"
-      ],
+      "type": "array",
       "items": {
         "$ref": "#/$defs/unit"
       }
     },
     "answers": {
-      "oneOf": [
-        {
-          "$ref": "#/$defs/answers"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/answers"
     },
     "gist": {
       "oneOf": [

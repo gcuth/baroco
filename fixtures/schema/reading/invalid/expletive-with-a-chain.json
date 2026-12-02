@@ -1,5 +1,10 @@
 {
   "schema": "baroco/0.1",
+  "paras": {
+    "p01": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "p02": "f123456789abcdeff123456789abcdeff123456789abcdeff123456789abcdef",
+    "p120": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
   "reader": {
     "id": "a1",
     "role": "author",
