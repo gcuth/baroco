@@ -1,0 +1,15 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    {
+      "id": "p02",
+      "words": [
+        {
+          "w": 0,
+          "form": "Naïve"
+        }
+      ]
+    }
+  ],
+  "text": "p02\n0\tNaïve\n1\tcafé\n2\t—\n3\t3.14\n4\t!\n"
+}

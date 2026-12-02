@@ -29,9 +29,16 @@ def record (sha blocks : String) : String :=
 def para (id : String) (start stop : Nat) : String :=
   s!"\{\"kind\": \"para\", \"id\": \"{id}\", \"start\": {start}, \"end\": {stop}, \"spans\": []}"
 
-/-- Decode the record in `text` for the source `source`, at the place `blocks`. -/
-def decode (text : String) : Decoded (List Block) :=
-  decodeBlocks source { path := "blocks", value := json text }
+/-- Decode the record in `text` for the source `source`, at the place `blocks`. The fault
+of a rejected record is its message. -/
+def decode (text : String) : Except String (List Block) :=
+  (decodeBlocks source { path := "blocks", value := json text }).mapError (·.message)
+
+/-- The code of the rejection of the record in `text`. -/
+def code (text : String) : Option String :=
+  match decodeBlocks source { path := "blocks", value := json text } with
+  | .ok _ => none
+  | .error rejection => some rejection.code
 
 /-! ## Encoding -/
 
@@ -50,7 +57,8 @@ def decode (text : String) : Decoded (List Block) :=
 -- A record decodes to the blocks that it was made from.
 #guard ["A b.\n\nC d.\n", "a\nb\n\nc", "é\n\nb", "", "\n\n  \na\n\n\n"].all fun text =>
   let chars := text.toList
-  decodeBlocks chars (Cursor.top (encodeBlocks chars (segment chars))) = .ok (segment chars)
+  (decodeBlocks chars (Cursor.top (encodeBlocks chars (segment chars)))).toOption =
+    some (segment chars)
 
 -- The ids of a record are kept: after a revision they are not in text order.
 #guard (decode (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10))).map
@@ -70,7 +78,16 @@ def decode (text : String) : Decoded (List Block) :=
 #guard decode (record sourceSha (para "p01" 0 4 ++ "," ++ para "p01" 6 10)) =
   .error "The field \"blocks.blocks[1].id\" repeats the id \"p01\"."
 
+-- A record that does not fit the source has the code `bad-blocks`, not `bad-request`.
+#guard code (record sourceSha (para "p01" 0 4)) = some "bad-blocks"
+#guard code (record sourceSha (para "p01" 0 4 ++ "," ++ para "p01" 6 10)) = some "bad-blocks"
+#guard code (record "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" "") =
+  some "bad-blocks"
+
 /-! ## Records that do not have the form -/
+
+#guard code "[]" = some "bad-request"
+#guard code (record sourceSha (para "1" 0 4)) = some "bad-request"
 
 #guard decode "[]" = .error "The field \"blocks\" must be an object."
 #guard decode "{\"schema\": \"baroco/0.1\", \"blocks\": []}" =

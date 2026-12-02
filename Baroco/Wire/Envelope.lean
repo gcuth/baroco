@@ -28,6 +28,9 @@ structure Rejection where
   message : String
   deriving DecidableEq, Repr
 
+/-- A rejection for a request that has the right schema id and not the right form. -/
+def badRequest (message : String) : Rejection := ⟨"bad-request", message⟩
+
 /-- A subcommand: a function from the fields of a request to the fields of a result. -/
 abbrev Handler := Json → Except Rejection Json
 

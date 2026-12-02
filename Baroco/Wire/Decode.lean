@@ -1,20 +1,23 @@
-import Lean.Data.Json
+import Baroco.Wire.Envelope
 
 /-!
 # Reading JSON values
 
-A decoder reads a JSON value into a Lean value, or gives a message that names
-the place of the fault and says what must be there. The decoders are strict:
-an object with a field that the decoder does not know is a fault, so a misspelt
-field is not ignored.
+A decoder reads a JSON value into a Lean value, or rejects the request with a
+message that names the place of the fault and says what must be there. The
+decoders are strict: an object with a field that the decoder does not know is
+a fault, so a misspelt field is not ignored.
+
+A fault of the form of a value has the code `bad-request`. The schema files
+describe the same form, so such a request also breaks its schema.
 -/
 
 namespace Baroco.Wire
 
 open Lean (Json)
 
-/-- The result of a decoder: a value, or a message that says how to correct the input. -/
-abbrev Decoded := Except String
+/-- The result of a decoder: a value, or a rejection that says how to correct the request. -/
+abbrev Decoded := Except Rejection
 
 /-- A JSON value and its place in the request. -/
 structure Cursor where
@@ -41,10 +44,11 @@ private def quoted (names : List String) : String :=
 private def subject (path : String) : String :=
   if path.isEmpty then "The request" else s!"The value at \"{path}\""
 
-/-- The message for a value that has the wrong type. -/
-private def mustBe (path expected : String) : String :=
-  if path.isEmpty then s!"The request must be {expected}."
-  else s!"The field \"{path}\" must be {expected}."
+/-- Reject the value at a cursor: the value must be `expected`. -/
+def Cursor.mustBe {α : Type} (cursor : Cursor) (expected : String) : Decoded α :=
+  throw <| badRequest <|
+    if cursor.path.isEmpty then s!"The request must be {expected}."
+    else s!"The field \"{cursor.path}\" must be {expected}."
 
 /-- The fields of the object at a cursor. The object can have only the fields `known`. -/
 def Cursor.object (cursor : Cursor) (known : List String) : Decoded Fields :=
@@ -54,10 +58,10 @@ def Cursor.object (cursor : Cursor) (known : List String) : Decoded Fields :=
     if unknown.isEmpty then pure { path := cursor.path, fields }
     else
       let listed := if cursor.path.isEmpty then "The fields of this subcommand are" else "Its fields are"
-      throw <|
+      throw <| badRequest <|
         s!"{subject cursor.path} has the unknown field{if unknown.length == 1 then "" else "s"} " ++
         s!"{quoted unknown}. {listed}: {quoted known}."
-  | _ => throw (mustBe cursor.path "an object")
+  | _ => cursor.mustBe "an object"
 
 /-- The place of the field `name` of the object at `path`. -/
 private def fieldPath (path name : String) : String :=
@@ -67,7 +71,7 @@ private def fieldPath (path name : String) : String :=
 def Fields.required (fields : Fields) (name : String) : Decoded Cursor :=
   match fields.fields.get? name with
   | some value => pure { path := fieldPath fields.path name, value }
-  | none => throw s!"{subject fields.path} has no field \"{name}\"."
+  | none => throw <| badRequest s!"{subject fields.path} has no field \"{name}\"."
 
 /-- The field `name`, or `none` if the field is absent or `null`. -/
 def Fields.optional (fields : Fields) (name : String) : Option Cursor :=
@@ -79,25 +83,25 @@ def Fields.optional (fields : Fields) (name : String) : Option Cursor :=
 def Cursor.string (cursor : Cursor) : Decoded String :=
   match cursor.value with
   | .str value => pure value
-  | _ => throw (mustBe cursor.path "a string")
+  | _ => cursor.mustBe "a string"
 
 /-- The natural number at a cursor. -/
 def Cursor.nat (cursor : Cursor) : Decoded Nat :=
   match cursor.value.getNat? with
   | .ok value => pure value
-  | .error _ => throw (mustBe cursor.path "a whole number that is not negative")
+  | .error _ => cursor.mustBe "a whole number that is not negative"
 
 /-- The Boolean at a cursor. -/
 def Cursor.bool (cursor : Cursor) : Decoded Bool :=
   match cursor.value with
   | .bool value => pure value
-  | _ => throw (mustBe cursor.path "true or false")
+  | _ => cursor.mustBe "true or false"
 
 /-- The elements of the list at a cursor, each with its place. -/
 def Cursor.array (cursor : Cursor) : Decoded (List Cursor) :=
   match cursor.value with
   | .arr elements => pure <| elements.toList.zipIdx.map fun (value, index) =>
       { path := s!"{cursor.path}[{index}]", value }
-  | _ => throw (mustBe cursor.path "a list")
+  | _ => cursor.mustBe "a list"
 
 end Baroco.Wire

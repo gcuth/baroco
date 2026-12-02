@@ -11,6 +11,9 @@ open Baroco.Wire
 
 deriving instance DecidableEq for Except
 
+/-- The value of a decoder, or the message of its rejection. -/
+def messageOf {α : Type} (decoded : Decoded α) : Except String α := decoded.mapError (·.message)
+
 /-- The JSON value in `text`, or `null` if `text` is not JSON. -/
 def json (text : String) : Json := (Json.parse text).toOption.getD .null
 
@@ -36,12 +39,17 @@ def sample (cursor : Cursor) : Decoded Sample := do
     note := ← (fields.optional "note").mapM (·.string) }
 
 /-- Read a `Sample` from the top of a request. -/
-def top (text : String) : Decoded Sample := sample (Cursor.top (json text))
+def top (text : String) : Except String Sample := messageOf (sample (Cursor.top (json text)))
 
 /-- Read a list of `Sample` from the field `items` of a request. -/
-def nested (text : String) : Decoded (List Sample) := do
+def nested (text : String) : Except String (List Sample) := messageOf do
   let fields ← (Cursor.top (json text)).object ["items"]
   (← (← fields.required "items").array).mapM sample
+
+-- A fault of the form of a value has the code `bad-request`.
+#guard (sample (Cursor.top (json "[1]"))).mapError (·.code) = .error "bad-request"
+#guard (sample (Cursor.top (json "{}"))).mapError (·.code) = .error "bad-request"
+#guard (sample (Cursor.top (json "{\"x\": 1}"))).mapError (·.code) = .error "bad-request"
 
 /-! ## Values that have the right form -/
 

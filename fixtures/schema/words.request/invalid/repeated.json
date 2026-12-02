@@ -1,0 +1,28 @@
+{
+  "schema": "baroco/0.1",
+  "source": "It doesn't follow.\n\nNaïve café — 3.14!\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 18,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 20,
+        "end": 42,
+        "spans": []
+      }
+    ]
+  },
+  "paras": [
+    "p01",
+    "p01"
+  ]
+}

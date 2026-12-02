@@ -29,7 +29,7 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open")
+TOOLS = ("guide", "doc_open", "words")
 """The tools, in the order of the tool list. The order is fixed."""
 
 CALL_SECONDS = 60.0
@@ -206,9 +206,26 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
         store.save_document(workspace, response, draft)
         return result(response)
 
+    @tool
+    async def words(doc: str, paras: list[str]) -> CallToolResult:
+        """Give the word tables of some paragraphs of a document.
+
+        Each line of a table has the number of a word in its paragraph, a tab
+        and the word. An annotation refers to a word by this number. The first
+        word of a paragraph has the number 0.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            paras: The ids of the paragraphs, for example `["p01", "p02"]`.
+
+        """
+        request = {**store.load_version(workspace, doc), "paras": paras}
+        return result(await ask(binary, "words", request))
+
     tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
         "guide": guide,
         "doc_open": doc_open,
+        "words": words,
     }
     for name in TOOLS:
         server.add_tool(tools[name])

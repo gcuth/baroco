@@ -179,3 +179,16 @@ def load_record(root: Path, handle: str, name: str) -> dict[str, JSON]:
         message = f'The version "{handle}" has no record "{name}".'
         raise StoreError(message)
     return cast("dict[str, JSON]", json.loads(path.read_bytes()))
+
+
+def load_version(root: Path, handle: str) -> dict[str, JSON]:
+    """Return the fields of a request that hold a version of a document.
+
+    The fields are `source`, the source text, and `blocks`, the record of
+    layer L0. A subcommand that works on a version reads these two fields.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    return {"source": load_source(root, handle), "blocks": load_record(root, handle, "blocks")}

@@ -207,6 +207,16 @@ def test_load_record_reads_a_layer_record(tmp_path: Path) -> None:
     assert store.load_record(tmp_path, "doc-56f3@v001", "p01.words") == records["p01.words"]
 
 
+def test_load_version_gives_the_source_and_the_blocks(tmp_path: Path) -> None:
+    """The fields of a version are the source text and the record of layer L0."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    assert store.load_version(tmp_path, "doc-56f3@v001") == {
+        "source": text,
+        "blocks": records_of(response)["blocks"],
+    }
+
+
 @pytest.mark.parametrize(
     "handle",
     [

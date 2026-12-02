@@ -76,7 +76,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
     """The tool list is the list of `server.TOOLS`, and each tool says what it does."""
     async with Client(server.build_server(stub(ECHO), workspace)) as client:
         tools = (await client.list_tools()).tools
-    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide", "doc_open"]
+    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide", "doc_open", "words"]
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"
@@ -270,6 +270,35 @@ async def test_a_fault_of_the_workspace_is_a_tool_error(stub: Stub, workspace: P
         result = await client.call_tool("doc_open", {"text": "Another text."})
     assert result.is_error
     assert 'A document with the id "essay-3f9a" exists with another text.' in text_of(result)
+
+
+# ---------------------------------------------------------------- words
+
+
+async def test_words_sends_the_version_and_the_paragraphs(stub: Stub, workspace: Path) -> None:
+    """The request has the source and the blocks record of the version, and the paragraph ids."""
+    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        result = await client.call_tool("words", {"doc": "essay-3f9a@v001", "paras": ["p01"]})
+    assert not result.is_error
+    request = result.structured_content["request"]
+    assert request["source"] == "A b."
+    assert request["blocks"] == store.load_record(workspace, "essay-3f9a@v001", "blocks")
+    assert request["paras"] == ["p01"]
+
+
+async def test_words_refuses_a_handle_that_the_workspace_does_not_have(
+    stub: Stub, workspace: Path
+) -> None:
+    """The error says that the document does not exist, or that the text is not a handle."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        unknown = await client.call_tool("words", {"doc": "essay-3f9a@v001", "paras": ["p01"]})
+        malformed = await client.call_tool("words", {"doc": "../etc", "paras": ["p01"]})
+    assert unknown.is_error
+    assert 'There is no document "essay-3f9a". Call doc_open first.' in text_of(unknown)
+    assert malformed.is_error
+    assert '"../etc" is not a handle.' in text_of(malformed)
 
 
 # ---------------------------------------------------------------- settings

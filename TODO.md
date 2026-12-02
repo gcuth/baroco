@@ -82,7 +82,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.8** (v0.5.0) `doc_open` subcommand, first part: text to blocks and word tables with word counts. Golden tests include appendix C (34 words with the listed ids).
 - [x] **M1.9** (v0.5.1) `store.py`, documents: document id, handle `<doc-id>@v<nnn>`, `meta.json`, `source.md`, `blocks.json`, `pNN.words.json` with the stamps that `baroco` computed (§6.5).
 - [x] **M1.10** (v0.6.0) `doc_open` tool. The response of a subcommand has the field `records` for the workspace: the server stores each record under its name and returns the rest. `guide` recommends `doc_open` as the first call.
-- [ ] **M1.11** `words` subcommand and tool: the word tables of the paragraphs that the caller names, as compact text.
+- [x] **M1.11** (v0.7.0) `words` subcommand and tool: the word tables of the paragraphs that the caller names, as compact text.
 
 ### Findings, end to end
 

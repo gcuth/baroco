@@ -115,6 +115,31 @@ async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None
     assert not (tmp_path / "docs").exists()
 
 
+async def test_words_gives_the_word_tables_of_a_document(tmp_path: Path) -> None:
+    """After `doc_open`, `words` gives the numbered words of the paragraphs that are named."""
+    text = "It doesn't follow.\n\nNaïve café — 3.14!\n"
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        opened = await client.call_tool("doc_open", {"text": text})
+        handle = opened.structured_content["doc"]
+        result = await client.call_tool("words", {"doc": handle, "paras": ["p02", "p01"]})
+        unknown = await client.call_tool("words", {"doc": handle, "paras": ["p07"]})
+    (block,) = result.content
+    assert isinstance(block, TextContent)
+    assert block.text == (
+        "p02\n0\tNaïve\n1\tcafé\n2\t—\n3\t3.14\n4\t!\n"
+        "\n"
+        "p01\n0\tIt\n1\tdoes\n2\tn't\n3\tfollow\n4\t.\n"
+    )
+    assert result.structured_content["paras"][1] == {
+        "id": "p01",
+        "words": ["It", "does", "n't", "follow", "."],
+    }
+    (problem,) = unknown.content
+    assert unknown.is_error
+    assert isinstance(problem, TextContent)
+    assert problem.text.endswith('There is no paragraph "p07". The paragraphs are: p01, p02.')
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

@@ -1,4 +1,4 @@
-import Baroco.Wire.Request
+import Baroco.Wire.Decode
 
 /-!
 # The subcommand `guide`
@@ -44,10 +44,8 @@ private def index (topics : List Topic) : Json :=
 
 /-- The subcommand `guide` for the texts `topics`. -/
 def guide (topics : List Topic) : Wire.Handler := fun request => do
-  let topic ← Wire.fromRequest do
-    let fields ← (Wire.Cursor.top request).object ["topic"]
-    (fields.optional "topic").mapM (·.string)
-  match topic with
+  let fields ← (Wire.Cursor.top request).object ["topic"]
+  match ← (fields.optional "topic").mapM (·.string) with
   | none => pure (index topics)
   | some name =>
     match topics.find? (·.name == name) with

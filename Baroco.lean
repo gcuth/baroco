@@ -1,6 +1,7 @@
 import Baroco.Command
 import Baroco.Command.DocOpen
 import Baroco.Command.Guide
+import Baroco.Command.Words
 import Baroco.Source.Block
 import Baroco.Source.Bytes
 import Baroco.Source.Token
@@ -8,9 +9,9 @@ import Baroco.Version
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli
 import Baroco.Wire.Decode
+import Baroco.Wire.Document
 import Baroco.Wire.Envelope
 import Baroco.Wire.Handle
-import Baroco.Wire.Request
 import Baroco.Wire.Sha256
 import Baroco.Wire.Words
 

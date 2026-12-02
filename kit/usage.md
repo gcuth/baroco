@@ -10,6 +10,7 @@ This build cuts a draft into paragraphs and words. No check is available yet.
 
 1. `doc_open` with the text of the draft, or with the path of its file. The result has the handle of the document, for example `essay-3f9a@v001`.
 2. Give the handle to each later call.
+3. `words` with the handle and some paragraph ids, to see the numbers of the words. An annotation refers to a word by its number.
 
 ## Tools
 
@@ -17,6 +18,7 @@ This build cuts a draft into paragraphs and words. No check is available yet.
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
 | `doc_open` | `text` or `path`; `title` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts |
+| `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 
 ## Words
 

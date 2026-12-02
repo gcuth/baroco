@@ -1,6 +1,5 @@
 import Baroco.Wire.Blocks
 import Baroco.Wire.Handle
-import Baroco.Wire.Request
 import Baroco.Wire.Words
 
 /-!
@@ -24,11 +23,9 @@ def counted (count : Nat) (noun : String) : String :=
 
 /-- The subcommand `doc_open`. -/
 def docOpen : Wire.Handler := fun request => do
-  let (text, title) ← Wire.fromRequest do
-    let fields ← (Wire.Cursor.top request).object ["text", "title"]
-    let text ← (← fields.required "text").string
-    let title ← (fields.optional "title").mapM (·.string)
-    pure (text, title)
+  let fields ← (Wire.Cursor.top request).object ["text", "title"]
+  let text ← (← fields.required "text").string
+  let title ← (fields.optional "title").mapM (·.string)
   let source := text.toList
   let blocks := segment source
   if blocks.isEmpty then

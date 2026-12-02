@@ -1,0 +1,26 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    {
+      "id": "p02",
+      "words": [
+        "Naïve",
+        "café",
+        "—",
+        "3.14",
+        "!"
+      ]
+    },
+    {
+      "id": "p01",
+      "words": [
+        "It",
+        "does",
+        "n't",
+        "follow",
+        "."
+      ]
+    }
+  ],
+  "text": "p02\n0\tNaïve\n1\tcafé\n2\t—\n3\t3.14\n4\t!\n\np01\n0\tIt\n1\tdoes\n2\tn't\n3\tfollow\n4\t.\n"
+}

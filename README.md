@@ -85,6 +85,9 @@ echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Ess
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
 | `doc_open` | `text`, `title` (optional) | the handle of the first version of a document, the word count of each paragraph, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
+
+A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`.
 
 The field `records` of a response holds the layer records for the workspace. The name of a record is the name of its file without `.json`. The MCP server stores these records and does not return them to the client.
 
@@ -149,6 +152,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 | `blocks` | layer L0: the blocks of a source and their typed spans |
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
+| `words.request`, `words.response` | the subcommand `words` |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
 
