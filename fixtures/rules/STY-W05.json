@@ -1,0 +1,62 @@
+{
+  "rule": "STY-W05",
+  "cases": [
+    {
+      "name": "a verb of force",
+      "text": "The objection presses the point.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "presses"
+        }
+      ]
+    },
+    {
+      "name": "a noun of force",
+      "text": "This puts pressure on the view.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "pressure"
+        }
+      ]
+    },
+    {
+      "name": "another verb of force",
+      "text": "The analogy strains under the weight.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "strains"
+        }
+      ]
+    },
+    {
+      "name": "a plain verb",
+      "text": "The objection makes the point.",
+      "hits": []
+    },
+    {
+      "name": "a word that holds a member",
+      "text": "An impression remains.",
+      "hits": []
+    },
+    {
+      "name": "another word that holds a member",
+      "text": "The expression is restrained.",
+      "hits": []
+    }
+  ]
+}

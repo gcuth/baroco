@@ -39,17 +39,69 @@ FINDING_LIMIT = 30
 SEVERITIES = ("error", "warn", "note")
 VERSION = "{{version}}"
 """In a fixture file, this text stands for the version of the executable."""
+TECHNICAL = "If the word is a term of the field, register it as technical."
 CATALOGUE: list[Json] = [
-    {"id": "STY-W02", "title": "Stock vocabulary", "severity": "ban"},
+    {
+        "id": "STY-W01",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "cls": "emphasis-adverb",
+        "repair": "Remove the adverb, or state what the emphasis stands for.",
+    },
+    {
+        "id": "STY-W02",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "cls": "stock",
+        "repair": "Use a plain word, or remove the word.",
+    },
+    {
+        "id": "STY-W03",
+        "title": "Grand noun",
+        "severity": "ban",
+        "cls": "grand-noun",
+        "repair": f"Name the thing itself. {TECHNICAL}",
+        "exempt": True,
+    },
+    {
+        "id": "STY-W05",
+        "title": "Force word",
+        "severity": "ban",
+        "cls": "force-word",
+        "repair": f"Say what one claim does to the other. {TECHNICAL}",
+        "exempt": True,
+    },
+    {
+        "id": "STY-W07",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "cls": "sincerity",
+        "repair": "Remove the marker.",
+    },
     {
         "id": "STY-W08",
         "title": "Intensifiers",
         "severity": "warn",
         "budget": {"limit": 1, "per": 200},
+        "cls": "intensifier",
+        "repair": "Remove the intensifier, or state the degree with a fact.",
     },
-    {"id": "STY-F01", "title": "Em dashes", "severity": "ban", "budget": {"limit": 2}},
+    {
+        "id": "STY-F01",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {"limit": 2},
+        "cls": "em-dash",
+        "repair": "Use a comma, a colon or two sentences.",
+    },
 ]
-"""The style rules of the executable, in the order of the catalogue."""
+"""The style rules of the executable, in the order of the catalogue.
+
+Each rule here bans the members of one class of the lexicon. The fields `cls`,
+`repair` and `exempt` describe the rule for this module; a response does not
+have them. `exempt` says that a word with the register `technical` gives no hit.
+"""
+SHOWN = ("id", "title", "severity", "budget")
 FINDING_SEVERITY = {"ban": "error", "warn": "warn", "note": "note"}
 
 
@@ -181,8 +233,8 @@ def settings_of(lexicon: Json) -> Json:
     return settings
 
 
-def rules_of(lexicon: Json) -> list[Json]:
-    """Return the rules as a response lists them, with the settings of the owner applied."""
+def configured(lexicon: Json) -> list[Json]:
+    """Return the rules of the catalogue with the settings of the owner applied."""
     settings = settings_of(lexicon)
     rules: list[Json] = []
     for rule in CATALOGUE:
@@ -190,6 +242,22 @@ def rules_of(lexicon: Json) -> list[Json]:
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
         rules.append(shown | {"status": "off" if change.get("off") else "run"})
     return rules
+
+
+def rules_of(lexicon: Json) -> list[Json]:
+    """Return the rules as a response lists them, with the settings of the owner applied."""
+    return [
+        {name: rule[name] for name in (*SHOWN, "status") if name in rule}
+        for rule in configured(lexicon)
+    ]
+
+
+def registers_of(lexicon: Json) -> Json:
+    """Return the register of each word: a later document replaces an earlier one."""
+    registers: Json = {}
+    for document in documents_of(lexicon):
+        registers |= document.get("register", {})
+    return registers
 
 
 def budget_text(budget: Json) -> str:
@@ -239,57 +307,67 @@ def quote_of(record: Json, text: str, start: int, stop: int) -> str:
     return text.encode()[begin:end].decode()
 
 
-def stock_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
-    """Return the findings of STY-W02 in text order.
+def hits_of(rule: Json, records: list[Json], lexicon: Json) -> list[tuple[int, int, int]]:
+    """Return the hits of a rule in text order: the number of the paragraph and the span.
 
-    A word gives a hit if its form is a member of the class `stock`. A run of
-    words gives a hit if it is a multiword member of the class. The settings
-    of the owner can turn the rule off, change its severity, or give it a
-    budget; with a budget, only the hits over the budget are findings.
+    A word gives a hit if its form is a member of the class of the rule. A run
+    of words gives a hit if it is a multiword member of the class.
     """
-    rule = rules_of(lexicon)[0]
-    if rule["status"] == "off":
-        return []
-    members = members_of(lexicon, "stock")
+    members = members_of(lexicon, rule["cls"])
     forms = {member for member in members if isinstance(member, str)}
     phrases: list[list[str]] = [member for member in members if isinstance(member, list)]
-    hits: list[tuple[Json, str, int, int]] = []
-    for record, text in zip(records, paras, strict=True):
+    technical = {
+        word for word, register in registers_of(lexicon).items() if register == "technical"
+    }
+    exempt: set[str] = technical if rule.get("exempt") else set()
+    hits: list[tuple[int, int, int]] = []
+    for number, record in enumerate(records):
         lower = [word["form"].lower() for word in record["words"]]
-        spans = [(start, start + 1) for start, form in enumerate(lower) if form in forms]
+        spans = [
+            (start, start + 1)
+            for start, form in enumerate(lower)
+            if form in forms and form not in exempt
+        ]
         spans += [
             (start, start + len(phrase))
             for start in range(len(lower))
             for phrase in phrases
             if lower[start : start + len(phrase)] == phrase
         ]
-        hits += [(record, text, start, stop) for start, stop in sorted(spans)]
+        hits += [(number, start, stop) for start, stop in sorted(spans)]
+    return hits
+
+
+def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
+    """Return the findings of one rule. With a budget, only the hits over the budget count."""
+    hits = hits_of(rule, records, lexicon)
     budget = rule.get("budget")
-    evidence = {"rule": "Stock vocabulary", "why": "class stock"}
+    evidence = {"rule": rule["title"], "why": f"class {rule['cls']}"}
     if budget is not None:
         evidence["budget"] = budget_text(budget)
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
     found: list[Json] = []
-    for number, (record, text, start, stop) in enumerate(hits, 1):
+    for number, (para, start, stop) in enumerate(hits, 1):
         if number <= first:
             continue
-        quote = quote_of(record, text, start, stop)
+        record = records[para]
+        quote = quote_of(record, paras[para], start, stop)
         counted = (
             ""
             if budget is None
-            else (f" This is hit {number} of {len(hits)}; the budget is {budget_text(budget)}.")
+            else f" This is hit {number} of {len(hits)}; the budget is {budget_text(budget)}."
         )
         found.append(
             {
-                "key": finding_key("STY-W02", record["para"], [start, stop], evidence),
-                "check": "STY-W02",
+                "key": finding_key(rule["id"], record["para"], [start, stop], evidence),
+                "check": rule["id"],
                 "severity": FINDING_SEVERITY[rule["severity"]],
                 "para": record["para"],
                 "span": [start, stop],
                 "quote": quote,
-                "message": f'Stock vocabulary: "{quote}" (class stock).{counted}',
+                "message": f'{rule["title"]}: "{quote}" ({evidence["why"]}).{counted}',
                 "evidence": evidence,
-                "repairs": ["Use a plain word, or remove the word."],
+                "repairs": [rule["repair"]],
                 "readers": [],
                 "flags": [],
                 "blame": "open",
@@ -297,6 +375,22 @@ def stock_findings(records: list[Json], paras: list[str], lexicon: Json) -> list
             }
         )
     return found
+
+
+def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
+    """Return the findings of the rules that are not off, in text order.
+
+    The order is by paragraph, then by the first word, then by the word after
+    the last word, then by the id of the rule.
+    """
+    order = {record["para"]: number for number, record in enumerate(records)}
+    found = [
+        item
+        for rule in configured(lexicon)
+        if rule["status"] == "run"
+        for item in rule_findings(rule, records, paras, lexicon)
+    ]
+    return sorted(found, key=lambda item: (order[item["para"]], *item["span"], item["check"]))
 
 
 def inactive_lines(lexicon: Json) -> list[str]:
@@ -313,7 +407,7 @@ def style(
     records: list[Json], paras: list[str], lexicon: Json, log: list[Json]
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules."""
-    found, new = recorded(stock_findings(records, paras, lexicon), log)
+    found, new = recorded(style_findings(records, paras, lexicon), log)
     still_open = sum(1 for item in found if item["status"] == "open")
     rules = rules_of(lexicon)
     ran = sum(1 for rule in rules if rule["status"] == "run")
@@ -459,7 +553,7 @@ def report_markdown(
 def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
     """Return the response of `report` with the lowest severity `note`."""
     blocks, records = layers(draft.source, draft.paras, draft.splits)
-    found, new = recorded(stock_findings(records, draft.paras, lexicon), log)
+    found, new = recorded(style_findings(records, draft.paras, lexicon), log)
     if form == "markdown":
         text = report_markdown(handle, draft, found, log, lexicon)
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
@@ -533,6 +627,19 @@ LOUD_LOG: list[Json] = [
     {"finding": "F-0002", "status": "waived", "blame": "text", "reason": "A French word."},
 ]
 LOUDER = lexicon_of(stock=["follow", "café", "naïve"])
+# A lexicon where several rules give hits in the two-paragraph document, some at one word.
+SEVERAL: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "stock": ["follow", ["naïve", "café"]],
+            "grand-noun": ["café", "naïve"],
+            "sincerity": ["naïve"],
+            "intensifier": ["it", "does"],
+            "em-dash": ["—"],
+        },
+    }
+}
 # The house lexicon makes stock vocabulary a note with a budget of 1; the local lexicon turns
 # the intensifier rule off and changes the budget of the em dash rule.
 SETTINGS: Json = {
@@ -662,6 +769,23 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "unknown-rule",
                 'The field "lexicon.base.rules" has the rule id "STY-X99". No rule has this id.',
+            ),
+        ),
+        ("style_check", "several-rules-in-text-order"): (
+            version(SEVERAL),
+            style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS),
+        ),
+        ("style_check", "technical-use-is-exempt"): (
+            version(
+                SEVERAL
+                | {"local": {"schema": SCHEMA, "cls": {}, "register": {"café": "technical"}}}
+            ),
+            style_check(
+                TWO_SOURCE,
+                TWO,
+                SEVERAL
+                | {"local": {"schema": SCHEMA, "cls": {}, "register": {"café": "technical"}}},
+                TWO_SPLITS,
             ),
         ),
         ("style_check", "log-keeps-ids-and-states"): (

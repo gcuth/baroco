@@ -99,7 +99,8 @@ def settings : Settings :=
 #guard starts Pack.styF01 "One — two — three — four --- five." = [5, 7]
 #guard starts Pack.styF01 "One — two — three." = []
 #guard (Pack.styF01.severity, Pack.styF01.budget) = (.ban, some (.count 2))
-#guard (Style.rules.map (·.id)) = ["STY-W02", "STY-W08", "STY-F01"]
+#guard (Style.rules.map (·.id)) =
+  ["STY-W01", "STY-W02", "STY-W03", "STY-W05", "STY-W07", "STY-W08", "STY-F01"]
 
 /-! ## The kernel evaluates a rule with a budget -/
 

@@ -1,0 +1,351 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 6 findings from 7 rules.\nF-0001 STY-W08 warn p01 [1, 2): Intensifiers: \"does\" (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W03 error p02 [0, 1): Grand noun: \"Naïve\" (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1): Sincerity marker: \"Naïve\" (class sincerity).\nF-0005 STY-W02 error p02 [0, 2): Stock vocabulary: \"Naïve café\" (class stock).\nF-0006 STY-W03 error p02 [1, 2): Grand noun: \"café\" (class grand-noun).",
+  "findings": [
+    {
+      "key": "bb44c71aac73054f",
+      "check": "STY-W08",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "does",
+      "message": "Intensifiers: \"does\" (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
+      "evidence": {
+        "rule": "Intensifiers",
+        "why": "class intensifier",
+        "budget": "1 for each 200 words"
+      },
+      "repairs": [
+        "Remove the intensifier, or state the degree with a fact."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "follow",
+      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "f8800a2514509568",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Grand noun: \"Naïve\" (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "a123e8dab99e3d6c",
+      "check": "STY-W07",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Sincerity marker: \"Naïve\" (class sincerity).",
+      "evidence": {
+        "rule": "Sincerity marker",
+        "why": "class sincerity"
+      },
+      "repairs": [
+        "Remove the marker."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "1caef01641af37c6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Naïve café",
+      "message": "Stock vocabulary: \"Naïve café\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "9cbcf855c3a61968",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Grand noun: \"café\" (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "findings_total": 6,
+  "append": [
+    {
+      "key": "bb44c71aac73054f",
+      "check": "STY-W08",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "does",
+      "message": "Intensifiers: \"does\" (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
+      "evidence": {
+        "rule": "Intensifiers",
+        "why": "class intensifier",
+        "budget": "1 for each 200 words"
+      },
+      "repairs": [
+        "Remove the intensifier, or state the degree with a fact."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "follow",
+      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "f8800a2514509568",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Grand noun: \"Naïve\" (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "a123e8dab99e3d6c",
+      "check": "STY-W07",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Sincerity marker: \"Naïve\" (class sincerity).",
+      "evidence": {
+        "rule": "Sincerity marker",
+        "why": "class sincerity"
+      },
+      "repairs": [
+        "Remove the marker."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "1caef01641af37c6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Naïve café",
+      "message": "Stock vocabulary: \"Naïve café\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "9cbcf855c3a61968",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Grand noun: \"café\" (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

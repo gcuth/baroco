@@ -144,9 +144,15 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 
 | Rule | Title | Pack | Needs | Severity | Budget | Detection |
 |---|---|---|---|---|---|---|
+| `STY-W01` | Emphasis adverb | `tropes` | words | ban | none | class `emphasis-adverb` |
 | `STY-W02` | Stock vocabulary | `tropes` | words | ban | none | class `stock` |
+| `STY-W03` | Grand noun | `tropes` | words | ban | none | class `grand-noun`, without the words with the register `technical` |
+| `STY-W05` | Force word | `tropes` | words | ban | none | class `force-word`, without the words with the register `technical` |
+| `STY-W07` | Sincerity marker | `tropes` | words | ban | none | class `sincerity` |
 | `STY-W08` | Intensifiers | `tropes` | words | warn | 1 for each 200 words | class `intensifier` |
 | `STY-F01` | Em dashes | `format` | words | ban | 2 for each document | class `em-dash` |
+
+The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.
 
 The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the field `rules`:
 

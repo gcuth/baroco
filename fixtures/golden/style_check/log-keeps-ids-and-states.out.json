@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 3 findings from 3 rules; 2 open.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock). [waived]",
+  "text": "Style: 3 findings from 7 rules; 2 open.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock). [waived]",
   "findings": [
     {
       "key": "e69db2143b3ea275",
@@ -104,8 +104,32 @@
   ],
   "rules": [
     {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
       "id": "STY-W02",
       "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
       "severity": "ban",
       "status": "run"
     },

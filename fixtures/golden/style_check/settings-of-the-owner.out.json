@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 2 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nSTY-W08 is off.",
+  "text": "Style: 2 findings from 6 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nSTY-W08 is off.",
   "findings": [
     {
       "key": "491742b81cdb6b46",
@@ -108,12 +108,36 @@
   ],
   "rules": [
     {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
       "id": "STY-W02",
       "title": "Stock vocabulary",
       "severity": "note",
       "budget": {
         "limit": 1
       },
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
       "status": "run"
     },
     {

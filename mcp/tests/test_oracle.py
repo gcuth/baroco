@@ -59,7 +59,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         ("F-0002", "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 3 rules; 2 open.")
+    assert response["text"].startswith("Style: 3 findings from 7 rules; 2 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -102,10 +102,32 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
         "This is hit 2 of 3; the budget is 1 for each document."
     )
     assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
+        ("STY-W01", "ban", "run"),
         ("STY-W02", "note", "run"),
+        ("STY-W03", "ban", "run"),
+        ("STY-W05", "ban", "run"),
+        ("STY-W07", "ban", "run"),
         ("STY-W08", "warn", "off"),
         ("STY-F01", "warn", "run"),
     ]
-    assert response["rules"][2]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 2 findings from 2 rules."
+    assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
+    assert response["text"].splitlines()[0] == "Style: 2 findings from 6 rules."
     assert response["text"].splitlines()[-1] == "STY-W08 is off."
+
+
+def test_oracle_orders_the_findings_of_several_rules() -> None:
+    """Findings are in text order; at one word, by the end of the span and then by the rule."""
+    _, response = CASES["style_check", "several-rules-in-text-order"]
+    assert [(item["check"], item["para"], item["span"]) for item in response["findings"]] == [
+        ("STY-W08", "p01", [1, 2]),
+        ("STY-W02", "p01", [3, 4]),
+        ("STY-W03", "p02", [0, 1]),
+        ("STY-W07", "p02", [0, 1]),
+        ("STY-W02", "p02", [0, 2]),
+        ("STY-W03", "p02", [1, 2]),
+    ]
+    _, exempt = CASES["style_check", "technical-use-is-exempt"]
+    assert ("STY-W03", "café") not in [
+        (item["check"], item["quote"]) for item in exempt["findings"]
+    ]
+    assert len(exempt["findings"]) == len(response["findings"]) - 1

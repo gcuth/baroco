@@ -69,6 +69,36 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 #guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
 #guard startsWith [] []
 
+/-! ## The exemption of a technical use -/
+
+/-- A document where `framework` is a grand noun, with the register `register` if there is one. -/
+def grand (text : String) (register : Option Register) : Doc :=
+  Doc.of (segment text.toList)
+    { classes := [("grand-noun", ["framework", "paradigm"])],
+      register := (register.map fun value => ("framework", value)).toList }
+
+#guard (Pack.styW03.detect (grand "A framework and a paradigm." none)).map (·.span.start) = [1, 4]
+-- A word with the register `technical` gives no hit; another register does not exempt.
+#guard (Pack.styW03.detect (grand "A Framework and a paradigm." (some .technical))).map
+    (·.span.start) = [4]
+#guard (Pack.styW03.detect (grand "A framework and a paradigm." (some .rare))).map
+    (·.span.start) = [1, 4]
+-- A rule with no exemption does not read the register.
+#guard (lexical "grand-noun" (grand "A framework." (some .technical))).length = 1
+#guard (lexicalNonTechnical "grand-noun" (grand "A framework." (some .technical))).length = 0
+
+/-! ## Findings at one word are in a fixed order -/
+
+/-- The checks and spans of the findings of two classes that overlap. -/
+def overlapping : List (String × Nat × Nat) :=
+  let lexicon : Lexicon :=
+    { classes := [("stock", [.form "it", .phrase ["it", "is"]]), ("sincerity", [.form "it"])] }
+  (findings [Pack.styW07, Pack.styW02] (Doc.of (segment "It is so.".toList) lexicon)).filterMap
+    fun finding => finding.place.map fun place => (finding.check, place.span.start, place.span.stop)
+
+-- By the first word, then by the word after the last word, then by the check id.
+#guard overlapping = [("STY-W02", 0, 1), ("STY-W07", 0, 1), ("STY-W02", 0, 2)]
+
 /-! ## STY-W02: stock vocabulary -/
 
 -- Hits.
@@ -87,8 +117,8 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 
 /-! ## Findings of a rule -/
 
-/-- The findings of the rules of the pack in a text. -/
-def found (text : String) : List Finding := findings Pack.tropes (doc text)
+/-- The findings of stock vocabulary in a text. -/
+def found (text : String) : List Finding := findings [Pack.styW02] (doc text)
 
 #guard found "We delve into the question." =
   [{ check := "STY-W02", severity := .error, place := some ⟨⟨1⟩, ⟨1, 2⟩⟩,
@@ -114,7 +144,7 @@ elaborator does not.
 example : (Pack.styW02.detect (Doc.of (segment ['w', 'e', ' ', 'D', 'e', 'l', 'v', 'e'])
     { classes := [("stock", ["delve"])] })).map (·.span.start) = [1] := by decide +kernel
 
-example : (findings Pack.tropes (Doc.of (segment ['n', 'o', ' ', 'h', 'i', 't'])
+example : (findings [Pack.styW02] (Doc.of (segment ['n', 'o', ' ', 'h', 'i', 't'])
     { classes := [("stock", ["delve"])] })) = [] := by decide +kernel
 
 end BarocoTest.Style.Lexical

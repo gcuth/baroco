@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 3 rules.\nF-0001 STY-W02 error p01 [0, 3): Stock vocabulary: \"It doesn't\" (class stock).\nF-0002 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
+  "text": "Style: 2 findings from 7 rules.\nF-0001 STY-W02 error p01 [0, 3): Stock vocabulary: \"It doesn't\" (class stock).\nF-0002 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
   "findings": [
     {
       "key": "cf3a29bddcd57cca",
@@ -104,8 +104,32 @@
   ],
   "rules": [
     {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
       "id": "STY-W02",
       "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
       "severity": "ban",
       "status": "run"
     },

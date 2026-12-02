@@ -1,0 +1,70 @@
+{
+  "rule": "STY-W07",
+  "cases": [
+    {
+      "name": "a marker at the start",
+      "text": "Honestly, the argument fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Honestly"
+        }
+      ]
+    },
+    {
+      "name": "a marker of three words",
+      "text": "It is, to be honest, a weak reply.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "to be honest"
+        }
+      ]
+    },
+    {
+      "name": "two markers",
+      "text": "The claim is genuinely new and, frankly, odd.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "genuinely"
+        },
+        {
+          "para": "p01",
+          "span": [
+            7,
+            8
+          ],
+          "quote": "frankly"
+        }
+      ]
+    },
+    {
+      "name": "no marker",
+      "text": "The argument fails.",
+      "hits": []
+    },
+    {
+      "name": "an adjective with the same stem",
+      "text": "An honest reply is rare.",
+      "hits": []
+    },
+    {
+      "name": "words of a marker with another end",
+      "text": "He wants to be heard.",
+      "hits": []
+    }
+  ]
+}

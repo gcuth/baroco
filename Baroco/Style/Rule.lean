@@ -162,17 +162,24 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
     (hits.zipIdx.drop (budget.allowed doc.wordCount)).map fun (hit, index) =>
       rule.finding doc (some (index + 1, hits.length, budget)) hit
 
-/-- Put a finding into a list that is in order of the first word, then of the check id. -/
+/-- Is the finding `first` before the finding `second` in one paragraph? The order is by
+the first word, then by the word after the last word, then by the check id. -/
+private def isBefore (first second : Finding) : Bool :=
+  let start (f : Finding) : Nat := (f.place.map (·.span.start)).getD 0
+  let stop (f : Finding) : Nat := (f.place.map (·.span.stop)).getD 0
+  start first < start second ||
+  (start first == start second &&
+    (stop first < stop second || (stop first == stop second && first.check < second.check)))
+
+/-- Put a finding into a list that is in the order of `isBefore`. -/
 private def insertFinding (finding : Finding) : List Finding → List Finding
   | [] => [finding]
   | other :: rest =>
-    let start (f : Finding) : Nat := (f.place.map (·.span.start)).getD 0
-    if start finding < start other || (start finding == start other && finding.check < other.check)
-    then finding :: other :: rest
+    if isBefore finding other then finding :: other :: rest
     else other :: insertFinding finding rest
 
 /-- The findings of some rules in a document, in text order: by paragraph, then by the first
-word, then by the check id. -/
+word, then by the word after the last word, then by the check id. -/
 def findings (rules : List Rule) (doc : Doc) : List Finding :=
   let all := rules.flatMap (·.findings doc)
   doc.paras.flatMap fun para =>

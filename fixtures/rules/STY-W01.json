@@ -1,0 +1,70 @@
+{
+  "rule": "STY-W01",
+  "cases": [
+    {
+      "name": "an adverb of the class",
+      "text": "The view is deeply wrong.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "deeply"
+        }
+      ]
+    },
+    {
+      "name": "at the start of a sentence",
+      "text": "Arguably, the premise fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Arguably"
+        }
+      ]
+    },
+    {
+      "name": "two adverbs",
+      "text": "It changes the debate fundamentally and quietly.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            5
+          ],
+          "quote": "fundamentally"
+        },
+        {
+          "para": "p01",
+          "span": [
+            6,
+            7
+          ],
+          "quote": "quietly"
+        }
+      ]
+    },
+    {
+      "name": "no adverb",
+      "text": "The view is wrong.",
+      "hits": []
+    },
+    {
+      "name": "an adjective with the same stem",
+      "text": "The deep well was quiet.",
+      "hits": []
+    },
+    {
+      "name": "a noun and a verb with the same stem",
+      "text": "A remark about what they argue.",
+      "hits": []
+    }
+  ]
+}

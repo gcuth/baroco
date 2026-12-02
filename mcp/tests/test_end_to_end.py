@@ -157,7 +157,7 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     (block,) = checked.content
     assert isinstance(block, TextContent)
     assert block.text.splitlines() == [
-        "Style: 1 finding from 3 rules.",
+        "Style: 1 finding from 7 rules.",
         'F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: "delve" (class stock).',
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
@@ -236,6 +236,26 @@ async def test_report_gives_every_finding_with_its_decision(tmp_path: Path) -> N
     }
     assert content["waivers"] == [{"finding": "F-0002", "reason": "A quoted word."}]
     assert unknown.is_error
+
+
+async def test_a_technical_term_of_the_local_lexicon_is_exempt(tmp_path: Path) -> None:
+    """A word that the local lexicon registers as technical is not a grand noun any more."""
+    text = "The framework explains the paradigm."
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        before = await client.call_tool("doc_open", {"text": text})
+        local = tmp_path / "lexicon" / "local.json"
+        local.parent.mkdir()
+        local.write_text(
+            json.dumps({"schema": "baroco/0.1", "cls": {}, "register": {"framework": "technical"}}),
+            encoding="utf-8",
+        )
+        after = await client.call_tool("style_check", {"doc": before.structured_content["doc"]})
+    assert [item["quote"] for item in before.structured_content["findings"]] == [
+        "framework",
+        "paradigm",
+    ]
+    assert [item["quote"] for item in after.structured_content["findings"]] == ["paradigm"]
+    assert after.structured_content["findings"][0]["id"] == "F-0002"
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

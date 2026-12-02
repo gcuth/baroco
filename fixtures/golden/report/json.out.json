@@ -104,8 +104,32 @@
     "document": [],
     "rules": [
       {
+        "id": "STY-W01",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
         "id": "STY-W02",
         "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W03",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W05",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W07",
+        "title": "Sincerity marker",
         "severity": "ban",
         "status": "run"
       },

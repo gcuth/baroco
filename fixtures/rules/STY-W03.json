@@ -1,0 +1,70 @@
+{
+  "rule": "STY-W03",
+  "cases": [
+    {
+      "name": "a grand noun",
+      "text": "The landscape of the debate has changed.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "landscape"
+        }
+      ]
+    },
+    {
+      "name": "two grand nouns",
+      "text": "A new paradigm and a rich tapestry.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "paradigm"
+        },
+        {
+          "para": "p01",
+          "span": [
+            6,
+            7
+          ],
+          "quote": "tapestry"
+        }
+      ]
+    },
+    {
+      "name": "a plural",
+      "text": "These frameworks explain it.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "frameworks"
+        }
+      ]
+    },
+    {
+      "name": "plain nouns",
+      "text": "The debate has changed.",
+      "hits": []
+    },
+    {
+      "name": "a word that only starts like a member",
+      "text": "The frame of the picture works.",
+      "hits": []
+    },
+    {
+      "name": "an adjective with the same stem",
+      "text": "A paradigmatic case.",
+      "hits": []
+    }
+  ]
+}
