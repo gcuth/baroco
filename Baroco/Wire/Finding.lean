@@ -10,8 +10,12 @@ the source, and gives each finding a key.
 
 The key is the same when the same check gives the same finding again, so the
 workspace can keep one id and one disposition for it. The check, the place,
-the readers and the evidence make the key. The message and the severity do
-not, so a change of wording keeps the key.
+the quoted words, the readers and the evidence make the key. The message and
+the severity do not, so a change of wording keeps the key.
+
+A paragraph keeps its id in a later version of a document. The quoted words
+are in the key, so a decision about a finding does not go to other words at
+the same place of the paragraph.
 -/
 
 namespace Baroco.Wire
@@ -43,15 +47,23 @@ end Baroco.Wire
 namespace Baroco.Report
 
 open Lean (Json)
+open Baroco.Source
+
+/-- The fields that give the place of a finding and its quote: the words of the place, cut
+from the blocks `blocks` of the document. A finding with no place has none of them. -/
+def Finding.placed (finding : Finding) (blocks : List Block) : List (String × Json) :=
+  match finding.place with
+  | some place =>
+    Wire.placeFields place ++ ((quote blocks place).map fun text => ("quote", (text : Json))).toList
+  | none => []
 
 /-- The key of a finding: 16 hexadecimal digits that are the same when the same check gives
-the same finding again. -/
-def Finding.key (finding : Finding) : String :=
+the same finding again. `blocks` are the blocks of the document. -/
+def Finding.key (finding : Finding) (blocks : List Block) : String :=
   let identity := Json.mkObj <|
     [("check", (finding.check : Json)),
      ("readers", Wire.textsJson finding.readers),
-     ("evidence", Wire.evidenceJson finding)] ++
-    (finding.place.map Wire.placeFields).getD []
+     ("evidence", Wire.evidenceJson finding)] ++ finding.placed blocks
   String.ofList ((Wire.sha256 identity.compress).toList.take 16)
 
 end Baroco.Report
@@ -65,12 +77,8 @@ open Baroco.Report
 /-- The record of a finding. `blocks` are the blocks of the document: the quote of the
 finding is cut from them. A new finding is open, and nothing is blamed yet. -/
 def encodeFinding (blocks : List Block) (finding : Finding) : Json :=
-  let placed := match finding.place with
-    | some place =>
-      placeFields place ++ ((quote blocks place).map fun text => ("quote", (text : Json))).toList
-    | none => []
   Json.mkObj <|
-    [("key", (finding.key : Json)),
+    [("key", (finding.key blocks : Json)),
      ("check", finding.check),
      ("severity", finding.severity.toString),
      ("message", finding.message),
@@ -79,6 +87,6 @@ def encodeFinding (blocks : List Block) (finding : Finding) : Json :=
      ("readers", textsJson finding.readers),
      ("flags", textsJson finding.flags),
      ("blame", "open"),
-     ("status", "open")] ++ placed
+     ("status", "open")] ++ finding.placed blocks
 
 end Baroco.Wire

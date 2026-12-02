@@ -409,7 +409,7 @@
   },
   "findings": [
     {
-      "key": "6bc278cb3e6c453a",
+      "key": "8404dac71ff43357",
       "check": "STY-T05",
       "severity": "warn",
       "para": "p01",
@@ -417,6 +417,7 @@
         0,
         1
       ],
+      "quote": "Clearly",
       "message": "Asserted obviousness (class obvious).",
       "evidence": {
         "rule": "Asserted obviousness",
@@ -429,11 +430,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Clearly",
       "id": "F-0001"
     },
     {
-      "key": "eb451466ec4d6a50",
+      "key": "4bdf256f978eb904",
       "check": "STY-W04",
       "severity": "error",
       "para": "p01",
@@ -441,6 +441,7 @@
         4,
         9
       ],
+      "quote": "does a lot of work",
       "message": "Doing work (a form of \"do\" before \"work\").",
       "evidence": {
         "rule": "Doing work",
@@ -453,11 +454,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "does a lot of work",
       "id": "F-0002"
     },
     {
-      "key": "3e165fce1aadc418",
+      "key": "3662b0bc35141e57",
       "check": "STY-W06",
       "severity": "error",
       "para": "p01",
@@ -465,6 +465,7 @@
         11,
         13
       ],
+      "quote": "serves as",
       "message": "Copula substitute (class copula-substitute).",
       "evidence": {
         "rule": "Copula substitute",
@@ -477,11 +478,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "serves as",
       "id": "F-0003"
     },
     {
-      "key": "c04d3d846f57afec",
+      "key": "9f534f4328af3942",
       "check": "STY-T06",
       "severity": "error",
       "para": "p01",
@@ -489,6 +489,7 @@
         14,
         16
       ],
+      "quote": "key factor",
       "message": "Inflated stakes (class significance before class vague).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -501,11 +502,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "key factor",
       "id": "F-0004"
     },
     {
-      "key": "7bc5ea0b7f6a624e",
+      "key": "a91efc547d140862",
       "check": "STY-T06",
       "severity": "error",
       "para": "p01",
@@ -513,6 +513,7 @@
         18,
         20
       ],
+      "quote": "broader trend",
       "message": "Inflated stakes (class scope before class trend).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -525,14 +526,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "broader trend",
       "id": "F-0005"
     }
   ],
   "findings_total": 5,
   "append": [
     {
-      "key": "6bc278cb3e6c453a",
+      "key": "8404dac71ff43357",
       "check": "STY-T05",
       "severity": "warn",
       "para": "p01",
@@ -540,6 +540,7 @@
         0,
         1
       ],
+      "quote": "Clearly",
       "message": "Asserted obviousness (class obvious).",
       "evidence": {
         "rule": "Asserted obviousness",
@@ -552,11 +553,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Clearly",
       "id": "F-0001"
     },
     {
-      "key": "eb451466ec4d6a50",
+      "key": "4bdf256f978eb904",
       "check": "STY-W04",
       "severity": "error",
       "para": "p01",
@@ -564,6 +564,7 @@
         4,
         9
       ],
+      "quote": "does a lot of work",
       "message": "Doing work (a form of \"do\" before \"work\").",
       "evidence": {
         "rule": "Doing work",
@@ -576,11 +577,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "does a lot of work",
       "id": "F-0002"
     },
     {
-      "key": "3e165fce1aadc418",
+      "key": "3662b0bc35141e57",
       "check": "STY-W06",
       "severity": "error",
       "para": "p01",
@@ -588,6 +588,7 @@
         11,
         13
       ],
+      "quote": "serves as",
       "message": "Copula substitute (class copula-substitute).",
       "evidence": {
         "rule": "Copula substitute",
@@ -600,11 +601,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "serves as",
       "id": "F-0003"
     },
     {
-      "key": "c04d3d846f57afec",
+      "key": "9f534f4328af3942",
       "check": "STY-T06",
       "severity": "error",
       "para": "p01",
@@ -612,6 +612,7 @@
         14,
         16
       ],
+      "quote": "key factor",
       "message": "Inflated stakes (class significance before class vague).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -624,11 +625,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "key factor",
       "id": "F-0004"
     },
     {
-      "key": "7bc5ea0b7f6a624e",
+      "key": "a91efc547d140862",
       "check": "STY-T06",
       "severity": "error",
       "para": "p01",
@@ -636,6 +636,7 @@
         18,
         20
       ],
+      "quote": "broader trend",
       "message": "Inflated stakes (class scope before class trend).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -648,7 +649,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "broader trend",
       "id": "F-0005"
     }
   ],

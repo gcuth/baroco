@@ -710,7 +710,7 @@
   },
   "findings": [
     {
-      "key": "0d4a580942b92395",
+      "key": "30d2593e6c22e8c0",
       "check": "STY-S02",
       "severity": "error",
       "para": "p01",
@@ -718,6 +718,7 @@
         0,
         12
       ],
+      "quote": "Not a bug. Not a feature. A design flaw.",
       "message": "Countdown of denials (2 sentences that open with a denial, then a short sentence).",
       "evidence": {
         "rule": "Countdown of denials",
@@ -730,11 +731,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Not a bug. Not a feature. A design flaw.",
       "id": "F-0001"
     },
     {
-      "key": "8a4e65cf3dc6153a",
+      "key": "7c905c6f8ad90106",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -742,6 +742,7 @@
         4,
         8
       ],
+      "quote": "Not a feature.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 2 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -755,11 +756,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Not a feature.",
       "id": "F-0002"
     },
     {
-      "key": "7aadb167a520a184",
+      "key": "d18d32721375e4f0",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -767,6 +767,7 @@
         8,
         12
       ],
+      "quote": "A design flaw.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 3 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -780,11 +781,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "A design flaw.",
       "id": "F-0003"
     },
     {
-      "key": "6be8a34b9d5233db",
+      "key": "17fd8ba211cfa906",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -792,6 +792,7 @@
         12,
         17
       ],
+      "quote": "Why does this matter?",
       "message": "Short sentence for effect (a sentence of 4 words). This is hit 4 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -805,11 +806,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Why does this matter?",
       "id": "F-0004"
     },
     {
-      "key": "6a6010d42f60818a",
+      "key": "6ed80cc26d67ca38",
       "check": "STY-S03",
       "severity": "error",
       "para": "p01",
@@ -817,6 +817,7 @@
         12,
         21
       ],
+      "quote": "Why does this matter? Because it does.",
       "message": "Question answered at once (a question, then a sentence of at most 8 words).",
       "evidence": {
         "rule": "Question answered at once",
@@ -829,11 +830,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Why does this matter? Because it does.",
       "id": "F-0005"
     },
     {
-      "key": "8d16efe7ca4d065b",
+      "key": "e75bbd884f63b82d",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -841,6 +841,7 @@
         17,
         21
       ],
+      "quote": "Because it does.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 5 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -854,11 +855,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Because it does.",
       "id": "F-0006"
     },
     {
-      "key": "6ab00f7c619f7163",
+      "key": "61d23c35f0ec9217",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -866,6 +866,7 @@
         0,
         4
       ],
+      "quote": "We need time.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 6 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -879,11 +880,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need time.",
       "id": "F-0007"
     },
     {
-      "key": "9c294bb5d9936b32",
+      "key": "563bb7b5f86767a5",
       "check": "STY-S04",
       "severity": "error",
       "para": "p02",
@@ -891,6 +891,7 @@
         0,
         12
       ],
+      "quote": "We need time. We need money. We need luck.",
       "message": "Repeated openings (3 sentences open with \"we need\").",
       "evidence": {
         "rule": "Repeated openings",
@@ -903,11 +904,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need time. We need money. We need luck.",
       "id": "F-0008"
     },
     {
-      "key": "3d88f48a95a7e1fd",
+      "key": "bfb24bff352e9477",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -915,6 +915,7 @@
         4,
         8
       ],
+      "quote": "We need money.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 7 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -928,11 +929,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need money.",
       "id": "F-0009"
     },
     {
-      "key": "4ec4489cdb8f6118",
+      "key": "f9686381fcd1886e",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -940,6 +940,7 @@
         8,
         12
       ],
+      "quote": "We need luck.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 8 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -953,11 +954,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need luck.",
       "id": "F-0010"
     },
     {
-      "key": "8c9fdadfa310ceec",
+      "key": "173ac8e718915baa",
       "check": "STY-S05",
       "severity": "warn",
       "para": "p02",
@@ -965,6 +965,7 @@
         12,
         21
       ],
+      "quote": "We came; we saw; we left.",
       "message": "Triad or semicolon chain (2 semicolons in one sentence).",
       "evidence": {
         "rule": "Triad or semicolon chain",
@@ -977,11 +978,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We came; we saw; we left.",
       "id": "F-0011"
     },
     {
-      "key": "c82b4cc7f55c8a9f",
+      "key": "7bd3d820f6e905b7",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -989,6 +989,7 @@
         0,
         5
       ],
+      "quote": "First, we plan.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 9 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1002,11 +1003,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "First, we plan.",
       "id": "F-0012"
     },
     {
-      "key": "d9ba54564da4e389",
+      "key": "ed7a6b77324637ed",
       "check": "STY-P03",
       "severity": "warn",
       "para": "p03",
@@ -1014,6 +1014,7 @@
         0,
         15
       ],
+      "quote": "First, we plan. Second, we build. Third, we test.",
       "message": "List written as prose (3 sentences open with an ordinal).",
       "evidence": {
         "rule": "List written as prose",
@@ -1026,11 +1027,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "First, we plan. Second, we build. Third, we test.",
       "id": "F-0013"
     },
     {
-      "key": "24e935cad44f4633",
+      "key": "fcea70b16d5d51e6",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -1038,6 +1038,7 @@
         5,
         10
       ],
+      "quote": "Second, we build.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 10 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1051,11 +1052,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Second, we build.",
       "id": "F-0014"
     },
     {
-      "key": "007b51b9a2543fa5",
+      "key": "64e461580e3c8a07",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -1063,6 +1063,7 @@
         10,
         15
       ],
+      "quote": "Third, we test.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 11 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1076,7 +1077,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Third, we test.",
       "id": "F-0015"
     },
     {
@@ -1101,7 +1101,7 @@
   "findings_total": 16,
   "append": [
     {
-      "key": "0d4a580942b92395",
+      "key": "30d2593e6c22e8c0",
       "check": "STY-S02",
       "severity": "error",
       "para": "p01",
@@ -1109,6 +1109,7 @@
         0,
         12
       ],
+      "quote": "Not a bug. Not a feature. A design flaw.",
       "message": "Countdown of denials (2 sentences that open with a denial, then a short sentence).",
       "evidence": {
         "rule": "Countdown of denials",
@@ -1121,11 +1122,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Not a bug. Not a feature. A design flaw.",
       "id": "F-0001"
     },
     {
-      "key": "8a4e65cf3dc6153a",
+      "key": "7c905c6f8ad90106",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -1133,6 +1133,7 @@
         4,
         8
       ],
+      "quote": "Not a feature.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 2 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1146,11 +1147,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Not a feature.",
       "id": "F-0002"
     },
     {
-      "key": "7aadb167a520a184",
+      "key": "d18d32721375e4f0",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -1158,6 +1158,7 @@
         8,
         12
       ],
+      "quote": "A design flaw.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 3 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1171,11 +1172,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "A design flaw.",
       "id": "F-0003"
     },
     {
-      "key": "6be8a34b9d5233db",
+      "key": "17fd8ba211cfa906",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -1183,6 +1183,7 @@
         12,
         17
       ],
+      "quote": "Why does this matter?",
       "message": "Short sentence for effect (a sentence of 4 words). This is hit 4 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1196,11 +1197,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Why does this matter?",
       "id": "F-0004"
     },
     {
-      "key": "6a6010d42f60818a",
+      "key": "6ed80cc26d67ca38",
       "check": "STY-S03",
       "severity": "error",
       "para": "p01",
@@ -1208,6 +1208,7 @@
         12,
         21
       ],
+      "quote": "Why does this matter? Because it does.",
       "message": "Question answered at once (a question, then a sentence of at most 8 words).",
       "evidence": {
         "rule": "Question answered at once",
@@ -1220,11 +1221,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Why does this matter? Because it does.",
       "id": "F-0005"
     },
     {
-      "key": "8d16efe7ca4d065b",
+      "key": "e75bbd884f63b82d",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p01",
@@ -1232,6 +1232,7 @@
         17,
         21
       ],
+      "quote": "Because it does.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 5 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1245,11 +1246,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Because it does.",
       "id": "F-0006"
     },
     {
-      "key": "6ab00f7c619f7163",
+      "key": "61d23c35f0ec9217",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -1257,6 +1257,7 @@
         0,
         4
       ],
+      "quote": "We need time.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 6 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1270,11 +1271,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need time.",
       "id": "F-0007"
     },
     {
-      "key": "9c294bb5d9936b32",
+      "key": "563bb7b5f86767a5",
       "check": "STY-S04",
       "severity": "error",
       "para": "p02",
@@ -1282,6 +1282,7 @@
         0,
         12
       ],
+      "quote": "We need time. We need money. We need luck.",
       "message": "Repeated openings (3 sentences open with \"we need\").",
       "evidence": {
         "rule": "Repeated openings",
@@ -1294,11 +1295,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need time. We need money. We need luck.",
       "id": "F-0008"
     },
     {
-      "key": "3d88f48a95a7e1fd",
+      "key": "bfb24bff352e9477",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -1306,6 +1306,7 @@
         4,
         8
       ],
+      "quote": "We need money.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 7 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1319,11 +1320,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need money.",
       "id": "F-0009"
     },
     {
-      "key": "4ec4489cdb8f6118",
+      "key": "f9686381fcd1886e",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p02",
@@ -1331,6 +1331,7 @@
         8,
         12
       ],
+      "quote": "We need luck.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 8 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1344,11 +1345,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We need luck.",
       "id": "F-0010"
     },
     {
-      "key": "8c9fdadfa310ceec",
+      "key": "173ac8e718915baa",
       "check": "STY-S05",
       "severity": "warn",
       "para": "p02",
@@ -1356,6 +1356,7 @@
         12,
         21
       ],
+      "quote": "We came; we saw; we left.",
       "message": "Triad or semicolon chain (2 semicolons in one sentence).",
       "evidence": {
         "rule": "Triad or semicolon chain",
@@ -1368,11 +1369,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "We came; we saw; we left.",
       "id": "F-0011"
     },
     {
-      "key": "c82b4cc7f55c8a9f",
+      "key": "7bd3d820f6e905b7",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -1380,6 +1380,7 @@
         0,
         5
       ],
+      "quote": "First, we plan.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 9 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1393,11 +1394,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "First, we plan.",
       "id": "F-0012"
     },
     {
-      "key": "d9ba54564da4e389",
+      "key": "ed7a6b77324637ed",
       "check": "STY-P03",
       "severity": "warn",
       "para": "p03",
@@ -1405,6 +1405,7 @@
         0,
         15
       ],
+      "quote": "First, we plan. Second, we build. Third, we test.",
       "message": "List written as prose (3 sentences open with an ordinal).",
       "evidence": {
         "rule": "List written as prose",
@@ -1417,11 +1418,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "First, we plan. Second, we build. Third, we test.",
       "id": "F-0013"
     },
     {
-      "key": "24e935cad44f4633",
+      "key": "fcea70b16d5d51e6",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -1429,6 +1429,7 @@
         5,
         10
       ],
+      "quote": "Second, we build.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 10 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1442,11 +1443,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Second, we build.",
       "id": "F-0014"
     },
     {
-      "key": "007b51b9a2543fa5",
+      "key": "64e461580e3c8a07",
       "check": "STY-P01",
       "severity": "warn",
       "para": "p03",
@@ -1454,6 +1454,7 @@
         10,
         15
       ],
+      "quote": "Third, we test.",
       "message": "Short sentence for effect (a sentence of 3 words). This is hit 11 of 11; the budget is 1 for each 300 words.",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -1467,7 +1468,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Third, we test.",
       "id": "F-0015"
     },
     {

@@ -562,7 +562,7 @@
   },
   "findings": [
     {
-      "key": "6c7818462889ebb6",
+      "key": "dfdcd9ed2ea204d8",
       "check": "STY-W02",
       "severity": "error",
       "para": "p01",
@@ -570,6 +570,7 @@
         17,
         18
       ],
+      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -582,11 +583,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "delve",
       "id": "F-0001"
     },
     {
-      "key": "6ef627c2c5ab9629",
+      "key": "e2653ee8c8ae324c",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -594,6 +594,7 @@
         3,
         4
       ],
+      "quote": "“",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -606,11 +607,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "“",
       "id": "F-0002"
     },
     {
-      "key": "0b50f3a4b9643fc2",
+      "key": "ab08f1f5417bdfc2",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -618,6 +618,7 @@
         5,
         6
       ],
+      "quote": "→",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -630,11 +631,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "→",
       "id": "F-0003"
     },
     {
-      "key": "201ca8e4c4448821",
+      "key": "5868a230b4fefe7f",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -642,6 +642,7 @@
         7,
         8
       ],
+      "quote": "”",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -654,14 +655,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "”",
       "id": "F-0004"
     }
   ],
   "findings_total": 4,
   "append": [
     {
-      "key": "6c7818462889ebb6",
+      "key": "dfdcd9ed2ea204d8",
       "check": "STY-W02",
       "severity": "error",
       "para": "p01",
@@ -669,6 +669,7 @@
         17,
         18
       ],
+      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -681,11 +682,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "delve",
       "id": "F-0001"
     },
     {
-      "key": "6ef627c2c5ab9629",
+      "key": "e2653ee8c8ae324c",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -693,6 +693,7 @@
         3,
         4
       ],
+      "quote": "“",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -705,11 +706,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "“",
       "id": "F-0002"
     },
     {
-      "key": "0b50f3a4b9643fc2",
+      "key": "ab08f1f5417bdfc2",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -717,6 +717,7 @@
         5,
         6
       ],
+      "quote": "→",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -729,11 +730,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "→",
       "id": "F-0003"
     },
     {
-      "key": "201ca8e4c4448821",
+      "key": "5868a230b4fefe7f",
       "check": "STY-F03",
       "severity": "error",
       "para": "p03",
@@ -741,6 +741,7 @@
         7,
         8
       ],
+      "quote": "”",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -753,7 +754,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "”",
       "id": "F-0004"
     }
   ],

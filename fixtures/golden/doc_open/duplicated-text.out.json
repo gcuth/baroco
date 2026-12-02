@@ -1303,7 +1303,7 @@
   },
   "findings": [
     {
-      "key": "6940d4672c70f479",
+      "key": "7a1d95ea5f8a5d20",
       "check": "STY-C02",
       "severity": "error",
       "para": "p02",
@@ -1311,6 +1311,7 @@
         0,
         11
       ],
+      "quote": "The first premise states a general claim about every cause.",
       "message": "Duplicated text (shares 5 runs of 5 words with p01).",
       "evidence": {
         "rule": "Duplicated text",
@@ -1323,11 +1324,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "The first premise states a general claim about every cause.",
       "id": "F-0001"
     },
     {
-      "key": "f8f483264882ca54",
+      "key": "d52b71c2d3278fc9",
       "check": "STY-C02",
       "severity": "error",
       "para": "p04",
@@ -1335,6 +1335,7 @@
         20,
         33
       ],
+      "quote": "the conclusion follows only if each premise is true in the same sense",
       "message": "Duplicated text (a run of 13 words repeats words of p03).",
       "evidence": {
         "rule": "Duplicated text",
@@ -1347,14 +1348,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "the conclusion follows only if each premise is true in the same sense",
       "id": "F-0002"
     }
   ],
   "findings_total": 2,
   "append": [
     {
-      "key": "6940d4672c70f479",
+      "key": "7a1d95ea5f8a5d20",
       "check": "STY-C02",
       "severity": "error",
       "para": "p02",
@@ -1362,6 +1362,7 @@
         0,
         11
       ],
+      "quote": "The first premise states a general claim about every cause.",
       "message": "Duplicated text (shares 5 runs of 5 words with p01).",
       "evidence": {
         "rule": "Duplicated text",
@@ -1374,11 +1375,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "The first premise states a general claim about every cause.",
       "id": "F-0001"
     },
     {
-      "key": "f8f483264882ca54",
+      "key": "d52b71c2d3278fc9",
       "check": "STY-C02",
       "severity": "error",
       "para": "p04",
@@ -1386,6 +1386,7 @@
         20,
         33
       ],
+      "quote": "the conclusion follows only if each premise is true in the same sense",
       "message": "Duplicated text (a run of 13 words repeats words of p03).",
       "evidence": {
         "rule": "Duplicated text",
@@ -1398,7 +1399,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "the conclusion follows only if each premise is true in the same sense",
       "id": "F-0002"
     }
   ],

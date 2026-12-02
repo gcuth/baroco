@@ -902,7 +902,7 @@
   },
   "findings": [
     {
-      "key": "b0fecd12f1bf2daa",
+      "key": "275a53626e59967c",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p01",
@@ -910,6 +910,7 @@
         4,
         8
       ],
+      "quote": "the result is robust",
       "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -922,11 +923,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "the result is robust",
       "id": "F-0001"
     },
     {
-      "key": "273cdcb117ba8e7d",
+      "key": "3e0cae45a2119557",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p02",
@@ -934,6 +934,7 @@
         8,
         16
       ],
+      "quote": "It gives no answer of its own.",
       "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -946,11 +947,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It gives no answer of its own.",
       "id": "F-0002"
     },
     {
-      "key": "23e85bf2f9b04596",
+      "key": "c586b58fccd52b52",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p03",
@@ -958,6 +958,7 @@
         9,
         14
       ],
+      "quote": "a view of the past",
       "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -970,14 +971,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "a view of the past",
       "id": "F-0003"
     }
   ],
   "findings_total": 3,
   "append": [
     {
-      "key": "b0fecd12f1bf2daa",
+      "key": "275a53626e59967c",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p01",
@@ -985,6 +985,7 @@
         4,
         8
       ],
+      "quote": "the result is robust",
       "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -997,11 +998,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "the result is robust",
       "id": "F-0001"
     },
     {
-      "key": "273cdcb117ba8e7d",
+      "key": "3e0cae45a2119557",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p02",
@@ -1009,6 +1009,7 @@
         8,
         16
       ],
+      "quote": "It gives no answer of its own.",
       "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -1021,11 +1022,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It gives no answer of its own.",
       "id": "F-0002"
     },
     {
-      "key": "23e85bf2f9b04596",
+      "key": "c586b58fccd52b52",
       "check": "STY-Q03",
       "severity": "warn",
       "para": "p03",
@@ -1033,6 +1033,7 @@
         9,
         14
       ],
+      "quote": "a view of the past",
       "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
       "evidence": {
         "rule": "Quotation with no locator",
@@ -1045,7 +1046,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "a view of the past",
       "id": "F-0003"
     }
   ],

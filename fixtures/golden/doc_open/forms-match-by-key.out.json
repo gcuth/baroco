@@ -134,7 +134,7 @@
   },
   "findings": [
     {
-      "key": "14d32bce7924666d",
+      "key": "7c80d9d3fc1dcf13",
       "check": "STY-T01",
       "severity": "error",
       "para": "p01",
@@ -142,6 +142,7 @@
         0,
         4
       ],
+      "quote": "Here’s the thing",
       "message": "False suspense (class suspense).",
       "evidence": {
         "rule": "False suspense",
@@ -154,11 +155,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Here’s the thing",
       "id": "F-0001"
     },
     {
-      "key": "c8dbb7e967e7b2b5",
+      "key": "c5271fb4674b12fb",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -166,6 +166,7 @@
         0,
         9
       ],
+      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
       "message": "Short sentence for effect (a paragraph of one sentence with 7 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -178,11 +179,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
       "id": "F-0002"
     },
     {
-      "key": "de2f8d0bec802b80",
+      "key": "059db52790b5b78e",
       "check": "STY-T09",
       "severity": "error",
       "para": "p01",
@@ -190,6 +190,7 @@
         6,
         7
       ],
+      "quote": "cutting\u2011edge",
       "message": "Hype or filler (class hype).",
       "evidence": {
         "rule": "Hype or filler",
@@ -202,14 +203,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "cutting\u2011edge",
       "id": "F-0003"
     }
   ],
   "findings_total": 3,
   "append": [
     {
-      "key": "14d32bce7924666d",
+      "key": "7c80d9d3fc1dcf13",
       "check": "STY-T01",
       "severity": "error",
       "para": "p01",
@@ -217,6 +217,7 @@
         0,
         4
       ],
+      "quote": "Here’s the thing",
       "message": "False suspense (class suspense).",
       "evidence": {
         "rule": "False suspense",
@@ -229,11 +230,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Here’s the thing",
       "id": "F-0001"
     },
     {
-      "key": "c8dbb7e967e7b2b5",
+      "key": "c5271fb4674b12fb",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -241,6 +241,7 @@
         0,
         9
       ],
+      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
       "message": "Short sentence for effect (a paragraph of one sentence with 7 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -253,11 +254,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
       "id": "F-0002"
     },
     {
-      "key": "de2f8d0bec802b80",
+      "key": "059db52790b5b78e",
       "check": "STY-T09",
       "severity": "error",
       "para": "p01",
@@ -265,6 +265,7 @@
         6,
         7
       ],
+      "quote": "cutting\u2011edge",
       "message": "Hype or filler (class hype).",
       "evidence": {
         "rule": "Hype or filler",
@@ -277,7 +278,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "cutting\u2011edge",
       "id": "F-0003"
     }
   ],

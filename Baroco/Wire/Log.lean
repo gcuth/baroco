@@ -102,23 +102,25 @@ structure Entry where
   deriving DecidableEq, Repr
 
 /-- Give each finding its id and state. `known` holds the findings of the log and the new
-findings so far; `next` is the number for the next new finding. -/
+findings so far; `next` is the number for the next new finding. Each finding comes with its
+key. -/
 private def recordFrom (log : Log) (known : List (Nat × String)) (next : Nat) :
-    List Finding → List Entry
+    List (Finding × String) → List Entry
   | [] => []
-  | finding :: rest =>
-    match (known.find? (·.2 == finding.key)).map (·.1) with
+  | (finding, key) :: rest =>
+    match (known.find? (·.2 == key)).map (·.1) with
     | some id =>
       let (status, blame) := log.state id
       { finding, id, status, blame, isNew := false } :: recordFrom log known next rest
     | none =>
       { finding, id := next, status := .open, blame := .open, isNew := true } ::
-        recordFrom log ((next, finding.key) :: known) (next + 1) rest
+        recordFrom log ((next, key) :: known) (next + 1) rest
 
 /-- The current findings, each with its id and state. A finding whose key is in the log
-keeps its id; a new finding gets the next number. -/
-def Log.record (log : Log) (findings : List Finding) : List Entry :=
-  recordFrom log log.findings log.nextId findings
+keeps its id; a new finding gets the next number. `blocks` are the blocks of the document:
+the key of a finding has its quoted words. -/
+def Log.record (log : Log) (blocks : List Block) (findings : List Finding) : List Entry :=
+  recordFrom log log.findings log.nextId (findings.map fun finding => (finding, finding.key blocks))
 
 /-- The record of a current finding, with its id and its state. -/
 def encodeEntry (blocks : List Block) (entry : Entry) : Json :=

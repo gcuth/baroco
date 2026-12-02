@@ -166,7 +166,7 @@
   },
   "findings": [
     {
-      "key": "01379defeba49448",
+      "key": "f30586a23809832b",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -174,6 +174,7 @@
         0,
         5
       ],
+      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -186,11 +187,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
-      "key": "e69db2143b3ea275",
+      "key": "ebe84ee0b746d51a",
       "check": "STY-W02",
       "severity": "error",
       "para": "p01",
@@ -198,6 +198,7 @@
         3,
         4
       ],
+      "quote": "follow",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -210,11 +211,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "follow",
       "id": "F-0002"
     },
     {
-      "key": "0c34f785bb0ebbe7",
+      "key": "21a673619b033c08",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -222,6 +222,7 @@
         0,
         5
       ],
+      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -234,11 +235,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve café — 3.14!",
       "id": "F-0003"
     },
     {
-      "key": "eb4269b1e8fe602c",
+      "key": "456292ca1553f11f",
       "check": "STY-W02",
       "severity": "error",
       "para": "p02",
@@ -246,6 +246,7 @@
         1,
         2
       ],
+      "quote": "café",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -258,14 +259,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "café",
       "id": "F-0004"
     }
   ],
   "findings_total": 4,
   "append": [
     {
-      "key": "01379defeba49448",
+      "key": "f30586a23809832b",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -273,6 +273,7 @@
         0,
         5
       ],
+      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -285,11 +286,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
-      "key": "e69db2143b3ea275",
+      "key": "ebe84ee0b746d51a",
       "check": "STY-W02",
       "severity": "error",
       "para": "p01",
@@ -297,6 +297,7 @@
         3,
         4
       ],
+      "quote": "follow",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -309,11 +310,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "follow",
       "id": "F-0002"
     },
     {
-      "key": "0c34f785bb0ebbe7",
+      "key": "21a673619b033c08",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -321,6 +321,7 @@
         0,
         5
       ],
+      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -333,11 +334,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve café — 3.14!",
       "id": "F-0003"
     },
     {
-      "key": "eb4269b1e8fe602c",
+      "key": "456292ca1553f11f",
       "check": "STY-W02",
       "severity": "error",
       "para": "p02",
@@ -345,6 +345,7 @@
         1,
         2
       ],
+      "quote": "café",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -357,7 +358,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "café",
       "id": "F-0004"
     }
   ],

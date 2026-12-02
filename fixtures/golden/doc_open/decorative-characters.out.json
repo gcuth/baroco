@@ -222,7 +222,7 @@
   },
   "findings": [
     {
-      "key": "5f7f6e61ce03dc38",
+      "key": "4c43e45894f04520",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -230,6 +230,7 @@
         0,
         1
       ],
+      "quote": "“",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -242,11 +243,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "“",
       "id": "F-0001"
     },
     {
-      "key": "a29cc029d7dae195",
+      "key": "feff00ed0932374b",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -254,6 +254,7 @@
         2,
         3
       ],
+      "quote": "”",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -266,11 +267,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "”",
       "id": "F-0002"
     },
     {
-      "key": "e80f24b6eb507771",
+      "key": "e95dc080b43b9ca5",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -278,6 +278,7 @@
         3,
         4
       ],
+      "quote": "→",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -290,11 +291,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "→",
       "id": "F-0003"
     },
     {
-      "key": "6ebc744e90e2b4ee",
+      "key": "2983a62f35e9bebf",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -302,6 +302,7 @@
         7,
         8
       ],
+      "quote": "n’t",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -314,11 +315,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "n’t",
       "id": "F-0004"
     },
     {
-      "key": "f3d4b6a2055921b0",
+      "key": "28ef954d81c2f2e3",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -326,6 +326,7 @@
         8,
         9
       ],
+      "quote": "•",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -338,14 +339,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "•",
       "id": "F-0005"
     }
   ],
   "findings_total": 5,
   "append": [
     {
-      "key": "5f7f6e61ce03dc38",
+      "key": "4c43e45894f04520",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -353,6 +353,7 @@
         0,
         1
       ],
+      "quote": "“",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -365,11 +366,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "“",
       "id": "F-0001"
     },
     {
-      "key": "a29cc029d7dae195",
+      "key": "feff00ed0932374b",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -377,6 +377,7 @@
         2,
         3
       ],
+      "quote": "”",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -389,11 +390,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "”",
       "id": "F-0002"
     },
     {
-      "key": "e80f24b6eb507771",
+      "key": "e95dc080b43b9ca5",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -401,6 +401,7 @@
         3,
         4
       ],
+      "quote": "→",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -413,11 +414,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "→",
       "id": "F-0003"
     },
     {
-      "key": "6ebc744e90e2b4ee",
+      "key": "2983a62f35e9bebf",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -425,6 +425,7 @@
         7,
         8
       ],
+      "quote": "n’t",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -437,11 +438,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "n’t",
       "id": "F-0004"
     },
     {
-      "key": "f3d4b6a2055921b0",
+      "key": "28ef954d81c2f2e3",
       "check": "STY-F03",
       "severity": "error",
       "para": "p01",
@@ -449,6 +449,7 @@
         8,
         9
       ],
+      "quote": "•",
       "message": "Decorative character (class decor).",
       "evidence": {
         "rule": "Decorative character",
@@ -461,7 +462,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "•",
       "id": "F-0005"
     }
   ],

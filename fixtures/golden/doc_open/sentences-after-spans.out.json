@@ -947,7 +947,7 @@
   },
   "findings": [
     {
-      "key": "8d084f47539bfcc4",
+      "key": "2a4a7312b7da38c0",
       "check": "STY-S04",
       "severity": "error",
       "para": "p01",
@@ -955,6 +955,7 @@
         16,
         49
       ],
+      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
       "message": "Repeated openings (3 sentences open with \"reads the\").",
       "evidence": {
         "rule": "Repeated openings",
@@ -967,14 +968,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
       "id": "F-0001"
     }
   ],
   "findings_total": 1,
   "append": [
     {
-      "key": "8d084f47539bfcc4",
+      "key": "2a4a7312b7da38c0",
       "check": "STY-S04",
       "severity": "error",
       "para": "p01",
@@ -982,6 +982,7 @@
         16,
         49
       ],
+      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
       "message": "Repeated openings (3 sentences open with \"reads the\").",
       "evidence": {
         "rule": "Repeated openings",
@@ -994,7 +995,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "reads the draft and cuts it into blocks of text. `check` reads the blocks and gives the findings of each rule. `report` reads the findings and gives the text of the report.",
       "id": "F-0001"
     }
   ],

@@ -529,8 +529,8 @@ def source_waivers(source: str, paras: list[str]) -> tuple[list[Json], list[Json
 def finding_key(check: str, place: Json, evidence: Json) -> str:
     """Return the key of a finding: the start of the SHA-256 of the fields that identify it.
 
-    `place` holds the paragraph and the span of a finding in words. It is
-    empty for a finding about the document as a whole.
+    `place` holds the paragraph, the span of a finding in words and the quoted
+    words. It is empty for a finding about the document as a whole.
     """
     identity: Json = {"check": check, "readers": [], "evidence": evidence, **place}
     return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
@@ -1667,11 +1667,12 @@ def rule_findings(
                 f" This is hit {numbers[hit]} of {len(plain)}; the budget is {budget_text(budget)}."
             )
         record = records[para]
-        place = {"para": record["para"], "span": [start, stop]}
-        found.append(
-            finding(rule, severity, f"{rule['title']} ({why}).{counted}", evidence, place)
-            | {"quote": quote_of(record, paras[para], start, stop)}
-        )
+        place = {
+            "para": record["para"],
+            "span": [start, stop],
+            "quote": quote_of(record, paras[para], start, stop),
+        }
+        found.append(finding(rule, severity, f"{rule['title']} ({why}).{counted}", evidence, place))
     whole: Callable[[list[Json]], list[str]] = rule.get("whole", no_reason)
     return found + [
         finding(
@@ -1691,10 +1692,10 @@ def no_reason(_records: list[Json]) -> list[str]:
 
 
 def finding(rule: Json, severity: str, message: str, evidence: Json, place: Json) -> Json:
-    """Return the record of a new finding of a rule, without its quote.
+    """Return the record of a new finding of a rule.
 
-    `place` holds the paragraph and the span. It is empty for a finding about
-    the document as a whole, which has no quote.
+    `place` holds the paragraph, the span and the quoted words. It is empty
+    for a finding about the document as a whole.
     """
     return {
         "key": finding_key(rule["id"], place, evidence),

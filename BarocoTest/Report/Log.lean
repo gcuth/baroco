@@ -44,17 +44,17 @@ def finding (check : String) : Finding :=
 
 /-- The log of the tests with the keys of two real findings. -/
 def seeded : Log :=
-  { findings := [(1, (finding "STY-W01").key), (2, (finding "STY-W02").key)]
+  { findings := [(1, (finding "STY-W01").key []), (2, (finding "STY-W02").key [])]
     dispositions := [{ finding := 2, status := .waived, blame := .text, reason := "r" }] }
 
-#guard (seeded.record [finding "STY-W02", finding "STY-W03", finding "STY-W01", finding "STY-W04"]).map
+#guard (seeded.record [] [finding "STY-W02", finding "STY-W03", finding "STY-W01", finding "STY-W04"]).map
     (fun entry => (entry.id, entry.finding.check, entry.status, entry.isNew)) =
   [(2, "STY-W02", .waived, false), (3, "STY-W03", .open, true), (1, "STY-W01", .open, false),
    (4, "STY-W04", .open, true)]
 -- The same finding twice in one run is one finding.
-#guard ((Log.empty.record [finding "STY-W02", finding "STY-W02"]).map (·.id)) = [1, 1]
-#guard ((Log.empty.record [finding "STY-W02", finding "STY-W02"]).map (·.isNew)) = [true, false]
-#guard Log.empty.record [] = []
+#guard ((Log.empty.record [] [finding "STY-W02", finding "STY-W02"]).map (·.id)) = [1, 1]
+#guard ((Log.empty.record [] [finding "STY-W02", finding "STY-W02"]).map (·.isNew)) = [true, false]
+#guard Log.empty.record [] [] = []
 
 /-! ## Decisions -/
 

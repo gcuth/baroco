@@ -622,7 +622,7 @@
   },
   "findings": [
     {
-      "key": "5f365f40d6c7cea0",
+      "key": "00fa57d08c19680c",
       "check": "STY-F05",
       "severity": "warn",
       "para": "p01",
@@ -630,6 +630,7 @@
         0,
         2
       ],
+      "quote": "A title",
       "message": "Heading (level 1).",
       "evidence": {
         "rule": "Heading",
@@ -642,7 +643,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "A title",
       "id": "F-0001"
     },
     {
@@ -687,7 +687,7 @@
   "findings_total": 3,
   "append": [
     {
-      "key": "5f365f40d6c7cea0",
+      "key": "00fa57d08c19680c",
       "check": "STY-F05",
       "severity": "warn",
       "para": "p01",
@@ -695,6 +695,7 @@
         0,
         2
       ],
+      "quote": "A title",
       "message": "Heading (level 1).",
       "evidence": {
         "rule": "Heading",
@@ -707,7 +708,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "A title",
       "id": "F-0001"
     },
     {

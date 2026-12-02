@@ -60,25 +60,40 @@ def long : List Block := segment "a b c d e f g h i j k l m n".toList
 
 /-! ## Keys: the same finding has the same key -/
 
-#guard (finding 1 3 4).key = (finding 1 3 4).key
-#guard (finding 1 3 4).key.length = 16
+/-- The key of a finding in the blocks of the tests. -/
+def keyOf (finding : Finding) : String := finding.key blocks
+
+#guard keyOf (finding 1 3 4) = keyOf (finding 1 3 4)
+#guard (keyOf (finding 1 3 4)).length = 16
 -- The check, the place and the evidence make the key. The message does not.
-#guard (finding 1 3 4).key != (finding 1 2 4).key
-#guard (finding 1 3 4).key != (finding 2 3 4).key
-#guard (finding 1 3 4).key != ({ finding 1 3 4 with check := "STY-W03" } : Finding).key
-#guard (finding 1 3 4).key != ({ finding 1 3 4 with evidence := [] } : Finding).key
-#guard (finding 1 3 4).key != ({ finding 1 3 4 with readers := ["b1"] } : Finding).key
-#guard (finding 1 3 4).key = ({ finding 1 3 4 with message := "Other words." } : Finding).key
-#guard (finding 1 3 4).key = ({ finding 1 3 4 with severity := .note } : Finding).key
+#guard keyOf (finding 1 3 4) != keyOf (finding 1 2 4)
+#guard keyOf (finding 1 3 4) != keyOf (finding 2 3 4)
+#guard keyOf (finding 1 3 4) != keyOf { finding 1 3 4 with check := "STY-W03" }
+#guard keyOf (finding 1 3 4) != keyOf { finding 1 3 4 with evidence := [] }
+#guard keyOf (finding 1 3 4) != keyOf { finding 1 3 4 with readers := ["b1"] }
+#guard keyOf (finding 1 3 4) = keyOf { finding 1 3 4 with message := "Other words." }
+#guard keyOf (finding 1 3 4) = keyOf { finding 1 3 4 with severity := .note }
 -- A finding with no place has a key too.
-#guard ({ finding 1 3 4 with place := none } : Finding).key != (finding 1 3 4).key
+#guard keyOf { finding 1 3 4 with place := none } != keyOf (finding 1 3 4)
+
+-- The quoted words make the key too. A later version of the paragraph can have other words
+-- at the place of the finding: then the finding is another finding.
+#guard (finding 1 3 4).key (segment "It doesn't follow.".toList) = keyOf (finding 1 3 4)
+#guard (finding 1 3 4).key (segment "It doesn't matter.".toList) != keyOf (finding 1 3 4)
+-- Other words of the paragraph do not make the key, and its place in the source does not.
+#guard (finding 1 3 4).key (segment "It doesn't follow at all!".toList) = keyOf (finding 1 3 4)
+#guard (finding 1 3 4).key (segment "# A title\n\nIt doesn't follow.".toList |>.map fun block =>
+    { block with id := ⟨3 - block.id.number⟩ }) = keyOf (finding 1 3 4)
+-- A finding with no place has no quote: the blocks do not change its key.
+#guard ({ finding 1 3 4 with place := none } : Finding).key [] =
+  keyOf { finding 1 3 4 with place := none }
 
 /-! ## The record of a finding -/
 
 #guard (encodeFinding blocks (finding 1 3 4)).compress =
   "{\"blame\":\"open\",\"check\":\"STY-W02\"," ++
   "\"evidence\":{\"class\":\"stock\",\"count\":3,\"forms\":[\"a\",\"b\"]}," ++
-  "\"flags\":[],\"key\":\"" ++ (finding 1 3 4).key ++ "\"," ++
+  "\"flags\":[],\"key\":\"" ++ keyOf (finding 1 3 4) ++ "\"," ++
   "\"message\":\"The word \\\"follow\\\" is stock vocabulary.\"," ++
   "\"para\":\"p01\",\"quote\":\"follow\",\"readers\":[]," ++
   "\"repairs\":[\"Use a plain word.\"],\"severity\":\"error\",\"span\":[3,4]," ++
@@ -88,8 +103,7 @@ def long : List Block := segment "a b c d e f g h i j k l m n".toList
 #guard (encodeFinding blocks
     { check := "SRC-NFC", severity := .note, place := none, message := "m" }).compress =
   "{\"blame\":\"open\",\"check\":\"SRC-NFC\",\"evidence\":{},\"flags\":[]," ++
-  "\"key\":\"" ++ ({ check := "SRC-NFC", severity := .note, place := none, message := "m" }
-    : Finding).key ++
+  "\"key\":\"" ++ keyOf { check := "SRC-NFC", severity := .note, place := none, message := "m" } ++
   "\",\"message\":\"m\",\"readers\":[],\"repairs\":[],\"severity\":\"note\",\"status\":\"open\"}"
 
 end BarocoTest.Report.Finding

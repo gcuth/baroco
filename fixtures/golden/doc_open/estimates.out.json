@@ -492,7 +492,7 @@
   },
   "findings": [
     {
-      "key": "63e7020d3c55a2e5",
+      "key": "f73ee85c7eb5c5fe",
       "check": "STY-E03",
       "severity": "warn",
       "para": "p01",
@@ -500,6 +500,7 @@
         2,
         12
       ],
+      "quote": "likely tomorrow, and we judge this with high confidence",
       "message": "Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).",
       "evidence": {
         "rule": "Likelihood and confidence together",
@@ -512,11 +513,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "likely tomorrow, and we judge this with high confidence",
       "id": "F-0001"
     },
     {
-      "key": "68a89eec07a91746",
+      "key": "4c466b200e0ec871",
       "check": "STY-E02",
       "severity": "warn",
       "para": "p01",
@@ -524,6 +524,7 @@
         15,
         16
       ],
+      "quote": "probable",
       "message": "Mixed scale terms (class estimative-second in a document that starts with class estimative-first).",
       "evidence": {
         "rule": "Mixed scale terms",
@@ -536,11 +537,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "probable",
       "id": "F-0002"
     },
     {
-      "key": "0f8b2c0b6ed2f1a2",
+      "key": "6b97b68f5f906997",
       "check": "STY-E01",
       "severity": "warn",
       "para": "p01",
@@ -548,6 +548,7 @@
         22,
         23
       ],
+      "quote": "may",
       "message": "Vague likelihood word (class likelihood-vague).",
       "evidence": {
         "rule": "Vague likelihood word",
@@ -560,11 +561,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "may",
       "id": "F-0003"
     },
     {
-      "key": "e0f86c177b9fe025",
+      "key": "8caa417df9c4d7e5",
       "check": "STY-E04",
       "severity": "warn",
       "para": "p01",
@@ -572,6 +572,7 @@
         39,
         40
       ],
+      "quote": "certain",
       "message": "Certainty word (class certainty).",
       "evidence": {
         "rule": "Certainty word",
@@ -584,14 +585,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "certain",
       "id": "F-0004"
     }
   ],
   "findings_total": 4,
   "append": [
     {
-      "key": "63e7020d3c55a2e5",
+      "key": "f73ee85c7eb5c5fe",
       "check": "STY-E03",
       "severity": "warn",
       "para": "p01",
@@ -599,6 +599,7 @@
         2,
         12
       ],
+      "quote": "likely tomorrow, and we judge this with high confidence",
       "message": "Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).",
       "evidence": {
         "rule": "Likelihood and confidence together",
@@ -611,11 +612,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "likely tomorrow, and we judge this with high confidence",
       "id": "F-0001"
     },
     {
-      "key": "68a89eec07a91746",
+      "key": "4c466b200e0ec871",
       "check": "STY-E02",
       "severity": "warn",
       "para": "p01",
@@ -623,6 +623,7 @@
         15,
         16
       ],
+      "quote": "probable",
       "message": "Mixed scale terms (class estimative-second in a document that starts with class estimative-first).",
       "evidence": {
         "rule": "Mixed scale terms",
@@ -635,11 +636,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "probable",
       "id": "F-0002"
     },
     {
-      "key": "0f8b2c0b6ed2f1a2",
+      "key": "6b97b68f5f906997",
       "check": "STY-E01",
       "severity": "warn",
       "para": "p01",
@@ -647,6 +647,7 @@
         22,
         23
       ],
+      "quote": "may",
       "message": "Vague likelihood word (class likelihood-vague).",
       "evidence": {
         "rule": "Vague likelihood word",
@@ -659,11 +660,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "may",
       "id": "F-0003"
     },
     {
-      "key": "e0f86c177b9fe025",
+      "key": "8caa417df9c4d7e5",
       "check": "STY-E04",
       "severity": "warn",
       "para": "p01",
@@ -671,6 +671,7 @@
         39,
         40
       ],
+      "quote": "certain",
       "message": "Certainty word (class certainty).",
       "evidence": {
         "rule": "Certainty word",
@@ -683,7 +684,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "certain",
       "id": "F-0004"
     }
   ],

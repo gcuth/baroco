@@ -3,7 +3,7 @@
   "text": "Style: 3 findings from 35 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-T09 error p02 [0, 1) \"Naïve\": Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.\nF-0003 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "findings": [
     {
-      "key": "01379defeba49448",
+      "key": "f30586a23809832b",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -11,6 +11,7 @@
         0,
         5
       ],
+      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -23,11 +24,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
-      "key": "95197a604fd75532",
+      "key": "5bc8f0a74dd12a68",
       "check": "STY-T09",
       "severity": "error",
       "para": "p02",
@@ -35,6 +35,7 @@
         0,
         1
       ],
+      "quote": "Naïve",
       "message": "Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.",
       "evidence": {
         "rule": "Hype or filler",
@@ -48,11 +49,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve",
       "id": "F-0002"
     },
     {
-      "key": "0c34f785bb0ebbe7",
+      "key": "21a673619b033c08",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -60,6 +60,7 @@
         0,
         5
       ],
+      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -72,14 +73,13 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve café — 3.14!",
       "id": "F-0003"
     }
   ],
   "findings_total": 3,
   "append": [
     {
-      "key": "01379defeba49448",
+      "key": "f30586a23809832b",
       "check": "STY-P01",
       "severity": "error",
       "para": "p01",
@@ -87,6 +87,7 @@
         0,
         5
       ],
+      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -99,11 +100,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
-      "key": "95197a604fd75532",
+      "key": "5bc8f0a74dd12a68",
       "check": "STY-T09",
       "severity": "error",
       "para": "p02",
@@ -111,6 +111,7 @@
         0,
         1
       ],
+      "quote": "Naïve",
       "message": "Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.",
       "evidence": {
         "rule": "Hype or filler",
@@ -124,11 +125,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve",
       "id": "F-0002"
     },
     {
-      "key": "0c34f785bb0ebbe7",
+      "key": "21a673619b033c08",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -136,6 +136,7 @@
         0,
         5
       ],
+      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -148,7 +149,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "Naïve café — 3.14!",
       "id": "F-0003"
     }
   ],

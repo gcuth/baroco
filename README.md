@@ -102,7 +102,7 @@ A subcommand that works on a version of a document reads the source text in the 
 
 The field `records` of a response holds the layer records for the workspace. The name of a record is the name of its file without `.json`. The MCP server stores these records and does not return them to the client.
 
-The findings log of a version is the file `findings.jsonl`. A line is the record of a finding, with its id, or the record of a decision about a finding. A request carries the lines in the field `log`. The checks compute the current findings again in each call; the log gives each finding its id and its last decision, by the key of the finding. The field `append` of a response holds the new records. The MCP server appends them to the file and does not return them to the client.
+The findings log of a version is the file `findings.jsonl`. A line is the record of a finding, with its id, or the record of a decision about a finding. A request carries the lines in the field `log`. The checks compute the current findings again in each call; the log gives each finding its id and its last decision, by the key of the finding. The field `append` of a response holds the new records. The MCP server appends them to the file and does not return them to the client. A finding is the same finding when its check, its evidence, its paragraph, its span and its quoted words are the same: these make its key.
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 

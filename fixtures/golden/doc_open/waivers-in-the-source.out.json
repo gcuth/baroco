@@ -669,7 +669,7 @@
   },
   "findings": [
     {
-      "key": "eb4269b1e8fe602c",
+      "key": "90bbbcf54b04a046",
       "check": "STY-W02",
       "severity": "error",
       "para": "p02",
@@ -677,6 +677,7 @@
         1,
         2
       ],
+      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -689,7 +690,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "delve",
       "id": "F-0001"
     },
     {
@@ -772,7 +772,7 @@
   "findings_total": 5,
   "append": [
     {
-      "key": "eb4269b1e8fe602c",
+      "key": "90bbbcf54b04a046",
       "check": "STY-W02",
       "severity": "error",
       "para": "p02",
@@ -780,6 +780,7 @@
         1,
         2
       ],
+      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -792,7 +793,6 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "quote": "delve",
       "id": "F-0001"
     },
     {

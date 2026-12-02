@@ -159,12 +159,13 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 
 - [x] **M1.54** (v0.39.0) The record of layer L0 holds `last_id`: the highest paragraph id that a version of the document used, so that a later version does not use an id again (D6).
 - [x] **M1.55** (v0.39.1) Alignment of two versions (D6, D32): a block of the new text is `unchanged`, `changed` or `new`, and a block of the old text that has no partner is `removed`.
-- [ ] **M1.56** Subcommand `doc_revise`: the next version of a document from a new text, with the status of each paragraph, the layer records and the findings; the new version takes the findings log of the old version (D33).
-- [ ] **M1.57** Tool `doc_revise`: the server stores the new version. Only the last version of a document can be revised.
-- [ ] **M1.58** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.59** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.60** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.61** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [x] **M1.56** (v0.40.0) The key of a finding has its quoted words, so that a decision does not go to other words at the same place of a later version.
+- [ ] **M1.57** Subcommand `doc_revise`: the next version of a document from a new text, with the status of each paragraph, the layer records and the findings; the new version takes the findings log of the old version (D33).
+- [ ] **M1.58** Tool `doc_revise`: the server stores the new version. Only the last version of a document can be revised.
+- [ ] **M1.59** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.60** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.61** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.62** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

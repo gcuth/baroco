@@ -111,7 +111,8 @@ def settings : Settings :=
 
 /-- The log after a first run on the text `a x b x`, where the first finding was waived. -/
 def waived : Log :=
-  { findings := (run "a x b x").entries.map fun entry => (entry.id, entry.finding.key)
+  { findings := (run "a x b x").entries.map fun entry =>
+      (entry.id, entry.finding.key (run "a x b x").doc.blocks)
     dispositions := [{ finding := 1, status := .waived, blame := .text, reason := "r" }] }
 
 -- A finding of the log keeps its id and shows its status; the summary counts the open ones.

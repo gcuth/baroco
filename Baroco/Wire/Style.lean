@@ -91,7 +91,7 @@ text order, then the findings about the source, then the findings of the style r
 the document as a whole. -/
 def entries (run : StyleRun) : List Entry :=
   let style := findings run.ran run.doc
-  run.log.record <|
+  run.log.record run.doc.blocks <|
     style.filter (·.place.isSome) ++ run.source ++ style.filter (·.place.isNone)
 
 /-- The style check with the waivers `waivers` of the source. -/
