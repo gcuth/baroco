@@ -212,6 +212,30 @@ async def test_a_markdown_draft_keeps_its_blocks_in_the_workspace(tmp_path: Path
     assert "- F-0002 SRC-UNSUPPORTED warn. The source has a table at the bytes" in block.text
 
 
+async def test_a_comment_in_the_source_waives_a_rule_for_a_block(tmp_path: Path) -> None:
+    """A waiver before a block takes the hits of its rule in the block out."""
+    reason = "the word is a term of the field"
+    text = (
+        f"<!-- baroco: allow STY-W02 because {reason} -->\n"
+        f"{TWO_FINDINGS}\n\nThe second part of the text is robust in each of its many parts.\n"
+    )
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": text})
+        handle = opened.structured_content["doc"]
+        checked = await client.call_tool("style_check", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle, "format": "json"})
+    for result in (opened, checked):
+        (block,) = result.content
+        assert isinstance(block, TextContent)
+        assert [item["para"] for item in result.structured_content["findings"]] == ["p02"]
+        assert "Waived in the source: STY-W02 in p01." in block.text.splitlines()
+        waived = [rule for rule in result.structured_content["rules"] if "waived" in rule]
+        assert [(rule["id"], rule["waived"]) for rule in waived] == [("STY-W02", ["p01"])]
+    assert report.structured_content["report"]["waivers"] == [
+        {"by": "source", "rule": "STY-W02", "para": "p01", "reason": reason, "hits": 2}
+    ]
+
+
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
     text = "We delve into the question \u2192 and the result of the work is robust."
@@ -328,7 +352,7 @@ async def test_report_gives_every_finding_with_its_decision(tmp_path: Path) -> N
         "note": 0,
         "open": 1,
     }
-    assert content["waivers"] == [{"finding": "F-0002", "reason": "A quoted word."}]
+    assert content["waivers"] == [{"by": "tool", "finding": "F-0002", "reason": "A quoted word."}]
     assert unknown.is_error
 
 

@@ -30,13 +30,22 @@ def needsSyntax : Rule :=
   { id := "STY-S10", title := "Agentless passives", needs := [.syntax], severity := .warn,
     repairs := [], detect := fun _ => [] }
 
+/-- The waivers of the source of the report: for a rule with two hits in the paragraph, for
+a rule that is off, for a rule that does not run, and for a rule that is not in a pack. -/
+def waivers : List SourceWaiver :=
+  [{ rule := "STY-W02", reason := "it is a term", target := ⟨1⟩ },
+   { rule := "STY-W08", reason := "the rule is off", target := ⟨1⟩ },
+   { rule := "STY-S10", reason := "the rule needs a layer", target := ⟨1⟩ },
+   { rule := "STY-F01", reason := "of the title", target := ⟨1⟩ },
+   { rule := "STY-W02", reason := "no such block", target := ⟨2⟩ }]
+
 /-- A report with an error and a note in the paragraph, and a warning about the document. -/
 def content (floor : Baroco.Report.Severity) : Content :=
   { doc := "doc-0000@v001", version := "1.2.3", sha := "00", blocks,
     entries := [entry 1 .error (some ⟨⟨1⟩, ⟨0, 1⟩⟩), entry 2 .note (some ⟨⟨1⟩, ⟨1, 3⟩⟩) .waived,
                 entry 3 .warn none],
     floor,
-    run := {
+    run := StyleRun.waiving (waivers := waivers) {
       packs := [
         { name := "one"
           rules := [Pack.styW02, needsSyntax, Pack.styW08,
@@ -48,7 +57,9 @@ def content (floor : Baroco.Report.Severity) : Content :=
       log := { findings := [], dispositions :=
         [{ finding := 2, status := .waived, blame := .text, reason := "A reason." }] }
       doc := Doc.of blocks
-        { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])],
+        { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB", "two",
+                                 "three"]),
+                      ("intensifier", ["one"])],
           drops := [("stock", .form "robust"), ("throat", .phrase ["in", "fact"])] } } }
 
 /-! ## The lowest severity -/
@@ -62,6 +73,11 @@ def content (floor : Baroco.Report.Severity) : Content :=
 
 -- A waived finding is in the list of waivers also when the report does not show it.
 #guard (content .error).waivers.map (fun (entry, reason) => (entry.id, reason)) = [(2, "A reason.")]
+-- A waiver in the source has the number of hits that it leaves out. The rule `STY-W08` has a
+-- hit in the paragraph and is off, so its waiver leaves out no hit.
+#guard (content .note).sourceWaivers.map (fun (waiver, hits) => (waiver.rule, hits)) =
+  [("STY-W02", 2), ("STY-W08", 0), ("STY-S10", 0), ("STY-F01", 0), ("STY-W02", 0)]
+#guard (Pack.styW08.found (content .note).run.doc).length = 1
 
 /-! ## The Markdown text -/
 
@@ -84,7 +100,12 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- Tiers T1 to T5: not in this build.\n\n" ++
   "## Waivers\n\n" ++
-  "- F-0002: A reason.\n\n" ++
+  "- F-0002: A reason.\n" ++
+  "- STY-W02 in p01 (comment in the source, 2 hits left out): it is a term\n" ++
+  "- STY-W08 in p01 (comment in the source, 0 hits left out): the rule is off\n" ++
+  "- STY-S10 in p01 (comment in the source, 0 hits left out): the rule needs a layer\n" ++
+  "- STY-F01 in p01 (comment in the source, 0 hits left out): of the title\n" ++
+  "- STY-W02 in p02 (comment in the source, 0 hits left out): no such block\n\n" ++
   "## Lexicon overrides\n\n" ++
   "- The class stock does not have \"robust\": a lexicon document drops it.\n" ++
   "- The class throat does not have \"in fact\": a lexicon document drops it.\n"

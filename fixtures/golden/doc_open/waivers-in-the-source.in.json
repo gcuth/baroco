@@ -1,0 +1,17 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve"
+        ],
+        "em-dash": [
+          "—"
+        ]
+      }
+    }
+  },
+  "text": "<!-- baroco: allow STY-W02 because the word is in a title -->\n<!-- baroco: allow STY-F01 because the dashes are in a title -->\nWe delve — in a title — into the question of the first part — and we go on.\n\nWe delve into the question of the second part — and then — we stop.\n\n<!-- baroco: allow STY-F03\n     because no such character is here -->\n<!-- baroco: allow STY-X99 because no rule has this id -->\n<!-- baroco: allow -->\nA third paragraph <!-- baroco: allow STY-W02 because the comment is in the block --> with no fault of the rules of this lexicon here.\n\n<!-- baroco: allow STY-W02 because nothing follows -->\n"
+}

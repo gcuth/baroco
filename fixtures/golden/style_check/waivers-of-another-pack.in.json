@@ -1,0 +1,83 @@
+{
+  "schema": "baroco/0.1",
+  "source": "<!-- baroco: allow STY-W02 because the word is in a title -->\n<!-- baroco: allow STY-F01 because the dashes are in a title -->\nWe delve — in a title — into the question of the first part — and we go on.\n\nWe delve into the question of the second part — and then — we stop.\n\n<!-- baroco: allow STY-F03\n     because no such character is here -->\n<!-- baroco: allow STY-X99 because no rule has this id -->\n<!-- baroco: allow -->\nA third paragraph <!-- baroco: allow STY-W02 because the comment is in the block --> with no fault of the rules of this lexicon here.\n\n<!-- baroco: allow STY-W02 because nothing follows -->\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "4eaae0b44ca963b31a634e5831c82457b85e19e7b12ac17cc40bea3c9bc40016",
+    "blocks": [
+      {
+        "kind": "comment",
+        "start": 0,
+        "end": 61
+      },
+      {
+        "kind": "comment",
+        "start": 62,
+        "end": 126
+      },
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 127,
+        "end": 208,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 210,
+        "end": 281,
+        "spans": []
+      },
+      {
+        "kind": "comment",
+        "start": 283,
+        "end": 352
+      },
+      {
+        "kind": "comment",
+        "start": 353,
+        "end": 411
+      },
+      {
+        "kind": "comment",
+        "start": 412,
+        "end": 434
+      },
+      {
+        "kind": "para",
+        "id": "p03",
+        "start": 435,
+        "end": 568,
+        "spans": [
+          {
+            "type": "comment",
+            "start": 18,
+            "end": 84
+          }
+        ]
+      },
+      {
+        "kind": "comment",
+        "start": 570,
+        "end": 624
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve"
+        ],
+        "em-dash": [
+          "—"
+        ]
+      }
+    }
+  },
+  "packs": [
+    "tropes"
+  ]
+}

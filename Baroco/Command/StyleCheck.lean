@@ -26,7 +26,7 @@ def styleCheck : Wire.Handler := fun request => do
   let document ← fields.document
   let only ← (fields.optional "paras").mapM fun cursor => do
     pure ((← cursor.paragraphs document).map (·.id))
-  let run : Wire.StyleRun := {
+  let run := Wire.StyleRun.withWaivers (parts := document.parts) {
     packs := ← fields.packs
     only
     settings := ← fields.settings (Style.rules.map (·.id))

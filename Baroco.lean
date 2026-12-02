@@ -9,6 +9,7 @@ import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
 import Baroco.Report.Render
 import Baroco.Report.Source
+import Baroco.Report.Waiver
 import Baroco.Sort
 import Baroco.Source.Block
 import Baroco.Source.Bytes

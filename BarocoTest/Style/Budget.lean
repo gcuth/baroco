@@ -69,6 +69,33 @@ def starts (rule : Rule) (text : String) : List Nat :=
   [[("rule", .text "Intensifiers"), ("why", .text "class intensifier"),
     ("budget", .text "1 for each document")]]
 
+/-! ## A waiver of the source takes the hits of a block out -/
+
+/-- The document of a text, where the source waives the rule `STY-W08` for the block with
+the number `para`. -/
+def waived (text : String) (para : Nat) : Doc := (doc text).waiving [("STY-W08", ⟨para⟩)]
+
+-- The rule leaves out its hits in the block. The other blocks keep their hits.
+#guard ((intensifiers none).hits (waived "Very good.\n\nReally new." 1)).map (·.para.toString) =
+  ["p02"]
+#guard ((intensifiers none).hits (waived "Very good.\n\nReally new." 2)).map (·.para.toString) =
+  ["p01"]
+-- `found` keeps the hits that a waiver leaves out.
+#guard ((intensifiers none).found (waived "Very good.\n\nReally new." 1)).length = 2
+-- A waiver for another rule, or for a block that the document does not have, changes nothing.
+#guard ((intensifiers none).hits ((doc "Very good.").waiving [("STY-W02", ⟨1⟩)])).length = 1
+#guard ((intensifiers none).hits (waived "Very good." 2)).length = 1
+#guard (waived "Very good.\n\nReally new." 2).waives "STY-W08" ⟨2⟩
+#guard !(waived "Very good.\n\nReally new." 2).waives "STY-W08" ⟨1⟩
+#guard !(waived "Very good.\n\nReally new." 2).waives "STY-W02" ⟨2⟩
+-- A hit in such a block does not count for the budget. Without the waiver, the hit of the
+-- first block uses the budget, and the two hits of the second block are findings.
+#guard (findings [intensifiers (some (.count 1))]
+    (doc "Very good.\n\nReally new and very old.")).length = 2
+#guard (findings [intensifiers (some (.count 1))]
+    (waived "Very good.\n\nReally new and very old." 1)).map (·.message) =
+  ["Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each document."]
+
 /-! ## Settings: the owner changes the severity or the budget of a rule, or turns it off -/
 
 /-- The rules of the tests. -/

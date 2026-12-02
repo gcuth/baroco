@@ -1,4 +1,4 @@
-import Baroco.Report.Source
+import Baroco.Report.Waiver
 import Baroco.Style.Pack
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
@@ -9,7 +9,8 @@ import Baroco.Wire.Log
 A response that holds style findings also lists the rules, so a reader sees
 which rules ran and which did not run. A rule does not run when a layer that
 it needs is absent. A rule that ran names the layers that refine it and that
-are absent: its result is then an approximation.
+are absent: its result is then an approximation. A rule also names the blocks
+for which the source waives it: the rule leaves out its hits in these blocks.
 -/
 
 namespace Baroco.Wire
@@ -66,6 +67,9 @@ structure StyleRun where
   /-- The findings about the source. A response lists them with the findings of the style
   rules, so that each finding gets its id from one log. -/
   source : List Finding := []
+  /-- The waivers in the source. The document `doc` has them too, so that a rule leaves out
+  its hits in a block for which the source waives it. -/
+  waivers : List SourceWaiver := []
   /-- The paragraphs whose findings the response lists. With no choice, the response lists
   each finding. The rules read the whole document in each case. -/
   only : Option (List ParaId) := none
@@ -89,6 +93,28 @@ def entries (run : StyleRun) : List Entry :=
   run.log.record <|
     style.filter (·.place.isSome) ++ run.source ++ style.filter (·.place.isNone)
 
+/-- The style check with the waivers `waivers` of the source. -/
+def waiving (run : StyleRun) (waivers : List SourceWaiver) : StyleRun :=
+  { run with
+    waivers
+    doc := run.doc.waiving (waivers.map fun waiver => (waiver.rule, waiver.target)) }
+
+/-- The style check with the waivers in the source with the blocks `parts`, and with no
+finding about the source. -/
+def withWaivers (run : StyleRun) (parts : List Part) : StyleRun :=
+  run.waiving (sourceWaivers (Style.rules.map (·.id)) parts).1
+
+/-- The style check with what the blocks `parts` of the source `source` give besides the
+text: the waivers in the source, and the findings about the source. A comment that is for
+the checker and waives nothing gives one of these findings. -/
+def withSource (run : StyleRun) (source : List Char) (parts : List Part) : StyleRun :=
+  let (waivers, faults) := sourceWaivers (Style.rules.map (·.id)) parts
+  { run.waiving waivers with source := sourceFindings source parts ++ faults }
+
+/-- The blocks for which the source waives the rule with the id `rule`, in source order. -/
+def waivedFor (run : StyleRun) (rule : String) : List ParaId :=
+  ((run.waivers.filter (·.rule == rule)).map (·.target)).eraseDups
+
 /-- The findings that the response lists: each current finding, or the findings in the
 paragraphs that the caller chose. A finding about the document as a whole is in no
 paragraph. -/
@@ -104,8 +130,8 @@ def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
     | some layer => .notRun layer
     | none => .ran (rule.refines.filter (!presentLayers.contains ·))
 
-/-- One rule in a response: its id, its pack, its title, its severity, its budget, and what
-the style check did with it. -/
+/-- One rule in a response: its id, its pack, its title, its severity, its budget, what the
+style check did with it, and the blocks for which the source waives it. -/
 def ruleJson (run : StyleRun) (pack : String) (rule : Rule) : Json :=
   let shown := ((configure [rule] run.settings).head?).getD rule
   let state : List (String × Json) := match run.stateOf rule with
@@ -117,7 +143,10 @@ def ruleJson (run : StyleRun) (pack : String) (rule : Rule) : Json :=
   Json.mkObj <|
     [("id", (rule.id : Json)), ("pack", pack), ("title", rule.title),
      ("severity", severityName shown.severity)] ++
-    (shown.budget.map fun budget => ("budget", budgetJson budget)).toList ++ state
+    (shown.budget.map fun budget => ("budget", budgetJson budget)).toList ++ state ++
+    (match run.waivedFor rule.id with
+      | [] => []
+      | blocks => [("waived", Json.arr (blocks.map fun id => (id.toString : Json)).toArray)])
 
 /-- The lines of text about the rules that did not run or that ran without a layer. One line
 names the rules of each state, so the text stays short when the rules are many. -/
@@ -133,6 +162,14 @@ def stateLines (run : StyleRun) : List String :=
     line s!"Run without the layer {needsName layer}" fun state => match state with
       | .ran without => without.contains layer
       | _ => false)
+
+/-- The line of text about the waivers of the source for the rules of the packs that run, or
+no line. -/
+def waiverLines (run : StyleRun) : List String :=
+  match run.rules.flatMap fun rule =>
+      (run.waivedFor rule.id).map fun id => s!"{rule.id} in {id}" with
+  | [] => []
+  | waived => [s!"Waived in the source: {", ".intercalate waived}."]
 
 /-- The rules of the packs that run, each as `ruleJson` gives it. -/
 def rulesJson (run : StyleRun) : Json :=
@@ -182,7 +219,8 @@ def StyleRun.lines (run : StyleRun) : List String :=
   [s!"Style: {fromRules} finding{if fromRules == 1 then "" else "s"}{places} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
-  findingsLines run.doc.blocks entries ++ run.stateLines ++ run.emptyPackLines ++
+  findingsLines run.doc.blocks entries ++ run.stateLines ++ run.waiverLines ++
+  run.emptyPackLines ++
   inactiveLines run.doc.lexicon
 
 /-- A list of names for a message: `"a", "b" or "c"`. -/

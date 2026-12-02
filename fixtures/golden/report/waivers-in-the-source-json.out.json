@@ -1,0 +1,553 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-4eaa@v001: 5 findings, 5 open.",
+  "report": {
+    "doc": "doc-4eaa@v001",
+    "version": "{{version}}",
+    "sha": "4eaae0b44ca963b31a634e5831c82457b85e19e7b12ac17cc40bea3c9bc40016",
+    "paras": 3,
+    "words": 42,
+    "counts": {
+      "shown": 5,
+      "hidden": 0,
+      "open": 5,
+      "error": 1,
+      "warn": 4,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "eb4269b1e8fe602c",
+            "check": "STY-W02",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              1,
+              2
+            ],
+            "message": "Stock vocabulary (class stock).",
+            "evidence": {
+              "rule": "Stock vocabulary",
+              "why": "class stock"
+            },
+            "repairs": [
+              "Use a plain word, or remove the word."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "quote": "delve",
+            "id": "F-0001"
+          }
+        ]
+      }
+    ],
+    "document": [
+      {
+        "key": "ddaed3f000d3379f",
+        "check": "SRC-WAIVER",
+        "severity": "warn",
+        "message": "The comment \"<!-- baroco: allow STY-X99 because no ru...\" at the bytes 353 to 411 names the rule \"STY-X99\". No rule has this id.",
+        "evidence": {
+          "comment": "<!-- baroco: allow STY-X99 because no ru...",
+          "fault": "rule",
+          "occurrence": 1
+        },
+        "repairs": [
+          "Correct the comment, or remove it."
+        ],
+        "readers": [],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+        "id": "F-0002"
+      },
+      {
+        "key": "3923a670b4244ad7",
+        "check": "SRC-WAIVER",
+        "severity": "warn",
+        "message": "The comment \"<!-- baroco: allow -->\" at the bytes 412 to 434 starts with \"baroco:\" and is no waiver. A waiver has the form \"<!-- baroco: allow <rule-id> because <reason> -->\".",
+        "evidence": {
+          "comment": "<!-- baroco: allow -->",
+          "fault": "form",
+          "occurrence": 1
+        },
+        "repairs": [
+          "Correct the comment, or remove it."
+        ],
+        "readers": [],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+        "id": "F-0003"
+      },
+      {
+        "key": "b2cee862813162dd",
+        "check": "SRC-WAIVER",
+        "severity": "warn",
+        "message": "The comment \"<!-- baroco: allow STY-W02 because the c...\" at the bytes 453 to 519 is a waiver inside a block of text. It waives nothing. Put a waiver on lines of its own before its block.",
+        "evidence": {
+          "comment": "<!-- baroco: allow STY-W02 because the c...",
+          "fault": "inline",
+          "occurrence": 1
+        },
+        "repairs": [
+          "Correct the comment, or remove it."
+        ],
+        "readers": [],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+        "id": "F-0004"
+      },
+      {
+        "key": "abb68ff72b1c5666",
+        "check": "SRC-WAIVER",
+        "severity": "warn",
+        "message": "The comment \"<!-- baroco: allow STY-W02 because nothi...\" at the bytes 570 to 624 is a waiver before no block of text. It waives nothing.",
+        "evidence": {
+          "comment": "<!-- baroco: allow STY-W02 because nothi...",
+          "fault": "no block",
+          "occurrence": 1
+        },
+        "repairs": [
+          "Correct the comment, or remove it."
+        ],
+        "readers": [],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+        "id": "F-0005"
+      }
+    ],
+    "packs": [
+      "tropes",
+      "clarity",
+      "format",
+      "estimative",
+      "scholarly"
+    ],
+    "rules": [
+      {
+        "id": "STY-W01",
+        "pack": "tropes",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W02",
+        "pack": "tropes",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run",
+        "waived": [
+          "p01"
+        ]
+      },
+      {
+        "id": "STY-W03",
+        "pack": "tropes",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W04",
+        "pack": "tropes",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W05",
+        "pack": "tropes",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "pack": "tropes",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W07",
+        "pack": "tropes",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "pack": "tropes",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-S02",
+        "pack": "tropes",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "pack": "tropes",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax",
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "pack": "tropes",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "pack": "tropes",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S06",
+        "pack": "tropes",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-P01",
+        "pack": "tropes",
+        "title": "Short sentence for effect",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P03",
+        "pack": "tropes",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T01",
+        "pack": "tropes",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "pack": "tropes",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "pack": "tropes",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "pack": "tropes",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "pack": "tropes",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-T06",
+        "pack": "tropes",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T09",
+        "pack": "tropes",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "pack": "tropes",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "pack": "tropes",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C02",
+        "pack": "tropes",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C07",
+        "pack": "tropes",
+        "title": "Flat rhythm",
+        "severity": "note",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-F01",
+        "pack": "format",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
+        "status": "run",
+        "waived": [
+          "p01"
+        ]
+      },
+      {
+        "id": "STY-F03",
+        "pack": "format",
+        "title": "Decorative character",
+        "severity": "ban",
+        "status": "run",
+        "waived": [
+          "p03"
+        ]
+      },
+      {
+        "id": "STY-E01",
+        "pack": "estimative",
+        "title": "Vague likelihood word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-E02",
+        "pack": "estimative",
+        "title": "Mixed scale terms",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-E03",
+        "pack": "estimative",
+        "title": "Likelihood and confidence together",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-E04",
+        "pack": "estimative",
+        "title": "Certainty word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      }
+    ],
+    "inactive_entries": 0,
+    "waivers": [
+      {
+        "by": "source",
+        "hits": 1,
+        "rule": "STY-W02",
+        "reason": "the word is in a title",
+        "para": "p01"
+      },
+      {
+        "by": "source",
+        "hits": 3,
+        "rule": "STY-F01",
+        "reason": "the dashes are in a title",
+        "para": "p01"
+      },
+      {
+        "by": "source",
+        "hits": 0,
+        "rule": "STY-F03",
+        "reason": "no such character is here",
+        "para": "p03"
+      }
+    ],
+    "drops": []
+  },
+  "append": [
+    {
+      "key": "eb4269b1e8fe602c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "delve",
+      "id": "F-0001"
+    },
+    {
+      "key": "ddaed3f000d3379f",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-X99 because no ru...\" at the bytes 353 to 411 names the rule \"STY-X99\". No rule has this id.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-X99 because no ru...",
+        "fault": "rule",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3923a670b4244ad7",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow -->\" at the bytes 412 to 434 starts with \"baroco:\" and is no waiver. A waiver has the form \"<!-- baroco: allow <rule-id> because <reason> -->\".",
+      "evidence": {
+        "comment": "<!-- baroco: allow -->",
+        "fault": "form",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "b2cee862813162dd",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because the c...\" at the bytes 453 to 519 is a waiver inside a block of text. It waives nothing. Put a waiver on lines of its own before its block.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because the c...",
+        "fault": "inline",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "abb68ff72b1c5666",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because nothi...\" at the bytes 570 to 624 is a waiver before no block of text. It waives nothing.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because nothi...",
+        "fault": "no block",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ]
+}

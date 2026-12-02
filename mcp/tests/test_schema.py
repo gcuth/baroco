@@ -136,6 +136,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "without-an-unknown-layer",
         lambda r: rule_of(r, "STY-W04").update(without=["grammar"]),
     ),
+    (
+        "style_check",
+        expected("style_check", "waivers-in-the-source"),
+        "waived-for-no-block",
+        lambda r: rule_of(r, "STY-W02").update(waived=[]),
+    ),
+    (
+        "style_check",
+        expected("style_check", "waivers-in-the-source"),
+        "waived-for-a-wrong-id",
+        lambda r: rule_of(r, "STY-W02").update(waived=["1"]),
+    ),
+    (
+        "report",
+        expected("report", "waivers-in-the-source-json"),
+        "source-waiver-without-hits",
+        lambda r: r["report"]["waivers"][0].pop("hits"),
+    ),
+    (
+        "report",
+        expected("report", "waivers-in-the-source-json"),
+        "source-waiver-with-a-finding",
+        lambda r: r["report"]["waivers"][0].update(finding="F-0001"),
+    ),
+    (
+        "report",
+        expected("report", "json"),
+        "tool-waiver-with-a-rule",
+        lambda r: r["report"]["waivers"][0].update(rule="STY-W02"),
+    ),
+    (
+        "report",
+        expected("report", "json"),
+        "waiver-by-no-one",
+        lambda r: r["report"]["waivers"][0].pop("by"),
+    ),
     ("report", expected("report", "json"), "json-without-report", lambda r: r.pop("report")),
     (
         "report",

@@ -228,6 +228,39 @@ def withSource : StyleRun :=
 -- With no finding about the source, there is no line for the source.
 #guard (run "a x" (rules := [Pack.styW02])).lines.head? = some "Style: 1 finding from 1 rule."
 
+/-! ## Waivers in the source -/
+
+/-- A style check of three paragraphs with one word `x` each. The source waives the rule
+`STY-W02` for the second paragraph and for the third paragraph, and a rule that is not in the
+pack for the first paragraph. -/
+def waivedRun : StyleRun :=
+  (run "a x\n\nb x\n\nc x" (rules := [Pack.styW02, needsSyntax])).waiving
+    [{ rule := "STY-W02", reason := "a reason", target := ⟨2⟩ },
+     { rule := "STY-F01", reason := "another pack", target := ⟨1⟩ },
+     { rule := "STY-S10", reason := "the rule does not run", target := ⟨1⟩ },
+     { rule := "STY-W02", reason := "one more", target := ⟨3⟩ },
+     { rule := "STY-W02", reason := "a second comment", target := ⟨2⟩ }]
+
+-- The rule leaves out its hits in the blocks of the waivers: they are no findings.
+#guard waivedRun.entries.map (fun entry => (entry.id, entry.finding.place.map (·.para.toString))) =
+  [(1, some "p01")]
+-- The text names each rule of the packs that the source waives, with its blocks.
+#guard waivedRun.lines =
+  ["Style: 1 finding from 1 rule.",
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
+   "Not run, because the layer syntax is absent: STY-S10.",
+   "Waived in the source: STY-W02 in p02, STY-W02 in p03, STY-S10 in p01."]
+#guard waivedRun.waivedFor "STY-W02" = [⟨2⟩, ⟨3⟩] && waivedRun.waivedFor "STY-W08" = []
+-- A rule names the blocks for which the source waives it.
+#guard (waivedRun.ruleJson "test" Pack.styW02).compress =
+  "{\"id\":\"STY-W02\",\"pack\":\"test\",\"severity\":\"ban\",\"status\":\"run\"," ++
+  "\"title\":\"Stock vocabulary\",\"waived\":[\"p02\",\"p03\"]}"
+#guard (waivedRun.ruleJson "test" needsSyntax).compress =
+  "{\"id\":\"STY-S10\",\"needs\":\"syntax\",\"pack\":\"test\",\"severity\":\"warn\"," ++
+  "\"status\":\"not-run\",\"title\":\"Agentless passives\",\"waived\":[\"p01\"]}"
+-- With no waiver, there is no line.
+#guard (run "a x").waiverLines = []
+
 /-! ## The findings of some paragraphs -/
 
 /-- A style check of three paragraphs with one, no and two words `x`, and a finding about

@@ -16,7 +16,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words |
 | `Baroco/Lexicon/` | word classes as data |
-| `Baroco/Report/` | findings |
+| `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
@@ -138,7 +138,7 @@ A draft is a Markdown text. The segmenter in `Baroco/Source/Block.lean` cuts it 
 | block quotation | `quote` | lines that start with `>` | yes |
 | footnote definition | `footnote` | a line that starts with `[^label]:` | yes |
 | code block | `code` | the lines between two fences of 3 or more backticks or tildes | no |
-| HTML comment | `comment` | the lines from `<!--` to `-->` | no |
+| HTML comment | `comment` | the lines from `<!--` to `-->`; a comment can waive a rule for the next block of text (section "Style rules") | no |
 | another construct | `unsupported` | a table, an HTML block, a thematic break or a setext heading, display mathematics, an indented block, a link reference definition | no |
 
 A block with words is a paragraph in the sense of the specification: it has an id `p01`, `p02`, ... and a word table. The marker of such a block, for example `#`, `>` or `-`, is markup: it is no word. The rules follow CommonMark where the two overlap: a blank line ends a block, a line that starts no block continues the block of text before it, and a list item with a number other than 1 does not interrupt a paragraph.
@@ -234,6 +234,17 @@ The classes `estimative-first` and `estimative-second` hold the two columns of t
 For `STY-C02`, a run of words is a run of the keys of the words with a letter or a digit, so punctuation marks and capital letters do not hide a copy. The rule sorts the runs of the document with a merge sort, so its time grows as `n log n` with the number of words.
 
 A rule does not read each part of a document. A code block is no block of text, and a code span and mathematics are opaque spans, so they have no words. A rule also does not read the inside of a quotation: a hit whose words are all between two double quotation marks, or all in a block quotation, is no hit, because the words are not the words of the author. A quotation mark with no partner quotes nothing, and a single quotation mark is not read as a mark of a quotation, because it can be an apostrophe. The rules of the pack `format` are about the characters of the document, so they read quotations too.
+
+An author can waive a rule for one block of text. The waiver is an HTML comment on lines of its own before the block:
+
+```markdown
+<!-- baroco: allow STY-F01 because the dashes are in a quoted title -->
+The book has the title "Words --- and things --- in order".
+```
+
+The words of the comment are `baroco:`, `allow`, the id of a rule, `because`, and a reason. The waiver is for the next block of text after the comment. The rule leaves out its hits in this block: they are no findings, and they do not count for a budget. A response names the blocks for which the source waives a rule: in the field `waived` of the rule, and in a line of its text such as `Waived in the source: STY-F01 in p03.` The report lists each waiver of the source with its reason and with the number of hits that it leaves out. It also lists each finding that `finding_set` waived, so no waiver is silent.
+
+A comment that starts with `baroco:` and is no waiver in effect gives the finding `SRC-WAIVER`, a warning about the document as a whole. The comment has another form, it is inside a block of text, no rule has its id, or no block of text follows it. `Baroco/Report/Waiver.lean` reads the comments.
 
 A rule can give a finding about the document as a whole. Such a finding has no paragraph, no span and no quote, and the report lists it under "Document". `STY-C07` is such a rule. The coefficient of variation is the standard deviation of the sentence lengths divided by their mean. The rule compares squares by cross-multiplication, so it uses whole numbers only.
 

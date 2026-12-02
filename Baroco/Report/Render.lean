@@ -69,6 +69,15 @@ def waivers (report : Content) : List (Entry × String) :=
   (report.entries.filter (·.status == .waived)).map fun entry =>
     (entry, report.reasonOf entry.id)
 
+/-- The waivers in the source, each with the number of hits that it leaves out. A waiver
+for a rule that did not run leaves out no hit. -/
+def sourceWaivers (report : Content) : List (SourceWaiver × Nat) :=
+  let run := report.run
+  let found := (run.ran.filter fun rule => run.waivers.any (·.rule == rule.id)).map fun rule =>
+    (rule.id, (rule.found run.doc).map (·.para))
+  run.waivers.map fun waiver =>
+    (waiver, ((found.lookup waiver.rule).getD []).count waiver.target)
+
 /-- The number of words of the document. A punctuation mark is not a word here. -/
 def words (report : Content) : Nat :=
   (report.blocks.map fun block => wordCount block.words).sum
@@ -108,9 +117,11 @@ def renderMarkdown (report : Content) : String :=
       | .notRun layer => s!"not run. It needs the layer {needsName layer}."
       | .ran [] => "run."
       | .ran without => s!"run without the {layersText without}."
-  let waivers := match report.waivers with
-    | [] => ["None."]
-    | waived => waived.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"
+  let byTool := report.waivers.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"
+  let inSource := report.sourceWaivers.map fun (waiver, hits) =>
+    s!"- {waiver.rule} in {waiver.target} (comment in the source, {hits} " ++
+    s!"hit{if hits == 1 then "" else "s"} left out): {waiver.reason}"
+  let waivers := if byTool.isEmpty && inSource.isEmpty then ["None."] else byTool ++ inSource
   let overrides := match report.run.doc.lexicon.drops with
     | [] => ["None."]
     | drops => drops.map fun (name, member) =>

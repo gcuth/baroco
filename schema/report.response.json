@@ -168,23 +168,66 @@
               "$ref": "urn:baroco:schema:common#/$defs/rules"
             },
             "waivers": {
-              "description": "Each waived finding with the reason, also one that the report does not show.",
+              "description": "Each waiver. A waiver by the tool is a finding with the status `waived`, also one that the report does not show. A waiver in the source is a comment before a block of text: the rule leaves out its hits in the block.",
               "type": "array",
               "items": {
-                "type": "object",
-                "required": [
-                  "finding",
-                  "reason"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "finding": {
-                    "$ref": "urn:baroco:schema:common#/$defs/findingId"
+                "oneOf": [
+                  {
+                    "title": "By the tool",
+                    "type": "object",
+                    "required": [
+                      "by",
+                      "finding",
+                      "reason"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "by": {
+                        "const": "tool"
+                      },
+                      "finding": {
+                        "$ref": "urn:baroco:schema:common#/$defs/findingId"
+                      },
+                      "reason": {
+                        "type": "string"
+                      }
+                    }
                   },
-                  "reason": {
-                    "type": "string"
+                  {
+                    "title": "In the source",
+                    "type": "object",
+                    "required": [
+                      "by",
+                      "rule",
+                      "para",
+                      "reason",
+                      "hits"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "by": {
+                        "const": "source"
+                      },
+                      "rule": {
+                        "description": "The id of the rule.",
+                        "type": "string",
+                        "pattern": "^STY-[A-Z][0-9]{2}$"
+                      },
+                      "para": {
+                        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "hits": {
+                        "description": "The number of hits that the waiver leaves out. A waiver for a rule that did not run leaves out no hit.",
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
                   }
-                }
+                ]
               }
             },
             "drops": {

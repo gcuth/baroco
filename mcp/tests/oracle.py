@@ -64,6 +64,13 @@ PLAIN = Shape({}, {}, {}, [])
 """The structure of a source with no Markdown: each block is a paragraph."""
 FIRST_LINE = 40
 """The largest number of characters of the first line of a construct in a finding."""
+WAIVER_FORM = "<!-- baroco: allow <rule-id> because <reason> -->"
+WAIVER_WORDS = 4
+"""A waiver has more words than this: `baroco:`, `allow`, a rule, `because` and a reason."""
+INSIDE = "inside"
+"""The place of a comment that is inside a block of text."""
+MALFORMED = "malformed"
+"""What a comment says that starts with `baroco:` and has not the form of a waiver."""
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
 TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019\u2010\u2011-][^\W\d_]+)*|[^\w\s]")
@@ -280,6 +287,12 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
     return {"schema": SCHEMA, "sha": sha(source), "blocks": in_order}, records
 
 
+def first_line(text: str) -> str:
+    """Return the first line of a text, cut after 40 characters."""
+    line = text.split("\n", maxsplit=1)[0]
+    return line if len(line) <= FIRST_LINE else line[:FIRST_LINE] + "..."
+
+
 def source_findings(source: str) -> list[Json]:
     """Return the findings about a source: one for each construct that the segmenter skips.
 
@@ -292,8 +305,7 @@ def source_findings(source: str) -> list[Json]:
     for block, (_, text, what) in zip(other_blocks(source), shape.others, strict=True):
         if block["kind"] != "unsupported":
             continue
-        line = text.split("\n")[0]
-        first = line if len(line) <= FIRST_LINE else line[:FIRST_LINE] + "..."
+        first = first_line(text)
         seen.append((what, first))
         evidence = {"what": what, "first": first, "occurrence": seen.count((what, first))}
         found.append(
@@ -314,6 +326,113 @@ def source_findings(source: str) -> list[Json]:
             }
         )
     return found
+
+
+def directive(comment: str) -> tuple[str, str] | str | None:
+    """Return what an HTML comment says to the checker.
+
+    The result is the rule and the reason of a waiver; `MALFORMED` for a
+    comment that starts with `baroco:` and is no waiver; `None` for a comment
+    that is not for the checker.
+    """
+    inner = re.search(r"<!--(.*?)-->", comment, re.DOTALL)
+    words = inner.group(1).split() if inner else []
+    if words[:1] != ["baroco:"]:
+        return None
+    is_waiver = len(words) > WAIVER_WORDS and (words[1], words[3]) == ("allow", "because")
+    return (words[2], " ".join(words[4:])) if is_waiver else MALFORMED
+
+
+def source_comments(source: str, paras: list[str]) -> list[tuple[str, int, int, str | None]]:
+    """Return the comments of a source in source order: the text, the bytes and the place.
+
+    The place of a comment on lines of its own is the id of the next block of
+    text, or `None` when no block of text follows. The place of a comment
+    inside a block of text is `INSIDE`.
+    """
+    alone = [text for _, text, _ in MARKDOWN.get(source, PLAIN).others]
+    blocks = layers(source, paras, {})[0]["blocks"]
+    texts = iter(paras)
+    found: list[tuple[str, int, int, str | None]] = []
+    for number, block in enumerate(blocks):
+        if "id" in block:
+            raw, first = next(texts).encode(), block["start"]
+            found += [
+                (
+                    raw[span["start"] : span["end"]].decode(),
+                    first + span["start"],
+                    first + span["end"],
+                    INSIDE,
+                )
+                for span in block["spans"]
+                if span["type"] == "comment"
+            ]
+            continue
+        text = alone.pop(0)
+        if block["kind"] == "comment":
+            after = next((later["id"] for later in blocks[number + 1 :] if "id" in later), None)
+            found.append((text, block["start"], block["end"], after))
+    return found
+
+
+def waiver_fault(said: tuple[str, str] | str, place: str | None) -> tuple[str, str] | None:
+    """Return the name and the message of the fault of a comment for the checker, if it has one.
+
+    The form comes first, then the place inside a block, then the rule, then
+    the block of text after the comment.
+    """
+    if isinstance(said, str):
+        form = f'starts with "baroco:" and is no waiver. A waiver has the form "{WAIVER_FORM}".'
+        return ("form", form)
+    if place == INSIDE:
+        inline = (
+            "is a waiver inside a block of text. It waives nothing. "
+            "Put a waiver on lines of its own before its block."
+        )
+        return ("inline", inline)
+    if said[0] not in {rule["id"] for rule in catalogue()}:
+        return ("rule", f'names the rule "{said[0]}". No rule has this id.')
+    if place is None:
+        return ("no block", "is a waiver before no block of text. It waives nothing.")
+    return None
+
+
+def source_waivers(source: str, paras: list[str]) -> tuple[list[Json], list[Json]]:
+    """Return the waivers in a source, and the findings for the comments that waive nothing.
+
+    A waiver is an HTML comment on lines of its own: it is for the next block
+    of text. A comment for the checker that is no waiver in effect gives a
+    finding. The waivers and the findings are in source order.
+    """
+    waivers: list[Json] = []
+    found: list[Json] = []
+    seen: list[tuple[str, str]] = []
+    for text, start, end, place in source_comments(source, paras):
+        said = directive(text)
+        if said is None:
+            continue
+        fault = waiver_fault(said, place)
+        if fault is None:
+            waivers.append({"rule": said[0], "reason": said[1], "para": place})
+            continue
+        first = first_line(text)
+        seen.append((first, fault[0]))
+        evidence = {"comment": first, "fault": fault[0], "occurrence": seen.count(seen[-1])}
+        found.append(
+            {
+                "key": finding_key("SRC-WAIVER", {}, evidence),
+                "check": "SRC-WAIVER",
+                "severity": "warn",
+                "message": f'The comment "{first}" at the bytes {start} to {end} {fault[1]}',
+                "evidence": evidence,
+                "repairs": ["Correct the comment, or remove it."],
+                "readers": [],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    return waivers, found
 
 
 def finding_key(check: str, place: Json, evidence: Json) -> str:
@@ -418,17 +537,23 @@ def configured(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
     return rules
 
 
-def rules_of(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
+def rules_of(
+    lexicon: Json, packs: tuple[str, ...] = PACKS, waivers: Sequence[Json] = ()
+) -> list[Json]:
     """Return the rules of some packs as a response lists them, with the settings applied.
 
     This build has only the layer of words. A rule that ran names each layer
-    that refines it in the field `without`, because the layer is absent.
+    that refines it in the field `without`, because the layer is absent. A
+    rule names the blocks for which the source waives it in the field `waived`.
     """
     rules: list[Json] = []
     for rule in configured(lexicon, packs):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
         if rule["status"] == "run" and "refines" in rule:
             shown["without"] = rule["refines"]
+        blocks = [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]]
+        if blocks:
+            shown["waived"] = list(dict.fromkeys(blocks))
         rules.append(shown)
     return rules
 
@@ -1210,19 +1335,14 @@ def rules_of_the_build() -> list[Json]:
     ]
 
 
-def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
-    """Return the findings of one rule.
+def found_hits(rule: Json, records: list[Json], lexicon: Json) -> tuple[list[Hit], list[Hit]]:
+    """Return the hits that a rule finds: those of its detector, and those of its second detector.
 
-    The hits of the rule are in text order. With a budget, only the hits over
-    the budget are findings: the hits after the first hits of the text. A hit
-    whose words are all quoted is no hit, if the rule does not read quotations.
-
-    A rule can have a second detector with a severity of its own, in the field
-    `strong`. The budget does not count the hits of this detector: each of
-    them is a finding. A severity of the owner is the severity of each finding.
+    A hit whose words are all quoted is no hit, if the rule does not read
+    quotations.
     """
     find: Detector = rule["find"]
-    own, find_more = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))
+    _, find_more = cast("tuple[str, Detector]", rule.get("strong", ("", no_hit)))
 
     def is_read(hit: Hit) -> bool:
         """Say whether the rule reads the words of a hit: they are not all quoted."""
@@ -1231,13 +1351,34 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
         )
         return rule.get("in_quotations", False) or not quoted
 
-    plain: list[tuple[Hit, str]] = [
-        (hit, rule["severity"]) for hit in find(records, lexicon) if is_read(hit)
-    ]
+    return (
+        [hit for hit in find(records, lexicon) if is_read(hit)],
+        [hit for hit in find_more(records, lexicon) if is_read(hit)],
+    )
+
+
+def rule_findings(
+    rule: Json, records: list[Json], paras: list[str], lexicon: Json, waived: Sequence[str] = ()
+) -> list[Json]:
+    """Return the findings of one rule.
+
+    The hits of the rule are in text order. With a budget, only the hits over
+    the budget are findings: the hits after the first hits of the text. A hit
+    in one of the blocks `waived`, for which the source waives the rule, is no
+    hit: it is no finding and it does not count for the budget.
+
+    A rule can have a second detector with a severity of its own, in the field
+    `strong`. The budget does not count the hits of this detector: each of
+    them is a finding. A severity of the owner is the severity of each finding.
+    """
+    own = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))[0]
+    first_hits, more_hits = (
+        [hit for hit in hits if records[hit[0]]["para"] not in waived]
+        for hits in found_hits(rule, records, lexicon)
+    )
+    plain: list[tuple[Hit, str]] = [(hit, rule["severity"]) for hit in first_hits]
     marked: list[tuple[Hit, str]] = [
-        (hit, rule["severity"] if rule["uniform"] else own)
-        for hit in find_more(records, lexicon)
-        if is_read(hit)
+        (hit, rule["severity"] if rule["uniform"] else own) for hit in more_hits
     ]
     budget = rule.get("budget")
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
@@ -1300,6 +1441,12 @@ def finding(rule: Json, severity: str, message: str, evidence: Json, place: Json
     }
 
 
+def waiver_lines(rules: list[Json]) -> list[str]:
+    """Return the line of text about the rules that the source waives for a block, if any."""
+    waived = [f"{rule['id']} in {para}" for rule in rules for para in rule.get("waived", [])]
+    return [f"Waived in the source: {', '.join(waived)}."] if waived else []
+
+
 def state_lines(rules: list[Json]) -> list[str]:
     """Return the lines of text about the rules that are off or that ran without a layer.
 
@@ -1339,9 +1486,16 @@ def check_line(rule: Json) -> str:
 
 
 def style_findings(
-    records: list[Json], paras: list[str], lexicon: Json, packs: tuple[str, ...] = PACKS
+    records: list[Json],
+    paras: list[str],
+    lexicon: Json,
+    packs: tuple[str, ...] = PACKS,
+    waivers: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the findings of the rules of some packs that are not off.
+
+    `waivers` are the waivers of the source: a rule leaves out its hits in a
+    block for which the source waives it.
 
     The findings in words are first, in text order: by paragraph, then by the
     first word, then by the word after the last word, then by the id of the
@@ -1353,7 +1507,13 @@ def style_findings(
         item
         for rule in configured(lexicon, packs)
         if rule["status"] == "run"
-        for item in rule_findings(rule, records, paras, lexicon)
+        for item in rule_findings(
+            rule,
+            records,
+            paras,
+            lexicon,
+            [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]],
+        )
     ]
     in_words = [item for item in found if "para" in item]
     in_words.sort(key=lambda item: (order[item["para"]], *item["span"], item["check"]))
@@ -1389,6 +1549,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     chosen: list[str] | None = None,
     only: list[str] | None = None,
     about_source: list[Json] | None = None,
+    waivers: Sequence[Json] = (),
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
@@ -1396,18 +1557,19 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     runs. `only` names paragraphs: then the result lists the findings in these
     paragraphs, and the log still gets each new finding of the document.
     `about_source` holds the findings about the source, for a result that
-    lists them with the findings of the rules.
+    lists them with the findings of the rules. `waivers` are the waivers of
+    the source.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
-    every = with_source(style_findings(records, paras, lexicon, packs), about_source or [])
+    every = with_source(style_findings(records, paras, lexicon, packs, waivers), about_source or [])
     current, new = recorded(every, log)
     found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
-    rules = rules_of(lexicon, packs)
+    rules = rules_of(lexicon, packs, waivers)
     ran = sum(1 for rule in rules if rule["status"] == "run")
     named = [record["para"] for record in records if only is not None and record["para"] in only]
     where = "" if only is None else f" in {', '.join(named)}"
-    about = sum(1 for item in found if item["check"] == "SRC-UNSUPPORTED")
+    about = sum(1 for item in found if item["check"].startswith("SRC-"))
     counted = f"Style: {plural(len(found) - about, 'finding')}{where} from {plural(ran, 'rule')}"
     lines = [f"Source: {plural(about, 'finding')}."] if about_source else []
     lines.append(counted + ("." if still_open == len(found) else f"; {still_open} open."))
@@ -1433,8 +1595,8 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
         "rules": rules,
         "inactive_entries": inactive_entries(lexicon),
     }
-    more = state_lines(rules) + empty_pack_lines(packs) + inactive_lines(lexicon)
-    return fields, lines + more
+    more = state_lines(rules) + waiver_lines(rules) + empty_pack_lines(packs)
+    return fields, lines + more + inactive_lines(lexicon)
 
 
 def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made splits of a draft
@@ -1453,9 +1615,15 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    about_source = source_findings(source)
+    waivers, faults = source_waivers(source, paras)
     fields, style_lines = style(
-        records, paras, lexicon, [], chosen=packs, about_source=about_source
+        records,
+        paras,
+        lexicon,
+        [],
+        chosen=packs,
+        about_source=source_findings(source) + faults,
+        waivers=waivers,
     )
     kinds = MARKDOWN.get(source, PLAIN).kinds
     others = [block["kind"] for block in other_blocks(source)]
@@ -1506,7 +1674,10 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
     findings the response lists.
     """
     _, records = layers(source, paras, splits or {})
-    fields, lines = style(records, paras, lexicon, log or [], chosen=packs, only=only)
+    waivers, _ = source_waivers(source, paras)
+    fields, lines = style(
+        records, paras, lexicon, log or [], chosen=packs, only=only, waivers=waivers
+    )
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
 
@@ -1543,16 +1714,62 @@ def report_item(item: Json) -> str:
     return f"{head}. {item['message']} Repair: {' '.join(item['repairs'])}{decided}"
 
 
+def left_out(waiver: Json, records: list[Json], lexicon: Json) -> int:
+    """Return the number of hits that a waiver of the source leaves out.
+
+    A waiver for a rule that is off leaves out no hit.
+    """
+    ran = [
+        rule
+        for rule in configured(lexicon)
+        if rule["status"] == "run" and rule["id"] == waiver["rule"]
+    ]
+    return sum(
+        1
+        for rule in ran
+        for hits in found_hits(rule, records, lexicon)
+        for hit in hits
+        if records[hit[0]]["para"] == waiver["para"]
+    )
+
+
+def waivers_of(found: list[Json], log: list[Json], in_source: list[tuple[Json, int]]) -> list[Json]:
+    """Return the waivers of a report.
+
+    A waiver by the tool is a finding with the status `waived`: it has the
+    reason of its last decision. A waiver in the source has the number of
+    hits that it leaves out.
+    """
+    reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
+    by_tool = [
+        {"by": "tool", "finding": item["id"], "reason": reasons[item["id"]]}
+        for item in found
+        if item["status"] == "waived"
+    ]
+    return by_tool + [{"by": "source", "hits": hits} | waiver for waiver, hits in in_source]
+
+
+def waiver_line(waiver: Json) -> str:
+    """Return the line of a report for a waiver."""
+    if waiver["by"] == "tool":
+        return f"- {waiver['finding']}: {waiver['reason']}"
+    hits = plural(waiver["hits"], "hit")
+    place = f"{waiver['rule']} in {waiver['para']}"
+    return f"- {place} (comment in the source, {hits} left out): {waiver['reason']}"
+
+
 def report_markdown(
-    handle: str, draft: Draft, found: list[Json], log: list[Json], lexicon: Json
+    handle: str, draft: Draft, found: list[Json], waivers: list[Json], lexicon: Json
 ) -> str:
-    """Return the Markdown text of a report that shows every finding."""
+    """Return the Markdown text of a report that shows every finding.
+
+    `waivers` are the waivers of the report: by the tool and in the source.
+    """
     blocks, records = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
         name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES
     }
     still_open = sum(1 for item in found if item["status"] == "open")
-    reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
     size = f"{plural(len(draft.paras), 'paragraph')}, {plural(word_count(records), 'word')}"
     totals = ", ".join(f"{by_severity[name]} {name}" for name in SEVERITIES)
     lines = [
@@ -1567,15 +1784,15 @@ def report_markdown(
         here = [item for item in found if item.get("para") == para]
         if here:
             lines += [f"## {para}", "", *[report_item(item) for item in here], ""]
-    waived = [item for item in found if item["status"] == "waived"]
     about_document = [report_item(item) for item in found if "para" not in item]
     lines += ["## Document", ""]
     lines += [*(about_document or ["No finding is about the document as a whole."]), ""]
     lines += ["## Checks", ""]
-    lines += [check_line(rule) for rule in rules_of(lexicon)]
+    in_source = [waiver for waiver in waivers if waiver["by"] == "source"]
+    lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source)]
     lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon)]
     lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
-    lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
+    lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
     lines += ["", "## Lexicon overrides", ""]
     lines += [
         f'- The class {drop["cls"]} does not have "{member_text(drop["member"])}": '
@@ -1588,15 +1805,19 @@ def report_markdown(
 def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
     """Return the response of `report` with the lowest severity `note`."""
     blocks, records = layers(draft.source, draft.paras, draft.splits)
+    in_source, faults = source_waivers(draft.source, draft.paras)
     every = with_source(
-        style_findings(records, draft.paras, lexicon), source_findings(draft.source)
+        style_findings(records, draft.paras, lexicon, PACKS, in_source),
+        source_findings(draft.source) + faults,
     )
     found, new = recorded(every, log)
+    waivers = waivers_of(
+        found, log, [(waiver, left_out(waiver, records, lexicon)) for waiver in in_source]
+    )
     if form == "markdown":
-        text = report_markdown(handle, draft, found, log, lexicon)
+        text = report_markdown(handle, draft, found, waivers, lexicon)
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     still_open = sum(1 for item in found if item["status"] == "open")
-    reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
     content = {
         "doc": handle,
         "version": VERSION,
@@ -1620,13 +1841,9 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
         ],
         "document": [item for item in found if "para" not in item],
         "packs": list(PACKS),
-        "rules": rules_of(lexicon),
+        "rules": rules_of(lexicon, PACKS, in_source),
         "inactive_entries": inactive_entries(lexicon),
-        "waivers": [
-            {"finding": item["id"], "reason": reasons[item["id"]]}
-            for item in found
-            if item["status"] == "waived"
-        ],
+        "waivers": waivers,
         "drops": drops_of(lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -1845,6 +2062,45 @@ with_markdown(
     QUOTED,
     Shape(kinds={"p02": "quote"}, levels={}, spans={"p02": [marker(0, 1)]}, others=[]),
 )
+# A source with waivers. The first two waivers leave out a hit of a rule and three hits of a
+# rule with a budget of 2, so that the two dashes of the second paragraph are in the budget.
+# One waiver leaves out no hit, and four comments for the checker waive nothing.
+WAIVER_INLINE = "<!-- baroco: allow STY-W02 because the comment is in the block -->"
+WAIVED = [
+    "We delve \u2014 in a title \u2014 into the question of the first part \u2014 and we go on.",
+    "We delve into the question of the second part \u2014 and then \u2014 we stop.",
+    f"A third paragraph {WAIVER_INLINE} with no fault of the rules of this lexicon here.",
+]
+WAIVER_COMMENTS = [
+    "<!-- baroco: allow STY-W02 because the word is in a title -->",
+    "<!-- baroco: allow STY-F01 because the dashes are in a title -->",
+    "<!-- baroco: allow STY-F03\n     because no such character is here -->",
+    "<!-- baroco: allow STY-X99 because no rule has this id -->",
+    "<!-- baroco: allow -->",
+    "<!-- baroco: allow STY-W02 because nothing follows -->",
+]
+WAIVED_SOURCE = (
+    f"{WAIVER_COMMENTS[0]}\n{WAIVER_COMMENTS[1]}\n{WAIVED[0]}\n\n{WAIVED[1]}\n\n"
+    f"{WAIVER_COMMENTS[2]}\n{WAIVER_COMMENTS[3]}\n{WAIVER_COMMENTS[4]}\n{WAIVED[2]}\n\n"
+    f"{WAIVER_COMMENTS[5]}\n"
+)
+WAIVER_AT = len("A third paragraph ")
+with_markdown(
+    WAIVED_SOURCE,
+    WAIVED,
+    Shape(
+        kinds={},
+        levels={},
+        spans={"p03": [inline("comment", WAIVER_AT, WAIVER_AT + len(WAIVER_INLINE))]},
+        others=[("comment", text, "") for text in WAIVER_COMMENTS],
+    ),
+)
+WAIVED_LEXICON: Json = {
+    "base": {"schema": SCHEMA, "cls": {"stock": ["delve"], "em-dash": ["\u2014"]}}
+}
+WAIVED_DRAFT = Draft(WAIVED_SOURCE, WAIVED, {})
+WAIVED_HANDLE = f"doc-{sha(WAIVED_SOURCE)[:4]}@v001"
+WAIVED_RECORD = layers(WAIVED_SOURCE, WAIVED, {})[0]
 # A text of more than 8 words with decorative characters, alone and inside a word.
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
@@ -2042,6 +2298,51 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "quotations"): (
             {"schema": SCHEMA, "lexicon": QUOTED_LEXICON, "text": QUOTED_SOURCE},
             doc_open(QUOTED_SOURCE, None, QUOTED, QUOTED_LEXICON),
+        ),
+        ("doc_open", "waivers-in-the-source"): (
+            {"schema": SCHEMA, "lexicon": WAIVED_LEXICON, "text": WAIVED_SOURCE},
+            doc_open(WAIVED_SOURCE, None, WAIVED, WAIVED_LEXICON),
+        ),
+        ("style_check", "waivers-in-the-source"): (
+            {
+                "schema": SCHEMA,
+                "source": WAIVED_SOURCE,
+                "blocks": WAIVED_RECORD,
+                "lexicon": WAIVED_LEXICON,
+            },
+            style_check(WAIVED_SOURCE, WAIVED, WAIVED_LEXICON),
+        ),
+        ("style_check", "waivers-of-another-pack"): (
+            {
+                "schema": SCHEMA,
+                "source": WAIVED_SOURCE,
+                "blocks": WAIVED_RECORD,
+                "lexicon": WAIVED_LEXICON,
+                "packs": ["tropes"],
+            },
+            style_check(WAIVED_SOURCE, WAIVED, WAIVED_LEXICON, packs=["tropes"]),
+        ),
+        ("report", "waivers-in-the-source"): (
+            {
+                "schema": SCHEMA,
+                "source": WAIVED_SOURCE,
+                "blocks": WAIVED_RECORD,
+                "lexicon": WAIVED_LEXICON,
+                "doc": WAIVED_HANDLE,
+                "format": "markdown",
+            },
+            report(WAIVED_HANDLE, WAIVED_DRAFT, WAIVED_LEXICON, [], "markdown"),
+        ),
+        ("report", "waivers-in-the-source-json"): (
+            {
+                "schema": SCHEMA,
+                "source": WAIVED_SOURCE,
+                "blocks": WAIVED_RECORD,
+                "lexicon": WAIVED_LEXICON,
+                "doc": WAIVED_HANDLE,
+                "format": "json",
+            },
+            report(WAIVED_HANDLE, WAIVED_DRAFT, WAIVED_LEXICON, [], "json"),
         ),
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},

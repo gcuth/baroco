@@ -41,8 +41,12 @@ def encodeReport (report : Content) : Json :=
     ("packs", report.run.packsJson),
     ("rules", report.run.rulesJson),
     ("inactive_entries", report.run.doc.lexicon.taggedCount),
-    ("waivers", Json.arr <| List.toArray <| report.waivers.map fun (entry, reason) =>
-      Json.mkObj [("finding", findingId entry.id), ("reason", reason)]),
+    ("waivers", Json.arr <| List.toArray <|
+      (report.waivers.map fun (entry, reason) =>
+        Json.mkObj [("by", "tool"), ("finding", findingId entry.id), ("reason", reason)]) ++
+      report.sourceWaivers.map fun (waiver, hits) =>
+        Json.mkObj [("by", "source"), ("rule", waiver.rule), ("para", waiver.target.toString),
+                    ("reason", waiver.reason), ("hits", hits)]),
     ("drops", Json.arr <| List.toArray <| report.run.doc.lexicon.drops.map fun (name, member) =>
       Json.mkObj [("cls", name), ("member", memberJson member)])]
 

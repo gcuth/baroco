@@ -94,7 +94,7 @@
       }
     },
     "rules": {
-      "description": "The style rules of the packs that ran, each with its pack, with its severity and budget after the settings of the owner, and with what the style check did with it: the rule ran, did not run, or is off.",
+      "description": "The style rules of the packs that ran, each with its pack, with its severity and budget after the settings of the owner, with what the style check did with it (the rule ran, did not run, or is off), and with the blocks for which the source waives it.",
       "type": "array",
       "items": {
         "type": "object",
@@ -165,6 +165,15 @@
                 "reading",
                 "markdown"
               ]
+            }
+          },
+          "waived": {
+            "description": "The blocks of text for which a comment in the source waives the rule, in source order. The rule leaves out its hits in these blocks.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "urn:baroco:schema:common#/$defs/paraId"
             }
           }
         },

@@ -1,0 +1,1171 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-4eaa@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 16
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 13
+    },
+    {
+      "id": "p03",
+      "kind": "para",
+      "words": 13
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 6,
+    "unsupported": 0
+  },
+  "text": "Opened doc-4eaa@v001: 3 paragraphs, 42 words.\np01: 16 words\np02: 13 words\np03: 13 words\nNot read as text: 6 HTML comments.\nSource: 4 findings.\nStyle: 1 finding from 32 rules.\nF-0001 STY-W02 error p02 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0002 SRC-WAIVER warn: The comment \"<!-- baroco: allow STY-X99 because no ru...\" at the bytes 353 to 411 names the rule \"STY-X99\". No rule has this id.\nF-0003 SRC-WAIVER warn: The comment \"<!-- baroco: allow -->\" at the bytes 412 to 434 starts with \"baroco:\" and is no waiver. A waiver has the form \"<!-- baroco: allow <rule-id> because <reason> -->\".\nF-0004 SRC-WAIVER warn: The comment \"<!-- baroco: allow STY-W02 because the c...\" at the bytes 453 to 519 is a waiver inside a block of text. It waives nothing. Put a waiver on lines of its own before its block.\nF-0005 SRC-WAIVER warn: The comment \"<!-- baroco: allow STY-W02 because nothi...\" at the bytes 570 to 624 is a waiver before no block of text. It waives nothing.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nWaived in the source: STY-W02 in p01, STY-F01 in p01, STY-F03 in p03.\nThe packs clarity and scholarly have no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "4eaae0b44ca963b31a634e5831c82457b85e19e7b12ac17cc40bea3c9bc40016",
+      "blocks": [
+        {
+          "kind": "comment",
+          "start": 0,
+          "end": 61
+        },
+        {
+          "kind": "comment",
+          "start": 62,
+          "end": 126
+        },
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 127,
+          "end": 208,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 210,
+          "end": 281,
+          "spans": []
+        },
+        {
+          "kind": "comment",
+          "start": 283,
+          "end": 352
+        },
+        {
+          "kind": "comment",
+          "start": 353,
+          "end": 411
+        },
+        {
+          "kind": "comment",
+          "start": 412,
+          "end": 434
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 435,
+          "end": 568,
+          "spans": [
+            {
+              "type": "comment",
+              "start": 18,
+              "end": 84
+            }
+          ]
+        },
+        {
+          "kind": "comment",
+          "start": 570,
+          "end": 624
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "8018902c0387d1bb563d35c4fca87e075bd028c59f526bcad5ca558691831b8a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "delve",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "—",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 3,
+          "form": "in",
+          "start": 13,
+          "end": 15
+        },
+        {
+          "i": 4,
+          "form": "a",
+          "start": 16,
+          "end": 17
+        },
+        {
+          "i": 5,
+          "form": "title",
+          "start": 18,
+          "end": 23
+        },
+        {
+          "i": 6,
+          "form": "—",
+          "start": 24,
+          "end": 27
+        },
+        {
+          "i": 7,
+          "form": "into",
+          "start": 28,
+          "end": 32
+        },
+        {
+          "i": 8,
+          "form": "the",
+          "start": 33,
+          "end": 36
+        },
+        {
+          "i": 9,
+          "form": "question",
+          "start": 37,
+          "end": 45
+        },
+        {
+          "i": 10,
+          "form": "of",
+          "start": 46,
+          "end": 48
+        },
+        {
+          "i": 11,
+          "form": "the",
+          "start": 49,
+          "end": 52
+        },
+        {
+          "i": 12,
+          "form": "first",
+          "start": 53,
+          "end": 58
+        },
+        {
+          "i": 13,
+          "form": "part",
+          "start": 59,
+          "end": 63
+        },
+        {
+          "i": 14,
+          "form": "—",
+          "start": 64,
+          "end": 67
+        },
+        {
+          "i": 15,
+          "form": "and",
+          "start": 68,
+          "end": 71
+        },
+        {
+          "i": 16,
+          "form": "we",
+          "start": 72,
+          "end": 74
+        },
+        {
+          "i": 17,
+          "form": "go",
+          "start": 75,
+          "end": 77
+        },
+        {
+          "i": 18,
+          "form": "on",
+          "start": 78,
+          "end": 80
+        },
+        {
+          "i": 19,
+          "form": ".",
+          "start": 80,
+          "end": 81
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "delve"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "—"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "in"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "a"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "title"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "—"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "into"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "the"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "question"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "of"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "the"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "first"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "part"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "—"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "and"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "we"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "go"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "on"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "d95fc70c4edc9a5c1cdb5fc069d3628891b9a67d40be66afe2d8c73731bde33a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "delve",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "into",
+          "start": 9,
+          "end": 13
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 14,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "question",
+          "start": 18,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "of",
+          "start": 27,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "the",
+          "start": 30,
+          "end": 33
+        },
+        {
+          "i": 7,
+          "form": "second",
+          "start": 34,
+          "end": 40
+        },
+        {
+          "i": 8,
+          "form": "part",
+          "start": 41,
+          "end": 45
+        },
+        {
+          "i": 9,
+          "form": "—",
+          "start": 46,
+          "end": 49
+        },
+        {
+          "i": 10,
+          "form": "and",
+          "start": 50,
+          "end": 53
+        },
+        {
+          "i": 11,
+          "form": "then",
+          "start": 54,
+          "end": 58
+        },
+        {
+          "i": 12,
+          "form": "—",
+          "start": 59,
+          "end": 62
+        },
+        {
+          "i": 13,
+          "form": "we",
+          "start": 63,
+          "end": 65
+        },
+        {
+          "i": 14,
+          "form": "stop",
+          "start": 66,
+          "end": 70
+        },
+        {
+          "i": 15,
+          "form": ".",
+          "start": 70,
+          "end": 71
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "delve"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "into"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "question"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "of"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "the"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "second"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "part"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "—"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "and"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "then"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "—"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "we"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "stop"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "1eae4dfdfa8b2a7b3c846c030645c81614066431f4dc2d92cf4748f89d26ba12",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "A",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "i": 1,
+          "form": "third",
+          "start": 2,
+          "end": 7
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 8,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "with",
+          "start": 85,
+          "end": 89
+        },
+        {
+          "i": 4,
+          "form": "no",
+          "start": 90,
+          "end": 92
+        },
+        {
+          "i": 5,
+          "form": "fault",
+          "start": 93,
+          "end": 98
+        },
+        {
+          "i": 6,
+          "form": "of",
+          "start": 99,
+          "end": 101
+        },
+        {
+          "i": 7,
+          "form": "the",
+          "start": 102,
+          "end": 105
+        },
+        {
+          "i": 8,
+          "form": "rules",
+          "start": 106,
+          "end": 111
+        },
+        {
+          "i": 9,
+          "form": "of",
+          "start": 112,
+          "end": 114
+        },
+        {
+          "i": 10,
+          "form": "this",
+          "start": 115,
+          "end": 119
+        },
+        {
+          "i": 11,
+          "form": "lexicon",
+          "start": 120,
+          "end": 127
+        },
+        {
+          "i": 12,
+          "form": "here",
+          "start": 128,
+          "end": 132
+        },
+        {
+          "i": 13,
+          "form": ".",
+          "start": 132,
+          "end": 133
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "A"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "third"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "with"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "no"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "fault"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "of"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "the"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "rules"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "of"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "this"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "lexicon"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "here"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "eb4269b1e8fe602c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "delve",
+      "id": "F-0001"
+    },
+    {
+      "key": "ddaed3f000d3379f",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-X99 because no ru...\" at the bytes 353 to 411 names the rule \"STY-X99\". No rule has this id.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-X99 because no ru...",
+        "fault": "rule",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3923a670b4244ad7",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow -->\" at the bytes 412 to 434 starts with \"baroco:\" and is no waiver. A waiver has the form \"<!-- baroco: allow <rule-id> because <reason> -->\".",
+      "evidence": {
+        "comment": "<!-- baroco: allow -->",
+        "fault": "form",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "b2cee862813162dd",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because the c...\" at the bytes 453 to 519 is a waiver inside a block of text. It waives nothing. Put a waiver on lines of its own before its block.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because the c...",
+        "fault": "inline",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "abb68ff72b1c5666",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because nothi...\" at the bytes 570 to 624 is a waiver before no block of text. It waives nothing.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because nothi...",
+        "fault": "no block",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "findings_total": 5,
+  "append": [
+    {
+      "key": "eb4269b1e8fe602c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "delve",
+      "id": "F-0001"
+    },
+    {
+      "key": "ddaed3f000d3379f",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-X99 because no ru...\" at the bytes 353 to 411 names the rule \"STY-X99\". No rule has this id.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-X99 because no ru...",
+        "fault": "rule",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3923a670b4244ad7",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow -->\" at the bytes 412 to 434 starts with \"baroco:\" and is no waiver. A waiver has the form \"<!-- baroco: allow <rule-id> because <reason> -->\".",
+      "evidence": {
+        "comment": "<!-- baroco: allow -->",
+        "fault": "form",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "b2cee862813162dd",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because the c...\" at the bytes 453 to 519 is a waiver inside a block of text. It waives nothing. Put a waiver on lines of its own before its block.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because the c...",
+        "fault": "inline",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "abb68ff72b1c5666",
+      "check": "SRC-WAIVER",
+      "severity": "warn",
+      "message": "The comment \"<!-- baroco: allow STY-W02 because nothi...\" at the bytes 570 to 624 is a waiver before no block of text. It waives nothing.",
+      "evidence": {
+        "comment": "<!-- baroco: allow STY-W02 because nothi...",
+        "fault": "no block",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Correct the comment, or remove it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run",
+      "waived": [
+        "p01"
+      ]
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run",
+      "waived": [
+        "p01"
+      ]
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run",
+      "waived": [
+        "p03"
+      ]
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

@@ -14,6 +14,9 @@ A rule does not read code or mathematics: they are opaque spans with no
 words. A rule also does not read the inside of a quotation or of a block
 quotation, if the rule does not say otherwise.
 
+An author can waive a rule for one block in the source. The rule then leaves
+out its hits in this block.
+
 Some rules of the specification list more than one layer. Such a rule runs
 when the layers that it needs are present. Each other layer of its list
 refines the result, and a report names the refining layers that were absent.
@@ -93,6 +96,9 @@ structure Para where
   /-- The quoted words of the block: the words between two quotation marks, and each word of
   a block quotation. A rule does not read them, if the rule does not say otherwise. -/
   quoted : List Span := []
+  /-- The ids of the rules that the source waives for the block. Such a rule leaves out its
+  hits in the block. -/
+  waived : List String := []
 
 /-- What a rule sees of a document. -/
 structure Doc where
@@ -133,6 +139,16 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
         sentences := sentences (lexicon.has abbreviationClass) words
         quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
+
+/-- The document with the waivers of the source. Each waiver is the id of a rule and the
+block for which the source waives the rule. -/
+def Doc.waiving (doc : Doc) (waivers : List (String × ParaId)) : Doc :=
+  { doc with paras := doc.paras.map fun para =>
+      { para with waived := (waivers.filter (·.2 == para.block.id)).map (·.1) } }
+
+/-- Does the source waive the rule with the id `rule` for the block `para`? -/
+def Doc.waives (doc : Doc) (rule : String) (para : ParaId) : Bool :=
+  doc.paras.any fun item => item.block.id == para && item.waived.contains rule
 
 /-- The blocks of a document, in text order. -/
 def Doc.blocks (doc : Doc) : List Block := doc.paras.map (·.block)
@@ -195,11 +211,17 @@ def Doc.isQuoted (doc : Doc) (hit : Hit) : Bool :=
     para.block.id == hit.para && para.quoted.any fun quotation =>
       quotation.start ≤ hit.span.start && hit.span.stop ≤ quotation.stop
 
-/-- The hits of a rule in a document, in text order. A hit whose words are all quoted is left
-out, if the rule does not read quotations. -/
-def Rule.hits (rule : Rule) (doc : Doc) : List Hit :=
+/-- The hits that a rule finds in a document, in text order. A hit whose words are all quoted
+is left out, if the rule does not read quotations. -/
+def Rule.found (rule : Rule) (doc : Doc) : List Hit :=
   let found := rule.detect doc
   inTextOrder doc (if rule.inQuotations then found else found.filter (!doc.isQuoted ·))
+
+/-- The hits of a rule in a document, in text order: the hits that the rule finds, without
+the hits in a block for which the source waives the rule. A hit that a waiver leaves out is
+no finding, and it does not count for a budget. -/
+def Rule.hits (rule : Rule) (doc : Doc) : List Hit :=
+  (rule.found doc).filter fun hit => !doc.waives rule.id hit.para
 
 /-- A pack: a list of rules with a name. A caller can choose the packs that run. -/
 structure Pack where

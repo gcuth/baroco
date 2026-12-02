@@ -476,3 +476,63 @@ def test_oracle_leaves_out_the_inside_of_a_quotation() -> None:
     ]
     record = oracle.words_record("p01", 'A "b c" d "e f.', {})
     assert oracle.quoted_spans(record) == [(2, 4)]
+
+
+def test_oracle_reads_the_waivers_of_a_source() -> None:
+    """A rule leaves out its hits in a block that the source waives; a wrong comment is a fault."""
+    _, opened = CASES["doc_open", "waivers-in-the-source"]
+    assert [(item["check"], item.get("para")) for item in opened["findings"]] == [
+        ("STY-W02", "p02"),
+        ("SRC-WAIVER", None),
+        ("SRC-WAIVER", None),
+        ("SRC-WAIVER", None),
+        ("SRC-WAIVER", None),
+    ]
+    # The findings about the comments are in source order.
+    assert [item["evidence"]["fault"] for item in opened["findings"][1:]] == [
+        "rule",
+        "form",
+        "inline",
+        "no block",
+    ]
+    lines = opened["text"].splitlines()
+    assert lines[5:7] == ["Source: 4 findings.", f"Style: 1 finding from {RULES} rules."]
+    assert "Waived in the source: STY-W02 in p01, STY-F01 in p01, STY-F03 in p03." in lines
+    waived = {rule["id"]: rule["waived"] for rule in opened["rules"] if "waived" in rule}
+    assert waived == {"STY-W02": ["p01"], "STY-F01": ["p01"], "STY-F03": ["p03"]}
+    # A check of one pack names only the waivers of the rules of this pack.
+    _, one_pack = CASES["style_check", "waivers-of-another-pack"]
+    assert "Waived in the source: STY-W02 in p01." in one_pack["text"].splitlines()
+    _, report = CASES["report", "waivers-in-the-source"]
+    section = report["text"].split("## Waivers")[1].split("## Lexicon overrides")[0].split("\n")
+    assert [line for line in section if line] == [
+        "- STY-W02 in p01 (comment in the source, 1 hit left out): the word is in a title",
+        "- STY-F01 in p01 (comment in the source, 3 hits left out): the dashes are in a title",
+        "- STY-F03 in p03 (comment in the source, 0 hits left out): no such character is here",
+    ]
+
+
+def test_oracle_does_not_count_a_waived_hit_for_a_budget() -> None:
+    """The dashes of a waived block do not use the budget of the document."""
+    source, paras, lexicon = oracle.WAIVED_SOURCE, oracle.WAIVED, oracle.WAIVED_LEXICON
+    _, records = oracle.layers(source, paras, {})
+    dashes = [
+        item["para"]
+        for item in oracle.style_findings(records, paras, lexicon)
+        if item["check"] == "STY-F01"
+    ]
+    # With no waiver, the budget of 2 covers the first two of the five dashes.
+    assert dashes == ["p01", "p02", "p02"]
+    waivers, _ = oracle.source_waivers(source, paras)
+    found = oracle.style_findings(records, paras, lexicon, oracle.PACKS, waivers)
+    assert [item["check"] for item in found] == ["STY-W02"]
+
+
+def test_oracle_reads_what_a_comment_says() -> None:
+    """A comment is a waiver, a comment for the checker with another form, or another comment."""
+    assert oracle.directive("<!-- baroco: allow STY-F01 because a b -->") == ("STY-F01", "a b")
+    assert oracle.directive("<!--baroco: allow STY-F01\n because a-->") == ("STY-F01", "a")
+    assert oracle.directive("<!-- baroco: allow STY-F01 -->") == oracle.MALFORMED
+    assert oracle.directive("<!-- baroco: allow STY-F01 because -->") == oracle.MALFORMED
+    assert oracle.directive("<!-- a note -->") is None
+    assert oracle.directive("<!-- no end") is None

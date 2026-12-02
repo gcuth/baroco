@@ -58,12 +58,11 @@ def docOpen : Wire.Handler := fun request => do
   let handle : Wire.Handle := { doc := Wire.docId title (Wire.sha256 text), version := 1 }
   let counts := blocks.map fun block => (block, wordCount block.words)
   let total := (counts.map (·.2)).sum
-  let run : Wire.StyleRun := {
+  let run := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of blocks lexicon
-    log := Wire.Log.empty
-    source := Report.sourceFindings source parts }
+    log := Wire.Log.empty } source parts
   let summary :=
     s!"Opened {handle}: {counted blocks.length "paragraph"}, {counted total "word"}." ::
     (counts.map fun (block, count) =>

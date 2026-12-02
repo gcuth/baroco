@@ -440,6 +440,7 @@
     "inactive_entries": 0,
     "waivers": [
       {
+        "by": "tool",
         "finding": "F-0004",
         "reason": "A French word."
       }

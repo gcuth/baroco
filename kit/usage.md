@@ -56,6 +56,8 @@ Some rules read sentences, for example `STY-S04` (three sentences in a row with 
 
 The style rules do not read the words inside a quotation: the words between two double quotation marks, and the words of a block quotation. The rules of the pack `format` read them, because they are about the characters of the document.
 
+The author can waive a rule for one block of text in the source. The waiver is a comment on lines of its own before the block: `<!-- baroco: allow STY-F01 because the dashes are in a quoted title -->`. The rule then gives no finding in this block, and its hits there do not count for a budget. A result names these blocks in a line such as `Waived in the source: STY-F01 in p03.` The report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and waives nothing gives the finding `SRC-WAIVER`: correct the comment.
+
 Some rules have a budget: for example, 2 em dashes for each document. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
 
 A rule can have two reactions. `STY-P01` gives a warning for a short sentence over its budget, and an error for a paragraph of one short sentence.
@@ -69,6 +71,8 @@ For each finding, in this order:
 3. If the reading is not wrong, the text is at fault. Revise the text and set `fixed`, or set `waived` and give the reason.
 
 The status `open` removes an earlier decision. A decision is a new record of the findings log; no record changes. Only the owner or the drafting session sets a decision.
+
+A waiver by `finding_set` is for one finding. A waiver in the source is for one rule in one block of text, and it stays with the text. Do not write a waiver in the source if the owner did not ask for it.
 
 ## Markdown
 

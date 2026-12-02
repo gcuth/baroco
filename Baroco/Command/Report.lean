@@ -24,12 +24,11 @@ def report (version : String) : Wire.Handler := fun request => do
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
-  let run : Wire.StyleRun := {
+  let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of document.blocks (← fields.lexicon)
-    log := ← fields.log
-    source := sourceFindings document.source document.parts }
+    log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
   unless ["markdown", "json"].contains format do
