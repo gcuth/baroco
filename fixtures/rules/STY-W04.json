@@ -81,6 +81,125 @@
       "name": "no form of do",
       "text": "The premise works, and they make it work.",
       "hits": []
+    },
+    {
+      "name": "with syntax: a subject that is no person",
+      "text": "The distinction does a lot of work here.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "distinction distinction NOUN 3 nsubj",
+            "does do VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "a a DET 5 det",
+            "lot lot NOUN 3 obj",
+            "of of ADP 7 case",
+            "work work NOUN 5 nmod",
+            "here here ADV 3 advmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            7
+          ],
+          "quote": "does a lot of work"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: the subject of a relative clause",
+      "text": "The premise that does the work is the second one.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "premise premise NOUN 10 nsubj",
+            "that that PRON 4 nsubj",
+            "does do VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 6 det",
+            "work work NOUN 4 obj",
+            "is be AUX 10 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 10 det",
+            "second second ADJ 10 amod",
+            "one one NOUN 0 root",
+            ". . PUNCT 10 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "does the work"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: a subject that is a person",
+      "text": "We do the hard work of the proof.",
+      "syntax": {
+        "p01": [
+          [
+            "We we PRON 2 nsubj",
+            "do do VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 5 det",
+            "hard hard ADJ 5 amod",
+            "work work NOUN 2 obj",
+            "of of ADP 8 case",
+            "the the DET 8 det",
+            "proof proof NOUN 5 nmod",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "with syntax: a proper noun as the subject",
+      "text": "Kant does the work in the second part.",
+      "syntax": {
+        "p01": [
+          [
+            "Kant Kant PROPN 2 nsubj",
+            "does do VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 4 det",
+            "work work NOUN 2 obj",
+            "in in ADP 8 case",
+            "the the DET 8 det",
+            "second second ADJ 8 amod",
+            "part part NOUN 2 obl",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "with syntax: the word work is the verb",
+      "text": "Does the argument work in each case?",
+      "syntax": {
+        "p01": [
+          [
+            "Does do AUX 4 aux Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 3 det",
+            "argument argument NOUN 4 nsubj",
+            "work work VERB 0 root VerbForm=Inf",
+            "in in ADP 7 case",
+            "each each DET 7 det",
+            "case case NOUN 4 obl",
+            "? ? PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
     }
   ]
 }

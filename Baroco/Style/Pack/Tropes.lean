@@ -2,6 +2,7 @@ import Baroco.Style.Duplicate
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
 import Baroco.Style.Sentences
+import Baroco.Style.Structural
 
 /-!
 # The pack `tropes`
@@ -36,7 +37,8 @@ def styW03 : Rule :=
 /-- `STY-W04`: "doing work". On words, the rule finds a form of `do`, at most three words
 and `work`. A syntax annotation limits it to a subject that is not a person. -/
 def styW04 : Rule :=
-  { banned "STY-W04" "Doing work" "Say what the thing does." doingWork with refines := [.syntax] }
+  { banned "STY-W04" "Doing work" "Say what the thing does." doingWorkRefined
+    with refines := [.syntax], built := [.syntax] }
 
 /-- `STY-W05`: force words. A word that the lexicon registers as `technical` is exempt. -/
 def styW05 : Rule :=
@@ -49,8 +51,9 @@ def styW05 : Rule :=
 `copula-substitute`, such as `serves as`. A syntax annotation adds `mark` and `represent`
 with a predicate noun phrase. -/
 def styW06 : Rule :=
-  { banned "STY-W06" "Copula substitute" "Use a form of \"be\"." (lexical "copula-substitute")
-    with refines := [.syntax] }
+  { banned "STY-W06" "Copula substitute" "Use a form of \"be\"."
+      (fun doc => lexical "copula-substitute" doc ++ copulaVerbs doc)
+    with refines := [.syntax], built := [.syntax] }
 
 /-- `STY-W07`: sincerity markers. -/
 def styW07 : Rule :=
@@ -65,6 +68,17 @@ def styW08 : Rule :=
     repairs := ["Remove the intensifier, or state the degree with a fact."]
     budget := some (.rate 1 200)
     detect := lexical "intensifier" }
+
+/-- `STY-W09`: adverb load. The rule needs a syntax annotation: it finds the adverbs in
+`-ly`, more than 2 for each 100 words of the paragraphs with an annotation. -/
+def styW09 : Rule :=
+  { id := "STY-W09"
+    title := "Adverb load"
+    needs := [.words, .syntax]
+    severity := .warn
+    repairs := ["Remove the adverb, or use a verb or a noun that says it."]
+    budget := some (.rate 2 100)
+    detect := adverbLoad }
 
 /-- A rule that gives a warning for what a detector finds. -/
 private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
@@ -167,8 +181,8 @@ def styC07 : Rule :=
 /-- The pack `tropes`. -/
 def tropes : Pack :=
   { name := "tropes"
-    rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03,
-              styS04, styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04, styT05,
-              styT06, styT09, styT10, styC01, styC02, styC07] }
+    rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS02,
+              styS03, styS04, styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04,
+              styT05, styT06, styT09, styT10, styC01, styC02, styC07] }
 
 end Baroco.Style.Pack

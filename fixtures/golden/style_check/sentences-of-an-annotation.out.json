@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 1 finding.\nStyle: 3 findings from 35 rules.\nF-0004 STY-P01 error p01 [0, 6) \"It follows. So what?\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer syntax for p02: STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Syntax: 1 finding.\nStyle: 3 findings from 36 rules.\nF-0004 STY-P01 error p01 [0, 6) \"It follows. So what?\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer syntax for p02: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "findings": [
     {
       "key": "1ecdcf37c4e2f171",
@@ -229,6 +229,20 @@
         "per": 200
       },
       "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-S02",

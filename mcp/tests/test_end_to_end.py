@@ -164,16 +164,19 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
         for layer in ("syntax", "reading")
     }
     off = [rule["id"] for rule in rules if rule["status"] == "off"]
+    absent = [rule["id"] for rule in rules if rule["status"] == "not-run"]
     assert block.text.splitlines() == [
-        f"Style: 1 finding from {len(rules) - len(off)} rules.",
+        f"Style: 1 finding from {len(rules) - len(off) - len(absent)} rules.",
         'F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).',
         f"Off: {', '.join(off)}.",
+        f"Not run, because the layer syntax is absent: {', '.join(absent)}.",
         f"Run without the layer syntax: {refined['syntax']}.",
         f"Run without the layer reading: {refined['reading']}.",
         "The pack clarity has no rule in this build.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
     assert off == ["STY-F05"]
+    assert "STY-W09" in absent
     assert "STY-W04" in refined["syntax"]
     assert "STY-T05" in refined["reading"]
 

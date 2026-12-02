@@ -9,8 +9,14 @@ from tests import oracle
 
 CASES = oracle.cases()
 STOCK = "STY-W02"
-RULES = sum(1 for rule in oracle.catalogue() if not rule.get("off"))
-"""The number of the style rules of the executable that are not off by default."""
+RULES = sum(1 for rule in oracle.catalogue() if not rule.get("off") and "needs" not in rule)
+"""The number of the style rules of the executable that run with no annotation: those that
+are not off by default and that need no layer of a reader."""
+
+
+def default_status(rule: oracle.Json) -> str:
+    """Return the status of a rule with no setting, in a version with no annotation."""
+    return "off" if rule.get("off") else "not-run" if "needs" in rule else "run"
 
 
 def refined_line(response: oracle.Json, layer: str) -> str:
@@ -139,7 +145,7 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
     assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
         (
             rule["id"],
-            *changed.get(rule["id"], (rule["severity"], "off" if rule.get("off") else "run")),
+            *changed.get(rule["id"], (rule["severity"], default_status(rule))),
         )
         for rule in oracle.catalogue()
     ]

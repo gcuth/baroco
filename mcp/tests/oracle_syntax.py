@@ -195,6 +195,7 @@ class Word:
     word: int
     """The number of the word in the paragraph. The first word has the number 0."""
     form: str
+    lemma: str
     upos: str
     feats: dict[str, str]
     head: int | None
@@ -801,7 +802,8 @@ def placed(first: int, row: Row) -> Word:
         message = f'"{row.deprel}" is not a relation.'
         raise ValueError(message)
     head = None if row.head == 0 else first + row.head - 1
-    return Word(first + row.number - 1, row.form, row.upos, row.feats, head, label[0], label[1])
+    number = first + row.number - 1
+    return Word(number, row.form, row.lemma, row.upos, row.feats, head, label[0], label[1])
 
 
 def validate(
@@ -842,3 +844,116 @@ def validate(
         + long_faults(forms, spans, lexical)
     )
     return remarks, True
+
+
+# ---------------------------------------------------------------- the views
+
+CLAUSAL = ("ccomp", "xcomp", "advcl", "acl", "csubj", "parataxis")
+"""The relations that make a predicate the head of a clause, whatever its head is."""
+
+PHRASE = ("det", "amod", "nummod", "clf", "compound", "flat", "nmod")
+"""The relations of the dependents of a noun that are in its noun phrase."""
+
+
+def base(relation: str) -> str:
+    """Return the universal relation of a relation: the relation with no subtype."""
+    return relation.partition(":")[0]
+
+
+def typed(sentences: Sequence[Sequence[Row]]) -> list[Word]:
+    """Return the rows of an annotation with no error, each with its place in the paragraph."""
+    firsts = [
+        sum(len(sentence) for sentence in sentences[:index]) for index in range(len(sentences))
+    ]
+    return [
+        placed(first, row) for first, rows in zip(firsts, sentences, strict=True) for row in rows
+    ]
+
+
+def children(words: Sequence[Word], word: int) -> list[Word]:
+    """Return the dependents of a word, in the order of the words."""
+    return [other for other in words if other.head == word]
+
+
+def subtree(words: Sequence[Word], word: int) -> list[Word]:
+    """Return a word and each word below it, in the order of the words."""
+    return [other for other in words if other.word == word or is_below(words, word, other.word)]
+
+
+def span_of(found: Sequence[Word]) -> tuple[int, int]:
+    """Return the span from the first to the last of some words."""
+    numbers = [word.word for word in found]
+    return min(numbers), max(numbers) + 1
+
+
+def is_predicate(words: Sequence[Word], word: Word) -> bool:
+    """Say whether a word is a verb, or a word with a copula."""
+    copula = any(child.relation == "cop" for child in children(words, word.word))
+    return word.upos in {"VERB", "AUX"} or copula
+
+
+def is_clause_head(words: Sequence[Word], word: Word) -> bool:
+    """Say whether a word is the head of a clause.
+
+    The head of a clause is a predicate that is the root of its sentence, or
+    that has a relation of a clause, or that is a conjunct of the head of a
+    clause.
+    """
+    if not is_predicate(words, word):
+        return False
+    if word.head is None or base(word.relation) in CLAUSAL:
+        return True
+    return word.relation == "conj" and is_clause_head(words, words[word.head])
+
+
+def own_subject(words: Sequence[Word], clause: Word) -> Word | None:
+    """Return the subject of a clause among the dependents of its head.
+
+    A subject of an outer clause comes after each other subject.
+    """
+    subjects = [
+        child
+        for child in children(words, clause.word)
+        if base(child.relation) in {"nsubj", "csubj"}
+    ]
+    inner = [child for child in subjects if not child.relation.endswith(":outer")]
+    chosen = inner or subjects
+    return chosen[0] if chosen else None
+
+
+def subject_of(words: Sequence[Word], clause: Word) -> Word | None:
+    """Return the subject of a clause, which can be the subject of another clause.
+
+    A conjunct has the subject of the clause before it. An open complement
+    has the object of the clause that governs it, or the subject of that
+    clause if it has no object.
+    """
+    own = own_subject(words, clause)
+    if own is not None or clause.head is None:
+        return own
+    governor = words[clause.head]
+    if clause.relation == "conj":
+        return subject_of(words, governor)
+    if clause.relation == "xcomp":
+        objects = [
+            child for child in children(words, governor.word) if child.relation in {"obj", "iobj"}
+        ]
+        return objects[0] if objects else subject_of(words, governor)
+    return None
+
+
+def noun_phrase(words: Sequence[Word], head: Word) -> list[Word]:
+    """Return the words of the noun phrase of a head, in the order of the words.
+
+    The phrase is the head, and the subtree of each dependent with one of the
+    relations `PHRASE`.
+    """
+    inside = [child for child in children(words, head.word) if base(child.relation) in PHRASE]
+    return [
+        word
+        for word in words
+        if word.word == head.word
+        or any(
+            child.word == word.word or is_below(words, child.word, word.word) for child in inside
+        )
+    ]

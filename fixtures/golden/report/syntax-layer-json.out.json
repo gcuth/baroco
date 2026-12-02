@@ -137,10 +137,7 @@
         "pack": "tropes",
         "title": "Doing work",
         "severity": "ban",
-        "status": "run",
-        "without": [
-          "syntax"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-W05",
@@ -154,10 +151,7 @@
         "pack": "tropes",
         "title": "Copula substitute",
         "severity": "ban",
-        "status": "run",
-        "without": [
-          "syntax"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-W07",
@@ -174,6 +168,17 @@
         "budget": {
           "limit": 1,
           "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-W09",
+        "pack": "tropes",
+        "title": "Adverb load",
+        "severity": "warn",
+        "budget": {
+          "limit": 2,
+          "per": 100
         },
         "status": "run"
       },

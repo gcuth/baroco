@@ -656,20 +656,29 @@ def settings_of(lexicon: Json) -> Json:
     return settings
 
 
-def configured(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
+def configured(
+    lexicon: Json, packs: tuple[str, ...] = PACKS, records: Sequence[Json] = ()
+) -> list[Json]:
     """Return the rules of some packs with the settings of the owner applied.
 
     The field `uniform` says that the owner gave a severity: then each finding
     of the rule has this severity. A rule is off if a setting says so, or if
-    the rule is off by default and no setting turns it on.
+    the rule is off by default and no setting turns it on. A rule that needs
+    the syntax layer does not run if no paragraph of `records` has an
+    annotation in force.
     """
     settings = settings_of(lexicon)
+    present = any("reader" in record for record in records)
     rules: list[Json] = []
     for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
         off = change.get("off", rule.get("off", False))
-        state = {"status": "off" if off else "run", "uniform": "severity" in change}
+        absent = rule.get("needs") == "syntax" and not present
+        state = {
+            "status": "off" if off else "not-run" if absent else "run",
+            "uniform": "severity" in change,
+        }
         rules.append(shown | state)
     return rules
 
@@ -690,13 +699,17 @@ def rules_of(
     field `waived`.
     """
     rules: list[Json] = []
-    for rule in configured(lexicon, packs):
+    for rule in configured(lexicon, packs, records):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
+        needed = [rule["needs"]] if "needs" in rule else []
+        layers_of_rule = needed + rule.get("refines", [])
         without = [
             layer
-            for layer in rule.get("refines", [])
+            for layer in layers_of_rule
             if not (layer == "syntax" and reads_syntax(rule) and is_covered(records))
         ]
+        if rule["status"] == "not-run":
+            shown["needs"] = rule["needs"]
         if rule["status"] == "run" and without:
             shown["without"] = without
         blocks = [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]]
@@ -799,9 +812,9 @@ def hits_of(
     hits: list[tuple[int, int, int]] = []
     for number, record in enumerate(records):
         keys = [key(word["form"]) for word in record["words"]]
-        rows = record.get("rows", [("", "")] * len(keys))
-        lemmas = [key(lemma) for lemma, _ in rows]
-        tagged = [f"{key(lemma)}/{upos}" if lemma else "" for lemma, upos in rows]
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        lemmas = [key(row.lemma) for row in rows] or [""] * len(keys)
+        tagged = [f"{key(row.lemma)}/{row.upos}" for row in rows] or [""] * len(keys)
         spans = [
             (start, start + 1)
             for start, form in enumerate(keys)
@@ -883,6 +896,99 @@ def doing_work(records: list[Json], lexicon: Json) -> list[Hit]:
                 if not LEXICAL.search(keys[place]) or keys[place] in ends:
                     break
     return hits
+
+
+RELATIVE_PRONOUNS = ("that", "which", "who")
+"""The relative pronouns that can be the subject of a relative clause."""
+
+
+def is_person(lexicon: Json, word: syntax.Word) -> bool:
+    """Say whether a word is a person: a proper noun, or a word of the class `person`."""
+    people = forms_of(lexicon, "person")
+    return word.upos == "PROPN" or key(word.form) in people or key(word.lemma) in people
+
+
+def actor_of(rows: Sequence[syntax.Word], clause: syntax.Word) -> syntax.Word | None:
+    """Return the word that does the action of a clause: its subject.
+
+    If the clause is a relative clause and its subject is a relative pronoun,
+    the word is the noun that the clause is about.
+    """
+    subject = syntax.subject_of(rows, clause)
+    relative = (
+        subject is not None
+        and clause.relation == "acl:relcl"
+        and subject.upos == "PRON"
+        and key(subject.lemma) in RELATIVE_PRONOUNS
+    )
+    return rows[clause.head] if relative and clause.head is not None else subject
+
+
+def doing_work_refined(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of "doing work", with the syntax layer.
+
+    In a paragraph with an annotation in force, a hit of the words is a hit
+    only if `work` is below the form of `do` in the tree, and the clause of
+    that form has a subject that is no person.
+    """
+    hits: list[Hit] = []
+    for hit in doing_work(records, lexicon):
+        rows: Sequence[syntax.Word] | None = records[hit[0]].get("rows")
+        if rows is not None:
+            actor = actor_of(rows, rows[hit[1]])
+            below = syntax.is_below(rows, hit[1], hit[2] - 1)
+            if not below or actor is None or is_person(lexicon, actor):
+                continue
+        hits.append(hit)
+    return hits
+
+
+def copula_verbs(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of copula verbs with a noun phrase as the object.
+
+    A hit is a verb whose lemma is in the class `copula-verb`, with a noun as
+    its object: the words from the verb to the end of the noun phrase of the
+    object. A clause whose subject is a person is no hit.
+    """
+    verbs = forms_of(lexicon, "copula-verb")
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            objects = [
+                child
+                for child in syntax.children(rows, row.word)
+                if child.relation == "obj" and child.upos == "NOUN"
+            ]
+            actor = actor_of(rows, row)
+            by_person = actor is not None and is_person(lexicon, actor)
+            if row.upos == "VERB" and key(row.lemma) in verbs and objects and not by_person:
+                start, stop = syntax.span_of([row, *syntax.noun_phrase(rows, objects[0])])
+                why = f'"{key(row.lemma)}" with a noun phrase as its object'
+                hits.append((number, start, stop, why))
+    return hits
+
+
+def copula_substitutes(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of the class `copula-substitute`, and then those of the copula verbs."""
+    return of_classes("copula-substitute")(records, lexicon) + copula_verbs(records, lexicon)
+
+
+def adverb_load(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the adverbs in `-ly` of the paragraphs with an annotation in force.
+
+    A word of the class `plain-ly`, such as `only`, is no hit.
+    """
+    plain = forms_of(lexicon, "plain-ly")
+    return [
+        (number, row.word, row.word + 1, "an adverb in -ly")
+        for number, record in enumerate(records)
+        for row in record.get("rows", [])
+        if row.upos == "ADV"
+        and len(key(row.form)) > len("ly")
+        and key(row.form).endswith("ly")
+        and key(row.form) not in plain
+    ]
 
 
 def adjacent(*pairs: tuple[str, str]) -> Detector:
@@ -1401,16 +1507,19 @@ def catalogue() -> list[Json]:
     The field `built` of a rule holds the refining layers that this build reads for it.
     """
     return [
-        rule
-        | {"pack": PACK_OF[rule["id"][4]]}
+        {"pack": PACK_OF[rule["id"][4]]}
         | ({"built": ["syntax"]} if rule["id"] in SENTENCE_RULES else {})
+        | rule
         for rule in rules_of_the_build()
     ]
 
 
 def reads_syntax(rule: Json) -> bool:
-    """Say whether a rule reads the syntax layer, where a paragraph has an annotation in force."""
-    return "syntax" in rule.get("built", [])
+    """Say whether this build reads the syntax layer for a rule.
+
+    The rule needs the layer, or the layer refines it and this build reads it.
+    """
+    return "syntax" in rule.get("built", []) or rule.get("needs") == "syntax"
 
 
 def gaps_of(records: Sequence[Json]) -> list[str]:
@@ -1461,8 +1570,9 @@ def rules_of_the_build() -> list[Json]:
             "title": "Doing work",
             "severity": "ban",
             "repair": "Say what the thing does.",
-            "find": doing_work,
+            "find": doing_work_refined,
             "refines": ["syntax"],
+            "built": ["syntax"],
         },
         {
             "id": "STY-W05",
@@ -1476,8 +1586,9 @@ def rules_of_the_build() -> list[Json]:
             "title": "Copula substitute",
             "severity": "ban",
             "repair": 'Use a form of "be".',
-            "find": of_classes("copula-substitute"),
+            "find": copula_substitutes,
             "refines": ["syntax"],
+            "built": ["syntax"],
         },
         {
             "id": "STY-W07",
@@ -1493,6 +1604,15 @@ def rules_of_the_build() -> list[Json]:
             "budget": {"limit": 1, "per": 200},
             "repair": "Remove the intensifier, or state the degree with a fact.",
             "find": of_classes("intensifier"),
+        },
+        {
+            "id": "STY-W09",
+            "title": "Adverb load",
+            "severity": "warn",
+            "budget": {"limit": 2, "per": 100},
+            "repair": "Remove the adverb, or use a verb or a noun that says it.",
+            "find": adverb_load,
+            "needs": "syntax",
         },
         {
             "id": "STY-S02",
@@ -1754,6 +1874,8 @@ def rule_findings(
     A rule can have a second detector with a severity of its own, in the field
     `strong`. The budget does not count the hits of this detector: each of
     them is a finding. A severity of the owner is the severity of each finding.
+    The budget of a rule that needs the syntax layer counts the words of the
+    paragraphs with an annotation in force.
 
     A finding rests on a syntax annotation if the rule does not give its hit
     for the records without the syntax layer. Such a finding names the reader
@@ -1774,7 +1896,10 @@ def rule_findings(
         (hit, rule["severity"] if rule["uniform"] else own) for hit in more_hits
     ]
     budget = rule.get("budget")
-    first = 0 if budget is None else allowed_hits(budget, word_count(records))
+    counted_records = [
+        record for record in records if rule.get("needs") != "syntax" or "reader" in record
+    ]
+    first = 0 if budget is None else allowed_hits(budget, word_count(counted_records))
     numbers = {hit: number for number, (hit, _) in enumerate(sorted(plain), 1)}
     found: list[Json] = []
     for hit, severity in sorted(plain + marked, key=lambda pair: pair[0][:3]):
@@ -1866,6 +1991,10 @@ def state_lines(rules: list[Json], records: Sequence[Json] = ()) -> list[str]:
     """
     off = [rule["id"] for rule in rules if rule["status"] == "off"]
     lines = [f"Off: {', '.join(off)}."] if off else []
+    for layer in LAYERS:
+        absent = [rule["id"] for rule in rules if rule.get("needs") == layer]
+        if absent:
+            lines.append(f"Not run, because the layer {layer} is absent: {', '.join(absent)}.")
     readers = {rule["id"] for rule in catalogue() if reads_syntax(rule)}
     partly = any("reader" in record for record in records)
     for layer in LAYERS:
@@ -1903,6 +2032,8 @@ def check_line(rule: Json) -> str:
     layers = rule.get("without", [])
     if rule["status"] == "off":
         state = "off"
+    elif rule["status"] == "not-run":
+        state = f"not run. It needs the layer {rule['needs']}"
     elif layers:
         state = f"run without the layer{'s' if len(layers) > 1 else ''} {' and '.join(layers)}"
     else:
@@ -1929,7 +2060,7 @@ def style_findings(
     """
     found = [
         item
-        for rule in configured(lexicon, packs)
+        for rule in configured(lexicon, packs, records)
         if rule["status"] == "run"
         for item in rule_findings(
             rule,
@@ -2260,8 +2391,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     `stored` holds the layer records of the request, by their names. With no
     such value, the request has the record of the words of each paragraph.
     `annotations` are the syntax annotations of the version. Tier T1 has the
-    findings of the validation of the annotations: no rule of this build
-    needs the syntax layer.
+    findings of the validation of the annotations, and those of the rules that
+    need the syntax layer.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -2281,6 +2412,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
     has_layer = any("reader" in record for record in with_layer)
+    needing = {rule["id"] for rule in catalogue() if rule.get("needs") == "syntax"}
+    second_tier = needing | {item["check"] for item in found if item["check"].startswith("SYN-")}
     tiers: list[Json] = [
         {
             "tier": tier,
@@ -2288,8 +2421,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
             "open": sum(1 for item in of_tier if item["status"] == "open"),
         }
         for tier, of_tier in (
-            ("T0", [item for item in found if not item["check"].startswith("SYN-")]),
-            ("T1", [item for item in found if item["check"].startswith("SYN-")]),
+            ("T0", [item for item in found if item["check"] not in second_tier]),
+            ("T1", [item for item in found if item["check"] in second_tier]),
         )
         if tier == "T0" or has_layer
     ]
@@ -2604,8 +2737,8 @@ def parsed(
     paragraph is the current annotation of the first reader in the order of
     the names: the record of such a paragraph gets the name of the reader in
     the field `reader`, the sentences of the annotation in the field
-    `sentences`, and the lemma and the part of speech of each word in the
-    field `rows`. The findings are the warnings and the notes of each current
+    `sentences`, and the rows of the annotation, each with its place in the
+    paragraph, in the field `rows`. The findings are the warnings and the notes of each current
     annotation, in the order of the readers and then of the paragraphs.
     """
     with_layer = [dict(record) for record in records]
@@ -2621,7 +2754,7 @@ def parsed(
                 ends = list(itertools.accumulate(len(sentence) for sentence in sentences))
                 record["reader"] = reader
                 record["sentences"] = list(zip([0, *ends], ends, strict=False))
-                record["rows"] = [(row.lemma, row.upos) for rows in sentences for row in rows]
+                record["rows"] = syntax.typed(sentences)
     return with_layer, remarks
 
 
@@ -2819,7 +2952,7 @@ def left_out(waiver: Json, records: list[Json], lexicon: Json) -> int:
     """
     ran = [
         rule
-        for rule in configured(lexicon)
+        for rule in configured(lexicon, PACKS, records)
         if rule["status"] == "run" and rule["id"] == waiver["rule"]
     ]
     return sum(
@@ -3881,6 +4014,80 @@ def layered(annotations: Json | None, **fields: Any) -> Json:  # noqa: ANN401
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# A draft for the rules that read the tree of an annotation, with an annotation of each
+# paragraph. The first paragraph has "doing work" with a subject that is no person, a copula
+# verb, and an adverb in -ly. The second one has "doing work" with a person as the subject,
+# and three adverbs in -ly.
+TREES = [
+    "The distinction does a lot of work here. This result clearly represents a major advance.",
+    "We do the hard work quickly, firmly and gladly.",
+]
+TREES_DRAFT = Draft("\n\n".join(TREES) + "\n", TREES, {})
+TREES_STORED = {
+    "s1": {
+        "p01": conllu(
+            [
+                row(1, "The", "DET", 2, "det"),
+                row(2, "distinction", "NOUN", 3, "nsubj"),
+                row(3, "does", "VERB", 0, "root", lemma="do", feats=FINITE),
+                row(4, "a", "DET", 5, "det"),
+                row(5, "lot", "NOUN", 3, "obj"),
+                row(6, "of", "ADP", 7, "case"),
+                row(7, "work", "NOUN", 5, "nmod"),
+                row(8, "here", "ADV", 3, "advmod"),
+                row(9, ".", "PUNCT", 3, "punct"),
+            ],
+            [
+                row(1, "This", "DET", 2, "det"),
+                row(2, "result", "NOUN", 4, "nsubj"),
+                row(3, "clearly", "ADV", 4, "advmod"),
+                row(4, "represents", "VERB", 0, "root", lemma="represent", feats=FINITE),
+                row(5, "a", "DET", 7, "det"),
+                row(6, "major", "ADJ", 7, "amod"),
+                row(7, "advance", "NOUN", 4, "obj"),
+                row(8, ".", "PUNCT", 4, "punct"),
+            ],
+        ),
+        "p02": conllu(
+            [
+                row(1, "We", "PRON", 2, "nsubj"),
+                row(2, "do", "VERB", 0, "root", feats=FINITE),
+                row(3, "the", "DET", 5, "det"),
+                row(4, "hard", "ADJ", 5, "amod"),
+                row(5, "work", "NOUN", 2, "obj"),
+                row(6, "quickly", "ADV", 2, "advmod"),
+                row(7, ",", "PUNCT", 8, "punct"),
+                row(8, "firmly", "ADV", 6, "conj"),
+                row(9, "and", "CCONJ", 10, "cc"),
+                row(10, "gladly", "ADV", 6, "conj"),
+                row(11, ".", "PUNCT", 2, "punct"),
+            ]
+        ),
+    }
+}
+TREES_LEXICON = lexicon_of(
+    **{
+        "do": ["do", "does"],
+        "not": ["not"],
+        "person": ["we"],
+        "copula-verb": ["mark", "represent"],
+        "plain-ly": ["only"],
+    }
+)
+
+
+def trees(annotations: Json | None) -> Json:
+    """Return a request of `style_check` for the draft of the rules that read the tree."""
+    record, _ = layers(TREES_DRAFT.source, TREES, {})
+    request: Json = {
+        "schema": SCHEMA,
+        "source": TREES_DRAFT.source,
+        "blocks": record,
+        "lexicon": TREES_LEXICON,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 # The annotations of two readers: `s1` gave a correct annotation of the first paragraph and
 # an annotation of other words for the second one, and `parser` gave the second paragraph.
 SYNTAX_PARTIAL = {
@@ -4028,6 +4235,23 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "members-with-no-annotation"): (
             layered(None, lexicon=LEMMAS, log=[]),
             style_check(SYNTAX_DRAFT.source, SYNTAX, LEMMAS, SYNTAX_DRAFT.splits),
+        ),
+        ("style_check", "rules-that-read-the-tree"): (
+            trees(TREES_STORED),
+            style_check(TREES_DRAFT.source, TREES, TREES_LEXICON, annotations=TREES_STORED),
+        ),
+        ("style_check", "rules-that-read-the-tree-with-no-annotation"): (
+            trees(None),
+            style_check(TREES_DRAFT.source, TREES, TREES_LEXICON),
+        ),
+        ("style_check", "rules-that-read-the-tree-in-one-paragraph"): (
+            trees({"s1": {"p02": TREES_STORED["s1"]["p02"]}}),
+            style_check(
+                TREES_DRAFT.source,
+                TREES,
+                TREES_LEXICON,
+                annotations={"s1": {"p02": TREES_STORED["s1"]["p02"]}},
+            ),
         ),
         ("style_check", "stale-annotation"): (
             layered({"s1": {"p02": UNSPLIT}}),

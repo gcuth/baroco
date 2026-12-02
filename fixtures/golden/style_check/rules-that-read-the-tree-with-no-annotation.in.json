@@ -1,0 +1,49 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The distinction does a lot of work here. This result clearly represents a major advance.\n\nWe do the hard work quickly, firmly and gladly.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "e26e049b1125c2026a5fd012d80a0b2ffb2ef85a8ab24e241f16132deebd4859",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 88,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 90,
+        "end": 137,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "do": [
+          "do",
+          "does"
+        ],
+        "not": [
+          "not"
+        ],
+        "person": [
+          "we"
+        ],
+        "copula-verb": [
+          "mark",
+          "represent"
+        ],
+        "plain-ly": [
+          "only"
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 1 finding from 35 rules.\nF-0001 STY-W02 error p02 [1, 2) \"delve\": Stock vocabulary (class stock).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nWaived in the source: STY-W02 in p01, STY-F01 in p01, STY-F03 in p03.\nThe pack clarity has no rule in this build.",
+  "text": "Style: 1 finding from 35 rules.\nF-0001 STY-W02 error p02 [1, 2) \"delve\": Stock vocabulary (class stock).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nWaived in the source: STY-W02 in p01, STY-F01 in p01, STY-F03 in p03.\nThe pack clarity has no rule in this build.",
   "findings": [
     {
       "key": "90bbbcf54b04a046",
@@ -130,6 +130,18 @@
         "per": 200
       },
       "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "not-run",
+      "needs": "syntax"
     },
     {
       "id": "STY-S02",

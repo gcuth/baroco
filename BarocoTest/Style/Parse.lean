@@ -98,9 +98,9 @@ def resting (rules : List Rule) (document : Doc) : List (String × Option String
 #guard resting [{ Pack.styP01 with budget := none }] (doc) =
   [("STY-P01", some "p01", []), ("STY-P01", some "p01", [])]
 -- A rule that does not read the annotation gives each hit without it too.
-#guard resting [Pack.styW02, Pack.styW04] two =
-  [("STY-W02", some "p02", []), ("STY-W04", some "p02", [])]
-#guard Pack.styW04.refines = [.syntax] && Pack.styW04.built = [] && !Pack.styW04.readsSyntax
+#guard resting [Pack.styW02] two = [("STY-W02", some "p02", [])]
+-- The refinement of this rule by the syntax layer is not in this build.
+#guard Pack.styT06.refines = [.syntax] && Pack.styT06.built = [] && !Pack.styT06.readsSyntax
 #guard Pack.styP01.built = [.syntax] && Pack.styP01.readsSyntax
 #guard Pack.styE03.readsSyntax && Pack.styQ03.readsSyntax && !Pack.styW02.readsSyntax
 

@@ -54,7 +54,7 @@
       "para": "p02"
     }
   ],
-  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 3 paragraphs, 14 words.\nParagraphs: 0 unchanged, 2 changed, 1 new, 0 removed.\np01 (changed): 4 words\np02 (changed): 6 words\np03 (new): 4 words\nStale annotations: parser for p02; s1 for p02. Send a new annotation of each of these paragraphs with syntax_put.\nSyntax: 0 findings.\nStyle: 4 findings from 35 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0004 STY-P01 error p02 [0, 7) \"It doesn't follow at all.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0005 STY-P01 error p03 [0, 5) \"One more paragraph here.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer syntax for p02, p03: STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 3 paragraphs, 14 words.\nParagraphs: 0 unchanged, 2 changed, 1 new, 0 removed.\np01 (changed): 4 words\np02 (changed): 6 words\np03 (new): 4 words\nStale annotations: parser for p02; s1 for p02. Send a new annotation of each of these paragraphs with syntax_put.\nSyntax: 0 findings.\nStyle: 4 findings from 36 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0004 STY-P01 error p02 [0, 7) \"It doesn't follow at all.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0005 STY-P01 error p03 [0, 5) \"One more paragraph here.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer syntax for p02, p03: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -533,6 +533,20 @@
         "per": 200
       },
       "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-S02",

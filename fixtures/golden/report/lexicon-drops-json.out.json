@@ -201,6 +201,18 @@
         "status": "run"
       },
       {
+        "id": "STY-W09",
+        "pack": "tropes",
+        "title": "Adverb load",
+        "severity": "warn",
+        "budget": {
+          "limit": 2,
+          "per": 100
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
         "id": "STY-S02",
         "pack": "tropes",
         "title": "Countdown of denials",

@@ -1,0 +1,163 @@
+{
+  "rule": "STY-W09",
+  "cases": [
+    {
+      "name": "three adverbs in eleven words",
+      "text": "The report states clearly and firmly that the plan failed badly.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "report report NOUN 3 nsubj",
+            "states state VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "clearly clearly ADV 3 advmod",
+            "and and CCONJ 6 cc",
+            "firmly firmly ADV 4 conj",
+            "that that SCONJ 10 mark",
+            "the the DET 9 det",
+            "plan plan NOUN 10 nsubj",
+            "failed fail VERB 3 ccomp Mood=Ind|Tense=Past|VerbForm=Fin",
+            "badly badly ADV 10 advmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "firmly"
+        },
+        {
+          "para": "p01",
+          "span": [
+            10,
+            11
+          ],
+          "quote": "badly"
+        }
+      ]
+    },
+    {
+      "name": "two adverbs in a short sentence",
+      "text": "It quickly and quietly ran.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 5 nsubj",
+            "quickly quickly ADV 5 advmod",
+            "and and CCONJ 4 cc",
+            "quietly quietly ADV 2 conj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 5 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "quietly"
+        }
+      ]
+    },
+    {
+      "name": "an adverb in each of two paragraphs",
+      "text": "It ran quickly.\n\nIt ran slowly.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "quickly quickly ADV 2 advmod",
+            ". . PUNCT 2 punct"
+          ]
+        ],
+        "p02": [
+          [
+            "It it PRON 2 nsubj",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "slowly slowly ADV 2 advmod",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "slowly"
+        }
+      ]
+    },
+    {
+      "name": "one adverb in the budget",
+      "text": "The plan failed badly in the first year.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 3 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "badly badly ADV 3 advmod",
+            "in in ADP 8 case",
+            "the the DET 8 det",
+            "first first ADJ 8 amod",
+            "year year NOUN 3 obl",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "adverbs that do not count",
+      "text": "It only ran early.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 3 nsubj",
+            "only only ADV 3 advmod",
+            "ran run VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "early early ADV 3 advmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "an adjective and a noun in -ly",
+      "text": "A likely story of a friendly family.",
+      "syntax": {
+        "p01": [
+          [
+            "A a DET 3 det",
+            "likely likely ADJ 3 amod",
+            "story story NOUN 0 root",
+            "of of ADP 7 case",
+            "a a DET 7 det",
+            "friendly friendly ADJ 7 amod",
+            "family family NOUN 3 nmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "It quickly and quietly and firmly ran.",
+      "hits": []
+    }
+  ]
+}

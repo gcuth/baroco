@@ -42,6 +42,7 @@ import Baroco.Style.Pack.Tropes
 import Baroco.Style.Pattern
 import Baroco.Style.Rule
 import Baroco.Style.Sentences
+import Baroco.Style.Structural
 import Baroco.Syntax.Edit
 import Baroco.Syntax.Row
 import Baroco.Syntax.UD

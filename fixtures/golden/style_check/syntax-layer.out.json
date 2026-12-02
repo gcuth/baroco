@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 3 findings from 35 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Syntax: 0 findings.\nStyle: 3 findings from 36 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "findings": [
     {
       "key": "82bcf2903275e80c",
@@ -112,10 +112,7 @@
       "pack": "tropes",
       "title": "Doing work",
       "severity": "ban",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-W05",
@@ -129,10 +126,7 @@
       "pack": "tropes",
       "title": "Copula substitute",
       "severity": "ban",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-W07",
@@ -149,6 +143,17 @@
       "budget": {
         "limit": 1,
         "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
       },
       "status": "run"
     },

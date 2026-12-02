@@ -18,7 +18,7 @@
     "comment": 0,
     "unsupported": 2
   },
-  "text": "Opened doc-4794@v001: 2 paragraphs, 21 words.\np01: 10 words\np02: 11 words\nNot read as text: 2 unsupported constructs.\nSource: 2 findings.\nStyle: 0 findings from 35 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has an HTML comment with text after its end at the bytes 54 to 103: \"<!-- a note --> The checks do not read t...\". The checks do not read it.\nF-0002 SRC-UNSUPPORTED warn: The source has an HTML comment that no \"-->\" closes at the bytes 170 to 247: \"<!-- a note with no end\". The checks do not read it.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Opened doc-4794@v001: 2 paragraphs, 21 words.\np01: 10 words\np02: 11 words\nNot read as text: 2 unsupported constructs.\nSource: 2 findings.\nStyle: 0 findings from 35 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has an HTML comment with text after its end at the bytes 54 to 103: \"<!-- a note --> The checks do not read t...\". The checks do not read it.\nF-0002 SRC-UNSUPPORTED warn: The source has an HTML comment that no \"-->\" closes at the bytes 170 to 247: \"<!-- a note with no end\". The checks do not read it.\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -490,6 +490,18 @@
         "per": 200
       },
       "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "not-run",
+      "needs": "syntax"
     },
     {
       "id": "STY-S02",

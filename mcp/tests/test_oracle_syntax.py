@@ -375,3 +375,103 @@ def test_long_sentence_gives_a_note(count: int, expected: list[Found]) -> None:
     second = [*chain(count).split("\n"), line(f"{count + 1} . PUNCT 1 punct")]
     words = "It follows . " + " ".join(["w"] * count) + " ."
     assert checked(words, "\n".join(first) + "\n\n" + "\n".join(second)) == (expected, True)
+
+
+# ---------------------------------------------------------------- the views
+
+
+def words(*sentences: str) -> list[syntax.Word]:
+    """Return the words of an annotation with no error. A sentence is its rows, with `;` between."""
+    read, faults = syntax.read_conllu("\n\n".join(text(sentence) for sentence in sentences))
+    assert faults == []
+    return syntax.typed(read)
+
+
+def named(found: list[syntax.Word], form: str) -> syntax.Word:
+    """Return the first word with a form."""
+    return next(word for word in found if word.form == form)
+
+
+MAN = words(
+    "1 The DET 2 det; 2 man NOUN 5 nsubj; 3 who PRON 4 nsubj; 4 came VERB 2 acl:relcl; "
+    "5 left VERB 0 root; 6 and CCONJ 7 cc; 7 saw VERB 5 conj; 8 the DET 10 det; "
+    "9 first ADJ 10 amod; 10 cause NOUN 7 obj; 11 of ADP 13 case; 12 those DET 13 det; "
+    "13 events NOUN 10 nmod; 14 in ADP 15 case; 15 May PROPN 13 nmod; 16 . PUNCT 5 punct"
+)
+COPULAR = words(
+    "1 Cats NOUN 5 nsubj; 2 and CCONJ 3 cc; 3 dogs NOUN 1 conj; 4 are AUX 5 cop; "
+    "5 mammals NOUN 0 root; 6 . PUNCT 5 punct",
+    "1 To PART 2 mark; 2 err VERB 4 csubj; 3 is AUX 4 cop; 4 human ADJ 0 root; 5 ! PUNCT 4 punct",
+)
+CONTROL = words(
+    "1 This PRON 2 nsubj; 2 lets VERB 0 root; 3 the DET 4 det; 4 concept NOUN 2 obj; "
+    "5 do VERB 2 xcomp; 6 work NOUN 5 obj; 7 . PUNCT 2 punct",
+    "1 She PRON 2 nsubj; 2 seems VERB 0 root; 3 happy ADJ 2 xcomp; 4 and CCONJ 5 cc; "
+    "5 wants VERB 2 conj; 6 to PART 7 mark; 7 go VERB 5 xcomp; 8 . PUNCT 2 punct",
+)
+OUTER = words(
+    "1 The DET 2 det; 2 problem NOUN 6 nsubj:outer; 3 is AUX 6 cop; 4 that SCONJ 6 mark; "
+    "5 he PRON 6 nsubj; 6 left VERB 0 root; 7 . PUNCT 6 punct"
+)
+
+
+def test_views_give_the_heads_of_the_clauses() -> None:
+    """A clause on a noun is a clause, and a conjunct of a noun is none."""
+    heads = [
+        [word.form for word in found if syntax.is_clause_head(found, word)]
+        for found in (MAN, COPULAR, CONTROL)
+    ]
+    assert heads == [
+        ["came", "left", "saw"],
+        ["mammals", "err", "human"],
+        ["lets", "do", "seems", "wants", "go"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("found", "clause", "expected"),
+    [
+        (MAN, "left", "man"),
+        (MAN, "came", "who"),
+        (MAN, "saw", "man"),
+        (COPULAR, "mammals", "Cats"),
+        (COPULAR, "human", "err"),
+        (CONTROL, "do", "concept"),
+        (CONTROL, "go", "She"),
+        (OUTER, "left", "he"),
+        (CONTROL, "happy", "She"),
+    ],
+)
+def test_views_give_the_subject_of_a_clause(
+    found: list[syntax.Word], clause: str, expected: str
+) -> None:
+    """A conjunct and an open complement share the subject of another clause."""
+    subject = syntax.subject_of(found, named(found, clause))
+    assert subject is not None
+    assert subject.form == expected
+
+
+def test_views_give_the_words_of_a_noun_phrase() -> None:
+    """A nominal modifier is in the phrase with its own words; a clause on the noun is not."""
+    phrases = {
+        head: [word.form for word in syntax.noun_phrase(MAN, named(MAN, head))]
+        for head in ("cause", "events", "man", "May")
+    }
+    assert phrases == {
+        "cause": ["the", "first", "cause", "of", "those", "events", "in", "May"],
+        "events": ["those", "events", "in", "May"],
+        "man": ["The", "man"],
+        "May": ["May"],
+    }
+    assert syntax.span_of(syntax.noun_phrase(MAN, named(MAN, "cause"))) == (7, 15)
+    assert [word.form for word in syntax.subtree(MAN, named(MAN, "man").word)] == [
+        "The",
+        "man",
+        "who",
+        "came",
+    ]
+    assert [word.form for word in syntax.children(MAN, named(MAN, "left").word)] == [
+        "man",
+        "saw",
+        ".",
+    ]

@@ -203,6 +203,11 @@ def Doc.blocks (doc : Doc) : List Block := doc.paras.map (·.block)
 def Doc.wordCount (doc : Doc) : Nat :=
   (doc.paras.map fun para => Source.wordCount para.words).sum
 
+/-- The number of words of the paragraphs that have a syntax annotation in force. A
+punctuation mark is not a word here. -/
+def Doc.parsedWordCount (doc : Doc) : Nat :=
+  ((doc.paras.filter (·.parse.isSome)).map fun para => Source.wordCount para.words).sum
+
 /-- One place where a rule gives a hit. -/
 structure Hit where
   /-- The paragraph. -/
@@ -353,7 +358,9 @@ and then the findings about the document as a whole.
 A rule with a budget gives a finding for each hit over the budget: the hits
 after the first hits of the text that the budget permits. The budget counts
 only the hits with the reaction of the rule. A hit with a severity of its own
-is always a finding.
+is always a finding. A rule that needs the syntax layer reads only the
+paragraphs with an annotation in force, so a budget for a number of words
+counts the words of these paragraphs.
 
 A finding rests on a syntax annotation if the rule does not give its hit for
 the document without the annotations (`Doc.plain`). Such a finding names the
@@ -368,10 +375,11 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let known := (plain.map rule.hits).getD []
   let readerOf (hit : Hit) : Option String :=
     if plain.isSome && !known.contains hit then doc.readerOf hit.para else none
+  let words := if rule.needs.contains .syntax then doc.parsedWordCount else doc.wordCount
   let inWords := match rule.budget with
     | none => hits.map fun hit => rule.finding none hit (readerOf hit)
     | some budget =>
-      overBudget rule budget (budget.allowed doc.wordCount)
+      overBudget rule budget (budget.allowed words)
         (hits.filter (·.severity.isNone)).length readerOf 0 hits
   inWords ++ (rule.detectWhole doc).map fun why =>
     { rule.wholeFinding why with

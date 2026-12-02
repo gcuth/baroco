@@ -70,6 +70,99 @@
       "name": "another verb before as",
       "text": "It works as a guide.",
       "hits": []
+    },
+    {
+      "name": "with syntax: represent with a noun phrase",
+      "text": "This result represents a major advance.",
+      "syntax": {
+        "p01": [
+          [
+            "This this DET 2 det",
+            "result result NOUN 3 nsubj",
+            "represents represent VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "a a DET 6 det",
+            "major major ADJ 6 amod",
+            "advance advance NOUN 3 obj",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            6
+          ],
+          "quote": "represents a major advance"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: mark with a noun phrase",
+      "text": "The treaty marks the end of the war.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "treaty treaty NOUN 3 nsubj",
+            "marks mark VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 5 det",
+            "end end NOUN 3 obj",
+            "of of ADP 8 case",
+            "the the DET 8 det",
+            "war war NOUN 5 nmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            8
+          ],
+          "quote": "marks the end of the war"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: a person represents",
+      "text": "She represents the union in court.",
+      "syntax": {
+        "p01": [
+          [
+            "She she PRON 2 nsubj",
+            "represents represent VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 4 det",
+            "union union NOUN 2 obj",
+            "in in ADP 6 case",
+            "court court NOUN 2 obl",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "with syntax: a passive clause",
+      "text": "The idea is represented by a symbol.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "idea idea NOUN 4 nsubj:pass",
+            "is be AUX 4 aux:pass Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "represented represent VERB 0 root Tense=Past|VerbForm=Part",
+            "by by ADP 7 case",
+            "a a DET 7 det",
+            "symbol symbol NOUN 4 obl:agent",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
     }
   ]
 }
