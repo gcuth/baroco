@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-The project is at milestone M0 (skeleton). The executable prints its version. No check is available yet.
+The project is at milestone M0 (skeleton). The executable has its command-line protocol and no subcommand yet. No check is available yet.
 
 ## Build
 
@@ -20,6 +20,22 @@ lake lint     # run the Lean linters
 ```
 
 A build fails on each compiler warning and each linter warning.
+
+## Command line
+
+```sh
+baroco --version
+baroco --help                      # lists the subcommands
+baroco <subcommand> < request.json > response.json
+```
+
+A subcommand reads one JSON request from standard input and writes one JSON response, on one line, to standard output. It reads and writes no file. The request and the response each carry `"schema": "baroco/0.1"`.
+
+| Exit code | Meaning | Standard output |
+|---|---|---|
+| 0 | a result | the result |
+| 2 | a rejected request | `{"schema": ..., "error": {"code": ..., "message": ...}}`; the message says how to correct the request |
+| 64 | a command line that `baroco` cannot use | nothing; the usage text is on standard error |
 
 ## Checks
 
