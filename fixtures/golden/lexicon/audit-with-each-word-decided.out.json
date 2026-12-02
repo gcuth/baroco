@@ -3,6 +3,8 @@
   "op": "audit",
   "doc": "doc-56f3@v001",
   "undecided": [],
-  "total": 0,
-  "text": "Audit of doc-56f3@v001: each word is in the list of common words or has a register."
+  "verbs": [],
+  "nouns": [],
+  "in_force": [],
+  "text": "Audit of doc-56f3@v001: each word is in the list of common words or has a register.\nThe audit of the verbs and of the nouns needs the layer syntax: no paragraph has an annotation in force."
 }

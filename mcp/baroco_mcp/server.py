@@ -375,8 +375,11 @@ def lexicon_tools(context: Context) -> list[Tool]:
             op: The operation. `get` gives each class with its members, the register of
                 each word that has one, and the members that a document drops. `audit`
                 lists the words of a document that are not in the list of common words
-                and have no register: each of them needs a register. `put` records the
-                registers that a reader decided, in the local lexicon of the workspace.
+                and have no register: each of them needs a register. With syntax
+                annotations, it also lists the verbs with no decision on the class
+                `animate` and the nouns that look like nominalisations with no decision
+                on the class `nominal`. `put` records the registers that a reader
+                decided, in the local lexicon of the workspace.
             cls: With `get`: the name of one class, for example `stock`. The result then
                 has this class only, and its text lists the members.
             doc: With `audit`: the handle of a version of a document, for example
@@ -407,7 +410,11 @@ def lexicon_tools(context: Context) -> list[Tool]:
             }
             if doc is not None:
                 request |= store.load_version(workspace, doc)
-                request |= {"doc": doc, "common": store.load_common_words(chosen.lexicon)}
+                request |= {
+                    "doc": doc,
+                    "common": store.load_common_words(chosen.lexicon),
+                    "syntax": store.load_annotations(workspace, doc),
+                }
             response = await ask(binary, "lexicon", request)
             if "local" in response:
                 store.save_local_lexicon(workspace, response["local"])

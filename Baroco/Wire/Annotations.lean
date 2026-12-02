@@ -83,6 +83,29 @@ def currentAnnotations (blocks : List Block) (annotations : List Annotation) : L
   (annotationsFor blocks annotations).filterMap fun (annotation, block) =>
     annotation.current block
 
+/-- The annotation in force for each block that has a current annotation: the block and the
+name of the reader, in text order. The current annotations `layer` are in the order of the
+names of their readers, so the annotation in force for a block is the first one for it. -/
+def inForce (blocks : List Block) (layer : List Current) : List (ParaId × String) :=
+  blocks.filterMap fun block =>
+    (layer.find? (·.block.id == block.id)).map fun current => (block.id, current.reader)
+
+/-- The line of text about the annotations in force: for each reader, in the order of the
+names, the paragraphs. There is no line if no paragraph has an annotation in force. -/
+def inForceLines (pairs : List (ParaId × String)) : List String :=
+  match ((pairs.map (·.2)).eraseDups).mergeSort fun first second => first ≤ second with
+  | [] => []
+  | readers =>
+    let named := readers.map fun reader =>
+      let ids := (pairs.filter (·.2 == reader)).map (·.1.toString)
+      s!"{reader} for {", ".intercalate ids}"
+    [s!"Syntax in force: {"; ".intercalate named}."]
+
+/-- The annotation in force for each paragraph that has one, as a response has it. -/
+def inForceJson (pairs : List (ParaId × String)) : Json :=
+  Json.arr (pairs.map fun (para, reader) =>
+    Json.mkObj [("para", para.toString), ("reader", reader)]).toArray
+
 /-- The annotations of one reader: the object at a cursor has the text of the annotation of
 each paragraph, by the id of the paragraph. -/
 private def readerAnnotations (document : Document) (reader : String) (cursor : Cursor) :

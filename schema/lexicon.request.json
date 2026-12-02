@@ -40,7 +40,7 @@
     },
     {
       "title": "audit",
-      "description": "List the words of a version of a document that nobody classified.",
+      "description": "List the words of a version of a document that nobody classified. With the syntax annotations of the version, the audit reads lemmas, and it also lists the verbs and the nouns that need a decision on a class.",
       "type": "object",
       "required": [
         "schema",
@@ -80,6 +80,9 @@
           "items": {
             "type": "string"
           }
+        },
+        "syntax": {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
         }
       }
     },

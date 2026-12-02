@@ -61,14 +61,16 @@
     },
     {
       "title": "audit",
-      "description": "The words of a version of a document that nobody classified: a word that is not in the list of common words, has no register and is in no class of the lexicon.",
+      "description": "The words of a version of a document that need a decision. A word of the first list is not in the list of common words, has no register and is in no class of the lexicon. The two other lists read the paragraphs with a syntax annotation in force.",
       "type": "object",
       "required": [
         "schema",
         "op",
         "doc",
         "undecided",
-        "total",
+        "verbs",
+        "nouns",
+        "in_force",
         "text"
       ],
       "additionalProperties": false,
@@ -84,44 +86,31 @@
           "description": "The handle of the version."
         },
         "undecided": {
-          "description": "The words, in the order of their first places.",
+          "description": "The words that are not in the list of common words, have no register and are in no class, in the order of their first places. Each of them needs a register.",
           "type": "array",
           "items": {
-            "type": "object",
-            "required": [
-              "form",
-              "count",
-              "para",
-              "span"
-            ],
-            "additionalProperties": false,
-            "properties": {
-              "form": {
-                "description": "The key of the form of the word.",
-                "type": "string",
-                "minLength": 2
-              },
-              "count": {
-                "description": "The number of places of the word in the document.",
-                "type": "integer",
-                "minimum": 1
-              },
-              "para": {
-                "$ref": "urn:baroco:schema:common#/$defs/paraId",
-                "description": "The paragraph of the first place."
-              },
-              "span": {
-                "$ref": "urn:baroco:schema:common#/$defs/span"
-              }
-            }
+            "$ref": "#/$defs/undecided"
           }
         },
-        "total": {
-          "$ref": "urn:baroco:schema:common#/$defs/count",
-          "description": "The number of the words."
+        "verbs": {
+          "description": "The verbs with no decision on the class `animate`, in the order of their first places: the words with the part of speech `VERB` whose form and lemma have no entry in the lexicon. A member of the class is a decision for it, and each other entry is a decision against it.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/undecided"
+          }
+        },
+        "nouns": {
+          "description": "The nouns that look like nominalisations, with no decision on the class `nominal`, in the order of their first places: the words with the part of speech `NOUN` and with an ending such as `tion` or `ment`, whose form and lemma have no entry in the lexicon.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/undecided"
+          }
+        },
+        "in_force": {
+          "$ref": "urn:baroco:schema:common#/$defs/inForce"
         },
         "text": {
-          "description": "The same data as text for a reader. It lists 30 words at most.",
+          "description": "The same data as text for a reader. It lists 30 words of a list at most.",
           "type": "string"
         }
       }
@@ -194,5 +183,36 @@
         }
       }
     }
-  ]
+  ],
+  "$defs": {
+    "undecided": {
+      "type": "object",
+      "required": [
+        "word",
+        "count",
+        "para",
+        "span"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "description": "The key of the word: of its lemma in a paragraph with a syntax annotation in force, and of its form in each other paragraph.",
+          "type": "string",
+          "minLength": 2
+        },
+        "count": {
+          "description": "The number of places of the word in the document.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId",
+          "description": "The paragraph of the first place."
+        },
+        "span": {
+          "$ref": "urn:baroco:schema:common#/$defs/span"
+        }
+      }
+    }
+  }
 }

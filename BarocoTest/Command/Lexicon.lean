@@ -95,28 +95,37 @@ def audited (text : String) (common : List String) : List (String × Json) :=
 /-- The common words of the tests. -/
 def common : List String := ["we", "read", "the", "book", "of", "and", "is", "here"]
 
+/-- The line of an audit of a document with no syntax annotation in force. -/
+def noSyntax : String :=
+  "The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an " ++
+  "annotation in force."
+
 -- The word `supervenience` has a register in the lexicon of the tests.
 #guard field (respond (audited "We read Zeno.\n\nZeno and Hume read the supervenience book."
     common)) "undecided" =
-  some ("[{\"count\":2,\"form\":\"zeno\",\"para\":\"p01\",\"span\":[2,3]}," ++
-        "{\"count\":1,\"form\":\"hume\",\"para\":\"p02\",\"span\":[2,3]}]")
+  some ("[{\"count\":2,\"para\":\"p01\",\"span\":[2,3],\"word\":\"zeno\"}," ++
+        "{\"count\":1,\"para\":\"p02\",\"span\":[2,3],\"word\":\"hume\"}]")
 #guard field (respond (audited "We read Zeno." common)) "op" = some "\"audit\""
 #guard field (respond (audited "We read Zeno." common)) "doc" = some "\"essay-0a1b@v001\""
-#guard field (respond (audited "We read Zeno." common)) "total" = some "1"
+-- With no syntax annotation, the audit has no verb and no noun, and the text says why.
+#guard (fun response => (field response "verbs", field response "nouns", field response "in_force"))
+    (respond (audited "We read Zeno." common)) = (some "[]", some "[]", some "[]")
 #guard lines (respond (audited "We read Zeno.\n\nZeno and Hume read the supervenience book."
     common)) =
   ["Audit of essay-0a1b@v001: 2 words are not in the list of common words and have no register.",
    "zeno: 2 places, first in p01 [2, 3)",
    "hume: 1 place, first in p02 [2, 3)",
-   "Each of them needs a register in the local lexicon: technical, proper, rare or plain."]
+   "Each of them needs a register in the local lexicon: technical, proper, rare or plain.",
+   noSyntax]
 #guard lines (respond (audited "We read Zeno." common)) =
   ["Audit of essay-0a1b@v001: 1 word is not in the list of common words and has no register.",
    "zeno: 1 place, first in p01 [2, 3)",
-   "It needs a register in the local lexicon: technical, proper, rare or plain."]
+   "It needs a register in the local lexicon: technical, proper, rare or plain.", noSyntax]
 -- A document with no such word.
 #guard field (respond (audited "We read the book." common)) "undecided" = some "[]"
 #guard lines (respond (audited "We read the book." common)) =
-  ["Audit of essay-0a1b@v001: each word is in the list of common words or has a register."]
+  ["Audit of essay-0a1b@v001: each word is in the list of common words or has a register.",
+   noSyntax]
 
 /-- A text with `count` words that are not common: `w1`, `w2`, and so on are no words of
 the vocabulary, so the words have letters only. -/
@@ -128,8 +137,69 @@ def many (count : Nat) : String :=
 #guard (lines (respond (audited (many 32) common))).drop 30 =
   ["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz: 1 place, first in p01 [29, 30)",
    "... and 2 more words. The structured content has each word.",
-   "Each of them needs a register in the local lexicon: technical, proper, rare or plain."]
-#guard field (respond (audited (many 32) common)) "total" = some "32"
+   "Each of them needs a register in the local lexicon: technical, proper, rare or plain.",
+   noSyntax]
+
+/-! ## The operation `audit` with the syntax layer -/
+
+/-- The CoNLL-U text of one sentence: for each word, its form, its lemma, its part of speech,
+the id of its head and its relation. -/
+def conllu (rows : List (String × String × String × Nat × String)) : String :=
+  "\n".intercalate (rows.zipIdx.map fun ((form, lemma, upos, head, relation), id) =>
+    "\t".intercalate
+      [toString (id + 1), form, lemma, upos, "_", "_", toString head, relation, "_", "_"]) ++ "\n"
+
+/-- An audit with the annotation of the first paragraph by the reader `s1`. -/
+def withSyntax (text : String) (rows : List (String × String × String × Nat × String)) :
+    List (String × Json) :=
+  audited text common ++
+    [("syntax", Json.mkObj [("s1", Json.mkObj [("p01", (conllu rows : Json))])])]
+
+/-- `We read Zenos.` -/
+def zenos : List (String × String × String × Nat × String) :=
+  [("We", "we", "PRON", 2, "nsubj"), ("read", "read", "VERB", 0, "root"),
+   ("Zenos", "Zeno", "PROPN", 2, "obj"), (".", ".", "PUNCT", 2, "punct")]
+
+-- The word is in the list under its lemma, and the verb needs a decision on `animate`.
+#guard (fun response => (field response "undecided", field response "verbs",
+      field response "nouns", field response "in_force"))
+    (respond (withSyntax "We read Zenos.\n\nWe read the payments." zenos)) =
+  (some "[{\"count\":1,\"para\":\"p01\",\"span\":[2,3],\"word\":\"zeno\"},{\"count\":1,\"para\":\"p02\",\"span\":[3,4],\"word\":\"payments\"}]",
+   some "[{\"count\":1,\"para\":\"p01\",\"span\":[1,2],\"word\":\"read\"}]",
+   some "[]", some "[{\"para\":\"p01\",\"reader\":\"s1\"}]")
+#guard lines (respond (withSyntax "We read Zenos.\n\nWe read the payments." zenos)) =
+  ["Audit of essay-0a1b@v001: 2 words are not in the list of common words and have no register.",
+   "zeno: 1 place, first in p01 [2, 3)",
+   "payments: 1 place, first in p02 [3, 4)",
+   "Each of them needs a register in the local lexicon: technical, proper, rare or plain.",
+   "Verbs with no decision on the class animate: 1.",
+   "read: 1 place, first in p01 [1, 2)",
+   "Add each verb that only a person does to the class animate, and give each other verb a " ++
+     "register.",
+   "Each noun that looks like a nominalisation has a decision on the class nominal.",
+   "Syntax in force: s1 for p01.",
+   "The audit did not read the verbs and the nouns of p02: no syntax annotation is in force " ++
+     "there."]
+-- A noun that looks like a nominalisation, and a document with a decision for each word.
+#guard lines (respond (withSyntax "We delved the payments."
+    [("We", "we", "PRON", 2, "nsubj"), ("delved", "delve", "VERB", 0, "root"),
+     ("the", "the", "DET", 4, "det"), ("payments", "payment", "NOUN", 2, "obj"),
+     (".", ".", "PUNCT", 2, "punct")])) =
+  ["Audit of essay-0a1b@v001: 1 word is not in the list of common words and has no register.",
+   "payment: 1 place, first in p01 [3, 4)",
+   "It needs a register in the local lexicon: technical, proper, rare or plain.",
+   "Each verb has a decision on the class animate.",
+   "Nouns that look like nominalisations, with no decision on the class nominal: 1.",
+   "payment: 1 place, first in p01 [3, 4)",
+   "Add each noun that names an action to the class nominal, and give each other noun a " ++
+     "register.",
+   "Syntax in force: s1 for p01."]
+-- An annotation that is not current is not in force, and an annotation of an unknown
+-- paragraph is rejected.
+#guard field (respond (withSyntax "We read Zeno." zenos)) "in_force" = some "[]"
+#guard code (respond (audited "We read Zeno." common ++
+    [("syntax", Json.mkObj [("s1", Json.mkObj [("p09", ("" : Json))])])])) =
+  some "unknown-paragraph"
 
 /-! ## The operation `put` -/
 

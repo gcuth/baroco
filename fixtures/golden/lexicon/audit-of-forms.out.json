@@ -1,0 +1,47 @@
+{
+  "schema": "baroco/0.1",
+  "op": "audit",
+  "doc": "doc-1ffd@v001",
+  "undecided": [
+    {
+      "word": "zenos",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ]
+    },
+    {
+      "word": "delved",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ]
+    },
+    {
+      "word": "payments",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ]
+    },
+    {
+      "word": "superveniences",
+      "count": 1,
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ]
+    }
+  ],
+  "verbs": [],
+  "nouns": [],
+  "in_force": [],
+  "text": "Audit of doc-1ffd@v001: 4 words are not in the list of common words and have no register.\nzenos: 1 place, first in p01 [0, 1)\ndelved: 1 place, first in p01 [3, 4)\npayments: 1 place, first in p01 [6, 7)\nsuperveniences: 1 place, first in p02 [3, 4)\nEach of them needs a register in the local lexicon: technical, proper, rare or plain.\nThe audit of the verbs and of the nouns needs the layer syntax: no paragraph has an annotation in force."
+}

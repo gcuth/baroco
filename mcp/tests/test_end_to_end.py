@@ -412,16 +412,20 @@ async def test_lexicon_audit_lists_the_words_that_nobody_classified(tmp_path: Pa
         no_document = await client.call_tool("lexicon", {"op": "audit"})
         other = await client.call_tool("lexicon", {"op": "get", "doc": handle})
     assert first.structured_content["undecided"] == [
-        {"form": "kripke", "count": 1, "para": "p01", "span": [0, 1]},
-        {"form": "supervenience", "count": 1, "para": "p01", "span": [3, 4]},
+        {"word": "kripke", "count": 1, "para": "p01", "span": [0, 1]},
+        {"word": "supervenience", "count": 1, "para": "p01", "span": [3, 4]},
     ]
-    assert [word["form"] for word in second.structured_content["undecided"]] == ["supervenience"]
+    assert [word["word"] for word in second.structured_content["undecided"]] == ["supervenience"]
     (block,) = second.content
     assert isinstance(block, TextContent)
     assert block.text.splitlines() == [
         f"Audit of {handle}: 1 word is not in the list of common words and has no register.",
         "supervenience: 1 place, first in p01 [3, 4)",
         "It needs a register in the local lexicon: technical, proper, rare or plain.",
+        (
+            "The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an "
+            "annotation in force."
+        ),
     ]
     for result, expected in (
         (no_document, "The operation audit needs the handle of a document in the argument doc."),
@@ -618,6 +622,29 @@ def annotations(workspace: Path, handle: str) -> dict[str, str]:
         str(path.relative_to(directory)): path.read_text(encoding="utf-8")
         for path in directory.rglob("*.conllu")
     }
+
+
+async def test_lexicon_audit_reads_the_annotations_of_the_workspace(tmp_path: Path) -> None:
+    """With an annotation of a paragraph, the audit reads lemmas and lists the verbs to decide."""
+    stored = oracle.LEMMAS_AUDITED_STORED["s1"]["p01"]
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.LEMMAS_AUDITED_SOURCE})
+        handle = opened.structured_content["doc"]
+        before = await client.call_tool("lexicon", {"op": "audit", "doc": handle})
+        put = await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p01", "reader": "s1", "conllu": stored}
+        )
+        after = await client.call_tool("lexicon", {"op": "audit", "doc": handle})
+    assert put.structured_content["accepted"] is True
+    assert (before.structured_content["verbs"], before.structured_content["in_force"]) == ([], [])
+    content = after.structured_content
+    assert content["in_force"] == [{"para": "p01", "reader": "s1"}]
+    # The base lexicon of the repository has `delve` and `leverage/VERB` in the class `stock`,
+    # and no entry for `read`. The noun `government` is a common word with no entry, so it
+    # needs a decision on the class `nominal`.
+    assert [word["word"] for word in content["verbs"]] == ["read"]
+    assert [word["word"] for word in content["nouns"]] == ["payment", "leverage", "government"]
+    assert "zeno" in [word["word"] for word in content["undecided"]]
 
 
 async def test_syntax_put_stores_an_accepted_annotation(tmp_path: Path) -> None:

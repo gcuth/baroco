@@ -1,0 +1,56 @@
+{
+  "schema": "baroco/0.1",
+  "op": "audit",
+  "doc": "doc-1ffd@v001",
+  "common": [
+    "and",
+    "the",
+    "of",
+    "we",
+    "read",
+    "government",
+    "leverage",
+    "leveraged"
+  ],
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "leverage/VERB"
+        ]
+      }
+    },
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "register": {
+        "supervenience": "technical",
+        "government": "plain"
+      }
+    }
+  },
+  "source": "Zenos read and delved. The payments leveraged the leverage of the government.\n\nWe read the superveniences.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "1ffd9a5f9ed7965b81bcf5d446daf3e33d4b7f4ea10eeff2e0539d94b384ff91",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 77,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 79,
+        "end": 106,
+        "spans": []
+      }
+    ]
+  }
+}

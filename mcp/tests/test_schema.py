@@ -95,7 +95,13 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-rules", lambda r: r.pop("rules")),
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-append", lambda r: r.pop("append")),
     ("lexicon", expected("lexicon", "get"), "no-classes", lambda r: r.pop("classes")),
-    ("lexicon", expected("lexicon", "audit"), "no-total", lambda r: r.pop("total")),
+    ("lexicon", expected("lexicon", "audit"), "no-verbs", lambda r: r.pop("verbs")),
+    (
+        "lexicon",
+        expected("lexicon", "audit-with-lemmas"),
+        "noun-with-a-form",
+        lambda r: r["nouns"][0].update(form=r["nouns"][0].pop("word")),
+    ),
     ("lexicon", expected("lexicon", "put"), "no-local-document", lambda r: r.pop("local")),
     (
         "lexicon",

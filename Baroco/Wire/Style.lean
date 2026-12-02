@@ -210,14 +210,7 @@ def ruleJson (run : StyleRun) (pack : String) (rule : Rule) : Json :=
 
 /-- The line of text about the annotations in force: for each reader, in the order of the
 names, the paragraphs. There is no line if no paragraph has an annotation in force. -/
-def inForceLines (run : StyleRun) : List String :=
-  match run.doc.readers with
-  | [] => []
-  | readers =>
-    let named := readers.map fun reader =>
-      let ids := (run.inForce.filter (·.2 == reader)).map (·.1.toString)
-      s!"{reader} for {", ".intercalate ids}"
-    [s!"Syntax in force: {"; ".intercalate named}."]
+def inForceLines (run : StyleRun) : List String := Wire.inForceLines run.inForce
 
 /-- The number of lexicon entries with a part of speech that did not apply in each
 paragraph: each such entry, if a paragraph with a word has no annotation in force. -/
@@ -251,9 +244,7 @@ def syntaxLines (run : StyleRun) : List String :=
        [s!"No syntax annotation is in force for {", ".intercalate (gaps.map (·.toString))}."])
 
 /-- The annotation in force for each paragraph that has one, as a response has it. -/
-def inForceJson (run : StyleRun) : Json :=
-  Json.arr (run.inForce.map fun (para, reader) =>
-    Json.mkObj [("para", para.toString), ("reader", reader)]).toArray
+def inForceJson (run : StyleRun) : Json := Wire.inForceJson run.inForce
 
 /-- The lines of text about the rules that did not run or that ran without a layer. One line
 names the rules of each state, so the text stays short when the rules are many.

@@ -813,12 +813,12 @@ def test_oracle_lists_the_words_that_nobody_classified() -> None:
     """The audit gives each word that is not common and has no register, at its first place."""
     _, audit = CASES["lexicon", "audit"]
     assert audit["undecided"] == [
-        {"form": "hume", "count": 2, "para": "p01", "span": [0, 1]},
-        {"form": "zeno", "count": 1, "para": "p01", "span": [6, 7]},
-        {"form": "non-book", "count": 1, "para": "p02", "span": [8, 9]},
-        {"form": "anselm", "count": 1, "para": "p02", "span": [12, 13]},
+        {"word": "hume", "count": 2, "para": "p01", "span": [0, 1]},
+        {"word": "zeno", "count": 1, "para": "p01", "span": [6, 7]},
+        {"word": "non-book", "count": 1, "para": "p02", "span": [8, 9]},
+        {"word": "anselm", "count": 1, "para": "p02", "span": [12, 13]},
     ]
-    assert audit["total"] == 4  # noqa: PLR2004
+    assert (audit["verbs"], audit["nouns"], audit["in_force"]) == ([], [], [])
     assert audit["text"].splitlines() == [
         (
             f"Audit of {oracle.AUDITED_HANDLE}: 4 words are not in the list of common words "
@@ -829,14 +829,74 @@ def test_oracle_lists_the_words_that_nobody_classified() -> None:
         "non-book: 1 place, first in p02 [8, 9)",
         "anselm: 1 place, first in p02 [12, 13)",
         "Each of them needs a register in the local lexicon: technical, proper, rare or plain.",
+        (
+            "The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an "
+            "annotation in force."
+        ),
     ]
     _, quiet = CASES["lexicon", "audit-with-each-word-decided"]
     assert quiet["undecided"] == []
-    assert quiet["text"] == (
+    assert quiet["text"].splitlines()[0] == (
         "Audit of doc-56f3@v001: each word is in the list of common words or has a register."
     )
     assert oracle.is_decided("well-known", oracle.NO_CLASS, ["well", "known"])
     assert not oracle.is_decided("well-formed", oracle.NO_CLASS, ["well", "known"])
+
+
+def test_oracle_audits_lemmas_verbs_and_nouns() -> None:
+    """With an annotation, the audit reads lemmas and lists the verbs and the nouns to decide."""
+    _, audit = CASES["lexicon", "audit-with-lemmas"]
+
+    def words(name: str) -> list[tuple[str, str, int]]:
+        return [(word["word"], word["para"], word["span"][0]) for word in audit[name]]
+
+    # `delved` has the lemma `delve`, a member of a class. The second paragraph has no
+    # annotation, so its word is in the list under its form.
+    assert words("undecided") == [
+        ("zeno", "p01", 0),
+        ("payment", "p01", 6),
+        ("superveniences", "p02", 3),
+    ]
+    # `delve` is in a class, and `leverage/VERB` is a member with the part of speech.
+    assert words("verbs") == [("read", "p01", 1)]
+    # The noun `leverage` has no entry, and `government` has a register.
+    assert words("nouns") == [("payment", "p01", 6), ("leverage", "p01", 9)]
+    assert audit["in_force"] == [{"para": "p01", "reader": "s1"}]
+    assert audit["text"].splitlines()[-2:] == [
+        "Syntax in force: s1 for p01.",
+        (
+            "The audit did not read the verbs and the nouns of p02: no syntax annotation is in "
+            "force there."
+        ),
+    ]
+    _, forms = CASES["lexicon", "audit-of-forms"]
+    assert [word["word"] for word in forms["undecided"]] == [
+        "zenos",
+        "delved",
+        "payments",
+        "superveniences",
+    ]
+    assert (forms["verbs"], forms["nouns"]) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("word", "expected"),
+    [
+        ("payment", True),
+        ("payments", True),
+        ("analysis", True),
+        ("removal", True),
+        ("thing", False),
+        ("city", False),
+        ("business", False),
+        ("book", False),
+    ],
+)
+def test_oracle_finds_the_nouns_that_look_like_nominalisations(
+    word: str, *, expected: bool
+) -> None:
+    """A noun looks like a nominalisation if it has one of the endings after three characters."""
+    assert oracle.looks_nominal(word) is expected
 
 
 def test_oracle_records_the_decisions_of_a_reader() -> None:

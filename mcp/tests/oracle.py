@@ -193,6 +193,13 @@ SHORT_CLAIM = 6
 """The largest number of words of a short claim."""
 MODIFIERS = {"amod", "compound"}
 """The relations of a modifier before a noun."""
+NOMINAL_ENDINGS = (
+    *("tion", "sion", "ment", "ance", "ence", "ancy", "ency"),
+    *("ity", "ure", "al", "ing", "sis", "age"),
+)
+"""The endings of a noun that looks like a nominalisation."""
+NOMINAL_STEM = 3
+"""The smallest number of characters before the ending of such a noun."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -3270,31 +3277,102 @@ def lexicon_put(lexicon: Json, registers: Mapping[str, str], reader: str) -> Jso
     }
 
 
-def is_decided(word: str, lexicon: Json, common: Sequence[str]) -> bool:
-    """Say whether somebody classified a word: it is common, has a register or is in a class.
+def entries_of(lexicon: Json) -> tuple[set[str], set[str]]:
+    """Return the entries of a lexicon: the words with an entry, and the members with a tag.
 
-    A compound with hyphens is also classified if each of its parts is.
+    A word has an entry if it has a register, or if it is a member of a class
+    as a form. A member with a tag is a lemma with a part of speech, such as
+    `leverage/VERB`.
     """
     classes = {name for document in documents_of(lexicon) for name in document["cls"]}
     members = {
         member
         for name in classes
         for member in members_of(lexicon, name)
-        if isinstance(member, str) and "/" not in member
+        if isinstance(member, str)
     }
-    known = {*common, *registers_of(lexicon), *members}
+    tagged = {member for member in members if "/" in member}
+    return {*registers_of(lexicon), *(members - tagged)}, tagged
+
+
+def is_decided(word: str, lexicon: Json, common: Sequence[str]) -> bool:
+    """Say whether somebody classified a word: it is common, has a register or is in a class.
+
+    A compound with hyphens is also classified if each of its parts is.
+    """
+    known = {*common, *entries_of(lexicon)[0]}
     return word in known or ("-" in word and all(part in known for part in word.split("-")))
 
 
-def lexicon_audit(handle: str, draft: Draft, lexicon: Json, common: Sequence[str]) -> Json:
+def is_classified(form: str, row: syntax.Word, lexicon: Json) -> bool:
+    """Say whether the word of a row has a decision on a class.
+
+    The form or the lemma of the word has an entry in the lexicon, or the
+    lemma with the part of speech of the row is a member of a class.
+    """
+    words, tagged = entries_of(lexicon)
+    lemma = key(row.lemma)
+    return form in words or lemma in words or f"{lemma}/{row.upos}" in tagged
+
+
+def is_vocabulary(form: str) -> bool:
+    """Say whether a key is a word of the vocabulary: two characters, a letter and no digit."""
+    return len(form) > 1 and bool(LEXICAL.search(form)) and not re.search(r"[0-9]", form)
+
+
+def looks_nominal(word: str) -> bool:
+    """Say whether a key looks like a nominalisation: one of the endings after three characters.
+
+    A final `s` is not read.
+    """
+
+    def ends(text: str) -> bool:
+        return any(
+            text.endswith(ending) and len(text) >= len(ending) + NOMINAL_STEM
+            for ending in NOMINAL_ENDINGS
+        )
+
+    return ends(word) or (word.endswith("s") and ends(word[:-1]))
+
+
+def audit_lines(words: Sequence[Json]) -> list[str]:
+    """Return the lines of text for the words of a list of an audit: 30 words at most."""
+    lines = [
+        f"{word['word']}: {plural(word['count'], 'place')}, first in {word['para']} "
+        f"[{word['span'][0]}, {word['span'][1]})"
+        for word in words[:FINDING_LIMIT]
+    ]
+    if len(words) > FINDING_LIMIT:
+        rest = plural(len(words) - FINDING_LIMIT, "more word")
+        lines.append(f"... and {rest}. The structured content has each word.")
+    return lines
+
+
+def class_lines(words: Sequence[Json], everyone: str, some: str, advice: str) -> list[str]:
+    """Return the lines of text for a list of an audit that needs the syntax layer."""
+    return [f"{some}: {len(words)}.", *audit_lines(words), advice] if words else [everyone]
+
+
+def lexicon_audit(
+    handle: str,
+    draft: Draft,
+    lexicon: Json,
+    common: Sequence[str],
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
     """Return the response of `lexicon` for the operation `audit`.
 
     The audit reads the first word of each token. A word of the vocabulary has
-    two characters or more, a letter and no digit.
+    two characters or more, a letter and no digit. In a paragraph with a
+    syntax annotation in force, a word is in a list under its lemma, and a
+    decision about the lemma is a decision about the word. The lists of the
+    verbs and of the nouns read these paragraphs only.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
-    undecided: dict[str, Json] = {}
-    for record in records:
+    with_layer, _ = parsed(records, draft.paras, annotations or {})
+    lists: dict[str, dict[str, Json]] = {"undecided": {}, "verbs": {}, "nouns": {}}
+    for record in with_layer:
+        rows: Sequence[syntax.Word] | None = record.get("rows")
         firsts = [
             word
             for word, before in zip(record["words"], [None, *record["words"]], strict=False)
@@ -3302,39 +3380,77 @@ def lexicon_audit(handle: str, draft: Draft, lexicon: Json, common: Sequence[str
         ]
         for word in firsts:
             form = key(word["form"])
-            is_word = len(form) > 1 and LEXICAL.search(form) and not re.search(r"[0-9]", form)
-            if not is_word or is_decided(form, lexicon, common):
+            if not is_vocabulary(form):
                 continue
+            row: syntax.Word | None = None if rows is None else rows[int(word["w"])]
+            lemma = "" if row is None or not is_vocabulary(key(row.lemma)) else key(row.lemma)
+            entry = lemma or form
+            upos = "" if row is None or is_classified(form, row, lexicon) else row.upos
+            needed: dict[str, bool] = {
+                "undecided": not is_decided(form, lexicon, common)
+                and not (lemma and is_decided(lemma, lexicon, common)),
+                "verbs": upos == "VERB",
+                "nouns": upos == "NOUN" and looks_nominal(entry),
+            }
             place = {"para": record["para"], "span": [word["w"], word["w"] + 1]}
-            undecided.setdefault(form, {"form": form, "count": 0} | place)["count"] += 1
-    found = list(undecided.values())
+            for name in [name for name, need in needed.items() if need]:
+                lists[name].setdefault(entry, {"word": entry, "count": 0} | place)["count"] += 1
+    found = list(lists["undecided"].values())
+    verbs, nouns = list(lists["verbs"].values()), list(lists["nouns"].values())
     several = len(found) != 1
     lines = [
         (
             f"Audit of {handle}: {plural(len(found), 'word')} {'are' if several else 'is'} not "
             f"in the list of common words and {'have' if several else 'has'} no register."
-        )
+        ),
+        *audit_lines(found),
+        (
+            f"{'Each of them needs' if several else 'It needs'} a register in the local lexicon: "
+            "technical, proper, rare or plain."
+        ),
     ]
-    lines += [
-        f"{word['form']}: {plural(word['count'], 'place')}, first in {word['para']} "
-        f"[{word['span'][0]}, {word['span'][1]})"
-        for word in found[:FINDING_LIMIT]
-    ]
-    if len(found) > FINDING_LIMIT:
-        rest = plural(len(found) - FINDING_LIMIT, "more word")
-        lines.append(f"... and {rest}. The structured content has each word.")
-    lines.append(
-        f"{'Each of them needs' if several else 'It needs'} a register in the local lexicon: "
-        "technical, proper, rare or plain."
-    )
     if not found:
         lines = [f"Audit of {handle}: each word is in the list of common words or has a register."]
+    in_force = [
+        {"para": record["para"], "reader": record["reader"]}
+        for record in with_layer
+        if "reader" in record
+    ]
+    gaps = gaps_of(with_layer)
+    if in_force:
+        lines += class_lines(
+            verbs,
+            "Each verb has a decision on the class animate.",
+            "Verbs with no decision on the class animate",
+            "Add each verb that only a person does to the class animate, and give each other "
+            "verb a register.",
+        )
+        lines += class_lines(
+            nouns,
+            "Each noun that looks like a nominalisation has a decision on the class nominal.",
+            "Nouns that look like nominalisations, with no decision on the class nominal",
+            "Add each noun that names an action to the class nominal, and give each other noun "
+            "a register.",
+        )
+        lines += in_force_lines(in_force)
+        if gaps:
+            lines.append(
+                f"The audit did not read the verbs and the nouns of {', '.join(gaps)}: no syntax "
+                "annotation is in force there."
+            )
+    else:
+        lines.append(
+            "The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an "
+            "annotation in force."
+        )
     return {
         "schema": SCHEMA,
         "op": "audit",
         "doc": handle,
         "undecided": found,
-        "total": len(found),
+        "verbs": verbs,
+        "nouns": nouns,
+        "in_force": in_force,
         "text": "\n".join(lines),
     }
 
@@ -4516,6 +4632,26 @@ AUDITED_LEXICON: Json = {
     "base": {"schema": SCHEMA, "cls": {"stock": ["delve", "non/ADJ"]}},
     "local": {"schema": SCHEMA, "cls": {}, "register": {"supervenience": "technical"}},
 }
+# A text for the audit with lemmas. The first paragraph has an annotation in the cases: the
+# audit then reads `Zenos` as `zeno` and `delved` as `delve`, and it lists the verb `read`
+# and the nouns `payment` and `leverage`. The verb `leveraged` and the noun `government`
+# have a decision.
+LEMMAS_AUDITED = [
+    "Zenos read and delved. The payments leveraged the leverage of the government.",
+    "We read the superveniences.",
+]
+LEMMAS_AUDITED_SOURCE = "\n\n".join(LEMMAS_AUDITED) + "\n"
+LEMMAS_AUDITED_DRAFT = Draft(LEMMAS_AUDITED_SOURCE, LEMMAS_AUDITED, {})
+LEMMAS_AUDITED_HANDLE = f"doc-{sha(LEMMAS_AUDITED_SOURCE)[:4]}@v001"
+LEMMAS_AUDITED_COMMON = ["and", "the", "of", "we", "read", "government", "leverage", "leveraged"]
+LEMMAS_AUDITED_LEXICON: Json = {
+    "base": {"schema": SCHEMA, "cls": {"stock": ["delve", "leverage/VERB"]}},
+    "local": {
+        "schema": SCHEMA,
+        "cls": {},
+        "register": {"supervenience": "technical", "government": "plain"},
+    },
+}
 # A text with one finding, and a log where this finding has a waiver.
 QUIET_TEXT = "We delve into the question of what the argument shows in this part."
 QUIET_SOURCE = QUIET_TEXT + "\n"
@@ -5180,6 +5316,46 @@ def daily(annotation: str) -> Json:
     }
 
 
+LEMMAS_AUDITED_STORED = {
+    "s1": {
+        "p01": conllu(
+            [
+                row(1, "Zenos", "PROPN", 2, "nsubj", lemma="Zeno"),
+                row(2, "read", "VERB", 0, "root", feats=PAST),
+                row(3, "and", "CCONJ", 4, "cc"),
+                row(4, "delved", "VERB", 2, "conj", lemma="delve", feats=PAST),
+                row(5, ".", "PUNCT", 2, "punct"),
+            ],
+            [
+                row(1, "The", "DET", 2, "det"),
+                row(2, "payments", "NOUN", 3, "nsubj", lemma="payment"),
+                row(3, "leveraged", "VERB", 0, "root", lemma="leverage", feats=PAST),
+                row(4, "the", "DET", 5, "det"),
+                row(5, "leverage", "NOUN", 3, "obj"),
+                row(6, "of", "ADP", 8, "case"),
+                row(7, "the", "DET", 8, "det"),
+                row(8, "government", "NOUN", 5, "nmod"),
+                row(9, ".", "PUNCT", 3, "punct"),
+            ],
+        )
+    }
+}
+
+
+def lemmas_audit(annotations: Json | None) -> Json:
+    """Return a request of `lexicon` for an audit of the draft for the audit with lemmas."""
+    request: Json = {
+        "schema": SCHEMA,
+        "op": "audit",
+        "doc": LEMMAS_AUDITED_HANDLE,
+        "common": LEMMAS_AUDITED_COMMON,
+        "lexicon": LEMMAS_AUDITED_LEXICON,
+        "source": LEMMAS_AUDITED_SOURCE,
+        "blocks": layers(LEMMAS_AUDITED_SOURCE, LEMMAS_AUDITED, {})[0],
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -5527,6 +5703,25 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             version(AUDITED_LEXICON, op="audit", doc=AUDITED_HANDLE, common=AUDITED_COMMON)
             | {"source": AUDITED_SOURCE, "blocks": AUDITED_BLOCKS},
             lexicon_audit(AUDITED_HANDLE, AUDITED_DRAFT, AUDITED_LEXICON, AUDITED_COMMON),
+        ),
+        ("lexicon", "audit-with-lemmas"): (
+            lemmas_audit(LEMMAS_AUDITED_STORED),
+            lexicon_audit(
+                LEMMAS_AUDITED_HANDLE,
+                LEMMAS_AUDITED_DRAFT,
+                LEMMAS_AUDITED_LEXICON,
+                LEMMAS_AUDITED_COMMON,
+                LEMMAS_AUDITED_STORED,
+            ),
+        ),
+        ("lexicon", "audit-of-forms"): (
+            lemmas_audit(None),
+            lexicon_audit(
+                LEMMAS_AUDITED_HANDLE,
+                LEMMAS_AUDITED_DRAFT,
+                LEMMAS_AUDITED_LEXICON,
+                LEMMAS_AUDITED_COMMON,
+            ),
         ),
         ("lexicon", "audit-with-each-word-decided"): (
             version(NO_CLASS, op="audit", doc=TWO_HANDLE, common=TWO_COMMON),

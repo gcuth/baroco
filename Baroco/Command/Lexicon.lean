@@ -1,5 +1,6 @@
 import Baroco.Command.Version
 import Baroco.Lexicon.Audit
+import Baroco.Wire.Annotations
 import Baroco.Wire.Document
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
@@ -16,8 +17,11 @@ each word that has one, and the drops. With the name of a class in the field
 
 `audit` lists the words of a version of a document that nobody classified: a
 word that is not in the list of common words, has no register and is in no
-class. The request holds the list of common words in the field `common`.
-`Baroco/Lexicon/Audit.lean` describes the audit.
+class. The request holds the list of common words in the field `common`. With
+the syntax annotations of the version in the field `syntax`, the audit reads
+lemmas, and it also lists the verbs with no decision on the class `animate`
+and the nouns that look like nominalisations with no decision on the class
+`nominal`. `Baroco/Lexicon/Audit.lean` describes the audit.
 
 `put` records decisions of a reader about words: the register of each word.
 The response has the new local document in the field `local`, with each
@@ -71,6 +75,28 @@ private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
       Json.mkObj [("cls", name), ("member", Wire.memberJson member)]).toArray),
     ("text", "\n".intercalate text)]
 
+/-- The lines of text for the words of a list of an audit: one line for each word, for
+`Wire.findingLimit` words at most. -/
+private def wordLines (words : List Undecided) : List String :=
+  let rest := words.length - Wire.findingLimit
+  ((words.take Wire.findingLimit).map fun word =>
+    s!"{word.word}: {counted word.count "place"}, first in {word.para} " ++
+    s!"[{word.span.start}, {word.span.stop})") ++
+  (if rest == 0 then [] else
+    [s!"... and {counted rest "more word"}. The structured content has each word."])
+
+/-- The words of a list of an audit, as a response has them. -/
+private def wordsJson (words : List Undecided) : Json :=
+  Json.arr (words.map fun word => Json.mkObj
+    [("word", word.word), ("count", word.count), ("para", word.para.toString),
+     ("span", Json.arr #[word.span.start, word.span.stop])]).toArray
+
+/-- The lines of text for a list of an audit that needs the syntax layer. `all` says that
+each word has a decision, `some` names the words with no decision, and `advice` says what to
+do with them. -/
+private def classLines (words : List Undecided) (all some advice : String) : List String :=
+  if words.isEmpty then [all] else [s!"{some}: {words.length}."] ++ wordLines words ++ [advice]
+
 /-- The operation `audit`: the words of a version of a document that nobody classified. -/
 private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
     Wire.Decoded (List (String × Json)) := do
@@ -79,28 +105,45 @@ private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
   let isCommon ← (← fields.required "common").wordSet
-  let undecided := audit isCommon lexicon document.blocks
-  let line (word : Undecided) : String :=
-    s!"{word.form}: {counted word.count "place"}, first in {word.para} " ++
-    s!"[{word.span.start}, {word.span.stop})"
-  let rest := undecided.length - Wire.findingLimit
-  let text := match undecided.length with
+  let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
+  let found := audit isCommon lexicon document.blocks fun id =>
+    (layer.find? (·.block.id == id)).map (·.rows)
+  let inForce := Wire.inForce document.blocks layer
+  let gaps := (document.blocks.filter fun block =>
+    !block.words.isEmpty && !inForce.any (·.1 == block.id)).map (·.id.toString)
+  let words := match found.words.length with
     | 0 => [s!"Audit of {handle}: each word is in the list of common words or has a register."]
     | total =>
       [s!"Audit of {handle}: {counted total "word"} {if total == 1 then "is" else "are"} not in " ++
        s!"the list of common words and {if total == 1 then "has" else "have"} no register."] ++
-      (undecided.take Wire.findingLimit).map line ++
-      (if rest == 0 then [] else
-        [s!"... and {counted rest "more word"}. The structured content has each word."]) ++
+      wordLines found.words ++
       [s!"{if total == 1 then "It needs" else "Each of them needs"} a register in the local " ++
        "lexicon: technical, proper, rare or plain."]
+  let classes :=
+    if inForce.isEmpty then
+      ["The audit of the verbs and of the nouns needs the layer syntax: no paragraph has an " ++
+       "annotation in force."]
+    else
+      classLines found.verbs "Each verb has a decision on the class animate."
+        "Verbs with no decision on the class animate"
+        ("Add each verb that only a person does to the class animate, and give each other " ++
+         "verb a register.") ++
+      classLines found.nouns
+        "Each noun that looks like a nominalisation has a decision on the class nominal."
+        "Nouns that look like nominalisations, with no decision on the class nominal"
+        ("Add each noun that names an action to the class nominal, and give each other noun " ++
+         "a register.") ++
+      Wire.inForceLines inForce ++
+      (if gaps.isEmpty then [] else
+        [s!"The audit did not read the verbs and the nouns of {", ".intercalate gaps}: no " ++
+         "syntax annotation is in force there."])
   pure [
     ("doc", handle.toString),
-    ("undecided", Json.arr (undecided.map fun word => Json.mkObj
-      [("form", word.form), ("count", word.count), ("para", word.para.toString),
-       ("span", Json.arr #[word.span.start, word.span.stop])]).toArray),
-    ("total", undecided.length),
-    ("text", "\n".intercalate text)]
+    ("undecided", wordsJson found.words),
+    ("verbs", wordsJson found.verbs),
+    ("nouns", wordsJson found.nouns),
+    ("in_force", Wire.inForceJson inForce),
+    ("text", "\n".intercalate (words ++ classes))]
 
 /-- The field of an object of JSON, or an object with no field if the object has no such
 field. -/
@@ -146,7 +189,7 @@ def lexicon : Wire.Handler := fun request => do
       let fields ← top.object ["op", "lexicon", "cls"]
       get fields (← fields.lexicon)
     | "audit" => do
-      let fields ← top.object (["op", "lexicon", "doc", "common"] ++ Wire.documentFields)
+      let fields ← top.object (["op", "lexicon", "doc", "common", "syntax"] ++ Wire.documentFields)
       auditOp fields (← fields.lexicon)
     | "put" => do
       let fields ← top.object ["op", "lexicon", "entries", "reader"]

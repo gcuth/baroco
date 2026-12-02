@@ -1,0 +1,72 @@
+{
+  "schema": "baroco/0.1",
+  "op": "audit",
+  "doc": "doc-1ffd@v001",
+  "undecided": [
+    {
+      "word": "zeno",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ]
+    },
+    {
+      "word": "payment",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ]
+    },
+    {
+      "word": "superveniences",
+      "count": 1,
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ]
+    }
+  ],
+  "verbs": [
+    {
+      "word": "read",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ]
+    }
+  ],
+  "nouns": [
+    {
+      "word": "payment",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ]
+    },
+    {
+      "word": "leverage",
+      "count": 1,
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ]
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Audit of doc-1ffd@v001: 3 words are not in the list of common words and have no register.\nzeno: 1 place, first in p01 [0, 1)\npayment: 1 place, first in p01 [6, 7)\nsuperveniences: 1 place, first in p02 [3, 4)\nEach of them needs a register in the local lexicon: technical, proper, rare or plain.\nVerbs with no decision on the class animate: 1.\nread: 1 place, first in p01 [1, 2)\nAdd each verb that only a person does to the class animate, and give each other verb a register.\nNouns that look like nominalisations, with no decision on the class nominal: 2.\npayment: 1 place, first in p01 [6, 7)\nleverage: 1 place, first in p01 [9, 10)\nAdd each noun that names an action to the class nominal, and give each other noun a register.\nSyntax in force: s1 for p01.\nThe audit did not read the verbs and the nouns of p02: no syntax annotation is in force there."
+}

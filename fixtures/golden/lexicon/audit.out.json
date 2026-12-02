@@ -4,7 +4,7 @@
   "doc": "doc-fbc5@v001",
   "undecided": [
     {
-      "form": "hume",
+      "word": "hume",
       "count": 2,
       "para": "p01",
       "span": [
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "form": "zeno",
+      "word": "zeno",
       "count": 1,
       "para": "p01",
       "span": [
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "form": "non-book",
+      "word": "non-book",
       "count": 1,
       "para": "p02",
       "span": [
@@ -31,7 +31,7 @@
       ]
     },
     {
-      "form": "anselm",
+      "word": "anselm",
       "count": 1,
       "para": "p02",
       "span": [
@@ -40,6 +40,8 @@
       ]
     }
   ],
-  "total": 4,
-  "text": "Audit of doc-fbc5@v001: 4 words are not in the list of common words and have no register.\nhume: 2 places, first in p01 [0, 1)\nzeno: 1 place, first in p01 [6, 7)\nnon-book: 1 place, first in p02 [8, 9)\nanselm: 1 place, first in p02 [12, 13)\nEach of them needs a register in the local lexicon: technical, proper, rare or plain."
+  "verbs": [],
+  "nouns": [],
+  "in_force": [],
+  "text": "Audit of doc-fbc5@v001: 4 words are not in the list of common words and have no register.\nhume: 2 places, first in p01 [0, 1)\nzeno: 1 place, first in p01 [6, 7)\nnon-book: 1 place, first in p02 [8, 9)\nanselm: 1 place, first in p02 [12, 13)\nEach of them needs a register in the local lexicon: technical, proper, rare or plain.\nThe audit of the verbs and of the nouns needs the layer syntax: no paragraph has an annotation in force."
 }

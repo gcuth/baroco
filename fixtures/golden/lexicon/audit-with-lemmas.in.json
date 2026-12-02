@@ -1,0 +1,61 @@
+{
+  "schema": "baroco/0.1",
+  "op": "audit",
+  "doc": "doc-1ffd@v001",
+  "common": [
+    "and",
+    "the",
+    "of",
+    "we",
+    "read",
+    "government",
+    "leverage",
+    "leveraged"
+  ],
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "leverage/VERB"
+        ]
+      }
+    },
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "register": {
+        "supervenience": "technical",
+        "government": "plain"
+      }
+    }
+  },
+  "source": "Zenos read and delved. The payments leveraged the leverage of the government.\n\nWe read the superveniences.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "1ffd9a5f9ed7965b81bcf5d446daf3e33d4b7f4ea10eeff2e0539d94b384ff91",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 77,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 79,
+        "end": 106,
+        "spans": []
+      }
+    ]
+  },
+  "syntax": {
+    "s1": {
+      "p01": "1\tZenos\tZeno\tPROPN\t_\t_\t2\tnsubj\t_\t_\n2\tread\tread\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n3\tand\tand\tCCONJ\t_\t_\t4\tcc\t_\t_\n4\tdelved\tdelve\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t2\tconj\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tpayments\tpayment\tNOUN\t_\t_\t3\tnsubj\t_\t_\n3\tleveraged\tleverage\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n4\tthe\tthe\tDET\t_\t_\t5\tdet\t_\t_\n5\tleverage\tleverage\tNOUN\t_\t_\t3\tobj\t_\t_\n6\tof\tof\tADP\t_\t_\t8\tcase\t_\t_\n7\tthe\tthe\tDET\t_\t_\t8\tdet\t_\t_\n8\tgovernment\tgovernment\tNOUN\t_\t_\t5\tnmod\t_\t_\n9\t.\t.\tPUNCT\t_\t_\t3\tpunct\t_\t_\n"
+    }
+  }
+}
