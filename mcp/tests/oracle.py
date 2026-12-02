@@ -221,6 +221,25 @@ def is_paragraph(record: Json) -> bool:
     return record["sha"] not in BLOCK_KINDS
 
 
+def quoted_spans(record: Json) -> list[tuple[int, int]]:
+    """Return the quoted words of a block of text: for each quotation, the span of its words.
+
+    The words between two double quotation marks are quoted, and so is each
+    word of a block quotation. A mark with no partner quotes nothing.
+    """
+    if BLOCK_KINDS.get(record["sha"]) == "quote":
+        return [(0, len(record["words"]))]
+    spans: list[tuple[int, int]] = []
+    opened: int | None = None
+    for word in record["words"]:
+        if opened is None:
+            opened = word["w"] if word["form"] in {'"', "\u201c"} else None
+        elif word["form"] in {'"', "\u201d"}:
+            spans.append((opened + 1, word["w"]))
+            opened = None
+    return spans
+
+
 def other_blocks(source: str) -> list[Json]:
     """Return the blocks of a source with no text for annotation, in source order.
 
@@ -939,7 +958,8 @@ def rules_of_the_build() -> list[Json]:
     rule for this module; a response does not have them. `find` is the
     detector of the rule, and `refines` names the layers that refine the rule.
     `strong` is a second detector with a severity of its own. `whole` gives
-    the reasons for a finding about the document as a whole.
+    the reasons for a finding about the document as a whole. `in_quotations`
+    says that the rule reads the inside of a quotation.
     """
     return [
         {
@@ -1146,6 +1166,7 @@ def rules_of_the_build() -> list[Json]:
             "budget": {"limit": 2},
             "repair": "Use a comma, a colon or two sentences.",
             "find": of_classes("em-dash"),
+            "in_quotations": True,
         },
         {
             "id": "STY-F03",
@@ -1153,6 +1174,7 @@ def rules_of_the_build() -> list[Json]:
             "severity": "ban",
             "repair": "Use a plain character: a straight quotation mark, or a word for an arrow.",
             "find": characters("decor"),
+            "in_quotations": True,
         },
         {
             "id": "STY-E01",
@@ -1192,7 +1214,8 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
     """Return the findings of one rule.
 
     The hits of the rule are in text order. With a budget, only the hits over
-    the budget are findings: the hits after the first hits of the text.
+    the budget are findings: the hits after the first hits of the text. A hit
+    whose words are all quoted is no hit, if the rule does not read quotations.
 
     A rule can have a second detector with a severity of its own, in the field
     `strong`. The budget does not count the hits of this detector: each of
@@ -1200,9 +1223,21 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
     """
     find: Detector = rule["find"]
     own, find_more = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))
-    plain: list[tuple[Hit, str]] = [(hit, rule["severity"]) for hit in find(records, lexicon)]
+
+    def is_read(hit: Hit) -> bool:
+        """Say whether the rule reads the words of a hit: they are not all quoted."""
+        quoted = any(
+            first <= hit[1] and hit[2] <= after for first, after in quoted_spans(records[hit[0]])
+        )
+        return rule.get("in_quotations", False) or not quoted
+
+    plain: list[tuple[Hit, str]] = [
+        (hit, rule["severity"]) for hit in find(records, lexicon) if is_read(hit)
+    ]
     marked: list[tuple[Hit, str]] = [
-        (hit, rule["severity"] if rule["uniform"] else own) for hit in find_more(records, lexicon)
+        (hit, rule["severity"] if rule["uniform"] else own)
+        for hit in find_more(records, lexicon)
+        if is_read(hit)
     ]
     budget = rule.get("budget")
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
@@ -1788,6 +1823,28 @@ with_markdown(
         others=[],
     ),
 )
+# Three blocks with words of the lexicon inside quotations and outside them.
+QUOTED = [
+    'The author says that "we delve into the tapestry" in his book, and we delve into it too.',
+    "> We delve here.",
+    "He calls it \u201crobust \u2192 work\u201d in a note of nine words or more.",
+]
+QUOTED_SOURCE = "\n\n".join(QUOTED) + "\n"
+QUOTED_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "stock": ["delve", "robust"],
+            "grand-noun": ["tapestry"],
+            "decor": ["\u2192", "\u201c", "\u201d"],
+        },
+    }
+}
+with_markdown(
+    QUOTED_SOURCE,
+    QUOTED,
+    Shape(kinds={"p02": "quote"}, levels={}, spans={"p02": [marker(0, 1)]}, others=[]),
+)
 # A text of more than 8 words with decorative characters, alone and inside a word.
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
@@ -1981,6 +2038,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "paras": ["p01", "p02"],
             },
             words(SPANS_SOURCE, SPANS, ["p01", "p02"]),
+        ),
+        ("doc_open", "quotations"): (
+            {"schema": SCHEMA, "lexicon": QUOTED_LEXICON, "text": QUOTED_SOURCE},
+            doc_open(QUOTED_SOURCE, None, QUOTED, QUOTED_LEXICON),
         ),
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},

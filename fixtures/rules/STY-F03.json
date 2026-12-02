@@ -66,6 +66,20 @@
       ]
     },
     {
+      "name": "inside a quotation",
+      "text": "He wrote \"the premise → the conclusion\" in the paper.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "→"
+        }
+      ]
+    },
+    {
       "name": "straight quotation marks",
       "text": "She said \"no\" twice.",
       "hits": []

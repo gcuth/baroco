@@ -1,0 +1,23 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "robust"
+        ],
+        "grand-noun": [
+          "tapestry"
+        ],
+        "decor": [
+          "→",
+          "“",
+          "”"
+        ]
+      }
+    }
+  },
+  "text": "The author says that \"we delve into the tapestry\" in his book, and we delve into it too.\n\n> We delve here.\n\nHe calls it “robust → work” in a note of nine words or more.\n"
+}

@@ -463,3 +463,16 @@ def test_oracle_describes_the_inline_spans_of_a_block() -> None:
     assert oracle.hidden_bytes(spans[1]) == [(6, 8), (9, 11)]
     assert oracle.hidden_bytes(spans[3]) == [(16, 17), (18, 22)]
     assert oracle.hidden_bytes(spans[2]) == [(12, 15)]
+
+
+def test_oracle_leaves_out_the_inside_of_a_quotation() -> None:
+    """A rule does not read quoted words; a rule of the pack `format` reads them."""
+    _, response = CASES["doc_open", "quotations"]
+    assert [(item["check"], item["para"], item["span"]) for item in response["findings"]] == [
+        ("STY-W02", "p01", [17, 18]),
+        ("STY-F03", "p03", [3, 4]),
+        ("STY-F03", "p03", [5, 6]),
+        ("STY-F03", "p03", [7, 8]),
+    ]
+    record = oracle.words_record("p01", 'A "b c" d "e f.', {})
+    assert oracle.quoted_spans(record) == [(2, 4)]

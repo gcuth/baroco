@@ -10,6 +10,10 @@ A style rule is a total function from a document to hits, with a line of
 configuration: its id, its title, the layers that it needs, its severity and
 its repairs. A hit points at the words that break the rule.
 
+A rule does not read code or mathematics: they are opaque spans with no
+words. A rule also does not read the inside of a quotation or of a block
+quotation, if the rule does not say otherwise.
+
 Some rules of the specification list more than one layer. Such a rule runs
 when the layers that it needs are present. Each other layer of its list
 refines the result, and a report names the refining layers that were absent.
@@ -86,6 +90,9 @@ structure Para where
   /-- The sentences of the block: spans that cover the words in order. Without a syntax
   annotation, these are the provisional sentences. -/
   sentences : List Span
+  /-- The quoted words of the block: the words between two quotation marks, and each word of
+  a block quotation. A rule does not read them, if the rule does not say otherwise. -/
+  quoted : List Span := []
 
 /-- What a rule sees of a document. -/
 structure Doc where
@@ -98,11 +105,33 @@ structure Doc where
 one of them does not end a sentence. -/
 def abbreviationClass : String := "abbreviation"
 
+/--
+The quoted words of some words: for each pair of quotation marks, the words
+between them. `opened` is the number of the mark that is open.
+
+A quotation mark is the straight double mark, which opens and closes, or one
+of the two curly double marks. A mark with no partner quotes nothing, so that
+a missing mark does not hide the rest of a paragraph. A single quotation mark
+is not read as a mark of a quotation, because it can be an apostrophe.
+-/
+private def quotedFrom (opened : Option Nat) : List Word → List Span
+  | [] => []
+  | word :: rest =>
+    match opened with
+    | none =>
+      quotedFrom (if word.form == "\"" || word.form == "“" then some word.index else none) rest
+    | some first =>
+      if word.form == "\"" || word.form == "”" then
+        ⟨first + 1, word.index⟩ :: quotedFrom none rest
+      else quotedFrom opened rest
+
 /-- The document for some blocks and a lexicon. -/
 def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
   { paras := blocks.map fun block =>
       let words := block.words
-      { block, words, sentences := sentences (lexicon.has abbreviationClass) words }
+      { block, words
+        sentences := sentences (lexicon.has abbreviationClass) words
+        quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
 
 /-- The blocks of a document, in text order. -/
@@ -151,13 +180,26 @@ structure Rule where
   budget : Option Budget := none
   /-- The hits of the rule in a document, in any order. -/
   detect : Doc → List Hit
+  /-- Does the rule read the inside of a quotation? A rule about the characters of the
+  document does. Each other rule leaves out a hit whose words are all quoted: the words are
+  not the words of the author. -/
+  inQuotations : Bool := false
   /-- The reasons for a finding about the document as a whole. Such a finding has no place.
   A reason does not change when the text changes in a way that keeps the fault, so the
   finding keeps its key. -/
   detectWhole : Doc → List String := fun _ => []
 
-/-- The hits of a rule in a document, in text order. -/
-def Rule.hits (rule : Rule) (doc : Doc) : List Hit := inTextOrder doc (rule.detect doc)
+/-- Are the words of the hit all quoted: inside one quotation of their paragraph? -/
+def Doc.isQuoted (doc : Doc) (hit : Hit) : Bool :=
+  doc.paras.any fun para =>
+    para.block.id == hit.para && para.quoted.any fun quotation =>
+      quotation.start ≤ hit.span.start && hit.span.stop ≤ quotation.stop
+
+/-- The hits of a rule in a document, in text order. A hit whose words are all quoted is left
+out, if the rule does not read quotations. -/
+def Rule.hits (rule : Rule) (doc : Doc) : List Hit :=
+  let found := rule.detect doc
+  inTextOrder doc (if rule.inQuotations then found else found.filter (!doc.isQuoted ·))
 
 /-- A pack: a list of rules with a name. A caller can choose the packs that run. -/
 structure Pack where

@@ -233,6 +233,8 @@ The classes `estimative-first` and `estimative-second` hold the two columns of t
 
 For `STY-C02`, a run of words is a run of the keys of the words with a letter or a digit, so punctuation marks and capital letters do not hide a copy. The rule sorts the runs of the document with a merge sort, so its time grows as `n log n` with the number of words.
 
+A rule does not read each part of a document. A code block is no block of text, and a code span and mathematics are opaque spans, so they have no words. A rule also does not read the inside of a quotation: a hit whose words are all between two double quotation marks, or all in a block quotation, is no hit, because the words are not the words of the author. A quotation mark with no partner quotes nothing, and a single quotation mark is not read as a mark of a quotation, because it can be an apostrophe. The rules of the pack `format` are about the characters of the document, so they read quotations too.
+
 A rule can give a finding about the document as a whole. Such a finding has no paragraph, no span and no quote, and the report lists it under "Document". `STY-C07` is such a rule. The coefficient of variation is the standard deviation of the sentence lengths divided by their mean. The rule compares squares by cross-multiplication, so it uses whole numbers only.
 
 A request to `style_check` can name paragraphs in the field `paras`. The rules still read the whole document, and the findings log still gets each new finding, but the response lists the findings in these paragraphs only. A finding about the document as a whole is in no paragraph.

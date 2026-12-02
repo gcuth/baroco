@@ -84,6 +84,16 @@
       "name": "a plain verb in place of utilize",
       "text": "They used the method here.",
       "hits": []
+    },
+    {
+      "name": "inside a quotation",
+      "text": "He wrote \"we delve into it\" in the paper of that year.",
+      "hits": []
+    },
+    {
+      "name": "in a block quotation",
+      "text": "> We delve into the question of the year.",
+      "hits": []
     }
   ]
 }

@@ -23,7 +23,7 @@ def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
 
 /-- The hits of a rule in a text: the paragraph, the first word and the word after the last. -/
 def hits (rule : Rule) (text : String) : List (String × Nat × Nat) :=
-  (rule.detect (doc text)).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop)
+  (rule.hits (doc text)).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop)
 
 /-! ## The document: paragraphs with words and sentences -/
 
@@ -68,6 +68,39 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 #guard startsWith ["it", "is"] ((throat "It IS so").paras.flatMap (·.words))
 #guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
 #guard startsWith [] []
+
+/-! ## The inside of a quotation -/
+
+/-- The quoted words of each paragraph of a text: for each quotation, its first word and the
+word after its last word. -/
+def quotedOf (text : String) : List (List (Nat × Nat)) :=
+  (doc text).paras.map fun para => para.quoted.map fun span => (span.start, span.stop)
+
+-- The words between two quotation marks are quoted: the marks are not.
+#guard quotedOf "He said \"we delve\" twice." = [[(3, 5)]]
+#guard quotedOf "A “robust” and “vibrant” claim." = [[(2, 3), (6, 7)]]
+-- Each word of a block quotation is quoted.
+#guard quotedOf "> We delve.\n> It is robust.\n\nWe delve." = [[(0, 7)], []]
+-- A quotation mark with no partner quotes nothing, and a single quotation mark is no mark
+-- of a quotation: it can be an apostrophe.
+#guard quotedOf "He said \"we delve twice." = [[]]
+#guard quotedOf "The students' books and the 'robust' claim." = [[]]
+#guard quotedOf "No quotation here." = [[]]
+
+-- A rule does not read the inside of a quotation.
+#guard hits Pack.styW02 "He said \"we delve\" and we delve." = [("p01", 8, 9)]
+#guard hits Pack.styW02 "> We delve.\n\nIt is “robust”, they say." = []
+-- A hit with a word outside the quotation is a hit.
+#guard ((Pack.styW02.hits (Doc.of (segment "It \"is robust\" here.".toList)
+    { classes := [("stock", [.phrase ["robust", "\"", "here"]])] })).map fun hit =>
+    (hit.span.start, hit.span.stop)) = [(3, 6)]
+-- The detector finds the words; the rule leaves them out. A rule can read quotations.
+#guard (Pack.styW02.detect (doc "He said \"we delve\".")).length = 1
+#guard ((({ Pack.styW02 with inQuotations := true } : Rule).hits (doc "He said \"we delve\".")).map
+    fun hit => hit.span.start) = [4]
+-- The rules of the pack `format` read quotations: the characters are those of the document.
+#guard Pack.format.rules.all (·.inQuotations) && !Pack.tropes.rules.any (·.inQuotations)
+#guard !Pack.estimative.rules.any (·.inQuotations)
 
 /-! ## A form matches by its key -/
 

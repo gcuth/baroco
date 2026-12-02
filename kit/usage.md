@@ -54,6 +54,8 @@ Some rules run on the words, and a syntax annotation or a reading refines them. 
 
 Some rules read sentences, for example `STY-S04` (three sentences in a row with the same first two words). With no syntax annotation, the server cuts a paragraph into sentences at the end marks. This cut can be wrong, for example after an abbreviation that the lexicon does not have. The quoted words of a finding show the sentences as the server cut them.
 
+The style rules do not read the words inside a quotation: the words between two double quotation marks, and the words of a block quotation. The rules of the pack `format` read them, because they are about the characters of the document.
+
 Some rules have a budget: for example, 2 em dashes for each document. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
 
 A rule can have two reactions. `STY-P01` gives a warning for a short sentence over its budget, and an error for a paragraph of one short sentence.
