@@ -70,10 +70,6 @@ def styW08 : Rule :=
 private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { banned id title repair detect with severity := .warn }
 
-/-- A rule that reads the sentences. Without a syntax annotation, the sentences are the
-provisional sentences, so the syntax layer refines the rule. -/
-private def onSentences (rule : Rule) : Rule := { rule with refines := .syntax :: rule.refines }
-
 /-- `STY-S02`: countdown of denials. -/
 def styS02 : Rule :=
   onSentences <| banned "STY-S02" "Countdown of denials" "State the positive claim first."

@@ -13,14 +13,14 @@ namespace Baroco.Style.Pack
 the sentences, so the syntax layer refines it. Its hit is quoted words, so it reads
 quotations. -/
 def styQ03 : Rule :=
-  { id := "STY-Q03"
-    title := "Quotation with no locator"
-    needs := [.markdown]
-    refines := [.syntax]
-    severity := .warn
-    repairs := ["Give the page or the section of the quoted words, as in [@key, p. 12]."]
-    inQuotations := true
-    detect := unlocated }
+  onSentences
+    { id := "STY-Q03"
+      title := "Quotation with no locator"
+      needs := [.markdown]
+      severity := .warn
+      repairs := ["Give the page or the section of the quoted words, as in [@key, p. 12]."]
+      inQuotations := true
+      detect := unlocated }
 
 /-- The pack `scholarly`. -/
 def scholarly : Pack := { name := "scholarly", rules := [styQ03] }

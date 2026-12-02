@@ -2,6 +2,7 @@ import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
 import Baroco.Sort
 import Baroco.Source.Sentence
+import Baroco.Syntax.View
 
 /-!
 # Style rules
@@ -20,6 +21,11 @@ out its hits in this block.
 Some rules of the specification list more than one layer. Such a rule runs
 when the layers that it needs are present. Each other layer of its list
 refines the result, and a report names the refining layers that were absent.
+
+A paragraph can have a parse: the syntax annotation of a reader that is in
+force for the paragraph. Its sentences are then the sentences of the
+annotation. A finding of a rule that reads the syntax layer names the reader
+on whose annotation it rests.
 -/
 
 namespace Baroco.Style
@@ -84,15 +90,24 @@ def Budget.describe : Budget → String
   | .count limit => s!"{limit} for each document"
   | .rate limit per => s!"{limit} for each {per} words"
 
+/-- A parse: the syntax annotation that is in force for a paragraph. -/
+structure Parse where
+  /-- The name of the reader who gave the annotation. -/
+  reader : String
+  /-- The typed rows of the annotation: the row of the word `n` is the item `n`. -/
+  rows : List Syntax.Row
+
 /-- One paragraph, with its words and its sentences. -/
 structure Para where
   /-- The block. -/
   block : Block
   /-- The words of the block. -/
   words : List Word
-  /-- The sentences of the block: spans that cover the words in order. Without a syntax
-  annotation, these are the provisional sentences. -/
+  /-- The sentences of the block: spans that cover the words in order. With a parse, these
+  are the sentences of the annotation. Without one, they are the provisional sentences. -/
   sentences : List Span
+  /-- The syntax annotation in force for the block, if the block has one. -/
+  parse : Option Parse := none
   /-- The quoted words of the block: the words between two quotation marks, and each word of
   a block quotation. A rule does not read them, if the rule does not say otherwise. -/
   quoted : List Span := []
@@ -131,14 +146,28 @@ private def quotedFrom (opened : Option Nat) : List Word → List Span
         ⟨first + 1, word.index⟩ :: quotedFrom none rest
       else quotedFrom opened rest
 
-/-- The document for some blocks and a lexicon. -/
-def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
+/-- The document for some blocks and a lexicon. `parses` holds the syntax annotation in
+force for each block that has one. -/
+def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × Parse) := []) :
+    Doc :=
   { paras := blocks.map fun block =>
       let words := block.words
-      { block, words
-        sentences := sentences (lexicon.has abbreviationClass) words (standIns block words)
+      let parse := parses.lookup block.id
+      { block, words, parse
+        sentences := match parse with
+          | some found => Syntax.sentenceSpans found.rows
+          | none => sentences (lexicon.has abbreviationClass) words (standIns block words)
         quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
+
+/-- The reader of the syntax annotation in force for a paragraph. -/
+def Doc.readerOf (doc : Doc) (para : ParaId) : Option String :=
+  (doc.paras.find? (·.block.id == para)).bind fun found => found.parse.map (·.reader)
+
+/-- The readers with a syntax annotation in force in the document, in the order of their
+names. -/
+def Doc.readers (doc : Doc) : List String :=
+  sortBy (· < ·) ((doc.paras.filterMap fun para => para.parse.map (·.reader)).eraseDups)
 
 /-- The document with the waivers of the source. Each waiver is the id of a rule and the
 block for which the source waives the rule. -/
@@ -188,6 +217,9 @@ structure Rule where
   /-- The layers that refine the rule: with one of them, the rule gives a narrower or a more
   complete result. Without it, the rule runs and the report says so. -/
   refines : List Needs := []
+  /-- The refining layers that this build reads for the rule. A layer of `refines` that is
+  not here does not change the result yet, so the rule runs without it in each document. -/
+  built : List Needs := []
   /-- The reaction to a hit. -/
   severity : Severity
   /-- Ways to repair a hit. -/
@@ -207,6 +239,10 @@ structure Rule where
   finding keeps its key. -/
   detectWhole : Doc → List String := fun _ => []
 
+/-- Does the rule read the syntax layer, where a paragraph has an annotation in force? -/
+def Rule.readsSyntax (rule : Rule) : Bool :=
+  rule.needs.contains .syntax || rule.built.contains .syntax
+
 /-- Are the words of the hit all quoted: inside one quotation of their paragraph? -/
 def Doc.isQuoted (doc : Doc) (hit : Hit) : Bool :=
   doc.paras.any fun para =>
@@ -224,6 +260,12 @@ the hits in a block for which the source waives the rule. A hit that a waiver le
 no finding, and it does not count for a budget. -/
 def Rule.hits (rule : Rule) (doc : Doc) : List Hit :=
   (rule.found doc).filter fun hit => !doc.waives rule.id hit.para
+
+/-- A rule that reads the sentences. With a syntax annotation in force, these are the
+sentences of the annotation. Without one, they are the provisional sentences. So the syntax
+layer refines the rule, and this build reads the layer for it. -/
+def onSentences (rule : Rule) : Rule :=
+  { rule with refines := .syntax :: rule.refines, built := .syntax :: rule.built }
 
 /-- A pack: a list of rules with a name. A caller can choose the packs that run. -/
 structure Pack where
@@ -286,6 +328,11 @@ A rule with a budget gives a finding for each hit over the budget: the hits
 after the first hits of the text that the budget permits. The budget counts
 only the hits with the reaction of the rule. A hit with a severity of its own
 is always a finding.
+
+A finding of a rule that reads the syntax layer names the reader on whose
+annotation it rests: the reader of the annotation in force for its paragraph,
+if the paragraph has one. A finding about the document as a whole names each
+reader with an annotation in force.
 -/
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let hits := rule.hits doc
@@ -294,7 +341,13 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
     | some budget =>
       overBudget rule budget (budget.allowed doc.wordCount)
         (hits.filter (·.severity.isNone)).length 0 hits
-  inWords ++ (rule.detectWhole doc).map rule.wholeFinding
+  let found := inWords ++ (rule.detectWhole doc).map rule.wholeFinding
+  if rule.readsSyntax then
+    found.map fun finding =>
+      { finding with readers := match finding.place with
+          | some place => (doc.readerOf place.para).toList
+          | none => doc.readers }
+  else found
 
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/

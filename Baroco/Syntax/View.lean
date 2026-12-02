@@ -56,6 +56,12 @@ def spanOf (rows : List Row) : Option Span :=
   | [] => none
   | first :: rest => some ⟨rest.foldl min first, rest.foldl max first + 1⟩
 
+/-- The words of each sentence of a paragraph, in order: the spans of the rows with one
+sentence number. -/
+def sentenceSpans (rows : List Row) : List Span :=
+  ((rows.map (·.sentence)).eraseDups).filterMap fun sentence =>
+    spanOf (rows.filter (·.sentence == sentence))
+
 /-! ## Clauses -/
 
 /-- Is the word a verb: has it the tag `VERB` or `AUX`? -/

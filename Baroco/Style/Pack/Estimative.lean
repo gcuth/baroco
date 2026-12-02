@@ -29,9 +29,8 @@ def styE02 : Rule :=
 /-- `STY-E03`: a term of the scale and a level of confidence in one sentence. The rule reads
 the sentences, so the syntax layer refines it. -/
 def styE03 : Rule :=
-  { estimate "STY-E03" "Likelihood and confidence together"
-      "Give the likelihood and the confidence in two sentences." withConfidence
-    with refines := [.syntax] }
+  onSentences <| estimate "STY-E03" "Likelihood and confidence together"
+    "Give the likelihood and the confidence in two sentences." withConfidence
 
 /-- `STY-E04`: certainty words. On words, each member of the class `certainty` outside a
 term of the scale is a hit. A reading limits the rule to an asserted unit. -/

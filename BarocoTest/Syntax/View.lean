@@ -77,6 +77,10 @@ def man : List Row :=
 -- The span of rows that are not next to each other has the words between them.
 #guard spanOf (children cause 2) = some ⟨1, 6⟩
 
+-- The sentences of a paragraph are the spans of its rows by sentence.
+#guard sentenceSpans cause = [⟨0, 6⟩, ⟨6, 15⟩] && sentenceSpans man = [⟨0, 16⟩]
+#guard sentenceSpans [] = []
+
 /-! ## The heads of clauses -/
 
 -- A verb that is a root, and a verb with the relation of a clause.
