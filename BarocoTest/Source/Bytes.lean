@@ -86,4 +86,11 @@ example : isWordChar '’' = false := by decide
 example : byteLength ['a', 'é', '€'] = 6 := by decide
 example : slice ['a', 'é', '€'] 1 3 = some ['é'] := by decide
 
+/-! ## The number of some digits -/
+
+#guard numberOf "0".toList = 0 && numberOf "42".toList = 42 && numberOf "007".toList = 7
+#guard numberOf [] = 0 && numberOf "123456789".toList = 123456789
+
+example : numberOf ['4', '2'] = 42 := by decide +kernel
+
 end BarocoTest.Source.Bytes

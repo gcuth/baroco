@@ -25,15 +25,7 @@ def blocks (source : String) : List (String × Nat × Nat × String) :=
 #guard ["p1", "p001", "p0100", "01", "q01", "p", "p1x", "P01", "p-1", ""].all
   (ParaId.parse · |>.isNone)
 
-/-! ## Lines -/
-
-#guard (lines "ab\ncd".toList).map (fun line => (line.start, String.ofList line.text)) =
-  [(0, "ab"), (3, "cd")]
--- A line end at the end of the source starts no new line.
-#guard (lines "ab\n".toList).map (fun line => (line.start, String.ofList line.text)) = [(0, "ab")]
-#guard (lines "é\n\nb".toList).map (fun line => (line.start, String.ofList line.text)) =
-  [(0, "é"), (3, ""), (4, "b")]
-#guard lines [] = []
+example : ParaId.parse "p12" = some ⟨12⟩ := by decide +kernel
 
 /-! ## Paragraphs: runs of lines that are not blank -/
 

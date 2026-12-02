@@ -11,6 +11,7 @@ import Baroco.Report.Render
 import Baroco.Sort
 import Baroco.Source.Block
 import Baroco.Source.Bytes
+import Baroco.Source.Line
 import Baroco.Source.Sentence
 import Baroco.Source.Token
 import Baroco.Style.Duplicate

@@ -55,6 +55,11 @@ def isSymbol (c : Char) : Bool :=
 def isWordChar (c : Char) : Bool :=
   c.isAlphanum || (c.toNat ≥ 0x80 && !isSpace c && !isSymbol c)
 
+/-- The number that some digits write in base 10. A character that is not a digit counts
+as 0. The kernel evaluates this function; it does not evaluate `String.toNat?`. -/
+def numberOf (digits : List Char) : Nat :=
+  digits.foldl (fun number digit => number * 10 + (digit.toNat - '0'.toNat)) 0
+
 /-- Is `c` an apostrophe: the typewriter apostrophe or the right single quotation mark? -/
 def isApostrophe (c : Char) : Bool := c == '\'' || c.toNat == 0x2019
 

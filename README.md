@@ -14,7 +14,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 |---|---|
 | `Baroco/` | the Lean library: every check |
 | `Baroco/Command/` | one module for each subcommand |
-| `Baroco/Source/` | layers L0 and L1: characters, blocks, tokens, words |
+| `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words |
 | `Baroco/Lexicon/` | word classes as data |
 | `Baroco/Report/` | findings |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |

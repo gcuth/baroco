@@ -1,3 +1,4 @@
+import Baroco.Source.Line
 import Baroco.Source.Token
 
 /-!
@@ -33,40 +34,9 @@ instance : ToString ParaId := ⟨ParaId.toString⟩
 def ParaId.parse (text : String) : Option ParaId :=
   match text.toList with
   | 'p' :: digits =>
-    match (String.ofList digits).toNat? with
-    | some number => if (ParaId.mk number).toString == text then some ⟨number⟩ else none
-    | none => none
+    let id : ParaId := ⟨numberOf digits⟩
+    if !digits.isEmpty && digits.all Char.isDigit && id.toString == text then some id else none
   | _ => none
-
-/-- A line of the source, without its line end. -/
-structure Line where
-  /-- The byte offset of the first byte of the line. -/
-  start : Nat
-  /-- The characters of the line. -/
-  text : List Char
-  deriving DecidableEq, Repr
-
-/-- The byte offset after the last byte of a line. -/
-def Line.stop (line : Line) : Nat := line.start + byteLength line.text
-
-/-- Is the line blank: does it hold only whitespace? -/
-def Line.isBlank (line : Line) : Bool := line.text.all isSpace
-
-/--
-The lines of a text from the byte offset `offset` on.
-
-`start` is the offset of the first byte of the current line, and `open` holds
-its characters so far, last character first.
--/
-def linesFrom (offset start : Nat) («open» : List Char) : List Char → List Line
-  | [] => if «open».isEmpty then [] else [{ start, text := «open».reverse }]
-  | c :: rest =>
-    let next := offset + c.utf8Size
-    if c == '\n' then { start, text := «open».reverse } :: linesFrom next next [] rest
-    else linesFrom next start (c :: «open») rest
-
-/-- The lines of a source. A line end at the end of the source starts no new line. -/
-def lines (source : List Char) : List Line := linesFrom 0 0 [] source
 
 /-- A block of the source. -/
 structure Block where
