@@ -29,10 +29,11 @@ def record (sha blocks : String) : String :=
 def para (id : String) (start stop : Nat) : String :=
   s!"\{\"kind\": \"para\", \"id\": \"{id}\", \"start\": {start}, \"end\": {stop}, \"spans\": []}"
 
-/-- Decode the record in `text` for the source `source`, at the place `blocks`. The fault
-of a rejected record is its message. -/
+/-- Decode the record in `text` for the source `source`, at the place `blocks`. The result
+is the blocks of text. The fault of a rejected record is its message. -/
 def decode (text : String) : Except String (List Block) :=
-  (decodeBlocks source { path := "blocks", value := json text }).mapError (·.message)
+  ((decodeBlocks source { path := "blocks", value := json text }).map textBlocks).mapError
+    (·.message)
 
 /-- The code of the rejection of the record in `text`. -/
 def code (text : String) : Option String :=
@@ -42,7 +43,7 @@ def code (text : String) : Option String :=
 
 /-! ## Encoding -/
 
-#guard (encodeBlocks source (segment source)).compress =
+#guard (encodeBlocks source (layout source)).compress =
   "{\"blocks\":[" ++
   "{\"end\":4,\"id\":\"p01\",\"kind\":\"para\",\"spans\":[],\"start\":0}," ++
   "{\"end\":10,\"id\":\"p02\",\"kind\":\"para\",\"spans\":[],\"start\":6}]," ++
@@ -54,11 +55,38 @@ def code (text : String) : Option String :=
 
 /-! ## Decoding -/
 
+/-- A source with a block of each kind. -/
+def mixed : List Char :=
+  ("# Title ##\n\nText.\n- one\n> a\n> b\n\n[^1]: Note.\n```\ncode\n```\n<!-- c -->\n" ++
+   "| a |\n\n---").toList
+
+-- Each kind of block has its fields: a block of text has an id and its markup, a heading has
+-- a level, and a construct that the segmenter does not read has a name.
+#guard ((encodeBlocks mixed (layout mixed)).getObjVal? "blocks" >>= (·.getArr?)).toOption.map
+    (·.toList.map (·.compress)) = some [
+  "{\"end\":10,\"id\":\"p01\",\"kind\":\"heading\",\"level\":1,\"spans\":[" ++
+    "{\"end\":1,\"start\":0,\"type\":\"marker\"},{\"end\":10,\"start\":8,\"type\":\"marker\"}]," ++
+    "\"start\":0}",
+  "{\"end\":17,\"id\":\"p02\",\"kind\":\"para\",\"spans\":[],\"start\":12}",
+  "{\"end\":23,\"id\":\"p03\",\"kind\":\"item\",\"spans\":[" ++
+    "{\"end\":1,\"start\":0,\"type\":\"marker\"}],\"start\":18}",
+  "{\"end\":31,\"id\":\"p04\",\"kind\":\"quote\",\"spans\":[" ++
+    "{\"end\":1,\"start\":0,\"type\":\"marker\"},{\"end\":5,\"start\":4,\"type\":\"marker\"}]," ++
+    "\"start\":24}",
+  "{\"end\":44,\"id\":\"p05\",\"kind\":\"footnote\",\"spans\":[" ++
+    "{\"end\":5,\"start\":0,\"type\":\"marker\"}],\"start\":33}",
+  "{\"end\":57,\"kind\":\"code\",\"start\":45}",
+  "{\"end\":68,\"kind\":\"comment\",\"start\":58}",
+  "{\"end\":74,\"kind\":\"unsupported\",\"start\":69,\"what\":\"a table\"}",
+  "{\"end\":79,\"kind\":\"unsupported\",\"start\":76," ++
+    "\"what\":\"a thematic break or a setext heading\"}"]
+
 -- A record decodes to the blocks that it was made from.
-#guard ["A b.\n\nC d.\n", "a\nb\n\nc", "é\n\nb", "", "\n\n  \na\n\n\n"].all fun text =>
-  let chars := text.toList
-  (decodeBlocks chars (Cursor.top (encodeBlocks chars (segment chars)))).toOption =
-    some (segment chars)
+#guard ["A b.\n\nC d.\n", "a\nb\n\nc", "é\n\nb", "", "\n\n  \na\n\n\n", String.ofList mixed].all
+  fun text =>
+    let chars := text.toList
+    (decodeBlocks chars (Cursor.top (encodeBlocks chars (layout chars)))).toOption =
+      some (layout chars)
 
 -- The ids of a record are kept: after a revision they are not in text order.
 #guard (decode (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10))).map
@@ -78,6 +106,17 @@ def code (text : String) : Option String :=
 #guard decode (record sourceSha (para "p01" 0 4 ++ "," ++ para "p01" 6 10)) =
   .error "The field \"blocks.blocks[1].id\" repeats the id \"p01\"."
 
+-- A block of another kind, or with other markup, does not describe the block of the source.
+#guard decode (record sourceSha ("{\"kind\": \"quote\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
+    "\"spans\": []}," ++ para "p02" 6 10)) =
+  .error ("The field \"blocks.blocks[0]\" does not describe block 0 of the source. The block is: " ++
+          "{\"end\":4,\"id\":\"p01\",\"kind\":\"para\",\"spans\":[],\"start\":0}")
+#guard code (record sourceSha ("{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
+    "\"spans\": [{\"type\": \"marker\", \"start\": 0, \"end\": 1}]}," ++ para "p02" 6 10)) =
+  some "bad-blocks"
+#guard code (record sourceSha ("{\"kind\": \"code\", \"start\": 0, \"end\": 4}," ++ para "p02" 6 10)) =
+  some "bad-blocks"
+
 -- A record that does not fit the source has the code `bad-blocks`, not `bad-request`.
 #guard code (record sourceSha (para "p01" 0 4)) = some "bad-blocks"
 #guard code (record sourceSha (para "p01" 0 4 ++ "," ++ para "p01" 6 10)) = some "bad-blocks"
@@ -96,12 +135,28 @@ def code (text : String) : Option String :=
   .error "The field \"blocks.schema\" must be \"baroco/0.1\"."
 #guard decode (record sourceSha
     "{\"kind\": \"table\", \"id\": \"p01\", \"start\": 0, \"end\": 4, \"spans\": []}") =
-  .error "The field \"blocks.blocks[0].kind\" must be \"para\"."
+  .error ("The field \"blocks.blocks[0].kind\" must be \"para\", \"heading\", \"item\", " ++
+          "\"quote\", \"footnote\", \"code\", \"comment\" or \"unsupported\".")
 #guard decode (record sourceSha (para "1" 0 4)) =
   .error ("The field \"blocks.blocks[0].id\" must be a paragraph id such as \"p01\".")
 #guard decode (record sourceSha
     "{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, \"spans\": [1]}") =
-  .error "The field \"blocks.blocks[0].spans\" must be an empty list."
+  .error "The field \"blocks.blocks[0].spans[0]\" must be an object."
+#guard decode (record sourceSha ("{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
+    "\"spans\": [{\"type\": \"bold\", \"start\": 0, \"end\": 1}]}")) =
+  .error "The field \"blocks.blocks[0].spans[0].type\" must be \"marker\"."
+-- The fields of a block are the fields of its kind.
+#guard decode (record sourceSha
+    "{\"kind\": \"code\", \"id\": \"p01\", \"start\": 0, \"end\": 4}") =
+  .error ("The value at \"blocks.blocks[0]\" has the unknown field \"id\". Its fields are: " ++
+          "\"kind\", \"start\", \"end\".")
+#guard decode (record sourceSha
+    "{\"kind\": \"heading\", \"id\": \"p01\", \"start\": 0, \"end\": 4, \"spans\": []}") =
+  .error "The value at \"blocks.blocks[0]\" has no field \"level\"."
+#guard decode (record sourceSha "{\"kind\": \"unsupported\", \"start\": 0, \"end\": 4}") =
+  .error "The value at \"blocks.blocks[0]\" has no field \"what\"."
+#guard decode (record sourceSha "{\"start\": 0, \"end\": 4}") =
+  .error "The value at \"blocks.blocks[0]\" has no field \"kind\"."
 #guard decode (record sourceSha "{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"spans\": []}") =
   .error "The value at \"blocks.blocks[0]\" has no field \"end\"."
 

@@ -59,6 +59,34 @@ def code (fields : String) : Option String :=
 -- A paragraph of one short sentence is a finding of its own.
 #guard ((response "\"text\": \"We dig.\"").getObjValAs? Nat "findings_total").toOption = some 1
 
+/-! ## The blocks of a Markdown source -/
+
+/-- A request with a heading, a paragraph, a list item, a code block and a table. -/
+def markdown : String :=
+  "\"text\": \"# A title\\n\\nWe dig into the ground with a spade and with care.\\n\\n" ++
+  "- one point\\n\\n```\\ncode\\n```\\n\\n| a | b |\\n\", \"packs\": [\"format\"]"
+
+-- Each block of text has its kind and its number of words. The marker of a block is no word.
+#guard ((response markdown).getObjVal? "paras").toOption.map (·.compress) =
+  some ("[{\"id\":\"p01\",\"kind\":\"heading\",\"words\":2}," ++
+        "{\"id\":\"p02\",\"kind\":\"para\",\"words\":11}," ++
+        "{\"id\":\"p03\",\"kind\":\"item\",\"words\":2}]")
+#guard ((response markdown).getObjVal? "other_blocks").toOption.map (·.compress) =
+  some "{\"code\":1,\"comment\":0,\"unsupported\":1}"
+#guard ((field markdown "text").map fun text => (text.splitOn "\n").take 8) = some
+  ["Opened doc-523f@v001: 3 paragraphs, 15 words.",
+   "p01 (heading): 2 words", "p02: 11 words", "p03 (item): 2 words",
+   "Not read as text: 1 code block, 1 unsupported construct.",
+   "Source: 1 finding.",
+   "Style: 0 findings from 2 rules.",
+   "F-0001 SRC-UNSUPPORTED warn: The source has a table at the bytes 90 to 99: \"| a | b |\". " ++
+     "The checks do not read it."]
+-- The record of the blocks has each block of the source.
+#guard (((response markdown).getObjVal? "records" >>= (·.getObjVal? "blocks") >>=
+    (·.getObjVal? "blocks") >>= (·.getArr?)).toOption.map fun blocks =>
+      blocks.toList.map fun block => (block.getObjValAs? String "kind").toOption) =
+  some [some "heading", some "para", some "item", some "code", some "unsupported"]
+
 -- A text with no paragraph and a request with a field missing are rejected.
 #guard code "\"text\": \"\"" = some "empty-document"
 #guard code "\"text\": \" \\n \"" = some "empty-document"

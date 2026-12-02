@@ -1,0 +1,991 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-b3b2@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "heading",
+      "words": 2
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 11
+    },
+    {
+      "id": "p03",
+      "kind": "item",
+      "words": 2
+    },
+    {
+      "id": "p04",
+      "kind": "item",
+      "words": 6
+    },
+    {
+      "id": "p05",
+      "kind": "quote",
+      "words": 8
+    },
+    {
+      "id": "p06",
+      "kind": "footnote",
+      "words": 5
+    }
+  ],
+  "other_blocks": {
+    "code": 1,
+    "comment": 1,
+    "unsupported": 2
+  },
+  "text": "Opened doc-b3b2@v001: 6 paragraphs, 34 words.\np01 (heading): 2 words\np02: 11 words\np03 (item): 2 words\np04 (item): 6 words\np05 (quote): 8 words\np06 (footnote): 5 words\nNot read as text: 1 code block, 1 HTML comment, 2 unsupported constructs.\nSource: 2 findings.\nStyle: 0 findings from 32 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has a table at the bytes 230 to 249: \"| a | b |\". The checks do not read it.\nF-0002 SRC-UNSUPPORTED warn: The source has a thematic break or a setext heading at the bytes 251 to 254: \"---\". The checks do not read it.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "b3b2679d1b6df88d37d63bf97e9d3768557162c1835e26b975271f41320bca18",
+      "blocks": [
+        {
+          "kind": "heading",
+          "id": "p01",
+          "start": 0,
+          "end": 9,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            }
+          ],
+          "level": 1
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 11,
+          "end": 61,
+          "spans": []
+        },
+        {
+          "kind": "item",
+          "id": "p03",
+          "start": 63,
+          "end": 74,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            }
+          ]
+        },
+        {
+          "kind": "item",
+          "id": "p04",
+          "start": 75,
+          "end": 112,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            }
+          ]
+        },
+        {
+          "kind": "quote",
+          "id": "p05",
+          "start": 114,
+          "end": 157,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "type": "marker",
+              "start": 28,
+              "end": 29
+            }
+          ]
+        },
+        {
+          "kind": "footnote",
+          "id": "p06",
+          "start": 159,
+          "end": 184,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 5
+            }
+          ]
+        },
+        {
+          "kind": "code",
+          "start": 186,
+          "end": 208
+        },
+        {
+          "kind": "comment",
+          "start": 210,
+          "end": 228
+        },
+        {
+          "kind": "unsupported",
+          "start": 230,
+          "end": 249,
+          "what": "a table"
+        },
+        {
+          "kind": "unsupported",
+          "start": 251,
+          "end": 254,
+          "what": "a thematic break or a setext heading"
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "eceff864eeed25ac6c02e1dbfe60d2557018b068ff3ea73ca406ab1e84b93d5c",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "A",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "title",
+          "start": 4,
+          "end": 9
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "A"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "title"
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "905b25a1df16327cd91e04621e70cd39ac7e5c937fa39a87e7c449ba45a79c79",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "dig",
+          "start": 3,
+          "end": 6
+        },
+        {
+          "i": 2,
+          "form": "into",
+          "start": 7,
+          "end": 11
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 12,
+          "end": 15
+        },
+        {
+          "i": 4,
+          "form": "ground",
+          "start": 16,
+          "end": 22
+        },
+        {
+          "i": 5,
+          "form": "with",
+          "start": 23,
+          "end": 27
+        },
+        {
+          "i": 6,
+          "form": "a",
+          "start": 28,
+          "end": 29
+        },
+        {
+          "i": 7,
+          "form": "spade",
+          "start": 30,
+          "end": 35
+        },
+        {
+          "i": 8,
+          "form": "and",
+          "start": 36,
+          "end": 39
+        },
+        {
+          "i": 9,
+          "form": "with",
+          "start": 40,
+          "end": 44
+        },
+        {
+          "i": 10,
+          "form": "care",
+          "start": 45,
+          "end": 49
+        },
+        {
+          "i": 11,
+          "form": ".",
+          "start": 49,
+          "end": 50
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "dig"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "into"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "ground"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "with"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "a"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "spade"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "and"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "with"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "care"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "e54d77ef318ab6ad4d8852b1f7a23ee1a362793e2397cb2f9a6adb0138fb2d86",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "one",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "point",
+          "start": 6,
+          "end": 11
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "one"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "point"
+        }
+      ]
+    },
+    "p04.words": {
+      "schema": "baroco/0.1",
+      "para": "p04",
+      "sha": "2c4911b9700a42657263fbcbd0a9f4d8c449ccb6477fd237a21ee7d171627697",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "another",
+          "start": 2,
+          "end": 9
+        },
+        {
+          "i": 1,
+          "form": "point",
+          "start": 10,
+          "end": 15
+        },
+        {
+          "i": 2,
+          "form": ",",
+          "start": 15,
+          "end": 16
+        },
+        {
+          "i": 3,
+          "form": "with",
+          "start": 19,
+          "end": 23
+        },
+        {
+          "i": 4,
+          "form": "a",
+          "start": 24,
+          "end": 25
+        },
+        {
+          "i": 5,
+          "form": "second",
+          "start": 26,
+          "end": 32
+        },
+        {
+          "i": 6,
+          "form": "line",
+          "start": 33,
+          "end": 37
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "another"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "point"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": ","
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "with"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "a"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "second"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "line"
+        }
+      ]
+    },
+    "p05.words": {
+      "schema": "baroco/0.1",
+      "para": "p05",
+      "sha": "f14ba4738adb86a4d4567e0dd5fd4ac831d68d8c301d6cb5d70c9213540f9ad8",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "A",
+          "start": 2,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "quotation",
+          "start": 4,
+          "end": 13
+        },
+        {
+          "i": 2,
+          "form": "of",
+          "start": 14,
+          "end": 16
+        },
+        {
+          "i": 3,
+          "form": "some",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "words",
+          "start": 22,
+          "end": 27
+        },
+        {
+          "i": 5,
+          "form": "in",
+          "start": 30,
+          "end": 32
+        },
+        {
+          "i": 6,
+          "form": "two",
+          "start": 33,
+          "end": 36
+        },
+        {
+          "i": 7,
+          "form": "lines",
+          "start": 37,
+          "end": 42
+        },
+        {
+          "i": 8,
+          "form": ".",
+          "start": 42,
+          "end": 43
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "A"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "quotation"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "of"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "some"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "words"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "in"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "two"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "lines"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "."
+        }
+      ]
+    },
+    "p06.words": {
+      "schema": "baroco/0.1",
+      "para": "p06",
+      "sha": "5b1ff68a1153cf74cf1ad6a8b935d308746b7306e20a8fe57a5685d13238ac32",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "A",
+          "start": 6,
+          "end": 7
+        },
+        {
+          "i": 1,
+          "form": "note",
+          "start": 8,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "at",
+          "start": 13,
+          "end": 15
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 16,
+          "end": 19
+        },
+        {
+          "i": 4,
+          "form": "foot",
+          "start": 20,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": ".",
+          "start": 24,
+          "end": 25
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "A"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "note"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "at"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "foot"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "bc6cd935bd1b06ad",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a table at the bytes 230 to 249: \"| a | b |\". The checks do not read it.",
+      "evidence": {
+        "what": "a table",
+        "first": "| a | b |",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "f41c106b22c86b86",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a thematic break or a setext heading at the bytes 251 to 254: \"---\". The checks do not read it.",
+      "evidence": {
+        "what": "a thematic break or a setext heading",
+        "first": "---",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "bc6cd935bd1b06ad",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a table at the bytes 230 to 249: \"| a | b |\". The checks do not read it.",
+      "evidence": {
+        "what": "a table",
+        "first": "| a | b |",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "f41c106b22c86b86",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a thematic break or a setext heading at the bytes 251 to 254: \"---\". The checks do not read it.",
+      "evidence": {
+        "what": "a thematic break or a setext heading",
+        "first": "---",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

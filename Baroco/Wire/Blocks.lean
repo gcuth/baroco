@@ -10,9 +10,10 @@ The record lists the blocks of one version of a source. `schema/blocks.json`
 describes the format.
 
 The decoder does not trust the record for the structure of the source: it
-cuts the source again and takes only the paragraph ids from the record. A
-record that has the right form and does not describe the source is rejected
-with the code `bad-blocks`.
+cuts the source again and takes only the paragraph ids from the record. Each
+block of the record must be the block that the encoder writes for the block
+of the source with this id. A record that has the right form and does not
+describe the source is rejected with the code `bad-blocks`.
 -/
 
 namespace Baroco.Wire
@@ -20,22 +21,31 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Source
 
+/-- One stretch of markup of a block. -/
+private def markJson (mark : Mark) : Json :=
+  Json.mkObj [("type", mark.kind.name), ("start", mark.start), ("end", mark.stop)]
+
 /-- One block of the record. -/
-private def blockJson (block : Block) : Json :=
-  Json.mkObj [
-    ("kind", "para"),
-    ("id", block.id.toString),
-    ("start", block.start),
-    ("end", block.stop),
-    ("spans", Json.arr #[])]
+private def partJson : Part → Json
+  | .text block => Json.mkObj <|
+      [("kind", (block.kind.name : Json)), ("id", block.id.toString), ("start", block.start),
+       ("end", block.stop), ("spans", Json.arr (block.marks.map markJson).toArray)] ++
+      (match block.kind with
+       | .heading level => [("level", (level : Json))]
+       | _ => [])
+  | .other block => Json.mkObj <|
+      [("kind", (block.kind.name : Json)), ("start", block.start), ("end", block.stop)] ++
+      (match block.kind with
+       | .unsupported what => [("what", (what : Json))]
+       | _ => [])
 
 /-- The record of layer L0 for a source and its blocks. The stamp is the SHA-256 of the
 source. -/
-def encodeBlocks (source : List Char) (blocks : List Block) : Json :=
+def encodeBlocks (source : List Char) (parts : List Part) : Json :=
   Json.mkObj [
     ("schema", schemaId),
     ("sha", sha256Chars source),
-    ("blocks", Json.arr (blocks.map blockJson).toArray)]
+    ("blocks", Json.arr (parts.map partJson).toArray)]
 
 /-- The paragraph id at a cursor. -/
 def Cursor.paraId (cursor : Cursor) : Decoded ParaId := do
@@ -47,49 +57,92 @@ def Cursor.paraId (cursor : Cursor) : Decoded ParaId := do
 source. -/
 private def badBlocks (message : String) : Rejection := ⟨"bad-blocks", message⟩
 
+/-- The kinds of a block that holds text, by their names on the wire. -/
+private def textKinds : List String := ["para", "heading", "item", "quote", "footnote"]
+
+/-- The kinds of a block that holds no text for annotation. -/
+private def otherKinds : List String := ["code", "comment", "unsupported"]
+
+/-- The kinds of markup. -/
+private def markKinds : List String := ["marker"]
+
+/-- A list of names for a message: `"a", "b" or "c"`. -/
+private def alternatives (names : List String) : String :=
+  let quoted := names.map fun name => s!"\"{name}\""
+  match quoted.reverse with
+  | [] => ""
+  | [only] => only
+  | last :: before => s!"{", ".intercalate before.reverse} or {last}"
+
 /-- A block of a record before it is compared with the source. -/
 private structure Stored where
   /-- The place of the block in the record. -/
-  path : String
-  /-- The id of the block. -/
-  id : ParaId
+  place : Cursor
+  /-- The id of the block, if the block holds text. -/
+  id : Option ParaId
   /-- The first byte of the block. -/
   start : Nat
   /-- The byte after the last byte of the block. -/
   stop : Nat
 
-/-- Read one block of a record. -/
+/-- Check the form of one stretch of markup of a record. -/
+private def storedMark (cursor : Cursor) : Decoded Unit := do
+  let fields ← cursor.object ["type", "start", "end"]
+  let kind ← fields.required "type"
+  unless markKinds.contains (← kind.string) do
+    kind.mustBe (alternatives markKinds)
+  let _ ← (← fields.required "start").nat
+  let _ ← (← fields.required "end").nat
+
+/-- Read one block of a record, and check its form: the fields that its kind has. -/
 private def stored (cursor : Cursor) : Decoded Stored := do
-  let fields ← cursor.object ["kind", "id", "start", "end", "spans"]
-  let kind ← fields.required "kind"
-  unless (← kind.string) == "para" do
-    kind.mustBe "\"para\""
-  let id ← (← fields.required "id").paraId
-  let spans ← fields.required "spans"
-  unless (← spans.array).isEmpty do
-    spans.mustBe "an empty list"
+  let kindCursor ← (← cursor.anyObject).required "kind"
+  let kind ← kindCursor.string
+  unless (textKinds ++ otherKinds).contains kind do
+    kindCursor.mustBe (alternatives (textKinds ++ otherKinds))
+  let isText := textKinds.contains kind
+  let fields ← cursor.object <|
+    ["kind", "start", "end"] ++ (if isText then ["id", "spans"] else []) ++
+    (if kind == "heading" then ["level"] else []) ++
+    (if kind == "unsupported" then ["what"] else [])
+  let id ← if isText then some <$> (← fields.required "id").paraId else pure none
+  if isText then
+    let _ ← (← (← fields.required "spans").array).mapM storedMark
+  if kind == "heading" then
+    let _ ← (← fields.required "level").nat
+  if kind == "unsupported" then
+    let _ ← (← fields.required "what").string
   pure {
-    path := cursor.path
+    place := cursor
     id
     start := ← (← fields.required "start").nat
     stop := ← (← fields.required "end").nat }
 
 /-- Give the blocks of the source the ids of the record, and check that the record
 describes these blocks. `seen` holds the ids of the earlier blocks. -/
-private def reconcile (seen : List ParaId) : Nat → List Stored → List Block → Decoded (List Block)
+private def reconcile (seen : List ParaId) : Nat → List Stored → List Part → Decoded (List Part)
   | _, [], _ | _, _, [] => pure []
-  | index, record :: records, block :: blocks => do
-    unless record.start == block.start && record.stop == block.stop do
+  | index, record :: records, part :: parts => do
+    let path := record.place.path
+    unless record.start == part.start && record.stop == part.stop do
       throw <| badBlocks <|
-        s!"The field \"{record.path}\" is at the bytes {record.start} to {record.stop}, and " ++
-        s!"block {index} of the source is at the bytes {block.start} to {block.stop}."
-    if seen.contains record.id then
-      throw <| badBlocks s!"The field \"{record.path}.id\" repeats the id \"{record.id}\"."
-    let rest ← reconcile (record.id :: seen) (index + 1) records blocks
-    pure ({ block with id := record.id } :: rest)
+        s!"The field \"{path}\" is at the bytes {record.start} to {record.stop}, and " ++
+        s!"block {index} of the source is at the bytes {part.start} to {part.stop}."
+    if let some id := record.id then
+      if seen.contains id then
+        throw <| badBlocks s!"The field \"{path}.id\" repeats the id \"{id}\"."
+    let named : Part := match part, record.id with
+      | .text block, some id => .text { block with id }
+      | other, _ => other
+    unless record.place.value == partJson named do
+      throw <| badBlocks <|
+        s!"The field \"{path}\" does not describe block {index} of the source. " ++
+        s!"The block is: {(partJson named).compress}"
+    let rest ← reconcile (record.id.toList ++ seen) (index + 1) records parts
+    pure (named :: rest)
 
 /-- The blocks of `source`, with the paragraph ids of the record at `cursor`. -/
-def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Block) := do
+def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part) := do
   let fields ← cursor.object ["schema", "sha", "blocks"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
@@ -101,11 +154,11 @@ def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Block) :
       "another source."
   let list ← fields.required "blocks"
   let records ← (← list.array).mapM stored
-  let blocks := segment source
-  unless records.length == blocks.length do
+  let parts := layout source
+  unless records.length == parts.length do
     throw <| badBlocks <|
       s!"The field \"{list.path}\" has {records.length} " ++
-      s!"block{if records.length == 1 then "" else "s"}, and the source has {blocks.length}."
-  reconcile [] 0 records blocks
+      s!"block{if records.length == 1 then "" else "s"}, and the source has {parts.length}."
+  reconcile [] 0 records parts
 
 end Baroco.Wire

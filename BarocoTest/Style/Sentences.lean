@@ -142,6 +142,8 @@ def sentencesOf (text : String) : List Sentence :=
 #guard spans ordinalRuns "First, we plan. Then we build. Second, we test. Third, we rest." = []
 #guard spans ordinalRuns "First, we plan.\n\nSecond, we build." = []
 #guard spans ordinalRuns "First, we plan.\n\nThen we build.\n\nSecond, we test.\n\nThird, we rest." = []
+-- No hit: three list items are a list, not a list that is written as prose.
+#guard spans ordinalRuns "- First, we plan.\n- Second, we build.\n- Third, we test." = []
 -- No hit: the ordinal is not the first word.
 #guard spans ordinalRuns "The first is red. The second is blue. The third is green." = []
 
@@ -170,6 +172,13 @@ def sentencesOf (text : String) : List Sentence :=
 #guard spans shortSentences "A Title Of Four" = []
 #guard spans shortSentences "It rained for the whole day. We stayed" = []
 #guard spans shortSentences "" = []
+
+-- No hit of the second kind: a heading, a list item, a block quotation and a footnote
+-- definition are not paragraphs.
+#guard spans shortSentences "# No.\n\n- It rained.\n\n> We stayed.\n\n[^1]: It stopped." = []
+-- A short sentence in one of them is a hit of the first kind.
+#guard spans shortSentences "- It rained for the whole day. We stayed. So what?" =
+  [("p01", 7, 10), ("p01", 10, 13)]
 
 /-- The findings of `STY-P01` in a text: the severity, the first word and the message. -/
 def shortFindings (text : String) : List (Report.Severity × String × Nat × String) :=

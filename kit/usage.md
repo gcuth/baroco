@@ -68,6 +68,12 @@ For each finding, in this order:
 
 The status `open` removes an earlier decision. A decision is a new record of the findings log; no record changes. Only the owner or the drafting session sets a decision.
 
+## Markdown
+
+A draft is a Markdown text. A paragraph, a heading, a list item, a block quotation and a footnote definition are blocks of text: each has an id such as `p01` and a word table. `doc_open` gives the kind of each of them. The marker of a block, for example `#`, `>` or `-`, is no word.
+
+The checks do not read a code block or an HTML comment. They also do not read a table, an HTML block, a thematic break, a setext heading, display mathematics, an indented block or a link reference definition: each of these gives the finding `SRC-UNSUPPORTED`. Write the content as text if the checks must read it.
+
 ## Words
 
 The server fixes the words of each paragraph. A paragraph has an id: `p01`, `p02`, and so on. A word has a number in its paragraph; the first word has the number 0. A punctuation mark is a word in this sense, but it does not count in a word count. A contraction such as `don't` is two words: `do` and `n't`. A hyphenated compound is one word.

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-blocks",
+    "message": "The field \"blocks.blocks[0]\" does not describe block 0 of the source. The block is: {\"end\":9,\"id\":\"p01\",\"kind\":\"heading\",\"level\":1,\"spans\":[{\"end\":1,\"start\":0,\"type\":\"marker\"}],\"start\":0}"
+  }
+}

@@ -15,7 +15,8 @@
     "rules",
     "append",
     "inactive_entries",
-    "packs"
+    "packs",
+    "other_blocks"
   ],
   "additionalProperties": false,
   "properties": {
@@ -31,19 +32,30 @@
       "type": "string"
     },
     "paras": {
-      "description": "The paragraphs, in text order, each with its number of words. A punctuation mark is not a word here.",
+      "description": "The blocks of text of the document, in text order, each with its id, its kind and its number of words. A punctuation mark and the marker of a block are not words.",
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "required": [
           "id",
+          "kind",
           "words"
         ],
         "additionalProperties": false,
         "properties": {
           "id": {
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "kind": {
+            "description": "The kind of the block: a paragraph, a heading, a list item, a block quotation or a footnote definition.",
+            "enum": [
+              "para",
+              "heading",
+              "item",
+              "quote",
+              "footnote"
+            ]
           },
           "words": {
             "$ref": "urn:baroco:schema:common#/$defs/count"
@@ -94,6 +106,27 @@
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packs"
+    },
+    "other_blocks": {
+      "description": "The numbers of the blocks that hold no text for annotation: code blocks, HTML comments, and constructs that the segmenter does not read. Each construct of the last kind also gives the finding `SRC-UNSUPPORTED`.",
+      "type": "object",
+      "required": [
+        "code",
+        "comment",
+        "unsupported"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        },
+        "comment": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        },
+        "unsupported": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        }
+      }
     }
   }
 }

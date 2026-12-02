@@ -21,18 +21,7 @@
       "id": "p02",
       "start": 13,
       "end": 58,
-      "spans": [
-        {
-          "type": "emph",
-          "start": 6,
-          "end": 13
-        },
-        {
-          "type": "cite",
-          "start": 26,
-          "end": 44
-        }
-      ]
+      "spans": []
     },
     {
       "kind": "code",

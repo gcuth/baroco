@@ -4,13 +4,20 @@
   "paras": [
     {
       "id": "p01",
+      "kind": "para",
       "words": 4
     },
     {
       "id": "p02",
+      "kind": "para",
       "words": 3
     }
   ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
   "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 4 findings from 32 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0003 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0004 STY-W02 error p02 [1, 2) \"café\": Stock vocabulary (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
   "records": {
     "blocks": {

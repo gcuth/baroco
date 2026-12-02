@@ -54,9 +54,159 @@ example : ParaId.parse "p12" = some ⟨12⟩ := by decide +kernel
   (segment source.toList).all fun block =>
     slice source.toList block.start block.stop = some block.text
 
+/-! ## Blocks of each kind -/
+
+/-- The blocks of a source, each as a line of text: for a block of text, its id, its kind and
+its text; for another block, its kind and its text. A line end shows as `/`. -/
+def parts (source : String) : List String :=
+  let shown (text : List Char) : String := (String.ofList text).replace "\n" "/"
+  (layout source.toList).map fun
+    | .text block => s!"{block.id} {block.kind.name}: {shown block.text}"
+    | .other block =>
+      match block.kind with
+      | .unsupported what => s!"unsupported ({what}): {shown block.text}"
+      | kind => s!"{kind.name}: {shown block.text}"
+
+/-- The marks of the first block of text of a source. -/
+def marksOf (source : String) : List (Nat × Nat) :=
+  ((segment source.toList).head?.map fun block =>
+    block.marks.map fun mark => (mark.start, mark.stop)).getD []
+
+/-- The forms of the words of the first block of text of a source. -/
+def wordsOf (source : String) : List String :=
+  ((segment source.toList).head?.map fun block => block.words.map (·.form)).getD []
+
+/-! ### Headings -/
+
+#guard parts "# Title\n\nText." = ["p01 heading: # Title", "p02 para: Text."]
+-- A heading is one line, and it needs no blank line before it or after it.
+#guard parts "Text\n## Title\nMore" = ["p01 para: Text", "p02 heading: ## Title", "p03 para: More"]
+#guard (segment "### Three".toList).map (·.kind) = [.heading 3]
+-- The characters `#` are markup, and so are the characters `#` at the end after a space.
+#guard marksOf "# Title" = [(0, 1)] && marksOf "   ## T" = [(3, 5)]
+#guard marksOf "## Title ##" = [(0, 2), (9, 11)] && marksOf "# C#" = [(0, 1)]
+#guard marksOf "#" = [(0, 1)] && marksOf "## ##" = [(0, 2), (3, 5)]
+#guard wordsOf "## Two words" = ["Two", "words"] && wordsOf "# C# ##" = ["C", "#"]
+
+/-! ### List items -/
+
+#guard parts "- one\n- two\n\n1. three\n2. four" =
+  ["p01 item: - one", "p02 item: - two", "p03 item: 1. three", "p04 item: 2. four"]
+-- A line that starts no block continues the item.
+#guard parts "- one\n  more\nand more\n- two" = ["p01 item: - one/  more/and more", "p02 item: - two"]
+-- A list item ends a paragraph, but not an item with another number than 1, and not an
+-- empty item.
+#guard parts "Text\n- item" = ["p01 para: Text", "p02 item: - item"]
+#guard parts "Text\n1. item" = ["p01 para: Text", "p02 item: 1. item"]
+#guard parts "In the year\n1984. It was cold.\n-\nmore" = ["p01 para: In the year/1984. It was cold./-/more"]
+-- With no paragraph before it, each of them is a list item.
+#guard parts "1984. It was cold." = ["p01 item: 1984. It was cold."]
+-- An item with 4 spaces or more at its start is an item only below another item.
+#guard parts "- one\n    - below\n\n      1. deeper" =
+  ["p01 item: - one", "p02 item:     - below", "p03 item:       1. deeper"]
+#guard parts "Text\n\n    - no item" = ["p01 para: Text", "unsupported (an indented block):     - no item"]
+#guard marksOf "- one" = [(0, 1)] && marksOf "12. twelve" = [(0, 3)] && marksOf "  * x" = [(2, 3)]
+#guard marksOf "3) x\nmore" = [(0, 2)]
+#guard wordsOf "- one two" = ["one", "two"] && wordsOf "1. one" = ["one"]
+
+/-! ### Block quotations -/
+
+#guard parts "> a\n> b\n\nc" = ["p01 quote: > a/> b", "p02 para: c"]
+-- A line that starts no block continues the quotation, and a quotation ends a paragraph.
+#guard parts "> a\nb" = ["p01 quote: > a/b"]
+#guard parts "a\n> b" = ["p01 para: a", "p02 quote: > b"]
+-- A heading or an item in a quotation is a part of the quotation.
+#guard parts "> # a\n> - b" = ["p01 quote: > # a/> - b"]
+#guard marksOf "> a\n> b" = [(0, 1), (4, 5)] && marksOf "> a\nb" = [(0, 1)]
+#guard marksOf ">> a" = [(0, 1), (1, 2)] && marksOf " > > a" = [(1, 2), (3, 4)]
+#guard wordsOf "> a b\n> c" = ["a", "b", "c"]
+
+/-! ### Footnote definitions -/
+
+#guard parts "[^1]: A note.\n    More of it.\n\nText" = ["p01 footnote: [^1]: A note./    More of it.", "p02 para: Text"]
+#guard parts "Text\n[^n]: A note." = ["p01 para: Text", "p02 footnote: [^n]: A note."]
+#guard marksOf "[^1]: A note." = [(0, 5)] && marksOf "[^note]: x" = [(0, 8)]
+#guard wordsOf "[^1]: A note." = ["A", "note", "."]
+
+/-! ### Code blocks -/
+
+#guard parts "```lean\ndef x := 1\n\n# no heading\n```\nAfter" =
+  ["code: ```lean/def x := 1//# no heading/```", "p01 para: After"]
+-- A code block with no closing fence goes on to the end of the source.
+#guard parts "Text\n~~~\ncode" = ["p01 para: Text", "code: ~~~/code"]
+-- The closing fence has the character of the opening fence, is not shorter, and has no text.
+#guard parts "````\n```\n~~~~\n````\nx" = ["code: ````/```/~~~~/````", "p01 para: x"]
+#guard parts "```\n```lean\n```\nx" = ["code: ```/```lean/```", "p01 para: x"]
+
+/-! ### HTML comments -/
+
+#guard parts "<!-- a note -->\nText" = ["comment: <!-- a note -->", "p01 para: Text"]
+#guard parts "Text\n<!--\na note\n\n# no heading\n-->\nMore" =
+  ["p01 para: Text", "comment: <!--/a note//# no heading/-->", "p02 para: More"]
+
+/-! ### Constructs that the segmenter does not read -/
+
+#guard parts "a\n\n---\n\nb" = ["p01 para: a", "unsupported (a thematic break or a setext heading): ---", "p02 para: b"]
+#guard parts "Title\n===" = ["p01 para: Title", "unsupported (a thematic break or a setext heading): ==="]
+#guard parts "| a | b |\n|---|---|\n1 | 2\n\nText" = ["unsupported (a table): | a | b |/|---|---|/1 | 2", "p01 para: Text"]
+#guard parts "<div>\ntext\n</div>\n\nAfter" = ["unsupported (an HTML block): <div>/text/</div>", "p01 para: After"]
+-- A tag at the start of a line of a paragraph is text.
+#guard parts "Text\n<span>x</span>" = ["p01 para: Text/<span>x</span>"]
+#guard parts "    code\n    more\n\nText" = ["unsupported (an indented block):     code/    more", "p01 para: Text"]
+-- A line of text ends an indented block, and a line with 4 spaces continues a paragraph.
+#guard parts "    code\nText" = ["unsupported (an indented block):     code", "p01 para: Text"]
+#guard parts "Text\n    more" = ["p01 para: Text/    more"]
+#guard parts "[a]: https://example.org\n\nText\n[b]: c" =
+  ["unsupported (a link reference definition): [a]: https://example.org", "p01 para: Text/[b]: c"]
+#guard parts "$$\nx = y\n\n$$\nText" = ["unsupported (display mathematics): $$/x = y//$$", "p01 para: Text"]
+#guard parts "$$ x = y $$\nText" = ["unsupported (display mathematics): $$ x = y $$", "p01 para: Text"]
+
+/-! ### Each line that is not blank is in one block -/
+
+/-- Some sources with each kind of block. -/
+def sources : List String :=
+  ["# Title\n\nText.\n\n- one\n  more\n- two\n\n> a\n> b\n\n[^1]: Note.",
+   "```\ncode\n\n```\n<!-- c -->\n| a |\n\n    x\n---\n$$\nm\n$$",
+   "é — ü\n## Ö\n> ñ\n\n\n1. ß", "Text\n- item\n> quote\n# h\n[^n]: f\nmore", ""]
+
+/-- The bytes of a text from the byte `start` to the byte `stop`, or no text. -/
+def cut (source : String) (start stop : Nat) : List Char := (slice source.toList start stop).getD []
+
+-- The text of each block is the slice of the source at the byte range of the block. The
+-- blocks are in order, and the bytes between them are whitespace.
+#guard sources.all fun source =>
+  let blocks := layout source.toList
+  let texts := blocks.map fun
+    | .text block => block.text
+    | .other block => block.text
+  (blocks.zip texts).all (fun (block, text) => slice source.toList block.start block.stop = some text) &&
+  ((blocks.zip (blocks.drop 1)).all fun (first, second) =>
+    first.stop ≤ second.start && (cut source first.stop second.start).all isSpace) &&
+  (cut source 0 ((blocks.head?.map (·.start)).getD 0)).all isSpace
+
+-- The form of each token is the slice of its block at the byte range of the token, and no
+-- token has a byte of the markup.
+#guard sources.all fun source =>
+  (segment source.toList).all fun block =>
+    block.tokens.all fun token =>
+      slice block.text token.start token.stop = some token.form.toList &&
+      block.marks.all fun mark => token.stop ≤ mark.start || mark.stop ≤ token.start
+
+-- Only the blocks of text have ids, and the ids count from `p01`.
+#guard (segment "```\nx\n```\na\n\n<!-- c -->\n# b\n---\nc".toList).map (·.id.toString) =
+  ["p01", "p02", "p03"]
+#guard (otherBlocks (layout "```\nx\n```\na\n\n<!-- c -->\n# b\n---\nc".toList)).map (·.kind.name) =
+  ["code", "comment", "unsupported"]
+
 /-! ## The kernel evaluates the segmenter -/
 
 example : (segment ['a', '\n', '\n', 'b']).map (fun block => (block.start, block.stop)) =
-    [(0, 1), (3, 4)] := by decide
+    [(0, 1), (3, 4)] := by decide +kernel
+
+example : (segment ['#', ' ', 'a', '\n', '>', ' ', 'b', '\n', '-', ' ', 'c']).map
+    (fun block => (block.kind, block.marks, block.words.map (·.form))) =
+    [(.heading 1, [{ start := 0, stop := 1 }], ["a"]), (.quote, [{ start := 0, stop := 1 }], ["b"]),
+     (.item, [{ start := 0, stop := 1 }], ["c"])] := by
+  decide +kernel
 
 end BarocoTest.Source.Block

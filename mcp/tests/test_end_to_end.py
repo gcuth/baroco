@@ -93,8 +93,8 @@ async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) ->
     assert not result.is_error
     assert result.structured_content["doc"] == "doc-56f3@v001"
     assert result.structured_content["paras"] == [
-        {"id": "p01", "words": 4},
-        {"id": "p02", "words": 3},
+        {"id": "p01", "kind": "para", "words": 4},
+        {"id": "p02", "kind": "para", "words": 3},
     ]
     assert "records" not in result.structured_content
     assert store.load_source(tmp_path, "doc-56f3@v001") == text
@@ -176,6 +176,40 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     ]
     assert "STY-W04" in refined["syntax"]
     assert "STY-T05" in refined["reading"]
+
+
+async def test_a_markdown_draft_keeps_its_blocks_in_the_workspace(tmp_path: Path) -> None:
+    """The record of the blocks of a Markdown draft is stored, and each later call reads it."""
+    text = (
+        "# A title\n\nWe delve into the ground with a spade and with care.\n\n"
+        "> A quotation\n> of some words.\n\n| a | b |\n|---|---|\n"
+    )
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": text, "title": "Blocks"})
+        handle = opened.structured_content["doc"]
+        tables = await client.call_tool("words", {"doc": handle, "paras": ["p01", "p03"]})
+        checked = await client.call_tool("style_check", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle})
+    assert [(para["id"], para["kind"]) for para in opened.structured_content["paras"]] == [
+        ("p01", "heading"),
+        ("p02", "para"),
+        ("p03", "quote"),
+    ]
+    assert opened.structured_content["other_blocks"] == {"code": 0, "comment": 0, "unsupported": 1}
+    assert [item["check"] for item in opened.structured_content["findings"]] == [
+        "STY-W02",
+        "SRC-UNSUPPORTED",
+    ]
+    # The markers `#` and `>` are no words.
+    assert tables.structured_content["paras"] == [
+        {"id": "p01", "words": ["A", "title"]},
+        {"id": "p03", "words": ["A", "quotation", "of", "some", "words", "."]},
+    ]
+    # `style_check` gives the findings of the style rules; the report has each finding.
+    assert [item["id"] for item in checked.structured_content["findings"]] == ["F-0001"]
+    (block,) = report.content
+    assert isinstance(block, TextContent)
+    assert "- F-0002 SRC-UNSUPPORTED warn. The source has a table at the bytes" in block.text
 
 
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:

@@ -1,0 +1,50 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    {
+      "id": "p01",
+      "words": [
+        "A",
+        "title"
+      ]
+    },
+    {
+      "id": "p04",
+      "words": [
+        "another",
+        "point",
+        ",",
+        "with",
+        "a",
+        "second",
+        "line"
+      ]
+    },
+    {
+      "id": "p05",
+      "words": [
+        "A",
+        "quotation",
+        "of",
+        "some",
+        "words",
+        "in",
+        "two",
+        "lines",
+        "."
+      ]
+    },
+    {
+      "id": "p06",
+      "words": [
+        "A",
+        "note",
+        "at",
+        "the",
+        "foot",
+        "."
+      ]
+    }
+  ],
+  "text": "p01\n0\tA\n1\ttitle\n\np04\n0\tanother\n1\tpoint\n2\t,\n3\twith\n4\ta\n5\tsecond\n6\tline\n\np05\n0\tA\n1\tquotation\n2\tof\n3\tsome\n4\twords\n5\tin\n6\ttwo\n7\tlines\n8\t.\n\np06\n0\tA\n1\tnote\n2\tat\n3\tthe\n4\tfoot\n5\t.\n"
+}

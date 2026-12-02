@@ -10,7 +10,8 @@ open Baroco.Source
 open Baroco.Wire
 
 /-- The only block of a source with one paragraph. -/
-def block (text : String) : Block := (segment text.toList).headD ⟨⟨0⟩, 0, 0, []⟩
+def block (text : String) : Block :=
+  (segment text.toList).headD { id := ⟨0⟩, start := 0, stop := 0, text := [] }
 
 /-! ## The record of layer L1 -/
 

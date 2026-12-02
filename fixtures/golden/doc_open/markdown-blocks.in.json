@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "# A title\n\nWe dig into the ground with a spade and with care.\n\n- one point\n- another point,\n  with a second line\n\n> A quotation of some words\n> in two lines.\n\n[^1]: A note at the foot.\n\n```lean\ndef x := 1\n```\n\n<!-- a comment -->\n\n| a | b |\n|---|---|\n\n---\n"
+}

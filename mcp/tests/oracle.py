@@ -14,7 +14,7 @@ import hashlib
 import itertools
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -35,6 +35,34 @@ class Draft:
     """For each paragraph, the words of each token that is more than one word."""
 
 
+@dataclass(frozen=True, slots=True)
+class Shape:
+    """The Markdown structure of a source, stated by hand.
+
+    The oracle does not read Markdown. For a source with Markdown, a case
+    states what the segmenter must find.
+    """
+
+    kinds: dict[str, str]
+    """The kind of each block of text that is not a paragraph, by its id."""
+    levels: dict[str, int]
+    """The level of each heading."""
+    marks: dict[str, list[tuple[int, int]]]
+    """The markers of each block of text: byte offsets from the first byte of the block."""
+    others: list[tuple[str, str, str]]
+    """The blocks with no text for annotation, in source order: the kind, the text, and the
+    name of a construct that the segmenter does not read."""
+
+
+MARKDOWN: dict[str, Shape] = {}
+"""The structure of each source of the cases that has Markdown, by the text of the source."""
+BLOCK_KINDS: dict[str, str] = {}
+"""The kind of each block of text of the cases that is not a paragraph, by the SHA-256 of the
+text of the block. A rule about paragraphs reads the kind of a block here."""
+PLAIN = Shape({}, {}, {}, [])
+"""The structure of a source with no Markdown: each block is a paragraph."""
+FIRST_LINE = 40
+"""The largest number of characters of the first line of a construct in a finding."""
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
 TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019\u2010\u2011-][^\W\d_]+)*|[^\w\s]")
@@ -121,14 +149,22 @@ def lexicon_of(**classes: list[str]) -> Json:
     return {"base": {"schema": SCHEMA, "cls": classes}}
 
 
-def words_record(para: str, text: str, split: dict[int, tuple[str, ...]]) -> Json:
-    """Return the record of layer L1. `split` maps the number of a token to its words."""
+def words_record(
+    para: str, text: str, split: dict[int, tuple[str, ...]], marks: Sequence[tuple[int, int]] = ()
+) -> Json:
+    """Return the record of layer L1.
+
+    `split` maps the number of a token to its words. `marks` are the markers
+    of the block: a stretch of the text inside a marker is no token.
+    """
     tokens: list[Json] = []
     words: list[Json] = []
     for match in TOKEN.finditer(text):
         start = len(text[: match.start()].encode())
         number = len(tokens)
         end = start + len(match.group().encode())
+        if any(first <= start and end <= after for first, after in marks):
+            continue
         tokens.append({"i": number, "form": match.group(), "start": start, "end": end})
         first = len(words)
         words.extend(
@@ -138,11 +174,42 @@ def words_record(para: str, text: str, split: dict[int, tuple[str, ...]]) -> Jso
     return {"schema": SCHEMA, "para": para, "sha": sha(text), "tokens": tokens, "words": words}
 
 
+def with_markdown(source: str, paras: list[str], shape: Shape) -> None:
+    """State the Markdown structure of a source of the cases. `paras` are its blocks of text."""
+    MARKDOWN[source] = shape
+    for number, text in enumerate(paras, 1):
+        para = f"p{number:02d}"
+        if para in shape.kinds:
+            BLOCK_KINDS[sha(text)] = shape.kinds[para]
+
+
+def is_paragraph(record: Json) -> bool:
+    """Say whether a block of text is a paragraph, and not a heading or a list item."""
+    return record["sha"] not in BLOCK_KINDS
+
+
+def other_blocks(source: str) -> list[Json]:
+    """Return the blocks of a source with no text for annotation, in source order.
+
+    Each block is as the record of layer L0 has it.
+    """
+    raw, offset = source.encode(), 0
+    blocks: list[Json] = []
+    for kind, text, what in MARKDOWN.get(source, PLAIN).others:
+        start = raw.index(text.encode(), offset)
+        offset = start + len(text.encode())
+        named = {"what": what} if kind == "unsupported" else {}
+        blocks.append({"kind": kind, "start": start, "end": offset} | named)
+    return blocks
+
+
 def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Json]]:
     """Return the record of layer L0 and the records of layer L1 of a source.
 
-    `paras` are the texts of the paragraphs of the source, in order.
+    `paras` are the texts of the blocks of text of the source, in order. Each
+    of them is a paragraph, if `MARKDOWN` does not give the source a structure.
     """
+    shape = MARKDOWN.get(source, PLAIN)
     raw, offset = source.encode(), 0
     blocks: list[Json] = []
     records: list[Json] = []
@@ -150,9 +217,52 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
         start = raw.index(text.encode(), offset)
         offset = start + len(text.encode())
         para = f"p{number:02d}"
-        blocks.append({"kind": "para", "id": para, "start": start, "end": offset, "spans": []})
-        records.append(words_record(para, text, splits.get(para, {})))
-    return {"schema": SCHEMA, "sha": sha(source), "blocks": blocks}, records
+        marks = shape.marks.get(para, [])
+        level = {"level": shape.levels[para]} if para in shape.levels else {}
+        spans = [{"type": "marker", "start": first, "end": after} for first, after in marks]
+        kind = shape.kinds.get(para, "para")
+        blocks.append(
+            {"kind": kind, "id": para, "start": start, "end": offset, "spans": spans} | level
+        )
+        records.append(words_record(para, text, splits.get(para, {}), marks))
+    in_order = sorted(blocks + other_blocks(source), key=lambda block: block["start"])
+    return {"schema": SCHEMA, "sha": sha(source), "blocks": in_order}, records
+
+
+def source_findings(source: str) -> list[Json]:
+    """Return the findings about a source: one for each construct that the segmenter skips.
+
+    The evidence has no byte offset, so the key of a finding does not change
+    when the text before the construct changes.
+    """
+    found: list[Json] = []
+    seen: list[tuple[str, str]] = []
+    shape = MARKDOWN.get(source, PLAIN)
+    for block, (_, text, what) in zip(other_blocks(source), shape.others, strict=True):
+        if block["kind"] != "unsupported":
+            continue
+        line = text.split("\n")[0]
+        first = line if len(line) <= FIRST_LINE else line[:FIRST_LINE] + "..."
+        seen.append((what, first))
+        evidence = {"what": what, "first": first, "occurrence": seen.count((what, first))}
+        found.append(
+            {
+                "key": finding_key("SRC-UNSUPPORTED", {}, evidence),
+                "check": "SRC-UNSUPPORTED",
+                "severity": "warn",
+                "message": (
+                    f"The source has {what} at the bytes {block['start']} to {block['end']}: "
+                    f'"{first}". The checks do not read it.'
+                ),
+                "evidence": evidence,
+                "repairs": ["Write the content as text, if the checks must read it."],
+                "readers": [],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    return found
 
 
 def finding_key(check: str, place: Json, evidence: Json) -> str:
@@ -163,6 +273,11 @@ def finding_key(check: str, place: Json, evidence: Json) -> str:
     """
     identity: Json = {"check": check, "readers": [], "evidence": evidence, **place}
     return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
+
+
+def compact(value: Json) -> str:
+    """Return a JSON value as the executable writes it in a message: sorted keys, no space."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def finding_id(number: int) -> str:
@@ -584,11 +699,16 @@ def short_sentences(records: list[Json], _lexicon: Json) -> list[Hit]:
 
 
 def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
-    """Return the hits of a paragraph of one sentence with at most 8 words."""
+    """Return the hits of a paragraph of one sentence with at most 8 words.
+
+    A heading, a list item, a block quotation and a footnote definition are
+    not paragraphs.
+    """
     hits: list[Hit] = []
     for number, record in enumerate(records):
         spans = sentences_of(record)
-        if len(spans) == 1 and has_end(record, spans[0]) and is_short(record, spans[0]):
+        short = len(spans) == 1 and has_end(record, spans[0]) and is_short(record, spans[0])
+        if short and is_paragraph(record):
             count = len(sentence_keys(record, spans[0]))
             why = f"a paragraph of one sentence with {plural(count, 'word')}"
             hits.append((number, *spans[0], why))
@@ -753,7 +873,10 @@ def ordinal_runs(records: list[Json], lexicon: Json) -> list[Hit]:
             for first, after in runs(opens)
             if opens[first] and after - first >= REPEATS
         ]
-    starts = [opens_with(record, sentences_of(record)[0], ordinal) for record in records]
+    starts = [
+        is_paragraph(record) and opens_with(record, sentences_of(record)[0], ordinal)
+        for record in records
+    ]
     for first, after in runs(starts):
         if starts[first] and after - first >= REPEATS:
             words = records[first]["words"]
@@ -1170,6 +1293,16 @@ def style_findings(
     return in_words + [item for item in found if "para" not in item]
 
 
+def with_source(found: list[Json], about_source: list[Json]) -> list[Json]:
+    """Return the findings of the rules and the findings about the source in one list.
+
+    The findings in words are first, then the findings about the source, then
+    the findings of the rules about the document as a whole.
+    """
+    in_words = [item for item in found if "para" in item]
+    return in_words + about_source + [item for item in found if "para" not in item]
+
+
 def inactive_lines(lexicon: Json) -> list[str]:
     """Return the line of text about the members with a part of speech, if there is one."""
     count = inactive_entries(lexicon)
@@ -1188,23 +1321,29 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     *,
     chosen: list[str] | None = None,
     only: list[str] | None = None,
+    about_source: list[Json] | None = None,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
     `chosen` names the packs that run, in any order. With no choice, each pack
     runs. `only` names paragraphs: then the result lists the findings in these
     paragraphs, and the log still gets each new finding of the document.
+    `about_source` holds the findings about the source, for a result that
+    lists them with the findings of the rules.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
-    current, new = recorded(style_findings(records, paras, lexicon, packs), log)
+    every = with_source(style_findings(records, paras, lexicon, packs), about_source or [])
+    current, new = recorded(every, log)
     found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
     rules = rules_of(lexicon, packs)
     ran = sum(1 for rule in rules if rule["status"] == "run")
     named = [record["para"] for record in records if only is not None and record["para"] in only]
     where = "" if only is None else f" in {', '.join(named)}"
-    counted = f"Style: {plural(len(found), 'finding')}{where} from {plural(ran, 'rule')}"
-    lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
+    about = sum(1 for item in found if item["check"] == "SRC-UNSUPPORTED")
+    counted = f"Style: {plural(len(found) - about, 'finding')}{where} from {plural(ran, 'rule')}"
+    lines = [f"Source: {plural(about, 'finding')}."] if about_source else []
+    lines.append(counted + ("." if still_open == len(found) else f"; {still_open} open."))
     places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
     for item in found[:FINDING_LIMIT]:
         place = ""
@@ -1247,19 +1386,34 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    fields, style_lines = style(records, paras, lexicon, [], chosen=packs)
+    about_source = source_findings(source)
+    fields, style_lines = style(
+        records, paras, lexicon, [], chosen=packs, about_source=about_source
+    )
+    kinds = MARKDOWN.get(source, PLAIN).kinds
+    others = [block["kind"] for block in other_blocks(source)]
     lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
     lines += [
-        f"{record['para']}: {plural(count, 'word')}"
-        for record, count in zip(records, counts, strict=True)
+        f"{para} ({kinds[para]}): {plural(count, 'word')}"
+        if para in kinds
+        else f"{para}: {plural(count, 'word')}"
+        for para, count in zip([record["para"] for record in records], counts, strict=True)
     ]
+    nouns = {
+        "code": "code block",
+        "comment": "HTML comment",
+        "unsupported": "unsupported construct",
+    }
+    present = [plural(others.count(kind), noun) for kind, noun in nouns.items() if kind in others]
+    lines += [f"Not read as text: {', '.join(present)}."] if present else []
     response: Json = {
         "schema": SCHEMA,
         "doc": handle,
         "paras": [
-            {"id": record["para"], "words": count}
+            {"id": record["para"], "kind": kinds.get(record["para"], "para"), "words": count}
             for record, count in zip(records, counts, strict=True)
         ],
+        "other_blocks": {kind: others.count(kind) for kind in nouns},
         "text": "\n".join(lines + style_lines),
         "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
         **fields,
@@ -1342,10 +1496,10 @@ def report_markdown(
         f"Findings: {len(found)} ({totals}). Open: {still_open}.",
         "",
     ]
-    for block in blocks["blocks"]:
-        here = [item for item in found if item.get("para") == block["id"]]
+    for para in [block["id"] for block in blocks["blocks"] if "id" in block]:
+        here = [item for item in found if item.get("para") == para]
         if here:
-            lines += [f"## {block['id']}", "", *[report_item(item) for item in here], ""]
+            lines += [f"## {para}", "", *[report_item(item) for item in here], ""]
     waived = [item for item in found if item["status"] == "waived"]
     about_document = [report_item(item) for item in found if "para" not in item]
     lines += ["## Document", ""]
@@ -1367,7 +1521,10 @@ def report_markdown(
 def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
     """Return the response of `report` with the lowest severity `note`."""
     blocks, records = layers(draft.source, draft.paras, draft.splits)
-    found, new = recorded(style_findings(records, draft.paras, lexicon), log)
+    every = with_source(
+        style_findings(records, draft.paras, lexicon), source_findings(draft.source)
+    )
+    found, new = recorded(every, log)
     if form == "markdown":
         text = report_markdown(handle, draft, found, log, lexicon)
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
@@ -1392,7 +1549,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
                 "findings": [item for item in found if item.get("para") == block["id"]],
             }
             for block in blocks["blocks"]
-            if any(item.get("para") == block["id"] for item in found)
+            if "id" in block and any(item.get("para") == block["id"] for item in found)
         ],
         "document": [item for item in found if "para" not in item],
         "packs": list(PACKS),
@@ -1523,6 +1680,53 @@ PATTERNS_LEXICON: Json = {
         },
     }
 }
+NO_CLASS = lexicon_of()
+# A source with a block of each kind. `MARKDOWN` states its structure.
+BLOCKS = [
+    "# A title",
+    "We dig into the ground with a spade and with care.",
+    "- one point",
+    "- another point,\n  with a second line",
+    "> A quotation of some words\n> in two lines.",
+    "[^1]: A note at the foot.",
+]
+BLOCKS_CODE = "```lean\ndef x := 1\n```"
+BLOCKS_TABLE = "| a | b |\n|---|---|"
+BLOCKS_SOURCE = (
+    f"{BLOCKS[0]}\n\n{BLOCKS[1]}\n\n{BLOCKS[2]}\n{BLOCKS[3]}\n\n{BLOCKS[4]}\n\n{BLOCKS[5]}\n\n"
+    f"{BLOCKS_CODE}\n\n<!-- a comment -->\n\n{BLOCKS_TABLE}\n\n---\n"
+)
+with_markdown(
+    BLOCKS_SOURCE,
+    BLOCKS,
+    Shape(
+        kinds={"p01": "heading", "p03": "item", "p04": "item", "p05": "quote", "p06": "footnote"},
+        levels={"p01": 1},
+        marks={
+            "p01": [(0, 1)],
+            "p03": [(0, 1)],
+            "p04": [(0, 1)],
+            "p05": [(0, 1), (28, 29)],
+            "p06": [(0, 5)],
+        },
+        others=[
+            ("code", BLOCKS_CODE, ""),
+            ("comment", "<!-- a comment -->", ""),
+            ("unsupported", BLOCKS_TABLE, "a table"),
+            ("unsupported", "---", "a thematic break or a setext heading"),
+        ],
+    ),
+)
+BLOCKS_DRAFT = Draft(BLOCKS_SOURCE, BLOCKS, {})
+BLOCKS_HANDLE = f"doc-{sha(BLOCKS_SOURCE)[:4]}@v001"
+BLOCKS_RECORD = layers(BLOCKS_SOURCE, BLOCKS, {})[0]
+# The record of the same source where the heading is a paragraph.
+BLOCKS_WRONG: Json = BLOCKS_RECORD | {
+    "blocks": [
+        {"kind": "para", "id": "p01", "start": 0, "end": 9, "spans": []},
+        *BLOCKS_RECORD["blocks"][1:],
+    ]
+}
 # A text of more than 8 words with decorative characters, alone and inside a word.
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
@@ -1577,7 +1781,6 @@ FLAT = [
 ]
 FLAT_SOURCE = "\n\n".join(FLAT) + "\n"
 FLAT_HANDLE = f"doc-{sha(FLAT_SOURCE)[:4]}@v001"
-NO_CLASS = lexicon_of()
 # Three paragraphs with a hit of each rule that reads sentences.
 SENTENCES = [
     "Not a bug. Not a feature. A design flaw. Why does this matter? Because it does.",
@@ -1658,6 +1861,52 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "patterns-of-words"): (
             {"schema": SCHEMA, "lexicon": PATTERNS_LEXICON, "text": PATTERNS + "\n"},
             doc_open(PATTERNS + "\n", None, [PATTERNS], PATTERNS_LEXICON, PATTERNS_SPLITS),
+        ),
+        ("doc_open", "markdown-blocks"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": BLOCKS_SOURCE},
+            doc_open(BLOCKS_SOURCE, None, BLOCKS, NO_CLASS),
+        ),
+        ("words", "markdown-blocks"): (
+            {
+                "schema": SCHEMA,
+                "source": BLOCKS_SOURCE,
+                "blocks": BLOCKS_RECORD,
+                "paras": ["p01", "p04", "p05", "p06"],
+            },
+            words(BLOCKS_SOURCE, BLOCKS, ["p01", "p04", "p05", "p06"]),
+        ),
+        ("style_check", "markdown-blocks"): (
+            {
+                "schema": SCHEMA,
+                "source": BLOCKS_SOURCE,
+                "blocks": BLOCKS_RECORD,
+                "lexicon": NO_CLASS,
+            },
+            style_check(BLOCKS_SOURCE, BLOCKS, NO_CLASS),
+        ),
+        ("style_check", "record-of-another-kind"): (
+            {
+                "schema": SCHEMA,
+                "source": BLOCKS_SOURCE,
+                "blocks": BLOCKS_WRONG,
+                "lexicon": NO_CLASS,
+            },
+            rejected(
+                "bad-blocks",
+                'The field "blocks.blocks[0]" does not describe block 0 of the source. '
+                f"The block is: {compact(BLOCKS_RECORD['blocks'][0])}",
+            ),
+        ),
+        ("report", "source-findings"): (
+            {
+                "schema": SCHEMA,
+                "source": BLOCKS_SOURCE,
+                "blocks": BLOCKS_RECORD,
+                "lexicon": NO_CLASS,
+                "doc": BLOCKS_HANDLE,
+                "format": "markdown",
+            },
+            report(BLOCKS_HANDLE, BLOCKS_DRAFT, NO_CLASS, [], "markdown"),
         ),
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},

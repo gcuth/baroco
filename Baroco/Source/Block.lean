@@ -4,14 +4,31 @@ import Baroco.Source.Token
 /-!
 # Blocks
 
-The segmenter cuts a source into blocks. A block that holds text is a
-paragraph in the sense of the specification: the unit of annotation, with an
-id `p01`, `p02`, ...
+The segmenter cuts a source into blocks. A block covers whole lines, from the
+first byte of its first line to the end of its last line, without the line
+end. Each line that is not blank is in one block, so the segmenter drops
+nothing: a byte outside every block is whitespace.
 
-This first part reads paragraphs only: a paragraph is a run of lines that are
-not blank. A block covers whole lines, from the first byte of its first line to
-the end of its last line, without the line end. A byte outside every block is
-whitespace.
+A block that holds text is a paragraph in the sense of the specification: the
+unit of annotation, with an id `p01`, `p02`, ... There are five kinds of them:
+a paragraph, a heading, a list item, a block quotation and a footnote
+definition. The marker of such a block, for example `#`, `>` or `-`, is
+markup: the tokenizer does not read it.
+
+A block that holds no text for annotation is a code block, an HTML comment or
+a construct that the segmenter does not read, such as a table. The server
+reports each construct of the last kind.
+
+The rules for the lines follow CommonMark where the two overlap:
+
+* A blank line ends a block. A code block, a comment and display mathematics
+  end at their closing line.
+* A line that starts no block continues a block of text before it.
+* A list item with a number other than 1, an empty list item and a link
+  reference definition do not interrupt a block of text.
+* A line with 4 spaces or more at its start continues a block of text. Where
+  there is none, it starts a construct that the segmenter does not read,
+  unless it is a list item below a list item.
 
 The segmenter is not on trust: `Cover.check` validates its output.
 -/
@@ -38,10 +55,86 @@ def ParaId.parse (text : String) : Option ParaId :=
     if !digits.isEmpty && digits.all Char.isDigit && id.toString == text then some id else none
   | _ => none
 
-/-- A block of the source. -/
+/-- The kind of a block that holds text. -/
+inductive TextKind where
+  /-- A paragraph. -/
+  | para
+  /-- A heading with 1 to 6 characters `#`. -/
+  | heading (level : Nat)
+  /-- A list item. -/
+  | item
+  /-- A block quotation. -/
+  | quote
+  /-- A footnote definition. -/
+  | footnote
+  deriving DecidableEq, Repr
+
+/-- The name of a kind on the wire and in a text for a reader. -/
+def TextKind.name : TextKind → String
+  | .para => "para"
+  | .heading _ => "heading"
+  | .item => "item"
+  | .quote => "quote"
+  | .footnote => "footnote"
+
+/-- The kind of a stretch of markup in a block. -/
+inductive MarkKind where
+  /-- The marker of a block: `#` of a heading, `>` of a block quotation, the bullet or the
+  number of a list item, or the label of a footnote definition. -/
+  | marker
+  deriving DecidableEq, Repr
+
+/-- The name of a kind of markup on the wire. -/
+def MarkKind.name : MarkKind → String
+  | .marker => "marker"
+
+/-- A stretch of a block that is markup, such as the marker `#` of a heading. Its bytes are
+not text. The offsets are byte offsets from the first byte of the block. -/
+structure Mark where
+  /-- The offset of the first byte of the markup. -/
+  start : Nat
+  /-- The offset after the last byte of the markup. -/
+  stop : Nat
+  /-- The kind of the markup. -/
+  kind : MarkKind := .marker
+  deriving DecidableEq, Repr
+
+/-- A block of the source that holds text. -/
 structure Block where
   /-- The id of the block. -/
   id : ParaId
+  /-- The kind of the block. -/
+  kind : TextKind := .para
+  /-- The byte offset of the first byte of the block in the source. -/
+  start : Nat
+  /-- The byte offset after the last byte of the block. -/
+  stop : Nat
+  /-- The characters of the block. -/
+  text : List Char
+  /-- The markup of the block, in order. The stretches do not overlap. -/
+  marks : List Mark := []
+  deriving DecidableEq, Repr
+
+/-- The kind of a block that holds no text for annotation. -/
+inductive OtherKind where
+  /-- A code block between two fences. -/
+  | code
+  /-- An HTML comment. -/
+  | comment
+  /-- A construct that the segmenter does not read. `what` names it for a reader. -/
+  | unsupported (what : String)
+  deriving DecidableEq, Repr
+
+/-- The name of a kind on the wire. -/
+def OtherKind.name : OtherKind → String
+  | .code => "code"
+  | .comment => "comment"
+  | .unsupported _ => "unsupported"
+
+/-- A block of the source that holds no text for annotation. -/
+structure Other where
+  /-- The kind of the block. -/
+  kind : OtherKind
   /-- The byte offset of the first byte of the block in the source. -/
   start : Nat
   /-- The byte offset after the last byte of the block. -/
@@ -50,35 +143,291 @@ structure Block where
   text : List Char
   deriving DecidableEq, Repr
 
-/-- The block with the number `number` that holds the lines `first :: more`. -/
-private def paragraph (number : Nat) (first : Line) (more : List Line) : Block :=
-  { id := ⟨number⟩
-    start := first.start
-    stop := (more.getLast?.getD first).stop
-    text := (first :: more).map (·.text) |> List.intersperse ['\n'] |>.flatten }
+/-- A block of the source. -/
+inductive Part where
+  /-- A block that holds text. -/
+  | text (block : Block)
+  /-- A block that holds no text for annotation. -/
+  | other (other : Other)
+  deriving DecidableEq, Repr
+
+/-- The byte offset of the first byte of a block. -/
+def Part.start : Part → Nat
+  | .text block => block.start
+  | .other block => block.start
+
+/-- The byte offset after the last byte of a block. -/
+def Part.stop : Part → Nat
+  | .text block => block.stop
+  | .other block => block.stop
+
+/-! ## Runs of lines -/
+
+/-- The names of the constructs that the segmenter does not read. -/
+def thematicBreak : String := "a thematic break or a setext heading"
+
+@[inherit_doc thematicBreak]
+def displayMathematics : String := "display mathematics"
+
+@[inherit_doc thematicBreak]
+def table : String := "a table"
+
+@[inherit_doc thematicBreak]
+def htmlBlock : String := "an HTML block"
+
+@[inherit_doc thematicBreak]
+def indentedBlock : String := "an indented block"
+
+@[inherit_doc thematicBreak]
+def referenceDefinition : String := "a link reference definition"
+
+/-- A run of lines that is one block, before the block has an id. The lines are in order. -/
+private inductive Raw where
+  /-- A block that holds text. -/
+  | text (kind : TextKind) (lines : List Line)
+  /-- A block that holds no text for annotation. -/
+  | other (kind : OtherKind) (lines : List Line)
+
+/-- The run of lines that the segmenter reads. The lines are in reverse order. -/
+private inductive Run where
+  /-- No block is open. -/
+  | none
+  /-- A block of text. A line that starts no block continues it. -/
+  | text (kind : TextKind) (lines : List Line)
+  /-- A code block that a fence of `length` characters `mark` opened. -/
+  | code (mark : Char) (length : Nat) (lines : List Line)
+  /-- An HTML comment that is not closed yet. -/
+  | comment (lines : List Line)
+  /-- Display mathematics that is not closed yet. -/
+  | math (lines : List Line)
+  /-- A construct that the segmenter does not read. It goes on to the next blank line. -/
+  | unread (what : String) (lines : List Line)
+
+/-- The block of the lines of a run, when the source ends or a new block starts. -/
+private def Run.close : Run → List Raw
+  | .none => []
+  | .text kind lines => [.text kind lines.reverse]
+  | .code _ _ lines => [.other .code lines.reverse]
+  | .comment lines => [.other .comment lines.reverse]
+  | .math lines => [.other (.unsupported displayMathematics) lines.reverse]
+  | .unread what lines => [.other (.unsupported what) lines.reverse]
+
+/-- Is a block of text open? -/
+private def Run.isText : Run → Bool
+  | .text _ _ => true
+  | _ => false
+
+/-- The run with one more line. A run with no block starts a paragraph. -/
+private def Run.add (line : Line) : Run → Run
+  | .none => .text .para [line]
+  | .text kind lines => .text kind (line :: lines)
+  | .code mark length lines => .code mark length (line :: lines)
+  | .comment lines => .comment (line :: lines)
+  | .math lines => .math (line :: lines)
+  | .unread what lines => .unread what (line :: lines)
+
+/-- Does the line end display mathematics: is `$$` at its end? -/
+private def endsMathematics (line : Line) : Bool :=
+  ['$', '$'].isPrefixOf (line.text.reverse.dropWhile isSpace)
 
 /--
-The blocks of some lines, where the next block gets the number `number`.
+Read one line. The result is the blocks that the line completes, and the run
+after the line.
 
-`open` holds the lines of the current paragraph, last line first.
+`afterItem` says that the last block before the line is a list item. Only then
+is a list item with 4 spaces or more at its start a list item.
 -/
-def blocksFrom (number : Nat) («open» : List Line) : List Line → List Block
-  | [] =>
-    match «open».reverse with
-    | [] => []
-    | first :: more => [paragraph number first more]
+private def step (run : Run) (afterItem : Bool) (line : Line) : List Raw × Run :=
+  let kind := line.kind
+  /- The line starts a block of its own, and the run goes on with `next`. -/
+  let starts (next : Run) : List Raw × Run := (run.close, next)
+  /- The line is a complete block. -/
+  let alone (raw : Raw) : List Raw × Run := (run.close ++ [raw], .none)
+  /- The line continues the run. -/
+  let continues : List Raw × Run := ([], run.add line)
+  match run with
+  | .code mark length lines =>
+    if kind == .fence mark length true ||
+        (match kind with
+         | .fence other count true => other == mark && count ≥ length
+         | _ => false) then
+      ([.other .code (line :: lines).reverse], .none)
+    else continues
+  | .comment lines =>
+    if hasRun "-->".toList line.text then ([.other .comment (line :: lines).reverse], .none)
+    else continues
+  | .math lines =>
+    if endsMathematics line then
+      ([.other (.unsupported displayMathematics) (line :: lines).reverse], .none)
+    else continues
+  | _ =>
+    /- A line that starts no block of text: it continues a block of text, or it starts or
+    continues a construct that the segmenter does not read. -/
+    let unread (what : String) : List Raw × Run :=
+      if run.isText then continues
+      else match run with
+        | .unread _ _ => continues
+        | _ => starts (.unread what [line])
+    match kind with
+    | .blank => starts .none
+    | .fence mark length _ => starts (.code mark length [line])
+    | .math closed =>
+      if closed then alone (.other (.unsupported displayMathematics) [line])
+      else starts (.math [line])
+    | .comment closed =>
+      if closed then alone (.other .comment [line]) else starts (.comment [line])
+    | .heading level => alone (.text (.heading level) [line])
+    | .rule => alone (.other (.unsupported thematicBreak) [line])
+    | .quote =>
+      match run with
+      | .text .quote _ => continues
+      | _ => starts (.text .quote [line])
+    | .item number empty =>
+      let interrupts := match number with
+        | some first => first == 1
+        | none => !empty
+      if (indentOf line.text).1 ≥ 4 && !afterItem then unread indentedBlock
+      else match run with
+        | .text .item _ => starts (.text .item [line])
+        | .text _ _ => if interrupts then starts (.text .item [line]) else continues
+        | _ => starts (.text .item [line])
+    | .footnote => starts (.text .footnote [line])
+    | .reference =>
+      if run.isText then continues else alone (.other (.unsupported referenceDefinition) [line])
+    | .table =>
+      match run with
+      | .unread _ _ => continues
+      | _ => starts (.unread table [line])
+    | .html => unread htmlBlock
+    | .indented => unread indentedBlock
+    | .text =>
+      match run with
+      | .unread what _ => if what == indentedBlock then starts (.text .para [line]) else continues
+      | _ => continues
+
+/-- The blocks of some lines, as runs of lines. -/
+private def rawsFrom (run : Run) (afterItem : Bool) : List Line → List Raw
+  | [] => run.close
   | line :: rest =>
-    if line.isBlank then
-      match «open».reverse with
-      | [] => blocksFrom number [] rest
-      | first :: more => paragraph number first more :: blocksFrom (number + 1) [] rest
-    else blocksFrom number (line :: «open») rest
+    let (done, next) := step run afterItem line
+    let isItem : Raw → Bool
+      | .text .item _ => true
+      | _ => false
+    let after := match next with
+      | .text .item _ => true
+      | .none => (done.getLast?.map isItem).getD afterItem
+      | _ => false
+    done ++ rawsFrom next after rest
 
-/-- The blocks of a source, in order, with the ids `p01`, `p02`, ... -/
-def segment (source : List Char) : List Block := blocksFrom 1 [] (lines source)
+/-! ## Markup at the start of a line -/
 
-/-- The tokens of a block, with byte offsets from the start of the block. -/
-def Block.tokens (block : Block) : List Token := tokenize block.text
+/-- The whitespace at the start of a line: spaces and tabs. -/
+private def lead (text : List Char) : List Char := text.takeWhile fun c => c == ' ' || c == '\t'
+
+/-- The marks of the characters `>` at the start of a line of a block quotation. `offset` is
+the byte offset of the first of the characters. -/
+private def quoteMarks (offset : Nat) : List Char → List Mark
+  | ' ' :: rest | '\t' :: rest => quoteMarks (offset + 1) rest
+  | '>' :: rest => { start := offset, stop := offset + 1 } :: quoteMarks (offset + 1) rest
+  | _ => []
+
+/-- The marks of a heading: the characters `#` at its start, and the characters `#` at its
+end if a space is before them. -/
+private def headingMarks (offset : Nat) (text : List Char) : List Mark :=
+  let first := offset + byteLength (lead text)
+  let body := text.drop (lead text).length
+  let level := (body.takeWhile (· == '#')).length
+  let content := (body.drop level).reverse.dropWhile isSpace
+  let closing := (content.takeWhile (· == '#')).length
+  let before := content.drop closing
+  let last := first + level + byteLength before
+  { start := first, stop := first + level } ::
+    (if closing > 0 && before.head?.any isSpace then [{ start := last, stop := last + closing }]
+     else [])
+
+/-- The marks of the line at the byte `offset` of a block of the kind `kind`. `isFirst` says
+that the line is the first line of the block, which has the marker of the block. -/
+private def lineMarks (kind : TextKind) (isFirst : Bool) (offset : Nat) (text : List Char) :
+    List Mark :=
+  let first := offset + byteLength (lead text)
+  let body := text.drop (lead text).length
+  match kind, isFirst with
+  | .quote, _ => quoteMarks offset text
+  | .heading _, true => headingMarks offset text
+  | .item, true =>
+    let digits := (body.takeWhile Char.isDigit).length
+    [{ start := first, stop := first + (if digits == 0 then 1 else digits + 1) }]
+  | .footnote, true =>
+    let label := body.takeWhile (· != ']')
+    [{ start := first, stop := first + byteLength label + 2 }]
+  | _, _ => []
+
+/-- The block of text with the number `number`, the kind `kind` and the lines
+`first :: more`. -/
+private def textBlock (number : Nat) (kind : TextKind) (first : Line) (more : List Line) : Block :=
+  let lines := first :: more
+  { id := ⟨number⟩
+    kind
+    start := first.start
+    stop := (more.getLast?.getD first).stop
+    text := (lines.map (·.text)).intersperse ['\n'] |>.flatten
+    marks := lines.zipIdx.flatMap fun (line, index) =>
+      lineMarks kind (index == 0) (line.start - first.start) line.text }
+
+/-- The blocks of some runs of lines, where the next block of text gets the number
+`number`. -/
+private def partsFrom (number : Nat) : List Raw → List Part
+  | [] => []
+  | .text kind (first :: more) :: rest =>
+    .text (textBlock number kind first more) :: partsFrom (number + 1) rest
+  | .other kind (first :: more) :: rest =>
+    .other { kind
+             start := first.start
+             stop := (more.getLast?.getD first).stop
+             text := ((first :: more).map (·.text)).intersperse ['\n'] |>.flatten } ::
+      partsFrom number rest
+  | _ :: rest => partsFrom number rest
+
+/-- The blocks of a source, in order. The blocks of text have the ids `p01`, `p02`, ... -/
+def layout (source : List Char) : List Part :=
+  partsFrom 1 (rawsFrom .none false (lines source))
+
+/-- The blocks of text of some blocks. -/
+def textBlocks (parts : List Part) : List Block :=
+  parts.filterMap fun
+    | .text block => some block
+    | .other _ => none
+
+/-- The blocks that hold no text for annotation. -/
+def otherBlocks (parts : List Part) : List Other :=
+  parts.filterMap fun
+    | .text _ => none
+    | .other block => some block
+
+/-- The blocks of text of a source, in order, with the ids `p01`, `p02`, ... -/
+def segment (source : List Char) : List Block := textBlocks (layout source)
+
+/-! ## Tokens and words -/
+
+/--
+The tokens of a text outside its markup. `index` is the number of the next
+token, and `offset` is the byte offset of the first character of `text`.
+
+The text between two stretches of markup is tokenized by itself, so a token
+does not go across markup.
+-/
+def tokensOutside (index offset : Nat) (text : List Char) : List Mark → List Token
+  | [] => tokensFrom index offset (pieces text)
+  | mark :: rest =>
+    match takeBytes (mark.start - offset) text, dropBytes (mark.stop - offset) text with
+    | some before, some after =>
+      let tokens := tokensFrom index offset (pieces before)
+      tokens ++ tokensOutside (index + tokens.length) mark.stop after rest
+    | _, _ => tokensFrom index offset (pieces text)
+
+/-- The tokens of a block, with byte offsets from the start of the block. The markup of the
+block is in no token. -/
+def Block.tokens (block : Block) : List Token := tokensOutside 0 0 block.text block.marks
 
 /-- The words of a block. -/
 def Block.words (block : Block) : List Word := Source.words block.tokens

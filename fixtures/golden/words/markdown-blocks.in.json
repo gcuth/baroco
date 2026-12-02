@@ -1,0 +1,116 @@
+{
+  "schema": "baroco/0.1",
+  "source": "# A title\n\nWe dig into the ground with a spade and with care.\n\n- one point\n- another point,\n  with a second line\n\n> A quotation of some words\n> in two lines.\n\n[^1]: A note at the foot.\n\n```lean\ndef x := 1\n```\n\n<!-- a comment -->\n\n| a | b |\n|---|---|\n\n---\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "b3b2679d1b6df88d37d63bf97e9d3768557162c1835e26b975271f41320bca18",
+    "blocks": [
+      {
+        "kind": "heading",
+        "id": "p01",
+        "start": 0,
+        "end": 9,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          }
+        ],
+        "level": 1
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 11,
+        "end": 61,
+        "spans": []
+      },
+      {
+        "kind": "item",
+        "id": "p03",
+        "start": 63,
+        "end": 74,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "kind": "item",
+        "id": "p04",
+        "start": 75,
+        "end": 112,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          }
+        ]
+      },
+      {
+        "kind": "quote",
+        "id": "p05",
+        "start": 114,
+        "end": 157,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "type": "marker",
+            "start": 28,
+            "end": 29
+          }
+        ]
+      },
+      {
+        "kind": "footnote",
+        "id": "p06",
+        "start": 159,
+        "end": 184,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 5
+          }
+        ]
+      },
+      {
+        "kind": "code",
+        "start": 186,
+        "end": 208
+      },
+      {
+        "kind": "comment",
+        "start": 210,
+        "end": 228
+      },
+      {
+        "kind": "unsupported",
+        "start": 230,
+        "end": 249,
+        "what": "a table"
+      },
+      {
+        "kind": "unsupported",
+        "start": 251,
+        "end": 254,
+        "what": "a thematic break or a setext heading"
+      }
+    ]
+  },
+  "paras": [
+    "p01",
+    "p04",
+    "p05",
+    "p06"
+  ]
+}

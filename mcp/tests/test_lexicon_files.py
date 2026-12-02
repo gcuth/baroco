@@ -77,7 +77,8 @@ async def test_each_member_of_the_base_lexicon_is_what_the_tokenizer_gives() -> 
         for member in BASE["cls"][name]
         if isinstance(member, list) or "/" not in member
     ]
-    text = "\n\n".join(as_text(member) for member in members)
+    # A word before each member: a member at the start of a line can be Markdown, as `---` is.
+    text = "\n\n".join(f"x {as_text(member)}" for member in members)
     lexicon: dict[str, JSON] = {"base": {"schema": "baroco/0.1", "cls": {}}}
     response: dict[str, Any] = await procs.call(
         BINARY, "doc_open", {"text": text, "lexicon": lexicon}, timeout=60
@@ -86,7 +87,9 @@ async def test_each_member_of_the_base_lexicon_is_what_the_tokenizer_gives() -> 
         [word["form"] for word in response["records"][f"{para['id']}.words"]["words"]]
         for para in response["paras"]
     ]
-    assert tokenized == [[member] if isinstance(member, str) else member for member in members]
+    assert tokenized == [
+        ["x", member] if isinstance(member, str) else ["x", *member] for member in members
+    ]
 
 
 def test_a_word_is_in_one_word_class_at_most() -> None:

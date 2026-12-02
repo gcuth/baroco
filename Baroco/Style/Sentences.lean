@@ -175,7 +175,7 @@ private def wordsText (count : Nat) : String := s!"{count} word{if count == 1 th
 private def shortIn (para : Para) : List Hit :=
   match para.sentenceWords with
   | [only] =>
-    if only.hasEnd && only.isShort then
+    if para.block.kind == .para && only.hasEnd && only.isShort then
       [{ para := para.block.id, span := only.span
          why := s!"a paragraph of one sentence with {wordsText only.length}"
          severity := some .ban }]
@@ -192,7 +192,8 @@ The hits of short sentences for effect.
 A sentence of at most `effectLimit` words in a paragraph of more than one
 sentence is a hit with the reaction of the rule. A paragraph of one sentence
 with at most `Sentence.shortLimit` words is a hit with a ban. A sentence ends
-in an end mark here: a title is not a sentence.
+in an end mark here: a title is not a sentence. A heading, a list item, a block
+quotation and a footnote definition are not paragraphs for the second kind.
 -/
 def shortSentences (doc : Doc) : List Hit := doc.paras.flatMap shortIn
 
@@ -238,10 +239,10 @@ private def ordinalSentences (lexicon : Lexicon) (para : Para) : List Hit :=
     | [] => none
 
 /-- The first word of a paragraph, if it is a word of the class `ordinal` and opens the
-first sentence. -/
+first sentence. A list item is not a paragraph: a list is not a list written as prose. -/
 private def openingOrdinal (lexicon : Lexicon) (para : Para) : Option Word :=
   (para.sentenceWords.head?.bind (·.lexical.head?)).filter fun word =>
-    lexicon.has "ordinal" word.form
+    para.block.kind == .para && lexicon.has "ordinal" word.form
 
 /-- The hits of paragraphs: three paragraphs or more in a row that open with an ordinal. The
 hit is the ordinal of the first of these paragraphs. -/

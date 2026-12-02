@@ -37,7 +37,7 @@
       "additionalProperties": false,
       "properties": {
         "kind": {
-          "description": "`para`, `heading`, `item` (list item), `quote` (paragraph of a block quotation) and `footnote` (footnote definition) hold text. `code` is a code block. `comment` is an HTML comment. `unsupported` is a construct that the segmenter does not read.",
+          "description": "`para`, `heading`, `item` (list item), `quote` (block quotation) and `footnote` (footnote definition) hold text. `code` is a code block. `comment` is an HTML comment. `unsupported` is a construct that the segmenter does not read.",
           "enum": [
             "para",
             "heading",
@@ -149,7 +149,7 @@
       ]
     },
     "span": {
-      "description": "A typed span of a text block. Byte offsets count from the start of the block. `marker` is block markup, such as a heading mark or a list marker. `emph`, `strong` and `link` hold text between their delimiters. `code`, `cite` (citation), `note` (footnote reference), `math` and `comment` are opaque.",
+      "description": "A typed span of a block of text. Byte offsets count from the start of the block. `marker` is the markup of the block: `#` of a heading, `>` of a block quotation, the bullet or the number of a list item, or the label of a footnote definition. The tokenizer does not read a marker.",
       "type": "object",
       "required": [
         "type",
@@ -160,15 +160,7 @@
       "properties": {
         "type": {
           "enum": [
-            "marker",
-            "emph",
-            "strong",
-            "link",
-            "code",
-            "cite",
-            "note",
-            "math",
-            "comment"
+            "marker"
           ]
         },
         "start": {
@@ -176,33 +168,8 @@
         },
         "end": {
           "$ref": "urn:baroco:schema:common#/$defs/offset"
-        },
-        "text_end": {
-          "$ref": "urn:baroco:schema:common#/$defs/offset",
-          "description": "Only for a link: the offset of the `]` that ends the link text."
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "link"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "text_end"
-            ]
-          },
-          "else": {
-            "properties": {
-              "text_end": false
-            }
-          }
-        }
-      ]
+      }
     }
   }
 }

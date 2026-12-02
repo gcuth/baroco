@@ -1,3 +1,4 @@
+import Baroco.Report.Source
 import Baroco.Style.Pack
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
@@ -14,6 +15,7 @@ are absent: its result is then an approximation.
 namespace Baroco.Wire
 
 open Lean (Json)
+open Baroco.Report
 open Baroco.Source
 open Baroco.Style
 
@@ -61,6 +63,9 @@ structure StyleRun where
   doc : Doc
   /-- The findings log. -/
   log : Log
+  /-- The findings about the source. A response lists them with the findings of the style
+  rules, so that each finding gets its id from one log. -/
+  source : List Finding := []
   /-- The paragraphs whose findings the response lists. With no choice, the response lists
   each finding. The rules read the whole document in each case. -/
   only : Option (List ParaId) := none
@@ -76,8 +81,13 @@ def active (run : StyleRun) : List Rule := configure run.rules run.settings
 /-- The rules that ran: the active rules that need no absent layer. -/
 def ran (run : StyleRun) : List Rule := runnable run.active
 
-/-- The current findings, each with its id and state from the log. -/
-def entries (run : StyleRun) : List Entry := run.log.record (findings run.ran run.doc)
+/-- The current findings, each with its id and state from the log: the findings in words in
+text order, then the findings about the source, then the findings of the style rules about
+the document as a whole. -/
+def entries (run : StyleRun) : List Entry :=
+  let style := findings run.ran run.doc
+  run.log.record <|
+    style.filter (·.place.isSome) ++ run.source ++ style.filter (·.place.isNone)
 
 /-- The findings that the response lists: each current finding, or the findings in the
 paragraphs that the caller chose. A finding about the document as a whole is in no
@@ -165,7 +175,11 @@ def StyleRun.lines (run : StyleRun) : List String :=
   let places :=
     if run.only.isNone then ""
     else s!" in {", ".intercalate (chosen.map fun id => id.toString)}"
-  [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"}{places} from " ++
+  let aboutSource := (entries.filter fun entry => run.source.contains entry.finding).length
+  let fromRules := entries.length - aboutSource
+  (if run.source.isEmpty then []
+   else [s!"Source: {aboutSource} finding{if aboutSource == 1 then "" else "s"}."]) ++
+  [s!"Style: {fromRules} finding{if fromRules == 1 then "" else "s"}{places} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
   findingsLines run.doc.blocks entries ++ run.stateLines ++ run.emptyPackLines ++

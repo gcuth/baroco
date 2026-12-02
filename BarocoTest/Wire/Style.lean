@@ -210,6 +210,24 @@ def packNames : String :=
 #guard packsOf "\"packs\": \"format\"" = .error "The field \"packs\" must be a list."
 #guard packsOf "\"packs\": [7]" = .error "The field \"packs[0]\" must be a string."
 
+/-! ## Findings about the source -/
+
+/-- A style check of the text `a x` with a finding about the document and two findings about
+the source. -/
+def withSource : StyleRun :=
+  { run "a x" (rules := [whole, Pack.styW02]) with
+    source := sourceFindings (otherBlocks (layout "---\n\n| a |".toList)) }
+
+-- The findings in words are first, then the findings about the source, then the findings of
+-- the rules about the document. The first lines count the two kinds of findings.
+#guard withSource.entries.map (fun entry => (entry.id, entry.finding.check)) =
+  [(1, "STY-W02"), (2, "SRC-UNSUPPORTED"), (3, "SRC-UNSUPPORTED"), (4, "STY-C07")]
+#guard withSource.lines.take 2 = ["Source: 2 findings.", "Style: 2 findings from 2 rules."]
+#guard withSource.lines[3]? = some ("F-0002 SRC-UNSUPPORTED warn: The source has a thematic " ++
+  "break or a setext heading at the bytes 0 to 3: \"---\". The checks do not read it.")
+-- With no finding about the source, there is no line for the source.
+#guard (run "a x" (rules := [Pack.styW02])).lines.head? = some "Style: 1 finding from 1 rule."
+
 /-! ## The findings of some paragraphs -/
 
 /-- A style check of three paragraphs with one, no and two words `x`, and a finding about

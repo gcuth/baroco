@@ -92,7 +92,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | Subcommand | Request | Response |
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
-| `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the word count of each paragraph, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
@@ -125,6 +125,27 @@ To register the server with a client, give the client this command and, if neces
 ```
 
 A tool result has a text for the reader, and the response of the subcommand without `records` and `append` as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+
+## Markdown
+
+A draft is a Markdown text. The segmenter in `Baroco/Source/Block.lean` cuts it into blocks, and it reads the part of Markdown that the specification names. Each line that is not blank is in one block.
+
+| Block | Kind | Markdown | Words |
+|---|---|---|---|
+| paragraph | `para` | lines of text | yes |
+| heading | `heading` | a line that starts with 1 to 6 characters `#` | yes |
+| list item | `item` | a line that starts with `-`, `*`, `+`, or a number with `.` or `)` | yes |
+| block quotation | `quote` | lines that start with `>` | yes |
+| footnote definition | `footnote` | a line that starts with `[^label]:` | yes |
+| code block | `code` | the lines between two fences of 3 or more backticks or tildes | no |
+| HTML comment | `comment` | the lines from `<!--` to `-->` | no |
+| another construct | `unsupported` | a table, an HTML block, a thematic break or a setext heading, display mathematics, an indented block, a link reference definition | no |
+
+A block with words is a paragraph in the sense of the specification: it has an id `p01`, `p02`, ... and a word table. The marker of such a block, for example `#`, `>` or `-`, is markup: it is no word. The rules follow CommonMark where the two overlap: a blank line ends a block, a line that starts no block continues the block of text before it, and a list item with a number other than 1 does not interrupt a paragraph.
+
+Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
+
+Some rules are about paragraphs only: the second kind of `STY-P01` and the paragraph part of `STY-P03` do not read a heading, a list item, a block quotation or a footnote definition.
 
 ## Lexicon
 

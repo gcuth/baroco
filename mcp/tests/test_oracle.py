@@ -49,7 +49,7 @@ def test_oracle_describes_the_worked_example() -> None:
     words = response["records"]["p01.words"]["words"]
     assert len(words) == 34  # noqa: PLR2004
     assert [word["form"] for word in words[6:10]] == ["So", "there", "is", "something"]
-    assert response["paras"] == [{"id": "p01", "words": 29}]
+    assert response["paras"] == [{"id": "p01", "kind": "para", "words": 29}]
 
 
 def test_oracle_limits_the_findings_of_a_response() -> None:
@@ -394,3 +394,52 @@ def test_oracle_lists_the_findings_of_the_named_paragraphs() -> None:
     assert both["text"].splitlines()[0] == (
         f"Style: 4 findings in p01, p02 from {RULES} rules; 3 open."
     )
+
+
+def test_oracle_describes_the_blocks_of_a_markdown_source() -> None:
+    """A source with Markdown has blocks of each kind, and markers are no words."""
+    _, response = CASES["doc_open", "markdown-blocks"]
+    assert [(para["id"], para["kind"], para["words"]) for para in response["paras"]] == [
+        ("p01", "heading", 2),
+        ("p02", "para", 11),
+        ("p03", "item", 2),
+        ("p04", "item", 6),
+        ("p05", "quote", 8),
+        ("p06", "footnote", 5),
+    ]
+    assert response["other_blocks"] == {"code": 1, "comment": 1, "unsupported": 2}
+    kinds = [block["kind"] for block in response["records"]["blocks"]["blocks"]]
+    assert kinds == [
+        "heading", "para", "item", "item", "quote", "footnote", "code", "comment",
+        "unsupported", "unsupported",
+    ]  # fmt: skip
+    quotation = response["records"]["p05.words"]["words"]
+    assert [word["form"] for word in quotation][:2] == ["A", "quotation"]
+    assert [word["form"] for word in quotation][-4:] == ["in", "two", "lines", "."]
+    # Each construct that the segmenter does not read gives a finding about the source.
+    assert [item["check"] for item in response["findings"]] == ["SRC-UNSUPPORTED"] * 2
+    assert response["findings"][0]["evidence"] == {
+        "what": "a table",
+        "first": "| a | b |",
+        "occurrence": 1,
+    }
+    lines = response["text"].splitlines()
+    assert lines[1:10] == [
+        "p01 (heading): 2 words",
+        "p02: 11 words",
+        "p03 (item): 2 words",
+        "p04 (item): 6 words",
+        "p05 (quote): 8 words",
+        "p06 (footnote): 5 words",
+        "Not read as text: 1 code block, 1 HTML comment, 2 unsupported constructs.",
+        "Source: 2 findings.",
+        f"Style: 0 findings from {RULES} rules.",
+    ]
+    _, checked = CASES["style_check", "markdown-blocks"]
+    assert checked["findings"] == []
+    _, report = CASES["report", "source-findings"]
+    document = report["text"].split("## Document")[1].split("## Checks")[0].strip().splitlines()
+    assert [line.split(".")[0] for line in document] == [
+        "- F-0001 SRC-UNSUPPORTED warn",
+        "- F-0002 SRC-UNSUPPORTED warn",
+    ]
