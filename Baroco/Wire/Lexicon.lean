@@ -1,3 +1,4 @@
+import Std.Data.HashSet
 import Baroco.Style.Rule
 import Baroco.Wire.Decode
 
@@ -116,6 +117,13 @@ def Fields.lexicon (fields : Fields) : Decoded Lexicon := do
   let additions ← ["house", "local"].filterMapM fun name =>
     (documents.optional name).mapM (·.lexiconDocument)
   pure (additions.foldl Lexicon.merge (Lexicon.empty.merge base))
+
+/-- The test for a member of the list of words at a cursor: a list of strings. The list of
+common words has many words, so the test reads a hash set. -/
+def Cursor.wordSet (cursor : Cursor) : Decoded (String → Bool) := do
+  let words ← (← cursor.array).mapM (·.string)
+  let set : Std.HashSet String := Std.HashSet.ofList words
+  pure set.contains
 
 /-- The name of the reaction to a hit of a rule. -/
 def severityName : Style.Severity → String

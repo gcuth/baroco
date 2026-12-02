@@ -1,0 +1,8 @@
+{
+  "schema": "baroco/0.1",
+  "op": "audit",
+  "doc": "doc-56f3@v001",
+  "undecided": [],
+  "total": 0,
+  "text": "Audit of doc-56f3@v001: each word is in the list of common words or has a register."
+}

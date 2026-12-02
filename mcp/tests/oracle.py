@@ -2093,6 +2093,75 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
     }
 
 
+def is_decided(word: str, lexicon: Json, common: Sequence[str]) -> bool:
+    """Say whether somebody classified a word: it is common, has a register or is in a class.
+
+    A compound with hyphens is also classified if each of its parts is.
+    """
+    classes = {name for document in documents_of(lexicon) for name in document["cls"]}
+    members = {
+        member
+        for name in classes
+        for member in members_of(lexicon, name)
+        if isinstance(member, str) and "/" not in member
+    }
+    known = {*common, *registers_of(lexicon), *members}
+    return word in known or ("-" in word and all(part in known for part in word.split("-")))
+
+
+def lexicon_audit(handle: str, draft: Draft, lexicon: Json, common: Sequence[str]) -> Json:
+    """Return the response of `lexicon` for the operation `audit`.
+
+    The audit reads the first word of each token. A word of the vocabulary has
+    two characters or more, a letter and no digit.
+    """
+    _, records = layers(draft.source, draft.paras, draft.splits)
+    undecided: dict[str, Json] = {}
+    for record in records:
+        firsts = [
+            word
+            for word, before in zip(record["words"], [None, *record["words"]], strict=False)
+            if before is None or before["tok"] != word["tok"]
+        ]
+        for word in firsts:
+            form = key(word["form"])
+            is_word = len(form) > 1 and LEXICAL.search(form) and not re.search(r"[0-9]", form)
+            if not is_word or is_decided(form, lexicon, common):
+                continue
+            place = {"para": record["para"], "span": [word["w"], word["w"] + 1]}
+            undecided.setdefault(form, {"form": form, "count": 0} | place)["count"] += 1
+    found = list(undecided.values())
+    several = len(found) != 1
+    lines = [
+        (
+            f"Audit of {handle}: {plural(len(found), 'word')} {'are' if several else 'is'} not "
+            f"in the list of common words and {'have' if several else 'has'} no register."
+        )
+    ]
+    lines += [
+        f"{word['form']}: {plural(word['count'], 'place')}, first in {word['para']} "
+        f"[{word['span'][0]}, {word['span'][1]})"
+        for word in found[:FINDING_LIMIT]
+    ]
+    if len(found) > FINDING_LIMIT:
+        rest = plural(len(found) - FINDING_LIMIT, "more word")
+        lines.append(f"... and {rest}. The structured content has each word.")
+    lines.append(
+        f"{'Each of them needs' if several else 'It needs'} a register in the local lexicon: "
+        "technical, proper, rare or plain."
+    )
+    if not found:
+        lines = [f"Audit of {handle}: each word is in the list of common words or has a register."]
+    return {
+        "schema": SCHEMA,
+        "op": "audit",
+        "doc": handle,
+        "undecided": found,
+        "total": len(found),
+        "text": "\n".join(lines),
+    }
+
+
 def lexical_keys(text: str) -> list[str]:
     """Return the keys of the words of a block that have a letter or a digit.
 
@@ -2917,6 +2986,39 @@ WORKED_DRAFT = Draft(WORKED_EXAMPLE + "\n", [WORKED_EXAMPLE], {})
 WORKED_HANDLE = f"doc-{sha(WORKED_EXAMPLE + chr(10))[:4]}@v001"
 WORKED_BLOCKS, WORKED_RECORDS = layers(WORKED_EXAMPLE + "\n", [WORKED_EXAMPLE], {})
 WORKED_WORDS: Json = {"p01.words": WORKED_RECORDS[0]}
+# The words of the two-paragraph document, as the list of common words of a request.
+TWO_COMMON = ["it", "does", "follow", "na\u00efve", "caf\u00e9"]
+# A text with words that nobody classified, and with each kind of word that needs no
+# decision: a common word, a word with a register, a member of a class, a compound of such
+# words, a number and a word of one character.
+AUDITED = [
+    "Hume reads the well-known book of Zeno, and Hume is right in 1739.",
+    "The supervenience-claim of x does delve into a non-book of 53 and Anselm.",
+]
+AUDITED_SOURCE = "\n\n".join(AUDITED) + "\n"
+AUDITED_DRAFT = Draft(AUDITED_SOURCE, AUDITED, {})
+AUDITED_HANDLE = f"doc-{sha(AUDITED_SOURCE)[:4]}@v001"
+AUDITED_BLOCKS = layers(AUDITED_SOURCE, AUDITED, {})[0]
+AUDITED_COMMON = [
+    "a",
+    "and",
+    "book",
+    "claim",
+    "does",
+    "in",
+    "into",
+    "is",
+    "known",
+    "of",
+    "reads",
+    "right",
+    "the",
+    "well",
+]
+AUDITED_LEXICON: Json = {
+    "base": {"schema": SCHEMA, "cls": {"stock": ["delve", "non/ADJ"]}},
+    "local": {"schema": SCHEMA, "cls": {}, "register": {"supervenience": "technical"}},
+}
 # A text with one finding, and a log where this finding has a waiver.
 QUIET_TEXT = "We delve into the question of what the argument shows in this part."
 QUIET_SOURCE = QUIET_TEXT + "\n"
@@ -3086,7 +3188,37 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("lexicon", "unknown-operation"): (
             {"schema": SCHEMA, "op": "erase", "lexicon": MIXED},
-            rejected("bad-request", 'The field "op" must be "get".'),
+            rejected("bad-request", 'The field "op" must be "get" or "audit".'),
+        ),
+        ("lexicon", "audit"): (
+            version(AUDITED_LEXICON, op="audit", doc=AUDITED_HANDLE, common=AUDITED_COMMON)
+            | {"source": AUDITED_SOURCE, "blocks": AUDITED_BLOCKS},
+            lexicon_audit(AUDITED_HANDLE, AUDITED_DRAFT, AUDITED_LEXICON, AUDITED_COMMON),
+        ),
+        ("lexicon", "audit-with-each-word-decided"): (
+            version(NO_CLASS, op="audit", doc=TWO_HANDLE, common=TWO_COMMON),
+            lexicon_audit(TWO_HANDLE, TWO_DRAFT, NO_CLASS, TWO_COMMON),
+        ),
+        ("lexicon", "audit-with-no-list"): (
+            version(NO_CLASS, op="audit", doc=TWO_HANDLE),
+            rejected("bad-request", 'The request has no field "common".'),
+        ),
+        ("lexicon", "audit-of-another-source"): (
+            version(NO_CLASS, op="audit", doc=TWO_HANDLE, common=TWO_COMMON)
+            | {"source": AUDITED_SOURCE},
+            rejected(
+                "bad-blocks",
+                'The field "blocks.sha" is not the SHA-256 of the source: the record is for '
+                "another source.",
+            ),
+        ),
+        ("lexicon", "get-with-a-document"): (
+            version(NO_CLASS, op="get", doc=TWO_HANDLE),
+            rejected(
+                "bad-request",
+                'The request has the unknown fields "blocks", "doc", "source". '
+                'The fields of this subcommand are: "op", "lexicon", "cls".',
+            ),
         ),
         ("doc_status", "open-findings"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_WORDS),

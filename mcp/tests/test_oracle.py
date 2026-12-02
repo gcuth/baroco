@@ -787,3 +787,33 @@ def test_oracle_gives_the_merged_lexicon() -> None:
         "Class stock: 3 members.",
         "it does n't, leverage/VERB, na\u00efve",
     ]
+
+
+def test_oracle_lists_the_words_that_nobody_classified() -> None:
+    """The audit gives each word that is not common and has no register, at its first place."""
+    _, audit = CASES["lexicon", "audit"]
+    assert audit["undecided"] == [
+        {"form": "hume", "count": 2, "para": "p01", "span": [0, 1]},
+        {"form": "zeno", "count": 1, "para": "p01", "span": [6, 7]},
+        {"form": "non-book", "count": 1, "para": "p02", "span": [8, 9]},
+        {"form": "anselm", "count": 1, "para": "p02", "span": [12, 13]},
+    ]
+    assert audit["total"] == 4  # noqa: PLR2004
+    assert audit["text"].splitlines() == [
+        (
+            f"Audit of {oracle.AUDITED_HANDLE}: 4 words are not in the list of common words "
+            "and have no register."
+        ),
+        "hume: 2 places, first in p01 [0, 1)",
+        "zeno: 1 place, first in p01 [6, 7)",
+        "non-book: 1 place, first in p02 [8, 9)",
+        "anselm: 1 place, first in p02 [12, 13)",
+        "Each of them needs a register in the local lexicon: technical, proper, rare or plain.",
+    ]
+    _, quiet = CASES["lexicon", "audit-with-each-word-decided"]
+    assert quiet["undecided"] == []
+    assert quiet["text"] == (
+        "Audit of doc-56f3@v001: each word is in the list of common words or has a register."
+    )
+    assert oracle.is_decided("well-known", oracle.NO_CLASS, ["well", "known"])
+    assert not oracle.is_decided("well-formed", oracle.NO_CLASS, ["well", "known"])

@@ -334,6 +334,20 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
     }
 
 
+def load_common_words(lexicon_dir: Path) -> list[JSON]:
+    """Return the list of common words: the lines of `common-words.txt` in `lexicon_dir`.
+
+    Raises:
+        StoreError: The file does not exist.
+
+    """
+    path = lexicon_dir / "common-words.txt"
+    if not path.is_file():
+        message = f'The list of common words "{path}" does not exist.'
+        raise StoreError(message)
+    return list(path.read_bytes().decode().splitlines())
+
+
 def load_log(root: Path, handle: str) -> list[JSON]:
     """Return the records of the findings log of a version, in the order of the file.
 

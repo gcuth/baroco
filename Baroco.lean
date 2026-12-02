@@ -9,6 +9,7 @@ import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.Version
 import Baroco.Command.Words
+import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
 import Baroco.Report.Render

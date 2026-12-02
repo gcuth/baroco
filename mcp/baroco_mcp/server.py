@@ -338,8 +338,8 @@ def reading_tools(context: Context) -> list[Tool]:
         return result(await ask(binary, "words", request))
 
     @tool
-    async def lexicon(op: str, cls: str | None = None) -> CallToolResult:
-        """Show the lexicon: the word classes that the style rules read.
+    async def lexicon(op: str, cls: str | None = None, doc: str | None = None) -> CallToolResult:
+        """Show the lexicon, or list the words of a document that nobody classified.
 
         The lexicon is the base lexicon, the house lexicon of the owner and
         the local lexicon of the workspace, merged in this order. A finding
@@ -348,16 +348,30 @@ def reading_tools(context: Context) -> list[Tool]:
 
         Args:
             op: The operation. `get` gives each class with its members, the register of
-                each word that has one, and the members that a document drops.
+                each word that has one, and the members that a document drops. `audit`
+                lists the words of a document that are not in the list of common words
+                and have no register: each of them needs a register.
             cls: With `get`: the name of one class, for example `stock`. The result then
                 has this class only, and its text lists the members.
+            doc: With `audit`: the handle of a version of a document, for example
+                `essay-3f9a@v001`.
 
         """
-        request = {
+        if (op == "audit") != (doc is not None):
+            message = (
+                "The operation audit needs the handle of a document in the argument doc."
+                if doc is None
+                else "Only the operation audit takes a document. Leave out the argument doc."
+            )
+            raise ToolError(message)
+        request: dict[str, JSON] = {
             "op": op,
             "cls": cls,
             "lexicon": store.load_lexicon(chosen.lexicon, workspace),
         }
+        if doc is not None:
+            request |= store.load_version(workspace, doc)
+            request |= {"doc": doc, "common": store.load_common_words(chosen.lexicon)}
         return result(await ask(binary, "lexicon", request))
 
     return [guide, doc_status, words, lexicon]

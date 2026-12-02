@@ -2,59 +2,129 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon.response",
   "title": "Response of lexicon",
-  "description": "The merged lexicon of a request: the base document, then the house document, then the local document.",
-  "type": "object",
-  "required": [
-    "schema",
-    "op",
-    "classes",
-    "register",
-    "drops",
-    "text"
-  ],
-  "additionalProperties": false,
-  "properties": {
-    "schema": {
-      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
-    },
-    "op": {
-      "description": "The operation of the request.",
-      "enum": [
-        "get"
-      ]
-    },
-    "classes": {
-      "description": "The members of each class, without the dropped members. With the name of a class in the request, only this class.",
+  "description": "The result of an operation on the lexicon.",
+  "oneOf": [
+    {
+      "title": "get",
+      "description": "The merged lexicon of a request: the base document, then the house document, then the local document.",
       "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "pattern": "^[a-z]+(-[a-z]+)*$"
-      },
-      "additionalProperties": {
-        "$ref": "urn:baroco:schema:lexicon#/$defs/members"
+      "required": [
+        "schema",
+        "op",
+        "classes",
+        "register",
+        "drops",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "op": {
+          "const": "get"
+        },
+        "classes": {
+          "description": "The members of each class, without the dropped members. With the name of a class in the request, only this class.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "additionalProperties": {
+            "$ref": "urn:baroco:schema:lexicon#/$defs/members"
+          }
+        },
+        "register": {
+          "description": "The register of each word that has one. A later document replaces the register that an earlier document gives.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "technical",
+              "proper",
+              "rare",
+              "plain"
+            ]
+          }
+        },
+        "drops": {
+          "$ref": "urn:baroco:schema:common#/$defs/drops"
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        }
       }
     },
-    "register": {
-      "description": "The register of each word that has one. A later document replaces the register that an earlier document gives.",
+    {
+      "title": "audit",
+      "description": "The words of a version of a document that nobody classified: a word that is not in the list of common words, has no register and is in no class of the lexicon.",
       "type": "object",
-      "propertyNames": {
-        "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
-      },
-      "additionalProperties": {
-        "enum": [
-          "technical",
-          "proper",
-          "rare",
-          "plain"
-        ]
+      "required": [
+        "schema",
+        "op",
+        "doc",
+        "undecided",
+        "total",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "op": {
+          "const": "audit"
+        },
+        "doc": {
+          "$ref": "urn:baroco:schema:common#/$defs/handle",
+          "description": "The handle of the version."
+        },
+        "undecided": {
+          "description": "The words, in the order of their first places.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "form",
+              "count",
+              "para",
+              "span"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "form": {
+                "description": "The key of the form of the word.",
+                "type": "string",
+                "minLength": 2
+              },
+              "count": {
+                "description": "The number of places of the word in the document.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "para": {
+                "$ref": "urn:baroco:schema:common#/$defs/paraId",
+                "description": "The paragraph of the first place."
+              },
+              "span": {
+                "$ref": "urn:baroco:schema:common#/$defs/span"
+              }
+            }
+          }
+        },
+        "total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of the words."
+        },
+        "text": {
+          "description": "The same data as text for a reader. It lists 30 words at most.",
+          "type": "string"
+        }
       }
-    },
-    "drops": {
-      "$ref": "urn:baroco:schema:common#/$defs/drops"
-    },
-    "text": {
-      "description": "The same data as text for a reader.",
-      "type": "string"
     }
-  }
+  ]
 }

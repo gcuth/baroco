@@ -496,3 +496,11 @@ def test_load_layers_reads_the_records_of_the_paragraphs(tmp_path: Path) -> None
     assert list(store.load_layers(tmp_path, "doc-56f3@v001")) == ["p02.words"]
     with pytest.raises(store.StoreError, match="There is no document"):
         store.load_layers(tmp_path, "essay-0000@v001")
+
+
+def test_load_common_words_reads_the_list(tmp_path: Path) -> None:
+    """The list of common words is one key on each line of `common-words.txt`."""
+    (tmp_path / "common-words.txt").write_text("a\ncaf\u00e9\no'clock\n", encoding="utf-8")
+    assert store.load_common_words(tmp_path) == ["a", "caf\u00e9", "o'clock"]
+    with pytest.raises(store.StoreError, match="The list of common words"):
+        store.load_common_words(tmp_path / "missing")

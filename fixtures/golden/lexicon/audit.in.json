@@ -1,0 +1,61 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Hume reads the well-known book of Zeno, and Hume is right in 1739.\n\nThe supervenience-claim of x does delve into a non-book of 53 and Anselm.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "fbc53d13385a4f3c50c2e298b0ef2ce5f39d89681eddf554198e9656508618d2",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 66,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 68,
+        "end": 141,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve",
+          "non/ADJ"
+        ]
+      }
+    },
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "register": {
+        "supervenience": "technical"
+      }
+    }
+  },
+  "op": "audit",
+  "doc": "doc-fbc5@v001",
+  "common": [
+    "a",
+    "and",
+    "book",
+    "claim",
+    "does",
+    "in",
+    "into",
+    "is",
+    "known",
+    "of",
+    "reads",
+    "right",
+    "the",
+    "well"
+  ]
+}

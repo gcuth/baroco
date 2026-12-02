@@ -398,6 +398,41 @@ async def test_lexicon_shows_the_classes_of_the_three_documents(tmp_path: Path) 
     assert 'The lexicon has no class "buzz". The classes are: ' in problem.text
 
 
+async def test_lexicon_audit_lists_the_words_that_nobody_classified(tmp_path: Path) -> None:
+    """The audit reads the list of common words of the repository and the local lexicon."""
+    text = "Kripke says that supervenience is a relation of two well-known sets of facts.\n"
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": text})
+        handle = opened.structured_content["doc"]
+        first = await client.call_tool("lexicon", {"op": "audit", "doc": handle})
+        local = {"schema": "baroco/0.1", "cls": {}, "register": {"kripke": "proper"}}
+        (tmp_path / "lexicon").mkdir()
+        (tmp_path / "lexicon" / "local.json").write_text(json.dumps(local), encoding="utf-8")
+        second = await client.call_tool("lexicon", {"op": "audit", "doc": handle})
+        no_document = await client.call_tool("lexicon", {"op": "audit"})
+        other = await client.call_tool("lexicon", {"op": "get", "doc": handle})
+    assert first.structured_content["undecided"] == [
+        {"form": "kripke", "count": 1, "para": "p01", "span": [0, 1]},
+        {"form": "supervenience", "count": 1, "para": "p01", "span": [3, 4]},
+    ]
+    assert [word["form"] for word in second.structured_content["undecided"]] == ["supervenience"]
+    (block,) = second.content
+    assert isinstance(block, TextContent)
+    assert block.text.splitlines() == [
+        f"Audit of {handle}: 1 word is not in the list of common words and has no register.",
+        "supervenience: 1 place, first in p01 [3, 4)",
+        "It needs a register in the local lexicon: technical, proper, rare or plain.",
+    ]
+    for result, expected in (
+        (no_document, "The operation audit needs the handle of a document in the argument doc."),
+        (other, "Only the operation audit takes a document. Leave out the argument doc."),
+    ):
+        assert result.is_error
+        (problem,) = result.content
+        assert isinstance(problem, TextContent)
+        assert problem.text.endswith(expected)
+
+
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
     text = "We delve into the question \u2192 and the result of the work is robust."

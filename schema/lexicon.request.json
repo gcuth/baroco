@@ -2,38 +2,86 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon.request",
   "title": "Request of lexicon",
-  "description": "Show the lexicon of a request. The field `op` names the operation.",
-  "type": "object",
-  "required": [
-    "schema",
-    "op",
-    "lexicon"
-  ],
-  "additionalProperties": false,
-  "properties": {
-    "schema": {
-      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
-    },
-    "op": {
-      "description": "`get`: give the merged lexicon, or one class of it.",
-      "enum": [
-        "get"
-      ]
-    },
-    "lexicon": {
-      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
-    },
-    "cls": {
-      "description": "The name of one class. The response then has this class only.",
-      "oneOf": [
-        {
-          "type": "string",
-          "pattern": "^[a-z]+(-[a-z]+)*$"
+  "description": "Show the lexicon of a request, or compare a version of a document with it. The field `op` names the operation.",
+  "oneOf": [
+    {
+      "title": "get",
+      "description": "Give the merged lexicon, or one class of it.",
+      "type": "object",
+      "required": [
+        "schema",
+        "op",
+        "lexicon"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
         },
-        {
-          "type": "null"
+        "op": {
+          "const": "get"
+        },
+        "lexicon": {
+          "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+        },
+        "cls": {
+          "description": "The name of one class. The response then has this class only.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z]+(-[a-z]+)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
-      ]
+      }
+    },
+    {
+      "title": "audit",
+      "description": "List the words of a version of a document that nobody classified.",
+      "type": "object",
+      "required": [
+        "schema",
+        "op",
+        "lexicon",
+        "doc",
+        "source",
+        "blocks",
+        "common"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "op": {
+          "const": "audit"
+        },
+        "lexicon": {
+          "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+        },
+        "doc": {
+          "$ref": "urn:baroco:schema:common#/$defs/handle",
+          "description": "The handle of the version."
+        },
+        "source": {
+          "description": "The source text of the version.",
+          "type": "string"
+        },
+        "blocks": {
+          "$ref": "urn:baroco:schema:blocks",
+          "description": "The record of layer L0 of the version."
+        },
+        "common": {
+          "description": "The list of common words: the key of each form that each reader knows. The MCP server reads it from `lexicon/common-words.txt`.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
-  }
+  ]
 }

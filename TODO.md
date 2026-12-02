@@ -166,7 +166,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.59** (v0.43.0) `doc_status`: the state of the layer records of each paragraph (`current`, `stale`, `absent`), the findings of tier T0 with the open ones, and the suggested next call. Layers of readers come with M2.
 - [x] **M1.60** (v0.43.1) `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
 - [x] **M1.61** (v0.44.0) `lexicon` subcommand and tool, operation `get`: the classes, the registers and the drops of the merged lexicon, or the members of one class (§12.2).
-- [ ] **M1.62** `lexicon`, operation `audit`: the words of a document that are not in the list of common words and have no register (§10.1, §12.3).
+- [x] **M1.62** (v0.45.0) `lexicon`, operation `audit`: the words of a document that are not in the list of common words and have no register (§10.1, §12.3).
 - [ ] **M1.63** `lexicon`, operation `put`: decisions about words in `.baroco/lexicon/local.json`, with the reader that decided (§10.1).
 - [ ] **M1.64** The report names the words of the document with a register, and who decided each one (§10.1).
 - [ ] **M1.65** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.

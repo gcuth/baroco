@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-blocks",
+    "message": "The field \"blocks.sha\" is not the SHA-256 of the source: the record is for another source."
+  }
+}

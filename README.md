@@ -97,7 +97,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log` and `records` (optional) | the state of the layer records of each paragraph (`current`, `stale` or `absent`), the number of findings of each tier with the number of open findings, and the tool to call next |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
-| `lexicon` | `op` (`get`), `lexicon` and `cls` (optional) | the merged lexicon: the members of each class, the register of each word that has one, and the drops; with `cls`, one class |
+| `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -210,6 +210,14 @@ A later document removes a member from a class only with `drop`: `{"drop": {"sto
 A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
 
 `lexicon/common-words.txt` holds the forms that each reader knows: about 69,000 keys, one on each line. It comes from the word lists of SCOWL up to the size 50, the size of a medium dictionary, with the spellings of each region; `lexicon/NOTICE.md` names the version and the changes. A word of a draft that is not in the list needs a register in the local lexicon. The list is the same for each text, and no tool changes it.
+
+`lexicon` with the operation `audit` lists the words of a version that nobody classified, because a rule cannot flag such a word. A word needs a decision if it is not in the list of common words, has no register, and is no member of a class of the lexicon. The audit gives each such word once, with the number of its places and its first place. `Baroco/Lexicon/Audit.lean` has the rules:
+
+- A word is compared by the key of its form. Before a syntax annotation gives lemmas, the audit reads forms, and the list of common words has the forms of each word.
+- A word with a digit and a word of one character are no words of the vocabulary. The second word of a token, such as `n't`, is a part of a contraction. None of them needs a decision.
+- The list of common words has no compound with a hyphen. A compound needs no decision if each of its parts needs none: `well-known` is known.
+
+The MCP server reads the list from `lexicon/common-words.txt` and gives it to the subcommand in the field `common`.
 
 ## Style rules
 
