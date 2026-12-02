@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words and the Markdown structure, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
 
 ## Layout
 
@@ -92,7 +92,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | Subcommand | Request | Response |
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
-| `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words and the Markdown structure, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
@@ -162,7 +162,9 @@ The segmenter and the inline scanner can be wrong, so their result is not on tru
 
 Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. In CommonMark, a code block or a comment with no end goes on to the end of the source, and text after the end of a comment on its line is in the block of the comment. The checks do not read these lines, so each of these blocks gives the finding too. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
 
-Some rules are about paragraphs only: the second kind of `STY-P01` and the paragraph part of `STY-P03` do not read a heading, a list item, a block quotation or a footnote definition.
+Some rules are about paragraphs only: the second kind of `STY-P01`, the paragraph part of `STY-P03`, and `STY-F04` do not read a heading, a list item, a block quotation or a footnote definition.
+
+The Markdown structure is a layer of each document, with the name `markdown`. `STY-F02` and `STY-F04` read it: a block starts with emphasis when a mark of emphasis or of strong emphasis starts at the first byte of its content, after its marker. The rule reads this first mark only. Emphasis with no word, for example strong emphasis around a code span, gives no hit, because a hit points at words.
 
 ## Lexicon
 
@@ -186,9 +188,9 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 
 A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget: the budget permits the first hits of the text. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
 
-The rules are in the five packs of the specification: `tropes`, `clarity`, `format`, `estimative` and `scholarly`. A request to `doc_open` or to `style_check` can name the packs that run, in the field `packs`. With no field `packs`, each pack runs. The report always runs each pack. A response names the packs that ran, and each rule in its list names its pack. The packs `clarity` and `scholarly` have no rule in this build, because their rules need a syntax annotation, a reading or the Markdown structure; a response says so.
+The rules are in the five packs of the specification: `tropes`, `clarity`, `format`, `estimative` and `scholarly`. A request to `doc_open` or to `style_check` can name the packs that run, in the field `packs`. With no field `packs`, each pack runs. The report always runs each pack. A response names the packs that ran, and each rule in its list names its pack. The packs `clarity` and `scholarly` have no rule in this build, because their rules need a syntax annotation or a reading, or are not built yet; a response says so.
 
-| Rule | Title | Pack | Needs | Refined by | Severity | Budget | Detection on words |
+| Rule | Title | Pack | Needs | Refined by | Severity | Budget | Detection |
 |---|---|---|---|---|---|---|---|
 | `STY-W01` | Emphasis adverb | `tropes` | words | none | ban | none | class `emphasis-adverb` |
 | `STY-W02` | Stock vocabulary | `tropes` | words | none | ban | none | class `stock` |
@@ -217,7 +219,9 @@ The rules are in the five packs of the specification: `tropes`, `clarity`, `form
 | `STY-C02` | Duplicated text | `tropes` | words | none | ban | none | a paragraph that shares half or more of its runs of 5 words with an earlier paragraph, where the same is true for the earlier paragraph; a run of 12 words or more that is in the text for the second time |
 | `STY-C07` | Flat rhythm | `tropes` | words | syntax | note | none | the document has 12 sentences or more, and the coefficient of variation of their lengths is under 0.35 |
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
+| `STY-F02` | Bold opening of a list item | `format` | markdown | none | ban | none | a list item whose content starts with strong emphasis; the hit is the words of the emphasis |
 | `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
+| `STY-F04` | Emphasis as structure | `format` | markdown | none | ban | none | a paragraph whose content starts with emphasis or with strong emphasis; the hit is the words of the emphasis |
 | `STY-E01` | Vague likelihood word | `estimative` | words | reading | warn | none | class `likelihood-vague` |
 | `STY-E02` | Mixed scale terms | `estimative` | words | none | warn | none | when a document has terms of both classes `estimative-first` and `estimative-second`: each term of the class that is not the class of the first term of the document |
 | `STY-E03` | Likelihood and confidence together | `estimative` | words | syntax | warn | none | a sentence with a term of the estimative scale and a member of the class `confidence`: the words from the first of them to the last |

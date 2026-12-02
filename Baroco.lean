@@ -21,6 +21,7 @@ import Baroco.Source.Token
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative
 import Baroco.Style.Lexical
+import Baroco.Style.Markup
 import Baroco.Style.Pack
 import Baroco.Style.Pack.Estimative
 import Baroco.Style.Pack.Format

@@ -20,7 +20,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | Tool | Input | Output |
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
-| `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words |
+| `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
@@ -55,6 +55,8 @@ Some rules run on the words, and a syntax annotation or a reading refines them. 
 Some rules read sentences, for example `STY-S04` (three sentences in a row with the same first two words). With no syntax annotation, the server cuts a paragraph into sentences at the end marks. This cut can be wrong, for example after an abbreviation that the lexicon does not have. The quoted words of a finding show the sentences as the server cut them.
 
 The style rules do not read the words inside a quotation: the words between two double quotation marks, and the words of a block quotation. The rules of the pack `format` read them, because they are about the characters of the document.
+
+Two rules read the markup at the start of a block. `STY-F02` finds a list item that starts with strong emphasis, such as `- **Speed:** the tool is fast.` `STY-F04` finds a paragraph that starts with emphasis or with strong emphasis, such as `**In short.** The tool is fast.` The finding quotes the words of the emphasis.
 
 The author can waive a rule for one block of text in the source. The waiver is a comment on lines of its own before the block: `<!-- baroco: allow STY-F01 because the dashes are in a quoted title -->`. The rule then gives no finding in this block, and its hits there do not count for a budget. A result names these blocks in a line such as `Waived in the source: STY-F01 in p03.` The report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and waives nothing gives the finding `SRC-WAIVER`: correct the comment.
 

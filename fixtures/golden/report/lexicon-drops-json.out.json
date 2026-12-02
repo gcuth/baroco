@@ -369,9 +369,23 @@
         "status": "run"
       },
       {
+        "id": "STY-F02",
+        "pack": "format",
+        "title": "Bold opening of a list item",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
         "id": "STY-F03",
         "pack": "format",
         "title": "Decorative character",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F04",
+        "pack": "format",
+        "title": "Emphasis as structure",
         "severity": "ban",
         "status": "run"
       },

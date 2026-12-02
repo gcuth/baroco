@@ -1,0 +1,86 @@
+{
+  "rule": "STY-F04",
+  "cases": [
+    {
+      "name": "a bold lead",
+      "text": "**Speed.** The tool reads a draft of this size in a second.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Speed."
+        }
+      ]
+    },
+    {
+      "name": "a label in emphasis",
+      "text": "*Note:* the tool reads a draft of this size in a second.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Note:"
+        }
+      ]
+    },
+    {
+      "name": "a paragraph in emphasis",
+      "text": "*The tool reads a draft of this size in a second.*",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            12
+          ],
+          "quote": "The tool reads a draft of this size in a second."
+        }
+      ]
+    },
+    {
+      "name": "underscores in a later paragraph",
+      "text": "The tool is free of charge for each user.\n\n__Cost.__ No user pays for the tool at all.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Cost."
+        }
+      ]
+    },
+    {
+      "name": "emphasis after the start",
+      "text": "The tool is *fast* in each case that we saw.",
+      "hits": []
+    },
+    {
+      "name": "emphasis at the start of a later line",
+      "text": "The tool reads a draft\n*fast* in each case that we saw.",
+      "hits": []
+    },
+    {
+      "name": "a list item",
+      "text": "- **Speed:** the tool is fast in each case.",
+      "hits": []
+    },
+    {
+      "name": "a heading",
+      "text": "# *Speed* of the tool",
+      "hits": []
+    },
+    {
+      "name": "a block quotation",
+      "text": "> *Speed* is good, as each user of the tool says.",
+      "hits": []
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "rule": "STY-F02",
+  "cases": [
+    {
+      "name": "a bold label in each item",
+      "text": "- **Speed:** the tool is fast.\n- **Cost:** the tool is free.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Speed:"
+        },
+        {
+          "para": "p02",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Cost:"
+        }
+      ]
+    },
+    {
+      "name": "an ordered item with underscores",
+      "text": "1. __First__ we read the text of the draft.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "First"
+        }
+      ]
+    },
+    {
+      "name": "two bold words",
+      "text": "- **In short** the tool is fast in each case.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "In short"
+        }
+      ]
+    },
+    {
+      "name": "an item below an item",
+      "text": "- The tool has two parts.\n    - **Core:** it holds each check.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Core:"
+        }
+      ]
+    },
+    {
+      "name": "plain items",
+      "text": "- The tool is fast.\n- The tool is free.",
+      "hits": []
+    },
+    {
+      "name": "emphasis that is not strong",
+      "text": "- *Speed:* the tool is fast in each case.",
+      "hits": []
+    },
+    {
+      "name": "strong emphasis after the start",
+      "text": "- The tool is **fast** in each case.",
+      "hits": []
+    },
+    {
+      "name": "a paragraph",
+      "text": "**Speed:** the tool is fast in each case.",
+      "hits": []
+    },
+    {
+      "name": "an item in a block quotation",
+      "text": "> - **Speed:** the tool is fast in each case.",
+      "hits": []
+    }
+  ]
+}

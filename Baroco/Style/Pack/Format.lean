@@ -1,4 +1,5 @@
 import Baroco.Style.Lexical
+import Baroco.Style.Markup
 
 /-!
 # The pack `format`
@@ -21,6 +22,18 @@ def styF01 : Rule :=
     inQuotations := true
     detect := lexical "em-dash" }
 
+/-- `STY-F02`: a list item that starts with strong emphasis. -/
+def styF02 : Rule :=
+  { id := "STY-F02"
+    title := "Bold opening of a list item"
+    needs := [.markdown]
+    severity := .ban
+    repairs := ["Remove the strong emphasis, and write the item as a sentence."]
+    inQuotations := true
+    detect := emphasisAtStart fun kind strong =>
+      if kind == .item && strong then some "strong emphasis at the start of a list item"
+      else none }
+
 /-- `STY-F03`: decorative characters, such as arrows, curly quotation marks and bullets. -/
 def styF03 : Rule :=
   { id := "STY-F03"
@@ -31,7 +44,21 @@ def styF03 : Rule :=
     inQuotations := true
     detect := characters "decor" }
 
+/-- `STY-F04`: a paragraph that starts with emphasis or with strong emphasis. Such words
+are a heading in the form of a paragraph. -/
+def styF04 : Rule :=
+  { id := "STY-F04"
+    title := "Emphasis as structure"
+    needs := [.markdown]
+    severity := .ban
+    repairs := ["Remove the emphasis at the start of the paragraph."]
+    inQuotations := true
+    detect := emphasisAtStart fun kind strong =>
+      if kind == .para then
+        some s!"{if strong then "strong emphasis" else "emphasis"} at the start of a paragraph"
+      else none }
+
 /-- The pack `format`. -/
-def format : Pack := { name := "format", rules := [styF01, styF03] }
+def format : Pack := { name := "format", rules := [styF01, styF02, styF03, styF04] }
 
 end Baroco.Style.Pack

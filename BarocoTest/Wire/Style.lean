@@ -39,6 +39,8 @@ def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
 
 #guard missingLayer Pack.styW02 = none
 #guard missingLayer needsSyntax = some .syntax
+-- The Markdown structure is a layer of each document.
+#guard missingLayer Pack.styF02 = none && presentLayers = [.words, .markdown]
 #guard (run "a").ran.map (·.id) = ["STY-W02"]
 
 #guard ((run "a").ruleJson "test" Pack.styW02).compress =

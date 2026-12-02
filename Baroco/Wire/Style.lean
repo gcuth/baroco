@@ -27,8 +27,9 @@ def needsName : Needs → String
   | .reading => "reading"
   | .markdown => "markdown"
 
-/-- The layers that this build gives to a rule. -/
-def presentLayers : List Needs := [.words]
+/-- The layers that this build gives to a rule. The segmenter reads the Markdown structure of
+each document, so this layer is present with the words. -/
+def presentLayers : List Needs := [.words, .markdown]
 
 /-- The first layer that a rule needs and that is absent. -/
 def missingLayer (rule : Rule) : Option Needs := rule.needs.find? (!presentLayers.contains ·)

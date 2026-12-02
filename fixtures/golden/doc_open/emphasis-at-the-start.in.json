@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "- **Speed:** the tool reads a draft of this size in one second.\n- The second item of the list has *no* emphasis at its start.\n\n**In short.** The first paragraph starts with some words in strong emphasis here.\n\n*Note:* the next paragraph starts with a label in emphasis, and then it goes on.\n\nThe last paragraph has *emphasis* after its start, and that is no fault of it.\n"
+}

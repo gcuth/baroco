@@ -131,14 +131,15 @@ def settings : Settings :=
    "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P01", "STY-P03", "STY-T01",
    "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-C02",
-   "STY-C07", "STY-F01", "STY-F03", "STY-E01", "STY-E02", "STY-E03", "STY-E04"]
+   "STY-C07", "STY-F01", "STY-F02", "STY-F03", "STY-F04", "STY-E01", "STY-E02", "STY-E03",
+   "STY-E04"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 
 /-! ## The packs -/
 
 #guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
-#guard Style.packs.map (·.rules.length) = [26, 0, 2, 4, 0]
+#guard Style.packs.map (·.rules.length) = [26, 0, 4, 4, 0]
 #guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
 -- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
 #guard Pack.format.rules.all (·.id.startsWith "STY-F")

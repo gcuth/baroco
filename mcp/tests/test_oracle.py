@@ -553,3 +553,21 @@ def test_oracle_reports_a_block_with_no_end() -> None:
         {"what": "a code block that no fence closes", "first": "```lean", "occurrence": 1}
     ]
     assert code["other_blocks"] == {"code": 0, "comment": 0, "unsupported": 1}
+
+
+def test_oracle_finds_the_emphasis_at_the_start_of_a_block() -> None:
+    """A list item that starts with strong emphasis and a paragraph that starts with emphasis."""
+    _, opened = CASES["doc_open", "emphasis-at-the-start"]
+    found = [item for item in opened["findings"] if item["check"] in {"STY-F02", "STY-F04"}]
+    assert [(item["check"], item["para"], item["span"], item["quote"]) for item in found] == [
+        ("STY-F02", "p01", [0, 2], "Speed:"),
+        ("STY-F04", "p03", [0, 3], "In short."),
+        ("STY-F04", "p04", [0, 2], "Note:"),
+    ]
+    assert [item["evidence"]["why"] for item in found] == [
+        "strong emphasis at the start of a list item",
+        "strong emphasis at the start of a paragraph",
+        "emphasis at the start of a paragraph",
+    ]
+    record = oracle.words_record("p01", "`a` *b* c", {}, [oracle.inline("code", 0, 3)])
+    assert oracle.opening_emphasis(record) is None

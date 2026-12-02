@@ -58,10 +58,16 @@ class Shape:
 MARKDOWN: dict[str, Shape] = {}
 """The structure of each source of the cases that has Markdown, by the text of the source."""
 BLOCK_KINDS: dict[str, str] = {}
+BLOCK_SPANS: dict[str, list[Json]] = {}
+"""The typed spans of each block of text of the cases that has spans, by the SHA-256 of its text."""
 """The kind of each block of text of the cases that is not a paragraph, by the SHA-256 of the
 text of the block. A rule about paragraphs reads the kind of a block here."""
 PLAIN = Shape({}, {}, {}, [])
 """The structure of a source with no Markdown: each block is a paragraph."""
+EMPHASIS = {"emph": "emphasis", "strong": "strong emphasis"}
+"""The types of span that are emphasis, each with its name in the reason of a hit."""
+BLOCK_NAMES = {"item": "a list item", "para": "a paragraph"}
+"""The kinds of block that a rule about emphasis reads, each with its name in a reason."""
 FIRST_LINE = 40
 """The largest number of characters of the first line of a construct in a finding."""
 WAIVER_FORM = "<!-- baroco: allow <rule-id> because <reason> -->"
@@ -221,6 +227,8 @@ def with_markdown(source: str, paras: list[str], shape: Shape) -> None:
         para = f"p{number:02d}"
         if para in shape.kinds:
             BLOCK_KINDS[sha(text)] = shape.kinds[para]
+        if para in shape.spans:
+            BLOCK_SPANS[sha(text)] = shape.spans[para]
 
 
 def is_paragraph(record: Json) -> bool:
@@ -891,6 +899,47 @@ def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def opening_emphasis(record: Json) -> Json | None:
+    """Return the span of emphasis or of strong emphasis at the start of the content of a block.
+
+    The content starts at the first token, or at the first span that is no
+    marker of the block.
+    """
+    spans = [span for span in BLOCK_SPANS.get(record["sha"], []) if span["type"] != "marker"]
+    starts = [token["start"] for token in record["tokens"]] + [span["start"] for span in spans]
+    first = min(starts, default=-1)
+    at_start = [span for span in spans if span["start"] == first]
+    return next((span for span in at_start if span["type"] in EMPHASIS), None)
+
+
+def emphasis_at_start(kind: str, *types: str) -> Detector:
+    """Return the detector of the blocks of a kind that start with emphasis of one of some types.
+
+    The hit is the words of the emphasis. Emphasis with no word gives no hit.
+    """
+
+    def find(records: list[Json], _lexicon: Json) -> list[Hit]:
+        hits: list[Hit] = []
+        for number, record in enumerate(records):
+            span = opening_emphasis(record)
+            if span is None or span["type"] not in types:
+                continue
+            if BLOCK_KINDS.get(record["sha"], "para") != kind:
+                continue
+            tokens = [record["tokens"][word["tok"]] for word in record["words"]]
+            inside = [
+                word["w"]
+                for word, token in zip(record["words"], tokens, strict=True)
+                if span["start"] <= token["start"] and token["end"] <= span["end"]
+            ]
+            if inside:
+                why = f"{EMPHASIS[span['type']]} at the start of {BLOCK_NAMES[kind]}"
+                hits.append((number, inside[0], inside[-1] + 1, why))
+        return hits
+
+    return find
+
+
 def is_inside(inner: Hit, outer: Hit) -> bool:
     """Say whether the words of one hit are words of another hit, in one paragraph."""
     return inner[0] == outer[0] and outer[1] <= inner[1] and inner[2] <= outer[2]
@@ -1294,11 +1343,27 @@ def rules_of_the_build() -> list[Json]:
             "in_quotations": True,
         },
         {
+            "id": "STY-F02",
+            "title": "Bold opening of a list item",
+            "severity": "ban",
+            "repair": "Remove the strong emphasis, and write the item as a sentence.",
+            "find": emphasis_at_start("item", "strong"),
+            "in_quotations": True,
+        },
+        {
             "id": "STY-F03",
             "title": "Decorative character",
             "severity": "ban",
             "repair": "Use a plain character: a straight quotation mark, or a word for an arrow.",
             "find": characters("decor"),
+            "in_quotations": True,
+        },
+        {
+            "id": "STY-F04",
+            "title": "Emphasis as structure",
+            "severity": "ban",
+            "repair": "Remove the emphasis at the start of the paragraph.",
+            "find": emphasis_at_start("para", "emph", "strong"),
             "in_quotations": True,
         },
         {
@@ -2075,6 +2140,31 @@ with_markdown(
         others=[],
     ),
 )
+# Blocks that start with emphasis, and blocks that do not.
+STARTS = [
+    "- **Speed:** the tool reads a draft of this size in one second.",
+    "- The second item of the list has *no* emphasis at its start.",
+    "**In short.** The first paragraph starts with some words in strong emphasis here.",
+    "*Note:* the next paragraph starts with a label in emphasis, and then it goes on.",
+    "The last paragraph has *emphasis* after its start, and that is no fault of it.",
+]
+STARTS_SOURCE = f"{STARTS[0]}\n{STARTS[1]}\n\n{STARTS[2]}\n\n{STARTS[3]}\n\n{STARTS[4]}\n"
+with_markdown(
+    STARTS_SOURCE,
+    STARTS,
+    Shape(
+        kinds={"p01": "item", "p02": "item"},
+        levels={},
+        spans={
+            "p01": [marker(0, 1), inline("strong", 2, 12)],
+            "p02": [marker(0, 1), inline("emph", 34, 38)],
+            "p03": [inline("strong", 0, 13)],
+            "p04": [inline("emph", 0, 7)],
+            "p05": [inline("emph", 23, 33)],
+        },
+        others=[],
+    ),
+)
 # Three blocks with words of the lexicon inside quotations and outside them.
 QUOTED = [
     'The author says that "we delve into the tapestry" in his book, and we delve into it too.',
@@ -2333,6 +2423,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "quotations"): (
             {"schema": SCHEMA, "lexicon": QUOTED_LEXICON, "text": QUOTED_SOURCE},
             doc_open(QUOTED_SOURCE, None, QUOTED, QUOTED_LEXICON),
+        ),
+        ("doc_open", "emphasis-at-the-start"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STARTS_SOURCE},
+            doc_open(STARTS_SOURCE, None, STARTS, NO_CLASS),
         ),
         ("doc_open", "comments-with-no-end"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": OPEN_SOURCE},

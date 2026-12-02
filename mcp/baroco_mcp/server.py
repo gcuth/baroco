@@ -209,8 +209,8 @@ def build_server(chosen: Settings) -> MCPServer:
         Give the text of the draft, or the path of a file that holds the text,
         not both. The result has the handle of the document, for example
         `essay-3f9a@v001`, the paragraphs with their ids and word counts, and
-        the findings of the style rules that need only the words. Give the
-        handle to the other tools.
+        the findings of the style rules that need only the words and the
+        Markdown structure. Give the handle to the other tools.
 
         Args:
             text: The text of the draft, in Markdown.

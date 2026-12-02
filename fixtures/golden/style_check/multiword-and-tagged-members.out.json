@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 4 findings from 32 rules.\nF-0001 STY-W02 error p01 [0, 3) \"It doesn't\": Stock vocabulary (class stock).\nF-0002 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0003 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nF-0004 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
+  "text": "Style: 4 findings from 34 rules.\nF-0001 STY-W02 error p01 [0, 3) \"It doesn't\": Stock vocabulary (class stock).\nF-0002 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0003 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nF-0004 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
   "findings": [
     {
       "key": "cf3a29bddcd57cca",
@@ -441,9 +441,23 @@
       "status": "run"
     },
     {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
       "id": "STY-F03",
       "pack": "format",
       "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
       "severity": "ban",
       "status": "run"
     },

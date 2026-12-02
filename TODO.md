@@ -45,6 +45,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D25 | The inline scanner reads a part of the inline syntax of CommonMark and of pandoc with simple rules: no space inside the delimiters of emphasis, `_` not inside a word, no run of three delimiters, a link only with its destination in parentheses, mathematics with the rule of pandoc for `$`. A citation is a pair of brackets with `@key`, or `@key` alone. Markup that is not complete is plain text. A span can be inside another span, and two spans do not cross. | §7.1 names the kinds of span and D7 says which are opaque. The full rules of CommonMark for delimiter runs are long; `Cover.check` validates what the scanner finds. |
 | D26 | A rule does not read a hit whose words are all quoted: between two double quotation marks of one paragraph, or in a block quotation. A mark with no partner quotes nothing, and a single quotation mark is no mark of a quotation. The rules of the pack `format` read quotations. | §12.4 exempts the inside of quotations "unless a rule says otherwise", and §12.5 gives a waiver for dashes in a quoted title, so `STY-F01` reads quotations. A single mark can be an apostrophe; a mark with no partner must not hide the rest of a paragraph. |
 | D27 | A waiver in the source is an HTML comment on lines of its own. It is for the next block of text, and it takes the hits of its rule in this block out: they are no findings, and they do not count for a budget. A waiver gives no status to a finding. Each response names the waived blocks of a rule, and the report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and is no waiver in effect gives the finding `SRC-WAIVER` (warn): it has another form, it is inside a block of text, no rule has its id, or no block of text follows it. | §12.5 gives the form and the example of dashes in a quoted title. `STY-F01` has a budget: if a waiver only gave the status `waived` to findings, the dashes of the title would use the budget, and the dashes of the author would be findings. A comment inside a block of text does not say which block it is for, and a waiver for the wrong block hides findings, so it is no waiver. P11: no waiver and no failed waiver is silent. |
+| D28 | A block starts with emphasis when a mark of emphasis or of strong emphasis starts at the first byte of its content, after its marker. `STY-F02` reads list items and strong emphasis; `STY-F04` reads paragraphs and both kinds. The hit is the words of the mark, and a mark with no word gives no hit. The layer `markdown` is present in each document, because the segmenter always runs. | Appendix A gives the two detections in one line each. The rule reads the first mark only, so emphasis around strong emphasis in a list item is no hit: the simple rule is easy to state and to check. |
 
 ## Owner actions
 
@@ -144,16 +145,18 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.46** (v0.31.0) Exemptions (§12.4, D26): rules skip code, mathematics and quotations unless the rule says otherwise. Code and mathematics have no words; a hit inside a quotation or a block quotation is no hit.
 - [x] **M1.47** (v0.32.0) Waivers in the source (§12.5, D27): `<!-- baroco: allow <rule-id> because <reason> -->` before a block takes the hits of the rule in the block out; each response names the waived blocks; every report lists the waivers; `SRC-WAIVER` for a comment that waives nothing.
 - [x] **M1.48** (v0.33.0) Blocks with no end (D24): a code block that no fence closes, an HTML comment that no `-->` closes, and an HTML comment with text after its end are constructs that the segmenter does not read, so each gives `SRC-UNSUPPORTED`.
-- [ ] **M1.49** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
-- [ ] **M1.50** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [x] **M1.49** (v0.34.0) `STY-F02` and `STY-F04` (D28): the layer `markdown` is present; a rule reads the emphasis at the start of a list item or of a paragraph.
+- [ ] **M1.50** `STY-F05`: headings. A rule can be off by default, and a setting of the owner turns it on.
+- [ ] **M1.51** `STY-Q03` (pack `scholarly`): a citation for a direct quotation with no page or section.
+- [ ] **M1.52** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.51** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.52** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.53** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.54** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.55** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.53** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.54** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.55** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.56** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.57** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

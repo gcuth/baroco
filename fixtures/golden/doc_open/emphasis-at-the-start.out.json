@@ -1,0 +1,1463 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-e30f@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "item",
+      "words": 12
+    },
+    {
+      "id": "p02",
+      "kind": "item",
+      "words": 12
+    },
+    {
+      "id": "p03",
+      "kind": "para",
+      "words": 13
+    },
+    {
+      "id": "p04",
+      "kind": "para",
+      "words": 15
+    },
+    {
+      "id": "p05",
+      "kind": "para",
+      "words": 15
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "text": "Opened doc-e30f@v001: 5 paragraphs, 67 words.\np01 (item): 12 words\np02 (item): 12 words\np03: 13 words\np04: 15 words\np05: 15 words\nStyle: 3 findings from 34 rules.\nF-0001 STY-F02 error p01 [0, 2) \"Speed:\": Bold opening of a list item (strong emphasis at the start of a list item).\nF-0002 STY-F04 error p03 [0, 3) \"In short.\": Emphasis as structure (strong emphasis at the start of a paragraph).\nF-0003 STY-F04 error p04 [0, 2) \"Note:\": Emphasis as structure (emphasis at the start of a paragraph).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "e30f764f087bc5ed9fb773c6138d7fa4842d17973b6aa0e506764a8abacdf87f",
+      "blocks": [
+        {
+          "kind": "item",
+          "id": "p01",
+          "start": 0,
+          "end": 63,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "type": "strong",
+              "start": 2,
+              "end": 12
+            }
+          ]
+        },
+        {
+          "kind": "item",
+          "id": "p02",
+          "start": 64,
+          "end": 125,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "type": "emph",
+              "start": 34,
+              "end": 38
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 127,
+          "end": 208,
+          "spans": [
+            {
+              "type": "strong",
+              "start": 0,
+              "end": 13
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p04",
+          "start": 210,
+          "end": 290,
+          "spans": [
+            {
+              "type": "emph",
+              "start": 0,
+              "end": 7
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p05",
+          "start": 292,
+          "end": 370,
+          "spans": [
+            {
+              "type": "emph",
+              "start": 23,
+              "end": 33
+            }
+          ]
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "919c8c0fd3873dc5cf8a0f0dd989e14976172464dec12880905a3d5de7f41eb9",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Speed",
+          "start": 4,
+          "end": 9
+        },
+        {
+          "i": 1,
+          "form": ":",
+          "start": 9,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "the",
+          "start": 13,
+          "end": 16
+        },
+        {
+          "i": 3,
+          "form": "tool",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "reads",
+          "start": 22,
+          "end": 27
+        },
+        {
+          "i": 5,
+          "form": "a",
+          "start": 28,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "draft",
+          "start": 30,
+          "end": 35
+        },
+        {
+          "i": 7,
+          "form": "of",
+          "start": 36,
+          "end": 38
+        },
+        {
+          "i": 8,
+          "form": "this",
+          "start": 39,
+          "end": 43
+        },
+        {
+          "i": 9,
+          "form": "size",
+          "start": 44,
+          "end": 48
+        },
+        {
+          "i": 10,
+          "form": "in",
+          "start": 49,
+          "end": 51
+        },
+        {
+          "i": 11,
+          "form": "one",
+          "start": 52,
+          "end": 55
+        },
+        {
+          "i": 12,
+          "form": "second",
+          "start": 56,
+          "end": 62
+        },
+        {
+          "i": 13,
+          "form": ".",
+          "start": 62,
+          "end": 63
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Speed"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": ":"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "the"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "tool"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "reads"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "a"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "draft"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "of"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "this"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "size"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "in"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "one"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "second"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "8aafbb0a628a809d80983246a2baea21ea7392262d0f346d97ff507f440bbb78",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "second",
+          "start": 6,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "item",
+          "start": 13,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "of",
+          "start": 18,
+          "end": 20
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 21,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": "list",
+          "start": 25,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "has",
+          "start": 30,
+          "end": 33
+        },
+        {
+          "i": 7,
+          "form": "no",
+          "start": 35,
+          "end": 37
+        },
+        {
+          "i": 8,
+          "form": "emphasis",
+          "start": 39,
+          "end": 47
+        },
+        {
+          "i": 9,
+          "form": "at",
+          "start": 48,
+          "end": 50
+        },
+        {
+          "i": 10,
+          "form": "its",
+          "start": 51,
+          "end": 54
+        },
+        {
+          "i": 11,
+          "form": "start",
+          "start": 55,
+          "end": 60
+        },
+        {
+          "i": 12,
+          "form": ".",
+          "start": 60,
+          "end": 61
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "second"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "item"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "of"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "list"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "has"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "no"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "emphasis"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "at"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "its"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "start"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "5ae13ce3339272780a7be9febc19e789b200047fee02bfc53a8a83f5b39f7687",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "In",
+          "start": 2,
+          "end": 4
+        },
+        {
+          "i": 1,
+          "form": "short",
+          "start": 5,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": ".",
+          "start": 10,
+          "end": 11
+        },
+        {
+          "i": 3,
+          "form": "The",
+          "start": 14,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "first",
+          "start": 18,
+          "end": 23
+        },
+        {
+          "i": 5,
+          "form": "paragraph",
+          "start": 24,
+          "end": 33
+        },
+        {
+          "i": 6,
+          "form": "starts",
+          "start": 34,
+          "end": 40
+        },
+        {
+          "i": 7,
+          "form": "with",
+          "start": 41,
+          "end": 45
+        },
+        {
+          "i": 8,
+          "form": "some",
+          "start": 46,
+          "end": 50
+        },
+        {
+          "i": 9,
+          "form": "words",
+          "start": 51,
+          "end": 56
+        },
+        {
+          "i": 10,
+          "form": "in",
+          "start": 57,
+          "end": 59
+        },
+        {
+          "i": 11,
+          "form": "strong",
+          "start": 60,
+          "end": 66
+        },
+        {
+          "i": 12,
+          "form": "emphasis",
+          "start": 67,
+          "end": 75
+        },
+        {
+          "i": 13,
+          "form": "here",
+          "start": 76,
+          "end": 80
+        },
+        {
+          "i": 14,
+          "form": ".",
+          "start": 80,
+          "end": 81
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "In"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "short"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "."
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "The"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "first"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "paragraph"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "starts"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "with"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "some"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "words"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "in"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "strong"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "emphasis"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "here"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "."
+        }
+      ]
+    },
+    "p04.words": {
+      "schema": "baroco/0.1",
+      "para": "p04",
+      "sha": "5e48e8baf49128cb54d508af9b656c27501e936b7188fca0ff8a7bf41876bd81",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Note",
+          "start": 1,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": ":",
+          "start": 5,
+          "end": 6
+        },
+        {
+          "i": 2,
+          "form": "the",
+          "start": 8,
+          "end": 11
+        },
+        {
+          "i": 3,
+          "form": "next",
+          "start": 12,
+          "end": 16
+        },
+        {
+          "i": 4,
+          "form": "paragraph",
+          "start": 17,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "starts",
+          "start": 27,
+          "end": 33
+        },
+        {
+          "i": 6,
+          "form": "with",
+          "start": 34,
+          "end": 38
+        },
+        {
+          "i": 7,
+          "form": "a",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 8,
+          "form": "label",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 9,
+          "form": "in",
+          "start": 47,
+          "end": 49
+        },
+        {
+          "i": 10,
+          "form": "emphasis",
+          "start": 50,
+          "end": 58
+        },
+        {
+          "i": 11,
+          "form": ",",
+          "start": 58,
+          "end": 59
+        },
+        {
+          "i": 12,
+          "form": "and",
+          "start": 60,
+          "end": 63
+        },
+        {
+          "i": 13,
+          "form": "then",
+          "start": 64,
+          "end": 68
+        },
+        {
+          "i": 14,
+          "form": "it",
+          "start": 69,
+          "end": 71
+        },
+        {
+          "i": 15,
+          "form": "goes",
+          "start": 72,
+          "end": 76
+        },
+        {
+          "i": 16,
+          "form": "on",
+          "start": 77,
+          "end": 79
+        },
+        {
+          "i": 17,
+          "form": ".",
+          "start": 79,
+          "end": 80
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Note"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": ":"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "the"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "next"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "paragraph"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "starts"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "with"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "a"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "label"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "in"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "emphasis"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": ","
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "and"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "then"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "it"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "goes"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "on"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "."
+        }
+      ]
+    },
+    "p05.words": {
+      "schema": "baroco/0.1",
+      "para": "p05",
+      "sha": "792efe9acea7e50c6c6233fc0f640756264f8dc40b5b5810862722edaafa55ed",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "last",
+          "start": 4,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 9,
+          "end": 18
+        },
+        {
+          "i": 3,
+          "form": "has",
+          "start": 19,
+          "end": 22
+        },
+        {
+          "i": 4,
+          "form": "emphasis",
+          "start": 24,
+          "end": 32
+        },
+        {
+          "i": 5,
+          "form": "after",
+          "start": 34,
+          "end": 39
+        },
+        {
+          "i": 6,
+          "form": "its",
+          "start": 40,
+          "end": 43
+        },
+        {
+          "i": 7,
+          "form": "start",
+          "start": 44,
+          "end": 49
+        },
+        {
+          "i": 8,
+          "form": ",",
+          "start": 49,
+          "end": 50
+        },
+        {
+          "i": 9,
+          "form": "and",
+          "start": 51,
+          "end": 54
+        },
+        {
+          "i": 10,
+          "form": "that",
+          "start": 55,
+          "end": 59
+        },
+        {
+          "i": 11,
+          "form": "is",
+          "start": 60,
+          "end": 62
+        },
+        {
+          "i": 12,
+          "form": "no",
+          "start": 63,
+          "end": 65
+        },
+        {
+          "i": 13,
+          "form": "fault",
+          "start": 66,
+          "end": 71
+        },
+        {
+          "i": 14,
+          "form": "of",
+          "start": 72,
+          "end": 74
+        },
+        {
+          "i": 15,
+          "form": "it",
+          "start": 75,
+          "end": 77
+        },
+        {
+          "i": 16,
+          "form": ".",
+          "start": 77,
+          "end": 78
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "last"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "has"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "emphasis"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "after"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "its"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "start"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": ","
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "and"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "that"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "is"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "no"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "fault"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "of"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "it"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "ae9bbcff59a3e3a6",
+      "check": "STY-F02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Bold opening of a list item (strong emphasis at the start of a list item).",
+      "evidence": {
+        "rule": "Bold opening of a list item",
+        "why": "strong emphasis at the start of a list item"
+      },
+      "repairs": [
+        "Remove the strong emphasis, and write the item as a sentence."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Speed:",
+      "id": "F-0001"
+    },
+    {
+      "key": "bbed13b6e830eb41",
+      "check": "STY-F04",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        0,
+        3
+      ],
+      "message": "Emphasis as structure (strong emphasis at the start of a paragraph).",
+      "evidence": {
+        "rule": "Emphasis as structure",
+        "why": "strong emphasis at the start of a paragraph"
+      },
+      "repairs": [
+        "Remove the emphasis at the start of the paragraph."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "In short.",
+      "id": "F-0002"
+    },
+    {
+      "key": "437dbb6b288b0c63",
+      "check": "STY-F04",
+      "severity": "error",
+      "para": "p04",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Emphasis as structure (emphasis at the start of a paragraph).",
+      "evidence": {
+        "rule": "Emphasis as structure",
+        "why": "emphasis at the start of a paragraph"
+      },
+      "repairs": [
+        "Remove the emphasis at the start of the paragraph."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Note:",
+      "id": "F-0003"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "ae9bbcff59a3e3a6",
+      "check": "STY-F02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Bold opening of a list item (strong emphasis at the start of a list item).",
+      "evidence": {
+        "rule": "Bold opening of a list item",
+        "why": "strong emphasis at the start of a list item"
+      },
+      "repairs": [
+        "Remove the strong emphasis, and write the item as a sentence."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Speed:",
+      "id": "F-0001"
+    },
+    {
+      "key": "bbed13b6e830eb41",
+      "check": "STY-F04",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        0,
+        3
+      ],
+      "message": "Emphasis as structure (strong emphasis at the start of a paragraph).",
+      "evidence": {
+        "rule": "Emphasis as structure",
+        "why": "strong emphasis at the start of a paragraph"
+      },
+      "repairs": [
+        "Remove the emphasis at the start of the paragraph."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "In short.",
+      "id": "F-0002"
+    },
+    {
+      "key": "437dbb6b288b0c63",
+      "check": "STY-F04",
+      "severity": "error",
+      "para": "p04",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Emphasis as structure (emphasis at the start of a paragraph).",
+      "evidence": {
+        "rule": "Emphasis as structure",
+        "why": "emphasis at the start of a paragraph"
+      },
+      "repairs": [
+        "Remove the emphasis at the start of the paragraph."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Note:",
+      "id": "F-0003"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}
