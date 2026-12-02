@@ -124,7 +124,7 @@ A tool result has a text for the reader, and the response of the subcommand with
 
 ## Lexicon
 
-A word class is data. `lexicon/base.json` holds the closed classes for every text. `lexicon/house.json` holds the additions of the owner. The local lexicon of a workspace holds the decisions for that workspace. The three documents merge in this order, and a later document only adds. A member of a class is one of three kinds:
+A word class is data. `lexicon/base.json` holds the closed classes for every text; `lexicon/NOTICE.md` names its sources. `lexicon/house.json` holds the additions of the owner. The local lexicon of a workspace holds the decisions for that workspace. The three documents merge in this order, and a later document only adds. A member of a class is one of three kinds:
 
 | Kind | Example | Use |
 |---|---|---|
