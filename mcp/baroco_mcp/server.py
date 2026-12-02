@@ -314,7 +314,8 @@ def reading_tools(context: Context) -> list[Tool]:
         The result has the state of the layers of each paragraph, the number
         of findings with the number of open findings, and the tool to call
         next. A layer is `current`, `stale` or `absent`. A stale record is the
-        record of another text, and it takes no part in a check. The call
+        record of another text, and it takes no part in a check. The layer of
+        syntax has a state for each reader who gave an annotation. The call
         changes nothing in the workspace.
 
         Args:
@@ -327,6 +328,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "lexicon": store.load_lexicon(chosen.lexicon, workspace),
             "log": store.load_log(workspace, doc),
             "records": store.load_layers(workspace, doc),
+            "syntax": store.load_annotations(workspace, doc),
         }
         return result(await ask(binary, "doc_status", request))
 

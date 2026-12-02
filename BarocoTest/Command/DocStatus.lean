@@ -61,9 +61,12 @@ def text : String :=
 
 #guard field (status text) "doc" = some "\"essay-0a1b@v001\""
 #guard field (status text) "paras" =
-  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"layers\":{\"words\":\"current\"},\"words\":10}," ++
-        "{\"id\":\"p02\",\"kind\":\"heading\",\"layers\":{\"words\":\"current\"},\"words\":2}," ++
-        "{\"id\":\"p03\",\"kind\":\"para\",\"layers\":{\"words\":\"current\"},\"words\":11}]")
+  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+        "\"words\":10}," ++
+        "{\"id\":\"p02\",\"kind\":\"heading\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+        "\"words\":2}," ++
+        "{\"id\":\"p03\",\"kind\":\"para\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+        "\"words\":11}]")
 
 /-- The state of the layer of the words of each paragraph of a response. -/
 def layerStates (response : Json) : List (Option String) :=
@@ -90,6 +93,7 @@ def damaged : List (String × Json) :=
 #guard lines (status text) =
   ["Status of essay-0a1b@v001: 3 paragraphs, 23 words.",
    "Layer words: current for each paragraph.",
+   "Layer syntax: no annotation.",
    "Tier T0: 1 finding, 1 open.",
    "Next: call report to read each finding. Then record each decision with finding_set, " ++
    "or revise the draft and call doc_revise."]
@@ -107,10 +111,10 @@ def decided (status : String) : Json :=
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "tiers" =
   some "[{\"findings\":1,\"open\":0,\"tier\":\"T0\"}]"
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "next" = none
-#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 2 =
+#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 3 =
   ["Tier T0: 1 finding, 0 open.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
-#guard (lines (status "The second part of the text has no fault at all.")).drop 2 =
+#guard (lines (status "The second part of the text has no fault at all.")).drop 3 =
   ["Tier T0: 0 findings.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
 
@@ -119,8 +123,82 @@ def decided (status : String) : Json :=
 #guard (lines (respond (version text damaged))).filter (!·.startsWith "Tier") =
   ["Status of essay-0a1b@v001: 3 paragraphs, 23 words.",
    "Layer words: stale for p02; absent for p03.",
+   "Layer syntax: no annotation.",
    "Next: call doc_revise with the text of the draft. The next version has a current record " ++
    "for each paragraph."]
+
+/-! ## The syntax annotations of each reader -/
+
+/-- A text of three blocks. The last one is a code span: it has no word. -/
+def short : String := "It follows.\n\nSo what?\n\n`x`"
+
+/-- A row of a file with the columns ID, FORM, UPOS, HEAD and DEPREL. -/
+def line (id form upos head deprel : String) : String :=
+  "\t".intercalate [id, form, form, upos, "_", "_", head, deprel, "_", "_"]
+
+/-- The annotation of `It follows.` -/
+def follows : String :=
+  "\n".intercalate [line "1" "It" "PRON" "2" "nsubj", line "2" "follows" "NOUN" "0" "root",
+    line "3" "." "PUNCT" "2" "punct", ""]
+
+/-- The annotation of `So what?` -/
+def what : String :=
+  "\n".intercalate [line "1" "So" "ADV" "2" "advmod", line "2" "what" "PRON" "0" "root",
+    line "3" "?" "PUNCT" "2" "punct", ""]
+
+/-- The response for the text `short` with the annotations `annotations`: for each reader,
+the text for each paragraph. -/
+def annotated (annotations : List (String × List (String × String)))
+    (records : List (String × Json) := wordRecords short) : Json :=
+  respond (version short records ++ [("syntax", Json.mkObj (annotations.map fun (reader, texts) =>
+    (reader, Json.mkObj (texts.map fun (para, content) => (para, (content : Json))))))])
+
+/-- The state of the annotations of each paragraph of a response, as compact JSON. -/
+def syntaxStates (response : Json) : List (Option String) :=
+  ((response.getObjVal? "paras" >>= (·.getArr?)).toOption.getD #[]).toList.map fun para =>
+    (para.getObjVal? "layers" >>= (·.getObjVal? "syntax")).toOption.map (·.compress)
+
+/-- The lines of the text of a response about the layer of syntax. -/
+def syntaxLines (response : Json) : List String :=
+  (lines response).filter (·.startsWith "Layer syntax")
+
+-- A reader with a correct annotation of each paragraph that has a word.
+#guard syntaxStates (annotated [("s1", [("p01", follows), ("p02", what)])]) =
+  [some "{\"s1\":\"current\"}", some "{\"s1\":\"current\"}", some "{}"]
+#guard syntaxLines (annotated [("s1", [("p01", follows), ("p02", what)])]) =
+  ["Layer syntax of the reader s1: current for each paragraph."]
+-- With no gap in a layer, the open findings are next.
+#guard field (annotated [("s1", [("p01", follows), ("p02", what)])]) "next" = some "\"report\""
+
+-- An annotation of other words is stale, and a reader with an annotation has the state
+-- `absent` for each other paragraph. The readers are in the order of their names.
+#guard syntaxStates (annotated [("s1", [("p01", follows)]), ("parser", [("p02", follows)])]) =
+  [some "{\"parser\":\"absent\",\"s1\":\"current\"}", some "{\"parser\":\"stale\",\"s1\":\"absent\"}",
+   some "{}"]
+#guard syntaxLines (annotated [("s1", [("p01", follows)]), ("parser", [("p02", follows)])]) =
+  ["Layer syntax of the reader parser: stale for p02; absent for p01.",
+   "Layer syntax of the reader s1: absent for p02."]
+
+-- A gap in the layer of syntax comes before the open findings: the next call is for the
+-- first gap, in the order of the readers and then of the paragraphs.
+#guard field (annotated [("s1", [("p01", follows)]), ("parser", [("p02", follows)])]) "next" =
+  some "\"syntax_put\""
+#guard (lines (annotated [("s1", [("p01", follows)]), ("parser", [("p02", follows)])])).getLast? =
+  some ("Next: call syntax_put with the annotation of p01 by the reader parser. The reader " ++
+        "gave an annotation of other paragraphs, and not of this one.")
+#guard (lines (annotated [("s1", [("p01", follows), ("p02", follows)])])).getLast? =
+  some ("Next: call syntax_put with a new annotation of p02 by the reader s1. The annotation " ++
+        "of the workspace is stale: it is not a correct annotation of the words of the " ++
+        "paragraph.")
+-- A gap in the layer of the words comes first.
+#guard field (annotated [("s1", [("p01", follows)])] []) "next" = some "\"doc_revise\""
+
+-- A text that is not CoNLL-U text is a stale annotation too.
+#guard syntaxStates (annotated [("s1", [("p01", "1 It it PRON")])]) =
+  [some "{\"s1\":\"stale\"}", some "{\"s1\":\"absent\"}", some "{}"]
+-- A paragraph with no word has no layer of syntax: an annotation of it is not read.
+#guard syntaxStates (annotated [("s1", [("p01", follows), ("p02", what), ("p03", follows)])]) =
+  [some "{\"s1\":\"current\"}", some "{\"s1\":\"current\"}", some "{}"]
 
 /-! ## Rejections -/
 
@@ -133,6 +211,9 @@ def decided (status : String) : Json :=
 #guard code (respond (version text [("p01.words", Json.mkObj [])])) = some "bad-request"
 #guard code (respond (version text [("p09.words", Json.mkObj [("sha", "00")])])) =
   some "unknown-paragraph"
+-- An annotation must be for a paragraph of the version.
+#guard code (annotated [("s1", [("p09", follows)])]) = some "unknown-paragraph"
+#guard code (annotated [("Reader 1", [("p01", follows)])]) = some "bad-request"
 #guard ((respond (version text [("p09.words", Json.mkObj [("sha", "00")])])).getObjVal? "error" >>=
     (·.getObjValAs? String "message")).toOption =
   some ("The record \"p09.words\" is for the paragraph \"p09\", and the version has no such " ++

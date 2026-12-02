@@ -26,7 +26,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
 | `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
 | `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the stale syntax annotations; the findings |
-| `doc_status` | `doc` | the state of the layers of each paragraph; the number of findings and of open findings; the tool to call next |
+| `doc_status` | `doc` | the state of the layers of each paragraph: the record of the words, and the syntax annotation of each reader; the number of findings and of open findings; the tool to call next |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register. `put`: the record of the decisions |
@@ -171,6 +171,8 @@ An accepted annotation can have warnings and notes. They are findings of the doc
 | `SYN-LONG` | note | a sentence has more than 60 words: its annotation is less reliable |
 
 An accepted annotation replaces the earlier annotation of the paragraph by the same reader. `syntax_put` takes the handle of the last version only. A paragraph with no word, such as a paragraph that is one code span, has no annotation.
+
+`doc_status` says what is left to do. Its text has a line for each reader, for example `Layer syntax of the reader s1: stale for p02; absent for p03.` An annotation is `current` if it is a correct annotation of the words of its paragraph, and `stale` if it is not. The state `absent` means that the reader gave an annotation of other paragraphs and not of this one. While a reader has a paragraph with no current annotation, the next call that `doc_status` names is `syntax_put` for the first such paragraph.
 
 ## Rules for every tool
 

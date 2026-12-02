@@ -217,6 +217,13 @@ def staleLine (response : Json) : List String :=
 #guard named (carried "It follows.") "annotations" = [(some "s1", some "p01")]
 #guard field (carried "It follows.") "stale" = some "[]"
 
+-- A block with no word is no partner of a block of the version before: it is new, and it has
+-- no annotation.
+#guard field (carried "It follows.\n\n`So what?`") "paras" =
+  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"status\":\"unchanged\",\"words\":2}," ++
+        "{\"id\":\"p03\",\"kind\":\"para\",\"status\":\"new\",\"words\":0}]")
+#guard named (carried "It follows.\n\n`So what?`") "annotations" = [(some "s1", some "p01")]
+
 -- A version with no annotation.
 #guard field (response s!"{first}\n\n{second}" s!"{first}\n\n{second}") "annotations" = some "[]"
 #guard field (response s!"{first}\n\n{second}" s!"{first}\n\n{second}") "stale" = some "[]"

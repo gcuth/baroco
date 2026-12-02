@@ -47,6 +47,10 @@
           "description": "The record of layer L1 for one paragraph."
         }
       }
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version."
     }
   }
 }

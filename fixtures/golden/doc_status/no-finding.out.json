@@ -7,7 +7,8 @@
       "kind": "para",
       "words": 29,
       "layers": {
-        "words": "current"
+        "words": "current",
+        "syntax": {}
       }
     }
   ],
@@ -18,5 +19,5 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-bd0d@v001: 1 paragraph, 29 words.\nLayer words: current for each paragraph.\nTier T0: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier."
+  "text": "Status of doc-bd0d@v001: 1 paragraph, 29 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nTier T0: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier."
 }

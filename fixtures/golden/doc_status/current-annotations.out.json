@@ -1,0 +1,37 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c88b@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 4,
+      "layers": {
+        "words": "current",
+        "syntax": {
+          "s1": "current"
+        }
+      }
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 4,
+      "layers": {
+        "words": "current",
+        "syntax": {
+          "s1": "current"
+        }
+      }
+    }
+  ],
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 3,
+      "open": 3
+    }
+  ],
+  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader s1: current for each paragraph.\nTier T0: 3 findings, 3 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "next": "report"
+}

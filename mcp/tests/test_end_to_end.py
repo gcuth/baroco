@@ -344,8 +344,8 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
     assert first.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 3}]
     assert first.structured_content["next"] == "report"
     assert [para["layers"] for para in first.structured_content["paras"]] == [
-        {"words": "current"},
-        {"words": "current"},
+        {"words": "current", "syntax": {}},
+        {"words": "current", "syntax": {}},
     ]
     assert decided.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 0}]
     assert "next" not in decided.structured_content
@@ -355,6 +355,7 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
     assert block.text.splitlines() == [
         f"Status of {handle}: 2 paragraphs, 27 words.",
         "Layer words: absent for p02.",
+        "Layer syntax: no annotation.",
         "Tier T0: 3 findings, 0 open.",
         (
             "Next: call doc_revise with the text of the draft. The next version has a current "
@@ -758,6 +759,41 @@ async def test_doc_revise_takes_the_annotations_to_the_next_version(tmp_path: Pa
     assert "Stale annotations: parser for p02; s1 for p02." in block.text
     assert annotations(tmp_path, later) == before
     assert annotations(tmp_path, handle) == before
+
+
+async def test_doc_status_follows_the_annotations_of_a_reader(tmp_path: Path) -> None:
+    """The status has the state of the annotation of each paragraph for each reader.
+
+    A gap in the layer of syntax is the next call, until the reader gave a
+    correct annotation of each paragraph.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        none = await client.call_tool("doc_status", {"doc": handle})
+        put = {"doc": handle, "reader": "s1"}
+        await client.call_tool("syntax_put", put | {"para": "p01", "conllu": oracle.ANNOTATED})
+        partial = await client.call_tool("doc_status", {"doc": handle})
+        await client.call_tool("syntax_put", put | {"para": "p02", "conllu": oracle.RANGED})
+        complete = await client.call_tool("doc_status", {"doc": handle})
+        path = store.version_dir(tmp_path, handle) / "syntax" / "s1" / "p02.conllu"
+        path.write_text(oracle.UNSPLIT, encoding="utf-8")
+        edited = await client.call_tool("doc_status", {"doc": handle})
+    states = [
+        [para["layers"]["syntax"] for para in result.structured_content["paras"]]
+        for result in (none, partial, complete, edited)
+    ]
+    assert states == [
+        [{}, {}],
+        [{"s1": "current"}, {"s1": "absent"}],
+        [{"s1": "current"}, {"s1": "current"}],
+        [{"s1": "current"}, {"s1": "stale"}],
+    ]
+    calls = [result.structured_content["next"] for result in (none, partial, complete, edited)]
+    assert calls == ["report", "syntax_put", "report", "syntax_put"]
+    (block,) = partial.content
+    assert isinstance(block, TextContent)
+    assert "Layer syntax of the reader s1: absent for p02." in block.text.splitlines()
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

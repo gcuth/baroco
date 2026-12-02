@@ -17,6 +17,9 @@ validation says whether a stored annotation is a correct annotation of the
 words that the paragraph has now. If it is, the annotation is current, and
 its rows can take part in a check. If it is not, the annotation is stale: it
 is the annotation of other words, or a person changed the file.
+
+A paragraph with no word, such as a paragraph that is one code span, has no
+annotation. A file for such a paragraph is not read.
 -/
 
 namespace Baroco.Wire
@@ -49,12 +52,13 @@ def Annotation.toJson (annotation : Annotation) : Json :=
 
 /-- The annotations of the blocks `blocks`, each with its block: for each reader in the
 order of the names, the annotation of each block in the order of the blocks. An annotation
-of a paragraph that is not one of the blocks is not in the result. -/
+of a paragraph that is not one of the blocks is not in the result. A block with no word has
+no annotation, so an annotation of such a block is not in the result. -/
 def annotationsFor (blocks : List Block) (annotations : List Annotation) :
     List (Annotation × Block) :=
   let readers := ((annotations.map (·.reader)).eraseDups).mergeSort fun first second =>
     first ≤ second
-  readers.flatMap fun reader => blocks.filterMap fun block =>
+  readers.flatMap fun reader => (blocks.filter (!·.words.isEmpty)).filterMap fun block =>
     (annotations.find? fun annotation =>
       annotation.reader == reader && annotation.para == block.id).map (·, block)
 

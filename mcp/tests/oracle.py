@@ -2032,13 +2032,77 @@ NEXT_CALLS = {
 """The text about the call to make next, by the name of the tool."""
 
 
-def doc_status(
-    handle: str, draft: Draft, lexicon: Json, log: list[Json], stored: Json | None = None
+def gaps(states: Mapping[str, str]) -> str:
+    """Return the words about a layer for a line of text.
+
+    `states` holds the state of the layer for each paragraph. The words name
+    the paragraphs of each state that is not `current`.
+    """
+    faulty = [
+        f"{state} for {', '.join(para for para, value in states.items() if value == state)}"
+        for state in ("stale", "absent")
+        if state in states.values()
+    ]
+    return "; ".join(faulty) or "current for each paragraph"
+
+
+def syntax_states(
+    annotations: Mapping[str, Mapping[str, str]], records: list[Json]
+) -> dict[str, dict[str, str]]:
+    """Return the state of the layer of syntax of a version.
+
+    The result has, for each reader with an annotation, in the order of the
+    names, the state of the annotation of each paragraph that has a word. A
+    paragraph with no word has no annotation.
+    """
+    with_words = [record for record in records if record["words"]]
+    states: dict[str, dict[str, str]] = {}
+    for reader in sorted(annotations):
+        texts = annotations[reader]
+        if any(record["para"] in texts for record in with_words):
+            states[reader] = {
+                record["para"]: "absent"
+                if record["para"] not in texts
+                else "current"
+                if is_current(texts[record["para"]], record)
+                else "stale"
+                for record in with_words
+            }
+    return states
+
+
+def next_annotation(states: Mapping[str, Mapping[str, str]]) -> str | None:
+    """Return the text about the next call for the first annotation that is not current."""
+    for reader, found in states.items():
+        for para, state in found.items():
+            if state == "stale":
+                return (
+                    f"call syntax_put with a new annotation of {para} by the reader {reader}. "
+                    "The annotation of the workspace is stale: it is not a correct annotation "
+                    "of the words of the paragraph."
+                )
+            if state == "absent":
+                return (
+                    f"call syntax_put with the annotation of {para} by the reader {reader}. "
+                    "The reader gave an annotation of other paragraphs, and not of this one."
+                )
+    return None
+
+
+def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
+    handle: str,
+    draft: Draft,
+    lexicon: Json,
+    log: list[Json],
+    *,
+    stored: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
     `stored` holds the layer records of the request, by their names. With no
     such value, the request has the record of the words of each paragraph.
+    `annotations` are the syntax annotations of the version.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -2048,6 +2112,7 @@ def doc_status(
         record["para"]: "current" if stamps.get(record["para"]) == record["sha"] else "stale"
         for record in records
     } | {record["para"]: "absent" for record in records if record["para"] not in stamps}
+    readers = syntax_states(annotations or {}, records)
     waivers, faults = source_waivers(draft.source, draft.paras)
     every = with_source(
         style_findings(records, draft.paras, lexicon, PACKS, waivers),
@@ -2056,23 +2121,41 @@ def doc_status(
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
     version, _ = described(draft.source, records, {})
-    faulty = [
-        f"{state} for {', '.join(para for para, value in states.items() if value == state)}"
-        for state in ("stale", "absent")
-        if state in states.values()
-    ]
-    call = "doc_revise" if faulty else "report" if still_open else None
+    annotation = next_annotation(readers)
+    call: str | None
+    if any(state != "current" for state in states.values()):
+        call, advice = "doc_revise", NEXT_CALLS["doc_revise"]
+    elif annotation is not None:
+        call, advice = "syntax_put", annotation
+    else:
+        call = "report" if still_open else None
+        advice = NEXT_CALLS[call]
     counted = f", {still_open} open." if found else "."
     lines = [
         f"Status of {handle}: {size_of(version)}.",
-        f"Layer words: {'; '.join(faulty) or 'current for each paragraph'}.",
+        f"Layer words: {gaps(states)}.",
+        *(f"Layer syntax of the reader {reader}: {gaps(readers[reader])}." for reader in readers),
+        *([] if readers else ["Layer syntax: no annotation."]),
         f"Tier T0: {plural(len(found), 'finding')}{counted}",
-        f"Next: {NEXT_CALLS[call]}",
+        f"Next: {advice}",
     ]
     response: Json = {
         "schema": SCHEMA,
         "doc": handle,
-        "paras": [block | {"layers": {"words": states[block["id"]]}} for block in version["paras"]],
+        "paras": [
+            block
+            | {
+                "layers": {
+                    "words": states[block["id"]],
+                    "syntax": {
+                        reader: readers[reader][block["id"]]
+                        for reader in readers
+                        if block["id"] in readers[reader]
+                    },
+                }
+            }
+            for block in version["paras"]
+        ],
         "tiers": [{"tier": "T0", "findings": len(found), "open": still_open}],
         "text": "\n".join(lines),
     }
@@ -3471,6 +3554,29 @@ def revision(text: str, annotations: Json | None = None) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# The annotations of two readers: `s1` gave a correct annotation of the first paragraph and
+# an annotation of other words for the second one, and `parser` gave the second paragraph.
+SYNTAX_PARTIAL = {
+    "s1": {"p01": ANNOTATED, "p02": UNSPLIT},
+    "parser": {"p02": syntax.conllu_file(RANGED)},
+}
+
+
+def status_request(annotations: Json | None = None) -> Json:
+    """Return a request of `doc_status` for the first version of the draft of the syntax cases."""
+    _, records = layers(SYNTAX_DRAFT.source, SYNTAX, SYNTAX_DRAFT.splits)
+    request: Json = {
+        "schema": SCHEMA,
+        "doc": SYNTAX_VERSION.handle,
+        "source": SYNTAX_DRAFT.source,
+        "blocks": SYNTAX_VERSION.record,
+        "lexicon": SYNTAX_LEXICON,
+        "log": SYNTAX_LOG,
+        "records": {f"{record['para']}.words": record for record in records},
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 # Spaces in the place of tabs, a head that is no number, an id that is no number, a range
 # with no row for its last id, and features with no value.
 NOT_CONLLU = conllu(
@@ -3717,11 +3823,49 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("doc_status", "stale-and-absent-records"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_DAMAGED),
-            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, TWO_DAMAGED),
+            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, stored=TWO_DAMAGED),
         ),
         ("doc_status", "no-records"): (
             version(LOUDER, doc=TWO_HANDLE),
-            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, [], {}),
+            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, [], stored={}),
+        ),
+        ("doc_status", "annotations-of-two-readers"): (
+            status_request(SYNTAX_PARTIAL),
+            doc_status(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                annotations=SYNTAX_PARTIAL,
+            ),
+        ),
+        ("doc_status", "stale-annotation"): (
+            status_request({"s1": SYNTAX_PARTIAL["s1"]}),
+            doc_status(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                annotations={"s1": SYNTAX_PARTIAL["s1"]},
+            ),
+        ),
+        ("doc_status", "current-annotations"): (
+            status_request({"s1": SYNTAX_STORED["s1"]}),
+            doc_status(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                annotations={"s1": SYNTAX_STORED["s1"]},
+            ),
+        ),
+        ("doc_status", "annotation-of-an-unknown-paragraph"): (
+            status_request({"s1": {"p03": ANNOTATED}}),
+            rejected(
+                "unknown-paragraph",
+                'The annotation "syntax.s1.p03" is for the paragraph "p03", and the version has '
+                "no such paragraph. The paragraphs are: p01, p02.",
+            ),
         ),
         ("doc_status", "no-handle"): (
             version(LOUDER, records=TWO_WORDS),

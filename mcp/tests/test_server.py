@@ -470,6 +470,20 @@ async def test_syntax_put_stores_nothing_for_a_rejected_annotation(
     assert len(store.load_log(workspace, handle)) == 1
 
 
+async def test_doc_status_sends_the_annotations_of_the_version(stub: Stub, workspace: Path) -> None:
+    """The request of `doc_status` has the annotations of each reader, and writes nothing."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "first"})
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        result = await client.call_tool("doc_status", {"doc": handle})
+    request = result.structured_content["request"]
+    assert request["syntax"] == {"s1": {"p01": "first"}}
+    assert (request["doc"], request["records"]) == (handle, {})
+    assert len(store.load_log(workspace, handle)) == 1
+
+
 # A stand-in for `baroco` that makes the second version of the document of `OPEN`.
 REVISE = """
 import json, sys

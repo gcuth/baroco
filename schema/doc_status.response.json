@@ -44,10 +44,11 @@
             "$ref": "urn:baroco:schema:common#/$defs/count"
           },
           "layers": {
-            "description": "The state of each layer record of the paragraph.",
+            "description": "The state of each layer of the paragraph.",
             "type": "object",
             "required": [
-              "words"
+              "words",
+              "syntax"
             ],
             "additionalProperties": false,
             "properties": {
@@ -58,6 +59,20 @@
                   "stale",
                   "absent"
                 ]
+              },
+              "syntax": {
+                "description": "The state of the syntax annotation of the paragraph for each reader who gave an annotation of a paragraph of the version, by the name of the reader. `current`: the annotation is a correct annotation of the words of the paragraph. `stale`: it is not, so it takes no part in a check. `absent`: the reader gave no annotation of this paragraph. A paragraph with no word has no annotation, so its object is empty.",
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:baroco:schema:common#/$defs/reader"
+                },
+                "additionalProperties": {
+                  "enum": [
+                    "current",
+                    "stale",
+                    "absent"
+                  ]
+                }
               }
             }
           }
@@ -94,9 +109,10 @@
       }
     },
     "next": {
-      "description": "The tool to call next, if there is one. `doc_revise`: a layer is stale or absent, and the next version has a current record for each paragraph. `report`: a finding is open.",
+      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `report`: a finding is open.",
       "enum": [
         "doc_revise",
+        "syntax_put",
         "report"
       ]
     },

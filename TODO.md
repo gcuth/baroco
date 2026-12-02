@@ -188,7 +188,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.8** (v0.48.1) Ten malformed files in `fixtures/syntax/malformed`, each with the expected check and word numbers: `syntax_put` rejects each.
 - [x] **M2.9** (v0.49.0) Tool `syntax_put`: storage in `syntax/<reader>/pNN.conllu` (D36), only for the last version; the same content twice changes nothing.
 - [x] **M2.10** (v0.50.0) `doc_revise` carries the annotations of the paragraphs that the next version keeps, and names the annotations that are stale: those that are not correct annotations of the new words.
-- [ ] **M2.11** `doc_status`: the state of the annotation of each paragraph for each reader, and the call to make next.
+- [x] **M2.11** (v0.51.0) `doc_status`: the state of the annotation of each paragraph for each reader, and the call to make next.
 - [ ] **M2.12** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
 - [ ] **M2.13** The style rules read the syntax layer: the sentences of an annotation replace the provisional split; a finding names the reader on whose annotation it rests; the warnings and the notes of the annotations are current findings of tier T1.
 - [ ] **M2.14** `lemma/UPOS` keys of the lexicon become active.

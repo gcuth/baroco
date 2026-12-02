@@ -41,6 +41,8 @@ deriving instance DecidableEq for Except
 -- paragraphs of the document.
 #guard decoded "{\"s1\": {\"p02\": \"b\", \"p01\": \"a\"}, \"parser\": {\"p01\": \"c\"}}" =
   .ok [("parser", "p01", "c"), ("s1", "p01", "a"), ("s1", "p02", "b")]
+-- The annotation of a paragraph with no word is not read.
+#guard decoded "{\"s1\": {\"p03\": \"b\", \"p01\": \"a\"}}" = .ok [("s1", "p01", "a")]
 -- A request with no field, and a reader with no annotation.
 #guard decoded "null" = .ok [] && decoded "{}" = .ok [] && decoded "{\"s1\": {}}" = .ok []
 
@@ -77,6 +79,8 @@ def kept (ids : List Nat) (annotations : List Annotation) : List (String × Stri
 -- An annotation of no block is not in the result, and each annotation is with its block.
 #guard kept [2, 1] [note "s2" 2, note "s1" 3, note "s1" 2, note "s1" 1] =
   [("s1", "p01"), ("s1", "p02"), ("s2", "p02")]
+-- A block with no word has no annotation.
+#guard kept [1, 2, 3] [note "s1" 3, note "s1" 1] = [("s1", "p01")]
 #guard kept [1, 2, 3] [] = [] && kept [] [note "s1" 1] = []
 
 /-! ## The rows of an annotation -/

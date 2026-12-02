@@ -1,5 +1,5 @@
 import Baroco.Command.Version
-import Baroco.Wire.Document
+import Baroco.Wire.Annotations
 import Baroco.Wire.Lexicon
 
 /-!
@@ -14,7 +14,17 @@ record of the words of a paragraph has the stamp of the text of the
 paragraph. A record with another stamp is stale: it is the record of another
 text, and it takes no part in a check.
 
-This build has the layers of blocks and of words, and the checks of tier T0.
+A syntax annotation of a paragraph is the work of a reader, and it has no
+stamp. It is current if it is a correct annotation of the words of the
+paragraph, and stale if it is not. A reader who gave an annotation of some
+paragraph has the state `absent` for each other paragraph with a word.
+
+A gap in a layer comes before the findings: the next call is `doc_revise` for
+a record of the words that is not current, then `syntax_put` for an annotation
+of a reader that is not current, then `report` for an open finding.
+
+This build has the layers of blocks, of words and of syntax, and the checks of
+tier T0.
 -/
 
 namespace Baroco.Command
@@ -70,26 +80,53 @@ private def wordsState (stamps : List (ParaId × String)) (block : Block) : Laye
   | none => .absent
   | some stamp => if stamp == Wire.sha256Chars block.text then .current else .stale
 
-/-- The line of text about the layer of the words: the paragraphs of each state that is not
-`current`, or the statement that each paragraph has a current record. -/
-private def layerLine (states : List (ParaId × LayerState)) : String :=
+/-- The line of text about a layer with the name `label`: the paragraphs of each state that
+is not `current`, or the statement that each paragraph has a current record. -/
+private def layerLine (label : String) (states : List (ParaId × LayerState)) : String :=
   let named (state : LayerState) : List String :=
     match (states.filter (·.2 == state)).map (·.1.toString) with
     | [] => []
     | ids => [s!"{state.name} for {", ".intercalate ids}"]
   match named .stale ++ named .absent with
-  | [] => "Layer words: current for each paragraph."
-  | faults => s!"Layer words: {"; ".intercalate faults}."
+  | [] => s!"{label}: current for each paragraph."
+  | faults => s!"{label}: {"; ".intercalate faults}."
+
+/-- The state of the layer of syntax: for each reader with an annotation, in the order of
+the names, the state of the annotation of each block that has a word. `stored` holds the
+annotations of the version. -/
+private def syntaxStates (stored : List Wire.Annotation) (blocks : List Block) :
+    List (String × List (ParaId × LayerState)) :=
+  ((stored.map (·.reader)).eraseDups).map fun reader =>
+    (reader, (blocks.filter (!·.words.isEmpty)).map fun block =>
+      (block.id,
+       match stored.find? fun annotation =>
+          annotation.reader == reader && annotation.para == block.id with
+       | none => .absent
+       | some annotation => if (annotation.rows block).isSome then .current else .stale))
+
+/-- The lines of text about the layer of syntax: one line for each reader, or one line that
+says that the version has no annotation. -/
+private def syntaxLines (readers : List (String × List (ParaId × LayerState))) : List String :=
+  if readers.isEmpty then ["Layer syntax: no annotation."]
+  else readers.map fun (reader, states) => layerLine s!"Layer syntax of the reader {reader}" states
+
+/-- The first annotation that is not current, in the order of the readers and then of the
+paragraphs: the reader, the paragraph and the state. -/
+private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
+    Option (String × ParaId × LayerState) :=
+  readers.findSome? fun (reader, states) =>
+    (states.find? (·.2 != .current)).map fun (para, state) => (reader, para, state)
 
 /-- The subcommand `doc_status`. -/
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("doc" :: "lexicon" :: "log" :: "records" :: Wire.documentFields)
+    ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
   let stamps ← wordStamps fields document
+  let readers := syntaxStates (← fields.annotations document) document.blocks
   let version : NewVersion := {
     handle, source := document.source, parts := document.parts, lastId := document.lastId }
   let run := Wire.StyleRun.withSource {
@@ -104,20 +141,33 @@ def docStatus : Wire.Handler := fun request => do
     if states.any (·.2 != .current) then
       (some "doc_revise", "call doc_revise with the text of the draft. The next version has " ++
         "a current record for each paragraph.")
+    else if let some (reader, para, state) := syntaxGap readers then
+      (some "syntax_put",
+       if state == .stale then
+         s!"call syntax_put with a new annotation of {para} by the reader {reader}. The " ++
+         "annotation of the workspace is stale: it is not a correct annotation of the words " ++
+         "of the paragraph."
+       else
+         s!"call syntax_put with the annotation of {para} by the reader {reader}. The reader " ++
+         "gave an annotation of other paragraphs, and not of this one.")
     else if stillOpen > 0 then
       (some "report", "call report to read each finding. Then record each decision with " ++
         "finding_set, or revise the draft and call doc_revise.")
     else (none, "no call. No finding is open, and this build has no check of a later tier.")
   let text :=
-    [s!"Status of {handle}: {version.size}.", layerLine states,
-     s!"Tier T0: {counted total "finding"}" ++
+    [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
+    syntaxLines readers ++
+    [s!"Tier T0: {counted total "finding"}" ++
        (if total == 0 then "." else s!", {stillOpen} open."),
      s!"Next: {next.2}"]
   pure <| Json.mkObj <|
     [("doc", (handle.toString : Json)),
      ("paras", Json.arr (version.counts.map fun (block, count) =>
         Json.mkObj [("id", block.id.toString), ("kind", block.kind.name), ("words", count),
-          ("layers", Json.mkObj [("words", (wordsState stamps block).name)])]).toArray),
+          ("layers", Json.mkObj
+            [("words", ((wordsState stamps block).name : Json)),
+             ("syntax", Json.mkObj (readers.filterMap fun (reader, found) =>
+                (found.lookup block.id).map fun state => (reader, (state.name : Json))))])]).toArray),
      ("tiers", Json.arr #[Json.mkObj
         [("tier", "T0"), ("findings", total), ("open", stillOpen)]]),
      ("text", "\n".intercalate text)] ++
