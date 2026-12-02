@@ -122,6 +122,27 @@ def wordForms (text : String) : List String := (words (tokenize text.toList)).ma
 -- A token gives two words at most.
 #guard wordForms "I'd've" = ["I'd", "'ve"]
 
+/-! ## The key of a form -/
+
+/-- `cutting-edge` with the non-breaking hyphen, and `well-known` with the hyphen. -/
+def hyphened : List String :=
+  ["Cutting" ++ String.singleton (Char.ofNat 0x2011) ++ "edge",
+   "well" ++ String.singleton (Char.ofNat 0x2010) ++ "known"]
+
+#guard formKey "Here" = "here" && formKey "IT'S" = "it's"
+-- Each apostrophe is the typewriter apostrophe, and each hyphen is the hyphen-minus.
+#guard formKey "’s" = "'s" && formKey "N’T" = "n't" && formKey "O’Brien" = "o'brien"
+#guard hyphened.map formKey = ["cutting-edge", "well-known"]
+-- Only an ASCII letter changes its case.
+#guard formKey "Naïve" = "naïve" && formKey "École" = "École"
+-- A form of one character keeps its character: a quotation mark alone is not an apostrophe.
+#guard formKey "’" = "’" && formKey (String.singleton (Char.ofNat 0x2010)) ≠ "-"
+#guard formKey "A" = "a" && formKey "I" = "i"
+-- A key is its own key.
+#guard ["here", "'s", "cutting-edge", "—", "3.14", "", "’", "---"].all fun form =>
+  formKey form = form
+#guard (words (tokenize "Don’t".toList)).map (·.key) = ["do", "n't"]
+
 /-- The index, the token and the byte offsets of each word of a text. -/
 def wordPlaces (text : String) : List (Nat × Nat × Nat × Nat) :=
   (words (tokenize text.toList)).map fun word => (word.index, word.token, word.start, word.stop)

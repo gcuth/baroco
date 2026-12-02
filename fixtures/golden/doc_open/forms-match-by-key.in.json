@@ -1,0 +1,25 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "suspense": [
+          [
+            "here",
+            "'s",
+            "the",
+            "thing"
+          ]
+        ],
+        "hype": [
+          "cutting-edge"
+        ],
+        "stock": [
+          "école"
+        ]
+      }
+    }
+  },
+  "text": "Here’s the thing: a cutting\u2011edge ÉCOLE.\n"
+}

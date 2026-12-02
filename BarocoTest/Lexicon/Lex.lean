@@ -42,6 +42,15 @@ def sample : Lexicon :=
 #guard !sample.has "stock" "delves" && !sample.has "stock" "tapestry"
 #guard !sample.has "nothing" "delve"
 
+/-- A lexicon with a clitic, a compound and the register of a name with an apostrophe. -/
+def keyed : Lexicon :=
+  { classes := [("hype", ["cutting-edge", "'s"])], register := [("o'brien", .proper)] }
+
+-- A form is compared by its key: each apostrophe and each hyphen is the one of the lexicon.
+#guard keyed.has "hype" "’S" && keyed.has "hype" "'s"
+#guard keyed.has "hype" ("Cutting" ++ String.singleton (Char.ofNat 0x2011) ++ "Edge")
+#guard keyed.registerOf "O’Brien" = some .proper && keyed.registerOf "O'BRIEN" = some .proper
+
 /-! ## Kinds of members -/
 
 /-- A lexicon with the three kinds of members in one class. -/
@@ -132,14 +141,24 @@ def dropping : Lexicon := { classes := [], drops := [("stock", .form "robust")] 
 
 /-! ## Documents that do not have the form -/
 
+/-- What a form is, in the text of a rejection. -/
+def formRule : String :=
+  "a form in lower case with no space and no \"/\", and with \"'\" for each apostrophe and " ++
+  "\"-\" for each hyphen in a word"
+
+/-- The rejection of a member of a class that is a string. -/
+def memberRule (path : String) : String :=
+  "The field \"" ++ path ++ "\" must be " ++ formRule ++
+  ", or a lemma and a part of speech such as \"leverage/VERB\"."
+
 #guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, " ++
     "\"register\": {\"hume\": \"name\"}}") "null" "null") =
   .error ("The field \"lexicon.base.register.hume\" must be \"technical\", \"proper\", " ++
           "\"rare\" or \"plain\".")
 #guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, " ++
     "\"register\": {\"Hume\": \"proper\"}}") "null" "null") =
-  .error ("The field \"lexicon.base.register\" has the word \"Hume\". A word must be a form " ++
-          "in lower case with no space and no \"/\".")
+  .error ("The field \"lexicon.base.register\" has the word \"Hume\". A word must be " ++
+          formRule ++ ".")
 #guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, \"drop\": [\"robust\"]}")
     "null" "null") = .error "The field \"lexicon.base.drop\" must be an object."
 
@@ -151,25 +170,31 @@ def dropping : Lexicon := { classes := [], drops := [("stock", .form "robust")] 
   .error ("The field \"lexicon.base.cls\" has the class name \"Stock\". A class name must " ++
           "be lower-case words with hyphens between them, such as \"grand-noun\".")
 #guard decode (request (document "\"stock\": [\"Delve\"]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, " ++
-          "or a lemma and a part of speech such as \"leverage/VERB\".")
+  .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": [\"\"]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, " ++
-          "or a lemma and a part of speech such as \"leverage/VERB\".")
+  .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": [\"in fact\"]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, " ++
-          "or a lemma and a part of speech such as \"leverage/VERB\".")
+  .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": [\"leverage/verb\"]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, " ++
-          "or a lemma and a part of speech such as \"leverage/VERB\".")
+  .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": [\"a/b/c\"]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, " ++
-          "or a lemma and a part of speech such as \"leverage/VERB\".")
+  .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": [[\"alone\"]]") "null" "null") =
   .error "The field \"lexicon.base.cls.stock[0]\" must be a list of two forms or more."
 #guard decode (request (document "\"stock\": [[\"it\", \"Is\"]]") "null" "null") =
-  .error ("The field \"lexicon.base.cls.stock[0][1]\" must be a form in lower case with no " ++
-          "space and no \"/\".")
+  .error ("The field \"lexicon.base.cls.stock[0][1]\" must be " ++ formRule ++ ".")
+-- A form with the right single quotation mark or with another hyphen is not a key.
+#guard decode (request (document "\"stock\": [\"o’clock\"]") "null" "null") =
+  .error (memberRule "lexicon.base.cls.stock[0]")
+#guard decode (request (document "\"stock\": [[\"here\", \"’s\"]]") "null" "null") =
+  .error ("The field \"lexicon.base.cls.stock[0][1]\" must be " ++ formRule ++ ".")
+-- A mark of one character is a key: the right single quotation mark can be a member.
+#guard (decode (request (document "\"decor\": [\"’\", \"—\"]") "null" "null")).isOk
+-- A no-break space is a space.
+#guard decode (request (document ("\"stock\": [\"in" ++ String.singleton (Char.ofNat 0xA0) ++
+    "fact\"]")) "null" "null") = .error (memberRule "lexicon.base.cls.stock[0]")
+#guard decode (request (document ("\"stock\": [\"well" ++ String.singleton (Char.ofNat 0x2010) ++
+    "known\"]")) "null" "null") = .error (memberRule "lexicon.base.cls.stock[0]")
 #guard decode (request (document "\"stock\": \"delve\"") "null" "null") =
   .error "The field \"lexicon.base.cls.stock\" must be a list."
 #guard decode (request (document "") (document "\"hype\": [3]") "null") =

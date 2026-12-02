@@ -69,6 +69,22 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 #guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
 #guard startsWith [] []
 
+/-! ## A form matches by its key -/
+
+/-- The spans of the hits of the class `suspense` in a text, where `here's the thing` and
+`cutting-edge` are members. -/
+def keyedHits (text : String) : List (Nat × Nat) :=
+  let lexicon : Lexicon :=
+    { classes := [("suspense", [.phrase ["here", "'s", "the", "thing"], .form "cutting-edge"])] }
+  (lexical "suspense" (Doc.of (segment text.toList) lexicon)).map fun hit =>
+    (hit.span.start, hit.span.stop)
+
+#guard keyedHits "Here's the thing." = [(0, 4)]
+-- The right single quotation mark is an apostrophe, and the non-breaking hyphen is a hyphen.
+#guard keyedHits "HERE’S THE THING." = [(0, 4)]
+#guard keyedHits ("A cutting" ++ String.singleton (Char.ofNat 0x2011) ++ "edge idea.") = [(1, 2)]
+#guard keyedHits "Here is the thing." = []
+
 /-! ## The exemption of a technical use -/
 
 /-- A document where `framework` is a grand noun, with the register `register` if there is one. -/

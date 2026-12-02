@@ -1,3 +1,5 @@
+import Baroco.Source.Token
+
 /-!
 # The lexicon
 
@@ -8,6 +10,11 @@ A member of a class is one of three kinds: a form in lower case; a multiword
 entry, which is a list of forms; or a lemma with a part of speech, such as
 `leverage/VERB`. An entry with a part of speech applies only when a syntax
 annotation gives lemmas and parts of speech.
+
+The lexicon writes each form as its key (`Source.formKey`): ASCII letters in
+lower case and, in a form of two characters or more, the typewriter apostrophe
+and the hyphen-minus. A word of a text is compared by the key of its form, so
+`Here’s` matches `here` and `'s`.
 
 Three lexicon documents merge: the base lexicon holds the closed classes for
 every text, the house lexicon holds the additions of the owner, and the local
@@ -23,9 +30,9 @@ namespace Baroco
 
 /-- A member of a class of the lexicon. -/
 inductive Member where
-  /-- A form in lower case, such as `delve`. -/
+  /-- The key of a form, such as `delve`. -/
   | form (form : String)
-  /-- A multiword entry: forms in lower case that follow each other in the text. -/
+  /-- A multiword entry: keys of forms that follow each other in the text. -/
   | phrase (forms : List String)
   /-- A lemma with a part of speech, such as `leverage/VERB`. -/
   | tagged (lemma upos : String)
@@ -69,7 +76,7 @@ def Register.parse (name : String) : Option Register := Register.all.find? (·.t
 structure Lexicon where
   /-- The classes, each with its name and its members. -/
   classes : List (String × List Member)
-  /-- The register of each word that has one. A word is a form in lower case. -/
+  /-- The register of each word that has one. A word is the key of a form. -/
   register : List (String × Register) := []
   /-- The drops: each names a class and a member that is not in the class any more. -/
   drops : List (String × Member) := []
@@ -96,9 +103,9 @@ def phrases (lexicon : Lexicon) (name : String) : List (List String) :=
     | .phrase forms => some forms
     | _ => none
 
-/-- Is `form` a member of the class `name`? The form is compared in lower case. -/
+/-- Is `form` a member of the class `name`? The form is compared by its key. -/
 def has (lexicon : Lexicon) (name form : String) : Bool :=
-  (lexicon.members name).contains form.toLower
+  (lexicon.members name).contains (Source.formKey form)
 
 /-- The number of entries with a part of speech. Without a syntax annotation, these entries
 do not apply. -/
@@ -118,9 +125,9 @@ private def addClass (classes : List (String × List Member)) (name : String)
     classes.map fun (other, members) => (other, if other == name then union members more else members)
   else classes ++ [(name, union [] more)]
 
-/-- The register of a word, compared in lower case. -/
+/-- The register of a word, compared by its key. -/
 def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
-  lexicon.register.lookup form.toLower
+  lexicon.register.lookup (Source.formKey form)
 
 /-- The classes without the dropped members. -/
 private def withoutDropped (classes : List (String × List Member))

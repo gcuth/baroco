@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space, or a lemma and a part of speech such as \"leverage/VERB\"."
+    "message": "The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space and no \"/\", and with \"'\" for each apostrophe and \"-\" for each hyphen in a word, or a lemma and a part of speech such as \"leverage/VERB\"."
   }
 }

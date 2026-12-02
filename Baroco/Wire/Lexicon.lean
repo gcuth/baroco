@@ -20,9 +20,15 @@ namespace Baroco.Wire
 private def isClassName (name : String) : Bool :=
   !name.isEmpty && (name.splitOn "-").all fun word => !word.isEmpty && word.all Char.isLower
 
-/-- Is `text` a form: in lower case, with no whitespace and no `/`? -/
+/-- Is `text` a form as the lexicon writes it: the key of a form, with no whitespace and no
+`/`? -/
 private def isForm (text : String) : Bool :=
-  !text.isEmpty && text == text.toLower && text.all fun c => !c.isWhitespace && c != '/'
+  !text.isEmpty && text == Source.formKey text && text.all fun c => !Source.isSpace c && c != '/'
+
+/-- What a form is, for the text of a rejection. -/
+private def formRule : String :=
+  "a form in lower case with no space and no \"/\", and with \"'\" for each apostrophe and " ++
+  "\"-\" for each hyphen in a word"
 
 /-- The parts of speech: the 17 tags of Universal Dependencies. -/
 def partsOfSpeech : List String :=
@@ -32,8 +38,7 @@ def partsOfSpeech : List String :=
 /-- The form at a cursor. -/
 private def form (cursor : Cursor) : Decoded String := do
   let text ← cursor.string
-  if isForm text then pure text
-  else cursor.mustBe "a form in lower case with no space and no \"/\""
+  if isForm text then pure text else cursor.mustBe formRule
 
 /-- The member of a class at a cursor: a form, a lemma with a part of speech, or a list of
 two forms or more. -/
@@ -54,9 +59,7 @@ private def entry (cursor : Cursor) : Decoded Member :=
 where
   /-- The rejection for a string that is not a member of a class. -/
   rejectEntry {α : Type} : Decoded α :=
-    cursor.mustBe <|
-      "a form in lower case with no space, or a lemma and a part of speech such as " ++
-      "\"leverage/VERB\""
+    cursor.mustBe s!"{formRule}, or a lemma and a part of speech such as \"leverage/VERB\""
 
 /-- The classes in the object at a cursor. -/
 private def classes (cursor : Cursor) : Decoded (List (String × List Member)) :=
@@ -77,8 +80,7 @@ private def registers (cursor : Cursor) : Decoded (List (String × Register)) :=
       let place : Cursor := { path := s!"{cursor.path}.{word}", value }
       unless isForm word do
         throw <| badRequest <|
-          s!"The field \"{cursor.path}\" has the word \"{word}\". A word must be a form in " ++
-          "lower case with no space and no \"/\"."
+          s!"The field \"{cursor.path}\" has the word \"{word}\". A word must be {formRule}."
       let some register := Register.parse (← place.string)
         | place.mustBe "\"technical\", \"proper\", \"rare\" or \"plain\""
       pure (word, register)

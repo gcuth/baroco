@@ -24,10 +24,10 @@
       }
     },
     "register": {
-      "description": "The register of a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives to a word.",
+      "description": "The register of a word, which is the key of a form: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives to a word.",
       "type": "object",
       "propertyNames": {
-        "pattern": "^[^\\sA-Z/]+$"
+        "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
       },
       "additionalProperties": {
         "enum": [
@@ -84,23 +84,23 @@
       "items": {
         "oneOf": [
           {
-            "description": "A form in lower case.",
+            "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
             "type": "string",
-            "pattern": "^[^\\sA-Z/]+$"
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
           },
           {
             "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
             "type": "string",
-            "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
           },
           {
             "description": "A multiword member: forms that follow each other in the text.",
             "type": "array",
             "minItems": 2,
             "items": {
-              "description": "A form in lower case.",
+              "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
               "type": "string",
-              "pattern": "^[^\\sA-Z/]+$"
+              "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
             }
           }
         ]
@@ -109,23 +109,23 @@
     "member": {
       "oneOf": [
         {
-          "description": "A form in lower case.",
+          "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
           "type": "string",
-          "pattern": "^[^\\sA-Z/]+$"
+          "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
         },
         {
           "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
           "type": "string",
-          "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
+          "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
         },
         {
           "description": "A multiword member: forms that follow each other in the text.",
           "type": "array",
           "minItems": 2,
           "items": {
-            "description": "A form in lower case.",
+            "description": "The key of a form: lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen.",
             "type": "string",
-            "pattern": "^[^\\sA-Z/]+$"
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
           }
         }
       ]

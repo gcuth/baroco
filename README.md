@@ -132,6 +132,8 @@ A word class is data. `lexicon/base.json` holds the closed classes for every tex
 | a multiword member | `["it", "is", "worth", "noting"]` | matches words with these forms that follow each other in one paragraph |
 | a lemma and a part of speech | `"leverage/VERB"` | applies only with a syntax annotation; without one, each response counts these members in `inactive_entries` |
 
+A lexicon document writes a form as its key: ASCII letters in lower case, the apostrophe `'` and the hyphen `-`. A word of a text is compared by the key of its form. Thus `Here’s`, with the right single quotation mark, matches `here` and `'s`, and a compound with a non-breaking hyphen matches the member with `-`. A letter outside ASCII keeps its case, so `École` does not match `école`. A mark of one character is its own key: the member `’` of the class `decor` matches only that mark.
+
 A later document removes a member from a class only with `drop`: `{"drop": {"stock": ["robust"]}}`. Each report lists the drops under "Lexicon overrides", so an override cannot be silent.
 
 `register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives.

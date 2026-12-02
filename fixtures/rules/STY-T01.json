@@ -44,6 +44,20 @@
       ]
     },
     {
+      "name": "with the right single quotation mark",
+      "text": "Here’s the thing: it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Here’s the thing"
+        }
+      ]
+    },
+    {
       "name": "a plain statement",
       "text": "Here is the proof.",
       "hits": []

@@ -1,0 +1,329 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-6f57@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 7
+    }
+  ],
+  "text": "Opened doc-6f57@v001: 1 paragraph, 7 words.\np01: 7 words\nStyle: 2 findings from 15 rules.\nF-0001 STY-T01 error p01 [0, 4): False suspense: \"Here’s the thing\" (class suspense).\nF-0002 STY-T09 error p01 [6, 7): Hype or filler: \"cutting\u2011edge\" (class hype).",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "6f57c941932c2e1c6e25e5a54b92824bcdceeb8f06a182a3cd1621e9f0370822",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 44,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "61f0c7bcbb10d310ce366c1eb8dfa085e97d624e49799f381b571b67227a7941",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Here’s",
+          "start": 0,
+          "end": 8
+        },
+        {
+          "i": 1,
+          "form": "the",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "thing",
+          "start": 13,
+          "end": 18
+        },
+        {
+          "i": 3,
+          "form": ":",
+          "start": 18,
+          "end": 19
+        },
+        {
+          "i": 4,
+          "form": "a",
+          "start": 20,
+          "end": 21
+        },
+        {
+          "i": 5,
+          "form": "cutting\u2011edge",
+          "start": 22,
+          "end": 36
+        },
+        {
+          "i": 6,
+          "form": "ÉCOLE",
+          "start": 37,
+          "end": 43
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 43,
+          "end": 44
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Here"
+        },
+        {
+          "w": 1,
+          "tok": 0,
+          "form": "’s"
+        },
+        {
+          "w": 2,
+          "tok": 1,
+          "form": "the"
+        },
+        {
+          "w": 3,
+          "tok": 2,
+          "form": "thing"
+        },
+        {
+          "w": 4,
+          "tok": 3,
+          "form": ":"
+        },
+        {
+          "w": 5,
+          "tok": 4,
+          "form": "a"
+        },
+        {
+          "w": 6,
+          "tok": 5,
+          "form": "cutting\u2011edge"
+        },
+        {
+          "w": 7,
+          "tok": 6,
+          "form": "ÉCOLE"
+        },
+        {
+          "w": 8,
+          "tok": 7,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "14d32bce7924666d",
+      "check": "STY-T01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "quote": "Here’s the thing",
+      "message": "False suspense: \"Here’s the thing\" (class suspense).",
+      "evidence": {
+        "rule": "False suspense",
+        "why": "class suspense"
+      },
+      "repairs": [
+        "State the point."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "de2f8d0bec802b80",
+      "check": "STY-T09",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "cutting\u2011edge",
+      "message": "Hype or filler: \"cutting\u2011edge\" (class hype).",
+      "evidence": {
+        "rule": "Hype or filler",
+        "why": "class hype"
+      },
+      "repairs": [
+        "Remove the words, or give the fact that they stand for."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "14d32bce7924666d",
+      "check": "STY-T01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "quote": "Here’s the thing",
+      "message": "False suspense: \"Here’s the thing\" (class suspense).",
+      "evidence": {
+        "rule": "False suspense",
+        "why": "class suspense"
+      },
+      "repairs": [
+        "State the point."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "de2f8d0bec802b80",
+      "check": "STY-T09",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "cutting\u2011edge",
+      "message": "Hype or filler: \"cutting\u2011edge\" (class hype).",
+      "evidence": {
+        "rule": "Hype or filler",
+        "why": "class hype"
+      },
+      "repairs": [
+        "Remove the words, or give the fact that they stand for."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

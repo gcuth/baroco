@@ -108,8 +108,28 @@ def clitics : List (List Char) :=
   [['n', '\'', 't'], ['\'', 's'], ['\'', 'r', 'e'], ['\'', 'v', 'e'], ['\'', 'l', 'l'],
    ['\'', 'd'], ['\'', 'm']]
 
-/-- The character that the clitic list uses for `c`: lower case, typewriter apostrophe. -/
-private def foldChar (c : Char) : Char := if isApostrophe c then '\'' else c.toLower
+/-- The character that word lists use for `c`: an ASCII letter in lower case, the typewriter
+apostrophe for each apostrophe, and the hyphen-minus for each hyphen. -/
+def foldChar (c : Char) : Char :=
+  if isApostrophe c then '\'' else if isHyphen c then '-' else c.toLower
+
+/--
+The key of a form: the form as a word list writes it.
+
+A word list, such as a class of the lexicon, writes a form with ASCII letters
+in lower case, with the typewriter apostrophe and with the hyphen-minus. Two
+forms with one key are one word for a word list. A letter outside ASCII keeps
+its case.
+
+A form of one character keeps its character: a right single quotation mark or
+a hyphen that stands alone is a mark of its own. The tokenizer joins an
+apostrophe or a hyphen to a word only between two word characters, so each
+longer form with one of them is a word or a clitic.
+-/
+def formKey (form : String) : String :=
+  match form.toList with
+  | [c] => String.singleton c.toLower
+  | chars => String.ofList (chars.map foldChar)
 
 /--
 The number of characters at the end of a token that are a word of their own, or 0 if the
@@ -137,6 +157,9 @@ structure Word where
   /-- The byte offset after the last byte of the word. -/
   stop : Nat
   deriving DecidableEq, Repr
+
+/-- The key of the form of a word. -/
+def Word.key (word : Word) : String := formKey word.form
 
 /-- The words of `tokens`, where the first word gets the number `index`. -/
 def wordsFrom (index : Nat) : List Token → List Word

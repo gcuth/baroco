@@ -11,12 +11,12 @@ namespace Baroco.Style
 
 open Baroco.Source
 
-/-- Do the words start with the forms `forms`, compared in lower case? -/
+/-- Do the words start with the forms `forms`? Each word is compared by its key. -/
 def startsWith (forms : List String) (words : List Word) : Bool :=
   match forms, words with
   | [], _ => true
   | _ :: _, [] => false
-  | form :: more, word :: rest => word.form.toLower == form && startsWith more rest
+  | form :: more, word :: rest => word.key == form && startsWith more rest
 
 /-- The hits of a class from the first of `words` on. A word gives a hit if its form is a
 member of the class, and for each multiword member that starts at the word. With

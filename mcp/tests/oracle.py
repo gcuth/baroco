@@ -34,7 +34,20 @@ class Draft:
 
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
-TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019-][^\W\d_]+)*|[^\w\s]")
+TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019\u2010\u2011-][^\W\d_]+)*|[^\w\s]")
+LEXICAL = re.compile(r"[^\W_]")
+"""A letter or a digit. A word with none is a punctuation mark."""
+LOWER = str.maketrans({chr(code): chr(code + 32) for code in range(ord("A"), ord("Z") + 1)})
+"""The ASCII capital letters, each with its small letter."""
+JOINERS = str.maketrans({"\u2019": "'", "\u2010": "-", "\u2011": "-"})
+"""The apostrophe and the hyphens that a word can have, each with the character of a key."""
+HIDDEN = ("\u00a0", "\u2010", "\u2011")
+"""The no-break space, the hyphen and the non-breaking hyphen: a fixture file escapes them."""
+FORM_RULE = (
+    'a form in lower case with no space and no "/", and with "\'" for each apostrophe and '
+    '"-" for each hyphen in a word'
+)
+MEMBER_RULE = f'{FORM_RULE}, or a lemma and a part of speech such as "leverage/VERB"'
 FINDING_LIMIT = 30
 SEVERITIES = ("error", "warn", "note")
 VERSION = "{{version}}"
@@ -173,6 +186,18 @@ def plural(count: int, noun: str) -> str:
     return f"{count} {noun}" + ("" if count == 1 else "s")
 
 
+def key(form: str) -> str:
+    """Return the key of a form: the form as a lexicon writes it.
+
+    The key has ASCII letters in lower case, the typewriter apostrophe for
+    the right single quotation mark, and the hyphen-minus for each other
+    hyphen. A letter outside ASCII keeps its case. A form of one character
+    keeps its character: a mark that stands alone is not a part of a word.
+    """
+    lowered = form.translate(LOWER)
+    return lowered if len(form) == 1 else lowered.translate(JOINERS)
+
+
 def lexicon_of(**classes: list[str]) -> Json:
     """Return the field `lexicon` of a request: a base document with the classes given."""
     return {"base": {"schema": SCHEMA, "cls": classes}}
@@ -272,9 +297,7 @@ def drops_of(lexicon: Json) -> list[Json]:
 
 def word_count(records: list[Json]) -> int:
     """Return the number of words of some paragraphs. A punctuation mark is not a word here."""
-    return sum(
-        1 for record in records for word in record["words"] if re.search(r"\w", word["form"])
-    )
+    return sum(1 for record in records for word in record["words"] if LEXICAL.search(word["form"]))
 
 
 def member_text(member: Any) -> str:  # noqa: ANN401
@@ -370,25 +393,25 @@ def hits_of(
 ) -> list[tuple[int, int, int]]:
     """Return the hits of a class in text order: the number of the paragraph and the span.
 
-    A word gives a hit if its form is a member of the class and is not in
-    `exempt`. A run of words gives a hit if it is a multiword member.
+    A word gives a hit if the key of its form is a member of the class and is
+    not in `exempt`. A run of words gives a hit if it is a multiword member.
     """
     members = members_of(lexicon, name)
     forms = {member for member in members if isinstance(member, str)}
     phrases: list[list[str]] = [member for member in members if isinstance(member, list)]
     hits: list[tuple[int, int, int]] = []
     for number, record in enumerate(records):
-        lower = [word["form"].lower() for word in record["words"]]
+        keys = [key(word["form"]) for word in record["words"]]
         spans = [
             (start, start + 1)
-            for start, form in enumerate(lower)
+            for start, form in enumerate(keys)
             if form in forms and form not in exempt
         ]
         spans += [
             (start, start + len(phrase))
-            for start in range(len(lower))
+            for start in range(len(keys))
             for phrase in phrases
-            if lower[start : start + len(phrase)] == phrase
+            if keys[start : start + len(phrase)] == phrase
         ]
         hits += [(number, start, stop) for start, stop in sorted(spans)]
     return hits
@@ -503,7 +526,7 @@ def doc_open(
     """Return the response of `doc_open`."""
     blocks, records = layers(source, paras, splits or {})
     counts = [
-        sum(1 for word in record["words"] if re.search(r"\w", word["form"])) for record in records
+        sum(1 for word in record["words"] if LEXICAL.search(word["form"])) for record in records
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
@@ -730,6 +753,20 @@ MIXED: Json = {
     }
 }
 TWO_DRAFT = Draft(TWO_SOURCE, TWO, TWO_SPLITS)
+# A text with the right single quotation mark, the non-breaking hyphen and a capital letter
+# outside ASCII. The lexicon writes its members as keys, so the first two match.
+KEYED = "Here\u2019s the thing: a cutting\u2011edge ÉCOLE."
+KEYED_SPLITS: Splits = {"p01": {0: ("Here", "\u2019s")}}
+KEYED_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "suspense": [["here", "'s", "the", "thing"]],
+            "hype": ["cutting-edge"],
+            "stock": ["école"],
+        },
+    }
+}
 TWO_HANDLE = "doc-56f3@v001"
 
 
@@ -765,6 +802,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "more-findings-than-the-limit"): (
             open_base | {"text": MANY},
             doc_open(MANY, None, [MANY], QUIET),
+        ),
+        ("doc_open", "forms-match-by-key"): (
+            {"schema": SCHEMA, "lexicon": KEYED_LEXICON, "text": KEYED + "\n"},
+            doc_open(KEYED + "\n", None, [KEYED], KEYED_LEXICON, KEYED_SPLITS),
         ),
         ("doc_open", "no-text"): (
             open_base | {"title": "Essay"},
@@ -866,9 +907,13 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "upper-case-form"): (
             version(lexicon_of(stock=["Follow"])),
             rejected(
-                "bad-request",
-                'The field "lexicon.base.cls.stock[0]" must be a form in lower case with no '
-                'space, or a lemma and a part of speech such as "leverage/VERB".',
+                "bad-request", f'The field "lexicon.base.cls.stock[0]" must be {MEMBER_RULE}.'
+            ),
+        ),
+        ("style_check", "apostrophe-not-of-a-key"): (
+            version(lexicon_of(stock=["o\u2019clock"])),
+            rejected(
+                "bad-request", f'The field "lexicon.base.cls.stock[0]" must be {MEMBER_RULE}.'
             ),
         ),
         ("style_check", "other-source"): (
@@ -1009,8 +1054,15 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
 
 
 def file_text(value: Json) -> str:
-    """Return the text of a fixture file for a JSON value."""
-    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+    """Return the text of a fixture file for a JSON value.
+
+    A character that looks like a space or like the hyphen-minus is written as
+    an escape, so that a reader of the file can see it.
+    """
+    text = json.dumps(value, indent=2, ensure_ascii=False)
+    for char in HIDDEN:
+        text = text.replace(char, f"\\u{ord(char):04x}")
+    return text + "\n"
 
 
 def write_golden() -> None:

@@ -1,5 +1,7 @@
 """The golden fixture files are the responses that the oracle describes."""
 
+import json
+
 import pytest
 
 from tests import oracle
@@ -132,3 +134,24 @@ def test_oracle_orders_the_findings_of_several_rules() -> None:
         (item["check"], item["quote"]) for item in exempt["findings"]
     ]
     assert len(exempt["findings"]) == len(response["findings"]) - 1
+
+
+def test_oracle_compares_a_form_by_its_key() -> None:
+    """Either apostrophe and each hyphen match; only an ASCII letter changes its case."""
+    assert oracle.key("Here") == "here"
+    assert oracle.key("\u2019S") == "'s"
+    assert oracle.key("Cutting\u2011Edge\u2010x") == "cutting-edge-x"
+    assert oracle.key("ÉCOLE") == "École"
+    assert oracle.key("\u2019") == "\u2019"
+    _, response = CASES["doc_open", "forms-match-by-key"]
+    assert [(item["check"], item["quote"]) for item in response["findings"]] == [
+        ("STY-T01", "Here\u2019s the thing"),
+        ("STY-T09", "cutting\u2011edge"),
+    ]
+
+
+def test_fixture_files_show_the_characters_that_look_like_others() -> None:
+    """A fixture file writes the hyphens that are not the hyphen-minus as escapes."""
+    text = oracle.file_text({"text": "a\u2011b\u2010c\u00a0d \u2019 é"})
+    assert text == '{\n  "text": "a\\u2011b\\u2010c\\u00a0d \u2019 é"\n}\n'
+    assert json.loads(text) == {"text": "a\u2011b\u2010c\u00a0d \u2019 é"}

@@ -50,7 +50,7 @@ words after it.
 def endsSentence (isAbbreviation : String → Bool) (before : Option String) (form : String)
     (after : List String) : Bool :=
   isEndMark form &&
-  !(form == "." && before.any fun word => isAbbreviation word.toLower || isInitial word) &&
+  !(form == "." && before.any fun word => isAbbreviation (formKey word) || isInitial word) &&
   ((after.dropWhile isCloser).head?.all canStart)
 
 /--
@@ -71,7 +71,7 @@ private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
       sentencesFrom isAbbreviation start (index + 1) (some form) (ended || ends) rest
 
 /-- The provisional sentences of the words of a paragraph: spans that cover the words in
-order. `isAbbreviation` says whether a form in lower case is an abbreviation. -/
+order. `isAbbreviation` says whether the key of a form is an abbreviation. -/
 def sentences (isAbbreviation : String → Bool) (words : List Word) : List Span :=
   sentencesFrom isAbbreviation 0 0 none false (words.map (·.form))
 
