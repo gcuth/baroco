@@ -1,0 +1,21 @@
+{
+  "key": "0123456789abcdef",
+  "check": "SRC-NFC",
+  "severity": "note",
+  "message": "The word \"follow\" is stock vocabulary.",
+  "evidence": {
+    "class": "stock",
+    "count": 3,
+    "forms": [
+      "a",
+      "b"
+    ]
+  },
+  "repairs": [
+    "Use a plain word."
+  ],
+  "readers": [],
+  "flags": [],
+  "blame": "open",
+  "status": "open"
+}

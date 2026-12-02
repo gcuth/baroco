@@ -1,0 +1,79 @@
+import Baroco.Wire.Finding
+
+/-!
+# Tests for `Baroco.Report.Finding` and `Baroco.Wire.Finding`
+-/
+
+namespace BarocoTest.Report.Finding
+
+open Baroco.Source
+open Baroco.Report
+open Baroco.Wire
+
+/-- The blocks of a source with two paragraphs. -/
+def blocks : List Block := segment "It doesn't follow.\n\nNaïve café — 3.14!\n".toList
+
+/-- A finding at the words `start` to `stop` of the paragraph with the number `para`. -/
+def finding (para start stop : Nat) : Finding :=
+  { check := "STY-W02", severity := .error, place := some ⟨⟨para⟩, ⟨start, stop⟩⟩,
+    message := "The word \"follow\" is stock vocabulary.",
+    evidence := [("class", .text "stock"), ("count", .count 3), ("forms", .texts ["a", "b"])],
+    repairs := ["Use a plain word."] }
+
+/-! ## Quotes: the words of a span, cut from the text of the block -/
+
+#guard quote blocks ⟨⟨1⟩, ⟨3, 4⟩⟩ = some "follow"
+-- A span of more than one word keeps the text between the words.
+#guard quote blocks ⟨⟨1⟩, ⟨0, 3⟩⟩ = some "It doesn't"
+#guard quote blocks ⟨⟨2⟩, ⟨0, 3⟩⟩ = some "Naïve café —"
+-- A span can cut a contraction: `does` and `n't` are two words.
+#guard quote blocks ⟨⟨1⟩, ⟨1, 2⟩⟩ = some "does"
+#guard quote blocks ⟨⟨1⟩, ⟨2, 4⟩⟩ = some "n't follow"
+-- No quote for an empty span, a span past the last word, or a paragraph that does not exist.
+#guard quote blocks ⟨⟨1⟩, ⟨2, 2⟩⟩ = none
+#guard quote blocks ⟨⟨1⟩, ⟨3, 2⟩⟩ = none
+#guard quote blocks ⟨⟨1⟩, ⟨4, 6⟩⟩ = none
+#guard quote blocks ⟨⟨7⟩, ⟨0, 1⟩⟩ = none
+
+/-! ## Severities have an order -/
+
+#guard Severity.note.rank < Severity.warn.rank && Severity.warn.rank < Severity.error.rank
+#guard [Severity.error, .warn, .note].map (·.toString) = ["error", "warn", "note"]
+#guard ["error", "warn", "note", "ban", ""].map Severity.parse =
+  [some .error, some .warn, some .note, none, none]
+
+/-! ## Keys: the same finding has the same key -/
+
+#guard (finding 1 3 4).key = (finding 1 3 4).key
+#guard (finding 1 3 4).key.length = 16
+-- The check, the place and the evidence make the key. The message does not.
+#guard (finding 1 3 4).key != (finding 1 2 4).key
+#guard (finding 1 3 4).key != (finding 2 3 4).key
+#guard (finding 1 3 4).key != ({ finding 1 3 4 with check := "STY-W03" } : Finding).key
+#guard (finding 1 3 4).key != ({ finding 1 3 4 with evidence := [] } : Finding).key
+#guard (finding 1 3 4).key != ({ finding 1 3 4 with readers := ["b1"] } : Finding).key
+#guard (finding 1 3 4).key = ({ finding 1 3 4 with message := "Other words." } : Finding).key
+#guard (finding 1 3 4).key = ({ finding 1 3 4 with severity := .note } : Finding).key
+-- A finding with no place has a key too.
+#guard ({ finding 1 3 4 with place := none } : Finding).key != (finding 1 3 4).key
+
+/-! ## The record of a finding -/
+
+#guard (encodeFinding blocks (finding 1 3 4)).compress =
+  "{\"blame\":\"open\",\"check\":\"STY-W02\"," ++
+  "\"evidence\":{\"class\":\"stock\",\"count\":3,\"forms\":[\"a\",\"b\"]}," ++
+  "\"flags\":[],\"key\":\"" ++ (finding 1 3 4).key ++ "\"," ++
+  "\"message\":\"The word \\\"follow\\\" is stock vocabulary.\"," ++
+  "\"para\":\"p01\",\"quote\":\"follow\",\"readers\":[]," ++
+  "\"repairs\":[\"Use a plain word.\"],\"severity\":\"error\",\"span\":[3,4]," ++
+  "\"status\":\"open\"}"
+
+-- A finding with no place has no paragraph, no span and no quote.
+#guard (encodeFinding blocks
+    { check := "SRC-NFC", severity := .note, place := none, message := "m" }).compress =
+  "{\"blame\":\"open\",\"check\":\"SRC-NFC\",\"evidence\":{},\"flags\":[]," ++
+  "\"key\":\"" ++ ({ check := "SRC-NFC", severity := .note, place := none, message := "m" }
+    : Finding).key ++
+  "\",\"message\":\"m\",\"readers\":[],\"repairs\":[],\"severity\":\"note\",\"status\":\"open\"}"
+
+end BarocoTest.Report.Finding

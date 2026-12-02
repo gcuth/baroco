@@ -113,4 +113,24 @@ def Block.tokens (block : Block) : List Token := tokenize block.text
 /-- The words of a block. -/
 def Block.words (block : Block) : List Word := Source.words block.tokens
 
+/-- A span: the words of one paragraph from the number `start` up to, and without, the
+number `stop`. -/
+structure Span where
+  /-- The number of the first word of the span. -/
+  start : Nat
+  /-- The number after the last word of the span. -/
+  stop : Nat
+  deriving DecidableEq, Repr
+
+/-- The text of the words of a span of a block: the characters from the first byte of the
+first word to the last byte of the last word. There is no text for an empty span or for a
+span that is not inside the block. -/
+def Block.quote (block : Block) (span : Span) : Option (List Char) :=
+  let words := block.words
+  if span.start < span.stop then
+    match words[span.start]?, words[span.stop - 1]? with
+    | some first, some last => slice block.text first.start last.stop
+    | _, _ => none
+  else none
+
 end Baroco.Source

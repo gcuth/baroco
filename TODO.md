@@ -86,7 +86,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 
 ### Findings, end to end
 
-- [ ] **M1.12** Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
+- [x] **M1.12** (v0.7.1) Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
 - [ ] **M1.13** Lexicon, first part (`Lexicon/Lex.lean`, `Wire/Lexicon.lean`, §12.2): classes of single forms, merge of base, house and local, `lexicon/base.json` with the first classes.
 - [ ] **M1.14** Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02`; fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule.
 - [ ] **M1.15** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12).

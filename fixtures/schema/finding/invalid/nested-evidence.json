@@ -1,0 +1,24 @@
+{
+  "key": "0123456789abcdef",
+  "check": "STY-W02",
+  "severity": "error",
+  "para": "p01",
+  "span": [
+    3,
+    4
+  ],
+  "quote": "follow",
+  "message": "The word \"follow\" is stock vocabulary.",
+  "evidence": {
+    "step": {
+      "id": "s1"
+    }
+  },
+  "repairs": [
+    "Use a plain word."
+  ],
+  "readers": [],
+  "flags": [],
+  "blame": "open",
+  "status": "open"
+}

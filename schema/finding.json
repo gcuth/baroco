@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:finding",
+  "title": "A finding",
+  "description": "One reported problem. A finding names its check. It points at the words of a span of a paragraph, where the problem is in words.",
+  "type": "object",
+  "required": [
+    "key",
+    "check",
+    "severity",
+    "message",
+    "evidence",
+    "repairs",
+    "readers",
+    "flags",
+    "blame",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "description": "The id of the finding in its document. The workspace gives the id when it records the finding.",
+      "type": "string",
+      "pattern": "^F-[0-9]{4,}$"
+    },
+    "key": {
+      "description": "A key that is the same when the same check gives the same finding again.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "check": {
+      "description": "The id of the check.",
+      "type": "string",
+      "pattern": "^(SRC|SYN|OBL|DIFF|READ|ARG|LOG|STY)-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "severity": {
+      "description": "A banned pattern of a style rule is an error.",
+      "enum": [
+        "error",
+        "warn",
+        "note"
+      ]
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId",
+      "description": "The paragraph of the words that the finding points at."
+    },
+    "span": {
+      "$ref": "urn:baroco:schema:common#/$defs/span",
+      "description": "The words that the finding points at."
+    },
+    "quote": {
+      "description": "The words of the span, cut from the source by the server.",
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "description": "One or two sentences that state the problem.",
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "description": "What shows the problem, as named values.",
+      "type": "object",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "repairs": {
+      "description": "Ways to repair the problem.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "readers": {
+      "description": "The ids of the readers whose layers the finding rests on.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "flags": {
+      "description": "Marks such as `not-independent` and `corroborated`.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "blame": {
+      "description": "What is at fault. A new finding has `open`.",
+      "enum": [
+        "open",
+        "text",
+        "reading",
+        "lexicon",
+        "tool"
+      ]
+    },
+    "status": {
+      "description": "What the owner decided. A new finding has `open`.",
+      "enum": [
+        "open",
+        "fixed",
+        "reading-error",
+        "waived",
+        "stale"
+      ]
+    }
+  },
+  "dependentRequired": {
+    "para": [
+      "span",
+      "quote"
+    ],
+    "span": [
+      "para",
+      "quote"
+    ],
+    "quote": [
+      "para",
+      "span"
+    ]
+  }
+}

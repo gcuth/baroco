@@ -1,0 +1,32 @@
+{
+  "key": "0123456789abcdef",
+  "check": "LOG-GAP",
+  "severity": "error",
+  "para": "p01",
+  "span": [
+    6,
+    7
+  ],
+  "quote": "So",
+  "message": "The word \"follow\" is stock vocabulary.",
+  "evidence": {
+    "step": "s1",
+    "verdict": "invalid",
+    "countermodel": "Two events, a and b.",
+    "liberties": [
+      "tense-dropped"
+    ],
+    "related": [
+      "F-0013"
+    ]
+  },
+  "repairs": [
+    "Use a plain word."
+  ],
+  "readers": [
+    "b1"
+  ],
+  "flags": [],
+  "blame": "open",
+  "status": "open"
+}

@@ -15,6 +15,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `Baroco/` | the Lean library: every check |
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, blocks, tokens, words |
+| `Baroco/Report/` | findings |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
@@ -153,6 +154,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
 | `words.request`, `words.response` | the subcommand `words` |
+| `finding` | one finding: its check, its place, its quote, its evidence |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
 

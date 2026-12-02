@@ -19,8 +19,11 @@ replaces with different code: unsafe and opaque declarations (a partial
 definition is opaque), `implemented_by`, `extern`, well-founded recursion and
 partial fixpoints.
 
-For each recursive definition `f`, Lean makes a helper `f._unsafe_rec` for the
-compiler. The helper is not a fault, so the audit has no rule about it.
+Lean generates helper declarations for the compiler, such as `f._unsafe_rec`
+for a recursive definition `f` and `T.ctorIdx` for an inductive type `T`. The
+audit does not look at a generated declaration. A fault of an author is in a
+declaration that is not generated: a partial definition is opaque itself, and
+a theorem that trusts the compiler uses an axiom itself.
 -/
 
 namespace BarocoTest.Audit
@@ -59,6 +62,11 @@ def faultsOf (checkingPath : Bool) (declName : Name) : CoreM (List String) := do
   let axioms ← collectAxioms declName
   return axiomFaults info axioms ++ (if checkingPath then pathFaults env declName info else [])
 
+/-- Did Lean generate the declaration? The name of a private declaration is read without its
+private prefix, so a private declaration of an author is not taken as generated. -/
+def isGenerated (declName : Name) : CoreM Bool :=
+  isAutoDeclOrPrivate_Internal (privateToUserName declName)
+
 /-- The declarations of the library, each with the flag "on the checking path", in name order. -/
 def libraryDecls (env : Environment) : Array (Name × Bool) :=
   let modules := env.header.moduleNames
@@ -72,8 +80,9 @@ def libraryDecls (env : Environment) : Array (Name × Bool) :=
 def libraryFaults : CoreM (List String) := do
   let mut lines := []
   for (declName, checkingPath) in libraryDecls (← getEnv) do
-    for fault in ← faultsOf checkingPath declName do
-      lines := s!"{declName} {fault}" :: lines
+    unless ← isGenerated declName do
+      for fault in ← faultsOf checkingPath declName do
+        lines := s!"{declName} {fault}" :: lines
   return lines.reverse
 
 /-! ## The audit finds each kind of fault -/
@@ -87,6 +96,16 @@ def double (n : Nat) : Nat := n + n
 def count : List Nat → Nat
   | [] => 0
   | _ :: rest => 1 + count rest
+
+/-- An inductive type: Lean generates helpers for it. -/
+inductive Colour where
+  /-- The first value. -/
+  | red
+  /-- The second value. -/
+  | green
+
+/-- A private function that is not total. -/
+private partial def hidden (n : Nat) : Nat := hidden (n + 1)
 
 /-- A theorem that the kernel proves by evaluation. -/
 theorem double_two : double 2 = 4 := by decide
@@ -140,6 +159,16 @@ run_cmd Elab.Command.liftCoreM do
   expectFaults ``Fixture.replaced ["has implemented_by"]
   expectFaults ``Fixture.foreign ["is extern"]
   expectFaults ``Fixture.halve ["uses well-founded recursion"]
+
+-- Lean generates helpers; the declarations of an author are not generated, private or not.
+run_cmd Elab.Command.liftCoreM do
+  for declName in [``Fixture.Colour.ctorIdx, ``Fixture.Colour.casesOn,
+      (``Fixture.count).str "_unsafe_rec"] do
+    unless ← isGenerated declName do throwError "{declName} is generated"
+  for declName in [``Fixture.double, ``Fixture.count, ``Fixture.Colour, ``Fixture.loop,
+      ``Fixture.hidden, ``Fixture.assumed] do
+    if ← isGenerated declName then throwError "{declName} is not generated"
+  expectFaults ``Fixture.hidden ["is opaque"]
 
 -- A theorem by `native_decide` uses at least one axiom outside the permitted set.
 run_cmd Elab.Command.liftCoreM do
