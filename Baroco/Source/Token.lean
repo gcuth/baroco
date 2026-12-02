@@ -12,6 +12,8 @@ token. The rules are those of the specification, section 7.2:
    joins.
 3. Each other character is a token by itself, except that a run of `-` or of
    `.` is one token.
+4. A token is one word, or two words if it ends in a listed clitic.
+5. A hyphenated compound stays whole.
 
 One local rule, `continues`, says whether a character belongs to the piece of
 the character before it. The pieces are the maximal runs under that rule, so
@@ -93,6 +95,70 @@ def tokensFrom (index offset : Nat) : List (List Char) → List Token
 
 /-- The tokens of a text, with byte offsets from the start of the text. -/
 def tokenize (text : List Char) : List Token := tokensFrom 0 0 (pieces text)
+
+/-! ## Words
+
+A token is one word. A token that ends in a listed clitic is two words, and
+`cannot` is `can` and `not`. The list is closed.
+-/
+
+/-- The clitics that are words of their own at the end of a token, in lower case with the
+typewriter apostrophe. -/
+def clitics : List (List Char) :=
+  [['n', '\'', 't'], ['\'', 's'], ['\'', 'r', 'e'], ['\'', 'v', 'e'], ['\'', 'l', 'l'],
+   ['\'', 'd'], ['\'', 'm']]
+
+/-- The character that the clitic list uses for `c`: lower case, typewriter apostrophe. -/
+private def foldChar (c : Char) : Char := if isApostrophe c then '\'' else c.toLower
+
+/--
+The number of characters at the end of a token that are a word of their own, or 0 if the
+token is one word.
+
+The part before a clitic is not empty.
+-/
+def cliticLength (token : List Char) : Nat :=
+  let folded := token.map foldChar
+  if folded == ['c', 'a', 'n', 'n', 'o', 't'] then 3
+  else match clitics.find? fun clitic => clitic.isSuffixOf folded && clitic.length < token.length with
+    | some clitic => clitic.length
+    | none => 0
+
+/-- A word: a token, or one of the two parts of a token that ends in a clitic. -/
+structure Word where
+  /-- The number of the word in its text. The first word has the number 0. -/
+  index : Nat
+  /-- The number of the token that holds the word. -/
+  token : Nat
+  /-- The characters of the word. -/
+  form : String
+  /-- The byte offset of the first byte of the word. -/
+  start : Nat
+  /-- The byte offset after the last byte of the word. -/
+  stop : Nat
+  deriving DecidableEq, Repr
+
+/-- The words of `tokens`, where the first word gets the number `index`. -/
+def wordsFrom (index : Nat) : List Token → List Word
+  | [] => []
+  | token :: rest =>
+    let chars := token.form.toList
+    let tail := cliticLength chars
+    if tail = 0 then
+      { index, token := token.index, form := token.form, start := token.start, stop := token.stop } ::
+        wordsFrom (index + 1) rest
+    else
+      let stem := chars.take (chars.length - tail)
+      let cut := token.start + byteLength stem
+      { index, token := token.index, form := String.ofList stem, start := token.start,
+        stop := cut } ::
+      { index := index + 1, token := token.index,
+        form := String.ofList (chars.drop (chars.length - tail)), start := cut,
+        stop := token.stop } ::
+        wordsFrom (index + 2) rest
+
+/-- The words of the tokens of a text, in order. -/
+def words (tokens : List Token) : List Word := wordsFrom 0 tokens
 
 /-! ## Theorems
 

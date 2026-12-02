@@ -96,6 +96,63 @@ def offsets (text : String) : List (Nat × Nat) :=
 #guard ["Every event has a cause.", "  don't -- 3.14 … ", "", "\n\n"].all fun text =>
   (pieces text.toList).flatten = text.toList
 
+/-! ## Rule 4: a token that ends in a listed clitic is two words -/
+
+/-- The forms of the words of a text. -/
+def wordForms (text : String) : List String := (words (tokenize text.toList)).map (·.form)
+
+#guard wordForms "don't" = ["do", "n't"]
+#guard wordForms "it's they're we've I'll he'd I'm" =
+  ["it", "'s", "they", "'re", "we", "'ve", "I", "'ll", "he", "'d", "I", "'m"]
+#guard wordForms "James's mother-in-law's" = ["James", "'s", "mother-in-law", "'s"]
+#guard wordForms "can't won't" = ["ca", "n't", "wo", "n't"]
+-- Either apostrophe character, and either case.
+#guard wordForms "Don’t" = ["Do", "n’t"]
+#guard wordForms "IT'S" = ["IT", "'S"]
+-- `cannot` is `can` and `not`.
+#guard wordForms "cannot Cannot" = ["can", "not", "Can", "not"]
+
+-- A token that does not end in a listed clitic is one word.
+#guard wordForms "o'clock ma'am d'Arcy" = ["o'clock", "ma'am", "d'Arcy"]
+#guard wordForms "its dogs canner" = ["its", "dogs", "canner"]
+-- A clitic with nothing before it is one word.
+#guard wordForms "n't" = ["n't"]
+-- A hyphenated compound stays whole.
+#guard wordForms "well-known cannot-be" = ["well-known", "cannot-be"]
+-- A token gives two words at most.
+#guard wordForms "I'd've" = ["I'd", "'ve"]
+
+/-- The index, the token and the byte offsets of each word of a text. -/
+def wordPlaces (text : String) : List (Nat × Nat × Nat × Nat) :=
+  (words (tokenize text.toList)).map fun word => (word.index, word.token, word.start, word.stop)
+
+#guard wordPlaces "It doesn't follow." =
+  [(0, 0, 0, 2), (1, 1, 3, 7), (2, 1, 7, 10), (3, 2, 11, 17), (4, 3, 17, 18)]
+-- The right single quotation mark has three bytes.
+#guard wordPlaces "Don’t" = [(0, 0, 0, 2), (1, 0, 2, 7)]
+#guard wordPlaces "cannot" = [(0, 0, 0, 3), (1, 0, 3, 6)]
+#guard wordPlaces "" = []
+
+/-- The paragraph of the worked example (specification, appendix C). -/
+def workedExample : String :=
+  "Every event has a cause. So there is something that caused every event. " ++
+  "If something caused every event, it existed before anything else. " ++
+  "Therefore something existed before anything else."
+
+-- The words of the worked example have the ids of appendix C: 0 to 33.
+#guard wordForms workedExample =
+  ["Every", "event", "has", "a", "cause", ".",
+   "So", "there", "is", "something", "that", "caused", "every", "event", ".",
+   "If", "something", "caused", "every", "event", ",", "it", "existed", "before", "anything",
+   "else", ".",
+   "Therefore", "something", "existed", "before", "anything", "else", "."]
+#guard (words (tokenize workedExample.toList)).map (·.index) = List.range 34
+
+-- Each word is the slice of the text at its byte offsets.
+#guard ["It doesn't follow.", "Don’t — cannot!", workedExample].all fun text =>
+  (words (tokenize text.toList)).all fun word =>
+    slice text.toList word.start word.stop = some word.form.toList
+
 /-! ## The theorems apply to each text -/
 
 example (text : List Char) : (pieces text).flatten = text := pieces_flatten text
@@ -112,5 +169,6 @@ example (text : List Char) (token : Token) (member : token ∈ tokenize text) :
 
 example : (tokenize ['S', 'o', ' ', 'i', 't', '.']).map (·.form) = ["So", "it", "."] := by decide
 example : (tokenize ['3', '.', '5', ' ', '-', '-']).map (·.stop) = [3, 6] := by decide
+example : (words (tokenize ['i', 't', '\'', 's'])).map (·.form) = ["it", "'s"] := by decide
 
 end BarocoTest.Source.Token
