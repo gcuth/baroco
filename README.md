@@ -14,7 +14,8 @@ Milestone M0 (skeleton) is complete. The executable and the MCP server have one 
 |---|---|
 | `Baroco/` | the Lean library: every check |
 | `Baroco/Command/` | one module for each subcommand |
-| `Baroco/Wire/` | the JSON and text formats, and the command line |
+| `Baroco/Source/` | layers L0 and L1: characters, blocks, tokens, words |
+| `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |

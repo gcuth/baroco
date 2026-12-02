@@ -7,6 +7,7 @@ import Baroco.Version
 import Baroco.Wire.Cli
 import Baroco.Wire.Envelope
 import Baroco.Wire.Request
+import Baroco.Wire.Sha256
 
 /-!
 # Baroco

@@ -77,54 +77,55 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.3** (v0.4.5) Round-trip theorem: the pieces of a text, joined, are the text. Offset theorem: each token starts at the byte length of the pieces before it.
 - [x] **M1.4** (v0.4.6) Words (§7.2 rule 4): the closed clitic list, `cannot`, hyphenated compounds stay whole, byte range of each word.
 - [x] **M1.5** (v0.4.7) Blocks, first part (`Source/Block.lean`): lines, blank lines, paragraphs with byte ranges, ids `p01`...
-- [ ] **M1.6** Wire formats for blocks and words (`Wire/Blocks.lean`, `Wire/Words.lean`): encoder, decoder, compact text table; round-trip tests.
-- [ ] **M1.7** `doc_open` subcommand, first part: text to blocks and word tables with word counts. Golden tests include appendix C (34 words with the listed ids).
-- [ ] **M1.8** `store.py`, documents: document id, handle `<doc-id>@v<nnn>`, `meta.json`, `source.md`, `blocks.json`, `pNN.words.json`, SHA-256 stamps (§6.5).
-- [ ] **M1.9** `doc_open` and `words` tools (and the `words` subcommand).
+- [x] **M1.6** (v0.4.8) SHA-256 (`Wire/Sha256.lean`), for the stamps of layer records (D3). The tests compare it with the reference implementation in Python.
+- [ ] **M1.7** Wire formats for blocks and words (`Wire/Blocks.lean`, `Wire/Words.lean`): encoder, decoder, compact text table; round-trip tests.
+- [ ] **M1.8** `doc_open` subcommand, first part: text to blocks and word tables with word counts. Golden tests include appendix C (34 words with the listed ids).
+- [ ] **M1.9** `store.py`, documents: document id, handle `<doc-id>@v<nnn>`, `meta.json`, `source.md`, `blocks.json`, `pNN.words.json` with the stamps that `baroco` computed (§6.5).
+- [ ] **M1.10** `doc_open` and `words` tools (and the `words` subcommand).
 
 ### Findings, end to end
 
-- [ ] **M1.10** Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
-- [ ] **M1.11** Lexicon, first part (`Lexicon/Lex.lean`, `Wire/Lexicon.lean`, §12.2): classes of single forms, merge of base, house and local, `lexicon/base.json` with the first classes.
-- [ ] **M1.12** Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02`; fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule.
-- [ ] **M1.13** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12).
-- [ ] **M1.14** Findings store: `findings.jsonl` (append-only), finding ids, `finding_set` subcommand and tool, dispositions as appended records (§13, §9.5).
-- [ ] **M1.15** `report` subcommand and tool (`Report/Render.lean`): Markdown in text order and JSON; the closing section of §13; limit of 30 findings in other tools (§14).
+- [ ] **M1.11** Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
+- [ ] **M1.12** Lexicon, first part (`Lexicon/Lex.lean`, `Wire/Lexicon.lean`, §12.2): classes of single forms, merge of base, house and local, `lexicon/base.json` with the first classes.
+- [ ] **M1.13** Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02`; fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule.
+- [ ] **M1.14** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12).
+- [ ] **M1.15** Findings store: `findings.jsonl` (append-only), finding ids, `finding_set` subcommand and tool, dispositions as appended records (§13, §9.5).
+- [ ] **M1.16** `report` subcommand and tool (`Report/Render.lean`): Markdown in text order and JSON; the closing section of §13; limit of 30 findings in other tools (§14).
 
 ### Sentences and the lexicon
 
-- [ ] **M1.16** Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
-- [ ] **M1.17** Lexicon, second part: multiword entries, `lemma/UPOS` keys (inactive without L2, and counted), `register`, `drop` with printed drops (P11), severities and budgets from `house.json`.
-- [ ] **M1.18** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
-- [ ] **M1.19** Budgets (`Style/Rule.lean`): a count for each document, a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
+- [ ] **M1.17** Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
+- [ ] **M1.18** Lexicon, second part: multiword entries, `lemma/UPOS` keys (inactive without L2, and counted), `register`, `drop` with printed drops (P11), severities and budgets from `house.json`.
+- [ ] **M1.19** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
+- [ ] **M1.20** Budgets (`Style/Rule.lean`): a count for each document, a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
 
 ### Lexical rules of appendix A
 
-- [ ] **M1.20** Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
-- [ ] **M1.21** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
-- [ ] **M1.22** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
-- [ ] **M1.23** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
-- [ ] **M1.24** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
-- [ ] **M1.25** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
-- [ ] **M1.26** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
+- [ ] **M1.21** Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
+- [ ] **M1.22** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
+- [ ] **M1.23** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
+- [ ] **M1.24** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
+- [ ] **M1.25** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
+- [ ] **M1.26** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
+- [ ] **M1.27** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
 
 ### Markdown
 
-- [ ] **M1.27** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
-- [ ] **M1.28** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
-- [ ] **M1.29** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
-- [ ] **M1.30** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
-- [ ] **M1.31** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
-- [ ] **M1.32** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
-- [ ] **M1.33** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [ ] **M1.28** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
+- [ ] **M1.29** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
+- [ ] **M1.30** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [ ] **M1.31** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
+- [ ] **M1.32** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
+- [ ] **M1.33** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
+- [ ] **M1.34** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.34** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.35** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.36** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.37** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.38** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.35** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.36** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.37** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.38** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.39** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 
