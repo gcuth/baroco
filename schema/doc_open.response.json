@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_open.response",
+  "title": "Response of doc_open",
+  "description": "The first version of a document: its handle, its blocks and its words.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "blocks",
+    "words",
+    "paras",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the first version of the document."
+    },
+    "title": {
+      "description": "The title of the request, if the request has one.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0."
+    },
+    "words": {
+      "description": "The record of layer L1 for each paragraph, in text order.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:words"
+      }
+    },
+    "paras": {
+      "description": "The paragraphs, in text order, each with its number of words. A punctuation mark is not a word here.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "words"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "words": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          }
+        }
+      }
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    }
+  }
+}

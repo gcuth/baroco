@@ -37,13 +37,23 @@ def built_binary() -> None:
 # ---------------------------------------------------------------- one process
 
 
+# Subcommands of the executable that the server does not yet offer as tools.
+PENDING_TOOLS = {"doc_open"}
+
+
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:
-    """The tool list and `baroco --help` name the same subcommands in the same order."""
+    """The tool list and `baroco --help` name the same subcommands in the same order.
+
+    A subcommand whose tool is not yet written is listed in `PENDING_TOOLS`.
+    """
     usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
     subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
     async with Client(server.build_server(BINARY, tmp_path)) as client:
         tools = (await client.list_tools()).tools
-    assert [tool.name for tool in tools] == subcommands
+    assert set(subcommands) >= PENDING_TOOLS
+    assert [tool.name for tool in tools] == [
+        name for name in subcommands if name not in PENDING_TOOLS
+    ]
 
 
 async def test_guide_lists_the_topics(tmp_path: Path) -> None:

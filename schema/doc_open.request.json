@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_open.request",
+  "title": "Request of doc_open",
+  "description": "Open a document: cut the text into blocks and words.",
+  "type": "object",
+  "required": [
+    "schema",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "text": {
+      "description": "The text of the draft, in Markdown.",
+      "type": "string"
+    },
+    "title": {
+      "description": "A title. The id of the document takes its name from the title.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. The executable and the MCP server have one tool, `guide`. No check is available yet. Milestone M1 (words and lexical style) is next.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the executable cuts a text into blocks, tokens and words (`doc_open`). The MCP server has one tool, `guide`. No check is available yet.
 
 ## Layout
 
@@ -78,7 +78,13 @@ Each response has the field `text`: text for a reader. The other fields hold the
 ```sh
 echo '{"schema": "baroco/0.1"}' | baroco guide                      # the topics and the first call
 echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage text
+echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Essay"}' | baroco doc_open
 ```
+
+| Subcommand | Request | Response |
+|---|---|---|
+| `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
+| `doc_open` | `text`, `title` (optional) | the handle of the first version of a document, the record of its blocks (layer L0), the record of the words of each paragraph (layer L1), and the word count of each paragraph |
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
@@ -125,6 +131,7 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
 | `guide.request`, `guide.response` | the subcommand `guide` |
 | `blocks` | layer L0: the blocks of a source and their typed spans |
 | `words` | layer L1: the tokens and words of one paragraph |
+| `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
 | `call` | one record of the call log |
 
 ## Checks

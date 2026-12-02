@@ -1,0 +1,49 @@
+import Baroco.Wire.Blocks
+import Baroco.Wire.Handle
+import Baroco.Wire.Request
+import Baroco.Wire.Words
+
+/-!
+# The subcommand `doc_open`
+
+`doc_open` makes the first version of a document from its text: the handle,
+the blocks (layer L0) and the words of each paragraph (layer L1).
+-/
+
+namespace Baroco.Command
+
+open Lean (Json)
+open Baroco.Source
+
+/-- A number and a noun, such as `1 word` or `3 words`. -/
+def counted (count : Nat) (noun : String) : String :=
+  s!"{count} {noun}{if count == 1 then "" else "s"}"
+
+/-- The subcommand `doc_open`. -/
+def docOpen : Wire.Handler := fun request => do
+  let (text, title) ← Wire.fromRequest do
+    let fields ← (Wire.Cursor.top request).object ["text", "title"]
+    let text ← (← fields.required "text").string
+    let title ← (fields.optional "title").mapM (·.string)
+    pure (text, title)
+  let source := text.toList
+  let blocks := segment source
+  if blocks.isEmpty then
+    throw ⟨"empty-document",
+      "The text has no paragraph. Give the text of the draft in the field \"text\"."⟩
+  let handle : Wire.Handle := { doc := Wire.docId title (Wire.sha256 text), version := 1 }
+  let counts := blocks.map fun block => (block.id, wordCount block.words)
+  let total := (counts.map (·.2)).sum
+  let summary :=
+    s!"Opened {handle}: {counted blocks.length "paragraph"}, {counted total "word"}." ::
+    counts.map fun (id, count) => s!"{id}: {counted count "word"}"
+  let fields : List (String × Json) :=
+    [("doc", handle.toString),
+     ("blocks", Wire.encodeBlocks source blocks),
+     ("words", Json.arr (blocks.map Wire.encodeWords).toArray),
+     ("paras", Json.arr (counts.map fun (id, count) =>
+        Json.mkObj [("id", id.toString), ("words", count)]).toArray),
+     ("text", "\n".intercalate summary)]
+  pure <| Json.mkObj (fields ++ (title.map fun title => ("title", (title : Json))).toList)
+
+end Baroco.Command
