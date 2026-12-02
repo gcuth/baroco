@@ -4045,7 +4045,10 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         )
     if in_force and without:
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
-    lines += ["- Tiers T2 to T5: not in this build.", "", "## Waivers", ""]
+    raised, quiet = obligations_of(records, draft.paras, lexicon)
+    lines += ["- Tiers T2 to T5: not in this build.", "", "## Obligations", ""]
+    lines += [f"- {oblig.count_line(raised)}", f"- {oblig.silent_line(oblig.silent_counts(quiet))}"]
+    lines += ["", "## Waivers", ""]
     lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
     lines += ["", "## Lexicon overrides", ""]
     lines += [
@@ -4127,6 +4130,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
+    raised, quiet = obligations_of(records, draft.paras, lexicon)
     still_open = sum(1 for item in found if item["status"] == "open")
     content = {
         "doc": handle,
@@ -4164,6 +4168,10 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         "added": added_members(lexicon),
         "audit": {"verbs": verbs, "nouns": nouns},
         "certified": [] if uncertified(verbs, nouns, records) else ["clarity"],
+        "obligations": {
+            "counts": oblig.kind_counts(raised),
+            "silent": oblig.silent_counts(quiet),
+        },
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -4270,6 +4278,24 @@ def view_of(record: Json, text: str) -> oblig.Para:
     )
 
 
+def obligations_of(
+    records: Sequence[Json], texts: Sequence[str], lexicon: Json
+) -> tuple[list[Json], list[tuple[str, str]]]:
+    """Return the obligations of some paragraphs, in their order, and their silent places.
+
+    `records` are the records of the words of the paragraphs, with the syntax
+    layer, and `texts` are their texts.
+    """
+    triggers = trigger_lists(lexicon)
+    found: list[Json] = []
+    silent: list[tuple[str, str]] = []
+    for record, text in zip(records, texts, strict=True):
+        raised, quiet = oblig.raised(view_of(record, text), triggers)
+        found += raised
+        silent += quiet
+    return found, silent
+
+
 def obligations_request(draft: Draft, lexicon: Json | None, **fields: Any) -> Json:  # noqa: ANN401
     """Return a request of `obligations` for the first version of a draft."""
     record, _ = layers(draft.source, draft.paras, draft.splits)
@@ -4298,22 +4324,21 @@ def obligations(
     places = {
         record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
     }
-    triggers = trigger_lists(lexicon)
-    found: list[Json] = []
-    silent: list[tuple[str, str]] = []
-    in_force: list[Json] = []
-    for para in paras or list(places):
-        record, text = places[para]
-        raised, quiet = oblig.raised(view_of(record, text), triggers)
-        found += [item for item in raised if kinds is None or item["kind"] in kinds]
-        silent += [item for item in quiet if kinds is None or item[0] in kinds]
-        if "reader" in record:
-            in_force.append({"para": para, "reader": record["reader"]})
-    counts = oblig.silent_counts(silent)
+    chosen = [places[para] for para in paras or list(places)]
+    raised, quiet = obligations_of(
+        [record for record, _ in chosen], [text for _, text in chosen], lexicon
+    )
+    found = [item for item in raised if kinds is None or item["kind"] in kinds]
+    counts = oblig.silent_counts([item for item in quiet if kinds is None or item[0] in kinds])
+    in_force = [
+        {"para": record["para"], "reader": record["reader"]}
+        for record, _ in chosen
+        if "reader" in record
+    ]
     lines = [
         oblig.count_line(found),
         *(oblig.line(item) for item in found),
-        *oblig.silent_lines(counts),
+        *([oblig.silent_line(counts)] if counts else []),
         *in_force_lines(in_force),
     ]
     return {
@@ -6814,6 +6839,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("report", "json"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="json", min_severity="note"),
             report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "json"),
+        ),
+        ("report", "obligations"): (
+            obligations_request(WORKED_DRAFT, STARTING, doc=WORKED_HANDLE, format="markdown"),
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "markdown"),
+        ),
+        ("report", "obligations-json"): (
+            obligations_request(WORKED_DRAFT, STARTING, doc=WORKED_HANDLE, format="json"),
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "json"),
         ),
         ("report", "registers"): (
             version(DECIDING, doc=TWO_HANDLE, format="markdown"),

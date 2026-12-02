@@ -236,7 +236,7 @@ Accept (§18): the M3 threshold; a blind reader started from the kit completes a
 - [x] **M3.4** (v0.65.4) `Oblig/Gen.lean`: `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`; count of `narrow` forms that raised nothing (P2).
 - [x] **M3.5** (v0.65.5) Obligations with L2: `UNIT` for each clause head; `that` and `one` by tag.
 - [x] **M3.6** (v0.66.0) `obligations` subcommand and tool (D55); appendix C gives the 8 obligations of the M3 kinds and its three silent places (D53).
-- [ ] **M3.6a** The report counts the places where a narrow trigger raised no obligation (§8.1, P2).
+- [x] **M3.6a** (v0.67.0) The report counts the places where a narrow trigger raised no obligation (§8.1, P2).
 - [ ] **M3.6b** `syntax_put` gives the obligations that the annotation adds (§14).
 - [ ] **M3.7** Reading model (`Read/Reading.lean`, `Wire/Reading.lean`, §7.4): reader record, chains, units, answers, gist; merge of sections by id.
 - [ ] **M3.8** `READ-WF-*` for L3 and L4 (`Read/Chain.lean`, `Read/Unit.lean`): ids resolve, spans lie in their paragraph, contexts form a tree.

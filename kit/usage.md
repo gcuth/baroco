@@ -31,7 +31,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register; with syntax annotations, also the verbs and the nouns that need a decision on a class. `put`: the record of the decisions |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
-| `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
+| `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
@@ -201,7 +201,7 @@ An obligation is a question that the server puts to the reader of a text, at som
 An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01:CONN:6`, its words in the field `span`, and its question as text. A line of the result has the three: `O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?`
 
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`.
-- A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
+- A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).` The report has the same line in its section "Obligations".
 - In a paragraph with a syntax annotation, the head of each clause raises a `UNIT` at its word. A unit that has this word answers it. A sentence whose first word is the head of a clause has one `UNIT` at this word.
 
 ## Rules for every tool

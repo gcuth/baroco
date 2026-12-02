@@ -62,7 +62,9 @@ def content (floor : Baroco.Report.Severity) : Content :=
                       ("intensifier", ["one"])],
           drops := [("stock", .form "robust"), ("throat", .phrase ["in", "fact"])]
           register := [("three", .technical), ("one", .plain), ("four", .rare)]
-          decided := [("three", "b1"), ("four", "b2")] } } }
+          decided := [("three", "b1"), ("four", "b2")]
+          triggers := [{ kind := .ref, forms := ["one"], narrow := [.pron] },
+                       { kind := .conn, forms := ["two"] }] } } }
 
 /-! ## The lowest severity -/
 
@@ -86,6 +88,13 @@ def content (floor : Baroco.Report.Severity) : Content :=
 #guard (content .note).registers =
   [("one", .plain, none), ("three", .technical, some "b1")]
 
+/-! ## The obligations -/
+
+-- The report has the obligations of the document: the sentence raises a unit and the word
+-- `two` is a connective here. The narrow form `one` raises nothing with no annotation.
+#guard (content .note).raised.obligations.map (·.id) = ["O:p01:UNIT:0", "O:p01:CONN:1"]
+#guard (content .note).raised.silentCounts = [(Baroco.Oblig.Kind.ref, "one", 1)]
+
 /-! ## The Markdown text -/
 
 #guard renderMarkdown (content .note) =
@@ -106,6 +115,9 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- No syntax annotation is in force.\n" ++
   "- Tiers T2 to T5: not in this build.\n\n" ++
+  "## Obligations\n\n" ++
+  "- Obligations: 2 (UNIT 1, CONN 1).\n" ++
+  "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n" ++
   "- STY-W02 in p01 (comment in the source, 2 hits left out): it is a term\n" ++
@@ -185,6 +197,9 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "- Stale syntax annotations: s1 for p02. No check reads a stale annotation.",
    "- No syntax annotation is in force for p02.",
    "- Tiers T2 to T5: not in this build.", "",
+   "## Obligations", "",
+   "- Obligations: 3 (UNIT 3).",
+   "- Places where a narrow form raised no obligation: 0.", "",
    "## Waivers", "", "None.", "",
    "## Lexicon overrides", "",
    "- The class animate has \"argue\": the reader b1 added it.", "",
@@ -207,7 +222,7 @@ def certified : Content :=
         [(⟨1⟩, { reader := "s1", rows })] } }
 
 #guard certified.certified = ["clarity"]
-#guard ((renderMarkdown certified).splitOn "\n").drop 27 =
+#guard ((renderMarkdown certified).splitOn "\n").drop 32 =
   ["## Lexicon audit", "",
    "- Each verb has a decision on the class animate.",
    "- Each noun that looks like a nominalisation has a decision on the class nominal.",

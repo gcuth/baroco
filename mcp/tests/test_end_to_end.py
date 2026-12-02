@@ -925,6 +925,10 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "obligations", {"doc": handle, "paras": ["p01"], "kinds": ["CONN", "REF"]}
         )
         unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["SCOPE"]})
+        report = await client.call_tool("report", {"doc": handle})
+        as_json = await client.call_tool("report", {"doc": handle, "format": "json"})
+    (report_text,) = report.content
+    assert isinstance(report_text, TextContent)
     found = whole.structured_content["obligations"]
     assert [(item["kind"], item["span"][0]) for item in found] == [
         ("UNIT", 0),
@@ -951,6 +955,25 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
         {"kind": "CONN", "trigger": "before", "count": 2},
     ]
     assert whole.structured_content == oracle.obligations(oracle.WORKED_DRAFT, oracle.STARTING)
+    # The report counts the obligations, and the places where a narrow form raised none.
+    assert "- Obligations: 8 (UNIT 4, REF 1, CONN 3)." in report_text.text.splitlines()
+    assert (
+        "- Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
+        in report_text.text.splitlines()
+    )
+    assert as_json.structured_content["report"]["obligations"] == {
+        "counts": {
+            "UNIT": 4,
+            "REF": 1,
+            "CONN": 3,
+            "ATTR": 0,
+            "STANCE": 0,
+            "QUEST": 0,
+            "PROM": 0,
+            "BACK": 0,
+        },
+        "silent": whole.structured_content["silent"],
+    }
     assert [item["id"] for item in some.structured_content["obligations"]] == [
         "O:p01:CONN:6",
         "O:p01:CONN:15",

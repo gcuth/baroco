@@ -110,7 +110,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `syntax`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` and `syntax` (optional); for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified, and with syntax annotations the verbs and the nouns that need a decision on a class. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
-| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
+| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu` and `log` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
@@ -474,6 +474,8 @@ The rules:
 - An annotation removes no question of a trigger that is not narrow.
 
 The response has each obligation of the paragraphs and of the kinds of the request: a reader answers each one, so the list has no limit. The field `in_force` names the reader of the syntax annotation in force for each of these paragraphs.
+
+Each report has the section "Obligations": the number of obligations of the document, in all and for each kind, and the number of places where a narrow form raised no obligation, in all and for each trigger. So a reader of the report sees how many questions the narrow forms did not ask. The JSON form has the same numbers in the field `obligations`.
 
 For the paragraph of the worked example of the specification, appendix C, `obligations` gives the 8 obligations of the kinds of this build, and three silent places:
 

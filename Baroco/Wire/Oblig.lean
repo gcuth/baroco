@@ -50,14 +50,18 @@ def silentJson (counts : List (Kind × String × Nat)) : Json :=
   Json.arr (counts.map fun (kind, trigger, count) =>
     Json.mkObj [("kind", kind.name), ("trigger", trigger), ("count", count)]).toArray
 
-/-- The line of text about the silent places of the narrow triggers, or no line if there is
-no such place. -/
-def silentLines (counts : List (Kind × String × Nat)) : List String :=
-  if counts.isEmpty then []
-  else
-    let total := (counts.map (·.2.2)).sum
-    let named := counts.map fun (kind, trigger, count) => s!"{kind.name} {trigger} {count}"
-    [s!"Places where a narrow form raised no obligation: {total} ({", ".intercalate named})."]
+/-- The line of text that counts the silent places of the narrow triggers, in all and for
+each trigger. -/
+def silentLine (counts : List (Kind × String × Nat)) : String :=
+  let total := (counts.map (·.2.2)).sum
+  let named := counts.map fun (kind, trigger, count) => s!"{kind.name} {trigger} {count}"
+  s!"Places where a narrow form raised no obligation: {total}" ++
+  (if counts.isEmpty then "." else s!" ({", ".intercalate named}).")
+
+/-- The number of the obligations of each kind, as a report has them. -/
+def kindCountsJson (obligations : List Obligation) : Json :=
+  Json.mkObj <| Kind.all.map fun kind =>
+    (kind.name, ((obligations.filter (·.kind == kind)).length : Json))
 
 /-- The kinds in the field `kinds` of a request, in the order of the kinds. A request with
 no field `kinds` names each kind. -/

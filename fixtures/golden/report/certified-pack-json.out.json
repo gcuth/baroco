@@ -532,6 +532,19 @@
     "certified": [
       "clarity"
     ],
+    "obligations": {
+      "counts": {
+        "UNIT": 5,
+        "REF": 0,
+        "CONN": 0,
+        "ATTR": 0,
+        "STANCE": 0,
+        "QUEST": 1,
+        "PROM": 0,
+        "BACK": 0
+      },
+      "silent": []
+    },
     "registers": [
       {
         "word": "follow",

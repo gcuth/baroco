@@ -348,6 +348,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["findings"].clear(),
     ),
     (
+        "report",
+        expected("report", "obligations-json"),
+        "no-obligations",
+        lambda r: r["report"].pop("obligations"),
+    ),
+    (
+        "report",
+        expected("report", "obligations-json"),
+        "kind-with-no-count",
+        lambda r: r["report"]["obligations"]["counts"].pop("BACK"),
+    ),
+    (
         "obligations",
         expected("obligations", "worked-example"),
         "no-silent-places",

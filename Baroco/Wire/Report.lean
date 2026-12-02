@@ -61,6 +61,8 @@ def encodeReport (report : Content) : Json :=
     ("audit", Json.mkObj [("verbs", undecidedJson report.verbs),
                           ("nouns", undecidedJson report.nouns)]),
     ("certified", Json.arr (report.certified.map Json.str).toArray),
+    ("obligations", Json.mkObj [("counts", kindCountsJson report.raised.obligations),
+                                ("silent", silentJson report.raised.silentCounts)]),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

@@ -46,6 +46,6 @@ def obligations : Wire.Handler := fun request => do
     ("in_force", Wire.inForceJson inForce),
     ("text", "\n".intercalate <|
       Wire.obligationsLine found :: found.map Wire.obligationLine ++
-      Wire.silentLines silent ++ Wire.inForceLines inForce)]
+      (if silent.isEmpty then [] else [Wire.silentLine silent]) ++ Wire.inForceLines inForce)]
 
 end Baroco.Command

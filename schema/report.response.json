@@ -75,7 +75,8 @@
             "syntax",
             "added",
             "audit",
-            "certified"
+            "certified",
+            "obligations"
           ],
           "additionalProperties": false,
           "properties": {
@@ -364,6 +365,61 @@
                 "enum": [
                   "clarity"
                 ]
+              }
+            },
+            "obligations": {
+              "description": "The obligations of the document: the questions that a reader of the text answers.",
+              "type": "object",
+              "required": [
+                "counts",
+                "silent"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "counts": {
+                  "description": "The number of obligations of each kind.",
+                  "type": "object",
+                  "required": [
+                    "UNIT",
+                    "REF",
+                    "CONN",
+                    "ATTR",
+                    "STANCE",
+                    "QUEST",
+                    "PROM",
+                    "BACK"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "UNIT": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "REF": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "CONN": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "ATTR": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "STANCE": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "QUEST": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "PROM": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "BACK": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    }
+                  }
+                },
+                "silent": {
+                  "$ref": "urn:baroco:schema:common#/$defs/silent"
+                }
               }
             }
           }

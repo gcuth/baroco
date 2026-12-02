@@ -215,10 +215,15 @@ def line(item: Json) -> str:
     return f"{item['id']} [{start}, {stop}) {item['question']}"
 
 
-def silent_lines(counts: Sequence[Json]) -> list[str]:
-    """Return the line about the silent places of the narrow triggers, or no line."""
-    if not counts:
-        return []
+def silent_line(counts: Sequence[Json]) -> str:
+    """Return the line that counts the silent places, in all and for each narrow trigger."""
     named = ", ".join(f"{item['kind']} {item['trigger']} {item['count']}" for item in counts)
     total = sum(item["count"] for item in counts)
-    return [f"Places where a narrow form raised no obligation: {total} ({named})."]
+    return f"Places where a narrow form raised no obligation: {total}" + (
+        f" ({named})." if counts else "."
+    )
+
+
+def kind_counts(found: Sequence[Json]) -> dict[str, int]:
+    """Return the number of the obligations of each kind."""
+    return {kind: sum(1 for item in found if item["kind"] == kind) for kind in KINDS}

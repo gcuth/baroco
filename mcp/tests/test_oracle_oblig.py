@@ -224,7 +224,17 @@ def test_the_lines_of_a_result() -> None:
     assert oblig.count_line(found) == "Obligations: 8 (UNIT 4, REF 1, CONN 3)."
     assert oblig.count_line([]) == "Obligations: 0."
     assert oblig.line(found[5]) == 'O:p01:REF:21 [21, 22) What does "it" refer to?'
-    assert oblig.silent_lines(oblig.silent_counts(silent)) == [
+    assert oblig.silent_line(oblig.silent_counts(silent)) == (
         "Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
-    ]
-    assert oblig.silent_lines([]) == []
+    )
+    assert oblig.silent_line([]) == "Places where a narrow form raised no obligation: 0."
+    assert oblig.kind_counts(found) == {
+        "UNIT": 4,
+        "REF": 1,
+        "CONN": 3,
+        "ATTR": 0,
+        "STANCE": 0,
+        "QUEST": 0,
+        "PROM": 0,
+        "BACK": 0,
+    }

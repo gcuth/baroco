@@ -506,6 +506,34 @@
         "PROM",
         "BACK"
       ]
+    },
+    "silent": {
+      "description": "The narrow triggers that matched words and raised no obligation there, each with the number of these places, in the order of the first place of each. A narrow trigger raises an obligation only where a syntax annotation in force gives its first word one of its parts of speech.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "trigger",
+          "count"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "urn:baroco:schema:common#/$defs/obligationKind"
+          },
+          "trigger": {
+            "description": "The text of the trigger.",
+            "type": "string",
+            "minLength": 1
+          },
+          "count": {
+            "description": "The number of places where the trigger raised nothing.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     }
   }
 }

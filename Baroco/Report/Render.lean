@@ -1,5 +1,6 @@
 import Baroco.Counted
 import Baroco.Lexicon.Audit
+import Baroco.Wire.Oblig
 import Baroco.Wire.Style
 
 /-!
@@ -8,7 +9,8 @@ import Baroco.Wire.Style
 A report gives every current finding of a version of a document, in text
 order: for each paragraph its findings, then the findings about the document
 as a whole. The closing sections say which checks ran and which did not, name
-the syntax annotations and their states, and list the waivers, the lexicon
+the syntax annotations and their states, count the obligations and the places
+where a narrow trigger raised none, and list the waivers, the lexicon
 overrides, the registers of the words and the words that the lexicon audit
 asks about, so that a reader sees what the report does not cover.
 
@@ -133,6 +135,9 @@ def syntaxLines (report : Content) : List String :=
      | pairs => [s!"Current syntax annotations that are not in force: {byReader pairs}."]) ++
     stale ++ report.run.gapLines
 
+/-- The obligations of the document, and the silent places of its narrow triggers. -/
+def raised (report : Content) : Oblig.Raised := Oblig.gen report.run.doc
+
 /-- The rows of the annotation in force for a paragraph, if the paragraph has one. -/
 private def rowsOf (report : Content) (para : ParaId) : Option (List Syntax.Row) :=
   (report.run.doc.paras.find? (·.block.id == para)).bind fun found => found.parse.map (·.rows)
@@ -245,6 +250,11 @@ def renderMarkdown (report : Content) : String :=
     ["", "## Checks", ""] ++ checks ++
     (report.run.inactiveLines ++ report.syntaxLines).map ("- " ++ ·) ++
     ["- Tiers T2 to T5: not in this build.",
+     "",
+     "## Obligations",
+     "",
+     s!"- {obligationsLine report.raised.obligations}",
+     s!"- {silentLine report.raised.silentCounts}",
      "",
      "## Waivers",
      ""] ++ waivers ++
