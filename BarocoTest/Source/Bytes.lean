@@ -55,6 +55,28 @@ def ch (n : Nat) : Char := Char.ofNat n
 #guard byteLength "Every event".toList = 11
 #guard byteLength "naïve".toList = "naïve".utf8ByteSize
 
+/-! ## Cuts at byte offsets -/
+
+#guard slice "Every event".toList 6 11 = some "event".toList
+#guard slice "abc".toList 1 1 = some []
+#guard slice [] 0 0 = some []
+#guard slice "é a".toList 0 2 = some ['é']
+#guard slice "é a".toList 3 4 = some ['a']
+-- An offset inside a character gives no result.
+#guard slice "é a".toList 1 2 = none
+#guard slice "é a".toList 0 1 = none
+-- An offset after the end gives no result, and the offsets must be in order.
+#guard slice "abc".toList 0 4 = none
+#guard slice "abc".toList 4 4 = none
+#guard slice "abc".toList 2 1 = none
+
+#guard dropBytes 0 "ab".toList = some ['a', 'b']
+#guard dropBytes 2 "ab".toList = some []
+#guard dropBytes 3 "ab".toList = none
+#guard takeBytes 0 "ab".toList = some []
+#guard takeBytes 2 "ab".toList = some ['a', 'b']
+#guard takeBytes 3 "ab".toList = none
+
 /-! ## The kernel evaluates these functions -/
 
 example : isSpace ' ' = true := by decide
@@ -62,5 +84,6 @@ example : isSymbol '—' = true := by decide
 example : isWordChar 'é' = true := by decide
 example : isWordChar '’' = false := by decide
 example : byteLength ['a', 'é', '€'] = 6 := by decide
+example : slice ['a', 'é', '€'] 1 3 = some ['é'] := by decide
 
 end BarocoTest.Source.Bytes

@@ -76,4 +76,52 @@ theorem byteLength_append (a b : List Char) :
   | nil => simp [byteLength]
   | cons c rest ih => simp [byteLength, ih, Nat.add_assoc]
 
+/-- The text after its first `count` bytes. There is no result if the text is shorter, or if
+the cut is inside a character. -/
+def dropBytes (count : Nat) : List Char → Option (List Char)
+  | [] => if count = 0 then some [] else none
+  | c :: rest =>
+    if count = 0 then some (c :: rest)
+    else if c.utf8Size ≤ count then dropBytes (count - c.utf8Size) rest
+    else none
+
+/-- The first `count` bytes of a text. There is no result if the text is shorter, or if the
+cut is inside a character. -/
+def takeBytes (count : Nat) : List Char → Option (List Char)
+  | [] => if count = 0 then some [] else none
+  | c :: rest =>
+    if count = 0 then some []
+    else if c.utf8Size ≤ count then (takeBytes (count - c.utf8Size) rest).map (c :: ·)
+    else none
+
+/-- The characters of a text between the byte offsets `start` and `stop`. There is no result
+if an offset is outside the text or inside a character, or if `stop` is before `start`. -/
+def slice (text : List Char) (start stop : Nat) : Option (List Char) :=
+  if start ≤ stop then (dropBytes start text).bind (takeBytes (stop - start)) else none
+
+/-- A cut after zero bytes drops nothing. -/
+theorem dropBytes_zero (text : List Char) : dropBytes 0 text = some text := by
+  cases text <;> simp [dropBytes]
+
+/-- A cut after the bytes of `a` drops `a`. -/
+theorem dropBytes_append (a b : List Char) : dropBytes (byteLength a) (a ++ b) = some b := by
+  induction a with
+  | nil => simp [byteLength, dropBytes_zero]
+  | cons c rest ih =>
+    have notZero : c.utf8Size ≠ 0 := Nat.pos_iff_ne_zero.mp c.utf8Size_pos
+    simp [byteLength, dropBytes, notZero, ih]
+
+/-- A cut after the bytes of `a` takes `a`. -/
+theorem takeBytes_append (a b : List Char) : takeBytes (byteLength a) (a ++ b) = some a := by
+  induction a with
+  | nil => cases b <;> simp [byteLength, takeBytes]
+  | cons c rest ih =>
+    have notZero : c.utf8Size ≠ 0 := Nat.pos_iff_ne_zero.mp c.utf8Size_pos
+    simp [byteLength, takeBytes, notZero, ih]
+
+/-- The slice at the byte offsets of the middle part of a text is the middle part. -/
+theorem slice_append (a b c : List Char) :
+    slice (a ++ b ++ c) (byteLength a) (byteLength a + byteLength b) = some b := by
+  simp [slice, List.append_assoc, dropBytes_append, takeBytes_append]
+
 end Baroco.Source

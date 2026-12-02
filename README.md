@@ -46,6 +46,16 @@ uv run pytest      # run the Python tests
 
 The Python checks are `ruff` with every rule, `mypy --strict`, `pyright` in strict mode, and `pytest` with 100% branch coverage. `mcp/pyproject.toml` lists each exception with its reason.
 
+## Proved properties
+
+These theorems are in the library. `BarocoTest/Audit.lean` checks that each uses only the permitted axioms.
+
+| Theorem | Statement |
+|---|---|
+| `Baroco.Source.pieces_flatten` | The tokenizer only groups characters: the pieces of a text (tokens and runs of whitespace), joined, are the text. |
+| `Baroco.Source.tokenize_forms` | The tokens of a text are its pieces that are not whitespace. |
+| `Baroco.Source.tokenize_slice` | Each token is the slice of the text at the byte offsets of the token. |
+
 ## Command line
 
 ```sh

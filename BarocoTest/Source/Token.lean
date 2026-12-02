@@ -96,6 +96,18 @@ def offsets (text : String) : List (Nat × Nat) :=
 #guard ["Every event has a cause.", "  don't -- 3.14 … ", "", "\n\n"].all fun text =>
   (pieces text.toList).flatten = text.toList
 
+/-! ## The theorems apply to each text -/
+
+example (text : List Char) : (pieces text).flatten = text := pieces_flatten text
+
+example (text : List Char) :
+    (tokenize text).map (·.form.toList) = (pieces text).filter (!isSpacePiece ·) :=
+  tokenize_forms text
+
+example (text : List Char) (token : Token) (member : token ∈ tokenize text) :
+    slice text token.start token.stop = some token.form.toList :=
+  tokenize_slice text token member
+
 /-! ## The kernel evaluates the tokenizer -/
 
 example : (tokenize ['S', 'o', ' ', 'i', 't', '.']).map (·.form) = ["So", "it", "."] := by decide

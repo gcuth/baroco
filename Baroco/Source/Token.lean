@@ -94,4 +94,73 @@ def tokensFrom (index offset : Nat) : List (List Char) → List Token
 /-- The tokens of a text, with byte offsets from the start of the text. -/
 def tokenize (text : List Char) : List Token := tokensFrom 0 0 (pieces text)
 
+/-! ## Theorems
+
+The tokenizer only groups characters (`pieces_flatten`), the tokens are the
+pieces that are not whitespace (`tokenize_forms`), and each token is at its
+byte offsets in the text (`tokenize_slice`).
+-/
+
+/-- The pieces from a character on, joined, are the open piece, the character and the rest. -/
+theorem piecesFrom_flatten (before : Option Char) (prev : Char) («open» rest : List Char) :
+    (piecesFrom before prev «open» rest).flatten = «open».reverse ++ prev :: rest := by
+  induction rest generalizing before prev «open» with
+  | nil => simp [piecesFrom]
+  | cons cur rest ih =>
+    simp only [piecesFrom]
+    split <;> simp [ih]
+
+/--
+**Round trip.** The pieces of a text, joined, are the text.
+
+A piece is a token or the whitespace before a token, so this is the statement
+that the tokens, each with the whitespace before it, give the text again.
+-/
+theorem pieces_flatten (text : List Char) : (pieces text).flatten = text := by
+  cases text with
+  | nil => rfl
+  | cons first rest => simp [pieces, piecesFrom_flatten]
+
+/-- The forms of the tokens of some pieces are the pieces that are not whitespace. -/
+theorem tokensFrom_forms (index offset : Nat) (ps : List (List Char)) :
+    (tokensFrom index offset ps).map (·.form.toList) = ps.filter (!isSpacePiece ·) := by
+  induction ps generalizing index offset with
+  | nil => rfl
+  | cons piece rest ih =>
+    simp only [tokensFrom]
+    split <;> simp_all
+
+/-- **Tokens.** The forms of the tokens of a text are its pieces that are not whitespace. -/
+theorem tokenize_forms (text : List Char) :
+    (tokenize text).map (·.form.toList) = (pieces text).filter (!isSpacePiece ·) :=
+  tokensFrom_forms 0 0 (pieces text)
+
+/-- Each token of the pieces `ps` that follow the text `pre` is at its byte offsets in the
+whole text. -/
+theorem tokensFrom_slice (index : Nat) (pre : List Char) (ps : List (List Char)) :
+    ∀ token ∈ tokensFrom index (byteLength pre) ps,
+      slice (pre ++ ps.flatten) token.start token.stop = some token.form.toList := by
+  induction ps generalizing index pre with
+  | nil => simp [tokensFrom]
+  | cons piece rest ih =>
+    intro token member
+    simp only [tokensFrom] at member
+    split at member
+    · rw [← byteLength_append] at member
+      simpa [List.append_assoc] using ih index (pre ++ piece) token member
+    · cases List.mem_cons.mp member with
+      | inl here =>
+        subst here
+        simpa [List.append_assoc] using slice_append pre piece rest.flatten
+      | inr later =>
+        rw [← byteLength_append] at later
+        simpa [List.append_assoc] using ih (index + 1) (pre ++ piece) token later
+
+/-- **Offsets.** Each token of a text is the slice of the text at the byte offsets of the
+token. -/
+theorem tokenize_slice (text : List Char) :
+    ∀ token ∈ tokenize text, slice text token.start token.stop = some token.form.toList := by
+  intro token member
+  simpa [pieces_flatten] using tokensFrom_slice 0 [] (pieces text) token member
+
 end Baroco.Source
