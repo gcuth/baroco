@@ -9,9 +9,10 @@ split says so. The sentences of a syntax annotation replace it.
 
 A sentence ends at `.`, `?`, `!`, `…` or a run of full stops, with two
 exceptions. A full stop after an abbreviation or after a single letter other
-than `I` does not end a sentence. No end mark ends a sentence before a word in lower case or
-before `,`, `;` or `:`. Closing quotation marks and brackets after an end mark
-stay with the sentence.
+than `I` does not end a sentence. No end mark ends a sentence before a word in
+lower case or before `,`, `;` or `:`. Closing quotation marks, closing
+brackets and more end marks after an end mark stay with the sentence, so `?!`
+ends one sentence.
 
 The split is a heuristic, and a wrong split is possible. For example, an
 abbreviation at the end of a sentence hides the end.
@@ -29,6 +30,10 @@ def isEndMark (form : String) : Bool :=
 /-- Is `form` a closing quotation mark or a closing bracket? -/
 def isCloser (form : String) : Bool := ["\"", "'", "”", "’", ")", "]"].contains form
 
+/-- Does the word `form` stay with a sentence that an end mark closed? A closing mark and
+one more end mark do. -/
+def joinsEnd (form : String) : Bool := isCloser form || isEndMark form
+
 /-- Is `form` a single letter that takes a full stop, as in `J.` or in `e.g.`? The word `I`
 is not: it can end a sentence. -/
 private def isInitial (form : String) : Bool :=
@@ -45,27 +50,29 @@ private def canStart (form : String) : Bool :=
 Does the word `form` end a sentence?
 
 `before` is the form of the word before it, and `after` are the forms of the
-words after it.
+words after it. The first word of `after` that does not stay with the sentence
+decides: it must be a word that can start a sentence.
 -/
 def endsSentence (isAbbreviation : String → Bool) (before : Option String) (form : String)
     (after : List String) : Bool :=
   isEndMark form &&
   !(form == "." && before.any fun word => isAbbreviation (formKey word) || isInitial word) &&
-  ((after.dropWhile isCloser).head?.all canStart)
+  ((after.dropWhile joinsEnd).head?.all canStart)
 
 /--
 The sentences of some words from the word number `index` on.
 
 `start` is the number of the first word of the current sentence, `before` is
 the form of the word before `index`, and `ended` says that an end mark closed
-the current sentence, so that only closing marks can still join it.
+the current sentence, so that only closing marks and end marks can still join
+it.
 -/
 private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
     (before : Option String) (ended : Bool) : List String → List Span
   | [] => if start < index then [⟨start, index⟩] else []
   | form :: rest =>
     let ends := endsSentence isAbbreviation before form rest
-    if ended && !isCloser form then
+    if ended && !joinsEnd form then
       ⟨start, index⟩ :: sentencesFrom isAbbreviation index (index + 1) (some form) ends rest
     else
       sentencesFrom isAbbreviation start (index + 1) (some form) (ended || ends) rest

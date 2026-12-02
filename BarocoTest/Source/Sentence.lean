@@ -56,6 +56,14 @@ def spans (text : String) : List (Nat × Nat) :=
 #guard spans "(See above.) Next one." = [(0, 5), (5, 8)]
 #guard spans "She said “no.” He agreed." = [(0, 6), (6, 9)]
 
+/-! ## End marks that follow each other end one sentence -/
+
+#guard spans "Really?! Yes." = [(0, 3), (3, 5)]
+#guard spans "No!! He left." = [(0, 3), (3, 6)]
+#guard spans "Really...? Yes." = [(0, 3), (3, 5)]
+-- A word in lower case after the marks continues the sentence.
+#guard spans "\"What?!\" she cried. Then silence." = [(0, 8), (8, 11)]
+
 /-! ## The sentences cover the words -/
 
 #guard ["Every event has a cause. So there is something.", "Dr. Smith agrees. He left.",
