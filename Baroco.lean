@@ -44,6 +44,7 @@ import Baroco.Syntax.UD
 import Baroco.Version
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli
+import Baroco.Wire.Conllu
 import Baroco.Wire.Decode
 import Baroco.Wire.Document
 import Baroco.Wire.Envelope
