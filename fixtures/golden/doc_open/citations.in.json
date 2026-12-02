@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "Smith says that \"the result is robust\" [@smith2020]. Jones says that \"the result is weak\" [@jones2021, p. 12], and @lee2019 [ch. 3] says that \"no result is safe\".\n\n> The tool reads each draft with care. It gives no answer of its own. [@smith2020]\n\nIt is an old view [@jones2021]. @lee2019 calls it \"a view of the past\" in a late paper.\n"
+}

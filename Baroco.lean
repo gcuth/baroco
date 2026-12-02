@@ -18,6 +18,7 @@ import Baroco.Source.Inline
 import Baroco.Source.Line
 import Baroco.Source.Sentence
 import Baroco.Source.Token
+import Baroco.Style.Citation
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative
 import Baroco.Style.Lexical
@@ -25,6 +26,7 @@ import Baroco.Style.Markup
 import Baroco.Style.Pack
 import Baroco.Style.Pack.Estimative
 import Baroco.Style.Pack.Format
+import Baroco.Style.Pack.Scholarly
 import Baroco.Style.Pack.Tropes
 import Baroco.Style.Pattern
 import Baroco.Style.Rule

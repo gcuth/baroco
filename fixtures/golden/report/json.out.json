@@ -456,6 +456,16 @@
         "without": [
           "reading"
         ]
+      },
+      {
+        "id": "STY-Q03",
+        "pack": "scholarly",
+        "title": "Quotation with no locator",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
       }
     ],
     "inactive_entries": 0,

@@ -217,7 +217,7 @@ def test_oracle_finds_the_patterns_of_words() -> None:
     assert response["text"].splitlines()[-3:] == [
         refined_line(response, "syntax"),
         refined_line(response, "reading"),
-        "The packs clarity and scholarly have no rule in this build.",
+        "The pack clarity has no rule in this build.",
     ]
     assert refined_line(response, "reading") == (
         "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04."
@@ -605,3 +605,34 @@ def test_oracle_starts_a_sentence_at_a_span_that_stands_for_a_word() -> None:
     _, opened = CASES["doc_open", "sentences-after-spans"]
     found = of_check(opened, "STY-S04")
     assert [(item["para"], item["span"]) for item in found] == [("p01", [16, 49])]
+
+
+def test_oracle_finds_a_citation_with_no_locator_for_a_quotation() -> None:
+    """A sentence with quoted words and a citation needs a page or a section."""
+    _, records = oracle.layers(oracle.CITED_SOURCE, oracle.CITED, {})
+    cites = [
+        (cite["key"], cite["bracketed"], cite["located"])
+        for record in records
+        for cite in oracle.citations_of(record)
+    ]
+    assert cites == [
+        ("smith2020", True, False),
+        ("jones2021", True, True),
+        ("lee2019", False, True),
+        ("smith2020", True, False),
+        ("jones2021", True, False),
+        ("lee2019", False, False),
+    ]
+    _, opened = CASES["doc_open", "citations"]
+    found = of_check(opened, "STY-Q03")
+    assert [(item["para"], item["span"], item["quote"]) for item in found] == [
+        ("p01", [4, 8], "the result is robust"),
+        ("p02", [8, 16], "It gives no answer of its own."),
+        ("p03", [9, 14], "a view of the past"),
+    ]
+    assert [item["evidence"]["why"] for item in found] == [
+        "the citation @smith2020 has no page or section",
+        "the citation @smith2020 has no page or section",
+        "the citation @lee2019 has no page or section",
+    ]
+    assert {item["severity"] for item in found} == {"warn"}

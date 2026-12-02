@@ -58,6 +58,8 @@ The style rules do not read the words inside a quotation: the words between two 
 
 Two rules read the markup at the start of a block. `STY-F02` finds a list item that starts with strong emphasis, such as `- **Speed:** the tool is fast.` `STY-F04` finds a paragraph that starts with emphasis or with strong emphasis, such as `**In short.** The tool is fast.` The finding quotes the words of the emphasis.
 
+The rule `STY-Q03` finds a direct quotation whose citation has no page and no section: `Smith says "the result is robust" [@smith2020].` Give the place of the quoted words, as in `[@smith2020, p. 12]` or `@smith2020 [p. 12]`.
+
 The rule `STY-F05` finds each heading. It is off by default, and a result names it in the line `Off: STY-F05.` The owner turns it on in the lexicon, for a text that must have no heading.
 
 The author can waive a rule for one block of text in the source. The waiver is a comment on lines of its own before the block: `<!-- baroco: allow STY-F01 because the dashes are in a quoted title -->`. The rule then gives no finding in this block, and its hits there do not count for a budget. A result names these blocks in a line such as `Waived in the source: STY-F01 in p03.` The report lists each waiver with its reason and with the number of hits that it leaves out. A comment that starts with `baroco:` and waives nothing gives the finding `SRC-WAIVER`: correct the comment.

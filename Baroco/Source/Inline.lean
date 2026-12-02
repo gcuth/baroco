@@ -124,7 +124,7 @@ private def indexOfDollar (before : Char) : List Char → Option Nat
     else (indexOfDollar c rest).map (· + 1)
 
 /-- Is `c` a character of a citation key after its first character? -/
-private def isKeyChar (c : Char) : Bool := c.isAlphanum || "_-:.".toList.contains c
+def isKeyChar (c : Char) : Bool := c.isAlphanum || "_-:.".toList.contains c
 
 /-- Do the characters have a citation key: `@` and a letter, a digit or `_`? -/
 private def hasKey : List Char → Bool

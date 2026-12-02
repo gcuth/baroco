@@ -13,7 +13,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 34 rules.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 35 rules.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -720,6 +720,16 @@
       "status": "run",
       "without": [
         "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
       ]
     }
   ],

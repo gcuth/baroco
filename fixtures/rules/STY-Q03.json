@@ -1,0 +1,91 @@
+{
+  "rule": "STY-Q03",
+  "cases": [
+    {
+      "name": "a citation in brackets with no locator",
+      "text": "Smith says that \"the result of the test is clear\" [@smith2020].",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            11
+          ],
+          "quote": "the result of the test is clear"
+        }
+      ]
+    },
+    {
+      "name": "a key with no brackets",
+      "text": "@smith2020 says that \"the result of the test is clear\" in the last part.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            10
+          ],
+          "quote": "the result of the test is clear"
+        }
+      ]
+    },
+    {
+      "name": "a block quotation",
+      "text": "> The result of the test is clear to each reader. [@smith2020]",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            11
+          ],
+          "quote": "The result of the test is clear to each reader."
+        }
+      ]
+    },
+    {
+      "name": "a note with no number",
+      "text": "Smith says that \"the result of the test is clear\" [@smith2020, in the preface].",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            11
+          ],
+          "quote": "the result of the test is clear"
+        }
+      ]
+    },
+    {
+      "name": "a page",
+      "text": "Smith says that \"the result of the test is clear\" [@smith2020, p. 12].",
+      "hits": []
+    },
+    {
+      "name": "a section sign",
+      "text": "Smith says that \"the result of the test is clear\" [@smith2020, §four].",
+      "hits": []
+    },
+    {
+      "name": "a locator after a key with no brackets",
+      "text": "@smith2020 [p. 12] says that \"the result of the test is clear\" in the last part.",
+      "hits": []
+    },
+    {
+      "name": "a citation with no quotation",
+      "text": "The result of the test is clear to each reader [@smith2020].",
+      "hits": []
+    },
+    {
+      "name": "a quotation with no citation",
+      "text": "Smith says that \"the result of the test is clear\" in the last part.",
+      "hits": []
+    },
+    {
+      "name": "a citation in another sentence",
+      "text": "The view is old [@jones2021]. Smith says that \"the result of the test is clear\" in the last part.",
+      "hits": []
+    }
+  ]
+}

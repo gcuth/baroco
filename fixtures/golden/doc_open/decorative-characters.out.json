@@ -13,7 +13,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 34 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 35 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -769,6 +769,16 @@
       "status": "run",
       "without": [
         "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
       ]
     }
   ],

@@ -110,8 +110,13 @@ PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
 PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
     "F": "format",
     "E": "estimative",
+    "Q": "scholarly",
 }
 """The pack of a rule of this build, by the letter of its id."""
+CITATION_KEY = re.compile(r"@[A-Za-z0-9_:.-]*")
+"""A citation key: `@` and the characters of the key."""
+LOCATOR = re.compile(r"[0-9\u00a7\u00b6]")
+"""A mark of a locator: a digit, a section sign or a paragraph sign."""
 END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
@@ -972,6 +977,73 @@ def emphasis_at_start(kind: str, *types: str) -> Detector:
     return find
 
 
+def citations_of(record: Json) -> list[Json]:
+    """Return the citations of a block of text, in text order.
+
+    A citation in brackets has a locator if its text outside its keys has a
+    mark of a locator. A key with no brackets has its locator in brackets
+    after it.
+    """
+    text = BLOCK_TEXTS.get(record["sha"], "").encode()
+    found: list[Json] = []
+    for span in BLOCK_SPANS.get(record["sha"], []):
+        if span["type"] != "cite":
+            continue
+        cite = text[span["start"] : span["end"]].decode()
+        after = re.match(r" *\[([^\]]*)\]", text[span["end"] :].decode())
+        bracketed = cite.startswith("[")
+        outside = CITATION_KEY.sub("", cite) if bracketed else (after.group(1) if after else "")
+        key = cast("re.Match[str]", CITATION_KEY.search(cite)).group()[1:]
+        located = LOCATOR.search(outside) is not None
+        found.append(span | {"key": key, "bracketed": bracketed, "located": located})
+    return found
+
+
+def sentence_of(record: Json, cite: Json, spans: list[tuple[int, int]]) -> int | None:
+    """Return the number of the sentence of a citation.
+
+    Between two words of one sentence, the citation is of that sentence.
+    Between two sentences, a citation in brackets is of the sentence before
+    it, and a key with no brackets is of the sentence after it.
+    """
+    starts = [record["tokens"][word["tok"]]["start"] for word in record["words"]]
+    before = [number for number, start in enumerate(starts) if start < cite["start"]]
+    after = [number for number, start in enumerate(starts) if start >= cite["end"]]
+    near = [before[-1:], after[:1]] if cite["bracketed"] else [after[:1], before[-1:]]
+    holding = [
+        number
+        for words in near
+        for word in words
+        for number, (first, stop) in enumerate(spans)
+        if first <= word < stop
+    ]
+    return holding[0] if holding else None
+
+
+def unlocated(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of the quotations whose citation has no locator.
+
+    A sentence with quoted words and with a citation is a hit if no citation
+    of the sentence has a locator. The hit is the quoted words of the
+    sentence: those of its first quotation.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        placed = [(sentence_of(record, cite, spans), cite) for cite in citations_of(record)]
+        for index, (first, stop) in enumerate(spans):
+            here = [cite for place, cite in placed if place == index]
+            quoted = [
+                (max(first, start), min(stop, after))
+                for start, after in quoted_spans(record)
+                if max(first, start) < min(stop, after)
+            ]
+            if here and quoted and not any(cite["located"] for cite in here):
+                why = f"the citation @{here[0]['key']} has no page or section"
+                hits.append((number, *quoted[0], why))
+    return hits
+
+
 def headings(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of the headings with a word: the words of the heading, and its level."""
     return [
@@ -1449,6 +1521,15 @@ def rules_of_the_build() -> list[Json]:
             "repair": "Give the grounds, or use a term of the estimative scale.",
             "find": certainty_words,
             "refines": ["reading"],
+        },
+        {
+            "id": "STY-Q03",
+            "title": "Quotation with no locator",
+            "severity": "warn",
+            "repair": "Give the page or the section of the quoted words, as in [@key, p. 12].",
+            "find": unlocated,
+            "refines": ["syntax"],
+            "in_quotations": True,
         },
     ]
 
@@ -2238,6 +2319,37 @@ with_markdown(
         others=[],
     ),
 )
+# Quotations with citations. The first and the last have no locator.
+CITED = [
+    (
+        'Smith says that "the result is robust" [@smith2020]. Jones says that "the result '
+        'is weak" [@jones2021, p. 12], and @lee2019 [ch. 3] says that "no result is safe".'
+    ),
+    "> The tool reads each draft with care. It gives no answer of its own. [@smith2020]",
+    'It is an old view [@jones2021]. @lee2019 calls it "a view of the past" in a late paper.',
+]
+CITED_SOURCE = "\n\n".join(CITED) + "\n"
+with_markdown(
+    CITED_SOURCE,
+    CITED,
+    Shape(
+        kinds={"p02": "quote"},
+        levels={},
+        spans={
+            "p01": [
+                span_of("cite", CITED[0], "[@smith2020]"),
+                span_of("cite", CITED[0], "[@jones2021, p. 12]"),
+                span_of("cite", CITED[0], "@lee2019"),
+            ],
+            "p02": [marker(0, 1), span_of("cite", CITED[1], "[@smith2020]")],
+            "p03": [
+                span_of("cite", CITED[2], "[@jones2021]"),
+                span_of("cite", CITED[2], "@lee2019"),
+            ],
+        },
+        others=[],
+    ),
+)
 # Blocks that start with emphasis, and blocks that do not.
 STARTS = [
     "- **Speed:** the tool reads a draft of this size in one second.",
@@ -2529,6 +2641,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "sentences-after-spans"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STAND_INS_SOURCE},
             doc_open(STAND_INS_SOURCE, None, STAND_INS, NO_CLASS),
+        ),
+        ("doc_open", "citations"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE},
+            doc_open(CITED_SOURCE, None, CITED, NO_CLASS),
         ),
         ("doc_open", "emphasis-at-the-start"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STARTS_SOURCE},
