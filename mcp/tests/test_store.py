@@ -1,6 +1,7 @@
 """The workspace on disk: its location and the call log."""
 
 import json
+import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -88,3 +89,140 @@ def test_log_call_creates_the_log_and_appends(tmp_path: Path) -> None:
     lines = log_lines(root)
     assert [json.loads(line) for line in lines] == [first, second]
     assert "é" in lines[1]
+
+
+# ---------------------------------------------------------------- documents
+
+GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden" / "doc_open"
+
+
+def opened(case: str) -> tuple[str, dict[str, JSON]]:
+    """Return the text and the response of a golden case of `doc_open`."""
+    request = json.loads((GOLDEN / f"{case}.in.json").read_text(encoding="utf-8"))
+    response = json.loads((GOLDEN / f"{case}.out.json").read_text(encoding="utf-8"))
+    return request["text"], response
+
+
+def test_save_document_writes_the_files_of_the_first_version(tmp_path: Path) -> None:
+    """A document has `meta.json`, and its version has the source and the layer records."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    document = tmp_path / "docs" / "doc-56f3"
+    version = document / "v001"
+    assert sorted(path.name for path in version.iterdir()) == [
+        "blocks.json",
+        "p01.words.json",
+        "p02.words.json",
+        "source.md",
+    ]
+    assert json.loads((document / "meta.json").read_text(encoding="utf-8")) == {
+        "schema": "baroco/0.1",
+        "doc": "doc-56f3",
+    }
+    assert json.loads((version / "blocks.json").read_text(encoding="utf-8")) == response["blocks"]
+    words = response["words"]
+    assert isinstance(words, list)
+    assert json.loads((version / "p02.words.json").read_text(encoding="utf-8")) == words[1]
+
+
+def test_save_document_keeps_the_title(tmp_path: Path) -> None:
+    """`meta.json` has the title of the response."""
+    text, response = opened("worked-example")
+    store.save_document(tmp_path, response, text)
+    meta = json.loads(
+        (tmp_path / "docs" / "worked-example-bd0d" / "meta.json").read_text(encoding="utf-8")
+    )
+    assert meta == {"schema": "baroco/0.1", "doc": "worked-example-bd0d", "title": "Worked example"}
+    assert faults(SCHEMAS, "meta", meta) == []
+
+
+def test_source_is_kept_byte_for_byte(tmp_path: Path) -> None:
+    """The source file has the bytes of the text: no change of line ends or of characters."""
+    _, response = opened("two-paragraphs")
+    text = "Naïve — line one\r\nline two\n\nlast\tline"
+    store.save_document(tmp_path, response, text)
+    source = tmp_path / "docs" / "doc-56f3" / "v001" / "source.md"
+    assert source.read_bytes() == text.encode()
+    assert store.load_source(tmp_path, "doc-56f3@v001") == text
+
+
+def test_records_are_plain_text_for_version_control(tmp_path: Path) -> None:
+    """A record file is indented JSON with the characters as they are and a final line end."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    written = (tmp_path / "docs" / "doc-56f3" / "v001" / "p02.words.json").read_text(
+        encoding="utf-8"
+    )
+    words = response["words"]
+    assert isinstance(words, list)
+    assert written == json.dumps(words[1], indent=2, ensure_ascii=False) + "\n"
+    assert "Naïve" in written
+
+
+def test_save_document_twice_changes_nothing(tmp_path: Path) -> None:
+    """To open the same text with the same title again is not an error."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    before = {path: path.read_bytes() for path in (tmp_path / "docs").rglob("*") if path.is_file()}
+    store.save_document(tmp_path, response, text)
+    after = {path: path.read_bytes() for path in (tmp_path / "docs").rglob("*") if path.is_file()}
+    assert before == after
+    assert not list((tmp_path / "docs").rglob("*.tmp"))
+
+
+def test_save_document_refuses_an_id_that_another_text_has(tmp_path: Path) -> None:
+    """Two texts with one document id are a clash, and the error says what to do."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    other_text, other = opened("worked-example")
+    clash = {**other, "doc": response["doc"]}
+    with pytest.raises(store.StoreError, match="Give another title"):
+        store.save_document(tmp_path, clash, other_text)
+    assert store.load_source(tmp_path, "doc-56f3@v001") == text
+
+
+def test_load_record_reads_a_layer_record(tmp_path: Path) -> None:
+    """A record is read by the name of its file without `.json`."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    assert store.load_record(tmp_path, "doc-56f3@v001", "blocks") == response["blocks"]
+    words = response["words"]
+    assert isinstance(words, list)
+    assert store.load_record(tmp_path, "doc-56f3@v001", "p01.words") == words[0]
+
+
+@pytest.mark.parametrize(
+    "handle",
+    [
+        "doc-56f3",
+        "doc-56f3@v1",
+        "doc-56f3@v001/../../x",
+        "../doc-56f3@v001",
+        "Doc-56f3@v001",
+        "doc-56f3@v001 ",
+        "",
+    ],
+)
+def test_text_that_is_not_a_handle_is_refused(tmp_path: Path, handle: str) -> None:
+    """A handle has one form, and no other text reaches the file system."""
+    with pytest.raises(store.StoreError, match="is not a handle"):
+        store.load_source(tmp_path, handle)
+
+
+def test_unknown_document_and_unknown_version_are_refused(tmp_path: Path) -> None:
+    """The error names what is missing and says what exists."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    with pytest.raises(store.StoreError, match='There is no document "essay-0000"'):
+        store.load_source(tmp_path, "essay-0000@v001")
+    expected = re.escape('has no version "v002". Its versions are: v001.')
+    with pytest.raises(store.StoreError, match=expected):
+        store.load_source(tmp_path, "doc-56f3@v002")
+
+
+def test_missing_record_is_refused(tmp_path: Path) -> None:
+    """A record that the version does not have is an error that names the record."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    with pytest.raises(store.StoreError, match=re.escape('has no record "p09.words"')):
+        store.load_record(tmp_path, "doc-56f3@v001", "p09.words")

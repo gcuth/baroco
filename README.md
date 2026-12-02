@@ -118,7 +118,22 @@ Each subcommand must have a case with a result and a case with a rejection.
 
 The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.
 
-`log/calls.jsonl` in the workspace gets one record for each tool call: the time, the tool, the duration, the outcome and, for an error, the text of the error.
+```
+.baroco/
+  docs/<doc-id>/
+    meta.json                  the id and the title of the document
+    v001/
+      source.md                the source, byte for byte
+      blocks.json              layer L0
+      p01.words.json ...       layer L1, one file for each paragraph
+  log/calls.jsonl              one record for each tool call
+```
+
+The executable makes each record, with its SHA-256 stamp. The server writes records, reads them and compares them. A record file is indented JSON, so the workspace suits version control.
+
+A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
+
+`log/calls.jsonl` gets one record for each tool call: the time, the tool, the duration, the outcome and, for an error, the text of the error.
 
 ## Wire formats
 
@@ -133,6 +148,7 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
 | `call` | one record of the call log |
+| `meta` | the file `meta.json` of a document |
 
 ## Checks
 
