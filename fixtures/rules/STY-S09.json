@@ -1,0 +1,174 @@
+{
+  "rule": "STY-S09",
+  "cases": [
+    {
+      "name": "a fragment with an object",
+      "text": "The court agreed. Leaving the question open.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "Leaving leave VERB 0 root VerbForm=Ger",
+            "the the DET 3 det",
+            "question question NOUN 1 obj",
+            "open open ADJ 1 xcomp",
+            ". . PUNCT 1 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            9
+          ],
+          "quote": "Leaving the question open."
+        }
+      ]
+    },
+    {
+      "name": "a fragment of two words",
+      "text": "The court agreed. Hoping for more.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "Hoping hope VERB 0 root VerbForm=Ger",
+            "for for ADP 3 case",
+            "more more ADJ 1 obl",
+            ". . PUNCT 1 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            8
+          ],
+          "quote": "Hoping for more."
+        }
+      ]
+    },
+    {
+      "name": "the third sentence of a paragraph",
+      "text": "It ended. The court agreed. Marking the end of an era.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "Marking mark VERB 0 root VerbForm=Ger",
+            "the the DET 3 det",
+            "end end NOUN 1 obj",
+            "of of ADP 6 case",
+            "an a DET 6 det",
+            "era era NOUN 3 nmod",
+            ". . PUNCT 1 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "Marking the end of an era."
+        }
+      ]
+    },
+    {
+      "name": "a finite auxiliary",
+      "text": "The court agreed. It is leaving.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "It it PRON 3 nsubj",
+            "is be AUX 3 aux Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "leaving leave VERB 0 root Tense=Pres|VerbForm=Part",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "the first sentence of a paragraph",
+      "text": "Leaving the question open. The court agreed.",
+      "syntax": {
+        "p01": [
+          [
+            "Leaving leave VERB 0 root VerbForm=Ger",
+            "the the DET 3 det",
+            "question question NOUN 1 obj",
+            "open open ADJ 1 xcomp",
+            ". . PUNCT 1 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a root that is a noun",
+      "text": "The court agreed. A question of timing.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "A a DET 2 det",
+            "question question NOUN 0 root",
+            "of of ADP 4 case",
+            "timing timing NOUN 2 nmod",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The court agreed. Leaving the question open.",
+      "hits": []
+    }
+  ]
+}

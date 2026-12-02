@@ -1,0 +1,34 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The plan is fast, cheap and reliable. The team is small, young and keen. It ended, highlighting the key role of the rule. Leaving the question open.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "779377279b911eef3312def37fa23cc752c2288d9c03cd58204e7af59ac85f18",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 148,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "significance-verb": [
+          "highlighting"
+        ],
+        "significance": [
+          "key"
+        ],
+        "vague": [
+          "role"
+        ]
+      }
+    }
+  }
+}

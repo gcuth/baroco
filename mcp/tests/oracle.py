@@ -171,6 +171,8 @@ REPEATS = 3
 LONG_QUOTE = 12
 """The largest number of words of a quote that a line of text shows whole."""
 WORK_GAP = 3
+TRIAD = 3
+"""The number of conjuncts of a triad."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -991,6 +993,103 @@ def adverb_load(records: list[Json], lexicon: Json) -> list[Hit]:
     ]
 
 
+def triads(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of triads: a word with two conjuncts of its part of speech.
+
+    A hit is the words from the first conjunct to the end of the last one.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            conjuncts = [
+                child for child in syntax.children(rows, row.word) if child.relation == "conj"
+            ]
+            if len(conjuncts) == TRIAD - 1 and all(item.upos == row.upos for item in conjuncts):
+                last = syntax.subtree(rows, conjuncts[-1].word)
+                why = f"a coordination of three words with the part of speech {row.upos}"
+                hits.append((number, *syntax.span_of([row, *last]), why))
+    return hits
+
+
+def in_class(lexicon: Json, name: str, word: syntax.Word) -> bool:
+    """Say whether the form or the lemma of a word is a member of a class."""
+    return bool({key(word.form), key(word.lemma)} & forms_of(lexicon, name))
+
+
+def has_ending(form: str, ending: str) -> bool:
+    """Say whether the key of a form has an ending, after one character or more."""
+    return len(key(form)) > len(ending) and key(form).endswith(ending)
+
+
+def trailing_participles(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a participle clause after a comma at the end of a sentence.
+
+    The clause is an adverbial clause whose head is a verb in `-ing`. Its verb
+    is in the class `significance-verb`, or the noun phrase of its object has
+    a word of the class `vague` or `significance`. A hit is the words of the
+    clause, without punctuation marks at its two ends.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            clause = [word for word in syntax.subtree(rows, row.word) if word.upos != "PUNCT"]
+            sentence = next(
+                span for span in record.get("sentences", []) if span[0] <= row.word < span[1]
+            )
+            last = [word.word for word in rows[sentence[0] : sentence[1]] if word.upos != "PUNCT"]
+            objects = [
+                child for child in syntax.children(rows, row.word) if child.relation == "obj"
+            ]
+            inflated = in_class(lexicon, "significance-verb", row) or any(
+                in_class(lexicon, "vague", word) or in_class(lexicon, "significance", word)
+                for word in (syntax.noun_phrase(rows, objects[0]) if objects else [])
+            )
+            if not (
+                syntax.base(row.relation) == "advcl"
+                and row.upos == "VERB"
+                and has_ending(row.form, "ing")
+                and inflated
+            ):
+                continue
+            start, stop = syntax.span_of(clause)
+            after_comma = start > sentence[0] and rows[start - 1].form == ","
+            if stop == last[-1] + 1 and after_comma:
+                why = "a participle clause after a comma at the end of the sentence"
+                hits.append((number, start, stop, why))
+    return hits
+
+
+def gerund_fragments(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence with a form in `-ing` as its root and no finite verb.
+
+    The sentence is after a sentence of its paragraph with a finite verb. A
+    verb or an auxiliary with no feature `VerbForm` can be finite, so a
+    sentence with such a word is no hit.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        spans = record.get("sentences", [])
+        for before, (start, stop) in itertools.pairwise(spans):
+            fragment = rows[start:stop]
+            root_in_ing = any(
+                word.head is None and word.upos == "VERB" and has_ending(word.form, "ing")
+                for word in fragment
+            )
+            can_be_finite = any(
+                word.feats.get("VerbForm") == "Fin"
+                or (word.upos in {"VERB", "AUX"} and "VerbForm" not in word.feats)
+                for word in fragment
+            )
+            full = any(word.feats.get("VerbForm") == "Fin" for word in rows[before[0] : before[1]])
+            if root_in_ing and not can_be_finite and full:
+                why = "a sentence with a form in -ing as its root and no finite verb"
+                hits.append((number, start, stop, why))
+    return hits
+
+
 def adjacent(*pairs: tuple[str, str]) -> Detector:
     """Return the detector of a word of one class directly before a word of another class.
 
@@ -1643,7 +1742,9 @@ def rules_of_the_build() -> list[Json]:
             "title": "Triad or semicolon chain",
             "severity": "warn",
             "repair": "Divide the sentence.",
-            "find": semicolon_chains,
+            "budget": {"limit": 1, "per": 300},
+            "find": triads,
+            "strong": ("warn", semicolon_chains),
             "refines": ["syntax"],
         },
         {
@@ -1652,6 +1753,24 @@ def rules_of_the_build() -> list[Json]:
             "severity": "ban",
             "repair": "Start with the claim itself.",
             "find": of_classes("throat"),
+        },
+        {
+            "id": "STY-S07",
+            "title": "Trailing participle",
+            "severity": "ban",
+            "repair": (
+                "State the point of the clause in a sentence of its own, or remove the clause."
+            ),
+            "find": trailing_participles,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S09",
+            "title": "Gerund fragment",
+            "severity": "ban",
+            "repair": "Join the fragment to the sentence before it, or give it a finite verb.",
+            "find": gerund_fragments,
+            "needs": "syntax",
         },
         {
             "id": "STY-P01",
@@ -4076,6 +4195,77 @@ TREES_LEXICON = lexicon_of(
 )
 
 
+# A paragraph of four sentences for the rules of triads, of trailing participles and of
+# gerund fragments: two triads, a participle clause at the end of a sentence, and a fragment.
+SHAPES_TEXT = (
+    "The plan is fast, cheap and reliable. The team is small, young and keen. "
+    "It ended, highlighting the key role of the rule. Leaving the question open."
+)
+SHAPES = [SHAPES_TEXT]
+SHAPES_DRAFT = Draft(SHAPES_TEXT + "\n", SHAPES, {})
+
+
+def triad_rows(subject: str, first: str, second: str, third: str) -> list[str]:
+    """Return the rows of a sentence of the form `The plan is fast, cheap and reliable`."""
+    return [
+        row(1, "The", "DET", 2, "det"),
+        row(2, subject, "NOUN", 4, "nsubj"),
+        row(3, "is", "AUX", 4, "cop", lemma="be", feats=FINITE),
+        row(4, first, "ADJ", 0, "root"),
+        row(5, ",", "PUNCT", 6, "punct"),
+        row(6, second, "ADJ", 4, "conj"),
+        row(7, "and", "CCONJ", 8, "cc"),
+        row(8, third, "ADJ", 4, "conj"),
+        row(9, ".", "PUNCT", 4, "punct"),
+    ]
+
+
+PAST = "Mood=Ind|Tense=Past|VerbForm=Fin"
+SHAPES_STORED = {
+    "s1": {
+        "p01": conllu(
+            triad_rows("plan", "fast", "cheap", "reliable"),
+            triad_rows("team", "small", "young", "keen"),
+            [
+                row(1, "It", "PRON", 2, "nsubj"),
+                row(2, "ended", "VERB", 0, "root", lemma="end", feats=PAST),
+                row(3, ",", "PUNCT", 4, "punct"),
+                row(4, "highlighting", "VERB", 2, "advcl", lemma="highlight", feats="VerbForm=Ger"),
+                row(5, "the", "DET", 7, "det"),
+                row(6, "key", "ADJ", 7, "amod"),
+                row(7, "role", "NOUN", 4, "obj"),
+                row(8, "of", "ADP", 10, "case"),
+                row(9, "the", "DET", 10, "det"),
+                row(10, "rule", "NOUN", 7, "nmod"),
+                row(11, ".", "PUNCT", 2, "punct"),
+            ],
+            [
+                row(1, "Leaving", "VERB", 0, "root", lemma="leave", feats="VerbForm=Ger"),
+                row(2, "the", "DET", 3, "det"),
+                row(3, "question", "NOUN", 1, "obj"),
+                row(4, "open", "ADJ", 1, "xcomp"),
+                row(5, ".", "PUNCT", 1, "punct"),
+            ],
+        )
+    }
+}
+SHAPES_LEXICON = lexicon_of(
+    **{"significance-verb": ["highlighting"], "significance": ["key"], "vague": ["role"]}
+)
+
+
+def shapes(annotations: Json | None) -> Json:
+    """Return a request of `style_check` for the draft of the rules of sentence shapes."""
+    record, _ = layers(SHAPES_DRAFT.source, SHAPES, {})
+    request: Json = {
+        "schema": SCHEMA,
+        "source": SHAPES_DRAFT.source,
+        "blocks": record,
+        "lexicon": SHAPES_LEXICON,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -4252,6 +4442,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 TREES_LEXICON,
                 annotations={"s1": {"p02": TREES_STORED["s1"]["p02"]}},
             ),
+        ),
+        ("style_check", "shapes-of-sentences"): (
+            shapes(SHAPES_STORED),
+            style_check(SHAPES_DRAFT.source, SHAPES, SHAPES_LEXICON, annotations=SHAPES_STORED),
+        ),
+        ("style_check", "shapes-of-sentences-with-no-annotation"): (
+            shapes(None),
+            style_check(SHAPES_DRAFT.source, SHAPES, SHAPES_LEXICON),
         ),
         ("style_check", "stale-annotation"): (
             layered({"s1": {"p02": UNSPLIT}}),

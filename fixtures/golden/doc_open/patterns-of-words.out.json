@@ -13,7 +13,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 35 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 35 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -774,6 +774,10 @@
       "pack": "tropes",
       "title": "Triad or semicolon chain",
       "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
       "status": "run",
       "without": [
         "syntax"
@@ -785,6 +789,22 @@
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-S07",
+      "pack": "tropes",
+      "title": "Trailing participle",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S09",
+      "pack": "tropes",
+      "title": "Gerund fragment",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
     },
     {
       "id": "STY-P01",

@@ -80,6 +80,7 @@ def man : List Row :=
 -- The sentences of a paragraph are the spans of its rows by sentence.
 #guard sentenceSpans cause = [⟨0, 6⟩, ⟨6, 15⟩] && sentenceSpans man = [⟨0, 16⟩]
 #guard sentenceSpans [] = []
+#guard (sentenceRows cause).map (·.length) = [6, 9] && sentenceRows [] = []
 
 /-! ## The heads of clauses -/
 

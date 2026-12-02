@@ -57,6 +57,135 @@
       "name": "commas",
       "text": "We came, we saw, we left.",
       "hits": []
+    },
+    {
+      "name": "with syntax: the second triad is over the budget",
+      "text": "The plan is fast, cheap and reliable. The team is small, young and keen.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fast fast ADJ 0 root",
+            ", , PUNCT 6 punct",
+            "cheap cheap ADJ 4 conj",
+            "and and CCONJ 8 cc",
+            "reliable reliable ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "team team NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "small small ADJ 0 root",
+            ", , PUNCT 6 punct",
+            "young young ADJ 4 conj",
+            "and and CCONJ 8 cc",
+            "keen keen ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            12,
+            17
+          ],
+          "quote": "small, young and keen"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: a triad of verbs after a triad of adjectives",
+      "text": "The plan is fast, cheap and reliable.\n\nWe came, saw and left the town.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fast fast ADJ 0 root",
+            ", , PUNCT 6 punct",
+            "cheap cheap ADJ 4 conj",
+            "and and CCONJ 8 cc",
+            "reliable reliable ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ]
+        ],
+        "p02": [
+          [
+            "We we PRON 2 nsubj",
+            "came come VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ", , PUNCT 4 punct",
+            "saw see VERB 2 conj Mood=Ind|Tense=Past|VerbForm=Fin",
+            "and and CCONJ 6 cc",
+            "left leave VERB 2 conj Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 8 det",
+            "town town NOUN 6 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            1,
+            8
+          ],
+          "quote": "came, saw and left the town"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: one triad is in the budget",
+      "text": "The plan is fast, cheap and reliable.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fast fast ADJ 0 root",
+            ", , PUNCT 6 punct",
+            "cheap cheap ADJ 4 conj",
+            "and and CCONJ 8 cc",
+            "reliable reliable ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "with syntax: two conjuncts are no triad",
+      "text": "The plan is fast and cheap. The team is small and keen.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fast fast ADJ 0 root",
+            "and and CCONJ 6 cc",
+            "cheap cheap ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "team team NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "small small ADJ 0 root",
+            "and and CCONJ 6 cc",
+            "keen keen ADJ 4 conj",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
     }
   ]
 }

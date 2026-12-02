@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The build also takes the syntax annotation of a paragraph and validates it. The style rules that read sentences read the sentences of an annotation. The first rules that read the tree of an annotation are available: `STY-W04` with the subject of the clause, `STY-W06` with the verbs `mark` and `represent`, and `STY-W09` (adverbs in `-ly`). The other rules that need a syntax annotation, and the checks that need a reading, are not available yet.
+This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The build also takes the syntax annotation of a paragraph and validates it. The style rules that read sentences read the sentences of an annotation. The first rules that read the tree of an annotation are available: `STY-W04` with the subject of the clause, `STY-W06` with the verbs `mark` and `represent`, `STY-S05` with coordinations of three like words, `STY-W09` (adverbs in `-ly`), `STY-S07` (a participle clause at the end of a sentence) and `STY-S09` (a fragment with a form in `-ing`). The other rules that need a syntax annotation, and the checks that need a reading, are not available yet.
 
 ## Order of calls
 

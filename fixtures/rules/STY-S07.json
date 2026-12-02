@@ -1,0 +1,155 @@
+{
+  "rule": "STY-S07",
+  "cases": [
+    {
+      "name": "a verb of the class significance-verb",
+      "text": "The court agreed, highlighting the key role of the rule.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ", , PUNCT 5 punct",
+            "highlighting highlight VERB 3 advcl VerbForm=Ger",
+            "the the DET 8 det",
+            "key key ADJ 8 amod",
+            "role role NOUN 5 obj",
+            "of of ADP 11 case",
+            "the the DET 11 det",
+            "rule rule NOUN 8 nmod",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            11
+          ],
+          "quote": "highlighting the key role of the rule"
+        }
+      ]
+    },
+    {
+      "name": "an object with a word of the class significance",
+      "text": "It ended, marking a crucial change.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ", , PUNCT 4 punct",
+            "marking mark VERB 2 advcl VerbForm=Ger",
+            "a a DET 7 det",
+            "crucial crucial ADJ 7 amod",
+            "change change NOUN 4 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            7
+          ],
+          "quote": "marking a crucial change"
+        }
+      ]
+    },
+    {
+      "name": "an object of the class vague",
+      "text": "It ended. She left, playing her part.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "She she PRON 2 nsubj",
+            "left leave VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ", , PUNCT 4 punct",
+            "playing play VERB 2 advcl VerbForm=Ger",
+            "her she PRON 6 nmod:poss",
+            "part part NOUN 4 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            9
+          ],
+          "quote": "playing her part"
+        }
+      ]
+    },
+    {
+      "name": "an object with no such word",
+      "text": "It ended, leaving the town.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ", , PUNCT 4 punct",
+            "leaving leave VERB 2 advcl VerbForm=Ger",
+            "the the DET 6 det",
+            "town town NOUN 4 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no comma before the clause",
+      "text": "It ended highlighting the role.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "highlighting highlight VERB 2 advcl VerbForm=Ger",
+            "the the DET 5 det",
+            "role role NOUN 3 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "the clause is at the start of the sentence",
+      "text": "Highlighting the role, it ended.",
+      "syntax": {
+        "p01": [
+          [
+            "Highlighting highlight VERB 6 advcl VerbForm=Ger",
+            "the the DET 3 det",
+            "role role NOUN 1 obj",
+            ", , PUNCT 1 punct",
+            "it it PRON 6 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The court agreed, highlighting the key role of the rule.",
+      "hits": []
+    }
+  ]
+}

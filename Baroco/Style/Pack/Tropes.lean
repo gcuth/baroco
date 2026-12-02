@@ -101,10 +101,27 @@ def styS04 : Rule :=
     repeatedOpenings
 
 /-- `STY-S05`: triads and semicolon chains. On words, the rule finds a sentence with two
-semicolons or more. A syntax annotation adds the coordinations of three conjuncts. -/
+semicolons or more: each is a finding. A syntax annotation adds the coordinations of three
+like conjuncts, more than 1 for each 300 words: the budget counts these hits only. -/
 def styS05 : Rule :=
-  onSentences <| warned "STY-S05" "Triad or semicolon chain" "Divide the sentence."
-    semicolonChains
+  onSentences
+    { warned "STY-S05" "Triad or semicolon chain" "Divide the sentence."
+        (fun doc =>
+          (semicolonChains doc).map ({ · with severity := some .warn }) ++ triads doc)
+      with budget := some (.rate 1 300) }
+
+/-- `STY-S07`: trailing participle. The rule needs a syntax annotation. -/
+def styS07 : Rule :=
+  { banned "STY-S07" "Trailing participle"
+      "State the point of the clause in a sentence of its own, or remove the clause."
+      trailingParticiples
+    with needs := [.words, .syntax] }
+
+/-- `STY-S09`: gerund fragment. The rule needs a syntax annotation. -/
+def styS09 : Rule :=
+  { banned "STY-S09" "Gerund fragment"
+      "Join the fragment to the sentence before it, or give it a finite verb." gerundFragments
+    with needs := [.words, .syntax] }
 
 /-- `STY-S06`: filler transitions. -/
 def styS06 : Rule :=
@@ -182,7 +199,7 @@ def styC07 : Rule :=
 def tropes : Pack :=
   { name := "tropes"
     rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS02,
-              styS03, styS04, styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04,
-              styT05, styT06, styT09, styT10, styC01, styC02, styC07] }
+              styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP03, styT01, styT02,
+              styT03, styT04, styT05, styT06, styT09, styT10, styC01, styC02, styC07] }
 
 end Baroco.Style.Pack

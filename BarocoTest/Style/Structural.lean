@@ -17,6 +17,8 @@ open Baroco.Wire
 /-- The lexicon of the tests. -/
 def lexicon : Lexicon :=
   { classes := [("do", ["do", "does", "did", "doing", "done"]), ("not", ["not", "n't"]),
+                ("significance-verb", ["highlighting", "underscoring"]),
+                ("significance", ["crucial", "key"]), ("vague", ["role", "moment"]),
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
                 ("copula-substitute", [.phrase ["serves", "as"]]),
@@ -24,14 +26,16 @@ def lexicon : Lexicon :=
 
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
 and a row has the form, the lemma, the part of speech, the id of the head and the relation
-of a word, with a space between each two of them. The words of a paragraph are the forms.
-A list with no sentence is a paragraph with no parse: its only "row" is the text. The reader
-of each parse is `s1`. -/
+of a word, with a space between each two of them, and then its features if it has them. The
+words of a paragraph are the forms. An annotation with an error gives a paragraph with no
+parse. The reader of each parse is `s1`. -/
 def doc (paragraphs : List (List (List String))) : Doc :=
   let line (id : Nat) (columns : String) : String :=
     match columns.splitOn " " with
     | [form, lemma, upos, head, deprel] =>
       "\t".intercalate [toString (id + 1), form, lemma, upos, "_", "_", head, deprel, "_", "_"]
+    | [form, lemma, upos, head, deprel, feats] =>
+      "\t".intercalate [toString (id + 1), form, lemma, upos, "_", feats, head, deprel, "_", "_"]
     | _ => ""
   let texts := paragraphs.map fun sentences =>
     " ".intercalate (sentences.flatten.map fun columns => (columns.splitOn " ").headD "")
@@ -145,6 +149,103 @@ def adverbs : List (List String) :=
 #guard spans adverbLoad (doc [[["Fly fly ADV 0 root"]]]) = [("p01", 0, 1)]
 #guard spans adverbLoad (doc [[["ly ly ADV 0 root"]]]) = []
 
+/-! ## Triads -/
+
+/-- `The plan is fast, cheap and reliable.` -/
+def triad : List (List String) :=
+  [["The the DET 2 det", "plan plan NOUN 4 nsubj", "is be AUX 4 cop", "fast fast ADJ 0 root",
+    ", , PUNCT 6 punct", "cheap cheap ADJ 4 conj", "and and CCONJ 8 cc",
+    "reliable reliable ADJ 4 conj", ". . PUNCT 4 punct"]]
+
+-- A word with two conjuncts of its part of speech: the hit is the words from the first
+-- conjunct to the end of the last one.
+#guard (triads (doc [triad])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(3, 8, "a coordination of three words with the part of speech ADJ")]
+#guard spans triads (doc [[["We we PRON 2 nsubj", "came come VERB 0 root", ", , PUNCT 4 punct",
+    "saw see VERB 2 conj", "and and CCONJ 6 cc", "left leave VERB 2 conj",
+    "the the DET 8 det", "town town NOUN 6 obj", ". . PUNCT 2 punct"]]]) = [("p01", 1, 8)]
+-- Two conjuncts, four conjuncts, and conjuncts of two parts of speech are no triad.
+#guard spans triads (doc [[["It it PRON 3 nsubj", "is be AUX 3 cop", "fast fast ADJ 0 root",
+    "and and CCONJ 5 cc", "cheap cheap ADJ 3 conj", ". . PUNCT 3 punct"]]]) = []
+#guard spans triads (doc [[["a a X 0 root", "b b X 1 conj", "c c X 1 conj", "d d X 1 conj"]]]) = []
+#guard spans triads (doc [[["It it PRON 3 nsubj", "is be AUX 3 cop", "fast fast ADJ 0 root",
+    ", , PUNCT 5 punct", "a a DET 6 det", "bargain bargain NOUN 3 conj", "and and CCONJ 8 cc",
+    "reliable reliable ADJ 3 conj", ". . PUNCT 3 punct"]]]) = []
+#guard spans triads (doc [bare "fast , cheap and reliable"]) = []
+
+/-! ## A participle clause at the end of a sentence -/
+
+/-- `The court agreed, highlighting the key role of the rule.` -/
+def trailing : List (List String) :=
+  [["The the DET 2 det", "court court NOUN 3 nsubj", "agreed agree VERB 0 root",
+    ", , PUNCT 5 punct", "highlighting highlight VERB 3 advcl", "the the DET 8 det",
+    "key key ADJ 8 amod", "role role NOUN 5 obj", "of of ADP 11 case", "the the DET 11 det",
+    "rule rule NOUN 8 nmod", ". . PUNCT 3 punct"]]
+
+-- The verb is in the class `significance-verb`: the hit is the clause without the comma
+-- and without the full stop.
+#guard (trailingParticiples (doc [trailing])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) =
+  [(4, 11, "a participle clause after a comma at the end of the sentence")]
+-- The object has a word of the class `vague` or `significance`.
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ", , PUNCT 4 punct", "marking mark VERB 2 advcl", "a a DET 7 det",
+    "crucial crucial ADJ 7 amod", "change change NOUN 4 obj", ". . PUNCT 2 punct"]]]) =
+  [("p01", 3, 7)]
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ", , PUNCT 4 punct", "playing play VERB 2 advcl", "its its PRON 6 nmod:poss",
+    "role role NOUN 4 obj", ". . PUNCT 2 punct"]]]) = [("p01", 3, 6)]
+-- No word of these classes, no comma, and a clause that is not at the end of the sentence.
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ", , PUNCT 4 punct", "leaving leave VERB 2 advcl", "the the DET 6 det",
+    "town town NOUN 4 obj", ". . PUNCT 2 punct"]]]) = []
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    "highlighting highlight VERB 2 advcl", "the the DET 5 det", "role role NOUN 3 obj",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans trailingParticiples (doc [[["Highlighting highlight VERB 6 advcl",
+    "the the DET 3 det", "role role NOUN 1 obj", ", , PUNCT 1 punct", "it it PRON 6 nsubj",
+    "ended end VERB 0 root", ". . PUNCT 6 punct"]]]) = []
+-- A clause that is no adverbial clause, and a verb with no form in -ing.
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ", , PUNCT 4 punct", "highlighting highlight VERB 2 conj", "the the DET 6 det",
+    "role role NOUN 4 obj", ". . PUNCT 2 punct"]]]) = []
+#guard spans trailingParticiples (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ", , PUNCT 5 punct", "to to PART 5 mark", "underscore underscore VERB 2 advcl",
+    "the the DET 7 det", "role role NOUN 5 obj", ". . PUNCT 2 punct"]]]) = []
+
+/-! ## A fragment with an -ing form as its root -/
+
+/-- `The court agreed. Leaving the question open.` -/
+def fragment : List (List String) :=
+  [["The the DET 2 det", "court court NOUN 3 nsubj", "agreed agree VERB 0 root VerbForm=Fin",
+    ". . PUNCT 3 punct"],
+   ["Leaving leave VERB 0 root VerbForm=Ger", "the the DET 3 det", "question question NOUN 1 obj",
+    "open open ADJ 1 xcomp", ". . PUNCT 1 punct"]]
+
+-- The root of the second sentence is a form in -ing, the sentence has no finite verb, and
+-- the sentence before it has one. The hit is the sentence.
+#guard (gerundFragments (doc [fragment])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) =
+  [(4, 9, "a sentence with a form in -ing as its root and no finite verb")]
+-- A finite auxiliary, the first sentence of a paragraph, and a root with no form in -ing.
+#guard spans gerundFragments (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root VerbForm=Fin",
+    ". . PUNCT 2 punct"], ["It it PRON 3 nsubj", "is be AUX 3 aux VerbForm=Fin",
+    "leaving leave VERB 0 root VerbForm=Part", ". . PUNCT 3 punct"]]]) = []
+#guard spans gerundFragments (doc [[["Leaving leave VERB 0 root VerbForm=Ger",
+    "now now ADV 1 advmod", ". . PUNCT 1 punct"], ["It it PRON 2 nsubj",
+    "ended end VERB 0 root VerbForm=Fin", ". . PUNCT 2 punct"]]]) = []
+#guard spans gerundFragments (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root VerbForm=Fin",
+    ". . PUNCT 2 punct"], ["A a DET 2 det", "question question NOUN 0 root",
+    ". . PUNCT 2 punct"]]]) = []
+-- A verb with no feature VerbForm can be finite, so the sentence is no fragment for the
+-- rule. A sentence before with no finite verb is no full sentence.
+#guard spans gerundFragments (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root VerbForm=Fin",
+    ". . PUNCT 2 punct"], ["It it PRON 3 nsubj", "is be AUX 3 aux",
+    "leaving leave VERB 0 root VerbForm=Part", ". . PUNCT 3 punct"]]]) = []
+#guard spans gerundFragments (doc [[["A a DET 2 det", "question question NOUN 0 root",
+    ". . PUNCT 2 punct"], ["Leaving leave VERB 0 root VerbForm=Ger", "now now ADV 1 advmod",
+    ". . PUNCT 1 punct"]]]) = []
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -155,6 +256,16 @@ def adverbs : List (List String) :=
     fun finding => (finding.place.map (·.span.start), finding.readers)) = [(some 3, ["s1"])]
 -- The rules of the refined detectors read the syntax layer in this build.
 #guard Pack.styW04.readsSyntax && Pack.styW06.readsSyntax && Pack.styW09.readsSyntax
+-- The budget of the rule of triads counts the triads only: a semicolon chain is a finding in
+-- each case.
+#guard Pack.styS05.budget = some (.rate 1 300) && Pack.styS05.readsSyntax
+#guard ((Pack.styS05.findings (doc [triad, triad, bare "a ; b ; c ."])).map fun finding =>
+    (finding.place.map (·.para.toString), finding.message)) =
+  [(some "p02", "Triad or semicolon chain (a coordination of three words with the part of " ++
+     "speech ADJ). This is hit 2 of 2; the budget is 1 for each 300 words."),
+   (some "p03", "Triad or semicolon chain (2 semicolons in one sentence).")]
+#guard Pack.styS07.needs = [.words, .syntax] && Pack.styS07.severity == .ban
+#guard Pack.styS09.needs = [.words, .syntax] && Pack.styS09.severity == .ban
 -- The rule of the copula substitutes has the members of its class and the copula verbs.
 #guard spans Pack.styW06.detect (doc [advance, bare "It serves as a sign"]) =
   [("p02", 1, 3), ("p01", 2, 6)]

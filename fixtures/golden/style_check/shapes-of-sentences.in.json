@@ -1,0 +1,39 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The plan is fast, cheap and reliable. The team is small, young and keen. It ended, highlighting the key role of the rule. Leaving the question open.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "779377279b911eef3312def37fa23cc752c2288d9c03cd58204e7af59ac85f18",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 148,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "significance-verb": [
+          "highlighting"
+        ],
+        "significance": [
+          "key"
+        ],
+        "vague": [
+          "role"
+        ]
+      }
+    }
+  },
+  "syntax": {
+    "s1": {
+      "p01": "1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tplan\tplan\tNOUN\t_\t_\t4\tnsubj\t_\t_\n3\tis\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tcop\t_\t_\n4\tfast\tfast\tADJ\t_\t_\t0\troot\t_\t_\n5\t,\t,\tPUNCT\t_\t_\t6\tpunct\t_\t_\n6\tcheap\tcheap\tADJ\t_\t_\t4\tconj\t_\t_\n7\tand\tand\tCCONJ\t_\t_\t8\tcc\t_\t_\n8\treliable\treliable\tADJ\t_\t_\t4\tconj\t_\t_\n9\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tteam\tteam\tNOUN\t_\t_\t4\tnsubj\t_\t_\n3\tis\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tcop\t_\t_\n4\tsmall\tsmall\tADJ\t_\t_\t0\troot\t_\t_\n5\t,\t,\tPUNCT\t_\t_\t6\tpunct\t_\t_\n6\tyoung\tyoung\tADJ\t_\t_\t4\tconj\t_\t_\n7\tand\tand\tCCONJ\t_\t_\t8\tcc\t_\t_\n8\tkeen\tkeen\tADJ\t_\t_\t4\tconj\t_\t_\n9\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n\n1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tended\tend\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n3\t,\t,\tPUNCT\t_\t_\t4\tpunct\t_\t_\n4\thighlighting\thighlight\tVERB\t_\tVerbForm=Ger\t2\tadvcl\t_\t_\n5\tthe\tthe\tDET\t_\t_\t7\tdet\t_\t_\n6\tkey\tkey\tADJ\t_\t_\t7\tamod\t_\t_\n7\trole\trole\tNOUN\t_\t_\t4\tobj\t_\t_\n8\tof\tof\tADP\t_\t_\t10\tcase\t_\t_\n9\tthe\tthe\tDET\t_\t_\t10\tdet\t_\t_\n10\trule\trule\tNOUN\t_\t_\t7\tnmod\t_\t_\n11\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tLeaving\tleave\tVERB\t_\tVerbForm=Ger\t0\troot\t_\t_\n2\tthe\tthe\tDET\t_\t_\t3\tdet\t_\t_\n3\tquestion\tquestion\tNOUN\t_\t_\t1\tobj\t_\t_\n4\topen\topen\tADJ\t_\t_\t1\txcomp\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t1\tpunct\t_\t_\n"
+    }
+  }
+}

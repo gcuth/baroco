@@ -62,6 +62,13 @@ def sentenceSpans (rows : List Row) : List Span :=
   ((rows.map (·.sentence)).eraseDups).filterMap fun sentence =>
     spanOf (rows.filter (·.sentence == sentence))
 
+/-- The rows of each sentence of a paragraph, in order. -/
+def sentenceRows (rows : List Row) : List (List Row) :=
+  ((rows.map (·.sentence)).eraseDups).map fun sentence => rows.filter (·.sentence == sentence)
+
+/-- Is the word a finite verb: has it the feature `VerbForm=Fin`? -/
+def Row.isFinite (row : Row) : Bool := row.features.get "VerbForm" == some "Fin"
+
 /-! ## Clauses -/
 
 /-- Is the word a verb: has it the tag `VERB` or `AUX`? -/

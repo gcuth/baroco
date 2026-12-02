@@ -211,12 +211,30 @@
         "pack": "tropes",
         "title": "Triad or semicolon chain",
         "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
         "status": "run"
       },
       {
         "id": "STY-S06",
         "pack": "tropes",
         "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S07",
+        "pack": "tropes",
+        "title": "Trailing participle",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S09",
+        "pack": "tropes",
+        "title": "Gerund fragment",
         "severity": "ban",
         "status": "run"
       },
