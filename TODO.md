@@ -1,0 +1,250 @@
+# TODO: baroco
+
+This list is the build plan for `docs/SPEC.md` (version 0.1). Section numbers such as §7.2 refer to that file.
+
+## How to use this list
+
+- One task is one commit, one version and one tag.
+- Do the tasks in order. Each task leaves a product that builds, passes its tests and works end to end.
+- Write the tests and fixtures of a task before its code (§6.7, §17.1).
+- When a task is complete: set its box to `[x]`, add its version, change the version with `scripts/bump.sh`, commit, tag.
+- If a task shows that the plan is wrong, correct this list in the same commit.
+
+Version rule. A task that adds or changes behaviour that a user can see increases the minor number. Each other task (tests, documents, tooling, corrections) increases the patch number. The major number stays 0 until the owner accepts milestone M6.
+
+## Decisions
+
+These decisions interpret the specification where it leaves a choice. The owner can reverse each one.
+
+| # | Decision | Reason |
+|---|---|---|
+| D1 | The Lean library is `Baroco`, the executable is `baroco`, the Python package is `baroco-mcp`. The name `Prose` in §6.1, §6.7 and §11.5 means `Baroco`. | §20 item 10 gives the names. `Prose` is an older name. |
+| D2 | A `baroco` subcommand reads one JSON request from standard input and writes one JSON response to standard output. It reads and writes no file. Exit code 0 means a result. Exit code 2 means a rejected request; the response then holds `error` with a code and a correction. Exceptions: `check` at T4 and `certify` start `lake env lean`. | A pure function is simple to test with golden files (§17.1). |
+| D3 | `baroco-mcp` owns the workspace: handles, files, hash stamps, staleness, the call log, child processes. A subcommand request is the tool input with each handle replaced by the stored content that the handle names. Python makes no decision about a check. | §6.1 and §17.1 give storage and staleness to Python. |
+| D4 | Lean unit tests are in `BarocoTest/` and run with `lake test`. Golden tests run the built binary from `pytest`. | A test at build time does not run again when only a fixture changes. |
+| D5 | On the checking path, the text of a block is a `List Char`. A word form is a `String`. | Measured in the Lean 4.36.0 kernel: `String.toList` on 450 characters takes 6.8 s; lists of characters and short strings are fast. |
+| D6 | Paragraph ids are stable across versions. `doc_open` gives `p01`, `p02`, ... in text order. `doc_revise` aligns old and new paragraphs: an unchanged or changed paragraph keeps its id, and a new paragraph gets the next unused id. | §8.1 requires obligation ids that do not change when other paragraphs change. §5 requires unchanged paragraphs to keep their layers. |
+| D7 | Token offsets are byte offsets from the first byte of the block. Delimiters of emphasis and links are typed markup spans, and the text inside them is tokenized. Code, mathematics, citations, footnote references and HTML comments are opaque spans. | §7.1 requires each byte in exactly one token, whitespace run or typed span. |
+| D8 | The segmenter is written in Lean and supports only the constructs of §7.1. Each other construct gives `SRC-UNSUPPORTED`. | §6.2 permits no other run-time dependency, so a Python Markdown parser is not available. |
+| D9 | The wire schema id is `baroco/0.1`. It changes only when a released wire format changes. A reader of a wire format requires an exact match. | The id names the format, not the release. No compatibility layer is kept. |
+| D10 | `lakefile.toml` holds the version. `mcp/pyproject.toml` must agree, and a test checks this. `scripts/bump.sh` changes both. | §6.7. |
+| D11 | Lean: `autoImplicit` off, `linter.all`, warnings are errors, `lake lint`. The forbidden search of §6.7 also rejects `unsafe`, `implemented_by` and `extern`. A test inspects the compiled environment and rejects each axiom outside the permitted three. Python: `ruff` with all rules, `mypy --strict`, `pyright` strict, 100% branch coverage. | The owner asked for the strictest available tools. |
+| D12 | Guide and protocol texts are compiled into the binary. A Lake `input_dir` target makes a text change start a rebuild. Lexicon and profile files are data in each request. | The owner edits lexicon files; a rebuild for each edit is not acceptable. |
+| D13 | `SRC-NFC` uses the Unicode quick check. Its result has three values: in NFC, not in NFC, possibly not in NFC. | Lean core has no normalisation tables. P5 requires that unknown is not reported as a pass. |
+| D14 | A rule that lists more than one layer in appendix A runs when its first layer is present. Each further layer refines the result. The report names the layers that a rule used. | Appendix A lists such rules as `W, R` or `X; W fallback`. |
+| D15 | Work is on the branch `develop`. Nothing is pushed. | The owner reviews before `main` changes. |
+
+## Owner actions
+
+The builder cannot do these. They do not block the build.
+
+- [ ] Set the thresholds of §17.3 (the proposals are in use until then).
+- [ ] Write the background lists of the three profiles (§20 item 7).
+- [ ] Edit `lexicon/house.json`: severities, budgets, additions (§20 item 6).
+- [ ] M1: run three drafts through `doc_open` and `report`; measure the precision of lexical rules (§18).
+- [ ] M2: mark style hits on 10 documents (§17.3).
+- [ ] M3, M4, M5: run the evaluation sets E3, E4 and E2 with model readers and record the rates (§17.2).
+- [ ] Check the names on Reservoir and PyPI before publication (§20 item 10).
+
+## M0 Skeleton
+
+Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
+
+- [ ] **M0.1** Lean package. `lean-toolchain` (4.36.0), `lakefile.toml` with the options of D11, library `Baroco`, executable `baroco`, test library `BarocoTest` as the test driver, `Baroco/Version.lean` (version read from `lakefile.toml`), `baroco --version`, `scripts/bump.sh`. Accept: `lake build`, `lake test` and `lake lint` pass with no warning.
+- [ ] **M0.2** Forbidden search. `scripts/forbidden.sh` rejects `sorry`, `axiom`, `native_decide`, `partial def`, `unsafe`, `implemented_by`, `extern` under `Baroco/` outside `Wire/`, and in no case `sorry`. Fixtures show three rejected files and three accepted files.
+- [ ] **M0.3** Environment audit. `BarocoTest/Audit.lean` reads the compiled environment and fails when a declaration of `Baroco` outside `Baroco.Wire` uses an axiom outside `propext`, `Classical.choice`, `Quot.sound`, or is partial, unsafe or opaque.
+- [ ] **M0.4** CLI protocol. `Baroco/Wire/Envelope.lean`: schema id, request and response envelope, error codes. `Main.lean`: subcommand table, standard input to standard output, exit codes of D2, `--help`. Unit tests on the pure dispatch function.
+- [ ] **M0.5** `guide` subcommand. Topic texts in `kit/`, compiled in (D12). No topic: the topic list and the recommended first call. Unknown topic: an error that lists the topics.
+- [ ] **M0.6** JSON Schema files in `schema/`: envelope, error, `guide`, L0 blocks, L1 words (§7.1, §7.2).
+- [ ] **M0.7** Python project. `mcp/pyproject.toml` with `uv`, MCP SDK 2.x, the tools of D11, `baroco_mcp` package, version agreement test (D10), `uv.lock`.
+- [ ] **M0.8** `procs.py`. Run a child in its own process group with a timeout; kill the group on timeout or cancellation (§6.6). Tests use stub binaries.
+- [ ] **M0.9** `store.py`, first part. Workspace root (`.baroco/` or `BAROCO_HOME`), `log/calls.jsonl` with duration (§14).
+- [ ] **M0.10** `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
+- [ ] **M0.11** Golden test runner. `pytest` runs each `fixtures/golden/<subcommand>/<case>` through the binary and validates requests and responses against `schema/`.
+- [ ] **M0.12** CI and documents. `scripts/ci.sh` runs every check; `.github/workflows/ci.yml` calls it; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
+
+## M1 Words and lexical style (T0)
+
+Accept (§18): the tokenizer round-trip theorem is proved; the worked example produces a report.
+
+### Words, end to end
+
+- [ ] **M1.1** Character classes (`Source/Bytes.lean`): whitespace, symbol ranges, word characters, UTF-8 byte length of a character list.
+- [ ] **M1.2** Tokenizer (`Source/Token.lean`, §7.2 rules 1 to 3): pieces of a character list by a local boundary rule; tokens with byte offsets. Total, structural recursion. Two firing and two non-firing tests for each rule.
+- [ ] **M1.3** Round-trip theorem: the pieces of a text, joined, are the text. Offset theorem: each token starts at the byte length of the pieces before it.
+- [ ] **M1.4** Words (§7.2 rule 4): the closed clitic list, `cannot`, hyphenated compounds stay whole, byte range of each word.
+- [ ] **M1.5** Blocks, first part (`Source/Block.lean`): lines, blank lines, paragraphs with byte ranges, ids `p01`...
+- [ ] **M1.6** Wire formats for blocks and words (`Wire/Blocks.lean`, `Wire/Words.lean`): encoder, decoder, compact text table; round-trip tests.
+- [ ] **M1.7** `doc_open` subcommand, first part: text to blocks and word tables with word counts. Golden tests include appendix C (34 words with the listed ids).
+- [ ] **M1.8** `store.py`, documents: document id, handle `<doc-id>@v<nnn>`, `meta.json`, `source.md`, `blocks.json`, `pNN.words.json`, SHA-256 stamps (§6.5).
+- [ ] **M1.9** `doc_open` and `words` tools (and the `words` subcommand).
+
+### Findings, end to end
+
+- [ ] **M1.10** Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
+- [ ] **M1.11** Lexicon, first part (`Lexicon/Lex.lean`, `Wire/Lexicon.lean`, §12.2): classes of single forms, merge of base, house and local, `lexicon/base.json` with the first classes.
+- [ ] **M1.12** Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02`; fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule.
+- [ ] **M1.13** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12).
+- [ ] **M1.14** Findings store: `findings.jsonl` (append-only), finding ids, `finding_set` subcommand and tool, dispositions as appended records (§13, §9.5).
+- [ ] **M1.15** `report` subcommand and tool (`Report/Render.lean`): Markdown in text order and JSON; the closing section of §13; limit of 30 findings in other tools (§14).
+
+### Sentences and the lexicon
+
+- [ ] **M1.16** Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
+- [ ] **M1.17** Lexicon, second part: multiword entries, `lemma/UPOS` keys (inactive without L2, and counted), `register`, `drop` with printed drops (P11), severities and budgets from `house.json`.
+- [ ] **M1.18** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
+- [ ] **M1.19** Budgets (`Style/Rule.lean`): a count for each document, a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
+
+### Lexical rules of appendix A
+
+- [ ] **M1.20** Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
+- [ ] **M1.21** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
+- [ ] **M1.22** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
+- [ ] **M1.23** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
+- [ ] **M1.24** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
+- [ ] **M1.25** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
+- [ ] **M1.26** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
+
+### Markdown
+
+- [ ] **M1.27** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
+- [ ] **M1.28** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
+- [ ] **M1.29** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [ ] **M1.30** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
+- [ ] **M1.31** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
+- [ ] **M1.32** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
+- [ ] **M1.33** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+
+### Versions and the lexicon tool
+
+- [ ] **M1.34** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.35** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.36** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.37** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.38** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+
+## M2 Syntax and structural style (T1)
+
+Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the right word id.
+
+- [ ] **M2.1** `Syntax/UD.lean`: the 17 UPOS tags, the 37 universal relations, the closed English subtypes, features. An unknown subtype maps to its base relation with a note.
+- [ ] **M2.2** `Wire/Conllu.lean`: CoNLL-U text to raw rows: ten columns, comments, sentences, range lines, `Alt=<head>:<relation>:<live|remote>` in MISC. Errors name the line.
+- [ ] **M2.3** `Syntax/Row.lean`: typed rows; sentence-local ids to paragraph word ids.
+- [ ] **M2.4** `Syntax/Wf.lean`, errors: `SYN-ECHO` with an edit report (port of the token diff), `SYN-COVER`, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
+- [ ] **M2.5** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
+- [ ] **M2.6** Ten malformed files, each with the expected check and word id.
+- [ ] **M2.7** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
+- [ ] **M2.8** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing.
+- [ ] **M2.9** Sentences from L2 replace the provisional split; `lemma/UPOS` keys become active.
+- [ ] **M2.10** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
+- [ ] **M2.11** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.
+- [ ] **M2.12** Rules: `STY-S10`, `STY-S11`, `STY-S13`.
+- [ ] **M2.13** Rules: `STY-S14`, `STY-S15`, `STY-S16`.
+- [ ] **M2.14** Rules: `STY-S17`, `STY-S18`, `STY-P02`.
+- [ ] **M2.15** Rules: `STY-T06` (syntax part), `STY-T07`.
+- [ ] **M2.16** Hits that depend on an `Alt` analysis carry `analysis-dependent` (§12.1).
+- [ ] **M2.17** Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
+- [ ] **M2.18** `doc_status`, `report` and the documents cover L2.
+
+## M3 Uptake (T2)
+
+Accept (§18): the M3 threshold; a blind reader started from the kit completes a 1,000-word document without seeing any file.
+
+- [ ] **M3.1** `lexicon/triggers.json` (appendix B) and `Lexicon/Trigger.lean`: trigger forms for each kind, multiword triggers, `narrow` forms.
+- [ ] **M3.2** `Oblig/Kind.lean`: the obligation record, the kinds, the answer type and the closed `na` reasons of each kind.
+- [ ] **M3.3** `Oblig/Gen.lean`: `UNIT`, `QUEST`, `REF`.
+- [ ] **M3.4** `Oblig/Gen.lean`: `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`; count of `narrow` forms that raised nothing (P2).
+- [ ] **M3.5** Obligations with L2: `UNIT` for each clause head; `that` and `one` by tag.
+- [ ] **M3.6** `obligations` subcommand and tool; appendix C gives the 12 obligations of the M3 kinds.
+- [ ] **M3.7** Reading model (`Read/Reading.lean`, `Wire/Reading.lean`, §7.4): reader record, chains, units, answers, gist; merge of sections by id.
+- [ ] **M3.8** `READ-WF-*` for L3 and L4 (`Read/Chain.lean`, `Read/Unit.lean`): ids resolve, spans lie in their paragraph, contexts form a tree.
+- [ ] **M3.9** `READ-COVER`: a unit for each sentence; clause heads; no partial overlap.
+- [ ] **M3.10** `Oblig/Discharge.lean` (§8.3): typed answers, `na`, antecedent before anaphor unless `cataphoric`, `OBL-OPEN`, `na` rates.
+- [ ] **M3.11** `reading_put` subcommand and tool; storage with stamps; the same content twice changes nothing.
+- [ ] **M3.12** `blind_packet` subcommand and tool (§9.2): new reader id; a test proves that the packet holds no intent sheet, reading, finding, earlier version or path.
+- [ ] **M3.13** `intent_put` (`Read/Intent.lean`, §9.3).
+- [ ] **M3.14** `Read/Diff.lean`, answers: agreement for `REF`, `CONN`, `ATTR`, `QUEST`; contested obligations; rates for each kind, labelled with the readers.
+- [ ] **M3.15** `Read/Diff.lean`, structure: units, thesis; intent sheet against a reading; findings `DIFF-<KIND>`; `diff` subcommand and tool.
+- [ ] **M3.16** Flags `not-independent` and `corroborated` (§9.1, §9.5); the report lists readers with their independence.
+- [ ] **M3.17** Rules refined by a reading: `STY-S03` (`QUEST` rhetorical), `STY-T05` (`STANCE` none).
+- [ ] **M3.18** Protocol texts `kit/protocols/*.md` (§15.1), served by `guide`.
+- [ ] **M3.19** Subagent files `kit/agents/*.md` and `kit/skill/SKILL.md` (§15.2, §15.3); field names checked against the current Claude Code documents.
+- [ ] **M3.20** Evaluation set E3 and its scripts in `eval/` (§17.2): passages, defect variants, detection rate.
+
+## M4 Coherence (T3)
+
+Accept (§18): the M4 threshold; the background probe lists the technical terms of a fixture exactly.
+
+- [ ] **M4.1** Obligation kinds `MODAL`, `QUANT`.
+- [ ] **M4.2** Obligation kinds `SCOPE`, `NEGC`, `TERM`; appendix C gives 15 obligations.
+- [ ] **M4.3** Map (`Arg/Map.lean`, §11.1): propositions, steps, attacks, thesis; `READ-WF-*` for L5; two-way grounding (§8.3).
+- [ ] **M4.4** Profiles (`profiles/*.json`, wire format): background terms, accepted grounds, bare claims.
+- [ ] **M4.5** Reader state (`State/RState.lean`, `State/Step.lean`): `RState`, `Ground`, `stepUnit`, `trace`; both total.
+- [ ] **M4.6** Term findings: `READ-TERM-UNDEF`, `READ-TERM-LATE`, `READ-TERM-CIRC`, `READ-TERM-REDEF`.
+- [ ] **M4.7** Reference and pointer findings: `READ-REF-NONE`, `READ-REF-RIVAL`, `READ-PROM-UNPAID`, `READ-BACK-MISSING`, `READ-QUEST-OPEN`.
+- [ ] **M4.8** Claim findings: `READ-CLAIM-BARE`, `READ-THESIS-NONE`, `READ-ORPHAN`.
+- [ ] **M4.9** Inference findings: `READ-INFER-UNMARKED`, `READ-MARK-NOINFER`, `READ-PREM-LATE`.
+- [ ] **M4.10** Supposition findings: `READ-SUPP-OPEN`, `READ-SUPP-LEAK`.
+- [ ] **M4.11** Dialectic findings: `READ-OBJ-OPEN`, `READ-ATTR-UNCLEAR`, `READ-COMMIT-CLASH` (without forms).
+- [ ] **M4.12** Repairs table: each finding message ends with the repairs of its check (§10.2).
+- [ ] **M4.13** Background probe (`State/Probe.lean`): `READ-BACKGROUND`.
+- [ ] **M4.14** Schemes (`Arg/Scheme.lean`): port of the scheme list, typed premise slots, critical questions; `ARG-SHAPE`, `ARG-SLOT-OPEN`.
+- [ ] **M4.15** Attacks and labels (`Arg/Attack.lean`, `Arg/Label.lean`): well-formed attacks, grounded labelling, second labelling, `ARG-CQ`, `ARG-THIN`, `ARG-BARE`.
+- [ ] **M4.16** Proposition status and the two changes of §11.2: `ARG-STRICT-UNPROVED`, `ARG-THESIS-OUT`.
+- [ ] **M4.17** `check` subcommand and tool for T3; undischarged obligations block T3 for their paragraph (§8.3).
+- [ ] **M4.18** `reader_state` subcommand and tool.
+- [ ] **M4.19** Rules that need a reading: `STY-S01`, `STY-S08`, `STY-S12`, `STY-T08`.
+- [ ] **M4.20** Rules that need a reading: `STY-P04`, `STY-P05`, `STY-P06`, `STY-C03` to `STY-C06`.
+- [ ] **M4.21** Rules that need a reading: `STY-E01` and `STY-E04` (asserted units), `STY-Q01`.
+- [ ] **M4.22** Performance: `check` at T3 on 5,000 words in under 3 seconds; documents cover T3.
+
+## M5 Validity (T4)
+
+Accept (§18): the M5 threshold; appendix C gives the stated findings; the coverage of the tactic set is reported.
+
+- [ ] **M5.1** `Logic/Form.lean`: `Term`, `Form`, signature.
+- [ ] **M5.2** `Logic/Parse.lean`: lexer and grammar of §11.3; names to de Bruijn indices; closed forms; arities; `box` and `dia` parse and the checker rejects them.
+- [ ] **M5.3** `Logic/Den.lean`: `Model`, `Form.den`, `Entails`.
+- [ ] **M5.4** `Logic/Prop.lean`: `propValid` and the proof `propValid_sound`.
+- [ ] **M5.5** `Logic/FinModel.lean`: `FinModel`, `evalFin`, the proof `evalFin_iff`.
+- [ ] **M5.6** `countermodel_refutes` and `model_satisfies`, proved.
+- [ ] **M5.7** `Logic/Search.lean`: search for finite models and countermodels, sizes 1 to `max_domain`, with a budget.
+- [ ] **M5.8** Random tests: `propValid` and the search against brute-force enumeration (§17.1).
+- [ ] **M5.9** `Logic/Tactic.lean`: the macro `baroco_fo` with its three scripts.
+- [ ] **M5.10** Proof runner: write the Lean file for a step, run `lake env lean` with a budget, read `#print axioms`, reject each axiom outside the permitted three (§11.6 step 3c).
+- [ ] **M5.11** `Logic/Say.lean`: forms and countermodels in controlled English (§11.8).
+- [ ] **M5.12** L6 wire format and `READ-WF-*` for forms: signature, forms, alternatives, liberties, lexical map, `"form": null` with a reason (§11.4).
+- [ ] **M5.13** `Logic/Verdict.lean`, steps 1 to 3: well-formedness, consistency (`LOG-INCONSISTENT`), validity; verdicts valid, invalid, unknown (`LOG-UNKNOWN`).
+- [ ] **M5.14** Verdict step 4: `LOG-IDLE`, `LOG-CIRCULAR`.
+- [ ] **M5.15** Verdict step 5: `LOG-GAP` with the countermodel in words; bridge premises; trivial bridges.
+- [ ] **M5.16** Verdict steps 6 and 7: `LOG-ALT`, `LOG-EQUIVOC`.
+- [ ] **M5.17** `LOG-DRIFT`; `READ-COMMIT-CLASH` with forms; labels use verdicts (§11.2 change 1).
+- [ ] **M5.18** `check` for T4; round-trip review: renderings, the `reviews` section, `LOG-ROUNDTRIP`.
+- [ ] **M5.19** Appendix C from source text to report, with the five stated findings; CI runs it.
+- [ ] **M5.20** Evaluation set E2: 60 arguments with known status; a script reports the share with a verdict and the coverage of the tactic set. If the coverage is under 70%, add a tableau prover (§11.6).
+- [ ] **M5.21** Performance: a propositional step in under 0.2 seconds; documents cover T4.
+
+## M6 Certification (T5)
+
+Accept (§18): the certificate for appendix C builds and lists only permitted axioms; a certificate for a 2,000-word document builds in under 10 minutes.
+
+- [ ] **M6.1** `Cert/Gen.lean`: literals for words, syntax rows, lexicon classes, obligations, the reading, the map and the forms.
+- [ ] **M6.2** `#guard` lines that tie each literal to its workspace file.
+- [ ] **M6.3** Theorems `cover_ok`, `syntax_wf`, `obligations_are`, `open_obligations`.
+- [ ] **M6.4** Theorems `style_<pack>`, `trace_<profile>`, `labels`.
+- [ ] **M6.5** Theorems `step_<id>_valid` and `step_<id>_invalid`; a theorem that states failure when a check fails.
+- [ ] **M6.6** `#print axioms` for each theorem; the generator rejects each axiom outside the permitted three.
+- [ ] **M6.7** `certify` and `job` subcommands and tools: a job handle, one Lean job at a time, `certificate.json` (§16).
+- [ ] **M6.8** Optional replay with the kernel checker of the toolchain; the result is recorded.
+- [ ] **M6.9** Kernel cost: numbered forms and classes where a paragraph takes more than 2 seconds; the 2,000-word limit.
+
+## M7 Extensions
+
+Each task is separate (§18).
+
+- [ ] **M7.1** Modal steps: Kripke models, frame conditions, search on finite frames (§11.9).
+- [ ] **M7.2** Obligation kinds `DEF`, `CMP`, `EX`.
+- [ ] **M7.3** Obligation kinds `QUOTE`, `CITE`; `STY-Q02` against registered source texts.
+- [ ] **M7.4** The parser reader as an optional extra; `DIFF-ATTACH` (§9.6).
+- [ ] **M7.5** `report` with `format: argdown` (§13).
+- [ ] **M7.6** Evaluation set E4 and the agreement measures (port of `eval/analyze.py`).
