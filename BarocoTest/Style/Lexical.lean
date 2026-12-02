@@ -1,0 +1,84 @@
+import Baroco.Style.Pack.Tropes
+
+/-!
+# Tests for the rule model, the lexical detector and the first rules
+
+Each rule has three cases or more where it gives a hit and three cases or more
+where it does not.
+-/
+
+namespace BarocoTest.Style.Lexical
+
+open Baroco
+open Baroco.Source
+open Baroco.Report
+open Baroco.Style
+
+/-- A lexicon for the tests. -/
+def lexicon : Lexicon :=
+  { classes := [("stock", ["delve", "delves", "robust", "utilized"]), ("hype", ["vibrant"])] }
+
+/-- The document of a text, with the lexicon of the tests. -/
+def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
+
+/-- The hits of a rule in a text: the paragraph, the first word and the word after the last. -/
+def hits (rule : Rule) (text : String) : List (String × Nat × Nat) :=
+  (rule.detect (doc text)).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop)
+
+/-! ## The lexical detector: each word whose form is in a class -/
+
+#guard (lexical "stock" (doc "We delve into robust claims.")).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) =
+  [(1, 2, "class stock"), (3, 4, "class stock")]
+#guard (lexical "hype" (doc "We delve into robust claims.")) = []
+#guard (lexical "nothing" (doc "We delve into robust claims.")) = []
+
+/-! ## STY-W02: stock vocabulary -/
+
+-- Hits.
+#guard hits Pack.styW02 "We delve into the question." = [("p01", 1, 2)]
+#guard hits Pack.styW02 "Robust results follow." = [("p01", 0, 1)]
+#guard hits Pack.styW02 "They UTILIZED the method." = [("p01", 1, 2)]
+#guard hits Pack.styW02 "It delves, and the result is robust." = [("p01", 1, 2), ("p01", 7, 8)]
+#guard hits Pack.styW02 "A plain start.\n\nThen we delve." = [("p02", 2, 3)]
+
+-- No hits.
+#guard hits Pack.styW02 "We examine the question." = []
+#guard hits Pack.styW02 "The delver dug a hole." = []
+#guard hits Pack.styW02 "A robust-looking bridge." = []
+#guard hits Pack.styW02 "Roburst is a wine." = []
+#guard hits Pack.styW02 "" = []
+
+/-! ## Findings of a rule -/
+
+/-- The findings of the rules of the pack in a text. -/
+def found (text : String) : List Finding := findings Pack.tropes (doc text)
+
+#guard found "We delve into the question." =
+  [{ check := "STY-W02", severity := .error, place := some ⟨⟨1⟩, ⟨1, 2⟩⟩,
+     message := "Stock vocabulary: \"delve\" (class stock).",
+     evidence := [("rule", .text "Stock vocabulary"), ("why", .text "class stock")],
+     repairs := ["Use a plain word, or remove the word."] }]
+
+-- Findings are in text order.
+#guard (found "It is robust.\n\nWe delve. It delves.").map (fun finding =>
+    finding.place.map fun place => (place.para.toString, place.span.start)) =
+  [some ("p01", 2), some ("p02", 1), some ("p02", 4)]
+#guard found "We examine the question." = []
+
+-- A banned pattern is an error; the other severities keep their names.
+#guard [Style.Severity.ban, .warn, .note].map (·.toReport) = [.error, .warn, .note]
+
+/-! ## The kernel evaluates a rule
+
+The proof uses `decide +kernel`: the kernel evaluates functions on strings, and the
+elaborator does not.
+-/
+
+example : (Pack.styW02.detect (Doc.of (segment ['w', 'e', ' ', 'D', 'e', 'l', 'v', 'e'])
+    { classes := [("stock", ["delve"])] })).map (·.span.start) = [1] := by decide +kernel
+
+example : (findings Pack.tropes (Doc.of (segment ['n', 'o', ' ', 'h', 'i', 't'])
+    { classes := [("stock", ["delve"])] })) = [] := by decide +kernel
+
+end BarocoTest.Style.Lexical

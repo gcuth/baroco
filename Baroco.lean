@@ -7,6 +7,9 @@ import Baroco.Report.Finding
 import Baroco.Source.Block
 import Baroco.Source.Bytes
 import Baroco.Source.Token
+import Baroco.Style.Lexical
+import Baroco.Style.Pack.Tropes
+import Baroco.Style.Rule
 import Baroco.Version
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli

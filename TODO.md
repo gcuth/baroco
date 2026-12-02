@@ -88,8 +88,8 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 
 - [x] **M1.12** (v0.7.1) Findings (`Report/Finding.lean`, `Wire/Finding.lean`, §13): record, severity, blame, status, quote cut from source bytes (P3), stable key.
 - [x] **M1.13** (v0.7.2) Lexicon, first part (`Lexicon/Lex.lean`, `Wire/Lexicon.lean`, §12.2): classes of single forms, merge of base, house and local, `lexicon/base.json` with the first classes.
-- [ ] **M1.14** Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02`; fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule.
-- [ ] **M1.15** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12).
+- [x] **M1.14** (v0.7.3) Rule model (`Style/Rule.lean`, §12.1) and the shared lexical detector (`Style/Lexical.lean`); rule `STY-W02` in `Style/Pack/Tropes.lean`; findings of rules in text order; Lean tests with three firing and three non-firing cases.
+- [ ] **M1.15** `style_check` subcommand and tool; `doc_open` returns T0 findings; rules not run are listed with the missing layer (P12). Fixture format `fixtures/rules/<id>.json`; a test requires three firing and three non-firing cases for each rule of the executable.
 - [ ] **M1.16** Findings store: `findings.jsonl` (append-only), finding ids, `finding_set` subcommand and tool, dispositions as appended records (§13, §9.5).
 - [ ] **M1.17** `report` subcommand and tool (`Report/Render.lean`): Markdown in text order and JSON; the closing section of §13; limit of 30 findings in other tools (§14).
 
