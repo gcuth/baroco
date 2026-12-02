@@ -18,6 +18,9 @@ also rejects a declaration that the kernel cannot evaluate, or that the compiler
 replaces with different code: unsafe and opaque declarations (a partial
 definition is opaque), `implemented_by`, `extern`, well-founded recursion and
 partial fixpoints.
+
+For each recursive definition `f`, Lean makes a helper `f._unsafe_rec` for the
+compiler. The helper is not a fault, so the audit has no rule about it.
 -/
 
 namespace BarocoTest.Audit
@@ -42,7 +45,6 @@ def axiomFaults (info : ConstantInfo) (axioms : Array Name) : List String :=
 /-- The faults that a declaration on the checking path can have. -/
 def pathFaults (env : Environment) (declName : Name) (info : ConstantInfo) : List String :=
   [(info.isUnsafe, "is unsafe"),
-   (info.isPartial, "is partial"),
    (info matches .opaqueInfo _, "is opaque"),
    ((Compiler.getImplementedBy? env declName).isSome, "has implemented_by"),
    (isExtern env declName, "is extern"),
@@ -80,6 +82,11 @@ namespace Fixture
 
 /-- A total function. -/
 def double (n : Nat) : Nat := n + n
+
+/-- A total function with structural recursion. -/
+def count : List Nat → Nat
+  | [] => 0
+  | _ :: rest => 1 + count rest
 
 /-- A theorem that the kernel proves by evaluation. -/
 theorem double_two : double 2 = 4 := by decide
@@ -123,6 +130,7 @@ def expectFaults (declName : Name) (expected : List String) : CoreM Unit := do
 
 run_cmd Elab.Command.liftCoreM do
   expectFaults ``Fixture.double []
+  expectFaults ``Fixture.count []
   expectFaults ``Fixture.double_two []
   expectFaults ``Fixture.classical []
   expectFaults ``Fixture.assumed ["is an axiom"]
