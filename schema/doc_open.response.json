@@ -12,7 +12,8 @@
     "records",
     "findings",
     "findings_total",
-    "rules"
+    "rules",
+    "append"
   ],
   "additionalProperties": false,
   "properties": {
@@ -81,6 +82,9 @@
     },
     "rules": {
       "$ref": "urn:baroco:schema:common#/$defs/rules"
+    },
+    "append": {
+      "$ref": "urn:baroco:schema:common#/$defs/append"
     }
   }
 }

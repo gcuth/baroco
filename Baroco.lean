@@ -1,5 +1,6 @@
 import Baroco.Command
 import Baroco.Command.DocOpen
+import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.StyleCheck
 import Baroco.Command.Words
@@ -21,6 +22,7 @@ import Baroco.Wire.Envelope
 import Baroco.Wire.Finding
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Log
 import Baroco.Wire.Sha256
 import Baroco.Wire.Style
 import Baroco.Wire.Words

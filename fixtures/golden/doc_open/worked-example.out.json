@@ -408,6 +408,7 @@
   },
   "findings": [],
   "findings_total": 0,
+  "append": [],
   "rules": [
     {
       "id": "STY-W02",

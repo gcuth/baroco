@@ -7,6 +7,7 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/source.md
     docs/<doc-id>/v001/blocks.json
     docs/<doc-id>/v001/p01.words.json
+    docs/<doc-id>/v001/findings.jsonl
     log/calls.jsonl
 
 The executable makes each record, with its SHA-256 stamp. This module only
@@ -15,7 +16,7 @@ writes records, reads them and compares them.
 
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, TypeAlias, cast
@@ -129,7 +130,8 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
 
     `response` is a response of `doc_open` and `text` is the text of its
     request. The field `records` of the response holds the layer records; each
-    becomes one file. To save the same document again changes nothing.
+    becomes one file. The field `append` holds the first records of the
+    findings log. To save the same document again changes nothing.
 
     Raises:
         StoreError: Another text has the document id of the response, or a
@@ -145,7 +147,8 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
         message = f'The executable gave "{unsafe[0]}", which is not the name of a record.'
         raise StoreError(message)
     existing = document / version / "blocks.json"
-    if existing.is_file() and json.loads(existing.read_bytes()) != records["blocks"]:
+    is_new = not existing.is_file()
+    if not is_new and json.loads(existing.read_bytes()) != records["blocks"]:
         message = f'A document with the id "{doc}" exists with another text. Give another title.'
         raise StoreError(message)
     meta: dict[str, JSON] = {"schema": SCHEMA, "doc": doc}
@@ -155,6 +158,8 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
     _write(document / version / "source.md", text.encode())
     for name, record in records.items():
         _write_record(document / version / f"{name}.json", record)
+    if is_new:
+        append_log(root, str(response["doc"]), cast("Sequence[JSON]", response["append"]))
 
 
 def load_source(root: Path, handle: str) -> str:
@@ -218,3 +223,31 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
         name: json.loads(path.read_bytes()) if path.is_file() else None
         for name, path in paths.items()
     }
+
+
+def load_log(root: Path, handle: str) -> list[JSON]:
+    """Return the records of the findings log of a version, in the order of the file.
+
+    A version with no findings log has no record.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    path = version_dir(root, handle) / "findings.jsonl"
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_bytes().decode().splitlines()]
+
+
+def append_log(root: Path, handle: str, records: Sequence[JSON]) -> None:
+    """Append records to the findings log of a version. The log only grows.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    if records:
+        lines = "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
+        with (version_dir(root, handle) / "findings.jsonl").open("a", encoding="utf-8") as log:
+            log.write(lines)

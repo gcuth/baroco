@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "reason-required",
+    "message": "A waiver needs a reason. Give the reason in the field \"reason\"."
+  }
+}

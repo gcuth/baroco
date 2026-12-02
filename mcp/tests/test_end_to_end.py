@@ -158,8 +158,47 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     assert isinstance(block, TextContent)
     assert block.text == (
         "Style: 1 finding from 1 rule.\n"
-        'STY-W02 error p01 [1, 2): Stock vocabulary: "delve" (class stock).'
+        'F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: "delve" (class stock).'
     )
+
+
+async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path) -> None:
+    """After `finding_set`, the finding has its status in each later result and in the log."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": "We delve. The result is robust."})
+        handle = opened.structured_content["doc"]
+        decided = await client.call_tool(
+            "finding_set",
+            {"doc": handle, "finding": "F-0002", "status": "waived", "reason": "A quoted word."},
+        )
+        checked = await client.call_tool("style_check", {"doc": handle})
+        unknown = await client.call_tool(
+            "finding_set", {"doc": handle, "finding": "F-0007", "status": "fixed"}
+        )
+        no_reason = await client.call_tool(
+            "finding_set", {"doc": handle, "finding": "F-0001", "status": "waived"}
+        )
+    assert decided.structured_content["record"] == {
+        "finding": "F-0002",
+        "status": "waived",
+        "blame": "text",
+        "reason": "A quoted word.",
+    }
+    assert [(item["id"], item["status"]) for item in checked.structured_content["findings"]] == [
+        ("F-0001", "open"),
+        ("F-0002", "waived"),
+    ]
+    log = store.load_log(tmp_path, handle)
+    assert len(log) == 3  # noqa: PLR2004
+    assert log[-1] == decided.structured_content["record"]
+    for result, expected in (
+        (unknown, 'There is no finding "F-0007". The findings have the ids F-0001 to F-0002.'),
+        (no_reason, "A waiver needs a reason."),
+    ):
+        (block,) = result.content
+        assert result.is_error
+        assert isinstance(block, TextContent)
+        assert expected in block.text
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

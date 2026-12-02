@@ -1,0 +1,18 @@
+{
+  "schema": "baroco/0.1",
+  "record": {
+    "finding": "F-0002",
+    "status": "reading-error",
+    "blame": "reading",
+    "reason": ""
+  },
+  "append": [
+    {
+      "finding": "F-0002",
+      "status": "reading-error",
+      "blame": "reading",
+      "reason": ""
+    }
+  ],
+  "text": "F-0002 is now reading-error."
+}

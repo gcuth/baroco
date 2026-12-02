@@ -83,6 +83,40 @@ def finding_key(check: str, para: str, span: list[int], evidence: Json) -> str:
     return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
 
 
+def finding_id(number: int) -> str:
+    """Return the id of the finding with a number."""
+    return f"F-{number:04d}"
+
+
+def recorded(found: list[Json], log: list[Json]) -> tuple[list[Json], list[Json]]:
+    """Give each finding its id and state from the log.
+
+    Return the findings with ids and states, and the records of the new
+    findings. A finding whose key is in the log keeps its id and has the
+    status and the blame of its last decision. A new finding gets the next id.
+    """
+    ids = {record["key"]: record["id"] for record in log if "id" in record}
+    state = {record["finding"]: record for record in log if "finding" in record}
+    number = max([int(text[2:]) for text in ids.values()], default=0)
+    current: list[Json] = []
+    new: list[Json] = []
+    for item in found:
+        if item["key"] in ids:
+            decision = state.get(ids[item["key"]], {"status": "open", "blame": "open"})
+            known = {
+                "id": ids[item["key"]],
+                "status": decision["status"],
+                "blame": decision["blame"],
+            }
+            current.append(item | known)
+        else:
+            number += 1
+            ids[item["key"]] = finding_id(number)
+            current.append(item | {"id": finding_id(number)})
+            new.append(current[-1])
+    return current, new
+
+
 def stock_findings(records: list[Json], lexicon: Json) -> list[Json]:
     """Return the findings of STY-W02: each word whose form is in the class `stock`."""
     stock = {
@@ -114,19 +148,28 @@ def stock_findings(records: list[Json], lexicon: Json) -> list[Json]:
     ]
 
 
-def style(records: list[Json], lexicon: Json) -> tuple[Json, list[str]]:
+def style(records: list[Json], lexicon: Json, log: list[Json]) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules."""
-    found = stock_findings(records, lexicon)
-    lines = [f"Style: {plural(len(found), 'finding')} from {plural(len(RULES), 'rule')}."]
+    found, new = recorded(stock_findings(records, lexicon), log)
+    still_open = sum(1 for item in found if item["status"] == "open")
+    counted = f"Style: {plural(len(found), 'finding')} from {plural(len(RULES), 'rule')}"
+    lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
     for item in found[:FINDING_LIMIT]:
         start, stop = item["span"]
         place = f"{item['para']} [{start}, {stop})"
-        lines.append(f"{item['check']} {item['severity']} {place}: {item['message']}")
+        decided = "" if item["status"] == "open" else f" [{item['status']}]"
+        head = f"{item['id']} {item['check']} {item['severity']} {place}"
+        lines.append(f"{head}: {item['message']}{decided}")
     rest = len(found) - FINDING_LIMIT
     if rest > 0:
         noun = "finding" if rest == 1 else "findings"
         lines.append(f"... and {rest} more {noun}. Call report for all findings.")
-    fields = {"findings": found[:FINDING_LIMIT], "findings_total": len(found), "rules": RULES}
+    fields = {
+        "findings": found[:FINDING_LIMIT],
+        "findings_total": len(found),
+        "append": new,
+        "rules": RULES,
+    }
     return fields, lines
 
 
@@ -140,7 +183,7 @@ def doc_open(
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    fields, style_lines = style(records, lexicon)
+    fields, style_lines = style(records, lexicon, [])
     lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
     lines += [
         f"{record['para']}: {plural(count, 'word')}"
@@ -162,11 +205,24 @@ def doc_open(
     return response
 
 
-def style_check(source: str, paras: list[str], lexicon: Json, splits: Splits | None = None) -> Json:
+def style_check(
+    source: str,
+    paras: list[str],
+    lexicon: Json,
+    splits: Splits | None = None,
+    log: list[Json] | None = None,
+) -> Json:
     """Return the response of `style_check`."""
     _, records = layers(source, paras, splits or {})
-    fields, lines = style(records, lexicon)
+    fields, lines = style(records, lexicon, log or [])
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
+
+
+def finding_set(finding: str, status: str, blame: str, reason: str) -> Json:
+    """Return the response of `finding_set` for a decision that the log accepts."""
+    record = {"finding": finding, "status": status, "blame": blame, "reason": reason}
+    text = f"{finding} is now {status}" + (f": {reason}" if reason else ".")
+    return {"schema": SCHEMA, "record": record, "append": [record], "text": text}
 
 
 def words(source: str, paras: list[str], asked: list[str], splits: Splits | None = None) -> Json:
@@ -203,6 +259,12 @@ TWO_BLOCKS = layers(TWO_SOURCE, TWO, TWO_SPLITS)[0]
 QUIET = lexicon_of(stock=["delve"])
 LOUD = lexicon_of(stock=["follow", "café"])
 MANY = " ".join(["delve"] * 31)
+# The log of the two-paragraph document after `doc_open` with the lexicon LOUD and a waiver.
+LOUD_LOG: list[Json] = [
+    *doc_open(TWO_SOURCE, None, TWO, LOUD, TWO_SPLITS)["append"],
+    {"finding": "F-0002", "status": "waived", "blame": "text", "reason": "A French word."},
+]
+LOUDER = lexicon_of(stock=["follow", "café", "naïve"])
 
 
 def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
@@ -275,6 +337,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
             style_check(TWO_SOURCE, TWO, lexicon_of(stock=["follow", "naïve"]), TWO_SPLITS),
         ),
+        ("style_check", "log-keeps-ids-and-states"): (
+            version(LOUDER, log=LOUD_LOG),
+            style_check(TWO_SOURCE, TWO, LOUDER, TWO_SPLITS, LOUD_LOG),
+        ),
+        ("style_check", "log-not-a-list"): (
+            version(QUIET, log={}),
+            rejected("bad-request", 'The field "log" must be a list.'),
+        ),
         ("style_check", "no-lexicon"): (
             version(),
             rejected("bad-request", 'The request has no field "lexicon".'),
@@ -290,6 +360,68 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "other-source"): (
             version(QUIET, source=TWO_SOURCE + "More.\n"),
             rejected("bad-blocks", other_source),
+        ),
+        ("finding_set", "waive"): (
+            {
+                "schema": SCHEMA,
+                "log": LOUD_LOG,
+                "finding": "F-0001",
+                "status": "waived",
+                "reason": "  The verb is in a quoted title. ",
+            },
+            finding_set("F-0001", "waived", "text", "The verb is in a quoted title."),
+        ),
+        ("finding_set", "reading-error"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0002", "status": "reading-error"},
+            finding_set("F-0002", "reading-error", "reading", ""),
+        ),
+        ("finding_set", "blame-the-lexicon"): (
+            {
+                "schema": SCHEMA,
+                "log": LOUD_LOG,
+                "finding": "F-0002",
+                "status": "fixed",
+                "blame": "lexicon",
+                "reason": "The class had a word that is not stock vocabulary.",
+            },
+            finding_set(
+                "F-0002", "fixed", "lexicon", "The class had a word that is not stock vocabulary."
+            ),
+        ),
+        ("finding_set", "open-again"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0002", "status": "open"},
+            finding_set("F-0002", "open", "open", ""),
+        ),
+        ("finding_set", "unknown-finding"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0009", "status": "fixed"},
+            rejected(
+                "unknown-finding",
+                'There is no finding "F-0009". The findings have the ids F-0001 to F-0002.',
+            ),
+        ),
+        ("finding_set", "no-findings"): (
+            {"schema": SCHEMA, "log": [], "finding": "F-0001", "status": "fixed"},
+            rejected(
+                "unknown-finding", 'There is no finding "F-0001". The document has no finding.'
+            ),
+        ),
+        ("finding_set", "waiver-without-reason"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0001", "status": "waived"},
+            rejected(
+                "reason-required",
+                'A waiver needs a reason. Give the reason in the field "reason".',
+            ),
+        ),
+        ("finding_set", "stale-is-not-a-decision"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0001", "status": "stale"},
+            rejected(
+                "bad-request",
+                'The field "status" must be "open", "fixed", "reading-error" or "waived".',
+            ),
+        ),
+        ("finding_set", "finding-id"): (
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "1", "status": "fixed"},
+            rejected("bad-request", 'The field "finding" must be a finding id such as "F-0001".'),
         ),
         ("words", "one-paragraph"): (
             version(paras=["p02"]),

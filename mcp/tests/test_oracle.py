@@ -48,3 +48,15 @@ def test_oracle_numbers_the_words_of_a_contraction() -> None:
         (3, 2, "follow"),
         (4, 3, "."),
     ]
+
+
+def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
+    """A finding of the log keeps its id and its last decision; only a new finding is appended."""
+    _, response = CASES["style_check", "log-keeps-ids-and-states"]
+    assert [(item["id"], item["quote"], item["status"]) for item in response["findings"]] == [
+        ("F-0001", "follow", "open"),
+        ("F-0003", "Naïve", "open"),
+        ("F-0002", "café", "waived"),
+    ]
+    assert [item["id"] for item in response["append"]] == ["F-0003"]
+    assert response["text"].startswith("Style: 3 findings from 1 rule; 2 open.")

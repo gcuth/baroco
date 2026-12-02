@@ -9,7 +9,8 @@
     "findings",
     "findings_total",
     "rules",
-    "text"
+    "text",
+    "append"
   ],
   "additionalProperties": false,
   "properties": {
@@ -29,6 +30,9 @@
     "text": {
       "description": "The same data as text for a reader.",
       "type": "string"
+    },
+    "append": {
+      "$ref": "urn:baroco:schema:common#/$defs/append"
     }
   }
 }

@@ -1,5 +1,5 @@
 import Baroco.Style.Pack
-import Baroco.Wire.Finding
+import Baroco.Wire.Log
 
 /-!
 # Style checks in a response
@@ -44,18 +44,25 @@ def ruleJson (rule : Rule) : Json :=
     | none => [("status", "run")]
     | some layer => [("status", "not-run"), ("needs", needsName layer)]
 
+/-- The current findings of the style rules on a document, each with its id and state from
+the log. -/
+def styleEntries (rules : List Rule) (doc : Doc) (log : Log) : List Entry :=
+  log.record (findings (runnable rules) doc)
+
 /-- The fields of a response that hold the result of the style rules on a document. -/
-def styleFields (rules : List Rule) (doc : Doc) : List (String × Json) :=
-  findingsFields (doc.paras.map (·.block)) (findings (runnable rules) doc) ++
+def styleFields (rules : List Rule) (doc : Doc) (log : Log) : List (String × Json) :=
+  findingsFields (doc.paras.map (·.block)) (styleEntries rules doc log) ++
   [("rules", Json.arr (rules.map ruleJson).toArray)]
 
 /-- The lines of text for the result of the style rules on a document. -/
-def styleLines (rules : List Rule) (doc : Doc) : List String :=
-  let found := findings (runnable rules) doc
+def styleLines (rules : List Rule) (doc : Doc) (log : Log) : List String :=
+  let entries := styleEntries rules doc log
+  let stillOpen := (entries.filter (·.status == .open)).length
   let idle := rules.filter (missingLayer · |>.isSome)
-  [s!"Style: {found.length} finding{if found.length == 1 then "" else "s"} from " ++
-   s!"{(runnable rules).length} rule{if (runnable rules).length == 1 then "" else "s"}."] ++
-  findingsLines found ++
+  [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"} from " ++
+   s!"{(runnable rules).length} rule{if (runnable rules).length == 1 then "" else "s"}" ++
+   (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
+  findingsLines entries ++
   idle.map fun rule =>
     s!"{rule.id} did not run: it needs the layer {(missingLayer rule).map needsName |>.getD ""}."
 

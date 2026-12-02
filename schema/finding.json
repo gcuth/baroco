@@ -5,6 +5,7 @@
   "description": "One reported problem. A finding names its check. It points at the words of a span of a paragraph, where the problem is in words.",
   "type": "object",
   "required": [
+    "id",
     "key",
     "check",
     "severity",
@@ -19,12 +20,11 @@
   "additionalProperties": false,
   "properties": {
     "id": {
-      "description": "The id of the finding in its document. The workspace gives the id when it records the finding.",
-      "type": "string",
-      "pattern": "^F-[0-9]{4,}$"
+      "$ref": "urn:baroco:schema:common#/$defs/findingId",
+      "description": "The id of the finding in its document. A finding keeps its id when a check gives it again."
     },
     "key": {
-      "description": "A key that is the same when the same check gives the same finding again.",
+      "description": "A key that is the same when the same check gives the same finding again: the first 16 hexadecimal digits of the SHA-256 of the compact JSON, with sorted keys, of the fields `check`, `evidence`, `para`, `readers` and `span`.",
       "type": "string",
       "pattern": "^[0-9a-f]{16}$"
     },
@@ -105,7 +105,7 @@
       }
     },
     "blame": {
-      "description": "What is at fault. A new finding has `open`.",
+      "description": "What is at fault: the blame of the last decision about the finding. A finding with no decision has `open`.",
       "enum": [
         "open",
         "text",
@@ -115,7 +115,7 @@
       ]
     },
     "status": {
-      "description": "What the owner decided. A new finding has `open`.",
+      "description": "What the owner decided: the status of the last decision about the finding. A finding with no decision has `open`.",
       "enum": [
         "open",
         "fixed",

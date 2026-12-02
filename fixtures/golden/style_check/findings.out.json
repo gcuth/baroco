@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 1 rule.\nSTY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nSTY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
+  "text": "Style: 2 findings from 1 rule.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
   "findings": [
     {
       "key": "e69db2143b3ea275",
@@ -23,7 +23,8 @@
       "readers": [],
       "flags": [],
       "blame": "open",
-      "status": "open"
+      "status": "open",
+      "id": "F-0001"
     },
     {
       "key": "eb4269b1e8fe602c",
@@ -46,10 +47,61 @@
       "readers": [],
       "flags": [],
       "blame": "open",
-      "status": "open"
+      "status": "open",
+      "id": "F-0002"
     }
   ],
   "findings_total": 2,
+  "append": [
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "follow",
+      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "eb4269b1e8fe602c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Stock vocabulary: \"café\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
   "rules": [
     {
       "id": "STY-W02",

@@ -26,7 +26,9 @@ ECHO = """
 import json, sys
 request = json.load(sys.stdin)
 text = f"{sys.argv[1]}: {json.dumps(request, sort_keys=True)}"
-print(json.dumps({"schema": "baroco/0.1", "text": text, "request": request}))
+append = [{"finding": "F-0001", "status": "fixed", "blame": "text", "reason": sys.argv[1]}]
+response = {"schema": "baroco/0.1", "text": text, "request": request, "append": append}
+print(json.dumps(response))
 """
 
 # A stand-in for `baroco` that rejects each request.
@@ -78,7 +80,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
     async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         tools = (await client.list_tools()).tools
     assert [tool.name for tool in tools] == list(server.TOOLS)
-    assert server.TOOLS == ("guide", "doc_open", "words", "style_check")
+    assert server.TOOLS == ("guide", "doc_open", "words", "style_check", "finding_set")
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"
@@ -192,6 +194,7 @@ print(json.dumps({
     "text": "Opened essay-3f9a@v001: 1 paragraph, 2 words.",
     "lexicon": request.get("lexicon"),
     "records": {"blocks": blocks},
+    "append": [{"id": "F-0001", "key": "0123456789abcdef"}],
 }))
 """
 
@@ -335,6 +338,40 @@ async def test_a_missing_base_lexicon_is_a_tool_error(
         result = await client.call_tool("doc_open", {"text": "A b."})
     assert result.is_error
     assert "The base lexicon" in text_of(result)
+
+
+# ---------------------------------------------------------------- findings log
+
+
+async def test_tools_send_the_log_and_append_the_new_records(stub: Stub, workspace: Path) -> None:
+    """`style_check` and `finding_set` get the log, and their new records go to the log."""
+    handle = "essay-3f9a@v001"
+    first = {"id": "F-0001", "key": "0123456789abcdef"}
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    assert store.load_log(workspace, handle) == [first]
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        checked = await client.call_tool("style_check", {"doc": handle})
+        decided = await client.call_tool(
+            "finding_set", {"doc": handle, "finding": "F-0001", "status": "waived", "reason": "r"}
+        )
+    assert checked.structured_content["request"]["log"] == [first]
+    assert "append" not in checked.structured_content
+    assert decided.structured_content["request"] == {
+        "schema": "baroco/0.1",
+        "log": [
+            first,
+            {"finding": "F-0001", "status": "fixed", "blame": "text", "reason": "style_check"},
+        ],
+        "finding": "F-0001",
+        "status": "waived",
+        "reason": "r",
+    }
+    assert [record.get("reason") for record in store.load_log(workspace, handle)] == [  # type: ignore[union-attr]
+        None,
+        "style_check",
+        "finding_set",
+    ]
 
 
 # ---------------------------------------------------------------- settings

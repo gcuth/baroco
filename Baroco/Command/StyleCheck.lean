@@ -7,7 +7,9 @@ import Baroco.Wire.Style
 
 `style_check` runs the style rules on a version of a document. The response
 has the findings and the list of rules, each with the fact that it ran or the
-layer that it needs.
+layer that it needs. A finding has its id and its state from the findings log
+of the request; the field `append` of the response holds the records of the
+new findings for the log.
 -/
 
 namespace Baroco.Command
@@ -16,10 +18,11 @@ open Lean (Json)
 
 /-- The subcommand `style_check`. -/
 def styleCheck : Wire.Handler := fun request => do
-  let fields ← (Wire.Cursor.top request).object ("lexicon" :: Wire.documentFields)
+  let fields ← (Wire.Cursor.top request).object ("lexicon" :: "log" :: Wire.documentFields)
   let document ← fields.document
   let doc := Style.Doc.of document.blocks (← fields.lexicon)
-  let text : Json := "\n".intercalate (Wire.styleLines Style.rules doc)
-  pure <| Json.mkObj (("text", text) :: Wire.styleFields Style.rules doc)
+  let log ← fields.log
+  let text : Json := "\n".intercalate (Wire.styleLines Style.rules doc log)
+  pure <| Json.mkObj (("text", text) :: Wire.styleFields Style.rules doc log)
 
 end Baroco.Command

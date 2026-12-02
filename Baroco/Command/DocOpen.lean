@@ -9,7 +9,9 @@ import Baroco.Wire.Words
 
 `doc_open` makes the first version of a document from its text: the handle,
 the blocks (layer L0) and the words of each paragraph (layer L1). It also runs
-the style rules that need only these layers.
+the style rules that need only these layers. The findings log of a new
+document is empty, so each finding is new and its record is in the field
+`append`.
 
 The field `records` of the response holds the layer records for the workspace.
 The name of a record is the name of its file without `.json`.
@@ -42,7 +44,7 @@ def docOpen : Wire.Handler := fun request => do
   let summary :=
     s!"Opened {handle}: {counted blocks.length "paragraph"}, {counted total "word"}." ::
     (counts.map fun (id, count) => s!"{id}: {counted count "word"}") ++
-    Wire.styleLines Style.rules doc
+    Wire.styleLines Style.rules doc Wire.Log.empty
   let records : List (String × Json) :=
     ("blocks", Wire.encodeBlocks source blocks) ::
     blocks.map fun block => (s!"{block.id}.words", Wire.encodeWords block)
@@ -53,7 +55,7 @@ def docOpen : Wire.Handler := fun request => do
      ("text", "\n".intercalate summary),
      ("records", Json.mkObj records)]
   pure <| Json.mkObj <|
-    fields ++ Wire.styleFields Style.rules doc ++
+    fields ++ Wire.styleFields Style.rules doc Wire.Log.empty ++
     (title.map fun title => ("title", (title : Json))).toList
 
 end Baroco.Command

@@ -1,0 +1,12 @@
+{
+  "schema": "baroco/0.1",
+  "append": [
+    {
+      "finding": "F-0001",
+      "status": "waived",
+      "blame": "text",
+      "reason": "The verb is in a quoted title."
+    }
+  ],
+  "text": "F-0001 is now waived: The verb is in a quoted title."
+}

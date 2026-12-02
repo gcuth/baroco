@@ -2,10 +2,14 @@
 
 Each tool is one subcommand of the `baroco` executable, with the same name.
 A tool reads from the workspace what the subcommand needs, sends one request,
-and stores the field `records` of the response in the workspace. The result
-of the tool is the field `text` for the reader, and the response without
-`records` as structured content. An error of the tool carries the text that
-says how to correct the input.
+and stores in the workspace what the response has for it: the layer records
+in the field `records`, and the new records of the findings log in the field
+`append`. The result of the tool is the field `text` for the reader, and the
+response without these two fields as structured content. An error of the tool
+carries the text that says how to correct the input.
+
+A tool that reads the workspace and then writes to it holds a lock, so two
+calls cannot give the same id to two findings.
 """
 
 import functools
@@ -16,7 +20,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, ParamSpec
+from typing import Any, ParamSpec, cast
 
 import anyio
 from mcp.server import MCPServer
@@ -29,8 +33,11 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open", "words", "style_check")
+TOOLS = ("guide", "doc_open", "words", "style_check", "finding_set")
 """The tools, in the order of the tool list. The order is fixed."""
+
+STORED = frozenset({"records", "append"})
+"""The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
 """The time limit for one call of the executable."""
@@ -101,10 +108,11 @@ def result(response: Mapping[str, JSON]) -> CallToolResult:
     """Return the result of a tool for a response of a subcommand.
 
     The field `text` is the text for the reader. The response without the
-    field `records`, which is for the workspace, is the structured content.
+    fields `records` and `append`, which are for the workspace, is the
+    structured content.
     """
     text = TextContent(type="text", text=str(response.get("text", "")))
-    structured = {name: value for name, value in response.items() if name != "records"}
+    structured = {name: value for name, value in response.items() if name not in STORED}
     return CallToolResult(content=[text], structured_content=structured)
 
 
@@ -168,6 +176,7 @@ def call_logger(workspace: Path) -> ServerMiddleware[Any]:
 def build_server(chosen: Settings) -> MCPServer:
     """Return the server for some settings."""
     binary, workspace = chosen.binary, chosen.workspace
+    writing = anyio.Lock()
     server = MCPServer(
         name="baroco",
         version=version("baroco-mcp"),
@@ -209,8 +218,9 @@ def build_server(chosen: Settings) -> MCPServer:
         draft = await read_draft(text, path)
         lexicon = store.load_lexicon(chosen.lexicon, workspace)
         request = {"text": draft, "title": title, "lexicon": lexicon}
-        response = await ask(binary, "doc_open", request)
-        store.save_document(workspace, response, draft)
+        async with writing:
+            response = await ask(binary, "doc_open", request)
+            store.save_document(workspace, response, draft)
         return result(response)
 
     @tool
@@ -241,17 +251,55 @@ def build_server(chosen: Settings) -> MCPServer:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
 
         """
-        request = {
-            **store.load_version(workspace, doc),
-            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
-        }
-        return result(await ask(binary, "style_check", request))
+        async with writing:
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+            }
+            response = await ask(binary, "style_check", request)
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    @tool
+    async def finding_set(
+        doc: str, finding: str, status: str, reason: str | None = None, blame: str | None = None
+    ) -> CallToolResult:
+        """Record what the owner decided about a finding.
+
+        Read the words that the finding quotes first. If the reading is wrong,
+        set `reading-error`. If the text is at fault and is now corrected, set
+        `fixed`. To accept the finding as it is, set `waived` and give the
+        reason. `open` removes an earlier decision. The decision is a new
+        record of the findings log; no record changes.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            finding: The id of the finding, for example `F-0012`.
+            status: `fixed`, `reading-error`, `waived` or `open`.
+            reason: The reason for the decision. A waiver needs a reason.
+            blame: What is at fault: `text`, `reading`, `lexicon` or `tool`. Without this
+                argument, the blame follows from the status.
+
+        """
+        async with writing:
+            request = {
+                "log": store.load_log(workspace, doc),
+                "finding": finding,
+                "status": status,
+                "reason": reason,
+                "blame": blame,
+            }
+            response = await ask(binary, "finding_set", request)
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
 
     tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
         "guide": guide,
         "doc_open": doc_open,
         "words": words,
         "style_check": style_check,
+        "finding_set": finding_set,
     }
     for name in TOOLS:
         server.add_tool(tools[name])

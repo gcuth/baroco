@@ -41,6 +41,66 @@ instance : ToString Severity := ⟨Severity.toString⟩
 def Severity.parse (name : String) : Option Severity :=
   [Severity.error, .warn, .note].find? (·.toString == name)
 
+/-- What is at fault for a finding. -/
+inductive Blame where
+  /-- Nobody decided yet. -/
+  | «open»
+  /-- The text. -/
+  | text
+  /-- The reading. -/
+  | reading
+  /-- The lexicon. -/
+  | lexicon
+  /-- The tool. -/
+  | tool
+  deriving DecidableEq, Repr
+
+/-- The name of a blame on the wire. -/
+def Blame.toString : Blame → String
+  | .open => "open"
+  | .text => "text"
+  | .reading => "reading"
+  | .lexicon => "lexicon"
+  | .tool => "tool"
+
+instance : ToString Blame := ⟨Blame.toString⟩
+
+/-- Each blame. -/
+def Blame.all : List Blame := [.open, .text, .reading, .lexicon, .tool]
+
+/-- The blame with the name `name`. -/
+def Blame.parse (name : String) : Option Blame := Blame.all.find? (·.toString == name)
+
+/-- What the owner decided about a finding. -/
+inductive Status where
+  /-- Nobody decided yet. -/
+  | «open»
+  /-- The text was corrected. -/
+  | fixed
+  /-- The reading was wrong, not the text. -/
+  | readingError
+  /-- The owner accepts the finding, with a reason. -/
+  | waived
+  /-- The finding no longer comes from the current layers. -/
+  | stale
+  deriving DecidableEq, Repr
+
+/-- The name of a status on the wire. -/
+def Status.toString : Status → String
+  | .open => "open"
+  | .fixed => "fixed"
+  | .readingError => "reading-error"
+  | .waived => "waived"
+  | .stale => "stale"
+
+instance : ToString Status := ⟨Status.toString⟩
+
+/-- Each status. -/
+def Status.all : List Status := [.open, .fixed, .readingError, .waived, .stale]
+
+/-- The status with the name `name`. -/
+def Status.parse (name : String) : Option Status := Status.all.find? (·.toString == name)
+
 /-- One value of the evidence of a finding. -/
 inductive Datum where
   /-- A text. -/

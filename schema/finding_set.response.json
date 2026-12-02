@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:finding_set.response",
+  "title": "Response of finding_set",
+  "description": "The record of the decision.",
+  "type": "object",
+  "required": [
+    "schema",
+    "record",
+    "append",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "record": {
+      "$ref": "urn:baroco:schema:disposition"
+    },
+    "append": {
+      "$ref": "urn:baroco:schema:common#/$defs/append"
+    },
+    "text": {
+      "description": "The decision as text for a reader.",
+      "type": "string"
+    }
+  }
+}

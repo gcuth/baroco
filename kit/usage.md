@@ -11,6 +11,8 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 1. `doc_open` with the text of the draft, or with the path of its file. The result has the handle of the document, for example `essay-3f9a@v001`.
 2. Give the handle to each later call.
 3. `words` with the handle and some paragraph ids, to see the numbers of the words. An annotation refers to a word by its number.
+4. `style_check` with the handle, to run the style rules again.
+5. `finding_set` for each finding, to record what was decided.
 
 ## Tools
 
@@ -21,12 +23,25 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 
 | `style_check` | `doc` (a handle) | the findings of the style rules; the rules, each with the fact that it ran or with the layer that it needs |
+| `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 
 ## Findings
 
 A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source.
 
+A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
+
 A result lists 30 findings at most and gives the number of all findings.
+
+## Decisions about findings
+
+For each finding, in this order:
+
+1. Read the words that the finding quotes.
+2. Decide whether the reading is wrong. If it is, call `finding_set` with the status `reading-error`, and correct the reading.
+3. If the reading is not wrong, the text is at fault. Revise the text and set `fixed`, or set `waived` and give the reason.
+
+The status `open` removes an earlier decision. A decision is a new record of the findings log; no record changes. Only the owner or the drafting session sets a decision.
 
 ## Words
 

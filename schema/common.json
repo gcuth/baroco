@@ -160,6 +160,39 @@
           }
         ]
       }
+    },
+    "findingId": {
+      "description": "The id of a finding: `F-` and a number of four digits or more.",
+      "type": "string",
+      "pattern": "^F-[0-9]{4,}$"
+    },
+    "log": {
+      "description": "The findings log of a version: the records of `findings.jsonl`, in the order of the file. A record is a finding or a decision about a finding.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "urn:baroco:schema:finding"
+          },
+          {
+            "$ref": "urn:baroco:schema:disposition"
+          }
+        ]
+      }
+    },
+    "append": {
+      "description": "The new records for the findings log. The MCP server appends them to `findings.jsonl` and does not return them to the client.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "urn:baroco:schema:finding"
+          },
+          {
+            "$ref": "urn:baroco:schema:disposition"
+          }
+        ]
+      }
     }
   }
 }

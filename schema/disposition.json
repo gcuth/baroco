@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:disposition",
+  "title": "A decision about a finding",
+  "description": "One record of the findings log that says what the owner decided about a finding. A decision is a new record: no record of the log changes.",
+  "type": "object",
+  "required": [
+    "finding",
+    "status",
+    "blame",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "finding": {
+      "$ref": "urn:baroco:schema:common#/$defs/findingId",
+      "description": "The id of the finding."
+    },
+    "status": {
+      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding, with a reason. `open`: no decision.",
+      "enum": [
+        "open",
+        "fixed",
+        "reading-error",
+        "waived",
+        "stale"
+      ]
+    },
+    "blame": {
+      "description": "What is at fault.",
+      "enum": [
+        "open",
+        "text",
+        "reading",
+        "lexicon",
+        "tool"
+      ]
+    },
+    "reason": {
+      "description": "The reason for the decision. A waiver has a reason.",
+      "type": "string"
+    }
+  }
+}

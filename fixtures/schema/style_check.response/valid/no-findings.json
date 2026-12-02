@@ -3,6 +3,7 @@
   "text": "Style: 0 findings from 1 rule.",
   "findings": [],
   "findings_total": 0,
+  "append": [],
   "rules": [
     {
       "id": "STY-W02",

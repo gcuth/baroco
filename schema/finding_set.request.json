@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:finding_set.request",
+  "title": "Request of finding_set",
+  "description": "Record what the owner decided about a finding.",
+  "type": "object",
+  "required": [
+    "schema",
+    "log",
+    "finding",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "finding": {
+      "$ref": "urn:baroco:schema:common#/$defs/findingId",
+      "description": "The id of the finding."
+    },
+    "status": {
+      "description": "`fixed`: the text was corrected. `reading-error`: the reading was wrong, not the text. `waived`: the owner accepts the finding; a reason is necessary. `open`: remove the earlier decision.",
+      "enum": [
+        "open",
+        "fixed",
+        "reading-error",
+        "waived"
+      ]
+    },
+    "blame": {
+      "description": "What is at fault. Without this field: `reading` for `reading-error`, `text` for `fixed` and `waived`, `open` for `open`.",
+      "enum": [
+        "open",
+        "text",
+        "reading",
+        "lexicon",
+        "tool",
+        null
+      ]
+    },
+    "reason": {
+      "description": "The reason for the decision.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

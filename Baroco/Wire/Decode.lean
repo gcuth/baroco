@@ -63,6 +63,13 @@ def Cursor.object (cursor : Cursor) (known : List String) : Decoded Fields :=
         s!"{quoted unknown}. {listed}: {quoted known}."
   | _ => cursor.mustBe "an object"
 
+/-- The fields of the object at a cursor, where the object can have any field. Use this
+only for a record that the executable wrote and of which a decoder needs a part. -/
+def Cursor.anyObject (cursor : Cursor) : Decoded Fields :=
+  match cursor.value with
+  | .obj fields => pure { path := cursor.path, fields }
+  | _ => cursor.mustBe "an object"
+
 /-- The place of the field `name` of the object at `path`. -/
 private def fieldPath (path name : String) : String :=
   if path.isEmpty then name else s!"{path}.{name}"

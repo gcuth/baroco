@@ -81,29 +81,4 @@ def encodeFinding (blocks : List Block) (finding : Finding) : Json :=
      ("blame", "open"),
      ("status", "open")] ++ placed
 
-/-- The largest number of findings in a response. The subcommand `report` gives every
-finding. -/
-def findingLimit : Nat := 30
-
-/-- One line of text for a finding: its check, its severity, its place and its message. -/
-def findingLine (finding : Finding) : String :=
-  let place := match finding.place with
-    | some place => s!" {place.para} [{place.span.start}, {place.span.stop})"
-    | none => ""
-  s!"{finding.check} {finding.severity}{place}: {finding.message}"
-
-/-- The fields of a response that hold findings: the first `findingLimit` findings and the
-number of all findings. -/
-def findingsFields (blocks : List Block) (findings : List Finding) : List (String × Json) :=
-  [("findings", Json.arr ((findings.take findingLimit).map (encodeFinding blocks)).toArray),
-   ("findings_total", findings.length)]
-
-/-- The lines of text for some findings: the first `findingLimit` findings, and a line that
-counts the rest. -/
-def findingsLines (findings : List Finding) : List String :=
-  let rest := findings.length - findingLimit
-  (findings.take findingLimit).map findingLine ++
-  (if rest == 0 then [] else
-    [s!"... and {rest} more finding{if rest == 1 then "" else "s"}. Call report for all findings."])
-
 end Baroco.Wire

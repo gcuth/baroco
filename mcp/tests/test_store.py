@@ -118,10 +118,12 @@ def test_save_document_writes_the_files_of_the_first_version(tmp_path: Path) -> 
     version = document / "v001"
     assert sorted(path.name for path in version.iterdir()) == [
         "blocks.json",
+        "findings.jsonl",
         "p01.words.json",
         "p02.words.json",
         "source.md",
     ]
+    assert store.load_log(tmp_path, "doc-56f3@v001") == response["append"]
     assert json.loads((document / "meta.json").read_text(encoding="utf-8")) == {
         "schema": "baroco/0.1",
         "doc": "doc-56f3",
@@ -290,3 +292,51 @@ def test_load_lexicon_needs_the_base_lexicon(tmp_path: Path) -> None:
     """A missing base lexicon is a fault of the installation."""
     with pytest.raises(store.StoreError, match="The base lexicon"):
         store.load_lexicon(tmp_path, tmp_path / ".baroco")
+
+
+# ---------------------------------------------------------------- findings log
+
+
+def test_log_of_a_version_with_no_findings_is_empty(tmp_path: Path) -> None:
+    """A document with no finding has no log file, and its log has no record."""
+    text, response = opened("worked-example")
+    store.save_document(tmp_path, response, text)
+    assert response["append"] == []
+    assert not (tmp_path / "docs" / "worked-example-bd0d" / "v001" / "findings.jsonl").exists()
+    assert store.load_log(tmp_path, "worked-example-bd0d@v001") == []
+
+
+def test_append_log_adds_lines_and_keeps_the_earlier_lines(tmp_path: Path) -> None:
+    """The log only grows: each record is one line of JSON after the earlier lines."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    path = tmp_path / "docs" / "doc-56f3" / "v001" / "findings.jsonl"
+    before = path.read_bytes()
+    decision: dict[str, JSON] = {
+        "finding": "F-0002",
+        "status": "waived",
+        "blame": "text",
+        "reason": "Un mot français.",
+    }
+    store.append_log(tmp_path, "doc-56f3@v001", [decision])
+    store.append_log(tmp_path, "doc-56f3@v001", [])
+    after = path.read_bytes()
+    assert after.startswith(before)
+    assert after[len(before) :].decode() == json.dumps(decision, ensure_ascii=False) + "\n"
+    assert store.load_log(tmp_path, "doc-56f3@v001")[-1] == decision
+
+
+def test_save_document_again_does_not_repeat_the_findings(tmp_path: Path) -> None:
+    """To open the same document again adds no record to the findings log."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    store.save_document(tmp_path, response, text)
+    assert store.load_log(tmp_path, "doc-56f3@v001") == response["append"]
+
+
+def test_log_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """The log of a version that the workspace does not have is an error."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_log(tmp_path, "doc-56f3@v001")
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.append_log(tmp_path, "doc-56f3@v001", [{"finding": "F-0001"}])
