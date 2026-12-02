@@ -1,0 +1,430 @@
+import Baroco.Read.Reading
+import Baroco.Wire.Blocks
+import Baroco.Wire.Reader
+
+/-!
+# The JSON form of a reading
+
+`schema/reading.json` describes the format (the specification, section 7.4).
+A reading has the record of its reader and the sections `chains`, `units`,
+`answers` and `gist`. A request of `reading_put` has the same fields, so the
+decoder reads them from the fields of an object.
+
+The section `answers` is an object: the id of an obligation, and the answer.
+The form of an answer is the form of the kind in the id. The decoder gives
+the answers in the order of the obligations, so a reading that the server
+merged is the same after it is written and read again.
+
+A fault of the form of a reading has the code `bad-request`, and the schema
+rejects the same reading. A reading with the right form can still name a unit
+that it does not have, or words that its paragraph does not have. A check of
+the reading reports such a fault as a finding.
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Source
+open Baroco.Oblig
+open Baroco.Read
+
+/-! ## Ids -/
+
+/-- The words that are no ids: the names of the root context and of a delivery outside the
+text. -/
+def reservedIds : List String := [Ctx.rootName, "outside"]
+
+/-- Is `text` the id of a chain or of a unit: an ASCII letter, and then ASCII letters,
+digits, hyphens and underscores? A reserved word is no id. -/
+def isId (text : String) : Bool :=
+  match text.toList with
+  | first :: rest =>
+    first.isAlpha && rest.all (fun c => c.isAlphanum || c == '-' || c == '_') &&
+    !reservedIds.contains text
+  | [] => false
+
+/-- What an id must be, for a message. -/
+def idRule : String :=
+  "an id: a letter, and then letters, digits, hyphens and underscores, such as \"u1\". " ++
+  "The words \"root\" and \"outside\" are no ids"
+
+/-- The id at a cursor. -/
+def Cursor.id (cursor : Cursor) : Decoded String :=
+  match cursor.value with
+  | .str text => if isId text then pure text else cursor.mustBe idRule
+  | _ => cursor.mustBe idRule
+
+/-- The ids in the list at a cursor. -/
+private def ids (cursor : Cursor) : Decoded (List String) := do
+  (← cursor.array).mapM (·.id)
+
+/-- Is `text` the name of a holder: a word of the closed list, or the id of an opponent or of
+a source? Such an id has ASCII letters, digits and the characters `_`, `:`, `.` and `-` of a
+citation key, with a letter or a digit first. -/
+def isHolder (text : String) : Bool :=
+  match text.toList with
+  | first :: rest =>
+    first.isAlphanum &&
+    rest.all fun c => c.isAlphanum || c == '_' || c == ':' || c == '.' || c == '-'
+  | [] => false
+
+/-- The holder at a cursor. -/
+private def holder (cursor : Cursor) : Decoded Holder := do
+  let text ← cursor.string
+  unless isHolder text do
+    cursor.mustBe <|
+      s!"{alternatives (Holder.words.map (·.name))}, or the id of an opponent or the " ++
+      "citation key of a source, such as \"smith2020\""
+  pure (Holder.parse text)
+
+/-! ## Values of closed lists -/
+
+/-- The value of a closed list at a cursor: `parse` reads a name, and `names` are the names
+of the list. -/
+private def closed {α : Type} (parse : String → Option α) (names : List String)
+    (cursor : Cursor) : Decoded α := do
+  match parse (← cursor.string) with
+  | some value => pure value
+  | none => cursor.mustBe (alternatives names)
+
+/-- The endorsement at a cursor. -/
+private def endorse : Cursor → Decoded Endorse :=
+  closed Endorse.parse (Endorse.all.map (·.name))
+
+/-! ## Places -/
+
+/-- The span at a cursor: a list of two numbers. -/
+def Cursor.span (cursor : Cursor) : Decoded Span := do
+  match cursor.value with
+  | .arr #[first, second] =>
+    match first.getNat?, second.getNat? with
+    | .ok start, .ok stop => pure ⟨start, stop⟩
+    | _, _ => cursor.mustBe "a span: a list of two whole numbers, such as [0, 5]"
+  | _ => cursor.mustBe "a span: a list of two whole numbers, such as [0, 5]"
+
+/-- The place at a cursor: an object with a paragraph and a span. -/
+def Cursor.place (cursor : Cursor) : Decoded Place := do
+  let fields ← cursor.object ["para", "span"]
+  pure { para := ← (← fields.required "para").paraId, span := ← (← fields.required "span").span }
+
+/-- The JSON form of a span. -/
+def spanJson (span : Span) : Json := Json.arr #[span.start, span.stop]
+
+/-- The JSON form of a place. -/
+def placeJson (place : Place) : Json :=
+  Json.mkObj [("para", place.para.toString), ("span", spanJson place.span)]
+
+/-- What an answer points at, at a cursor: the id of a unit, or a place. -/
+private def target (cursor : Cursor) : Decoded Target :=
+  match cursor.value with
+  | .str _ => Target.unit <$> cursor.id
+  | .obj _ => Target.words <$> cursor.place
+  | _ => cursor.mustBe "the id of a unit, or a place with the fields \"para\" and \"span\""
+
+/-- The JSON form of what an answer points at. -/
+private def targetJson : Target → Json
+  | .unit id => id
+  | .words place => placeJson place
+
+/-! ## The record of a reader -/
+
+/-- The record of a reader at a cursor. -/
+def Cursor.readerRecord (cursor : Cursor) : Decoded Reader := do
+  let fields ← cursor.object ["id", "role", "independence", "saw"]
+  let seen ← (← (← fields.required "saw").array).mapM fun item => do
+    pure (item, ← closed Seen.parse (Seen.all.map (·.name)) item)
+  for (item, value) in seen, index in List.range seen.length do
+    if (seen.take index).any (·.2 == value) then
+      throw <| badRequest s!"The field \"{item.path}\" repeats \"{value.name}\"."
+  pure {
+    id := ← (← fields.required "id").reader
+    role := ← closed Role.parse (Role.all.map (·.name)) (← fields.required "role")
+    independence := ← closed Independence.parse (Independence.all.map (·.name))
+      (← fields.required "independence")
+    saw := seen.map (·.2) }
+
+/-- The JSON form of the record of a reader. -/
+def readerJson (reader : Reader) : Json :=
+  Json.mkObj [("id", reader.id), ("role", reader.role.name),
+    ("independence", reader.independence.name),
+    ("saw", Json.arr (reader.saw.map fun item => (item.name : Json)).toArray)]
+
+/-! ## Chains, units and the gist -/
+
+/-- The chain at a cursor. -/
+private def chain (cursor : Cursor) : Decoded Chain := do
+  let fields ← cursor.object ["id", "label", "kind", "mentions"]
+  pure {
+    id := ← (← fields.required "id").id
+    label := ← (← fields.required "label").string
+    kind := ← closed ChainKind.parse (ChainKind.all.map (·.name)) (← fields.required "kind")
+    mentions := ← (← (← fields.required "mentions").array).mapM (·.place) }
+
+/-- The JSON form of a chain. -/
+private def chainJson (chain : Chain) : Json :=
+  Json.mkObj [("id", chain.id), ("label", chain.label), ("kind", chain.kind.name),
+    ("mentions", Json.arr (chain.mentions.map placeJson).toArray)]
+
+/-- The unit at a cursor. A unit that reports a view has the endorsement of the author, and
+no other unit has one. -/
+private def textUnit (cursor : Cursor) : Decoded TextUnit := do
+  let fields ← cursor.object ["id", "para", "span", "force", "holder", "ctx", "endorse"]
+  let force ← closed Force.parse (Force.all.map (·.name)) (← fields.required "force")
+  let ctx ← fields.required "ctx"
+  let context ← ctx.string
+  unless context == Ctx.rootName || isId context do
+    ctx.mustBe "\"root\", or the id of the unit that opened the context"
+  let endorsement ← match fields.optional "endorse", force == .report with
+    | some found, true => some <$> endorse found
+    | none, false => pure none
+    | none, true =>
+      throw <| badRequest <|
+        s!"The unit at \"{cursor.path}\" has the force \"report\", so it must have the " ++
+        s!"field \"endorse\": {alternatives (Endorse.all.map (·.name))}."
+    | some found, false =>
+      throw <| badRequest <|
+        s!"The field \"{found.path}\" is for a unit with the force \"report\" only."
+  pure {
+    id := ← (← fields.required "id").id
+    place := { para := ← (← fields.required "para").paraId,
+               span := ← (← fields.required "span").span }
+    force
+    holder := ← holder (← fields.required "holder")
+    ctx := Ctx.parse context
+    endorse := endorsement }
+
+/-- The JSON form of a unit. -/
+private def textUnitJson (unit : TextUnit) : Json :=
+  Json.mkObj <|
+    [("id", (unit.id : Json)), ("para", unit.place.para.toString), ("span", spanJson unit.place.span),
+     ("force", unit.force.name), ("holder", unit.holder.name), ("ctx", unit.ctx.name)] ++
+    (unit.endorse.map fun value => ("endorse", (value.name : Json))).toList
+
+/-- An id at a cursor, or nothing for `null`. -/
+private def optionalId (cursor : Cursor) : Decoded (Option String) :=
+  if cursor.value == .null then pure none else some <$> cursor.id
+
+/-- The JSON form of an id that can be absent. -/
+private def optionalIdJson (id : Option String) : Json := (id.map Json.str).getD .null
+
+/-- The gist at a cursor. -/
+private def gist (cursor : Cursor) : Decoded Gist := do
+  let fields ← cursor.object ["thesis", "supports", "unargued"]
+  pure {
+    thesis := ← optionalId (← fields.required "thesis")
+    supports := ← ids (← fields.required "supports")
+    unargued := ← ids (← fields.required "unargued") }
+
+/-- The JSON form of a gist. -/
+private def gistJson (gist : Gist) : Json :=
+  Json.mkObj [("thesis", optionalIdJson gist.thesis),
+    ("supports", Json.arr (gist.supports.map Json.str).toArray),
+    ("unargued", Json.arr (gist.unargued.map Json.str).toArray)]
+
+/-! ## Answers -/
+
+/-- The names on the wire of the two forms of answer to a question. -/
+def questionTypes : List String := ["open", "rhetorical"]
+
+/-- The names on the wire of the ways in which a word refers. -/
+def referentTypes : List String := ["chain", "bound", "expletive", "discourse", "generic"]
+
+/-- The name on the wire of a delivery outside the text. -/
+def outsideName : String := "outside"
+
+/-- The value of the field `type` of the object at a cursor, with its place. -/
+private def typeOf (cursor : Cursor) : Decoded (Cursor × String) := do
+  let field ← (← cursor.anyObject).required "type"
+  pure (field, ← field.string)
+
+/-- The body of an answer to an obligation of a kind, at a cursor. The object can also have
+the fields `more`: the alternatives of an answer, or the status of an alternative. -/
+private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded Body :=
+  match kind with
+  | .unit =>
+    throw <| badRequest <|
+      s!"The field \"{cursor.path}\" is an answer to an obligation of the kind UNIT. The " ++
+      "units of the reading answer such an obligation: give them in the field \"units\"."
+  | .ref => do
+    let (field, type) ← typeOf cursor
+    let known (names : List String) := cursor.object ("type" :: names ++ more)
+    let cataphoric (fields : Fields) : Decoded Bool :=
+      match fields.optional "cataphoric" with
+      | some flag => flag.bool
+      | none => pure false
+    match type with
+    | "chain" =>
+      let fields ← known ["chain", "cataphoric"]
+      pure (.reference (.chain (← (← fields.required "chain").id)) (← cataphoric fields))
+    | "bound" =>
+      let fields ← known ["ante", "cataphoric"]
+      pure (.reference (.bound (← (← fields.required "ante").place)) (← cataphoric fields))
+    | "discourse" =>
+      let fields ← known ["range", "cataphoric"]
+      pure (.reference (.discourse (← (← fields.required "range").place)) (← cataphoric fields))
+    | "expletive" => do let _ ← known []; pure (.reference .expletive)
+    | "generic" => do let _ ← known []; pure (.reference .generic)
+    | _ => field.mustBe (alternatives referentTypes)
+  | .conn => do
+    let (field, type) ← typeOf cursor
+    match Link.parse type with
+    | some .inference =>
+      let fields ← cursor.object (["type", "from", "to", "mode"] ++ more)
+      pure (.inference (← ids (← fields.required "from")) (← (← fields.required "to").id)
+        (← closed Mode.parse (Mode.all.map (·.name)) (← fields.required "mode")))
+    | some .unrelated => do let _ ← cursor.object ("type" :: more); pure .unrelated
+    | some link =>
+      let fields ← cursor.object (["type", "from", "to"] ++ more)
+      let source ← fields.required "from"
+      let sides ← (← source.array).mapM target
+      if sides.isEmpty then
+        throw <| badRequest s!"The field \"{source.path}\" must name one unit or place at least."
+      pure (.relation link sides (← target (← fields.required "to")))
+    | none => field.mustBe (alternatives (Link.all.map (·.name)))
+  | .attr => do
+    let fields ← cursor.object (["holder", "extent", "endorse"] ++ more)
+    pure (.attribution (← holder (← fields.required "holder"))
+      (← (← fields.required "extent").place) (← endorse (← fields.required "endorse")))
+  | .stance => do
+    let fields ← cursor.object ("support" :: more)
+    pure (.support (← ids (← fields.required "support")))
+  | .quest => do
+    let (field, type) ← typeOf cursor
+    match type with
+    | "open" =>
+      let fields ← cursor.object (["type", "answer"] ++ more)
+      pure (.question (← optionalId (← fields.required "answer")))
+    | "rhetorical" =>
+      let fields ← cursor.object (["type", "asserts"] ++ more)
+      pure (.rhetorical (← (← fields.required "asserts").id))
+    | _ => field.mustBe (alternatives questionTypes)
+  | .prom => do
+    let fields ← cursor.object (["gloss", "delivered"] ++ more)
+    let delivered ← fields.required "delivered"
+    let delivery ← match delivered.value with
+      | .null => pure Delivery.missing
+      | .str text =>
+        if text == outsideName then pure Delivery.outside else Delivery.unit <$> delivered.id
+      | _ => delivered.mustBe s!"the id of a unit, \"{outsideName}\" or null"
+    pure (.promise (← (← fields.required "gloss").string) delivery)
+  | .back => do
+    let fields ← cursor.object ("target" :: more)
+    let found ← fields.required "target"
+    pure (.pointer (← if found.value == .null then pure none else some <$> target found))
+
+/-- The fields of the JSON form of the body of an answer. -/
+private def bodyFields : Body → List (String × Json)
+  | .reference referent cataphoric =>
+    [("type", (referent.name : Json))] ++
+    (match referent with
+     | .chain id => [("chain", (id : Json))]
+     | .bound ante => [("ante", placeJson ante)]
+     | .discourse range => [("range", placeJson range)]
+     | .expletive | .generic => []) ++
+    (if cataphoric then [("cataphoric", (true : Json))] else [])
+  | .inference premises conclusion mode =>
+    [("type", (Link.inference.name : Json)),
+     ("from", Json.arr (premises.map Json.str).toArray), ("to", conclusion),
+     ("mode", mode.name)]
+  | .relation link source to =>
+    [("type", (link.name : Json)), ("from", Json.arr (source.map targetJson).toArray),
+     ("to", targetJson to)]
+  | .unrelated => [("type", (Link.unrelated.name : Json))]
+  | .attribution who extent endorsement =>
+    [("holder", (who.name : Json)), ("extent", placeJson extent), ("endorse", endorsement.name)]
+  | .support units => [("support", Json.arr (units.map Json.str).toArray)]
+  | .question answer => [("type", ("open" : Json)), ("answer", optionalIdJson answer)]
+  | .rhetorical asserts => [("type", ("rhetorical" : Json)), ("asserts", asserts)]
+  | .promise gloss delivered =>
+    [("gloss", (gloss : Json)),
+     ("delivered", match delivered with
+       | .unit id => (id : Json)
+       | .outside => outsideName
+       | .missing => .null)]
+  | .pointer found => [("target", (found.map targetJson).getD .null)]
+
+/-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
+with its alternatives. -/
+private def answer (kind : Kind) (cursor : Cursor) : Decoded Answer := do
+  let fields ← cursor.anyObject
+  match fields.optional "na" with
+  | some reason =>
+    let _ ← cursor.object ["na"]
+    let names := kind.naReasons.map (·.name)
+    match (NaReason.parse (← reason.string)).filter kind.naReasons.contains with
+    | some found => pure (.na found)
+    | none =>
+      if names.isEmpty then
+        throw <| badRequest <|
+          s!"The field \"{reason.path}\" gives a reason for no answer, and an obligation of " ++
+          s!"the kind {kind.name} has no such reason."
+      else reason.mustBe (alternatives names)
+  | none =>
+    let alts ← match fields.optional "alts" with
+      | none => pure []
+      | some list => (← list.array).mapM fun item => do
+          let found ← body kind item ["status", "why"]
+          let extra ← item.anyObject
+          pure {
+            body := found
+            status := ← closed Status.parse (Status.all.map (·.name)) (← extra.required "status")
+            why := ← match extra.optional "why" with
+              | some why => why.string
+              | none => pure "" : Alt }
+    pure (.given (← body kind cursor ["alts"]) alts)
+
+/-- The JSON form of an answer. -/
+private def answerJson : Answer → Json
+  | .na reason => Json.mkObj [("na", reason.name)]
+  | .given found alts =>
+    Json.mkObj <| bodyFields found ++
+      (if alts.isEmpty then [] else
+        [("alts", Json.arr (alts.map fun alt => Json.mkObj <|
+          bodyFields alt.body ++ [("status", (alt.status.name : Json))] ++
+          (if alt.why.isEmpty then [] else [("why", (alt.why : Json))])).toArray)])
+
+/-- What the id of an obligation with an answer must be, for a message. -/
+def answerKeyRule : String :=
+  "the id of an obligation, such as \"O:p01:REF:21\""
+
+/-- The answers in the object at a cursor, in the order of the obligations. -/
+private def answers (cursor : Cursor) : Decoded (List (Key × Answer)) := do
+  let fields ← cursor.anyObject
+  let found ← fields.fields.toList.mapM fun (name, _) => do
+    let some key := Key.parse name
+      | throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{name}\", which is not {answerKeyRule}."
+    pure (key, ← answer key.kind (← fields.required name))
+  pure (sortBy (fun first second => first.1.isBefore second.1) found)
+
+/-! ## A reading -/
+
+/-- The fields of a reading: the record of the reader and the sections. -/
+def readingFields : List String := ["reader", "chains", "units", "answers", "gist"]
+
+/-- The reading in the fields of an object: the record of the reader, and each section that
+the object has. -/
+def Fields.reading (fields : Fields) : Decoded Reading := do
+  pure {
+    reader := ← (← fields.required "reader").readerRecord
+    chains := ← match fields.optional "chains" with
+      | some found => do (← found.array).mapM chain
+      | none => pure []
+    units := ← match fields.optional "units" with
+      | some found => do (← found.array).mapM textUnit
+      | none => pure []
+    answers := ← match fields.optional "answers" with
+      | some found => answers found
+      | none => pure []
+    gist := ← (fields.optional "gist").mapM gist }
+
+/-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`. -/
+def readingJson (reading : Reading) : List (String × Json) :=
+  [("reader", readerJson reading.reader),
+   ("chains", Json.arr (reading.chains.map chainJson).toArray),
+   ("units", Json.arr (reading.units.map textUnitJson).toArray),
+   ("answers", Json.mkObj (reading.answers.map fun (key, found) =>
+      (key.toString, answerJson found)))] ++
+  (reading.gist.map fun found => ("gist", gistJson found)).toList
+
+end Baroco.Wire

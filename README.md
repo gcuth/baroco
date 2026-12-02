@@ -569,6 +569,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `syntax_put.request`, `syntax_put.response` | the subcommand `syntax_put` |
 | `obligations.request`, `obligations.response` | the subcommand `obligations` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
+| `reading` | the reading of a version by one reader: the record of the reader, chains, units, answers and a gist |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |

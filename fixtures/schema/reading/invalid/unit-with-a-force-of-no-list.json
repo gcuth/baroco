@@ -1,0 +1,140 @@
+{
+  "schema": "baroco/0.1",
+  "reader": {
+    "id": "b1",
+    "role": "blind",
+    "independence": "fresh",
+    "saw": [
+      "text",
+      "words"
+    ]
+  },
+  "chains": [
+    {
+      "id": "e1",
+      "label": "the first cause",
+      "kind": "abstract",
+      "mentions": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            17
+          ]
+        },
+        {
+          "para": "p01",
+          "span": [
+            21,
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "force": "claim",
+      "holder": "author",
+      "ctx": "root"
+    },
+    {
+      "id": "u2",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root"
+    },
+    {
+      "id": "u3",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root"
+    },
+    {
+      "id": "u4",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root"
+    }
+  ],
+  "answers": {
+    "O:p01:CONN:6": {
+      "type": "inference",
+      "from": [
+        "u1"
+      ],
+      "to": "u2",
+      "mode": "deductive"
+    },
+    "O:p01:CONN:15": {
+      "type": "condition",
+      "from": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            20
+          ]
+        }
+      ],
+      "to": {
+        "para": "p01",
+        "span": [
+          21,
+          26
+        ]
+      }
+    },
+    "O:p01:REF:21": {
+      "type": "bound",
+      "ante": {
+        "para": "p01",
+        "span": [
+          16,
+          17
+        ]
+      }
+    },
+    "O:p01:CONN:27": {
+      "type": "inference",
+      "from": [
+        "u2",
+        "u3"
+      ],
+      "to": "u4",
+      "mode": "deductive"
+    }
+  },
+  "gist": {
+    "thesis": "u4",
+    "supports": [
+      "u1",
+      "u3"
+    ],
+    "unargued": [
+      "u1",
+      "u3"
+    ]
+  }
+}

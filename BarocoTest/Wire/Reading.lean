@@ -1,0 +1,303 @@
+import Baroco.Wire.Reading
+
+/-!
+# Tests for `Baroco.Wire.Reading`
+-/
+
+namespace BarocoTest.Wire.Reading
+
+open Lean (Json)
+open Baroco
+open Baroco.Source
+open Baroco.Oblig
+open Baroco.Read
+open Baroco.Wire
+
+/-- Two results of a decoder are equal if they are the same value or the same message. -/
+instance {ε α : Type} [BEq ε] [BEq α] : BEq (Except ε α) where
+  beq
+    | .ok first, .ok second => first == second
+    | .error first, .error second => first == second
+    | _, _ => false
+
+/-- The reading in the object that a text holds, or the message of the rejection. -/
+def decode (text : String) : Except String Reading :=
+  match Json.parse text with
+  | .error message => .error message
+  | .ok json =>
+    match (Cursor.top json).object readingFields >>= Fields.reading with
+    | .ok reading => .ok reading
+    | .error rejection => .error s!"{rejection.code}: {rejection.message}"
+
+/-- The compact text of the JSON form of a reading. -/
+def encode (reading : Reading) : String := (Json.mkObj (readingJson reading)).compress
+
+/-- The compact text of a JSON text. -/
+def compact (text : String) : String := ((Json.parse text).toOption.getD .null).compress
+
+/-- The record of a blind reader, as JSON text. -/
+def b1 : String :=
+  "{\"id\": \"b1\", \"role\": \"blind\", \"independence\": \"fresh\", \"saw\": [\"text\", \"words\"]}"
+
+/-- A place of the first paragraph, as JSON text. -/
+def at_ (start stop : Nat) : String := s!"\{\"para\": \"p01\", \"span\": [{start}, {stop}]}"
+
+/-- A unit of the first paragraph that the author asserts, as JSON text. -/
+def unit (id : String) (start stop : Nat) : String :=
+  s!"\{\"id\": \"{id}\", \"para\": \"p01\", \"span\": [{start}, {stop}], \"force\": \"assert\", " ++
+  "\"holder\": \"author\", \"ctx\": \"root\"}"
+
+/-- The reading of the worked example of the specification, appendix C, by the reader `b1`:
+the layers L3 and L4. -/
+def worked : String :=
+  "{\"reader\": " ++ b1 ++ ", " ++
+  "\"chains\": [{\"id\": \"e1\", \"label\": \"the first cause\", \"kind\": \"abstract\", " ++
+  s!"\"mentions\": [{at_ 16 17}, {at_ 21 22}]}], " ++
+  s!"\"units\": [{unit "u1" 0 5}, {unit "u2" 7 14}, {unit "u3" 15 26}, {unit "u4" 28 33}], " ++
+  "\"answers\": {" ++
+  "\"O:p01:CONN:6\": {\"type\": \"inference\", \"from\": [\"u1\"], \"to\": \"u2\", " ++
+  "\"mode\": \"deductive\"}, " ++
+  s!"\"O:p01:CONN:15\": \{\"type\": \"condition\", \"from\": [{at_ 16 20}], \"to\": {at_ 21 26}}, " ++
+  s!"\"O:p01:REF:21\": \{\"type\": \"bound\", \"ante\": {at_ 16 17}}, " ++
+  "\"O:p01:CONN:27\": {\"type\": \"inference\", \"from\": [\"u2\", \"u3\"], \"to\": \"u4\", " ++
+  "\"mode\": \"deductive\"}}, " ++
+  "\"gist\": {\"thesis\": \"u4\", \"supports\": [\"u1\", \"u3\"], \"unargued\": [\"u1\", \"u3\"]}}"
+
+/-- A place of the first paragraph. -/
+def place (start stop : Nat) : Place := ⟨⟨1⟩, ⟨start, stop⟩⟩
+
+/-- A unit of the first paragraph that the author asserts. -/
+def asserted (id : String) (start stop : Nat) : TextUnit :=
+  { id, place := place start stop, force := .assert, holder := .author, ctx := .root }
+
+/-- The reading of the worked example, as a value. -/
+def reading : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    chains := [{ id := "e1", label := "the first cause", kind := .abstract,
+                 mentions := [place 16 17, place 21 22] }]
+    units := [asserted "u1" 0 5, asserted "u2" 7 14, asserted "u3" 15 26, asserted "u4" 28 33]
+    answers :=
+      [(⟨⟨1⟩, .conn, 6⟩, .given (.inference ["u1"] "u2" .deductive)),
+       (⟨⟨1⟩, .conn, 15⟩,
+        .given (.relation .condition [.words (place 16 20)] (.words (place 21 26)))),
+       (⟨⟨1⟩, .ref, 21⟩, .given (.reference (.bound (place 16 17)))),
+       (⟨⟨1⟩, .conn, 27⟩, .given (.inference ["u2", "u3"] "u4" .deductive))]
+    gist := some { thesis := some "u4", supports := ["u1", "u3"], unargued := ["u1", "u3"] } }
+
+/-! ## The reading of the worked example -/
+
+-- The decoder gives the reading, with the answers in the order of the obligations.
+#guard decode worked == .ok reading
+-- The encoder gives the same JSON, and the reading is the same after a round trip.
+#guard encode reading = compact worked
+#guard decode (encode reading) == .ok reading
+
+-- A reading has the record of its reader. Each section can be absent, and `null` is absent.
+#guard (decode ("{\"reader\": " ++ b1 ++ "}")).toOption.map (·.ids) = some []
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"units\": null, \"gist\": null}")).toOption.map
+    (fun found => (found.units.length, found.gist.isSome)) = some (0, false)
+-- A reading with no gist has no field for it.
+#guard encode { reading with gist := none, chains := [], units := [], answers := [] } =
+  compact ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {}}")
+#guard decode "{}" == .error "bad-request: The request has no field \"reader\"."
+
+/-! ## Units -/
+
+/-- The first unit of a reading with the units `units`, or the message of the rejection. -/
+def units (text : String) : Except String (List TextUnit) :=
+  (decode ("{\"reader\": " ++ b1 ++ ", \"units\": [" ++ text ++ "]}")).map (·.units)
+
+/-- A unit with the force, the holder, the context and the fields `more`. -/
+def unitOf (force holder ctx : String) (more : String := "") : String :=
+  s!"\{\"id\": \"u1\", \"para\": \"p02\", \"span\": [3, 9], \"force\": \"{force}\", " ++
+  s!"\"holder\": \"{holder}\", \"ctx\": \"{ctx}\"{more}}"
+
+#guard units (unitOf "suppose" "hypothetical" "u0") ==
+  .ok [{ id := "u1", place := ⟨⟨2⟩, ⟨3, 9⟩⟩, force := .suppose, holder := .hypothetical,
+         ctx := .within "u0" }]
+-- A unit that reports a view has the endorsement of the author, and its holder can be the
+-- citation key of a source.
+#guard (units (unitOf "report" "smith:2020.a" "root" ", \"endorse\": \"no\"")).map
+    (·.map fun item => (item.holder, item.endorse)) == .ok [(.named "smith:2020.a", some .no)]
+#guard units (unitOf "report" "common" "root") ==
+  .error ("bad-request: The unit at \"units[0]\" has the force \"report\", so it must have " ++
+          "the field \"endorse\": \"yes\", \"no\", \"neutral\" or \"unclear\".")
+#guard units (unitOf "assert" "author" "root" ", \"endorse\": \"yes\"") ==
+  .error ("bad-request: The field \"units[0].endorse\" is for a unit with the force " ++
+          "\"report\" only.")
+-- Each value is from its closed list.
+#guard units (unitOf "claim" "author" "root") ==
+  .error ("bad-request: The field \"units[0].force\" must be \"assert\", \"suppose\", " ++
+          "\"define\", \"stipulate\", \"question\", \"direct\", \"promise\", \"recall\", " ++
+          "\"concede\", \"deny\", \"report\", \"exemplify\", \"quote\", \"meta\" or \"aside\".")
+#guard units (unitOf "assert" "the author" "root") ==
+  .error ("bad-request: The field \"units[0].holder\" must be \"author\", \"reader\", " ++
+          "\"hypothetical\" or \"common\", or the id of an opponent or the citation key of a " ++
+          "source, such as \"smith2020\".")
+#guard units (unitOf "assert" "author" "the root") ==
+  .error ("bad-request: The field \"units[0].ctx\" must be \"root\", or the id of the unit " ++
+          "that opened the context.")
+-- The id of a unit is an id, and the words `root` and `outside` are none.
+#guard ["u1", "U-1_a", "x"].all isId && ["", "1u", "u 1", "u.1", "root", "outside", "ü1"].all (!isId ·)
+#guard units ((unitOf "assert" "author" "root").replace "\"u1\"" "\"root\"") ==
+  .error ("bad-request: The field \"units[0].id\" must be an id: a letter, and then " ++
+          "letters, digits, hyphens and underscores, such as \"u1\". The words \"root\" and " ++
+          "\"outside\" are no ids.")
+#guard units ((unitOf "assert" "author" "root").replace "[3, 9]" "[3]") ==
+  .error ("bad-request: The field \"units[0].span\" must be a span: a list of two whole " ++
+          "numbers, such as [0, 5].")
+#guard units ((unitOf "assert" "author" "root").replace "\"p02\"" "\"2\"") ==
+  .error "bad-request: The field \"units[0].para\" must be a paragraph id such as \"p01\"."
+#guard (units ((unitOf "assert" "author" "root").replace "\"ctx\"" "\"context\"")).toOption.isNone
+
+/-! ## The record of a reader, chains and the gist -/
+
+#guard decode ("{\"reader\": " ++ b1.replace "blind" "critic" ++ "}") ==
+  .error ("bad-request: The field \"reader.role\" must be \"syntax\", \"blind\", \"author\", " ++
+          "\"formaliser\", \"parser\" or \"human\".")
+#guard decode ("{\"reader\": " ++ b1.replace "\"words\"" "\"text\"" ++ "}") ==
+  .error "bad-request: The field \"reader.saw[1]\" repeats \"text\"."
+#guard decode ("{\"reader\": " ++ b1.replace "\"b1\"" "\"Reader 1\"" ++ "}") ==
+  .error ("bad-request: The field \"reader.id\" must be the name of a reader: lower-case " ++
+          "letters, digits and hyphens, with a letter first, such as \"b1\".")
+#guard decode ("{\"reader\": " ++ b1 ++ ", \"chains\": [{\"id\": \"e1\", \"label\": \"x\", " ++
+    "\"kind\": \"idea\", \"mentions\": []}]}") ==
+  .error ("bad-request: The field \"chains[0].kind\" must be \"person\", \"group\", " ++
+          "\"object\", \"event\", \"abstract\", \"claim\", \"text\" or \"other\".")
+-- A reader who can name no thesis says so with `null`.
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"gist\": {\"thesis\": null, \"supports\": [], " ++
+    "\"unargued\": [\"u2\"]}}")).map (·.gist) ==
+  .ok (some { thesis := none, supports := [], unargued := ["u2"] })
+#guard decode ("{\"reader\": " ++ b1 ++ ", \"gist\": {\"supports\": [], \"unargued\": []}}") ==
+  .error "bad-request: The value at \"gist\" has no field \"thesis\"."
+
+/-! ## Answers -/
+
+/-- The answer to the obligation with the id `id` in a reading, or the message of the
+rejection. -/
+def answerTo (id text : String) : Except String Answer :=
+  (decode ("{\"reader\": " ++ b1 ++ ", \"answers\": {\"" ++ id ++ "\": " ++ text ++ "}}")).map
+    fun found => (found.answers.map (·.2)).headD (.na .quoted)
+
+/-- Each form of answer: the id of an obligation, the JSON text and the answer. -/
+def forms : List (String × String × Answer) :=
+  [("O:p01:REF:3", "{\"type\": \"chain\", \"chain\": \"e1\"}", .given (.reference (.chain "e1"))),
+   ("O:p01:REF:3", "{\"type\": \"chain\", \"chain\": \"e1\", \"cataphoric\": true}",
+    .given (.reference (.chain "e1") (cataphoric := true))),
+   ("O:p01:REF:3", s!"\{\"type\": \"bound\", \"ante\": {at_ 1 2}}",
+    .given (.reference (.bound (place 1 2)))),
+   ("O:p01:REF:3", "{\"type\": \"expletive\"}", .given (.reference .expletive)),
+   ("O:p01:REF:3", s!"\{\"type\": \"discourse\", \"range\": {at_ 0 9}}",
+    .given (.reference (.discourse (place 0 9)))),
+   ("O:p01:REF:3", "{\"type\": \"generic\"}", .given (.reference .generic)),
+   ("O:p01:CONN:3", "{\"type\": \"inference\", \"from\": [], \"to\": \"u2\", \"mode\": \"defeasible\"}",
+    .given (.inference [] "u2" .defeasible)),
+   ("O:p01:CONN:3", s!"\{\"type\": \"contrast\", \"from\": [\"u1\", {at_ 4 6}], \"to\": \"u2\"}",
+    .given (.relation .contrast [.unit "u1", .words (place 4 6)] (.unit "u2"))),
+   ("O:p01:CONN:3", "{\"type\": \"none\"}", .given .unrelated),
+   ("O:p01:ATTR:3", s!"\{\"holder\": \"kant1781\", \"extent\": {at_ 3 9}, \"endorse\": \"unclear\"}",
+    .given (.attribution (.named "kant1781") (place 3 9) .unclear)),
+   ("O:p01:STANCE:3", "{\"support\": [\"u1\", \"u2\"]}", .given (.support ["u1", "u2"])),
+   ("O:p01:STANCE:3", "{\"support\": []}", .given (.support [])),
+   ("O:p01:QUEST:3", "{\"type\": \"open\", \"answer\": \"u2\"}", .given (.question (some "u2"))),
+   ("O:p01:QUEST:3", "{\"type\": \"open\", \"answer\": null}", .given (.question none)),
+   ("O:p01:QUEST:3", "{\"type\": \"rhetorical\", \"asserts\": \"u1\"}", .given (.rhetorical "u1")),
+   ("O:p01:PROM:3", "{\"gloss\": \"a proof\", \"delivered\": \"u7\"}",
+    .given (.promise "a proof" (.unit "u7"))),
+   ("O:p01:PROM:3", "{\"gloss\": \"a proof\", \"delivered\": \"outside\"}",
+    .given (.promise "a proof" .outside)),
+   ("O:p01:PROM:3", "{\"gloss\": \"a proof\", \"delivered\": null}",
+    .given (.promise "a proof" .missing)),
+   ("O:p01:BACK:3", "{\"target\": \"u1\"}", .given (.pointer (some (.unit "u1")))),
+   ("O:p01:BACK:3", s!"\{\"target\": {at_ 0 4}}", .given (.pointer (some (.words (place 0 4))))),
+   ("O:p01:BACK:3", "{\"target\": null}", .given (.pointer none)),
+   ("O:p01:REF:3", "{\"na\": \"other-sense\"}", .na .otherSense),
+   ("O:p01:CONN:3", "{\"na\": \"quoted\"}", .na .quoted),
+   ("O:p01:REF:3",
+    "{\"type\": \"chain\", \"chain\": \"e1\", \"alts\": [{\"type\": \"chain\", \"chain\": " ++
+    "\"e2\", \"status\": \"live\", \"why\": \"the nearer noun\"}, {\"type\": \"generic\", " ++
+    "\"status\": \"remote\"}]}",
+    .given (.reference (.chain "e1"))
+      [{ body := .reference (.chain "e2"), status := .live, why := "the nearer noun" },
+       { body := .reference .generic, status := .remote }])]
+
+-- The decoder reads each form, and the encoder writes the same JSON.
+#guard forms.all fun (id, text, expected) => answerTo id text == .ok expected
+#guard forms.all fun (id, text, expected) =>
+  encode { reading with chains := [], units := [], gist := none
+                        answers := (Key.parse id).toList.map (·, expected) } =
+  compact ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {\"" ++ id ++
+           "\": " ++ text ++ "}}")
+
+-- The form of an answer is the form of the kind in the id of its obligation.
+#guard answerTo "O:p01:CONN:3" "{\"type\": \"chain\", \"chain\": \"e1\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:CONN:3.type\" must be \"inference\", " ++
+          "\"explanation\", \"condition\", \"concession\", \"contrast\", \"temporal\", " ++
+          "\"purpose\", \"elaboration\", \"instance\", \"restatement\", \"alternative\", " ++
+          "\"addition\" or \"none\".")
+#guard answerTo "O:p01:REF:3" "{\"type\": \"pronoun\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:REF:3.type\" must be \"chain\", \"bound\", " ++
+          "\"expletive\", \"discourse\" or \"generic\".")
+#guard answerTo "O:p01:QUEST:3" "{\"type\": \"real\"}" ==
+  .error "bad-request: The field \"answers.O:p01:QUEST:3.type\" must be \"open\" or \"rhetorical\"."
+-- The units of a reading answer an obligation of the kind `UNIT`.
+#guard answerTo "O:p01:UNIT:0" "{\"units\": [\"u1\"]}" ==
+  .error ("bad-request: The field \"answers.O:p01:UNIT:0\" is an answer to an obligation of " ++
+          "the kind UNIT. The units of the reading answer such an obligation: give them in " ++
+          "the field \"units\".")
+#guard answerTo "p01:REF:3" "{\"type\": \"generic\"}" ==
+  .error ("bad-request: The field \"answers\" has the name \"p01:REF:3\", which is not the " ++
+          "id of an obligation, such as \"O:p01:REF:21\".")
+
+-- An inference has its mode, and its premises are units. Each other relation has one side
+-- or more that it starts from. No relation has no side.
+#guard answerTo "O:p01:CONN:3" "{\"type\": \"inference\", \"from\": [\"u1\"], \"to\": \"u2\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:CONN:3\" has no field \"mode\"."
+#guard answerTo "O:p01:CONN:3" (s!"\{\"type\": \"inference\", \"from\": [{at_ 0 2}], " ++
+    "\"to\": \"u2\", \"mode\": \"deductive\"}") ==
+  .error ("bad-request: The field \"answers.O:p01:CONN:3.from[0]\" must be an id: a letter, " ++
+          "and then letters, digits, hyphens and underscores, such as \"u1\". The words " ++
+          "\"root\" and \"outside\" are no ids.")
+#guard answerTo "O:p01:CONN:3" "{\"type\": \"contrast\", \"from\": [], \"to\": \"u2\"}" ==
+  .error "bad-request: The field \"answers.O:p01:CONN:3.from\" must name one unit or place at least."
+#guard answerTo "O:p01:CONN:3" "{\"type\": \"none\", \"to\": \"u2\"}" ==
+  .error ("bad-request: The value at \"answers.O:p01:CONN:3\" has the unknown field \"to\". " ++
+          "Its fields are: \"type\", \"alts\".")
+#guard answerTo "O:p01:CONN:3" "{\"type\": \"contrast\", \"from\": [7], \"to\": \"u2\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:CONN:3.from[0]\" must be the id of a unit, " ++
+          "or a place with the fields \"para\" and \"span\".")
+
+-- A field that can be `null` must be there.
+#guard answerTo "O:p01:BACK:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:BACK:3\" has no field \"target\"."
+#guard answerTo "O:p01:PROM:3" "{\"gloss\": \"a proof\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:PROM:3\" has no field \"delivered\"."
+#guard answerTo "O:p01:PROM:3" "{\"gloss\": \"a proof\", \"delivered\": 7}" ==
+  .error ("bad-request: The field \"answers.O:p01:PROM:3.delivered\" must be the id of a " ++
+          "unit, \"outside\" or null.")
+#guard answerTo "O:p01:QUEST:3" "{\"type\": \"open\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:QUEST:3\" has no field \"answer\"."
+
+-- A reason for no answer is from the closed list of the kind, and it has no other field.
+#guard answerTo "O:p01:CONN:3" "{\"na\": \"other-sense\"}" ==
+  .error "bad-request: The field \"answers.O:p01:CONN:3.na\" must be \"quoted\"."
+#guard answerTo "O:p01:REF:3" "{\"na\": \"quoted\", \"type\": \"generic\"}" ==
+  .error ("bad-request: The value at \"answers.O:p01:REF:3\" has the unknown field \"type\". " ++
+          "Its fields are: \"na\".")
+-- An alternative has the form of its kind and a status, and it has no alternatives.
+#guard answerTo "O:p01:REF:3" "{\"type\": \"generic\", \"alts\": [{\"type\": \"expletive\"}]}" ==
+  .error "bad-request: The value at \"answers.O:p01:REF:3.alts[0]\" has no field \"status\"."
+#guard (answerTo "O:p01:REF:3" ("{\"type\": \"generic\", \"alts\": [{\"type\": \"expletive\", " ++
+    "\"status\": \"live\", \"alts\": []}]}")).toOption.isNone
+#guard (answerTo "O:p01:REF:3" ("{\"type\": \"generic\", \"alts\": [{\"type\": \"none\", " ++
+    "\"status\": \"live\"}]}")).toOption.isNone
+
+-- The answers of a reading are in the order of the obligations, whatever their order in
+-- the object is.
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"answers\": {\"O:p02:REF:0\": {\"type\": " ++
+    "\"generic\"}, \"O:p01:REF:10\": {\"type\": \"generic\"}, \"O:p01:CONN:10\": {\"type\": " ++
+    "\"none\"}, \"O:p01:REF:9\": {\"type\": \"generic\"}}}")).map
+    (·.answers.map (·.1.toString)) ==
+  .ok ["O:p01:REF:9", "O:p01:REF:10", "O:p01:CONN:10", "O:p02:REF:0"]
+
+end BarocoTest.Wire.Reading

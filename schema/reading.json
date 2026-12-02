@@ -1,0 +1,1034 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:reading",
+  "title": "A reading",
+  "description": "What one reader says about the text of a version (the specification, section 7.4): the record of the reader, the chains of layer L3, the units and the answers of layer L4, and a gist. A reader can send the sections in more than one call, and the server merges them by id.",
+  "type": "object",
+  "required": [
+    "schema",
+    "reader"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "reader": {
+      "$ref": "#/$defs/reader"
+    },
+    "chains": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/chain"
+      }
+    },
+    "units": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "answers": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/answers"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gist": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/gist"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "The id of a chain or of a unit: a letter, and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. An id names one thing in a reading.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "not": {
+        "enum": [
+          "root",
+          "outside"
+        ]
+      }
+    },
+    "holder": {
+      "description": "Who holds what some words say: `author`, `reader`, `hypothetical`, `common`, or the id of an opponent or the citation key of a source.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
+    },
+    "place": {
+      "description": "Some words of one paragraph.",
+      "type": "object",
+      "required": [
+        "para",
+        "span"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+        },
+        "span": {
+          "$ref": "urn:baroco:schema:common#/$defs/span"
+        }
+      }
+    },
+    "target": {
+      "description": "What an answer points at: a unit, by its id, or some words.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "$ref": "#/$defs/place"
+        }
+      ]
+    },
+    "reader": {
+      "description": "The record of a reader (the specification, section 9.1). The caller declares it, and the server cannot check it.",
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "independence",
+        "saw"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        },
+        "role": {
+          "enum": [
+            "syntax",
+            "blind",
+            "author",
+            "formaliser",
+            "parser",
+            "human"
+          ]
+        },
+        "independence": {
+          "description": "`fresh`: a new context that saw only a blind packet. `shared`: the drafting session. `tool`: a tool, such as a parser.",
+          "enum": [
+            "fresh",
+            "shared",
+            "tool"
+          ]
+        },
+        "saw": {
+          "description": "What the reader was shown. A blind packet holds `text`, `words` and `syntax`.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "text",
+              "words",
+              "syntax",
+              "intent",
+              "readings",
+              "findings",
+              "versions",
+              "files"
+            ]
+          }
+        }
+      }
+    },
+    "chain": {
+      "description": "A chain: one thing, and the places where the text mentions it (layer L3).",
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "mentions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "description": "A short name of the thing.",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "person",
+            "group",
+            "object",
+            "event",
+            "abstract",
+            "claim",
+            "text",
+            "other"
+          ]
+        },
+        "mentions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/place"
+          }
+        }
+      }
+    },
+    "unit": {
+      "description": "A unit of the discourse: some words of one paragraph that do one thing (layer L4).",
+      "type": "object",
+      "required": [
+        "id",
+        "para",
+        "span",
+        "force",
+        "holder",
+        "ctx"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+        },
+        "span": {
+          "$ref": "urn:baroco:schema:common#/$defs/span"
+        },
+        "force": {
+          "description": "What the words do.",
+          "enum": [
+            "assert",
+            "suppose",
+            "define",
+            "stipulate",
+            "question",
+            "direct",
+            "promise",
+            "recall",
+            "concede",
+            "deny",
+            "report",
+            "exemplify",
+            "quote",
+            "meta",
+            "aside"
+          ]
+        },
+        "holder": {
+          "$ref": "#/$defs/holder"
+        },
+        "ctx": {
+          "description": "The context: `root`, or the id of the unit with the force `suppose` that opened the context.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "not": {
+            "const": "outside"
+          }
+        },
+        "endorse": {
+          "description": "For a unit with the force `report`: does the author endorse the view?"
+        }
+      },
+      "if": {
+        "properties": {
+          "force": {
+            "const": "report"
+          }
+        },
+        "required": [
+          "force"
+        ]
+      },
+      "then": {
+        "required": [
+          "endorse"
+        ],
+        "properties": {
+          "endorse": {
+            "enum": [
+              "yes",
+              "no",
+              "neutral",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "endorse": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "gist": {
+      "description": "The gist of the text for the reader.",
+      "type": "object",
+      "required": [
+        "thesis",
+        "supports",
+        "unargued"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "thesis": {
+          "description": "The unit that states the thesis, or `null` if the reader can name none.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supports": {
+          "description": "The units that support the thesis.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "unargued": {
+          "description": "The units that the text gives with no argument.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "REFBody": {
+      "oneOf": [
+        {
+          "description": "The word is a mention of a chain of the reading.",
+          "required": [
+            "type",
+            "chain"
+          ],
+          "properties": {
+            "type": {
+              "const": "chain"
+            },
+            "chain": {
+              "$ref": "#/$defs/id"
+            },
+            "cataphoric": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "description": "A quantifier phrase binds the word: the antecedent is the words of the phrase.",
+          "required": [
+            "type",
+            "ante"
+          ],
+          "properties": {
+            "type": {
+              "const": "bound"
+            },
+            "ante": {
+              "$ref": "#/$defs/place"
+            },
+            "cataphoric": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "description": "The word points at a part of the discourse.",
+          "required": [
+            "type",
+            "range"
+          ],
+          "properties": {
+            "type": {
+              "const": "discourse"
+            },
+            "range": {
+              "$ref": "#/$defs/place"
+            },
+            "cataphoric": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "description": "The word refers to nothing, or to no one thing.",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "expletive",
+                "generic"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "CONNBody": {
+      "oneOf": [
+        {
+          "description": "The text offers the premise units as reasons to accept the conclusion unit.",
+          "required": [
+            "type",
+            "from",
+            "to",
+            "mode"
+          ],
+          "properties": {
+            "type": {
+              "const": "inference"
+            },
+            "from": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "to": {
+              "$ref": "#/$defs/id"
+            },
+            "mode": {
+              "enum": [
+                "deductive",
+                "defeasible"
+              ]
+            }
+          }
+        },
+        {
+          "description": "The word signals no relation between units here.",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          }
+        },
+        {
+          "description": "A relation that is no inference, from one side or more to a side. A side is a unit or some words.",
+          "required": [
+            "type",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "explanation",
+                "condition",
+                "concession",
+                "contrast",
+                "temporal",
+                "purpose",
+                "elaboration",
+                "instance",
+                "restatement",
+                "alternative",
+                "addition"
+              ]
+            },
+            "from": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/target"
+              }
+            },
+            "to": {
+              "$ref": "#/$defs/target"
+            }
+          }
+        }
+      ]
+    },
+    "ATTRBody": {
+      "description": "Whose view the words introduce, the words to which the view extends, and the endorsement of the author.",
+      "required": [
+        "holder",
+        "extent",
+        "endorse"
+      ],
+      "properties": {
+        "holder": {
+          "$ref": "#/$defs/holder"
+        },
+        "extent": {
+          "$ref": "#/$defs/place"
+        },
+        "endorse": {
+          "enum": [
+            "yes",
+            "no",
+            "neutral",
+            "unclear"
+          ]
+        }
+      }
+    },
+    "STANCEBody": {
+      "description": "The units that support the marked claim. An empty list says that nothing in the text supports it.",
+      "required": [
+        "support"
+      ],
+      "properties": {
+        "support": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "QUESTBody": {
+      "oneOf": [
+        {
+          "description": "A real question, with the unit that answers it, or `null` if no unit answers it.",
+          "required": [
+            "type",
+            "answer"
+          ],
+          "properties": {
+            "type": {
+              "const": "open"
+            },
+            "answer": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "description": "A rhetorical question, with the unit that it asserts.",
+          "required": [
+            "type",
+            "asserts"
+          ],
+          "properties": {
+            "type": {
+              "const": "rhetorical"
+            },
+            "asserts": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      ]
+    },
+    "PROMBody": {
+      "description": "What the text promises, and the unit that delivers it. The delivery can be `outside` the text, or `null` if the reader found none.",
+      "required": [
+        "gloss",
+        "delivered"
+      ],
+      "properties": {
+        "gloss": {
+          "type": "string"
+        },
+        "delivered": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "const": "outside"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "BACKBody": {
+      "description": "The unit or the words that the reference points at, or `null` if the reader found none.",
+      "required": [
+        "target"
+      ],
+      "properties": {
+        "target": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/target"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "REF": {
+      "description": "The answer to an obligation of the kind `REF`: how the word refers.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/REFBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/REFBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "CONN": {
+      "description": "The answer to an obligation of the kind `CONN`: the relation that the connective signals.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/CONNBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/CONNBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "ATTR": {
+      "description": "The answer to an obligation of the kind `ATTR`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/ATTRBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/ATTRBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "STANCE": {
+      "description": "The answer to an obligation of the kind `STANCE`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/STANCEBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/STANCEBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "QUEST": {
+      "description": "The answer to an obligation of the kind `QUEST`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/QUESTBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/QUESTBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "PROM": {
+      "description": "The answer to an obligation of the kind `PROM`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/PROMBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/PROMBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "BACK": {
+      "description": "The answer to an obligation of the kind `BACK`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/BACKBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/BACKBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "answers": {
+      "description": "The answers: the id of an obligation, and the answer of the form of its kind. The units of the reading answer an obligation of the kind `UNIT`, so it has no answer here.",
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^O:p(0[0-9]|[1-9][0-9]+):REF:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/REF"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):CONN:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/CONN"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):ATTR:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/ATTR"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):STANCE:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/STANCE"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):QUEST:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/QUEST"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):PROM:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/PROM"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):BACK:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/BACK"
+        }
+      }
+    }
+  }
+}

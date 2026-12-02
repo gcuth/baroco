@@ -71,6 +71,7 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 import Baroco.Wire.Oblig
 import Baroco.Wire.Reader
+import Baroco.Wire.Reading
 import Baroco.Wire.Report
 import Baroco.Wire.Sha256
 import Baroco.Wire.Style
