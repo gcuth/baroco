@@ -38,7 +38,8 @@ def content (floor : Baroco.Report.Severity) : Content :=
     floor, rules := [Pack.styW02, needsSyntax],
     log := { findings := [], dispositions :=
       [{ finding := 2, status := .waived, blame := .text, reason := "A reason." }] },
-    lexicon := { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])] } }
+    lexicon := { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])],
+                 drops := [("stock", .form "robust"), ("throat", .phrase ["in", "fact"])] } }
 
 /-! ## The lowest severity -/
 
@@ -70,7 +71,9 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- Tiers T1 to T5: not in this build.\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n\n" ++
-  "## Lexicon overrides\n\nNone.\n"
+  "## Lexicon overrides\n\n" ++
+  "- The class stock does not have \"robust\": a lexicon document drops it.\n" ++
+  "- The class throat does not have \"in fact\": a lexicon document drops it.\n"
 
 -- With a higher lowest severity, the report counts what it does not show.
 #guard ((renderMarkdown (content .error)).splitOn "\n").take 9 =

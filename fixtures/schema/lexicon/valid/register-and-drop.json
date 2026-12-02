@@ -1,0 +1,20 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {
+    "stock": [
+      "café"
+    ]
+  },
+  "register": {
+    "café": "plain"
+  },
+  "drop": {
+    "stock": [
+      "café",
+      [
+        "it",
+        "does"
+      ]
+    ]
+  }
+}

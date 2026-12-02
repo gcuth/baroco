@@ -187,8 +187,25 @@
               }
             },
             "drops": {
-              "description": "The classes that a later lexicon document removed from a word.",
-              "type": "array"
+              "description": "The drops of the lexicon: each names a class and a member that is not in the class any more.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "cls",
+                  "member"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cls": {
+                    "type": "string",
+                    "pattern": "^[a-z]+(-[a-z]+)*$"
+                  },
+                  "member": {
+                    "$ref": "urn:baroco:schema:lexicon#/$defs/member"
+                  }
+                }
+              }
             },
             "inactive_entries": {
               "$ref": "urn:baroco:schema:common#/$defs/count",

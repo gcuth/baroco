@@ -64,6 +64,37 @@ def kinds : Lexicon :=
 #guard sample.merge Lexicon.empty = sample
 #guard Lexicon.empty.merge sample = sample
 
+/-! ## Registers -/
+
+/-- A lexicon with registers. -/
+def registered : Lexicon :=
+  { classes := [], register := [("supervenience", .technical), ("hume", .proper)] }
+
+#guard registered.registerOf "Supervenience" = some .technical
+#guard registered.registerOf "hume" = some .proper && registered.registerOf "cause" = none
+-- A later lexicon replaces the register of a word.
+#guard (registered.merge { classes := [], register := [("hume", .plain), ("qualia", .rare)] }).register =
+  [("hume", .plain), ("qualia", .rare), ("supervenience", .technical)]
+#guard (Register.all.map (·.toString)) = ["technical", "proper", "rare", "plain"]
+#guard Register.parse "rare" = some .rare && Register.parse "common" = none
+
+/-! ## Drops: a later lexicon removes a member only with an explicit drop -/
+
+/-- A later lexicon that drops `robust` from the class `stock`. -/
+def dropping : Lexicon := { classes := [], drops := [("stock", .form "robust")] }
+
+#guard (sample.merge dropping).members "stock" = ["delve"]
+#guard (sample.merge dropping).members "grand-noun" = ["tapestry"]
+#guard (sample.merge dropping).drops = [("stock", .form "robust")]
+-- A dropped member stays out when a later lexicon adds it again, and a drop is listed once.
+#guard ((sample.merge dropping).merge
+    { classes := [("stock", ["robust", "harness"])],
+      drops := [("stock", .form "robust")] }).members "stock" = ["delve", "harness"]
+#guard ((sample.merge dropping).merge dropping).drops = [("stock", .form "robust")]
+-- A drop names a class: the same form stays in another class.
+#guard (({ classes := [("stock", ["robust"]), ("hype", ["robust"])] } : Lexicon).merge
+    dropping).members "hype" = ["robust"]
+
 /-! ## Decoding -/
 
 #guard decode (request (document "\"stock\": [\"delve\", \"robust\"]") "null" "null") =
@@ -89,7 +120,28 @@ def kinds : Lexicon :=
   .ok { classes := [("throat", [.form "notably", .phrase ["it", "is", "worth", "noting"],
                                  .tagged "leverage" "VERB"])] }
 
+-- Registers and drops.
+#guard decode (request
+    (document "\"stock\": [\"delve\", \"robust\", [\"in\", \"fact\"]]")
+    "null"
+    ("{\"schema\": \"baroco/0.1\", \"cls\": {}, \"register\": {\"supervenience\": \"technical\"}, " ++
+     "\"drop\": {\"stock\": [\"robust\", [\"in\", \"fact\"]]}}")) =
+  .ok { classes := [("stock", ["delve"])]
+        register := [("supervenience", .technical)]
+        drops := [("stock", .form "robust"), ("stock", .phrase ["in", "fact"])] }
+
 /-! ## Documents that do not have the form -/
+
+#guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, " ++
+    "\"register\": {\"hume\": \"name\"}}") "null" "null") =
+  .error ("The field \"lexicon.base.register.hume\" must be \"technical\", \"proper\", " ++
+          "\"rare\" or \"plain\".")
+#guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, " ++
+    "\"register\": {\"Hume\": \"proper\"}}") "null" "null") =
+  .error ("The field \"lexicon.base.register\" has the word \"Hume\". A word must be a form " ++
+          "in lower case with no space and no \"/\".")
+#guard decode (request ("{\"schema\": \"baroco/0.1\", \"cls\": {}, \"drop\": [\"robust\"]}")
+    "null" "null") = .error "The field \"lexicon.base.drop\" must be an object."
 
 #guard decode (request "{\"cls\": {}}" "null" "null") =
   .error "The value at \"lexicon.base\" has no field \"schema\"."
@@ -124,6 +176,6 @@ def kinds : Lexicon :=
   .error "The field \"lexicon.house.cls.hype[0]\" must be a string."
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
-          "Its fields are: \"schema\", \"cls\".")
+          "Its fields are: \"schema\", \"cls\", \"register\", \"drop\".")
 
 end BarocoTest.Lexicon.Lex

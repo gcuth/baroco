@@ -132,6 +132,10 @@ A word class is data. `lexicon/base.json` holds the closed classes for every tex
 | a multiword member | `["it", "is", "worth", "noting"]` | matches words with these forms that follow each other in one paragraph |
 | a lemma and a part of speech | `"leverage/VERB"` | applies only with a syntax annotation; without one, each response counts these members in `inactive_entries` |
 
+A later document removes a member from a class only with `drop`: `{"drop": {"stock": ["robust"]}}`. Each report lists the drops under "Lexicon overrides", so an override cannot be silent.
+
+`register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives.
+
 A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
 
 ## Golden tests

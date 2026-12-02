@@ -73,3 +73,19 @@ def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
     assert response["text"].endswith(
         "2 lexicon entries with a part of speech did not apply: they need the layer syntax."
     )
+
+
+def test_oracle_drops_members_and_lists_the_drops() -> None:
+    """A dropped member gives no finding, also when a later document adds it again."""
+    _, checked = CASES["style_check", "dropped-members"]
+    assert [item["quote"] for item in checked["findings"]] == ["follow", "Naïve"]
+    _, response = CASES["report", "lexicon-drops-json"]
+    assert response["report"]["drops"] == [
+        {"cls": "stock", "member": "café"},
+        {"cls": "stock", "member": ["it", "does"]},
+    ]
+    _, markdown = CASES["report", "lexicon-drops"]
+    assert (
+        '- The class stock does not have "it does": a lexicon document drops it.'
+        in markdown["text"].splitlines()
+    )

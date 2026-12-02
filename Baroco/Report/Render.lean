@@ -113,6 +113,10 @@ def renderMarkdown (report : Content) : String :=
   let waivers := match report.waivers with
     | [] => ["None."]
     | waived => waived.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"
+  let overrides := match report.lexicon.drops with
+    | [] => ["None."]
+    | drops => drops.map fun (name, member) =>
+        s!"- The class {name} does not have \"{member.text}\": a lexicon document drops it."
   let hidden := if report.hidden == 0 then [] else
     [s!"Not shown: {counted report.hidden "finding"} below the severity {report.floor}.", ""]
   "\n".intercalate <|
@@ -130,6 +134,6 @@ def renderMarkdown (report : Content) : String :=
      "",
      "## Waivers",
      ""] ++ waivers ++
-    ["", "## Lexicon overrides", "", "None.", ""]
+    ["", "## Lexicon overrides", ""] ++ overrides ++ [""]
 
 end Baroco.Report

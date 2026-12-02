@@ -133,24 +133,44 @@ def recorded(found: list[Json], log: list[Json]) -> tuple[list[Json], list[Json]
     return current, new
 
 
+def documents_of(lexicon: Json) -> list[Json]:
+    """Return the documents of a lexicon that exist, in the order base, house, local."""
+    return [lexicon[name] for name in ("base", "house", "local") if lexicon.get(name) is not None]
+
+
+def drops_of(lexicon: Json) -> list[Json]:
+    """Return the drops of a lexicon: each names a class and a member, once."""
+    drops: list[Json] = []
+    for document in documents_of(lexicon):
+        for name, members in sorted(document.get("drop", {}).items()):
+            drops += [
+                {"cls": name, "member": member}
+                for member in members
+                if {"cls": name, "member": member} not in drops
+            ]
+    return drops
+
+
 def members_of(lexicon: Json, name: str) -> list[Any]:
-    """Return the members of a class in the three documents of a lexicon."""
-    return [
-        member
-        for document in lexicon.values()
-        if document is not None
-        for member in document["cls"].get(name, [])
-    ]
+    """Return the members of a class: those of each document, once, without the dropped ones."""
+    dropped = [drop["member"] for drop in drops_of(lexicon) if drop["cls"] == name]
+    members: list[Any] = []
+    for document in documents_of(lexicon):
+        members += [
+            member
+            for member in document["cls"].get(name, [])
+            if member not in dropped and member not in members
+        ]
+    return members
 
 
 def inactive_entries(lexicon: Json) -> int:
     """Return the number of members with a part of speech, such as `leverage/VERB`."""
+    names = sorted({name for document in documents_of(lexicon) for name in document["cls"]})
     return sum(
         1
-        for document in lexicon.values()
-        if document is not None
-        for members in document["cls"].values()
-        for member in members
+        for name in names
+        for member in members_of(lexicon, name)
         if isinstance(member, str) and "/" in member
     )
 
@@ -319,13 +339,15 @@ def word_count(records: list[Json]) -> int:
     )
 
 
-def report_markdown(
-    handle: str, draft: Draft, found: list[Json], log: list[Json], inactive: list[str]
-) -> str:
-    """Return the Markdown text of a report that shows every finding.
+def member_text(member: Any) -> str:  # noqa: ANN401
+    """Return a member of a class as text for a reader."""
+    return member if isinstance(member, str) else " ".join(member)
 
-    `inactive` holds the line about the lexicon entries that did not apply, if there is one.
-    """
+
+def report_markdown(
+    handle: str, draft: Draft, found: list[Json], log: list[Json], lexicon: Json
+) -> str:
+    """Return the Markdown text of a report that shows every finding."""
     blocks, records = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
         name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES
@@ -358,11 +380,16 @@ def report_markdown(
     waived = [item for item in found if item["status"] == "waived"]
     lines += ["## Document", "", "No finding is about the document as a whole.", ""]
     lines += ["## Checks", "", "- STY-W02 (Stock vocabulary): run."]
-    lines += [f"- {line}" for line in inactive]
+    lines += [f"- {line}" for line in inactive_lines(lexicon)]
     lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
     lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
-    lines += ["", "## Lexicon overrides", "", "None.", ""]
-    return "\n".join(lines)
+    lines += ["", "## Lexicon overrides", ""]
+    lines += [
+        f'- The class {drop["cls"]} does not have "{member_text(drop["member"])}": '
+        "a lexicon document drops it."
+        for drop in drops_of(lexicon)
+    ] or ["None."]
+    return "\n".join([*lines, ""])
 
 
 def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
@@ -370,7 +397,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
     blocks, records = layers(draft.source, draft.paras, draft.splits)
     found, new = recorded(stock_findings(records, draft.paras, lexicon), log)
     if form == "markdown":
-        text = report_markdown(handle, draft, found, log, inactive_lines(lexicon))
+        text = report_markdown(handle, draft, found, log, lexicon)
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     still_open = sum(1 for item in found if item["status"] == "open")
     reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
@@ -400,7 +427,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
             for item in found
             if item["status"] == "waived"
         ],
-        "drops": [],
+        "drops": drops_of(lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
     return {"schema": SCHEMA, "format": "json", "text": text, "report": content, "append": new}
@@ -425,6 +452,17 @@ TWO_BLOCKS = layers(TWO_SOURCE, TWO, TWO_SPLITS)[0]
 QUIET = lexicon_of(stock=["delve"])
 LOUD = lexicon_of(stock=["follow", "café"])
 MANY = " ".join(["delve"] * 31)
+# The local lexicon drops two members of the base lexicon, and gives a register to a word.
+DROPPING: Json = {
+    "base": {"schema": SCHEMA, "cls": {"stock": ["follow", "café", ["it", "does"], "naïve"]}},
+    "house": None,
+    "local": {
+        "schema": SCHEMA,
+        "cls": {"stock": ["café"]},
+        "register": {"café": "plain"},
+        "drop": {"stock": ["café", ["it", "does"]]},
+    },
+}
 # The log of the two-paragraph document after `doc_open` with the lexicon LOUD and a waiver.
 LOUD_LOG: list[Json] = [
     *doc_open(TWO_SOURCE, None, TWO, LOUD, TWO_SPLITS)["append"],
@@ -516,6 +554,20 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "multiword-and-tagged-members"): (
             version(MIXED),
             style_check(TWO_SOURCE, TWO, MIXED, TWO_SPLITS),
+        ),
+        ("style_check", "dropped-members"): (
+            version(DROPPING),
+            style_check(TWO_SOURCE, TWO, DROPPING, TWO_SPLITS),
+        ),
+        ("style_check", "unknown-register"): (
+            version(
+                {"base": {"schema": SCHEMA, "cls": {}, "register": {"hume": "name"}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.register.hume" must be "technical", "proper", "rare" '
+                'or "plain".',
+            ),
         ),
         ("style_check", "log-keeps-ids-and-states"): (
             version(LOUDER, log=LOUD_LOG),
@@ -614,6 +666,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("report", "no-findings"): (
             version(QUIET, doc=TWO_HANDLE, format="markdown"),
             report(TWO_HANDLE, TWO_DRAFT, QUIET, [], "markdown"),
+        ),
+        ("report", "lexicon-drops"): (
+            version(DROPPING, doc=TWO_HANDLE, format="markdown"),
+            report(TWO_HANDLE, TWO_DRAFT, DROPPING, [], "markdown"),
+        ),
+        ("report", "lexicon-drops-json"): (
+            version(DROPPING, doc=TWO_HANDLE, format="json"),
+            report(TWO_HANDLE, TWO_DRAFT, DROPPING, [], "json"),
         ),
         ("report", "unknown-format"): (
             version(QUIET, doc=TWO_HANDLE, format="html"),

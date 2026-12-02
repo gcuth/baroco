@@ -67,13 +67,41 @@ private def classes (cursor : Cursor) : Decoded (List (String × List Member)) :
       pure (name, ← members.mapM entry)
   | _ => cursor.mustBe "an object"
 
+/-- The registers in the object at a cursor: for each word, the name of its register. -/
+private def registers (cursor : Cursor) : Decoded (List (String × Register)) :=
+  match cursor.value with
+  | .obj fields => fields.toList.mapM fun (word, value) => do
+      let place : Cursor := { path := s!"{cursor.path}.{word}", value }
+      unless isForm word do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the word \"{word}\". A word must be a form in " ++
+          "lower case with no space and no \"/\"."
+      let some register := Register.parse (← place.string)
+        | place.mustBe "\"technical\", \"proper\", \"rare\" or \"plain\""
+      pure (word, register)
+  | _ => cursor.mustBe "an object"
+
+/-- The JSON form of a member of a class. -/
+def memberJson : Member → Lean.Json
+  | .form form => form
+  | .tagged lemma upos => s!"{lemma}/{upos}"
+  | .phrase forms => Lean.Json.arr (forms.map Lean.Json.str).toArray
+
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
-  let fields ← cursor.object ["schema", "cls"]
+  let fields ← cursor.object ["schema", "cls", "register", "drop"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
-  pure { classes := ← classes (← fields.required "cls") }
+  let dropped ← match fields.optional "drop" with
+    | some drop => classes drop
+    | none => pure []
+  pure {
+    classes := ← classes (← fields.required "cls")
+    register := ← match fields.optional "register" with
+      | some register => registers register
+      | none => pure []
+    drops := dropped.flatMap fun (name, members) => members.map (name, ·) }
 
 /-- The lexicon in the field `lexicon` of a request: the documents `base`, `house` and
 `local`, merged in this order. -/
@@ -82,6 +110,6 @@ def Fields.lexicon (fields : Fields) : Decoded Lexicon := do
   let base ← (← documents.required "base").lexiconDocument
   let additions ← ["house", "local"].filterMapM fun name =>
     (documents.optional name).mapM (·.lexiconDocument)
-  pure (additions.foldl Lexicon.merge base)
+  pure (additions.foldl Lexicon.merge (Lexicon.empty.merge base))
 
 end Baroco.Wire

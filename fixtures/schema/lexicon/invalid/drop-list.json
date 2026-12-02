@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "drop": [
+    "robust"
+  ]
+}

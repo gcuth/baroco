@@ -1,0 +1,155 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-56f3@v001: 2 findings, 2 open.",
+  "report": {
+    "doc": "doc-56f3@v001",
+    "version": "0.11.1",
+    "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
+    "paras": 2,
+    "words": 7,
+    "counts": {
+      "shown": 2,
+      "hidden": 0,
+      "open": 2,
+      "error": 2,
+      "warn": 0,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p01",
+        "findings": [
+          {
+            "key": "e69db2143b3ea275",
+            "check": "STY-W02",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              3,
+              4
+            ],
+            "quote": "follow",
+            "message": "Stock vocabulary: \"follow\" (class stock).",
+            "evidence": {
+              "rule": "Stock vocabulary",
+              "why": "class stock"
+            },
+            "repairs": [
+              "Use a plain word, or remove the word."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0001"
+          }
+        ]
+      },
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "207e0e2202b41ff2",
+            "check": "STY-W02",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              0,
+              1
+            ],
+            "quote": "Naïve",
+            "message": "Stock vocabulary: \"Naïve\" (class stock).",
+            "evidence": {
+              "rule": "Stock vocabulary",
+              "why": "class stock"
+            },
+            "repairs": [
+              "Use a plain word, or remove the word."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          }
+        ]
+      }
+    ],
+    "document": [],
+    "rules": [
+      {
+        "id": "STY-W02",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      }
+    ],
+    "inactive_entries": 0,
+    "waivers": [],
+    "drops": [
+      {
+        "cls": "stock",
+        "member": "café"
+      },
+      {
+        "cls": "stock",
+        "member": [
+          "it",
+          "does"
+        ]
+      }
+    ]
+  },
+  "append": [
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "follow",
+      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "207e0e2202b41ff2",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ]
+}

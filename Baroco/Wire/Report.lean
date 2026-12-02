@@ -1,4 +1,5 @@
 import Baroco.Report.Render
+import Baroco.Wire.Lexicon
 
 /-!
 # The JSON form of a report
@@ -41,6 +42,7 @@ def encodeReport (report : Content) : Json :=
     ("inactive_entries", report.lexicon.taggedCount),
     ("waivers", Json.arr <| List.toArray <| report.waivers.map fun (entry, reason) =>
       Json.mkObj [("finding", findingId entry.id), ("reason", reason)]),
-    ("drops", Json.arr #[])]
+    ("drops", Json.arr <| List.toArray <| report.lexicon.drops.map fun (name, member) =>
+      Json.mkObj [("cls", name), ("member", memberJson member)])]
 
 end Baroco.Wire

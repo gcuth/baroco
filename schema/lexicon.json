@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon",
   "title": "A lexicon document",
-  "description": "Word classes as data. Three documents merge: the base lexicon (`lexicon/base.json`), the house lexicon (`lexicon/house.json`) and the local lexicon of a workspace. A later document only adds.",
+  "description": "Word classes and registers as data. Three documents merge: the base lexicon (`lexicon/base.json`), the house lexicon (`lexicon/house.json`) and the local lexicon of a workspace. A later document adds members, and removes a member only with `drop`.",
   "type": "object",
   "required": [
     "schema",
@@ -20,32 +20,87 @@
         "pattern": "^[a-z]+(-[a-z]+)*$"
       },
       "additionalProperties": {
-        "type": "array",
-        "items": {
-          "oneOf": [
-            {
+        "$ref": "#/$defs/members"
+      }
+    },
+    "register": {
+      "description": "The register of a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives to a word.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[^\\sA-Z/]+$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "technical",
+          "proper",
+          "rare",
+          "plain"
+        ]
+      }
+    },
+    "drop": {
+      "description": "For a class, the members that are not in the class any more. A later document removes a member only in this way, and each report lists the drops.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]+(-[a-z]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/members"
+      }
+    }
+  },
+  "$defs": {
+    "members": {
+      "description": "Members of a class.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "description": "A form in lower case.",
+            "type": "string",
+            "pattern": "^[^\\sA-Z/]+$"
+          },
+          {
+            "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
+            "type": "string",
+            "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
+          },
+          {
+            "description": "A multiword member: forms that follow each other in the text.",
+            "type": "array",
+            "minItems": 2,
+            "items": {
               "description": "A form in lower case.",
               "type": "string",
               "pattern": "^[^\\sA-Z/]+$"
-            },
-            {
-              "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
-              "type": "string",
-              "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
-            },
-            {
-              "description": "A multiword member: forms that follow each other in the text.",
-              "type": "array",
-              "minItems": 2,
-              "items": {
-                "description": "A form in lower case.",
-                "type": "string",
-                "pattern": "^[^\\sA-Z/]+$"
-              }
             }
-          ]
-        }
+          }
+        ]
       }
+    },
+    "member": {
+      "oneOf": [
+        {
+          "description": "A form in lower case.",
+          "type": "string",
+          "pattern": "^[^\\sA-Z/]+$"
+        },
+        {
+          "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
+          "type": "string",
+          "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
+        },
+        {
+          "description": "A multiword member: forms that follow each other in the text.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "description": "A form in lower case.",
+            "type": "string",
+            "pattern": "^[^\\sA-Z/]+$"
+          }
+        }
+      ]
     }
   }
 }

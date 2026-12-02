@@ -11,7 +11,12 @@ annotation gives lemmas and parts of speech.
 
 Three lexicon documents merge: the base lexicon holds the closed classes for
 every text, the house lexicon holds the additions of the owner, and the local
-lexicon holds the decisions for one workspace.
+lexicon holds the decisions for one workspace. A later document adds members.
+It removes a member of a class only with an explicit drop, and each report
+lists the drops.
+
+The lexicon also gives a register to a word: `technical`, `proper`, `rare` or
+`plain`.
 -/
 
 namespace Baroco
@@ -28,10 +33,46 @@ inductive Member where
 
 instance : Coe String Member := ⟨Member.form⟩
 
-/-- A lexicon: word classes, each with its members. -/
+/-- A member as text for a reader: the form, the forms of a multiword member with spaces
+between them, or the lemma and the part of speech with `/` between them. -/
+def Member.text : Member → String
+  | .form single => single
+  | .phrase several => " ".intercalate several
+  | .tagged lemma upos => s!"{lemma}/{upos}"
+
+/-- The register of a word: a decision about a word that is not a common word. -/
+inductive Register where
+  /-- A term of a field. The text must define it or the reader must know it. -/
+  | technical
+  /-- A proper name. -/
+  | proper
+  /-- An uncommon word that is not a term. -/
+  | rare
+  /-- A word that needs no remark. -/
+  | plain
+  deriving DecidableEq, Repr
+
+/-- The name of a register on the wire. -/
+def Register.toString : Register → String
+  | .technical => "technical"
+  | .proper => "proper"
+  | .rare => "rare"
+  | .plain => "plain"
+
+/-- Each register. -/
+def Register.all : List Register := [.technical, .proper, .rare, .plain]
+
+/-- The register with the name `name`. -/
+def Register.parse (name : String) : Option Register := Register.all.find? (·.toString == name)
+
+/-- A lexicon: word classes, registers of words, and the members that were dropped. -/
 structure Lexicon where
   /-- The classes, each with its name and its members. -/
   classes : List (String × List Member)
+  /-- The register of each word that has one. A word is a form in lower case. -/
+  register : List (String × Register) := []
+  /-- The drops: each names a class and a member that is not in the class any more. -/
+  drops : List (String × Member) := []
   deriving DecidableEq, Repr
 
 namespace Lexicon
@@ -77,10 +118,31 @@ private def addClass (classes : List (String × List Member)) (name : String)
     classes.map fun (other, members) => (other, if other == name then union members more else members)
   else classes ++ [(name, union [] more)]
 
-/-- The lexicon with the classes and members of both. A later lexicon only adds. -/
+/-- The register of a word, compared in lower case. -/
+def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
+  lexicon.register.lookup form.toLower
+
+/-- The classes without the dropped members. -/
+private def withoutDropped (classes : List (String × List Member))
+    (drops : List (String × Member)) : List (String × List Member) :=
+  classes.map fun (name, members) =>
+    (name, members.filter fun member => !drops.contains (name, member))
+
+/--
+The lexicon with the content of both.
+
+The later lexicon `addition` adds classes and members, replaces the register
+of a word, and adds drops. A dropped member is in no class of the result, also
+when the later lexicon adds it again.
+-/
 def merge (lexicon addition : Lexicon) : Lexicon :=
-  { classes := addition.classes.foldl (fun classes (name, more) => addClass classes name more)
-      lexicon.classes }
+  let drops := lexicon.drops ++ addition.drops.filter (!lexicon.drops.contains ·)
+  let classes := addition.classes.foldl (fun classes (name, more) => addClass classes name more)
+    lexicon.classes
+  { classes := withoutDropped classes drops
+    register := addition.register ++
+      lexicon.register.filter fun (form, _) => !addition.register.any (·.1 == form)
+    drops }
 
 end Lexicon
 
