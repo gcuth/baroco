@@ -50,6 +50,8 @@ The builder cannot do these. They do not block the build.
 
 Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 
+Complete at v0.4.2. A test starts the server on stdio, and a client lists the tools. The workflow file has not yet run on GitHub, because nothing is pushed.
+
 - [x] **M0.1** (v0.1.0) Lean package. `lean-toolchain` (4.36.0), `lakefile.toml` with the options of D11, library `Baroco`, executable `baroco`, test library `BarocoTest` as the test driver, `Baroco/Version.lean` (version read from `lakefile.toml`), `baroco --version`, `scripts/bump.sh`. Accept: `lake build`, `lake test` and `lake lint` pass with no warning.
 - [x] **M0.2** (v0.1.1) Forbidden search. `scripts/forbidden.sh` rejects `sorry`, `axiom`, `native_decide`, `partial def`, `unsafe`, `implemented_by`, `extern` under `Baroco/` outside `Wire/`, and in no case `sorry`. Fixtures show three rejected files and three accepted files.
 - [x] **M0.3** (v0.1.2) Check script. `scripts/ci.sh` runs every check that exists: the forbidden search, the build, the tests, the linters. Each later task adds its checks to this script.
@@ -62,7 +64,7 @@ Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 - [x] **M0.10** (v0.3.4) `store.py`, first part. Workspace root (`.baroco/` or `BAROCO_HOME`), `log/calls.jsonl` with duration (§14).
 - [x] **M0.11** (v0.4.0) `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
 - [x] **M0.12** (v0.4.1) Golden test runner. `pytest` runs each `fixtures/golden/<subcommand>/<case>` through the binary and validates requests and responses against `schema/`.
-- [ ] **M0.13** CI and documents. `.github/workflows/ci.yml` calls `scripts/ci.sh`; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
+- [x] **M0.13** (v0.4.2) CI and documents. `.github/workflows/ci.yml` calls `scripts/ci.sh` on Linux and macOS, with Python 3.11 and 3.14; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
 
 ## M1 Words and lexical style (T0)
 

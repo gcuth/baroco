@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-The project is at milestone M0 (skeleton). The executable and the MCP server have one tool, `guide`. No check is available yet.
+Milestone M0 (skeleton) is complete. The executable and the MCP server have one tool, `guide`. No check is available yet. Milestone M1 (words and lexical style) is next.
 
 ## Layout
 
@@ -23,6 +23,7 @@ The project is at milestone M0 (skeleton). The executable and the MCP server hav
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `scripts/` | the check script and the version script |
+| `LICENSES/` | the notices of third-party material |
 
 ## Build
 
@@ -123,6 +124,8 @@ scripts/forbidden.sh        # search the sources for forbidden constructs
 scripts/forbidden.test.sh   # test that search against fixtures/forbidden
 ```
 
+`.github/workflows/ci.yml` runs `scripts/ci.sh` on Linux and macOS, with Python 3.11 (the oldest supported version) and Python 3.14.
+
 The checking path is every Lean file under `Baroco/` outside `Baroco/Wire/`. It must not contain `partial` definitions, `unsafe`, `implemented_by` or `extern`. No file can contain `sorry`, `native_decide` or an `axiom` declaration. Do not write these words in comments: the search reads text, not syntax.
 
 `BarocoTest/Audit.lean` checks the same rules in the compiled environment, as part of `lake test`. It also rejects each axiom outside `propext`, `Classical.choice` and `Quot.sound`, and each definition on the checking path that uses well-founded recursion, because the kernel cannot evaluate such a definition quickly.
@@ -134,3 +137,5 @@ The checking path is every Lean file under `Baroco/` outside `Baroco/Wire/`. It 
 ## Licence
 
 MIT. See `LICENSE`.
+
+The approach of this project comes from [StoryLangLib](https://github.com/kiranandcode/StoryLangLib) (MIT licence, commit `47f8343`). Material that is ported from it keeps its notice, which is in `LICENSES/StoryLangLib.txt`. Each ported file names its source.
