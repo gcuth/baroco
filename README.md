@@ -94,7 +94,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
 | `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the word count of each paragraph, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
-| `style_check` | `source`, `blocks`, `lexicon`, `log` and `packs` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run |
+| `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -196,6 +196,8 @@ The classes `estimative-first` and `estimative-second` hold the two columns of t
 For `STY-C02`, a run of words is a run of the keys of the words with a letter or a digit, so punctuation marks and capital letters do not hide a copy. The rule sorts the runs of the document with a merge sort, so its time grows as `n log n` with the number of words.
 
 A rule can give a finding about the document as a whole. Such a finding has no paragraph, no span and no quote, and the report lists it under "Document". `STY-C07` is such a rule. The coefficient of variation is the standard deviation of the sentence lengths divided by their mean. The rule compares squares by cross-multiplication, so it uses whole numbers only.
+
+A request to `style_check` can name paragraphs in the field `paras`. The rules still read the whole document, and the findings log still gets each new finding, but the response lists the findings in these paragraphs only. A finding about the document as a whole is in no paragraph.
 
 The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule. The findings about the document as a whole are last.
 

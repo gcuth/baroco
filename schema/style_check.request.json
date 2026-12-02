@@ -31,6 +31,18 @@
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packChoice"
+    },
+    "paras": {
+      "description": "The paragraphs whose findings the response lists: one paragraph or more, each named once. Without this field, or with `null`, the response lists each finding. The rules read the whole document in each case.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
     }
   }
 }

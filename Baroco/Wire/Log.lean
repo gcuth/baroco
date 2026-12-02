@@ -146,12 +146,13 @@ def findingLine (blocks : List Block) (entry : Entry) : String :=
   let decided := if entry.status == .open then "" else s!" [{entry.status}]"
   s!"{findingId entry.id} {finding.check} {finding.severity}{place}: {finding.message}{decided}"
 
-/-- The fields of a response that hold findings: the first `findingLimit` findings, the
-number of all findings, and in `append` the records of the new findings for the log. -/
-def findingsFields (blocks : List Block) (entries : List Entry) : List (String × Json) :=
-  [("findings", Json.arr ((entries.take findingLimit).map (encodeEntry blocks)).toArray),
-   ("findings_total", entries.length),
-   ("append", Json.arr ((entries.filter (·.isNew)).map (encodeEntry blocks)).toArray)]
+/-- The fields of a response that hold findings: the first `findingLimit` of the findings
+`listed`, their number, and in `append` the records of the new findings among `all` current
+findings, for the log. -/
+def findingsFields (blocks : List Block) (listed all : List Entry) : List (String × Json) :=
+  [("findings", Json.arr ((listed.take findingLimit).map (encodeEntry blocks)).toArray),
+   ("findings_total", listed.length),
+   ("append", Json.arr ((all.filter (·.isNew)).map (encodeEntry blocks)).toArray)]
 
 /-- The lines of text for some findings: the first `findingLimit` findings, and a line that
 counts the rest. -/

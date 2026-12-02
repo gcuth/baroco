@@ -28,4 +28,25 @@ def Fields.document (fields : Fields) : Decoded Document := do
   let blocks ← decodeBlocks source (← fields.required "blocks")
   pure { source, blocks }
 
+/--
+The blocks of the paragraphs that the list at a cursor names, in the order of
+the list: one paragraph at least, each only once, and each a paragraph of the
+document.
+-/
+def Cursor.paragraphs (cursor : Cursor) (document : Document) : Decoded (List Block) := do
+  let cursors ← cursor.array
+  if cursors.isEmpty then
+    throw <| badRequest s!"The field \"{cursor.path}\" must name one paragraph at least."
+  let ids ← cursors.mapM (·.paraId)
+  for (path, index) in (cursors.map (·.path)).zipIdx do
+    if let some id := ids[index]? then
+      if (ids.take index).contains id then
+        throw <| badRequest s!"The field \"{path}\" repeats the paragraph \"{id}\"."
+  ids.mapM fun id =>
+    match document.blocks.find? (·.id == id) with
+    | some block => pure block
+    | none => throw ⟨"unknown-paragraph",
+        s!"There is no paragraph \"{id}\". The paragraphs are: " ++
+        s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
+
 end Baroco.Wire

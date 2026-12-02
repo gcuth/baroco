@@ -202,6 +202,27 @@ async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     assert 'The field "packs[0]" must be "tropes", "clarity", "format"' in block.text
 
 
+async def test_a_call_can_name_the_paragraphs_of_the_findings(tmp_path: Path) -> None:
+    """With `paras`, `style_check` lists the findings of the named paragraphs only."""
+    text = f"{TWO_FINDINGS}\n\nThe second part of the text is robust in each of its many parts."
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": text})
+        handle = opened.structured_content["doc"]
+        second = await client.call_tool("style_check", {"doc": handle, "paras": ["p02"]})
+        unknown = await client.call_tool("style_check", {"doc": handle, "paras": ["p05"]})
+    assert [item["para"] for item in opened.structured_content["findings"]] == ["p01", "p01", "p02"]
+    assert [(item["para"], item["id"]) for item in second.structured_content["findings"]] == [
+        ("p02", "F-0003")
+    ]
+    (block,) = second.content
+    assert isinstance(block, TextContent)
+    assert block.text.splitlines()[0].startswith("Style: 1 finding in p02 from ")
+    (problem,) = unknown.content
+    assert unknown.is_error
+    assert isinstance(problem, TextContent)
+    assert 'There is no paragraph "p05". The paragraphs are: p01, p02.' in problem.text
+
+
 async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path) -> None:
     """After `finding_set`, the finding has its status in each later result and in the log."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:

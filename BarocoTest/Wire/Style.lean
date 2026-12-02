@@ -210,6 +210,32 @@ def packNames : String :=
 #guard packsOf "\"packs\": \"format\"" = .error "The field \"packs\" must be a list."
 #guard packsOf "\"packs\": [7]" = .error "The field \"packs[0]\" must be a string."
 
+/-! ## The findings of some paragraphs -/
+
+/-- A style check of three paragraphs with one, no and two words `x`, and a finding about
+the document. The response lists the findings of the paragraphs `only`. -/
+def partly (only : Option (List ParaId)) : StyleRun :=
+  { run "a x\n\nb\n\nx x" (rules := [whole, Pack.styW02]) with only }
+
+/-- The ids of the findings in the field `name` of the fields of a response. -/
+def idsIn (run : StyleRun) (name : String) : List String :=
+  (((Json.mkObj run.fields).getObjVal? name >>= (·.getArr?)).toOption.getD #[]).toList.filterMap
+    fun finding => (finding.getObjValAs? String "id").toOption
+
+-- With no choice, the response lists each finding.
+#guard idsIn (partly none) "findings" = ["F-0001", "F-0002", "F-0003", "F-0004"]
+-- With a choice, the response lists the findings in these paragraphs, and not the finding
+-- about the document. The log still gets each new finding.
+#guard idsIn (partly (some [⟨3⟩])) "findings" = ["F-0002", "F-0003"]
+#guard idsIn (partly (some [⟨3⟩])) "append" = ["F-0001", "F-0002", "F-0003", "F-0004"]
+#guard ((Json.mkObj (partly (some [⟨3⟩])).fields).getObjValAs? Nat "findings_total").toOption = some 2
+#guard (partly (some [⟨3⟩, ⟨1⟩])).lines =
+  ["Style: 3 findings in p01, p03 from 2 rules.",
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
+   "F-0002 STY-W02 error p03 [0, 1) \"x\": Stock vocabulary (class stock).",
+   "F-0003 STY-W02 error p03 [1, 2) \"x\": Stock vocabulary (class stock)."]
+#guard (partly (some [⟨2⟩])).lines = ["Style: 0 findings in p02 from 2 rules."]
+
 /-! ## At most 30 findings in a response -/
 
 /-- The number in the field `findings_total` and the length of the field `findings`. -/

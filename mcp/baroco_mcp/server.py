@@ -245,7 +245,9 @@ def build_server(chosen: Settings) -> MCPServer:
         return result(await ask(binary, "words", request))
 
     @tool
-    async def style_check(doc: str, packs: list[str] | None = None) -> CallToolResult:
+    async def style_check(
+        doc: str, packs: list[str] | None = None, paras: list[str] | None = None
+    ) -> CallToolResult:
         """Run the style rules on a document.
 
         The result has the findings, each with the words that it points at,
@@ -256,6 +258,8 @@ def build_server(chosen: Settings) -> MCPServer:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
             packs: The packs of style rules that run: `tropes`, `clarity`, `format`,
                 `estimative`, `scholarly`. Without this argument, each pack runs.
+            paras: The ids of paragraphs, for example `["p02"]`. With this argument, the
+                result lists the findings in these paragraphs only.
 
         """
         async with writing:
@@ -264,6 +268,7 @@ def build_server(chosen: Settings) -> MCPServer:
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
                 "packs": packs,
+                "paras": paras,
             }
             response = await ask(binary, "style_check", request)
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))

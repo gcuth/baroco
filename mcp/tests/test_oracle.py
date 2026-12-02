@@ -379,3 +379,18 @@ def test_oracle_runs_the_packs_that_a_request_names() -> None:
         "Style: 0 findings from 0 rules.",
         "The pack clarity has no rule in this build.",
     ]
+
+
+def test_oracle_lists_the_findings_of_the_named_paragraphs() -> None:
+    """With the field `paras`, the result lists the findings in these paragraphs only."""
+    _, every = CASES["style_check", "several-rules-in-text-order"]
+    _, response = CASES["style_check", "one-paragraph"]
+    assert response["findings"] == [item for item in every["findings"] if item["para"] == "p02"]
+    assert response["findings_total"] == len(response["findings"])
+    # The log gets each new finding of the document.
+    assert response["append"] == every["append"]
+    assert response["text"].splitlines()[0] == (f"Style: 5 findings in p02 from {RULES} rules.")
+    _, both = CASES["style_check", "paragraphs-in-request-order"]
+    assert both["text"].splitlines()[0] == (
+        f"Style: 4 findings in p01, p02 from {RULES} rules; 3 open."
+    )

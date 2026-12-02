@@ -128,7 +128,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.37** (v0.24.0) `STY-C02`, duplicated text (D21): paragraphs that share half of their runs of 5 words; a repeated run of 12 words or more.
 - [x] **M1.38** (v0.25.0) Estimative rules (D22), in the pack `estimative`: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
 - [x] **M1.39** (v0.26.0) Packs (`Style/Pack/*.lean`, §12.6, D23): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument of `doc_open` and of `style_check`.
-- [ ] **M1.40** `style_check` with `paras` (§14): the findings of the named paragraphs only.
+- [x] **M1.40** (v0.27.0) `style_check` with `paras` (§14): the response lists the findings of the named paragraphs only; the rules read the whole document, and the log gets each new finding.
 
 ### Markdown
 

@@ -1180,23 +1180,30 @@ def inactive_lines(lexicon: Json) -> list[str]:
     return [f"{subject} with a part of speech did not apply: {pronoun} the layer syntax."]
 
 
-def style(
+def style(  # noqa: PLR0913 - the layers of a document and the choices of a request
     records: list[Json],
     paras: list[str],
     lexicon: Json,
     log: list[Json],
+    *,
     chosen: list[str] | None = None,
+    only: list[str] | None = None,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
-    `chosen` names the packs that run, in any order. With no choice, each pack runs.
+    `chosen` names the packs that run, in any order. With no choice, each pack
+    runs. `only` names paragraphs: then the result lists the findings in these
+    paragraphs, and the log still gets each new finding of the document.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
-    found, new = recorded(style_findings(records, paras, lexicon, packs), log)
+    current, new = recorded(style_findings(records, paras, lexicon, packs), log)
+    found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
     rules = rules_of(lexicon, packs)
     ran = sum(1 for rule in rules if rule["status"] == "run")
-    counted = f"Style: {plural(len(found), 'finding')} from {plural(ran, 'rule')}"
+    named = [record["para"] for record in records if only is not None and record["para"] in only]
+    where = "" if only is None else f" in {', '.join(named)}"
+    counted = f"Style: {plural(len(found), 'finding')}{where} from {plural(ran, 'rule')}"
     lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
     places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
     for item in found[:FINDING_LIMIT]:
@@ -1240,7 +1247,7 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    fields, style_lines = style(records, paras, lexicon, [], packs)
+    fields, style_lines = style(records, paras, lexicon, [], chosen=packs)
     lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
     lines += [
         f"{record['para']}: {plural(count, 'word')}"
@@ -1270,10 +1277,15 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
     log: list[Json] | None = None,
     *,
     packs: list[str] | None = None,
+    only: list[str] | None = None,
 ) -> Json:
-    """Return the response of `style_check`. `packs` names the packs that run."""
+    """Return the response of `style_check`.
+
+    `packs` names the packs that run, and `only` names the paragraphs whose
+    findings the response lists.
+    """
     _, records = layers(source, paras, splits or {})
-    fields, lines = style(records, paras, lexicon, log or [], packs)
+    fields, lines = style(records, paras, lexicon, log or [], chosen=packs, only=only)
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
 
@@ -1742,6 +1754,26 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "budget-counts-hits-in-text-order"): (
             version(ORDERED),
             style_check(TWO_SOURCE, TWO, ORDERED, TWO_SPLITS),
+        ),
+        ("style_check", "one-paragraph"): (
+            version(SEVERAL, paras=["p02"]),
+            style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS, only=["p02"]),
+        ),
+        ("style_check", "paragraphs-in-request-order"): (
+            version(LOUD, paras=["p02", "p01"], log=LOUD_LOG),
+            style_check(TWO_SOURCE, TWO, LOUD, TWO_SPLITS, LOUD_LOG, only=["p02", "p01"]),
+        ),
+        ("style_check", "unknown-paragraph"): (
+            version(LOUD, paras=["p01", "p09"]),
+            rejected("unknown-paragraph", no_paragraph),
+        ),
+        ("style_check", "repeated-paragraph"): (
+            version(LOUD, paras=["p01", "p01"]),
+            rejected("bad-request", 'The field "paras[1]" repeats the paragraph "p01".'),
+        ),
+        ("style_check", "no-paragraph"): (
+            version(LOUD, paras=[]),
+            rejected("bad-request", 'The field "paras" must name one paragraph at least.'),
         ),
         ("style_check", "two-packs"): (
             version(SEVERAL, packs=["format", "tropes"]),

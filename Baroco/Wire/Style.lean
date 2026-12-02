@@ -14,6 +14,7 @@ are absent: its result is then an approximation.
 namespace Baroco.Wire
 
 open Lean (Json)
+open Baroco.Source
 open Baroco.Style
 
 /-- The name of a layer that a rule can need. -/
@@ -60,6 +61,9 @@ structure StyleRun where
   doc : Doc
   /-- The findings log. -/
   log : Log
+  /-- The paragraphs whose findings the response lists. With no choice, the response lists
+  each finding. The rules read the whole document in each case. -/
+  only : Option (List ParaId) := none
 
 namespace StyleRun
 
@@ -74,6 +78,14 @@ def ran (run : StyleRun) : List Rule := runnable run.active
 
 /-- The current findings, each with its id and state from the log. -/
 def entries (run : StyleRun) : List Entry := run.log.record (findings run.ran run.doc)
+
+/-- The findings that the response lists: each current finding, or the findings in the
+paragraphs that the caller chose. A finding about the document as a whole is in no
+paragraph. -/
+def listed (run : StyleRun) : List Entry :=
+  match run.only with
+  | none => run.entries
+  | some ids => run.entries.filter fun entry => entry.finding.place.any (ids.contains ·.para)
 
 /-- What the style check did with a rule. -/
 def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
@@ -128,7 +140,7 @@ def emptyPackLines (run : StyleRun) : List String :=
 
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
-  findingsFields run.doc.blocks run.entries ++
+  findingsFields run.doc.blocks run.listed run.entries ++
   [("packs", run.packsJson), ("rules", run.rulesJson),
    ("inactive_entries", run.doc.lexicon.taggedCount)]
 
@@ -145,9 +157,15 @@ def inactiveLines (lexicon : Lexicon) : List String :=
 
 /-- The lines of text for the result of the style rules on a document. -/
 def StyleRun.lines (run : StyleRun) : List String :=
-  let entries := run.entries
+  let entries := run.listed
   let stillOpen := (entries.filter (·.status == .open)).length
-  [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"} from " ++
+  let chosen : List ParaId := match run.only with
+    | none => []
+    | some ids => (run.doc.blocks.map fun block => block.id).filter ids.contains
+  let places :=
+    if run.only.isNone then ""
+    else s!" in {", ".intercalate (chosen.map fun id => id.toString)}"
+  [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"}{places} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
   findingsLines run.doc.blocks entries ++ run.stateLines ++ run.emptyPackLines ++
