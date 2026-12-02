@@ -28,6 +28,7 @@
     "blocks": {
       "schema": "baroco/0.1",
       "sha": "4eaae0b44ca963b31a634e5831c82457b85e19e7b12ac17cc40bea3c9bc40016",
+      "last_id": "p03",
       "blocks": [
         {
           "kind": "comment",

@@ -317,7 +317,8 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
         )
         records.append(words_record(para, text, splits.get(para, {}), spans))
     in_order = sorted(blocks + other_blocks(source), key=lambda block: block["start"])
-    return {"schema": SCHEMA, "sha": sha(source), "blocks": in_order}, records
+    last = f"p{len(paras):02d}"
+    return {"schema": SCHEMA, "sha": sha(source), "last_id": last, "blocks": in_order}, records
 
 
 def first_line(text: str) -> str:

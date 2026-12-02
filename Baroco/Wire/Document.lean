@@ -18,6 +18,8 @@ structure Document where
   source : List Char
   /-- The blocks, with the paragraph ids of the record of layer L0. -/
   parts : List Part
+  /-- The highest paragraph id that this version, or a version before it, uses. -/
+  lastId : ParaId
 
 /-- The blocks of text of a document. -/
 def Document.blocks (document : Document) : List Block := textBlocks document.parts
@@ -28,7 +30,8 @@ def documentFields : List String := ["source", "blocks"]
 /-- The version of a document in the fields `source` and `blocks` of a request. -/
 def Fields.document (fields : Fields) : Decoded Document := do
   let source := (← (← fields.required "source").string).toList
-  pure { source, parts := ← decodeBlocks source (← fields.required "blocks") }
+  let (parts, lastId) ← decodeBlocks source (← fields.required "blocks")
+  pure { source, parts, lastId }
 
 /--
 The blocks of the paragraphs that the list at a cursor names, in the order of

@@ -16,7 +16,7 @@ deriving instance DecidableEq for Except
 /-- A document of three paragraphs. -/
 def document : Document :=
   let source := "One.\n\nTwo.\n\nThree.".toList
-  { source, parts := layout source }
+  { source, parts := layout source, lastId := ⟨3⟩ }
 
 /-- The ids of the paragraphs that the JSON list `list` names, or the code and the message of
 its rejection. -/

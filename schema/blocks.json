@@ -7,6 +7,7 @@
   "required": [
     "schema",
     "sha",
+    "last_id",
     "blocks"
   ],
   "additionalProperties": false,
@@ -17,6 +18,10 @@
     "sha": {
       "$ref": "urn:baroco:schema:common#/$defs/sha256",
       "description": "The SHA-256 of the source bytes."
+    },
+    "last_id": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId",
+      "description": "The highest paragraph id that this version, or a version before it, uses. A later version gives a new paragraph the id after it, so no id is used for two paragraphs."
     },
     "blocks": {
       "description": "The blocks, in source order. They do not overlap. A byte outside every block is whitespace.",

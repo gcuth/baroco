@@ -70,7 +70,7 @@ def docOpen : Wire.Handler := fun request => do
       s!"{block.id}{kind}: {counted count "word"}") ++
     otherLine others ++ run.lines
   let records : List (String × Json) :=
-    ("blocks", Wire.encodeBlocks source parts) ::
+    ("blocks", Wire.encodeBlocks source parts (Wire.lastId parts)) ::
     blocks.map fun block => (s!"{block.id}.words", Wire.encodeWords block)
   let fields : List (String × Json) :=
     [("doc", handle.toString),

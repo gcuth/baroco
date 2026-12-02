@@ -22,8 +22,9 @@ def sourceSha : String := "5cc9a170b629ebaee15fb180cc56b29e81792d26b9448c808bc31
 def json (text : String) : Json := (Json.parse text).toOption.getD .null
 
 /-- The record of layer L0 with the blocks `blocks` and the stamp `sha`, as JSON text. -/
-def record (sha blocks : String) : String :=
-  "{\"schema\": \"baroco/0.1\", \"sha\": \"" ++ sha ++ "\", \"blocks\": [" ++ blocks ++ "]}"
+def record (sha blocks : String) (last : String := "p09") : String :=
+  "{\"schema\": \"baroco/0.1\", \"sha\": \"" ++ sha ++ "\", \"last_id\": \"" ++ last ++
+  "\", \"blocks\": [" ++ blocks ++ "]}"
 
 /-- One block of the kind `para`, as JSON text. -/
 def para (id : String) (start stop : Nat) : String :=
@@ -32,8 +33,12 @@ def para (id : String) (start stop : Nat) : String :=
 /-- Decode the record in `text` for the source `source`, at the place `blocks`. The result
 is the blocks of text. The fault of a rejected record is its message. -/
 def decode (text : String) : Except String (List Block) :=
-  ((decodeBlocks source { path := "blocks", value := json text }).map textBlocks).mapError
-    (·.message)
+  ((decodeBlocks source { path := "blocks", value := json text }).map fun (parts, _) =>
+    textBlocks parts).mapError (·.message)
+
+/-- The last id of the record in `text` for the source `source`, if the record is accepted. -/
+def lastOf (text : String) : Option ParaId :=
+  ((decodeBlocks source { path := "blocks", value := json text }).map (·.2)).toOption
 
 /-- The code of the rejection of the record in `text`. -/
 def code (text : String) : Option String :=
@@ -43,15 +48,16 @@ def code (text : String) : Option String :=
 
 /-! ## Encoding -/
 
-#guard (encodeBlocks source (layout source)).compress =
+#guard (encodeBlocks source (layout source) ⟨2⟩).compress =
   "{\"blocks\":[" ++
   "{\"end\":4,\"id\":\"p01\",\"kind\":\"para\",\"spans\":[],\"start\":0}," ++
   "{\"end\":10,\"id\":\"p02\",\"kind\":\"para\",\"spans\":[],\"start\":6}]," ++
-  "\"schema\":\"baroco/0.1\",\"sha\":\"" ++ sourceSha ++ "\"}"
+  "\"last_id\":\"p02\",\"schema\":\"baroco/0.1\",\"sha\":\"" ++ sourceSha ++ "\"}"
 
-#guard (encodeBlocks [] []).compress =
-  "{\"blocks\":[],\"schema\":\"baroco/0.1\"," ++
+#guard (encodeBlocks [] [] ⟨7⟩).compress =
+  "{\"blocks\":[],\"last_id\":\"p07\",\"schema\":\"baroco/0.1\"," ++
   "\"sha\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}"
+
 
 /-! ## Decoding -/
 
@@ -60,9 +66,12 @@ def mixed : List Char :=
   ("# Title ##\n\nText.\n- one\n> a\n> b\n\n[^1]: Note.\n```\ncode\n```\n<!-- c -->\n" ++
    "| a |\n\n---").toList
 
+-- The last id of the blocks of a first version is the id of the last block of text.
+#guard lastId (layout source) = ⟨2⟩ && lastId (layout mixed) = ⟨5⟩ && lastId [] = ⟨0⟩
+
 -- Each kind of block has its fields: a block of text has an id and its markup, a heading has
 -- a level, and a construct that the segmenter does not read has a name.
-#guard ((encodeBlocks mixed (layout mixed)).getObjVal? "blocks" >>= (·.getArr?)).toOption.map
+#guard ((encodeBlocks mixed (layout mixed) ⟨5⟩).getObjVal? "blocks" >>= (·.getArr?)).toOption.map
     (·.toList.map (·.compress)) = some [
   "{\"end\":10,\"id\":\"p01\",\"kind\":\"heading\",\"level\":1,\"spans\":[" ++
     "{\"end\":1,\"start\":0,\"type\":\"marker\"},{\"end\":10,\"start\":8,\"type\":\"marker\"}]," ++
@@ -86,7 +95,7 @@ def inline : List Char :=
   "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h.".toList
 
 -- An inline span has its kind, and a link has the offset of the end of its text.
-#guard ((encodeBlocks inline (layout inline)).getObjVal? "blocks" >>= (·.getArrVal? 0) >>=
+#guard ((encodeBlocks inline (layout inline) ⟨1⟩).getObjVal? "blocks" >>= (·.getArrVal? 0) >>=
     (·.getObjVal? "spans") >>= (·.getArr?)).toOption.map (·.toList.map (·.compress)) = some [
   "{\"end\":5,\"start\":2,\"type\":\"emph\"}",
   "{\"end\":11,\"start\":6,\"type\":\"strong\"}",
@@ -102,13 +111,17 @@ def inline : List Char :=
         String.ofList inline].all
   fun text =>
     let chars := text.toList
-    (decodeBlocks chars (Cursor.top (encodeBlocks chars (layout chars)))).toOption =
-      some (layout chars)
+    (decodeBlocks chars (Cursor.top (encodeBlocks chars (layout chars) ⟨12⟩))).toOption =
+      some (layout chars, ⟨12⟩)
 
 -- The ids of a record are kept: after a revision they are not in text order.
 #guard (decode (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10))).map
     (·.map fun block => (block.id.toString, String.ofList block.text)) =
   .ok [("p05", "A b."), ("p02", "C d.")]
+-- The record gives the last id: the highest id that a version of the document used. It can
+-- be higher than each id of the record, when a later paragraph was removed.
+#guard lastOf (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10) "p07") = some ⟨7⟩
+#guard (decode (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10) "p05")).isOk
 
 /-! ## Records that do not fit the source -/
 
@@ -140,6 +153,12 @@ def inline : List Char :=
 #guard code (record "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" "") =
   some "bad-blocks"
 
+-- The last id is not lower than an id of the record.
+#guard decode (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10) "p04") =
+  .error ("The field \"blocks.last_id\" is \"p04\", and the record has the paragraph " ++
+          "\"p05\". The last id is the highest id that a version of the document used.")
+#guard code (record sourceSha (para "p05" 0 4 ++ "," ++ para "p02" 6 10) "p04") = some "bad-blocks"
+
 /-! ## Records that do not have the form -/
 
 #guard code "[]" = some "bad-request"
@@ -148,7 +167,12 @@ def inline : List Char :=
 #guard decode "[]" = .error "The field \"blocks\" must be an object."
 #guard decode "{\"schema\": \"baroco/0.1\", \"blocks\": []}" =
   .error "The value at \"blocks\" has no field \"sha\"."
-#guard decode ("{\"schema\": \"baroco/9.9\", \"sha\": \"" ++ sourceSha ++ "\", \"blocks\": []}") =
+#guard decode ("{\"schema\": \"baroco/0.1\", \"sha\": \"" ++ sourceSha ++ "\", \"blocks\": []}") =
+  .error "The value at \"blocks\" has no field \"last_id\"."
+#guard decode (record sourceSha (para "p01" 0 4 ++ "," ++ para "p02" 6 10) "2") =
+  .error "The field \"blocks.last_id\" must be a paragraph id such as \"p01\"."
+#guard decode ("{\"schema\": \"baroco/9.9\", \"sha\": \"" ++ sourceSha ++
+    "\", \"last_id\": \"p02\", \"blocks\": []}") =
   .error "The field \"blocks.schema\" must be \"baroco/0.1\"."
 #guard decode (record sourceSha
     "{\"kind\": \"table\", \"id\": \"p01\", \"start\": 0, \"end\": 4, \"spans\": []}") =

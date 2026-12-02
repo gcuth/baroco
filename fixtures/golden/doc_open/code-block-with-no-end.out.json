@@ -18,6 +18,7 @@
     "blocks": {
       "schema": "baroco/0.1",
       "sha": "91efafedf0b5397ff0b1e2e582bec2920744adde59caacdc0e25d8c518a59f34",
+      "last_id": "p01",
       "blocks": [
         {
           "kind": "para",

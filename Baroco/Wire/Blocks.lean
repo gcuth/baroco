@@ -14,6 +14,10 @@ cuts the source again and takes only the paragraph ids from the record. Each
 block of the record must be the block that the encoder writes for the block
 of the source with this id. A record that has the right form and does not
 describe the source is rejected with the code `bad-blocks`.
+
+A paragraph id does not change between the versions of a document, and no id
+is used for two paragraphs. So the record also holds the highest id that a
+version of the document used up to this version.
 -/
 
 namespace Baroco.Wire
@@ -43,12 +47,19 @@ private def partJson : Part → Json
        | .unsupported what => [("what", (what : Json))]
        | _ => [])
 
+/-- The highest paragraph id of some blocks. For the blocks of a first version, it is the id
+of the last block of text. -/
+def lastId (parts : List Part) : ParaId :=
+  ⟨((textBlocks parts).map (·.id.number)).foldl max 0⟩
+
 /-- The record of layer L0 for a source and its blocks. The stamp is the SHA-256 of the
-source. -/
-def encodeBlocks (source : List Char) (parts : List Part) : Json :=
+source. `last` is the highest paragraph id that this version, or a version before it, uses:
+a later version does not give this id, or a lower id, to a new paragraph. -/
+def encodeBlocks (source : List Char) (parts : List Part) (last : ParaId) : Json :=
   Json.mkObj [
     ("schema", schemaId),
     ("sha", sha256Chars source),
+    ("last_id", last.toString),
     ("blocks", Json.arr (parts.map partJson).toArray)]
 
 /-- The paragraph id at a cursor. -/
@@ -150,9 +161,10 @@ private def reconcile (seen : List ParaId) : Nat → List Stored → List Part �
     let rest ← reconcile (record.id.toList ++ seen) (index + 1) records parts
     pure (named :: rest)
 
-/-- The blocks of `source`, with the paragraph ids of the record at `cursor`. -/
-def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part) := do
-  let fields ← cursor.object ["schema", "sha", "blocks"]
+/-- The blocks of `source`, with the paragraph ids of the record at `cursor`, and the last
+id of the record. -/
+def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part × ParaId) := do
+  let fields ← cursor.object ["schema", "sha", "last_id", "blocks"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
@@ -161,6 +173,8 @@ def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part) :=
     throw <| badBlocks <|
       s!"The field \"{sha.path}\" is not the SHA-256 of the source: the record is for " ++
       "another source."
+  let lastCursor ← fields.required "last_id"
+  let last ← lastCursor.paraId
   let list ← fields.required "blocks"
   let records ← (← list.array).mapM stored
   let parts := layout source
@@ -168,6 +182,10 @@ def decodeBlocks (source : List Char) (cursor : Cursor) : Decoded (List Part) :=
     throw <| badBlocks <|
       s!"The field \"{list.path}\" has {records.length} " ++
       s!"block{if records.length == 1 then "" else "s"}, and the source has {parts.length}."
-  reconcile [] 0 records parts
+  if let some id := (records.filterMap (·.id)).find? (·.number > last.number) then
+    throw <| badBlocks <|
+      s!"The field \"{lastCursor.path}\" is \"{last}\", and the record has the paragraph " ++
+      s!"\"{id}\". The last id is the highest id that a version of the document used."
+  pure (← reconcile [] 0 records parts, last)
 
 end Baroco.Wire

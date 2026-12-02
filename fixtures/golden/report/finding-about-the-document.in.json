@@ -4,6 +4,7 @@
   "blocks": {
     "schema": "baroco/0.1",
     "sha": "855169d03309da018f352089826cd931e8f2ee65f0b7933f78194ee4804bc126",
+    "last_id": "p02",
     "blocks": [
       {
         "kind": "para",
