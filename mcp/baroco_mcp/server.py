@@ -33,7 +33,16 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open", "doc_revise", "words", "style_check", "finding_set", "report")
+TOOLS = (
+    "guide",
+    "doc_open",
+    "doc_revise",
+    "doc_status",
+    "words",
+    "style_check",
+    "finding_set",
+    "report",
+)
 """The tools, in the order of the tool list. The order is fixed."""
 
 STORED = frozenset({"records", "append"})
@@ -270,6 +279,29 @@ def build_server(chosen: Settings) -> MCPServer:
         return result(response)
 
     @tool
+    async def doc_status(doc: str) -> CallToolResult:
+        """Say where the work on a version of a document is, and which call is next.
+
+        The result has the state of the layers of each paragraph, the number
+        of findings with the number of open findings, and the tool to call
+        next. A layer is `current`, `stale` or `absent`. A stale record is the
+        record of another text, and it takes no part in a check. The call
+        changes nothing in the workspace.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+
+        """
+        request = {
+            **store.load_version(workspace, doc),
+            "doc": doc,
+            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+            "log": store.load_log(workspace, doc),
+            "records": store.load_layers(workspace, doc),
+        }
+        return result(await ask(binary, "doc_status", request))
+
+    @tool
     async def words(doc: str, paras: list[str]) -> CallToolResult:
         """Give the word tables of some paragraphs of a document.
 
@@ -385,6 +417,7 @@ def build_server(chosen: Settings) -> MCPServer:
         "guide": guide,
         "doc_open": doc_open,
         "doc_revise": doc_revise,
+        "doc_status": doc_status,
         "words": words,
         "style_check": style_check,
         "finding_set": finding_set,

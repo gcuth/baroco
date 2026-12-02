@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-paragraph",
+    "message": "The record \"p03.words\" is for the paragraph \"p03\", and the version has no such paragraph. The paragraphs are: p01, p02."
+  }
+}

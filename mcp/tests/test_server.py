@@ -84,6 +84,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "guide",
         "doc_open",
         "doc_revise",
+        "doc_status",
         "words",
         "style_check",
         "finding_set",

@@ -1,0 +1,162 @@
+{
+  "schema": "baroco/0.1",
+  "source": "It doesn't follow.\n\nNaïve café — 3.14!\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 18,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 20,
+        "end": 42,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follow",
+          "café",
+          "naïve"
+        ]
+      }
+    }
+  },
+  "doc": "doc-56f3",
+  "records": {
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "d5ba7390ece12434c7a64c003a40704aba4a2dc524236cdfc0d5fbc9feaa08c4",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "It",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "doesn't",
+          "start": 3,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "follow",
+          "start": 11,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": ".",
+          "start": 17,
+          "end": 18
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "It"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "does"
+        },
+        {
+          "w": 2,
+          "tok": 1,
+          "form": "n't"
+        },
+        {
+          "w": 3,
+          "tok": 2,
+          "form": "follow"
+        },
+        {
+          "w": 4,
+          "tok": 3,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "5869e5391e5a2375a4c2a8527f3ea213b7d61f6fc7fb642a80f59dde01fcf9d6",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Naïve",
+          "start": 0,
+          "end": 6
+        },
+        {
+          "i": 1,
+          "form": "café",
+          "start": 7,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "—",
+          "start": 13,
+          "end": 16
+        },
+        {
+          "i": 3,
+          "form": "3.14",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "!",
+          "start": 21,
+          "end": 22
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Naïve"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "café"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "—"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "3.14"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "!"
+        }
+      ]
+    }
+  }
+}

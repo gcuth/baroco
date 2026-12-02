@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_status.request",
+  "title": "Request of doc_status",
+  "description": "Say where the work on a version of a document is: its layers, its findings and the next call.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "source",
+    "blocks",
+    "lexicon"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version."
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "records": {
+      "description": "The layer records that the workspace has for the paragraphs of the version, by the name of each record. A paragraph with no record here has no such layer.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^p[0-9]{2,}\\.words$": {
+          "$ref": "urn:baroco:schema:words",
+          "description": "The record of layer L1 for one paragraph."
+        }
+      }
+    }
+  }
+}

@@ -732,3 +732,35 @@ def test_oracle_keeps_the_log_in_the_next_version() -> None:
     assert oracle.likeness(["a", "b", "c"], ["a", "b", "x"]) == Fraction(1, 2)
     assert oracle.likeness(["results"], ["the", "results"]) == Fraction(1, 2)
     assert oracle.likeness([], ["a"]) == 0
+
+
+def test_oracle_gives_the_status_of_a_version() -> None:
+    """The status has the state of each layer, the findings of the tier and the next call."""
+    _, status = CASES["doc_status", "open-findings"]
+    assert [(para["id"], para["layers"]) for para in status["paras"]] == [
+        ("p01", {"words": "current"}),
+        ("p02", {"words": "current"}),
+    ]
+    assert status["tiers"] == [{"tier": "T0", "findings": 5, "open": 4}]
+    assert status["next"] == "report"
+    assert status["text"].splitlines()[:3] == [
+        "Status of doc-56f3@v001: 2 paragraphs, 7 words.",
+        "Layer words: current for each paragraph.",
+        "Tier T0: 5 findings, 4 open.",
+    ]
+    _, quiet = CASES["doc_status", "no-finding"]
+    assert quiet["tiers"] == [{"tier": "T0", "findings": 0, "open": 0}]
+    assert "next" not in quiet
+    assert quiet["text"].splitlines()[2:] == [
+        "Tier T0: 0 findings.",
+        "Next: no call. No finding is open, and this build has no check of a later tier.",
+    ]
+    _, decided = CASES["doc_status", "each-finding-has-a-decision"]
+    assert decided["tiers"] == [{"tier": "T0", "findings": 1, "open": 0}]
+    assert "next" not in decided
+    _, damaged = CASES["doc_status", "stale-and-absent-records"]
+    assert [para["layers"]["words"] for para in damaged["paras"]] == ["stale", "absent"]
+    assert damaged["next"] == "doc_revise"
+    assert damaged["text"].splitlines()[1] == "Layer words: stale for p01; absent for p02."
+    _, bare = CASES["doc_status", "no-records"]
+    assert bare["text"].splitlines()[1] == "Layer words: absent for p01, p02."

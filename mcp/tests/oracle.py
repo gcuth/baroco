@@ -1992,6 +1992,67 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
     return response
 
 
+NEXT_CALLS = {
+    "doc_revise": (
+        "call doc_revise with the text of the draft. The next version has a current record "
+        "for each paragraph."
+    ),
+    "report": (
+        "call report to read each finding. Then record each decision with finding_set, "
+        "or revise the draft and call doc_revise."
+    ),
+    None: "no call. No finding is open, and this build has no check of a later tier.",
+}
+"""The text about the call to make next, by the name of the tool."""
+
+
+def doc_status(
+    handle: str, draft: Draft, lexicon: Json, log: list[Json], stored: Json | None = None
+) -> Json:
+    """Return the response of `doc_status`.
+
+    `stored` holds the layer records of the request, by their names. With no
+    such value, the request has the record of the words of each paragraph.
+    """
+    _, records = layers(draft.source, draft.paras, draft.splits)
+    if stored is None:
+        stored = {f"{record['para']}.words": record for record in records}
+    stamps = {name.removesuffix(".words"): record["sha"] for name, record in stored.items()}
+    states = {
+        record["para"]: "current" if stamps.get(record["para"]) == record["sha"] else "stale"
+        for record in records
+    } | {record["para"]: "absent" for record in records if record["para"] not in stamps}
+    waivers, faults = source_waivers(draft.source, draft.paras)
+    every = with_source(
+        style_findings(records, draft.paras, lexicon, PACKS, waivers),
+        source_findings(draft.source) + faults,
+    )
+    found, _ = recorded(every, log)
+    still_open = sum(1 for item in found if item["status"] == "open")
+    version, _ = described(draft.source, records, {})
+    faulty = [
+        f"{state} for {', '.join(para for para, value in states.items() if value == state)}"
+        for state in ("stale", "absent")
+        if state in states.values()
+    ]
+    call = "doc_revise" if faulty else "report" if still_open else None
+    counted = f", {still_open} open." if found else "."
+    lines = [
+        f"Status of {handle}: {size_of(version)}.",
+        f"Layer words: {'; '.join(faulty) or 'current for each paragraph'}.",
+        f"Tier T0: {plural(len(found), 'finding')}{counted}",
+        f"Next: {NEXT_CALLS[call]}",
+    ]
+    response: Json = {
+        "schema": SCHEMA,
+        "doc": handle,
+        "paras": [block | {"layers": {"words": states[block["id"]]}} for block in version["paras"]],
+        "tiers": [{"tier": "T0", "findings": len(found), "open": still_open}],
+        "text": "\n".join(lines),
+    }
+    return response | ({"next": call} if call else {})
+
+
 def lexical_keys(text: str) -> list[str]:
     """Return the keys of the words of a block that have a letter or a digit.
 
@@ -2806,6 +2867,28 @@ ORDERED: Json = {
     }
 }
 TWO_DRAFT = Draft(TWO_SOURCE, TWO, TWO_SPLITS)
+TWO_WORDS: Json = {
+    f"{record['para']}.words": record for record in layers(TWO_SOURCE, TWO, TWO_SPLITS)[1]
+}
+# The record of the first paragraph is the record of another text, and the second paragraph
+# has no record.
+TWO_DAMAGED: Json = {"p01.words": words_record("p01", "It does follow.", {})}
+WORKED_DRAFT = Draft(WORKED_EXAMPLE + "\n", [WORKED_EXAMPLE], {})
+WORKED_HANDLE = f"doc-{sha(WORKED_EXAMPLE + chr(10))[:4]}@v001"
+WORKED_BLOCKS, WORKED_RECORDS = layers(WORKED_EXAMPLE + "\n", [WORKED_EXAMPLE], {})
+WORKED_WORDS: Json = {"p01.words": WORKED_RECORDS[0]}
+# A text with one finding, and a log where this finding has a waiver.
+QUIET_TEXT = "We delve into the question of what the argument shows in this part."
+QUIET_SOURCE = QUIET_TEXT + "\n"
+QUIET_DRAFT = Draft(QUIET_SOURCE, [QUIET_TEXT], {})
+QUIET_HANDLE = f"doc-{sha(QUIET_SOURCE)[:4]}@v001"
+QUIET_BLOCKS, QUIET_RECORDS = layers(QUIET_SOURCE, [QUIET_TEXT], {})
+QUIET_WORDS: Json = {"p01.words": QUIET_RECORDS[0]}
+QUIET_FOUND: list[Json] = doc_open(QUIET_SOURCE, None, [QUIET_TEXT], QUIET)["append"]
+QUIET_DECIDED: list[Json] = [
+    *QUIET_FOUND,
+    finding_set(QUIET_FOUND[0]["id"], "waived", "text", "A term of the field.")["record"],
+]
 # A text with the right single quotation mark, the non-breaking hyphen and a capital letter
 # outside ASCII. The lexicon writes its members as keys, so the first two match.
 KEYED = "Here\u2019s the thing: a cutting\u2011edge ÉCOLE."
@@ -2938,6 +3021,44 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "citations"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE},
             doc_open(CITED_SOURCE, None, CITED, NO_CLASS),
+        ),
+        ("doc_status", "open-findings"): (
+            version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_WORDS),
+            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG),
+        ),
+        ("doc_status", "no-finding"): (
+            version(NO_CLASS, doc=WORKED_HANDLE, records=WORKED_WORDS)
+            | {"source": WORKED_EXAMPLE + "\n", "blocks": WORKED_BLOCKS},
+            doc_status(WORKED_HANDLE, WORKED_DRAFT, NO_CLASS, []),
+        ),
+        ("doc_status", "each-finding-has-a-decision"): (
+            version(QUIET, log=QUIET_DECIDED, doc=QUIET_HANDLE, records=QUIET_WORDS)
+            | {"source": QUIET_SOURCE, "blocks": QUIET_BLOCKS},
+            doc_status(QUIET_HANDLE, QUIET_DRAFT, QUIET, QUIET_DECIDED),
+        ),
+        ("doc_status", "stale-and-absent-records"): (
+            version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_DAMAGED),
+            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, TWO_DAMAGED),
+        ),
+        ("doc_status", "no-records"): (
+            version(LOUDER, doc=TWO_HANDLE),
+            doc_status(TWO_HANDLE, TWO_DRAFT, LOUDER, [], {}),
+        ),
+        ("doc_status", "no-handle"): (
+            version(LOUDER, records=TWO_WORDS),
+            rejected("bad-request", 'The request has no field "doc".'),
+        ),
+        ("doc_status", "handle-with-no-version"): (
+            version(LOUDER, doc="doc-56f3", records=TWO_WORDS),
+            rejected("bad-request", 'The field "doc" must be a handle such as "essay-3f9a@v001".'),
+        ),
+        ("doc_status", "record-of-no-paragraph"): (
+            version(LOUDER, doc=TWO_HANDLE, records={"p03.words": TWO_WORDS["p01.words"]}),
+            rejected(
+                "unknown-paragraph",
+                'The record "p03.words" is for the paragraph "p03", and the version has no such '
+                "paragraph. The paragraphs are: p01, p02.",
+            ),
         ),
         ("doc_revise", "second-version"): (
             {

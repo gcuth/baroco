@@ -481,3 +481,18 @@ def test_a_version_that_was_not_completed_is_written_again(tmp_path: Path) -> No
     version = store.version_dir(tmp_path, str(response["doc"]))
     assert not (version / "p09.words.json").exists()
     assert not leftover.exists()
+
+
+def test_load_layers_reads_the_records_of_the_paragraphs(tmp_path: Path) -> None:
+    """The layer records of a version are the records of the words, by their names."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    records = records_of(response)
+    assert store.load_layers(tmp_path, "doc-56f3@v001") == {
+        "p01.words": records["p01.words"],
+        "p02.words": records["p02.words"],
+    }
+    (store.version_dir(tmp_path, "doc-56f3@v001") / "p01.words.json").unlink()
+    assert list(store.load_layers(tmp_path, "doc-56f3@v001")) == ["p02.words"]
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_layers(tmp_path, "essay-0000@v001")

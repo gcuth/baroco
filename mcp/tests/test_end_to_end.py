@@ -331,6 +331,45 @@ async def test_doc_revise_takes_the_last_version_only(tmp_path: Path) -> None:
     assert sorted(path.name for path in document.iterdir()) == ["meta.json", "v001", "v002"]
 
 
+async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_path: Path) -> None:
+    """The status follows the work: decisions about findings, and the records of the workspace."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": f"{TWO_FINDINGS}\n\n{SECOND_PART}\n"})
+        handle = opened.structured_content["doc"]
+        first = await client.call_tool("doc_status", {"doc": handle})
+        for finding in ("F-0001", "F-0002", "F-0003"):
+            decision = {"doc": handle, "finding": finding, "status": "waived", "reason": "A term."}
+            await client.call_tool("finding_set", decision)
+        decided = await client.call_tool("doc_status", {"doc": handle})
+        (tmp_path / "docs" / handle.split("@")[0] / "v001" / "p02.words.json").unlink()
+        damaged = await client.call_tool("doc_status", {"doc": handle})
+        unknown = await client.call_tool("doc_status", {"doc": "essay-0000@v001"})
+    assert first.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 3}]
+    assert first.structured_content["next"] == "report"
+    assert [para["layers"] for para in first.structured_content["paras"]] == [
+        {"words": "current"},
+        {"words": "current"},
+    ]
+    assert decided.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 0}]
+    assert "next" not in decided.structured_content
+    assert damaged.structured_content["next"] == "doc_revise"
+    (block,) = damaged.content
+    assert isinstance(block, TextContent)
+    assert block.text.splitlines() == [
+        f"Status of {handle}: 2 paragraphs, 27 words.",
+        "Layer words: absent for p02.",
+        "Tier T0: 3 findings, 0 open.",
+        (
+            "Next: call doc_revise with the text of the draft. The next version has a current "
+            "record for each paragraph."
+        ),
+    ]
+    assert unknown.is_error
+    # The status reads the workspace and writes nothing to it.
+    log = tmp_path / "docs" / handle.split("@")[0] / "v001" / "findings.jsonl"
+    assert len(log.read_text(encoding="utf-8").splitlines()) == 6  # noqa: PLR2004
+
+
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
     text = "We delve into the question \u2192 and the result of the work is robust."

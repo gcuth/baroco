@@ -15,6 +15,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 5. `finding_set` for each finding, to record what was decided.
 6. `report` with the handle, for every finding with its decision.
 7. After a change of the draft, `doc_revise` with the handle and the whole revised text. The result has the handle of the next version, for example `essay-3f9a@v002`. Give this handle to each later call.
+8. `doc_status` with the handle, at any time, to see what is done and which call is next.
 
 ## Tools
 
@@ -23,6 +24,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
 | `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
 | `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the findings |
+| `doc_status` | `doc` | the state of the layers of each paragraph; the number of findings and of open findings; the tool to call next |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |

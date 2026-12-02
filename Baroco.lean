@@ -1,6 +1,7 @@
 import Baroco.Command
 import Baroco.Command.DocOpen
 import Baroco.Command.DocRevise
+import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Report

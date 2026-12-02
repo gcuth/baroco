@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:doc_status.response",
+  "title": "Response of doc_status",
+  "description": "The state of the work on a version of a document: the layers of each paragraph, the findings of each tier, and the call to make next.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "paras",
+    "tiers",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version."
+    },
+    "paras": {
+      "description": "The blocks of text of the version, in text order, each with its id, its kind, its number of words and the state of each of its layers.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "words",
+          "layers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "kind": {
+            "$ref": "urn:baroco:schema:common#/$defs/textKind"
+          },
+          "words": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          },
+          "layers": {
+            "description": "The state of each layer record of the paragraph.",
+            "type": "object",
+            "required": [
+              "words"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "words": {
+                "description": "`current`: the record has the stamp of the text of the paragraph. `stale`: the record has another stamp, so it is the record of another text and takes no part in a check. `absent`: the version has no such record.",
+                "enum": [
+                  "current",
+                  "stale",
+                  "absent"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "tiers": {
+      "description": "The tiers of checks that this build has, each with the number of its current findings and the number of them that are open.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "tier",
+          "findings",
+          "open"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tier": {
+            "description": "The name of the tier.",
+            "enum": [
+              "T0"
+            ]
+          },
+          "findings": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          },
+          "open": {
+            "$ref": "urn:baroco:schema:common#/$defs/count",
+            "description": "The number of findings with no decision."
+          }
+        }
+      }
+    },
+    "next": {
+      "description": "The tool to call next, if there is one. `doc_revise`: a layer is stale or absent, and the next version has a current record for each paragraph. `report`: a finding is open.",
+      "enum": [
+        "doc_revise",
+        "report"
+      ]
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    }
+  }
+}

@@ -163,7 +163,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.56** (v0.40.0) The key of a finding has its quoted words, so that a decision does not go to other words at the same place of a later version.
 - [x] **M1.57** (v0.41.0) Subcommand `doc_revise`: the next version of a document from a new text, with the status of each paragraph, the layer records and the findings; the new version takes the findings log of the old version (D33).
 - [x] **M1.58** (v0.42.0) Tool `doc_revise`: the server stores the new version. Only the last version of a document can be revised.
-- [ ] **M1.59** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [x] **M1.59** (v0.43.0) `doc_status`: the state of the layer records of each paragraph (`current`, `stale`, `absent`), the findings of tier T0 with the open ones, and the suggested next call. Layers of readers come with M2.
 - [ ] **M1.60** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
 - [ ] **M1.61** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
 - [ ] **M1.62** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
@@ -179,7 +179,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [ ] **M2.5** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
 - [ ] **M2.6** Ten malformed files, each with the expected check and word id.
 - [ ] **M2.7** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
-- [ ] **M2.8** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing.
+- [ ] **M2.8** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing. `doc_revise` carries the annotation of each unchanged paragraph to the next version, and `doc_status` gives the state of the annotation of each paragraph for each reader.
 - [ ] **M2.9** Sentences from L2 replace the provisional split; `lemma/UPOS` keys become active.
 - [ ] **M2.10** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
 - [ ] **M2.11** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.

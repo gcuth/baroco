@@ -1,0 +1,226 @@
+{
+  "schema": "baroco/0.1",
+  "source": "We delve into the question of what the argument shows in this part.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "7ab6b6dbb5bfcc564c53edc6c6f243888fe978477a7ea3bd45e07f55c2f80b44",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 67,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "delve"
+        ]
+      }
+    }
+  },
+  "log": [
+    {
+      "key": "c5553bba045104ca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "finding": "F-0001",
+      "status": "waived",
+      "blame": "text",
+      "reason": "A term of the field."
+    }
+  ],
+  "doc": "doc-7ab6@v001",
+  "records": {
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "998413816717e40fb7753bf44a84892dcfe394d65238b4c09ee286eadc6f7397",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "We",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "delve",
+          "start": 3,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "into",
+          "start": 9,
+          "end": 13
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 14,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "question",
+          "start": 18,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "of",
+          "start": 27,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "what",
+          "start": 30,
+          "end": 34
+        },
+        {
+          "i": 7,
+          "form": "the",
+          "start": 35,
+          "end": 38
+        },
+        {
+          "i": 8,
+          "form": "argument",
+          "start": 39,
+          "end": 47
+        },
+        {
+          "i": 9,
+          "form": "shows",
+          "start": 48,
+          "end": 53
+        },
+        {
+          "i": 10,
+          "form": "in",
+          "start": 54,
+          "end": 56
+        },
+        {
+          "i": 11,
+          "form": "this",
+          "start": 57,
+          "end": 61
+        },
+        {
+          "i": 12,
+          "form": "part",
+          "start": 62,
+          "end": 66
+        },
+        {
+          "i": 13,
+          "form": ".",
+          "start": 66,
+          "end": 67
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "We"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "delve"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "into"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "question"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "of"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "what"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "the"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "argument"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "shows"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "in"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "this"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "part"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "."
+        }
+      ]
+    }
+  }
+}

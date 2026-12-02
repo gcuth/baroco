@@ -95,6 +95,25 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-rules", lambda r: r.pop("rules")),
     ("doc_open", expected("doc_open", "two-paragraphs"), "no-append", lambda r: r.pop("append")),
     (
+        "doc_status",
+        expected("doc_status", "open-findings"),
+        "paragraph-without-layers",
+        lambda r: r["paras"][0].pop("layers"),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "open-findings"),
+        "unknown-state-of-a-layer",
+        lambda r: r["paras"][0]["layers"].update(words="old"),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "open-findings"),
+        "next-call-that-is-no-tool",
+        lambda r: r.update(next="lexicon"),
+    ),
+    ("doc_status", expected("doc_status", "no-finding"), "no-tier", lambda r: r["tiers"].clear()),
+    (
         "doc_revise",
         expected("doc_revise", "second-version"),
         "no-removed-paragraphs",

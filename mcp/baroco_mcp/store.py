@@ -295,6 +295,19 @@ def load_version(root: Path, handle: str) -> dict[str, JSON]:
     return {"source": load_source(root, handle), "blocks": load_record(root, handle, "blocks")}
 
 
+def load_layers(root: Path, handle: str) -> dict[str, JSON]:
+    """Return the layer records of the paragraphs of a version, by the name of each record.
+
+    These are the records of the words. The record of the blocks is not one of them.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    paths = sorted(version_dir(root, handle).glob("p*.words.json"))
+    return {path.name.removesuffix(".json"): json.loads(path.read_bytes()) for path in paths}
+
+
 def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
     """Return the field `lexicon` of a request: the three lexicon documents.
 
