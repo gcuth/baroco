@@ -164,6 +164,15 @@ def indentedBlock : String := "an indented block"
 @[inherit_doc thematicBreak]
 def referenceDefinition : String := "a link reference definition"
 
+@[inherit_doc thematicBreak]
+def openCode : String := "a code block that no fence closes"
+
+@[inherit_doc thematicBreak]
+def openComment : String := "an HTML comment that no \"-->\" closes"
+
+@[inherit_doc thematicBreak]
+def commentWithText : String := "an HTML comment with text after its end"
+
 /-- A run of lines that is one block, before the block has an id. The lines are in order. -/
 private inductive Raw where
   /-- A block that holds text. -/
@@ -186,12 +195,15 @@ private inductive Run where
   /-- A construct that the segmenter does not read. It goes on to the next blank line. -/
   | unread (what : String) (lines : List Line)
 
-/-- The block of the lines of a run, when the source ends or a new block starts. -/
+/-- The block of the lines of a run, when the source ends or a new block starts. A code
+block, a comment and display mathematics end only with their closing line, so such a run is
+open only when the source ends: the block then has no end, and the segmenter does not read
+it. -/
 private def Run.close : Run → List Raw
   | .none => []
   | .text kind lines => [.text kind lines.reverse]
-  | .code _ _ lines => [.other .code lines.reverse]
-  | .comment lines => [.other .comment lines.reverse]
+  | .code _ _ lines => [.other (.unsupported openCode) lines.reverse]
+  | .comment lines => [.other (.unsupported openComment) lines.reverse]
   | .math lines => [.other (.unsupported displayMathematics) lines.reverse]
   | .unread what lines => [.other (.unsupported what) lines.reverse]
 
@@ -237,8 +249,10 @@ private def step (run : Run) (afterItem : Bool) (line : Line) : List Raw × Run 
       ([.other .code (line :: lines).reverse], .none)
     else continues
   | .comment lines =>
-    if hasRun "-->".toList line.text then ([.other .comment (line :: lines).reverse], .none)
-    else continues
+    match commentEnd line.text with
+    | .none => continues
+    | .bare => ([.other .comment (line :: lines).reverse], .none)
+    | .withText => ([.other (.unsupported commentWithText) (line :: lines).reverse], .none)
   | .math lines =>
     if endsMathematics line then
       ([.other (.unsupported displayMathematics) (line :: lines).reverse], .none)
@@ -257,8 +271,11 @@ private def step (run : Run) (afterItem : Bool) (line : Line) : List Raw × Run 
     | .math closed =>
       if closed then alone (.other (.unsupported displayMathematics) [line])
       else starts (.math [line])
-    | .comment closed =>
-      if closed then alone (.other .comment [line]) else starts (.comment [line])
+    | .comment ending =>
+      match ending with
+      | .none => starts (.comment [line])
+      | .bare => alone (.other .comment [line])
+      | .withText => alone (.other (.unsupported commentWithText) [line])
     | .heading level => alone (.text (.heading level) [line])
     | .rule => alone (.other (.unsupported thematicBreak) [line])
     | .quote =>

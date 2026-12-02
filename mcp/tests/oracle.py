@@ -2004,6 +2004,41 @@ with_markdown(
 BLOCKS_DRAFT = Draft(BLOCKS_SOURCE, BLOCKS, {})
 BLOCKS_HANDLE = f"doc-{sha(BLOCKS_SOURCE)[:4]}@v001"
 BLOCKS_RECORD = layers(BLOCKS_SOURCE, BLOCKS, {})[0]
+# A source where the checks do not read the text after a comment, and the lines after a
+# comment with no end.
+OPEN = [
+    "The first paragraph of the text has nine words here.",
+    "After it comes another paragraph, which is plain and short too.",
+]
+OPEN_FOLLOWED = "<!-- a note --> The checks do not read this text."
+OPEN_COMMENT = "<!-- a note with no end\n\nThe checks do not read this paragraph.\n\n# No heading"
+OPEN_SOURCE = f"{OPEN[0]}\n\n{OPEN_FOLLOWED}\n\n{OPEN[1]}\n\n{OPEN_COMMENT}\n"
+with_markdown(
+    OPEN_SOURCE,
+    OPEN,
+    Shape(
+        kinds={},
+        levels={},
+        spans={},
+        others=[
+            ("unsupported", OPEN_FOLLOWED, "an HTML comment with text after its end"),
+            ("unsupported", OPEN_COMMENT, 'an HTML comment that no "-->" closes'),
+        ],
+    ),
+)
+# A source that ends with a code block that no fence closes.
+OPEN_CODE = "```lean\ndef x := 1\n\nThe checks do not read this paragraph."
+OPEN_CODE_SOURCE = f"{OPEN[0]}\n\n{OPEN_CODE}\n"
+with_markdown(
+    OPEN_CODE_SOURCE,
+    OPEN[:1],
+    Shape(
+        kinds={},
+        levels={},
+        spans={},
+        others=[("unsupported", OPEN_CODE, "a code block that no fence closes")],
+    ),
+)
 # The record of the same source where the heading is a paragraph.
 BLOCKS_WRONG: Json = BLOCKS_RECORD | {
     "blocks": [
@@ -2298,6 +2333,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "quotations"): (
             {"schema": SCHEMA, "lexicon": QUOTED_LEXICON, "text": QUOTED_SOURCE},
             doc_open(QUOTED_SOURCE, None, QUOTED, QUOTED_LEXICON),
+        ),
+        ("doc_open", "comments-with-no-end"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": OPEN_SOURCE},
+            doc_open(OPEN_SOURCE, None, OPEN, NO_CLASS),
+        ),
+        ("doc_open", "code-block-with-no-end"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": OPEN_CODE_SOURCE},
+            doc_open(OPEN_CODE_SOURCE, None, OPEN[:1], NO_CLASS),
         ),
         ("doc_open", "waivers-in-the-source"): (
             {"schema": SCHEMA, "lexicon": WAIVED_LEXICON, "text": WAIVED_SOURCE},

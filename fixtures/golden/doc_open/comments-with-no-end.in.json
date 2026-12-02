@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The first paragraph of the text has nine words here.\n\n<!-- a note --> The checks do not read this text.\n\nAfter it comes another paragraph, which is plain and short too.\n\n<!-- a note with no end\n\nThe checks do not read this paragraph.\n\n# No heading\n"
+}

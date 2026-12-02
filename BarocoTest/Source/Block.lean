@@ -132,8 +132,10 @@ def wordsOf (source : String) : List String :=
 
 #guard parts "```lean\ndef x := 1\n\n# no heading\n```\nAfter" =
   ["code: ```lean/def x := 1//# no heading/```", "p01 para: After"]
--- A code block with no closing fence goes on to the end of the source.
-#guard parts "Text\n~~~\ncode" = ["p01 para: Text", "code: ~~~/code"]
+-- A code block with no closing fence goes on to the end of the source. The segmenter does
+-- not read it as a code block, so that a finding names it.
+#guard parts "Text\n~~~\ncode\n\nmore" =
+  ["p01 para: Text", "unsupported (a code block that no fence closes): ~~~/code//more"]
 -- The closing fence has the character of the opening fence, is not shorter, and has no text.
 #guard parts "````\n```\n~~~~\n````\nx" = ["code: ````/```/~~~~/````", "p01 para: x"]
 #guard parts "```\n```lean\n```\nx" = ["code: ```/```lean/```", "p01 para: x"]
@@ -143,6 +145,17 @@ def wordsOf (source : String) : List String :=
 #guard parts "<!-- a note -->\nText" = ["comment: <!-- a note -->", "p01 para: Text"]
 #guard parts "Text\n<!--\na note\n\n# no heading\n-->\nMore" =
   ["p01 para: Text", "comment: <!--/a note//# no heading/-->", "p02 para: More"]
+-- Text after the end of a comment is in the block of the comment, as in CommonMark. Such a
+-- block is more than a comment: the segmenter does not read it, so that a finding names it.
+#guard parts "<!-- a note --> and text\nMore" =
+  ["unsupported (an HTML comment with text after its end): <!-- a note --> and text",
+   "p01 para: More"]
+#guard parts "<!--\na note\n--> and text\nMore" =
+  ["unsupported (an HTML comment with text after its end): <!--/a note/--> and text",
+   "p01 para: More"]
+-- A comment with no end goes on to the end of the source.
+#guard parts "Text\n\n<!-- a note\n\nMore\n\n# Title" =
+  ["p01 para: Text", "unsupported (an HTML comment that no \"-->\" closes): <!-- a note//More//# Title"]
 
 /-! ### Constructs that the segmenter does not read -/
 

@@ -1,0 +1,499 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-91ef@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 10
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 1
+  },
+  "text": "Opened doc-91ef@v001: 1 paragraph, 10 words.\np01: 10 words\nNot read as text: 1 unsupported construct.\nSource: 1 finding.\nStyle: 0 findings from 32 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has a code block that no fence closes at the bytes 54 to 112: \"```lean\". The checks do not read it.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "91efafedf0b5397ff0b1e2e582bec2920744adde59caacdc0e25d8c518a59f34",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 52,
+          "spans": []
+        },
+        {
+          "kind": "unsupported",
+          "start": 54,
+          "end": 112,
+          "what": "a code block that no fence closes"
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "07ce8a9fa43fb447b7326c59a106e9898dd706e91f81dc5205fa550b6e4b0f0a",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "first",
+          "start": 4,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 10,
+          "end": 19
+        },
+        {
+          "i": 3,
+          "form": "of",
+          "start": 20,
+          "end": 22
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 23,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "text",
+          "start": 27,
+          "end": 31
+        },
+        {
+          "i": 6,
+          "form": "has",
+          "start": 32,
+          "end": 35
+        },
+        {
+          "i": 7,
+          "form": "nine",
+          "start": 36,
+          "end": 40
+        },
+        {
+          "i": 8,
+          "form": "words",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 9,
+          "form": "here",
+          "start": 47,
+          "end": 51
+        },
+        {
+          "i": 10,
+          "form": ".",
+          "start": 51,
+          "end": 52
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "first"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "of"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "text"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "has"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "nine"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "words"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "here"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "583b34943ba2b34d",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a code block that no fence closes at the bytes 54 to 112: \"```lean\". The checks do not read it.",
+      "evidence": {
+        "what": "a code block that no fence closes",
+        "first": "```lean",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "583b34943ba2b34d",
+      "check": "SRC-UNSUPPORTED",
+      "severity": "warn",
+      "message": "The source has a code block that no fence closes at the bytes 54 to 112: \"```lean\". The checks do not read it.",
+      "evidence": {
+        "what": "a code block that no fence closes",
+        "first": "```lean",
+        "occurrence": 1
+      },
+      "repairs": [
+        "Write the content as text, if the checks must read it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

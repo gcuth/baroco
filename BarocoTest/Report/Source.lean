@@ -23,6 +23,15 @@ def found (source : String) : List Finding := sourceFindings source.toList (layo
 -- A code block and a comment give no finding: the segmenter reads them as what they are.
 #guard found "```\ncode\n```\n\n<!-- a note -->\n\nText." = []
 #guard found "Text." = [] && found "" = []
+-- A block with no end, and text after the end of a comment, give a finding.
+#guard (found "<!-- a --> text\n\n```\ncode").map (·.message) =
+  ["The source has an HTML comment with text after its end at the bytes 0 to 15: " ++
+     "\"<!-- a --> text\". The checks do not read it.",
+   "The source has a code block that no fence closes at the bytes 17 to 25: \"```\". " ++
+     "The checks do not read it."]
+#guard (found "Text.\n\n<!-- a\n\nmore").map (·.message) =
+  ["The source has an HTML comment that no \"-->\" closes at the bytes 7 to 19: \"<!-- a\". " ++
+     "The checks do not read it."]
 
 -- Each construct gives a finding, in source order.
 #guard (found "---\n\n<div>\nx\n</div>\n\n$$\nm\n$$\n\n    code\n\n[a]: b").map (·.message) =

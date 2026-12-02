@@ -536,3 +536,20 @@ def test_oracle_reads_what_a_comment_says() -> None:
     assert oracle.directive("<!-- baroco: allow STY-F01 because -->") == oracle.MALFORMED
     assert oracle.directive("<!-- a note -->") is None
     assert oracle.directive("<!-- no end") is None
+
+
+def test_oracle_reports_a_block_with_no_end() -> None:
+    """Text after a comment, and the lines after an open comment or fence, give a finding."""
+    _, opened = CASES["doc_open", "comments-with-no-end"]
+    assert [(item["check"], item["evidence"]["what"]) for item in opened["findings"]] == [
+        ("SRC-UNSUPPORTED", "an HTML comment with text after its end"),
+        ("SRC-UNSUPPORTED", 'an HTML comment that no "-->" closes'),
+    ]
+    assert "Style: 0 findings from" in opened["text"]
+    assert opened["other_blocks"] == {"code": 0, "comment": 0, "unsupported": 2}
+    assert [para["id"] for para in opened["paras"]] == ["p01", "p02"]
+    _, code = CASES["doc_open", "code-block-with-no-end"]
+    assert [item["evidence"] for item in code["findings"]] == [
+        {"what": "a code block that no fence closes", "first": "```lean", "occurrence": 1}
+    ]
+    assert code["other_blocks"] == {"code": 0, "comment": 0, "unsupported": 1}

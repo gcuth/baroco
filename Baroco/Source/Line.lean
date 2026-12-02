@@ -53,6 +53,17 @@ def linesFrom (offset start : Nat) («open» : List Char) : List Char → List L
 /-- The lines of a source. A line end at the end of the source starts no new line. -/
 def lines (source : List Char) : List Line := linesFrom 0 0 [] source
 
+/-- How a line ends an HTML comment that is open. -/
+inductive CommentEnd where
+  /-- The line has no `-->`: the comment goes on. -/
+  | none
+  /-- The line has `-->`, and only whitespace follows it. -/
+  | bare
+  /-- The line has `-->`, and text follows it. In CommonMark, this text is in the block of
+  the comment. -/
+  | withText
+  deriving DecidableEq, Repr
+
 /-- What a line is, or what it starts. -/
 inductive LineKind where
   /-- Only whitespace. -/
@@ -67,9 +78,9 @@ inductive LineKind where
   /-- A line that starts with `$$`: display mathematics. `closed` says that the line also
   ends with `$$`. -/
   | math (closed : Bool)
-  /-- A line that starts with `<!--`: an HTML comment. `closed` says that the line also has
-  `-->`. -/
-  | comment (closed : Bool)
+  /-- A line that starts with `<!--`: an HTML comment. `ending` says how the line ends the
+  comment. -/
+  | comment (ending : CommentEnd)
   /-- A heading with 1 to 6 characters `#`. -/
   | heading (level : Nat)
   /-- A line of a block quotation: it starts with `>`. -/
@@ -97,10 +108,14 @@ def indentOf : List Char → Nat × List Char
   | '\t' :: rest => let (count, body) := indentOf rest; (count + 4, body)
   | body => (0, body)
 
-/-- Do the characters `text` have the run `run` of characters? -/
-def hasRun (run : List Char) : List Char → Bool
-  | [] => run.isEmpty
-  | c :: rest => run.isPrefixOf (c :: rest) || hasRun run rest
+/-- How the line with the characters `text` ends an HTML comment that is open. The first
+`-->` of the line ends the comment. -/
+def commentEnd : List Char → CommentEnd
+  | [] => .none
+  | c :: rest =>
+    if "-->".toList.isPrefixOf (c :: rest) then
+      if ((c :: rest).drop 3).all isSpace then .bare else .withText
+    else commentEnd rest
 
 /-- Is the first character a space or a tab, or are there no characters? A marker ends
 here. -/
@@ -195,7 +210,7 @@ def Line.kind (line : Line) : LineKind :=
   else if let some fence := fenceOf body then fence
   else if ['$', '$'].isPrefixOf body then
     .math (body.length ≥ 4 && ['$', '$'].isSuffixOf (body.reverse.dropWhile isSpace).reverse)
-  else if "<!--".toList.isPrefixOf body then .comment (hasRun "-->".toList body)
+  else if "<!--".toList.isPrefixOf body then .comment (commentEnd body)
   else if let some heading := headingOf body then heading
   else if body.head? == some '>' then .quote
   else if isRule body then .rule

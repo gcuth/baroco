@@ -29,8 +29,6 @@ def allOf (expected : LineKind) (texts : List String) : Bool := texts.all (kind 
 
 #guard indentOf "  a b".toList = (2, "a b".toList)
 #guard indentOf "\t a".toList = (5, ['a']) && indentOf [] = (0, [])
-#guard hasRun "-->".toList "a --> b".toList && !hasRun "-->".toList "a -> b".toList
-#guard hasRun [] "a".toList && hasRun [] []
 
 /-! ## Blank lines, text, and text after 4 spaces -/
 
@@ -55,9 +53,18 @@ def allOf (expected : LineKind) (texts : List String) : Bool := texts.all (kind 
 
 /-! ## HTML comments -/
 
-#guard kind "<!-- a note -->" = .comment true
-#guard kind "  <!-- baroco: allow STY-F01 because of the title -->" = .comment true
-#guard kind "<!-- the start" = .comment false
+#guard kind "<!-- a note -->" = .comment .bare
+#guard kind "  <!-- baroco: allow STY-F01 because of the title -->  " = .comment .bare
+#guard kind "<!-- the start" = .comment .none
+-- Text after the end of the comment.
+#guard kind "<!-- a note --> and text" = .comment .withText
+#guard kind "<!-- a --> <!-- b -->" = .comment .withText
+-- The end of a comment that an earlier line opened.
+#guard commentEnd "the end -->".toList = .bare && commentEnd "-->\t ".toList = .bare
+#guard commentEnd "no end -- >".toList = .none && commentEnd "".toList = .none
+#guard commentEnd "the end --> text".toList = .withText
+-- The first `-->` is the end.
+#guard commentEnd "a --> b -->".toList = .withText
 #guard allOf .text ["a <!-- note --> in a line", "<-- no comment"]
 
 /-! ## Headings -/

@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The first paragraph of the text has nine words here.\n\n```lean\ndef x := 1\n\nThe checks do not read this paragraph.\n"
+}

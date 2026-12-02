@@ -82,6 +82,8 @@ Inside a block, the delimiters of emphasis and of a link are no words: `*not*` i
 
 The checks do not read a code block or an HTML comment. They also do not read a table, an HTML block, a thematic break, a setext heading, display mathematics, an indented block or a link reference definition: each of these gives the finding `SRC-UNSUPPORTED`. Write the content as text if the checks must read it.
 
+A code block that no fence closes and a comment that no `-->` closes go on to the end of the draft, and text after the end of a comment on its line is in the block of the comment. The checks do not read these lines, and each of these blocks gives the finding `SRC-UNSUPPORTED` too. Close the block, or put the text on a line of its own.
+
 The finding `SRC-COVER` means that the server cut the source wrongly. It is a fault of the tool and not of the text: set the blame `tool` and report it.
 
 ## Words

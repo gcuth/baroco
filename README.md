@@ -139,7 +139,7 @@ A draft is a Markdown text. The segmenter in `Baroco/Source/Block.lean` cuts it 
 | footnote definition | `footnote` | a line that starts with `[^label]:` | yes |
 | code block | `code` | the lines between two fences of 3 or more backticks or tildes | no |
 | HTML comment | `comment` | the lines from `<!--` to `-->`; a comment can waive a rule for the next block of text (section "Style rules") | no |
-| another construct | `unsupported` | a table, an HTML block, a thematic break or a setext heading, display mathematics, an indented block, a link reference definition | no |
+| another construct | `unsupported` | a table, an HTML block, a thematic break or a setext heading, display mathematics, an indented block, a link reference definition; a code block that no fence closes, an HTML comment that no `-->` closes, an HTML comment with text after its end | no |
 
 A block with words is a paragraph in the sense of the specification: it has an id `p01`, `p02`, ... and a word table. The marker of such a block, for example `#`, `>` or `-`, is markup: it is no word. The rules follow CommonMark where the two overlap: a blank line ends a block, a line that starts no block continues the block of text before it, and a list item with a number other than 1 does not interrupt a paragraph.
 
@@ -160,7 +160,7 @@ The rules of the scanner are simple to state. A backslash before a punctuation m
 
 The segmenter and the inline scanner can be wrong, so their result is not on trust. `Cover.check` in `Baroco/Source/Cover.lean` is a small function that reads the result as data and does not call them. It accepts a result only if the blocks are the slices of the source at their byte ranges and each byte outside them is whitespace; if each byte of a block of text is in one token, in one stretch of markup, or is whitespace; if the words of each token make up the token; if each typed span has the shape of its type; and if no two spans cross. Each fault gives the finding `SRC-COVER`, an error that blames the tool. The kernel evaluates the check.
 
-Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
+Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. In CommonMark, a code block or a comment with no end goes on to the end of the source, and text after the end of a comment on its line is in the block of the comment. The checks do not read these lines, so each of these blocks gives the finding too. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
 
 Some rules are about paragraphs only: the second kind of `STY-P01` and the paragraph part of `STY-P03` do not read a heading, a list item, a block quotation or a footnote definition.
 
