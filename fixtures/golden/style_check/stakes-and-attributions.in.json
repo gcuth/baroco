@@ -1,0 +1,60 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The plan is widely seen as a crucial and lasting moment [@smith2020]. Experts say it plays a key role.\n\nIt plays a key role.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "49369a1b8496a141868bca15666adc922ffa02596d731c69828dd3aff5f9519e",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 102,
+        "spans": [
+          {
+            "type": "cite",
+            "start": 56,
+            "end": 68
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 104,
+        "end": 124,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "significance": [
+          "crucial",
+          "key"
+        ],
+        "vague": [
+          "role",
+          "moment"
+        ],
+        "weasel": [
+          [
+            "experts",
+            "say"
+          ]
+        ],
+        "attribution": [
+          "see"
+        ]
+      }
+    }
+  },
+  "syntax": {
+    "s1": {
+      "p01": "1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tplan\tplan\tNOUN\t_\t_\t5\tnsubj:pass\t_\t_\n3\tis\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t5\taux:pass\t_\t_\n4\twidely\twidely\tADV\t_\t_\t5\tadvmod\t_\t_\n5\tseen\tsee\tVERB\t_\tTense=Past|VerbForm=Part|Voice=Pass\t0\troot\t_\t_\n6\tas\tas\tADP\t_\t_\t11\tcase\t_\t_\n7\ta\ta\tDET\t_\t_\t11\tdet\t_\t_\n8\tcrucial\tcrucial\tADJ\t_\t_\t11\tamod\t_\t_\n9\tand\tand\tCCONJ\t_\t_\t10\tcc\t_\t_\n10\tlasting\tlasting\tADJ\t_\t_\t8\tconj\t_\t_\n11\tmoment\tmoment\tNOUN\t_\t_\t5\tobl\t_\t_\n12\t.\t.\tPUNCT\t_\t_\t5\tpunct\t_\t_\n\n1\tExperts\texpert\tNOUN\t_\t_\t2\tnsubj\t_\t_\n2\tsay\tsay\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\tit\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\n4\tplays\tplay\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t2\tccomp\t_\t_\n5\ta\ta\tDET\t_\t_\t7\tdet\t_\t_\n6\tkey\tkey\tADJ\t_\t_\t7\tamod\t_\t_\n7\trole\trole\tNOUN\t_\t_\t4\tobj\t_\t_\n8\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n"
+    }
+  }
+}

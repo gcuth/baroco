@@ -361,6 +361,14 @@
         ]
       },
       {
+        "id": "STY-T07",
+        "pack": "tropes",
+        "title": "Vague attribution",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
         "id": "STY-T09",
         "pack": "tropes",
         "title": "Hype or filler",

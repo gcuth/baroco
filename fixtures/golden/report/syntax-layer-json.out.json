@@ -309,10 +309,14 @@
         "pack": "tropes",
         "title": "Inflated stakes",
         "severity": "ban",
-        "status": "run",
-        "without": [
-          "syntax"
-        ]
+        "status": "run"
+      },
+      {
+        "id": "STY-T07",
+        "pack": "tropes",
+        "title": "Vague attribution",
+        "severity": "ban",
+        "status": "run"
       },
       {
         "id": "STY-T09",

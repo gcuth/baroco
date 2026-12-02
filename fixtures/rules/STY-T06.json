@@ -84,6 +84,92 @@
       "name": "plain words",
       "text": "It has a part in this.",
       "hits": []
+    },
+    {
+      "name": "with syntax: words between the modifier and the noun",
+      "text": "It was a crucial and lasting moment.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 7 nsubj",
+            "was be AUX 7 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "a a DET 7 det",
+            "crucial crucial ADJ 7 amod",
+            "and and CCONJ 6 cc",
+            "lasting lasting ADJ 4 conj",
+            "moment moment NOUN 0 root",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            7
+          ],
+          "quote": "crucial and lasting moment"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: a modifier directly before the noun",
+      "text": "It follows a broader trend.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "follows follow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "a a DET 5 det",
+            "broader broad ADJ 5 amod",
+            "trend trend NOUN 2 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            5
+          ],
+          "quote": "broader trend"
+        }
+      ]
+    },
+    {
+      "name": "a verb after a word of the first class",
+      "text": "Something this important shifts the debate.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "important shifts"
+        }
+      ]
+    },
+    {
+      "name": "with syntax: a verb after a word of the first class",
+      "text": "Something this important shifts the debate.",
+      "syntax": {
+        "p01": [
+          [
+            "Something something PRON 4 nsubj",
+            "this this ADV 3 advmod",
+            "important important ADJ 1 amod",
+            "shifts shift VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 6 det",
+            "debate debate NOUN 4 obj",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
     }
   ]
 }

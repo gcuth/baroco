@@ -25,15 +25,22 @@ def startsWith (forms : List String) (words : List Word) : Bool :=
   | _ :: _, [] => false
   | form :: more, word :: rest => word.key == form && startsWith more rest
 
-/-- Is the word a member of the class `name`? The form of the word is a member, or the lemma
-of the row `row` of the word in a syntax annotation is a member, or the lemma and the part
-of speech of the row are a member with a part of speech. -/
+/-- Is the lemma of a row a member of the class `name`, or are the lemma and the part of
+speech of the row a member with a part of speech? -/
+def lemmaInClass (lexicon : Lexicon) (name : String) (row : Syntax.Row) : Bool :=
+  (lexicon.members name).contains (formKey row.lemma) ||
+  (lexicon.tagged name).contains (formKey row.lemma, row.upos.name)
+
+/-- Is the word of a row a member of the class `name`: by its form, by its lemma, or by its
+lemma and its part of speech? -/
+def rowInClass (lexicon : Lexicon) (name : String) (row : Syntax.Row) : Bool :=
+  lexicon.has name row.form || lemmaInClass lexicon name row
+
+/-- Is the word a member of the class `name`? The form of the word is a member, or the row
+`row` of the word in a syntax annotation is a member by its lemma (`lemmaInClass`). -/
 private def isMember (lexicon : Lexicon) (name : String) (word : Word)
     (row : Option Syntax.Row) : Bool :=
-  lexicon.has name word.form ||
-  row.any fun found =>
-    (lexicon.members name).contains (formKey found.lemma) ||
-    (lexicon.tagged name).contains (formKey found.lemma, found.upos.name)
+  lexicon.has name word.form || row.any (lemmaInClass lexicon name)
 
 /-- The hits of a class from the first of `words` on, in the paragraph `para`. A word gives a
 hit if it is a member of the class (`isMember`), and for each multiword member that starts

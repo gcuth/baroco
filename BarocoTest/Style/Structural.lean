@@ -21,6 +21,9 @@ def lexicon : Lexicon :=
                 ("nominal", ["investigation", "decision"]), ("light", ["take", "make", "took"]),
                 ("be", ["is", "was", "were"]),
                 ("significance", ["crucial", "key"]), ("vague", ["role", "moment"]),
+                ("scope", ["broader"]), ("trend", ["trend", .tagged "shift" "NOUN"]),
+                ("attribution", ["consider", "considered", "seen"]),
+                ("weasel", [.phrase ["experts", "say"], .phrase ["widely", "considered"]]),
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
                 ("copula-substitute", [.phrase ["serves", "as"]]),
@@ -30,8 +33,9 @@ def lexicon : Lexicon :=
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
 and a row has the form, the lemma, the part of speech, the id of the head and the relation
 of a word, with a space between each two of them, and then its features if it has them. The
-words of a paragraph are the forms. An annotation with an error gives a paragraph with no
-parse. The reader of each parse is `s1`. -/
+words of a paragraph are the forms. A row with no space, such as `[@smith2020]`, is text
+with no word: it is in the text of the paragraph and not in the annotation. An annotation
+with an error gives a paragraph with no parse. The reader of each parse is `s1`. -/
 def doc (paragraphs : List (List (List String))) : Doc :=
   let line (id : Nat) (columns : String) : String :=
     match columns.splitOn " " with
@@ -45,7 +49,8 @@ def doc (paragraphs : List (List (List String))) : Doc :=
   let blocks := segment ("\n\n".intercalate texts).toList
   let parses := (blocks.zip paragraphs).filterMap fun (block, sentences) =>
     let annotation := "\n\n".intercalate (sentences.map fun sentence =>
-      "\n".intercalate (sentence.zipIdx.map fun (columns, id) => line id columns))
+      "\n".intercalate (((sentence.filter fun columns => (columns.splitOn " ").length > 1).zipIdx).map
+        fun (columns, id) => line id columns))
     match readConllu annotation with
     | .ok raw => ((validate block "s1" raw).rows).map fun rows =>
         (block.id, ({ reader := "s1", rows } : Parse))
@@ -559,6 +564,87 @@ def keyed (count : Nat) : List (List String) :=
     "point point NOUN 0 root"]]]) = []
 #guard spans shortClaims (doc [bare "This is crucial ."]) = []
 
+/-! ## A modifier of one class on a noun of another class -/
+
+/-- The pairs of classes of the rule of inflated stakes. -/
+def stakes : List (String × String) := [("significance", "vague"), ("scope", "trend")]
+
+/-- `It was a crucial and lasting moment.` -/
+def lasting : List (List String) :=
+  [["It it PRON 7 nsubj", "was be AUX 7 cop", "a a DET 7 det", "crucial crucial ADJ 7 amod",
+    "and and CCONJ 6 cc", "lasting lasting ADJ 4 conj", "moment moment NOUN 0 root",
+    ". . PUNCT 7 punct"]]
+
+/-- `It plays a key role.` The word `key` has the part of speech and the relation given. -/
+def keyRole (upos : String := "ADJ") (relation : String := "amod") : List (List String) :=
+  [["It it PRON 2 nsubj", "plays play VERB 0 root", "a a DET 5 det", s!"key key {upos} 5 {relation}",
+    "role role NOUN 2 obj", ". . PUNCT 2 punct"]]
+
+-- A word of the first class directly before the noun that it modifies: the hit is the hit of
+-- the words.
+#guard (modified stakes (doc [keyRole])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(3, 5, "class significance before class vague")]
+#guard modified stakes (doc [keyRole]) == adjacent stakes (doc [keyRole]).plain
+-- A part of a compound is a modifier too.
+#guard spans (modified stakes) (doc [keyRole "NOUN" "compound"]) = [("p01", 3, 5)]
+-- A word of the first class in a modifier of the noun, with words between the two.
+#guard (modified stakes (doc [lasting])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(3, 7, "class significance in a modifier of class vague")]
+-- The second pair of classes, and a member with a part of speech.
+#guard (modified stakes (doc [[["It it PRON 2 nsubj", "follows follow VERB 0 root",
+    "a a DET 5 det", "broader broader ADJ 5 amod", "shift shift NOUN 2 obj",
+    ". . PUNCT 2 punct"]]])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(3, 5, "class scope before class trend")]
+-- With an annotation, the tree decides: a word of the first class directly before a word of
+-- the second class is no hit if it is no modifier of that word.
+#guard spans (modified stakes) (doc [[["They they PRON 2 nsubj", "made make VERB 0 root",
+    "it it PRON 2 obj", "crucial crucial ADJ 2 xcomp", "moment moment NOUN 2 obl",
+    "by by ADP 7 case", "moment moment NOUN 5 nmod", ". . PUNCT 2 punct"]]]) = []
+#guard spans (adjacent stakes) (doc [bare "They made it crucial moment by moment"]) = [("p01", 3, 5)]
+-- A paragraph with no annotation has the hits of the words.
+#guard spans (modified stakes) (doc [bare "It plays a key role", lasting]) =
+  [("p01", 3, 5), ("p02", 3, 7)]
+
+/-! ## Vague attribution -/
+
+/-- `The plan is widely seen as a model.` With `cited`, a citation is before the full stop. -/
+def seenAs (cited : Bool := false) : List (List String) :=
+  [["The the DET 2 det", "plan plan NOUN 5 nsubj:pass", "is be AUX 5 aux:pass",
+    "widely widely ADV 5 advmod", "seen see VERB 0 root", "as as ADP 8 case", "a a DET 8 det",
+    "model model NOUN 5 obl"] ++ (if cited then ["[@smith2020]"] else []) ++
+   [". . PUNCT 5 punct"]]
+
+-- A passive clause with no agent whose verb is in the class `attribution`: the hit is the
+-- passive auxiliary and the verb.
+#guard (vagueAttributions (doc [seenAs])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(2, 5, "a passive of the attribution verb \"seen\" with no agent")]
+-- A citation in the sentence is an attribution.
+#guard spans vagueAttributions (doc [seenAs true]) = []
+-- A phrase of the class `weasel` in a sentence with no citation.
+#guard (vagueAttributions (doc [[["Experts expert NOUN 2 nsubj", "say say VERB 0 root",
+    "it it PRON 4 nsubj", "works work VERB 2 ccomp", ". . PUNCT 2 punct"]]])).map
+    (fun hit => (hit.span.start, hit.span.stop, hit.why)) = [(0, 2, "class weasel")]
+#guard spans vagueAttributions (doc [[["Experts expert NOUN 2 nsubj", "say say VERB 0 root",
+    "it it PRON 4 nsubj", "works work VERB 2 ccomp", "[@smith2020]", ". . PUNCT 2 punct"]]]) = []
+-- The citation of another sentence does not count.
+#guard spans vagueAttributions (doc [[["It it PRON 2 nsubj", "works work VERB 0 root",
+    "[@smith2020]", ". . PUNCT 2 punct"], ["Experts expert NOUN 2 nsubj", "say say VERB 0 root",
+    "so so ADV 2 advmod", ". . PUNCT 2 punct"]]]) = [("p01", 3, 5)]
+-- A passive that has the words of a phrase of the class gives one hit: the phrase.
+#guard (vagueAttributions (doc [[["It it PRON 4 nsubj:pass", "is be AUX 4 aux:pass",
+    "widely widely ADV 4 advmod", "considered consider VERB 0 root", "safe safe ADJ 4 xcomp",
+    ". . PUNCT 4 punct"]]])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(2, 4, "class weasel")]
+-- A passive with an agent, a passive of another verb, and an active clause.
+#guard spans vagueAttributions (doc [[["The the DET 2 det", "plan plan NOUN 4 nsubj:pass",
+    "is be AUX 4 aux:pass", "seen see VERB 0 root", "by by ADP 6 case",
+    "critics critic NOUN 4 obl:agent", "as as ADP 9 case", "a a DET 9 det",
+    "model model NOUN 4 obl", ". . PUNCT 4 punct"]]]) = []
+#guard spans vagueAttributions (doc [passives]) = []
+#guard spans vagueAttributions (doc [[["We we PRON 2 nsubj", "consider consider VERB 0 root",
+    "it it PRON 2 obj", "safe safe ADJ 2 xcomp", ". . PUNCT 2 punct"]]]) = []
+#guard spans vagueAttributions (doc [bare "Experts say it works"]) = []
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -589,6 +675,13 @@ def keyed (count : Nat) : List (List String) :=
      "the budget is 1 for each 10 clauses.")]
 #guard Pack.clarity.rules.map (·.id) =
   ["STY-S10", "STY-S11", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17", "STY-S18"]
+-- The rule of inflated stakes reads the tree in this build, and the rule of vague
+-- attribution needs the syntax layer and the Markdown structure.
+#guard Pack.styT06.readsSyntax && Pack.styT06.needs = [.words]
+#guard ((Pack.styT06.findings (doc [keyRole, lasting])).map fun finding =>
+    (finding.place.map (·.para.toString), finding.readers)) =
+  [(some "p01", []), (some "p02", ["s1"])]
+#guard Pack.styT07.needs = [.words, .syntax, .markdown] && Pack.styT07.severity == .ban
 -- The rule of the short claim is in the pack `tropes`. A reading refines it: the kind of
 -- the subject is the kind of a chain.
 #guard Pack.styP02.needs = [.words, .syntax] && Pack.styP02.refines = [.reading] &&
@@ -635,6 +728,10 @@ example : ((stackedAsides small).length, (nounStacks small).length,
 
 example : ((clefts small).length, (bareRelatives small).length, (shortClaims small).length) =
     (0, 0, 0) := by
+  decide +kernel
+
+example : ((modified [("significance", "vague")] small).length,
+    (vagueAttributions small).length) = (0, 0) := by
   decide +kernel
 
 end BarocoTest.Style.Structural

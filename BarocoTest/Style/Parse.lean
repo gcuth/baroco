@@ -99,8 +99,11 @@ def resting (rules : List Rule) (document : Doc) : List (String × Option String
   [("STY-P01", some "p01", []), ("STY-P01", some "p01", [])]
 -- A rule that does not read the annotation gives each hit without it too.
 #guard resting [Pack.styW02] two = [("STY-W02", some "p02", [])]
--- The refinement of this rule by the syntax layer is not in this build.
-#guard Pack.styT06.refines = [.syntax] && Pack.styT06.built = [] && !Pack.styT06.readsSyntax
+-- A rule reads the syntax layer only if the build has the refinement: a rule that names
+-- the layer and does not have it built does not read it.
+#guard !({ Pack.styW02 with refines := [.syntax] } : Rule).readsSyntax
+#guard Pack.styT06.refines = [.syntax] && Pack.styT06.built = [.syntax] &&
+  Pack.styT06.readsSyntax
 #guard Pack.styP01.built = [.syntax] && Pack.styP01.readsSyntax
 #guard Pack.styE03.readsSyntax && Pack.styQ03.readsSyntax && !Pack.styW02.readsSyntax
 

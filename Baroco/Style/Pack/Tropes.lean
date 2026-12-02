@@ -173,10 +173,19 @@ def styT05 : Rule :=
 
 /-- `STY-T06`: inflated stakes. On words, the rule finds a word of the class `significance`
 directly before a word of the class `vague`, and a word of the class `scope` directly before
-a word of the class `trend`. A syntax annotation finds the modifier of the noun. -/
+a word of the class `trend`. With a syntax annotation, the rule finds a word of the first
+class in a modifier of a noun of the second class. -/
 def styT06 : Rule :=
   { banned "STY-T06" "Inflated stakes" "State the fact that makes the thing important."
-      (adjacent [("significance", "vague"), ("scope", "trend")]) with refines := [.syntax] }
+      (modified [("significance", "vague"), ("scope", "trend")])
+    with refines := [.syntax], built := [.syntax] }
+
+/-- `STY-T07`: vague attribution. The rule needs a syntax annotation, and it reads the
+citations of the Markdown structure. -/
+def styT07 : Rule :=
+  { banned "STY-T07" "Vague attribution" "Name the source, or give a citation of it."
+      vagueAttributions
+    with needs := [.words, .syntax, .markdown] }
 
 /-- `STY-T09`: hype and filler. -/
 def styT09 : Rule :=
@@ -208,7 +217,7 @@ def tropes : Pack :=
   { name := "tropes"
     rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS02,
               styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03, styT01,
-              styT02, styT03, styT04, styT05, styT06, styT09, styT10, styC01, styC02,
+              styT02, styT03, styT04, styT05, styT06, styT07, styT09, styT10, styC01, styC02,
               styC07] }
 
 end Baroco.Style.Pack

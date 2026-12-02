@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 3 findings from 47 rules.\nF-0001 STY-S17 warn p01 [0, 4) \"It is clear that\": Cleft for emphasis (\"it\", a copula and a clause with \"that\").\nF-0002 STY-S18 warn p01 [10, 13) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial).\nF-0003 STY-P02 error p01 [15, 19) \"This is crucial.\": Short abstract claim (a sentence of 3 words with a word of the class significance).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 3 findings from 48 rules.\nF-0001 STY-S17 warn p01 [0, 4) \"It is clear that\": Cleft for emphasis (\"it\", a copula and a clause with \"that\").\nF-0002 STY-S18 warn p01 [10, 13) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial).\nF-0003 STY-P02 error p01 [15, 19) \"This is crucial.\": Short abstract claim (a sentence of 3 words with a word of the class significance).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f072c7aa83ba1b62",
@@ -368,10 +368,14 @@
       "pack": "tropes",
       "title": "Inflated stakes",
       "severity": "ban",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
+    },
+    {
+      "id": "STY-T07",
+      "pack": "tropes",
+      "title": "Vague attribution",
+      "severity": "ban",
+      "status": "run"
     },
     {
       "id": "STY-T09",

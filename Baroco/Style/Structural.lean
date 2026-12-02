@@ -1,4 +1,5 @@
 import Baroco.Counted
+import Baroco.Style.Citation
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
 import Baroco.Style.Sentences
@@ -149,10 +150,6 @@ def triads (doc : Doc) : List Hit :=
 
 /-! ## A participle clause at the end of a sentence -/
 
-/-- Is the form or the lemma of the word a member of the class `name`? -/
-private def inClass (lexicon : Lexicon) (name : String) (row : Row) : Bool :=
-  lexicon.has name row.form || lexicon.has name row.lemma
-
 /--
 The hits of trailing participle clauses: an adverbial clause (`advcl`) whose
 head is a verb in `-ing`, after a comma, at the end of its sentence. The
@@ -174,9 +171,9 @@ def trailingParticiples (doc : Doc) : List Hit :=
         let isWord (other : Row) : Bool := other.upos != .punct
         let last := (rows.filter fun other => other.sentence == row.sentence && isWord other).getLast?
         let object := (children rows row.word).find? (·.relation == .obj)
-        let inflated := inClass doc.lexicon "significance-verb" row ||
+        let inflated := rowInClass doc.lexicon "significance-verb" row ||
           object.any fun noun => (nounPhrase rows noun).any fun word =>
-            inClass doc.lexicon "vague" word || inClass doc.lexicon "significance" word
+            rowInClass doc.lexicon "vague" word || rowInClass doc.lexicon "significance" word
         match spanOf ((subtree rows row.word).filter isWord), last with
         | some span, some final =>
           let afterComma := span.start > 0 && (rowAt rows (span.start - 1)).any fun before =>
@@ -218,20 +215,26 @@ def gerundFragments (doc : Doc) : List Hit :=
 
 /-! ## Passive clauses with no agent -/
 
-/-- The hits of agentless passives: a passive clause whose head has no dependent with the
-relation `obl:agent`. The hit is the passive auxiliaries and the verb of the clause. A
-paragraph with no annotation gives no hit. -/
+/-- The passive clauses of a paragraph with no agent: the head of each such clause has no
+dependent with the relation `obl:agent`. Each clause has the span of its passive auxiliaries
+and its verb. -/
+def agentless (rows : List Row) : List (Row × Span) :=
+  (clauseHeads rows).filterMap fun clause =>
+    if isPassive rows clause && (agentOf rows clause).isNone then
+      let auxiliaries := (children rows clause.word).filter (·.relation == .auxPass)
+      (spanOf (clause :: auxiliaries)).map (clause, ·)
+    else none
+
+/-- The hits of agentless passives: each passive clause with no agent (`agentless`). The hit
+is the passive auxiliaries and the verb of the clause. A paragraph with no annotation gives
+no hit. -/
 def agentlessPassives (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     match para.parse with
     | none => []
     | some parse =>
-      (clauseHeads parse.rows).filterMap fun clause =>
-        if isPassive parse.rows clause && (agentOf parse.rows clause).isNone then
-          let auxiliaries := (children parse.rows clause.word).filter (·.relation == .auxPass)
-          (spanOf (clause :: auxiliaries)).map fun span =>
-            { para := para.block.id, span, why := "a passive clause with no agent" }
-        else none
+      (agentless parse.rows).map fun (_, span) =>
+        { para := para.block.id, span, why := "a passive clause with no agent" }
 
 /-! ## An action that is the subject of a light verb or of a copula -/
 
@@ -250,13 +253,13 @@ def beClass : String := "be"
 decision is that we go`, or the dependent of the head with the relation `cop`, as in `the
 decision was hard`. -/
 def copulaOf (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option Row :=
-  if clause.isVerb && inClass lexicon beClass clause then some clause
+  if clause.isVerb && rowInClass lexicon beClass clause then some clause
   else (children rows clause.word).find? (·.relation == .cop)
 
 /-- The verb of a clause that says little, with its kind: the head of the clause if it is a
 verb of the class `light`, or the copula of the clause. -/
 def weakVerb (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option (Row × String) :=
-  if clause.isVerb && inClass lexicon lightClass clause then some (clause, "light verb")
+  if clause.isVerb && rowInClass lexicon lightClass clause then some (clause, "light verb")
   else (copulaOf lexicon rows clause).map (·, "copula")
 
 /--
@@ -276,7 +279,7 @@ def hiddenActions (doc : Doc) : List Hit :=
       let rows := parse.rows
       (clauseHeads rows).filterMap fun clause =>
         (ownSubject rows clause).bind fun subject =>
-          if subject.upos == .noun && inClass doc.lexicon nominalClass subject then
+          if subject.upos == .noun && rowInClass doc.lexicon nominalClass subject then
             (weakVerb doc.lexicon rows clause).bind fun (verb, kind) =>
               (spanOf (verb :: nounPhrase rows subject)).map fun span =>
                 { para := para.block.id, span
@@ -557,5 +560,78 @@ def shortClaims (doc : Doc) : List Hit :=
                  why := s!"a sentence of {counted sentence.length "word"} with a word of " ++
                    "the class significance" }
         else none
+
+/-! ## A modifier of one class on a noun of another class -/
+
+/-- The relations of a modifier before a noun: an adjective, or a part of a compound. -/
+def modifierRelations : List Relation := [.amod, .compound]
+
+/--
+The hits of pairs of classes, with the syntax layer: a word of the first class
+of a pair in a modifier of a noun of the second class, as in `a crucial and
+lasting moment`.
+
+In a paragraph with no annotation, the hits are those of the words
+(`adjacent`): a word of the first class directly before a word of the second
+class. In a paragraph with an annotation, the tree decides. A hit is a word of
+the second class with a dependent `amod` or `compound` whose subtree has a
+word of the first class. The hit is the words from the one to the other. If
+the word of the first class is directly before the noun, the hit is the same
+as the hit of the words.
+-/
+def modified (pairs : List (String × String)) (doc : Doc) : List Hit :=
+  ((adjacent pairs doc).filter fun hit => (doc.parseOf hit.para).isNone) ++
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      rows.flatMap fun noun =>
+        let classes := pairs.filter fun (_, second) => rowInClass doc.lexicon second noun
+        if classes.isEmpty then [] else
+          let modifiers := ((children rows noun.word).filter fun child =>
+            modifierRelations.contains child.relation.base).flatMap fun child =>
+              subtree rows child.word
+          modifiers.filterMap fun word =>
+            (classes.find? fun (first, _) => rowInClass doc.lexicon first word).bind
+              fun (first, second) =>
+                (spanOf [word, noun]).map fun span =>
+                  { para := para.block.id, span
+                    why :=
+                      if word.word + 1 == noun.word then s!"class {first} before class {second}"
+                      else s!"class {first} in a modifier of class {second}" }
+
+/-! ## Vague attribution -/
+
+/--
+The hits of vague attributions: words that give a claim to no source that a
+reader can name, in a sentence with no citation.
+
+One kind is a phrase of the class `weasel`, such as `experts say`. The other
+kind is a passive clause with no agent whose verb is in the class
+`attribution`, such as `is seen as`: the hit is the passive auxiliaries and
+the verb. A passive that shares a word with a phrase of the first kind gives
+no second hit. A citation in the sentence is an attribution, so the sentence
+has no hit. A paragraph with no annotation gives no hit.
+-/
+def vagueAttributions (doc : Doc) : List Hit :=
+  let phrases := lexical "weasel" doc
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let cited := (citations para.block).filterMap (sentenceOf para)
+      let isCited (word : Nat) : Bool := (sentenceWith para word).any cited.contains
+      let said := phrases.filter fun hit =>
+        hit.para == para.block.id && !isCited hit.span.start
+      let passive : List Hit := (agentless parse.rows).filterMap fun (verb, span) =>
+        let inPhrase := said.any fun hit =>
+          hit.span.start < span.stop && span.start < hit.span.stop
+        if rowInClass doc.lexicon "attribution" verb && !isCited verb.word && !inPhrase then
+          some { para := para.block.id, span
+                 why := s!"a passive of the attribution verb \"{formKey verb.form}\" with " ++
+                   "no agent" }
+        else none
+      said ++ passive
 
 end Baroco.Style

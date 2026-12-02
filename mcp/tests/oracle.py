@@ -191,6 +191,8 @@ EXTENSIONS = {"obj", "iobj", "ccomp", "xcomp", "obl", "advcl", "advmod", "nmod",
 """The relations of the dependents that extend a relative clause past its subject and its verb."""
 SHORT_CLAIM = 6
 """The largest number of words of a short claim."""
+MODIFIERS = {"amod", "compound"}
+"""The relations of a modifier before a noun."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -1054,8 +1056,13 @@ def triads(records: list[Json], _lexicon: Json) -> list[Hit]:
 
 
 def in_class(lexicon: Json, name: str, word: syntax.Word) -> bool:
-    """Say whether the form or the lemma of a word is a member of a class."""
-    return bool({key(word.form), key(word.lemma)} & forms_of(lexicon, name))
+    """Say whether a word of an annotation is a member of a class.
+
+    The word is a member by its form, by its lemma, or by its lemma and its
+    part of speech, for a member such as `leverage/VERB`.
+    """
+    keys = {key(word.form), key(word.lemma), f"{key(word.lemma)}/{word.upos}"}
+    return bool(keys & forms_of(lexicon, name))
 
 
 def has_ending(form: str, ending: str) -> bool:
@@ -1131,27 +1138,65 @@ def gerund_fragments(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
-def agentless_passives(records: list[Json], _lexicon: Json) -> list[Hit]:
-    """Return the hits of a passive clause with no agent.
+def agentless(rows: Sequence[syntax.Word]) -> list[tuple[syntax.Word, tuple[int, int]]]:
+    """Return the passive clauses of a paragraph with no agent.
 
     A clause is passive if its head has a dependent with the relation
     `nsubj:pass`, `csubj:pass` or `aux:pass`. Its agent is a dependent with
-    the relation `obl:agent`. A hit is the passive auxiliaries and the verb.
+    the relation `obl:agent`. Each clause has the span of its passive
+    auxiliaries and its verb.
     """
+    found: list[tuple[syntax.Word, tuple[int, int]]] = []
+    for row in rows:
+        below = syntax.children(rows, row.word)
+        relations = {child.relation for child in below}
+        if (
+            syntax.is_clause_head(rows, row)
+            and relations & PASSIVE
+            and "obl:agent" not in relations
+        ):
+            auxiliaries = [child for child in below if child.relation == "aux:pass"]
+            found.append((row, syntax.span_of([row, *auxiliaries])))
+    return found
+
+
+def agentless_passives(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a passive clause with no agent: the passive auxiliaries and the verb."""
+    return [
+        (number, *span, "a passive clause with no agent")
+        for number, record in enumerate(records)
+        for _, span in agentless(record.get("rows", []))
+    ]
+
+
+def vague_attributions(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of vague attributions in a sentence with no citation.
+
+    A hit is a phrase of the class `weasel`, or a passive clause with no agent
+    whose verb is in the class `attribution`. A passive that shares a word
+    with such a phrase gives no second hit.
+    """
+    phrases = of_classes("weasel")(records, lexicon)
     hits: list[Hit] = []
     for number, record in enumerate(records):
         rows: Sequence[syntax.Word] = record.get("rows", [])
-        for row in rows:
-            below = syntax.children(rows, row.word)
-            relations = {child.relation for child in below}
-            if (
-                syntax.is_clause_head(rows, row)
-                and relations & PASSIVE
-                and "obl:agent" not in relations
-            ):
-                auxiliaries = [child for child in below if child.relation == "aux:pass"]
-                span = syntax.span_of([row, *auxiliaries])
-                hits.append((number, *span, "a passive clause with no agent"))
+        spans = sentences_of(record) if rows else []
+        cited: set[int | None] = set()
+        if rows:
+            cited = {sentence_of(record, cite, spans) for cite in citations_of(record)}
+        uncited = {
+            word
+            for index, (start, stop) in enumerate(spans)
+            if index not in cited
+            for word in range(start, stop)
+        }
+        said = [hit for hit in phrases if hit[0] == number and hit[1] in uncited]
+        hits += said
+        for verb, span in agentless(rows):
+            in_phrase = any(first < span[1] and span[0] < last for _, first, last, _ in said)
+            if in_class(lexicon, "attribution", verb) and verb.word in uncited and not in_phrase:
+                why = f'a passive of the attribution verb "{key(verb.form)}" with no agent'
+                hits.append((number, *span, why))
     return hits
 
 
@@ -1490,6 +1535,39 @@ def adjacent(*pairs: tuple[str, str]) -> Detector:
                     and keys[start + 1] in forms_of(lexicon, second)
                 ]
                 hits += [(number, start, start + 2, why) for why in matched[:1]]
+        return hits
+
+    return find
+
+
+def modified(*pairs: tuple[str, str]) -> Detector:
+    """Return the detector of a word of one class in a modifier of a noun of another class.
+
+    A paragraph with no annotation has the hits of the words (`adjacent`). In
+    a paragraph with an annotation, a hit is a word of the second class with
+    a dependent `amod` or `compound` whose subtree has a word of the first
+    class. A hit is the words from the one to the other.
+    """
+    on_words = adjacent(*pairs)
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        hits = [hit for hit in on_words(records, lexicon) if "rows" not in records[hit[0]]]
+        for number, record in enumerate(records):
+            rows: Sequence[syntax.Word] = record.get("rows", [])
+            for noun in rows:
+                classes = [pair for pair in pairs if in_class(lexicon, pair[1], noun)]
+                modifiers = [
+                    word
+                    for child in syntax.children(rows, noun.word)
+                    if syntax.base(child.relation) in MODIFIERS
+                    for word in syntax.subtree(rows, child.word)
+                ]
+                for word in modifiers:
+                    matched = [pair for pair in classes if in_class(lexicon, pair[0], word)]
+                    if matched:
+                        link = "before" if word.word + 1 == noun.word else "in a modifier of"
+                        why = f"class {matched[0][0]} {link} class {matched[0][1]}"
+                        hits.append((number, *syntax.span_of([word, noun]), why))
         return hits
 
     return find
@@ -2232,8 +2310,17 @@ def rules_of_the_build() -> list[Json]:
             "title": "Inflated stakes",
             "severity": "ban",
             "repair": "State the fact that makes the thing important.",
-            "find": adjacent(("significance", "vague"), ("scope", "trend")),
+            "find": modified(("significance", "vague"), ("scope", "trend")),
             "refines": ["syntax"],
+            "built": ["syntax"],
+        },
+        {
+            "id": "STY-T07",
+            "title": "Vague attribution",
+            "severity": "ban",
+            "repair": "Name the source, or give a citation of it.",
+            "find": vague_attributions,
+            "needs": "syntax",
         },
         {
             "id": "STY-T09",
@@ -4916,6 +5003,83 @@ def frames(annotations: Json | None) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# Two paragraphs for the rules of inflated stakes and of vague attribution. The first
+# sentence has a citation, so its passive is no vague attribution. The second paragraph has
+# no annotation in the case: the rule of inflated stakes reads its words.
+SOURCES = [
+    (
+        "The plan is widely seen as a crucial and lasting moment [@smith2020]. "
+        "Experts say it plays a key role."
+    ),
+    "It plays a key role.",
+]
+SOURCES_DRAFT = Draft("\n\n".join(SOURCES) + "\n", SOURCES, {})
+SOURCES_CITE = SOURCES[0].index("[@smith2020]")
+with_markdown(
+    SOURCES_DRAFT.source,
+    SOURCES,
+    Shape(
+        kinds={},
+        levels={},
+        spans={"p01": [inline("cite", SOURCES_CITE, SOURCES_CITE + len("[@smith2020]"))]},
+        others=[],
+    ),
+)
+SOURCES_STORED = {
+    "s1": {
+        "p01": conllu(
+            [
+                row(1, "The", "DET", 2, "det"),
+                row(2, "plan", "NOUN", 5, "nsubj:pass"),
+                row(3, "is", "AUX", 5, "aux:pass", lemma="be", feats=FINITE),
+                row(4, "widely", "ADV", 5, "advmod"),
+                row(5, "seen", "VERB", 0, "root", lemma="see", feats=PASSIVE_PART),
+                row(6, "as", "ADP", 11, "case"),
+                row(7, "a", "DET", 11, "det"),
+                row(8, "crucial", "ADJ", 11, "amod"),
+                row(9, "and", "CCONJ", 10, "cc"),
+                row(10, "lasting", "ADJ", 8, "conj"),
+                row(11, "moment", "NOUN", 5, "obl"),
+                row(12, ".", "PUNCT", 5, "punct"),
+            ],
+            [
+                row(1, "Experts", "NOUN", 2, "nsubj", lemma="expert"),
+                row(2, "say", "VERB", 0, "root", feats=FINITE),
+                row(3, "it", "PRON", 4, "nsubj"),
+                row(4, "plays", "VERB", 2, "ccomp", lemma="play", feats=FINITE),
+                row(5, "a", "DET", 7, "det"),
+                row(6, "key", "ADJ", 7, "amod"),
+                row(7, "role", "NOUN", 4, "obj"),
+                row(8, ".", "PUNCT", 2, "punct"),
+            ],
+        )
+    }
+}
+SOURCES_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "significance": ["crucial", "key"],
+            "vague": ["role", "moment"],
+            "weasel": [["experts", "say"]],
+            "attribution": ["see"],
+        },
+    }
+}
+
+
+def sources(annotations: Json | None) -> Json:
+    """Return a request of `style_check` for the draft of the stakes and the attributions."""
+    record, _ = layers(SOURCES_DRAFT.source, SOURCES, {})
+    request: Json = {
+        "schema": SCHEMA,
+        "source": SOURCES_DRAFT.source,
+        "blocks": record,
+        "lexicon": SOURCES_LEXICON,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -5108,6 +5272,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "clefts-and-short-claims"): (
             frames(FRAMES_STORED),
             style_check(FRAMES_DRAFT.source, FRAMES, FRAMES_LEXICON, annotations=FRAMES_STORED),
+        ),
+        ("style_check", "stakes-and-attributions"): (
+            sources(SOURCES_STORED),
+            style_check(SOURCES_DRAFT.source, SOURCES, SOURCES_LEXICON, annotations=SOURCES_STORED),
         ),
         ("style_check", "shapes-of-sentences"): (
             shapes(SHAPES_STORED),

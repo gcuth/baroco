@@ -65,7 +65,7 @@ def citations (block : Block) : List Citation :=
     | _ => none
 
 /-- The number of the sentence of a paragraph that has the word with the number `word`. -/
-private def sentenceWith (para : Para) (word : Nat) : Option Nat :=
+def sentenceWith (para : Para) (word : Nat) : Option Nat :=
   para.sentences.findIdx? fun sentence => sentence.start ≤ word && word < sentence.stop
 
 /--
