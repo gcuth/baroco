@@ -90,6 +90,12 @@ To register the server with a client, give the client this command and, if neces
 
 A tool result has a text for the reader and the whole response of the subcommand as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
+## Golden tests
+
+`fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
+
+Each subcommand must have a case with a result and a case with a rejection.
+
 ## Workspace
 
 The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.
