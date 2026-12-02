@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"lexicon.base.trigger.REF\" has the trigger \"The Former\". A trigger is forms in lower case with one space between each two of them. The form \"*\" is any one word, and it is not the first form."
+  }
+}

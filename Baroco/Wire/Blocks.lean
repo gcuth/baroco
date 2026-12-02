@@ -82,14 +82,6 @@ private def otherKinds : List String := ["code", "comment", "unsupported"]
 private def markKinds : List String :=
   ["marker", "emph", "strong", "link", "code", "cite", "note", "math", "comment"]
 
-/-- A list of names for a message: `"a", "b" or "c"`. -/
-private def alternatives (names : List String) : String :=
-  let quoted := names.map fun name => s!"\"{name}\""
-  match quoted.reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} or {last}"
-
 /-- A block of a record before it is compared with the source. -/
 private structure Stored where
   /-- The place of the block in the record. -/

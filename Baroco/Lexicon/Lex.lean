@@ -1,3 +1,4 @@
+import Baroco.Lexicon.Trigger
 import Baroco.Source.Token
 
 /-!
@@ -25,6 +26,9 @@ lists the drops.
 
 The lexicon also gives a register to a word: `technical`, `proper`, `rare` or
 `plain`. A document can name the reader who decided a register.
+
+The lexicon holds the triggers too: the forms that raise an obligation
+(`Baroco.Lexicon.Trigger`).
 -/
 
 namespace Baroco
@@ -87,6 +91,8 @@ structure Lexicon where
   /-- Who added a member to a class: the class, the member and the name of the reader, for
   each member that a reader added. -/
   added : List (String × Member × String) := []
+  /-- The triggers: the forms that raise an obligation. -/
+  triggers : List Trigger := []
   deriving DecidableEq, Repr
 
 namespace Lexicon
@@ -165,7 +171,9 @@ The later lexicon `addition` adds classes and members, replaces the register
 of a word, and adds drops. A dropped member is in no class of the result, also
 when the later lexicon adds it again. With the register of a word, the later
 lexicon also replaces who decided it. The readers who added members are those
-of both, with those of the later lexicon first.
+of both, with those of the later lexicon first. The later lexicon replaces a
+trigger of the same kind with the same forms, and its other triggers come
+after those of the earlier lexicon.
 -/
 def merge (lexicon addition : Lexicon) : Lexicon :=
   let drops := lexicon.drops ++ addition.drops.filter (!lexicon.drops.contains ·)
@@ -177,7 +185,10 @@ def merge (lexicon addition : Lexicon) : Lexicon :=
     drops
     decided := addition.decided ++
       lexicon.decided.filter fun (form, _) => !addition.register.any (·.1 == form)
-    added := addition.added ++ lexicon.added }
+    added := addition.added ++ lexicon.added
+    triggers :=
+      (lexicon.triggers.filter fun trigger => !addition.triggers.any fun later =>
+        later.kind == trigger.kind && later.forms == trigger.forms) ++ addition.triggers }
 
 end Lexicon
 

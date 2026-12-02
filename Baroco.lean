@@ -13,6 +13,8 @@ import Baroco.Command.Words
 import Baroco.Counted
 import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
+import Baroco.Lexicon.Trigger
+import Baroco.Oblig.Kind
 import Baroco.Report.Finding
 import Baroco.Report.Render
 import Baroco.Report.Source

@@ -16,8 +16,8 @@ FILES = sorted((REPO / "lexicon").glob("*.json"))
 
 
 def test_base_and_house_lexicon_exist() -> None:
-    """The repository has the base lexicon and the house lexicon."""
-    assert {"base.json", "house.json"} <= {path.name for path in FILES}
+    """The repository has the base lexicon, the starting triggers and the house lexicon."""
+    assert {"base.json", "house.json", "triggers.json"} <= {path.name for path in FILES}
 
 
 @pytest.mark.parametrize("path", FILES, ids=[path.name for path in FILES])
@@ -117,3 +117,96 @@ def test_base_lexicon_has_the_classes_of_the_rule_catalogue() -> None:
         "sincerity", "stock", "suspense", "throat", "trend", "vague", "weasel",
     }  # fmt: skip
     assert named <= set(BASE["cls"])
+
+
+# ---------------------------------------------------------------- the starting triggers
+
+TRIGGERS = json.loads((REPO / "lexicon" / "triggers.json").read_text(encoding="utf-8"))["trigger"]
+
+APPENDIX_B = {
+    "CONN": (
+        "therefore, thus, hence, so, consequently, accordingly, it follows that, "
+        "which shows that, this means that, because, since, for, as, given that, in view of, "
+        "if, unless, only if, provided that, whether, otherwise, but, however, yet, although, "
+        "though, whereas, while, nevertheless, still, even if, on the other hand, then, "
+        "moreover, furthermore, also, that is, in other words, for example, before, after, until"
+    ),
+    "REF": (
+        "he, him, his, she, her, hers, it, its, they, them, their, theirs, himself, herself, "
+        "itself, themselves, this, these, those, such, the former, the latter, that, one"
+    ),
+    "ATTR": (
+        "according to, argues, claims, holds, maintains, thinks, believes, suggests, objects, "
+        "replies, on this view, on * 's account, one might think, it is often said, the thought is"
+    ),
+    "STANCE": (
+        "surely, clearly, obviously, evidently, plainly, certainly, of course, no doubt, perhaps, "
+        "presumably, seems, appears, apparently, arguably"
+    ),
+    "PROM": (
+        "i will argue, i shall argue, i will show, below, in what follows, as we shall see, "
+        "in section, later"
+    ),
+    "BACK": "above, as argued, as noted, as we saw, recall, earlier, to repeat",
+}
+"""The starting triggers of the specification, appendix B, for the kinds of this build."""
+
+NARROW = {
+    ("CONN", "for"): ["SCONJ", "CCONJ"],
+    ("CONN", "as"): ["SCONJ", "CCONJ"],
+    ("CONN", "before"): ["SCONJ", "CCONJ"],
+    ("CONN", "after"): ["SCONJ", "CCONJ"],
+    ("CONN", "until"): ["SCONJ", "CCONJ"],
+    ("REF", "that"): ["PRON", "DET"],
+    ("REF", "one"): ["PRON"],
+}
+"""The narrow forms of appendix B, each with the parts of speech that raise an obligation."""
+
+
+def test_triggers_file_has_the_triggers_of_the_appendix() -> None:
+    """The file has each trigger of appendix B for each kind of this build, and no other."""
+    assert {kind: sorted(forms) for kind, forms in TRIGGERS.items()} == {
+        kind: sorted(forms.split(", ")) for kind, forms in APPENDIX_B.items()
+    }
+
+
+def test_triggers_file_marks_the_narrow_forms() -> None:
+    """The narrow forms of appendix B, and no other form, name parts of speech."""
+    narrow = {
+        (kind, form): properties["narrow"]
+        for kind, forms in TRIGGERS.items()
+        for form, properties in forms.items()
+        if "narrow" in properties
+    }
+    assert narrow == NARROW
+
+
+def test_each_connective_names_the_relations_that_it_can_signal() -> None:
+    """A trigger of the kind `CONN` has one relation or more, and `none` is not one of them."""
+    for form, properties in TRIGGERS["CONN"].items():
+        assert properties["types"], form
+        assert "none" not in properties["types"], form
+    assert TRIGGERS["CONN"]["since"]["types"] == ["inference", "explanation", "temporal"]
+    assert TRIGGERS["CONN"]["therefore"]["types"] == ["inference"]
+
+
+@pytest.mark.anyio
+async def test_each_trigger_is_what_the_tokenizer_gives() -> None:
+    """The forms of a trigger are the words of its text, so the trigger can match a text."""
+    texts = [
+        form.replace("*", "kant").replace(" 's", "'s")
+        for forms in TRIGGERS.values()
+        for form in forms
+    ]
+    lexicon: dict[str, JSON] = {"base": {"schema": "baroco/0.1", "cls": {}}}
+    response: dict[str, Any] = await procs.call(
+        BINARY,
+        "doc_open",
+        {"text": "\n\n".join(f"x {text}" for text in texts), "lexicon": lexicon},
+        timeout=60,
+    )
+    tokenized = [
+        " ".join(word["form"] for word in response["records"][f"{block['id']}.words"]["words"][1:])
+        for block in response["records"]["blocks"]["blocks"]
+    ]
+    assert tokenized == [text.replace("kant's", "kant 's") for text in texts]

@@ -138,6 +138,10 @@ VERSION = "{{version}}"
 SHOWN = ("id", "pack", "title", "severity", "budget")
 """The fields of a rule of the catalogue that a response has."""
 LAYERS = ("words", "syntax", "reading", "markdown")
+LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
+"""The lexicon documents of a request, in the order in which they merge."""
+TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK")
+"""The kinds of obligation with trigger forms, in the order of the specification."""
 PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
 """The packs, in the order of the specification."""
 PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
@@ -649,8 +653,21 @@ def recorded(found: list[Json], log: list[Json]) -> tuple[list[Json], list[Json]
 
 
 def documents_of(lexicon: Json) -> list[Json]:
-    """Return the documents of a lexicon that exist, in the order base, house, local."""
-    return [lexicon[name] for name in ("base", "house", "local") if lexicon.get(name) is not None]
+    """Return the documents of a lexicon that exist, in the order in which they merge."""
+    return [lexicon[name] for name in LEXICON_DOCUMENTS if lexicon.get(name) is not None]
+
+
+def triggers_of(lexicon: Json) -> Json:
+    """Return the triggers of a lexicon: for each kind, for each trigger, its properties.
+
+    A later document replaces a trigger of the same kind with the same forms.
+    The kinds are in the order of the specification.
+    """
+    merged: dict[str, Json] = {}
+    for document in documents_of(lexicon):
+        for kind, entries in document.get("trigger", {}).items():
+            merged[kind] = merged.get(kind, {}) | entries
+    return {kind: merged[kind] for kind in TRIGGER_KINDS if merged.get(kind)}
 
 
 def drops_of(lexicon: Json) -> list[Json]:
@@ -3279,6 +3296,9 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
                 f"{member_text(drop['member'])} from {drop['cls']}" for drop in drops
             )
             lines.append(f"Drops: {listed}.")
+        counts_of = [f"{kind} {len(entries)}" for kind, entries in triggers_of(lexicon).items()]
+        if counts_of:
+            lines.append(f"Triggers: {', '.join(counts_of)}.")
     else:
         members = members_of(lexicon, cls)
         lines = [
@@ -3291,6 +3311,7 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
         "classes": {name: members_of(lexicon, name) for name in ([cls] if cls else names)},
         "register": registers,
         "drops": drops,
+        "triggers": triggers_of(lexicon),
         "text": "\n".join(lines),
     }
 
@@ -4329,6 +4350,31 @@ MIXED: Json = {
         "cls": {"stock": [["it", "does", "n't"], "leverage/VERB", "naïve"], "hype": ["robust/ADJ"]},
     }
 }
+# A lexicon with triggers in three documents. The house document makes a trigger of the base
+# document narrow, and the document of the starting triggers adds two kinds.
+TRIGGERED: Json = {
+    "base": {"schema": SCHEMA, "cls": {}, "trigger": {"REF": {"it": {}, "she": {}}}},
+    "triggers": {
+        "schema": SCHEMA,
+        "cls": {},
+        "trigger": {
+            "CONN": {
+                "only if": {"types": ["condition"]},
+                "for": {"types": ["inference", "explanation"], "narrow": ["SCONJ", "CCONJ"]},
+            },
+            "ATTR": {"on * 's account": {}},
+        },
+    },
+    "house": {"schema": SCHEMA, "cls": {}, "trigger": {"REF": {"it": {"narrow": ["PRON"]}}}},
+}
+
+
+def with_trigger(trigger: Json) -> Json:
+    """Return a request of `lexicon` for the operation `get`, with triggers in the base document."""
+    base = {"schema": SCHEMA, "cls": {}, "trigger": trigger}
+    return {"schema": SCHEMA, "op": "get", "lexicon": {"base": base}}
+
+
 # A text with a hit of each rule that reads a pattern of words, and with the words of each
 # pattern in places where they give no hit.
 PATTERNS = (
@@ -5897,6 +5943,35 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("lexicon", "get-one-class"): (
             {"schema": SCHEMA, "op": "get", "lexicon": MIXED, "cls": "stock"},
             lexicon_get(MIXED, "stock"),
+        ),
+        ("lexicon", "get-triggers"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": TRIGGERED},
+            lexicon_get(TRIGGERED),
+        ),
+        ("lexicon", "trigger-of-a-kind-with-no-trigger"): (
+            with_trigger({"UNIT": {"it": {}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK.",
+            ),
+        ),
+        ("lexicon", "trigger-that-is-no-key"): (
+            with_trigger({"REF": {"The Former": {}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.REF" has the trigger "The Former". A trigger is '
+                "forms in lower case with one space between each two of them. The form "
+                '"*" is any one word, and it is not the first form.',
+            ),
+        ),
+        ("lexicon", "trigger-with-relations-of-another-kind"): (
+            with_trigger({"REF": {"it": {"types": ["inference"]}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.REF.it.types" is for a trigger of the kind CONN '
+                "only.",
+            ),
         ),
         ("lexicon", "unknown-class"): (
             {"schema": SCHEMA, "op": "get", "lexicon": MIXED, "cls": "buzz"},

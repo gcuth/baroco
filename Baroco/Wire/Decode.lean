@@ -44,6 +44,14 @@ private def quoted (names : List String) : String :=
 private def subject (path : String) : String :=
   if path.isEmpty then "The request" else s!"The value at \"{path}\""
 
+/-- A list of names for a message: `"a", "b" or "c"`. -/
+def alternatives (names : List String) : String :=
+  let quoted := names.map fun name => s!"\"{name}\""
+  match quoted.reverse with
+  | [] => ""
+  | [only] => only
+  | last :: before => s!"{", ".intercalate before.reverse} or {last}"
+
 /-- Reject the value at a cursor: the value must be `expected`. -/
 def Cursor.mustBe {α : Type} (cursor : Cursor) (expected : String) : Decoded α :=
   throw <| badRequest <|

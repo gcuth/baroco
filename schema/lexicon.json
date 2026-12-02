@@ -101,6 +101,10 @@
           }
         }
       }
+    },
+    "trigger": {
+      "$ref": "#/$defs/triggers",
+      "description": "The triggers of the document. A later document replaces a trigger of the same kind with the same forms."
     }
   },
   "$defs": {
@@ -155,6 +159,262 @@
           }
         }
       ]
+    },
+    "triggers": {
+      "description": "Triggers: for a kind of obligation, the forms that raise it, each with its properties. A trigger is forms in lower case with one space between each two of them. The form `*` is any one word, and it is not the first form.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "REF": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "CONN": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "types": {
+                "description": "For a trigger of the kind `CONN`: the relations that the connective can signal.",
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "inference",
+                    "explanation",
+                    "condition",
+                    "concession",
+                    "contrast",
+                    "temporal",
+                    "purpose",
+                    "elaboration",
+                    "instance",
+                    "restatement",
+                    "alternative",
+                    "addition",
+                    "none"
+                  ]
+                }
+              },
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "ATTR": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "STANCE": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "PROM": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "BACK": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

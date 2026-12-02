@@ -259,13 +259,14 @@ def test_missing_record_is_refused(tmp_path: Path) -> None:
 # ---------------------------------------------------------------- lexicon
 
 
-def test_load_lexicon_reads_the_three_documents(tmp_path: Path) -> None:
-    """The base and house documents are in one directory; the local one is in the workspace."""
+def test_load_lexicon_reads_the_four_documents(tmp_path: Path) -> None:
+    """Three documents are in one directory, and the local document is in the workspace."""
     shared, root = tmp_path / "lexicon", tmp_path / ".baroco"
     (root / "lexicon").mkdir(parents=True)
     shared.mkdir()
     for path, word in (
         (shared / "base.json", "delve"),
+        (shared / "triggers.json", "trigger"),
         (shared / "house.json", "robust"),
         (root / "lexicon" / "local.json", "naïve"),
     ):
@@ -273,6 +274,7 @@ def test_load_lexicon_reads_the_three_documents(tmp_path: Path) -> None:
     lexicon = store.load_lexicon(shared, root)
     assert {name: document["cls"]["stock"] for name, document in lexicon.items()} == {  # type: ignore[index, call-overload]
         "base": ["delve"],
+        "triggers": ["trigger"],
         "house": ["robust"],
         "local": ["naïve"],
     }
@@ -283,6 +285,7 @@ def test_load_lexicon_gives_none_for_a_document_that_does_not_exist(tmp_path: Pa
     (tmp_path / "base.json").write_text('{"schema": "baroco/0.1", "cls": {}}', "utf-8")
     assert store.load_lexicon(tmp_path, tmp_path / ".baroco") == {
         "base": {"schema": "baroco/0.1", "cls": {}},
+        "triggers": None,
         "house": None,
         "local": None,
     }

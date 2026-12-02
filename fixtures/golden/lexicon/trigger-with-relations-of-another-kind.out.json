@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"lexicon.base.trigger.REF.it.types\" is for a trigger of the kind CONN only."
+  }
+}

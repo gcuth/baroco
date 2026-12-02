@@ -22,7 +22,11 @@ def lexicon : Json :=
   Json.mkObj [
     ("base", document [("cls", Json.mkObj [
       ("stock", Json.arr #["delve", "robust", Json.arr #["it", "is", "worth", "noting"]]),
-      ("hype", Json.arr #["leverage/VERB"])])]),
+      ("hype", Json.arr #["leverage/VERB"])]),
+      ("trigger", Json.mkObj [
+        ("REF", Json.mkObj [("it", Json.mkObj []),
+                            ("that", Json.mkObj [("narrow", Json.arr #["PRON", "DET"])])]),
+        ("CONN", Json.mkObj [("only if", Json.mkObj [("types", Json.arr #["condition"])])])])]),
     ("house", document [("cls", Json.mkObj [("stock", Json.arr #["utilize", "delve"])]),
       ("register", Json.mkObj [("kant", "proper")])]),
     ("local", document [("cls", Json.mkObj [("term", Json.arr #["supervenience"])]),
@@ -61,6 +65,10 @@ def code (response : Json) : Option String :=
 #guard field (respond [("op", "get")]) "drops" =
   some "[{\"cls\":\"stock\",\"member\":\"robust\"}]"
 #guard field (respond [("op", "get")]) "op" = some "\"get\""
+-- The triggers of the lexicon, by kind and by form.
+#guard field (respond [("op", "get")]) "triggers" =
+  some ("{\"CONN\":{\"only if\":{\"types\":[\"condition\"]}}," ++
+        "\"REF\":{\"it\":{},\"that\":{\"narrow\":[\"PRON\",\"DET\"]}}}")
 -- The text has one line for each class, in the order of the names.
 #guard lines (respond [("op", "get")]) =
   ["The lexicon has 3 classes, 2 registers and 1 drop.",
@@ -68,7 +76,8 @@ def code (response : Json) : Option String :=
    "stock: 3 members",
    "term: 1 member",
    "Registers: kant (plain), supervenience (technical).",
-   "Drops: robust from stock."]
+   "Drops: robust from stock.",
+   "Triggers: REF 2, CONN 1."]
 
 -- With the name of a class, the response has this class only, and the text has its members.
 #guard field (respond [("op", "get"), ("cls", "stock")]) "classes" =

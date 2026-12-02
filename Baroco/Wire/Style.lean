@@ -347,14 +347,6 @@ def StyleRun.lines (run : StyleRun) : List String := (run.response run.current).
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def StyleRun.fields (run : StyleRun) : List (String × Json) := (run.response run.current).2
 
-/-- A list of names for a message: `"a", "b" or "c"`. -/
-private def alternatives (names : List String) : String :=
-  let quoted := names.map fun name => s!"\"{name}\""
-  match quoted.reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} or {last}"
-
 /-- The packs in the field `packs` of a request, in the order of the catalogue. A request
 with no field `packs` names each pack. -/
 def Fields.packs (fields : Fields) : Decoded (List Pack) :=

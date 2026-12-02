@@ -7,11 +7,16 @@ import Baroco.Wire.Reader
 /-!
 # Lexicon documents in a request
 
-A request carries the lexicon in the field `lexicon`, as three documents:
-`base` (required), `house` and `local` (optional). `schema/lexicon.json`
-describes one document. The MCP server reads the documents from
-`lexicon/base.json`, `lexicon/house.json` and the local lexicon of the
-workspace, and does not read their content.
+A request carries the lexicon in the field `lexicon`, as four documents:
+`base` (required), `triggers`, `house` and `local` (optional). They merge in
+this order. `schema/lexicon.json` describes one document. The MCP server
+reads the documents from `lexicon/base.json`, `lexicon/triggers.json`,
+`lexicon/house.json` and the local lexicon of the workspace, and does not
+read their content.
+
+A document can hold triggers in the field `trigger`: for a kind of
+obligation, for a trigger, its properties. The document `triggers` holds the
+starting triggers of the specification, appendix B.
 
 A document can also hold the settings of the owner for style rules, in the
 field `rules`: the severity, the budget, and the switch `off`.
@@ -122,6 +127,79 @@ private def adders (classes : List (String × List Member)) (cursor : Cursor) :
     pure found.flatten
   | _ => cursor.mustBe "an object"
 
+/-- The forms of a trigger in the text of its key: forms with one space between each two of
+them. Each is a form as the lexicon writes it, or `*` for any one word, which is not the
+first form. -/
+private def triggerForms (text : String) : Option (List String) :=
+  let forms := text.splitOn " "
+  if forms.head? != some Trigger.anyWord &&
+      forms.all (fun part => part == Trigger.anyWord || isForm part) then some forms
+  else none
+
+/-- The trigger of the kind `kind` with the key `text` and the properties at a cursor: for a
+connective, the relations that it can signal in the field `types`; for a narrow trigger, its
+parts of speech in the field `narrow`. -/
+private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
+    (cursor : Cursor) : Decoded Trigger := do
+  let fields ← cursor.object ["types", "narrow"]
+  let types ← match fields.optional "types" with
+    | none => pure []
+    | some typesCursor => do
+      unless kind == .conn do
+        throw <| badRequest <|
+          s!"The field \"{typesCursor.path}\" is for a trigger of the kind CONN only."
+      (← typesCursor.array).mapM fun item => do
+        let some link := Oblig.Link.parse (← item.string)
+          | item.mustBe s!"a relation: {alternatives (Oblig.Link.all.map (·.name))}"
+        pure link
+  let narrow ← match fields.optional "narrow" with
+    | none => pure []
+    | some narrowCursor => do
+      let items ← narrowCursor.array
+      if items.isEmpty then
+        narrowCursor.mustBe s!"a list of one part of speech or more for the trigger \"{text}\""
+      items.mapM fun item => do
+        let some upos := Syntax.Upos.parse (← item.string)
+          | item.mustBe "a part of speech of Universal Dependencies, such as \"PRON\""
+        pure upos
+  pure { kind, forms, types, narrow }
+
+/-- The triggers in the object at a cursor: for each kind, for each trigger, its
+properties. -/
+private def triggers (cursor : Cursor) : Decoded (List Trigger) :=
+  match cursor.value with
+  | .obj kinds => do
+    let found ← kinds.toList.mapM fun (name, value) => do
+      let withTriggers := (Oblig.Kind.all.filter (·.hasTriggers)).map (·.name)
+      let some kind := (Oblig.Kind.parse name).filter (·.hasTriggers)
+        | throw <| badRequest <|
+            s!"The field \"{cursor.path}\" has the kind \"{name}\". The kinds with triggers " ++
+            s!"are: {", ".intercalate withTriggers}."
+      let place : Cursor := { path := s!"{cursor.path}.{name}", value }
+      match value with
+      | .obj entries => entries.toList.mapM fun (text, properties) => do
+          let some forms := triggerForms text
+            | throw <| badRequest <|
+                s!"The field \"{place.path}\" has the trigger \"{text}\". A trigger is forms " ++
+                "in lower case with one space between each two of them. The form \"*\" is " ++
+                "any one word, and it is not the first form."
+          trigger kind text forms { path := s!"{place.path}.{text}", value := properties }
+      | _ => place.mustBe "an object"
+    pure found.flatten
+  | _ => cursor.mustBe "an object"
+
+/-- The JSON form of some triggers: for each kind, for each trigger, its properties. -/
+def triggersJson (all : List Trigger) : Lean.Json :=
+  Lean.Json.mkObj <| Oblig.Kind.all.filterMap fun kind =>
+    match all.filter (·.kind == kind) with
+    | [] => none
+    | found => some (kind.name, Lean.Json.mkObj <| found.map fun item =>
+        (item.text, Lean.Json.mkObj <|
+          (if item.types.isEmpty then [] else
+            [("types", Lean.Json.arr (item.types.map fun link => (link.name : Lean.Json)).toArray)]) ++
+          (if item.narrow.isEmpty then [] else
+            [("narrow", Lean.Json.arr (item.narrow.map fun upos => (upos.name : Lean.Json)).toArray)])))
+
 /-- The JSON form of a member of a class. -/
 def memberJson : Member → Lean.Json
   | .form form => form
@@ -136,7 +214,8 @@ def undecidedJson (words : List Undecided) : Lean.Json :=
 
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
-  let fields ← cursor.object ["schema", "cls", "added", "register", "decided", "drop", "rules"]
+  let fields ← cursor.object
+    ["schema", "cls", "added", "register", "decided", "drop", "rules", "trigger"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
@@ -156,14 +235,20 @@ def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
     decided := ← match fields.optional "decided" with
       | some decided => deciders (register.map (·.1)) decided
       | none => pure []
-    drops := dropped.flatMap fun (name, members) => members.map (name, ·) }
+    drops := dropped.flatMap fun (name, members) => members.map (name, ·)
+    triggers := ← match fields.optional "trigger" with
+      | some found => triggers found
+      | none => pure [] }
 
-/-- The lexicon in the field `lexicon` of a request: the documents `base`, `house` and
-`local`, merged in this order. -/
+/-- The names of the lexicon documents of a request, in the order in which they merge. -/
+def lexiconDocuments : List String := ["base", "triggers", "house", "local"]
+
+/-- The lexicon in the field `lexicon` of a request: the documents `base`, `triggers`,
+`house` and `local`, merged in this order. -/
 def Fields.lexicon (fields : Fields) : Decoded Lexicon := do
-  let documents ← (← fields.required "lexicon").object ["base", "house", "local"]
+  let documents ← (← fields.required "lexicon").object lexiconDocuments
   let base ← (← documents.required "base").lexiconDocument
-  let additions ← ["house", "local"].filterMapM fun name =>
+  let additions ← (lexiconDocuments.drop 1).filterMapM fun name =>
     (documents.optional name).mapM (·.lexiconDocument)
   pure (additions.foldl Lexicon.merge (Lexicon.empty.merge base))
 
@@ -242,7 +327,7 @@ private def documentSettings (known : List String) (cursor : Cursor) : Decoded S
 documents of a request. A later document replaces the fields that it gives. -/
 def Fields.settings (fields : Fields) (known : List String) : Decoded Style.Settings := do
   let documents ← (← fields.required "lexicon").anyObject
-  let each ← ["base", "house", "local"].filterMapM fun name =>
+  let each ← lexiconDocuments.filterMapM fun name =>
     (documents.optional name).mapM (documentSettings known)
   pure (each.foldl Style.mergeSettings [])
 

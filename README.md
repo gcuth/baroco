@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: the lexicon has the triggers that raise obligations.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -23,7 +23,8 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `Baroco/` | the Lean library: every check |
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
-| `Baroco/Lexicon/` | word classes as data |
+| `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
+| `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
@@ -33,7 +34,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves |
-| `lexicon/` | the base lexicon, the house lexicon and the list of common words |
+| `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `scripts/` | the check script and the version script |
@@ -207,7 +208,7 @@ The new version takes the findings log of the version before it. The quoted word
 
 ## Lexicon
 
-A word class is data. `lexicon/base.json` holds the closed classes for every text; `lexicon/NOTICE.md` names its sources. `lexicon/house.json` holds the additions of the owner. The local lexicon of a workspace holds the decisions for that workspace. The three documents merge in this order, and a later document only adds. A member of a class is one of three kinds:
+A word class is data. `lexicon/base.json` holds the closed classes for every text; `lexicon/NOTICE.md` names its sources. `lexicon/house.json` holds the additions of the owner. The local lexicon of a workspace holds the decisions for that workspace. `lexicon/triggers.json` holds the starting triggers. The four documents merge in the order base, triggers, house, local, and a later document only adds. A member of a class is one of three kinds:
 
 | Kind | Example | Use |
 |---|---|---|
@@ -223,7 +224,26 @@ A later document removes a member from a class only with `drop`: `{"drop": {"sto
 
 `register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives. The field `decided` names the reader who decided a register of the document, and the field `added` names the reader who added a member to a class of the document.
 
-A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
+A request carries the four documents in the field `lexicon`, with the names `base`, `triggers`, `house` and `local`. Only the base document is necessary.
+
+A trigger is a form, or forms that follow each other, that raise an obligation: a question that the server puts to the reader of a text, such as "what does `it` refer to?". A lexicon document holds triggers in the field `trigger`, by the kind of obligation:
+
+```json
+{"schema": "baroco/0.1", "cls": {},
+ "trigger": {"CONN": {"therefore": {"types": ["inference"]},
+                      "since": {"types": ["inference", "explanation", "temporal"]},
+                      "for": {"types": ["inference", "explanation"], "narrow": ["SCONJ", "CCONJ"]}},
+             "REF": {"it": {}, "the former": {}, "that": {"narrow": ["PRON", "DET"]}},
+             "ATTR": {"on * 's account": {}}}}
+```
+
+- The kinds with triggers in this build are `REF`, `CONN`, `ATTR`, `STANCE`, `PROM` and `BACK`. `lexicon/triggers.json` has the starting triggers of the specification, appendix B, for these kinds.
+- A trigger is forms in lower case with one space between each two of them, as the tokenizer gives them: `kant's` is the two words `kant` and `'s`. The form `*` is any one word with a letter or a digit, and it is not the first form.
+- A trigger of the kind `CONN` names the relations that the connective can signal, in the field `types`. The relations are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`.
+- A narrow trigger names parts of speech in the field `narrow`. Most uses of such a form raise no question: `that` is mostly no pronoun, and `for` is mostly a preposition. A narrow trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.
+- A later document replaces a trigger of the same kind with the same forms.
+
+`lexicon` with the operation `get` gives the triggers of the merged lexicon in the field `triggers`. The obligations that the triggers raise are the work of milestone M3.
 
 `lexicon/common-words.txt` holds the forms that each reader knows: about 69,000 keys, one on each line. It comes from the word lists of SCOWL up to the size 50, the size of a medium dictionary, with the spellings of each region; `lexicon/NOTICE.md` names the version and the changes. A word of a draft that is not in the list needs a register in the local lexicon. The list is the same for each text, and no tool changes it.
 

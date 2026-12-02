@@ -216,7 +216,7 @@ def memberRule (path : String) : String :=
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
           "Its fields are: \"schema\", \"cls\", \"added\", \"register\", \"decided\", " ++
-          "\"drop\", \"rules\".")
+          "\"drop\", \"rules\", \"trigger\".")
 
 /-! ## Settings of the owner for style rules -/
 
@@ -336,5 +336,76 @@ def withAdded (added : String) : String :=
     : Lexicon).merge { classes := [("animate", ["lead"])],
                        added := [("animate", .form "lead", "b2")] }).added =
   [("animate", .form "lead", "b2"), ("animate", .form "argue", "b1")]
+
+/-! ## Triggers -/
+
+/-- A lexicon document with the field `trigger` that has the JSON text `trigger`. -/
+def withTriggers (trigger : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"trigger\": " ++ trigger ++ "}"
+
+/-- The kind, the text, the relations and the parts of speech of each trigger of the lexicon
+of a request. -/
+def triggersOf (text : String) :
+    Except String (List (String × String × List String × List String)) :=
+  (decode text).map fun lexicon => lexicon.triggers.map fun trigger =>
+    (trigger.kind.name, trigger.text, trigger.types.map (·.name), trigger.narrow.map (·.name))
+
+-- A trigger is a form, or forms with a space between each two of them. A connective names
+-- the relations that it can signal, and a narrow trigger names its parts of speech.
+#guard triggersOf (request (withTriggers
+    ("{\"CONN\": {\"it follows that\": {\"types\": [\"inference\"]}, " ++
+     "\"for\": {\"types\": [\"inference\", \"explanation\"], \"narrow\": [\"SCONJ\", \"CCONJ\"]}}, " ++
+     "\"REF\": {\"it\": {}, \"that\": {\"narrow\": [\"PRON\"]}}, " ++
+     "\"ATTR\": {\"on * 's account\": {}}}")) "null" "null") =
+  .ok [("ATTR", "on * 's account", [], []),
+       ("CONN", "for", ["inference", "explanation"], ["SCONJ", "CCONJ"]),
+       ("CONN", "it follows that", ["inference"], []),
+       ("REF", "it", [], []), ("REF", "that", [], ["PRON"])]
+#guard triggersOf (request (document "") "null" "null") = .ok []
+-- A later document replaces a trigger and adds triggers.
+#guard triggersOf (request (withTriggers "{\"REF\": {\"it\": {}, \"one\": {}}}")
+    (withTriggers "{\"REF\": {\"one\": {\"narrow\": [\"PRON\"]}, \"she\": {}}}") "null") =
+  .ok [("REF", "it", [], []), ("REF", "one", [], ["PRON"]), ("REF", "she", [], [])]
+-- The kind is a kind that has trigger forms.
+#guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
+  .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
+          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK.")
+#guard (triggersOf (request (withTriggers "{\"SCOPE\": {}}") "null" "null")).isOk = false
+-- A form of a trigger is a key, and the form `*` is not the first form.
+#guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =
+  .error ("The field \"lexicon.base.trigger.REF\" has the trigger \"It\". A trigger is " ++
+          "forms in lower case with one space between each two of them. The form \"*\" is " ++
+          "any one word, and it is not the first form.")
+#guard (triggersOf (request (withTriggers "{\"REF\": {\"* former\": {}}}") "null" "null")).isOk
+  = false
+#guard (triggersOf (request (withTriggers "{\"REF\": {\"the  former\": {}}}") "null" "null")).isOk
+  = false
+#guard (triggersOf (request (withTriggers "{\"REF\": {\"\": {}}}") "null" "null")).isOk = false
+-- Only a connective has relations, and each is a relation of the closed list.
+#guard triggersOf (request (withTriggers "{\"REF\": {\"it\": {\"types\": [\"inference\"]}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.REF.it.types\" is for a trigger of the kind CONN " ++
+          "only.")
+#guard triggersOf (request (withTriggers "{\"CONN\": {\"so\": {\"types\": [\"reason\"]}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.CONN.so.types[0]\" must be a relation: " ++
+          "\"inference\", \"explanation\", \"condition\", \"concession\", \"contrast\", " ++
+          "\"temporal\", \"purpose\", \"elaboration\", \"instance\", \"restatement\", " ++
+          "\"alternative\", \"addition\" or \"none\".")
+-- The parts of speech of a narrow trigger are tags of Universal Dependencies: one or more.
+#guard triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"narrow\": [\"PRN\"]}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.REF.that.narrow[0]\" must be a part of speech of " ++
+          "Universal Dependencies, such as \"PRON\".")
+#guard (triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"narrow\": []}}}") "null"
+    "null")).isOk = false
+#guard (triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"weak\": true}}}") "null"
+    "null")).isOk = false
+-- A request can have the document `triggers`, after the base document.
+#guard (decode ("{\"lexicon\": {\"base\": " ++ withTriggers "{\"REF\": {\"it\": {}}}" ++
+    ", \"triggers\": " ++ withTriggers "{\"REF\": {\"it\": {\"narrow\": [\"PRON\"]}}}" ++
+    ", \"house\": " ++ withTriggers "{\"REF\": {\"she\": {}}}" ++ "}}")).map
+    (·.triggers.map fun trigger => (trigger.text, trigger.isNarrow)) =
+  .ok [("it", true), ("she", false)]
 
 end BarocoTest.Lexicon.Lex

@@ -394,12 +394,13 @@ def load_layers(root: Path, handle: str) -> dict[str, JSON]:
 
 
 def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
-    """Return the field `lexicon` of a request: the three lexicon documents.
+    """Return the field `lexicon` of a request: the four lexicon documents.
 
-    `base` is `base.json` in `lexicon_dir`, `house` is `house.json` in the same
-    directory, and `local` is `lexicon/local.json` in the workspace `root`. A
-    house document or a local document that does not exist is `None`. This
-    function does not read the content of a document.
+    `base` is `base.json` in `lexicon_dir`, `triggers` is `triggers.json` and
+    `house` is `house.json` in the same directory, and `local` is
+    `lexicon/local.json` in the workspace `root`. A document other than the
+    base document that does not exist is `None`. This function does not read
+    the content of a document.
 
     Raises:
         StoreError: The base lexicon does not exist.
@@ -407,6 +408,7 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
     """
     paths = {
         "base": lexicon_dir / "base.json",
+        "triggers": lexicon_dir / "triggers.json",
         "house": lexicon_dir / "house.json",
         "local": root / "lexicon" / "local.json",
     }

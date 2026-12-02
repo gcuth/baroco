@@ -325,13 +325,18 @@ async def test_words_refuses_a_handle_that_the_workspace_does_not_have(
 async def test_doc_open_and_style_check_send_the_lexicon(
     stub: Stub, workspace: Path, tmp_path: Path
 ) -> None:
-    """The request has the three lexicon documents; the server does not read their content."""
+    """The request has the four lexicon documents; the server does not read their content."""
     shared = tmp_path / "lexicon"
     shared.mkdir()
     (shared / "base.json").write_text('{"anything": 1}', encoding="utf-8")
     (workspace / "lexicon").mkdir(parents=True)
     (workspace / "lexicon" / "local.json").write_text('{"local": true}', encoding="utf-8")
-    expected = {"base": {"anything": 1}, "house": None, "local": {"local": True}}
+    expected = {
+        "base": {"anything": 1},
+        "triggers": None,
+        "house": None,
+        "local": {"local": True},
+    }
     async with Client(server.build_server(settings(stub(OPEN), workspace, shared))) as client:
         opened = await client.call_tool("doc_open", {"text": "A b."})
     async with Client(server.build_server(settings(stub(ECHO), workspace, shared))) as client:

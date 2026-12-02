@@ -18,6 +18,8 @@ Changes for this project:
 - The class `denial` holds the words that open a denial (`STY-S02`). The class `ordinal` holds the words that open a point of a list (`STY-P03`), with `finally` and `lastly`.
 - The two classes `estimative-first` and `estimative-second` hold the two columns of terms of the estimative scale of ICD 203.
 
+`triggers.json` holds the starting triggers: the forms that raise an obligation. They are the triggers of the specification of this project (`docs/SPEC.md`, appendix B) for the kinds of obligation of this build. The relations of each connective (`types`) and the parts of speech of each narrow form (`narrow`) are decisions of this project: decision D51 in `TODO.md` gives them. The trigger `on * 's account` is `on X's account` of the appendix, and `himself`, `herself`, `itself` and `themselves` are its reflexives.
+
 `house.json` holds the additions of the owner. It starts with no class.
 
 `common-words.txt` holds the forms that each reader knows: one key on each line. A word of a draft that is not in the list needs a decision in the local lexicon.

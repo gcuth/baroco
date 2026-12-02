@@ -58,7 +58,7 @@
       "minItems": 2
     },
     "lexiconSet": {
-      "description": "The lexicon of a request: the base document, and the house document and the local document if they exist. The documents merge in this order.",
+      "description": "The lexicon of a request: the base document, and the triggers document, the house document and the local document if they exist. The documents merge in this order.",
       "type": "object",
       "required": [
         "base"
@@ -67,6 +67,16 @@
       "properties": {
         "base": {
           "$ref": "urn:baroco:schema:lexicon"
+        },
+        "triggers": {
+          "oneOf": [
+            {
+              "$ref": "urn:baroco:schema:lexicon"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "house": {
           "oneOf": [

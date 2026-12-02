@@ -1,0 +1,55 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "it": {},
+          "she": {}
+        }
+      }
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "CONN": {
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          }
+        },
+        "ATTR": {
+          "on * 's account": {}
+        }
+      }
+    },
+    "house": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "it": {
+            "narrow": [
+              "PRON"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

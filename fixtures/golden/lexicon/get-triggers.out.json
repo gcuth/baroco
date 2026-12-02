@@ -1,0 +1,38 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "classes": {},
+  "register": {},
+  "drops": [],
+  "triggers": {
+    "REF": {
+      "it": {
+        "narrow": [
+          "PRON"
+        ]
+      },
+      "she": {}
+    },
+    "CONN": {
+      "only if": {
+        "types": [
+          "condition"
+        ]
+      },
+      "for": {
+        "types": [
+          "inference",
+          "explanation"
+        ],
+        "narrow": [
+          "SCONJ",
+          "CCONJ"
+        ]
+      }
+    },
+    "ATTR": {
+      "on * 's account": {}
+    }
+  },
+  "text": "The lexicon has 0 classes, 0 registers and 0 drops.\nTriggers: REF 2, CONN 2, ATTR 1."
+}

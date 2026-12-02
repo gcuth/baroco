@@ -12,8 +12,8 @@ import Baroco.Wire.Log
 field `op` names the operation.
 
 `get` gives the merged lexicon: the members of each class, the register of
-each word that has one, and the drops. With the name of a class in the field
-`cls`, it gives this class only.
+each word that has one, the drops, and the triggers. With the name of a class
+in the field `cls`, it gives this class only.
 
 `audit` lists the words of a version of a document that nobody classified: a
 word that is not in the list of common words, has no register and is in no
@@ -67,12 +67,19 @@ private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
           s!"{word} ({register.toString})")}."]) ++
       (if lexicon.drops.isEmpty then [] else
         [s!"Drops: {", ".intercalate (lexicon.drops.map fun (name, member) =>
-          s!"{member.text} from {name}")}."])
+          s!"{member.text} from {name}")}."]) ++
+      (match Oblig.Kind.all.filterMap fun kind =>
+          match (lexicon.triggers.filter (·.kind == kind)).length with
+          | 0 => none
+          | count => some s!"{kind.name} {count}" with
+       | [] => []
+       | counts => [s!"Triggers: {", ".intercalate counts}."])
   pure [
     ("classes", classesJson lexicon shown),
     ("register", Json.mkObj (registers.map fun (word, register) => (word, register.toString))),
     ("drops", Json.arr (lexicon.drops.map fun (name, member) =>
       Json.mkObj [("cls", name), ("member", Wire.memberJson member)]).toArray),
+    ("triggers", Wire.triggersJson lexicon.triggers),
     ("text", "\n".intercalate text)]
 
 /-- The lines of text for the words of a list of an audit: one line for each word, for

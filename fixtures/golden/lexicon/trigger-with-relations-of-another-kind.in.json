@@ -1,0 +1,19 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "it": {
+            "types": [
+              "inference"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
