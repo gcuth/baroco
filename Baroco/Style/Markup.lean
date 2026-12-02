@@ -44,4 +44,14 @@ def emphasisAtStart (reason : TextKind → Bool → Option String) (doc : Doc) :
     let last ← inside.getLast?
     pure { para := para.block.id, span := ⟨first.index, last.index + 1⟩, why }
 
+/-- The hits of the headings: each heading with one word or more. The hit is the words of
+the heading, and the reason is its level. -/
+def headings (doc : Doc) : List Hit :=
+  doc.paras.filterMap fun para =>
+    match para.block.kind with
+    | .heading level =>
+      if para.words.isEmpty then none
+      else some { para := para.block.id, span := ⟨0, para.words.length⟩, why := s!"level {level}" }
+    | _ => none
+
 end Baroco.Style

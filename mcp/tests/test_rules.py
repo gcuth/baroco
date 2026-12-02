@@ -4,7 +4,8 @@
 name, a text and the expected hits of the rule: for each hit, the paragraph,
 the span of words and the quoted words. A hit with none of the three is a
 finding about the document as a whole. The texts are checked with the base
-lexicon of the repository.
+lexicon of the repository. A file can hold settings of the owner in the field
+`settings`, for a rule that is off by default.
 """
 
 import json
@@ -12,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from baroco_mcp import procs
+from baroco_mcp import SCHEMA, procs
 from tests.helpers import BINARY, LEXICON, REPO
 
 pytestmark = pytest.mark.anyio
@@ -31,12 +32,16 @@ PLACE = ("para", "span", "quote")
 """The fields of a finding that a hit of a case holds."""
 
 
-async def opened(text: str) -> dict[str, Any]:
-    """Return the response of `doc_open` for a text, with the base lexicon of the repository."""
+async def opened(text: str, settings: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Return the response of `doc_open` for a text, with the base lexicon of the repository.
+
+    `settings` are settings of the owner for some rules: the house lexicon of the request
+    holds them.
+    """
     base = json.loads((LEXICON / "base.json").read_text(encoding="utf-8"))
-    return await procs.call(
-        BINARY, "doc_open", {"text": text, "lexicon": {"base": base}}, timeout=30
-    )
+    house = {"schema": SCHEMA, "cls": {}, "rules": settings or {}}
+    lexicon = {"base": base, "house": house}
+    return await procs.call(BINARY, "doc_open", {"text": text, "lexicon": lexicon}, timeout=30)
 
 
 async def test_each_rule_has_a_fixture_file_and_no_more_exist() -> None:
@@ -59,7 +64,7 @@ def test_fixture_has_enough_cases(rule: str) -> None:
 @pytest.mark.parametrize(("rule", "case"), CASES)
 async def test_rule_gives_the_expected_hits(rule: str, case: dict[str, Any]) -> None:
     """The findings of the rule on the text of a case are the hits of the case."""
-    response = await opened(case["text"])
+    response = await opened(case["text"], FIXTURES[rule].get("settings"))
     assert response["findings_total"] == len(response["findings"]), "a case has few findings"
     hits = [
         {name: finding[name] for name in PLACE if name in finding}

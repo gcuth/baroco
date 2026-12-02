@@ -1,0 +1,80 @@
+{
+  "rule": "STY-F05",
+  "settings": {
+    "STY-F05": {
+      "off": false
+    }
+  },
+  "cases": [
+    {
+      "name": "a title",
+      "text": "# The speed of the tool\n\nThe tool reads a draft of this size in a second.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "The speed of the tool"
+        }
+      ]
+    },
+    {
+      "name": "headings of two levels",
+      "text": "## Speed\n\nThe tool is fast in each case that we saw.\n\n###### Cost\n\nThe tool is free of charge for each user.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Speed"
+        },
+        {
+          "para": "p03",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Cost"
+        }
+      ]
+    },
+    {
+      "name": "a heading with emphasis",
+      "text": "# The *speed* of it\n\nThe tool reads a draft of this size in a second.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "The *speed* of it"
+        }
+      ]
+    },
+    {
+      "name": "paragraphs",
+      "text": "The tool is fast in each case that we saw.\n\nThe tool is free of charge for each user.",
+      "hits": []
+    },
+    {
+      "name": "a number sign with no space",
+      "text": "#speed is the subject of this paragraph of plain text.",
+      "hits": []
+    },
+    {
+      "name": "a heading in a block quotation",
+      "text": "> # Speed\n> The tool is fast in each case that we saw.",
+      "hits": []
+    },
+    {
+      "name": "a list",
+      "text": "- The tool is fast.\n- The tool is free.",
+      "hits": []
+    }
+  ]
+}

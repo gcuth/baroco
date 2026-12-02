@@ -222,6 +222,7 @@ The rules are in the five packs of the specification: `tropes`, `clarity`, `form
 | `STY-F02` | Bold opening of a list item | `format` | markdown | none | ban | none | a list item whose content starts with strong emphasis; the hit is the words of the emphasis |
 | `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
 | `STY-F04` | Emphasis as structure | `format` | markdown | none | ban | none | a paragraph whose content starts with emphasis or with strong emphasis; the hit is the words of the emphasis |
+| `STY-F05` | Heading | `format` | markdown | none | warn | none | each heading with a word; the rule is off by default |
 | `STY-E01` | Vague likelihood word | `estimative` | words | reading | warn | none | class `likelihood-vague` |
 | `STY-E02` | Mixed scale terms | `estimative` | words | none | warn | none | when a document has terms of both classes `estimative-first` and `estimative-second`: each term of the class that is not the class of the first term of the document |
 | `STY-E03` | Likelihood and confidence together | `estimative` | words | syntax | warn | none | a sentence with a term of the estimative scale and a member of the class `confidence`: the words from the first of them to the last |
@@ -266,7 +267,9 @@ The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the
 
 A severity in a setting is the severity of each finding of the rule, also for a rule with two reactions.
 
-Each response lists every rule with its severity and budget after these settings, and with its status: `run`, `not-run` (a layer that the rule needs is absent) or `off`.
+One rule is off by default: `STY-F05`, which finds each heading. It is for a text that must have no heading. The setting `{"off": false}` turns it on.
+
+Each response lists every rule with its severity and budget after these settings, and with its status: `run`, `not-run` (a layer that the rule needs is absent) or `off` (by a setting, or by default).
 
 ## Golden tests
 
@@ -278,7 +281,7 @@ Each subcommand must have a case with a result and a case with a rejection. In a
 
 ## Rule fixtures
 
-`fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. A hit with none of the three is a finding about the document as a whole. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository.
+`fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. A hit with none of the three is a finding about the document as a whole. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository. A file can hold settings of the owner in the field `settings`: the file of a rule that is off by default turns the rule on there.
 
 ## Workspace
 

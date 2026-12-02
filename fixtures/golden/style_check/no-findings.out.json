@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 34 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
+  "text": "Style: 2 findings from 34 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
   "findings": [
     {
       "key": "01379defeba49448",
@@ -364,6 +364,13 @@
       "title": "Emphasis as structure",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
     },
     {
       "id": "STY-E01",

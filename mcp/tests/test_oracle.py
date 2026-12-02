@@ -8,8 +8,8 @@ from tests import oracle
 
 CASES = oracle.cases()
 STOCK = "STY-W02"
-RULES = len(oracle.catalogue())
-"""The number of the style rules of the executable."""
+RULES = sum(1 for rule in oracle.catalogue() if not rule.get("off"))
+"""The number of the style rules of the executable that are not off by default."""
 
 
 def refined_line(response: oracle.Json, layer: str) -> str:
@@ -136,13 +136,16 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
         "STY-P01": ("note", "run"),
     }
     assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
-        (rule["id"], *changed.get(rule["id"], (rule["severity"], "run")))
+        (
+            rule["id"],
+            *changed.get(rule["id"], (rule["severity"], "off" if rule.get("off") else "run")),
+        )
         for rule in oracle.catalogue()
     ]
     (dashes,) = [rule for rule in response["rules"] if rule["id"] == "STY-F01"]
     assert dashes["budget"] == {"limit": 1, "per": 500}
     assert response["text"].splitlines()[0] == f"Style: 4 findings from {RULES - 1} rules."
-    assert "Off: STY-W08." in response["text"].splitlines()
+    assert "Off: STY-W08, STY-F05." in response["text"].splitlines()
 
 
 def test_oracle_orders_the_findings_of_several_rules() -> None:
@@ -571,3 +574,20 @@ def test_oracle_finds_the_emphasis_at_the_start_of_a_block() -> None:
     ]
     record = oracle.words_record("p01", "`a` *b* c", {}, [oracle.inline("code", 0, 3)])
     assert oracle.opening_emphasis(record) is None
+
+
+def test_oracle_has_a_rule_that_is_off_by_default() -> None:
+    """The rule about headings is off, and a setting of the owner turns it on."""
+    _, by_default = CASES["doc_open", "markdown-blocks"]
+    assert [rule["status"] for rule in by_default["rules"] if rule["id"] == "STY-F05"] == ["off"]
+    assert "Off: STY-F05." in by_default["text"].splitlines()
+    assert not_of_check(by_default, "STY-F05") == by_default["findings"]
+    _, turned_on = CASES["doc_open", "headings"]
+    assert [rule["status"] for rule in turned_on["rules"] if rule["id"] == "STY-F05"] == ["run"]
+    found = of_check(turned_on, "STY-F05")
+    assert [(item["para"], item["span"], item["quote"], item["severity"]) for item in found] == [
+        ("p01", [0, 2], "A title", "warn")
+    ]
+    assert [item["message"] for item in found] == ["Heading (level 1)."]
+    assert f"Style: 1 finding from {RULES + 1} rules." in turned_on["text"].splitlines()
+    assert not any(line.startswith("Off:") for line in turned_on["text"].splitlines())

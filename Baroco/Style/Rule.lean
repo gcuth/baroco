@@ -200,6 +200,8 @@ structure Rule where
   document does. Each other rule leaves out a hit whose words are all quoted: the words are
   not the words of the author. -/
   inQuotations : Bool := false
+  /-- Is the rule off when the owner gives no setting for it? A setting can turn it on. -/
+  off : Bool := false
   /-- The reasons for a finding about the document as a whole. Such a finding has no place.
   A reason does not change when the text changes in a way that keeps the fault, so the
   finding keeps its key. -/
@@ -316,7 +318,7 @@ structure Setting where
   severity : Option Severity := none
   /-- The budget. -/
   budget : Option Budget := none
-  /-- `true` turns the rule off. -/
+  /-- `true` turns the rule off, and `false` turns it on. -/
   off : Option Bool := none
   deriving DecidableEq, Repr
 
@@ -335,9 +337,10 @@ def mergeSettings (earlier later : Settings) : Settings :=
     | none => (id, setting)
   merged ++ later.filter fun (id, _) => !earlier.any (·.1 == id)
 
-/-- Do the settings turn the rule with the id `id` off? -/
-def isOff (settings : Settings) (id : String) : Bool :=
-  ((settings.lookup id).bind (·.off)).getD false
+/-- Is the rule off? A setting of the owner for the rule decides. With no such setting, a
+rule is off only if it is off by default. -/
+def isOff (settings : Settings) (rule : Rule) : Bool :=
+  ((settings.lookup rule.id).bind (·.off)).getD rule.off
 
 /-- The rule with the severity `chosen` for each hit. A hit that had a severity of its own
 keeps one, so the budget still does not count it. -/
@@ -351,7 +354,7 @@ private def withSeverity (rule : Rule) (chosen : Severity) : Rule :=
 other rules have the severity and the budget of their setting. A severity of the owner is
 the severity of each finding of the rule. -/
 def configure (rules : List Rule) (settings : Settings) : List Rule :=
-  (rules.filter fun rule => !isOff settings rule.id).map fun rule =>
+  (rules.filter fun rule => !isOff settings rule).map fun rule =>
     match settings.lookup rule.id with
     | some setting =>
       let graded := (setting.severity.map (withSeverity rule)).getD rule

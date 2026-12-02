@@ -110,8 +110,21 @@ def settings : Settings :=
   [("STY-W02", .note, none), ("STY-W08", .warn, some (.count 0))]
 #guard ((configure rules [("STY-W08", { off := some true })]).map (·.id)) = ["STY-W02"]
 #guard ((configure rules []).map (·.id)) = ["STY-W02", "STY-W08"]
-#guard isOff [("STY-W08", { off := some true })] "STY-W08"
-#guard !isOff settings "STY-W08" && !isOff [] "STY-W02"
+#guard isOff [("STY-W08", { off := some true })] (intensifiers none)
+#guard !isOff settings (intensifiers none) && !isOff [] Pack.styW02
+
+/-- A rule that is off when the owner gives no setting for it. -/
+def offByDefault : Rule := { Pack.styW02 with off := true }
+
+-- Such a rule is off with no setting, and with a setting that does not say `off`. The
+-- setting `off: false` turns it on.
+#guard isOff [] offByDefault && isOff [("STY-W02", { severity := some .note })] offByDefault
+#guard !isOff [("STY-W02", { off := some false })] offByDefault
+#guard (configure [offByDefault] []).isEmpty
+#guard ((configure [offByDefault] [("STY-W02", { off := some false, severity := some .note })]).map
+    fun rule => (rule.id, rule.severity)) = [("STY-W02", .note)]
+-- One rule of the catalogue is off by default.
+#guard (Style.rules.filter (·.off)).map (·.id) = ["STY-F05"]
 
 -- A later setting for a rule replaces the fields that it gives and keeps the others.
 #guard mergeSettings [("STY-W08", { severity := some .note, budget := some (.count 3) })]
@@ -131,15 +144,15 @@ def settings : Settings :=
    "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P01", "STY-P03", "STY-T01",
    "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-C02",
-   "STY-C07", "STY-F01", "STY-F02", "STY-F03", "STY-F04", "STY-E01", "STY-E02", "STY-E03",
-   "STY-E04"]
+   "STY-C07", "STY-F01", "STY-F02", "STY-F03", "STY-F04", "STY-F05", "STY-E01", "STY-E02",
+   "STY-E03", "STY-E04"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 
 /-! ## The packs -/
 
 #guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
-#guard Style.packs.map (·.rules.length) = [26, 0, 4, 4, 0]
+#guard Style.packs.map (·.rules.length) = [26, 0, 5, 4, 0]
 #guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
 -- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
 #guard Pack.format.rules.all (·.id.startsWith "STY-F")

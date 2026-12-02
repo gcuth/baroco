@@ -70,7 +70,7 @@
             "$ref": "urn:baroco:schema:common#/$defs/budget"
           },
           "off": {
-            "description": "`true` turns the rule off.",
+            "description": "`true` turns the rule off. `false` turns on a rule that is off by default.",
             "type": "boolean"
           }
         }

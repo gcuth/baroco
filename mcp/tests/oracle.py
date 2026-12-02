@@ -58,6 +58,8 @@ class Shape:
 MARKDOWN: dict[str, Shape] = {}
 """The structure of each source of the cases that has Markdown, by the text of the source."""
 BLOCK_KINDS: dict[str, str] = {}
+BLOCK_LEVELS: dict[str, int] = {}
+"""The level of each heading of the cases, by the SHA-256 of its text."""
 BLOCK_SPANS: dict[str, list[Json]] = {}
 """The typed spans of each block of text of the cases that has spans, by the SHA-256 of its text."""
 """The kind of each block of text of the cases that is not a paragraph, by the SHA-256 of the
@@ -229,6 +231,8 @@ def with_markdown(source: str, paras: list[str], shape: Shape) -> None:
             BLOCK_KINDS[sha(text)] = shape.kinds[para]
         if para in shape.spans:
             BLOCK_SPANS[sha(text)] = shape.spans[para]
+        if para in shape.levels:
+            BLOCK_LEVELS[sha(text)] = shape.levels[para]
 
 
 def is_paragraph(record: Json) -> bool:
@@ -533,14 +537,16 @@ def configured(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
     """Return the rules of some packs with the settings of the owner applied.
 
     The field `uniform` says that the owner gave a severity: then each finding
-    of the rule has this severity.
+    of the rule has this severity. A rule is off if a setting says so, or if
+    the rule is off by default and no setting turns it on.
     """
     settings = settings_of(lexicon)
     rules: list[Json] = []
     for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
-        state = {"status": "off" if change.get("off") else "run", "uniform": "severity" in change}
+        off = change.get("off", rule.get("off", False))
+        state = {"status": "off" if off else "run", "uniform": "severity" in change}
         rules.append(shown | state)
     return rules
 
@@ -940,6 +946,15 @@ def emphasis_at_start(kind: str, *types: str) -> Detector:
     return find
 
 
+def headings(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of the headings with a word: the words of the heading, and its level."""
+    return [
+        (number, 0, len(record["words"]), f"level {BLOCK_LEVELS[record['sha']]}")
+        for number, record in enumerate(records)
+        if BLOCK_KINDS.get(record["sha"]) == "heading" and record["words"]
+    ]
+
+
 def is_inside(inner: Hit, outer: Hit) -> bool:
     """Say whether the words of one hit are words of another hit, in one paragraph."""
     return inner[0] == outer[0] and outer[1] <= inner[1] and inner[2] <= outer[2]
@@ -1133,7 +1148,8 @@ def rules_of_the_build() -> list[Json]:
     detector of the rule, and `refines` names the layers that refine the rule.
     `strong` is a second detector with a severity of its own. `whole` gives
     the reasons for a finding about the document as a whole. `in_quotations`
-    says that the rule reads the inside of a quotation.
+    says that the rule reads the inside of a quotation. `off` says that the
+    rule is off by default.
     """
     return [
         {
@@ -1365,6 +1381,17 @@ def rules_of_the_build() -> list[Json]:
             "repair": "Remove the emphasis at the start of the paragraph.",
             "find": emphasis_at_start("para", "emph", "strong"),
             "in_quotations": True,
+        },
+        {
+            "id": "STY-F05",
+            "title": "Heading",
+            "severity": "warn",
+            "repair": (
+                "Remove the heading, and let the first sentence of the part state its subject."
+            ),
+            "find": headings,
+            "in_quotations": True,
+            "off": True,
         },
         {
             "id": "STY-E01",
@@ -2030,6 +2057,11 @@ PATTERNS_LEXICON: Json = {
     }
 }
 NO_CLASS = lexicon_of()
+# The owner turns on the rule about headings, which is off by default.
+HEADINGS_ON: Json = {
+    "base": {"schema": SCHEMA, "cls": {}},
+    "house": {"schema": SCHEMA, "cls": {}, "rules": {"STY-F05": {"off": False}}},
+}
 # A source with a block of each kind. `MARKDOWN` states its structure.
 BLOCKS = [
     "# A title",
@@ -2423,6 +2455,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "quotations"): (
             {"schema": SCHEMA, "lexicon": QUOTED_LEXICON, "text": QUOTED_SOURCE},
             doc_open(QUOTED_SOURCE, None, QUOTED, QUOTED_LEXICON),
+        ),
+        ("doc_open", "headings"): (
+            {"schema": SCHEMA, "lexicon": HEADINGS_ON, "text": BLOCKS_SOURCE},
+            doc_open(BLOCKS_SOURCE, None, BLOCKS, HEADINGS_ON),
         ),
         ("doc_open", "emphasis-at-the-start"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": STARTS_SOURCE},

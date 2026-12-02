@@ -56,6 +56,13 @@ def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
 #guard (run "a").stateOf Pack.styW02 = .ran [] && (run "a").stateOf needsSyntax = .notRun .syntax
 #guard (run "a").stateOf refined = .ran [.syntax, .reading]
 #guard (run "a" (settings := [("STY-W04", { off := some true })])).stateOf refined = .off
+-- A rule that is off by default is off with no setting, and a setting turns it on.
+#guard (run "x" (rules := [{ Pack.styW02 with off := true }])).lines =
+  ["Style: 0 findings from 0 rules.", "Off: STY-W02."]
+#guard (run "x" (settings := [("STY-W02", { off := some false })])
+    (rules := [{ Pack.styW02 with off := true }])).lines =
+  ["Style: 1 finding from 1 rule.",
+   "F-0001 STY-W02 error p01 [0, 1) \"x\": Stock vocabulary (class stock)."]
 -- A rule with a budget shows its budget.
 #guard ((run "a").ruleJson "test" Pack.styW08).compress =
   "{\"budget\":{\"limit\":1,\"per\":200},\"id\":\"STY-W08\",\"pack\":\"test\"," ++

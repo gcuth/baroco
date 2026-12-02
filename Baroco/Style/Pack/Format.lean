@@ -58,7 +58,20 @@ def styF04 : Rule :=
         some s!"{if strong then "strong emphasis" else "emphasis"} at the start of a paragraph"
       else none }
 
+/-- `STY-F05`: a heading. The rule is off by default: a setting of the owner turns it on,
+for a text that must have no heading. -/
+def styF05 : Rule :=
+  { id := "STY-F05"
+    title := "Heading"
+    needs := [.markdown]
+    severity := .warn
+    repairs := ["Remove the heading, and let the first sentence of the part state its subject."]
+    inQuotations := true
+    off := true
+    detect := headings }
+
 /-- The pack `format`. -/
-def format : Pack := { name := "format", rules := [styF01, styF02, styF03, styF04] }
+def format : Pack :=
+  { name := "format", rules := [styF01, styF02, styF03, styF04, styF05] }
 
 end Baroco.Style.Pack

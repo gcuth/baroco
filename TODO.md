@@ -146,7 +146,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.47** (v0.32.0) Waivers in the source (§12.5, D27): `<!-- baroco: allow <rule-id> because <reason> -->` before a block takes the hits of the rule in the block out; each response names the waived blocks; every report lists the waivers; `SRC-WAIVER` for a comment that waives nothing.
 - [x] **M1.48** (v0.33.0) Blocks with no end (D24): a code block that no fence closes, an HTML comment that no `-->` closes, and an HTML comment with text after its end are constructs that the segmenter does not read, so each gives `SRC-UNSUPPORTED`.
 - [x] **M1.49** (v0.34.0) `STY-F02` and `STY-F04` (D28): the layer `markdown` is present; a rule reads the emphasis at the start of a list item or of a paragraph.
-- [ ] **M1.50** `STY-F05`: headings. A rule can be off by default, and a setting of the owner turns it on.
+- [x] **M1.50** (v0.35.0) `STY-F05`: headings. A rule can be off by default, and a setting of the owner turns it on.
 - [ ] **M1.51** `STY-Q03` (pack `scholarly`): a citation for a direct quotation with no page or section.
 - [ ] **M1.52** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 

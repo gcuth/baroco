@@ -302,6 +302,13 @@
         "status": "run"
       },
       {
+        "id": "STY-F05",
+        "pack": "format",
+        "title": "Heading",
+        "severity": "warn",
+        "status": "off"
+      },
+      {
         "id": "STY-E01",
         "pack": "estimative",
         "title": "Vague likelihood word",

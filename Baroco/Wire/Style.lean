@@ -39,7 +39,7 @@ def runnable (rules : List Rule) : List Rule := rules.filter (missingLayer · |>
 
 /-- What a style check did with a rule. -/
 inductive RuleState where
-  /-- A setting of the owner turns the rule off. -/
+  /-- The rule is off: by a setting of the owner, or by default. -/
   | off
   /-- The rule did not run: the layer `layer` is absent. -/
   | notRun (layer : Needs)
@@ -126,7 +126,7 @@ def listed (run : StyleRun) : List Entry :=
 
 /-- What the style check did with a rule. -/
 def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
-  if isOff run.settings rule.id then .off
+  if isOff run.settings rule then .off
   else match missingLayer rule with
     | some layer => .notRun layer
     | none => .ran (rule.refines.filter (!presentLayers.contains ·))

@@ -1,7 +1,7 @@
 import Baroco.Style.Pack
 
 /-!
-# Tests for `Baroco.Style.Markup` and for the rules `STY-F02` and `STY-F04`
+# Tests for `Baroco.Style.Markup` and for the rules `STY-F02`, `STY-F04` and `STY-F05`
 -/
 
 namespace BarocoTest.Style.Markup
@@ -87,6 +87,18 @@ def paraReason (strong : Bool) : String :=
 #guard hits Pack.styF04 "# *Speed*" = [] && hits Pack.styF04 "> *Speed* is good." = []
 #guard hits Pack.styF04 "[^1]: *Speed* is good." = []
 
+/-! ## STY-F05: headings -/
+
+#guard hits Pack.styF05 "# A title\n\nText.\n\n### A part\n\nMore." =
+  [("p01", 0, 2, "level 1"), ("p03", 0, 2, "level 3")]
+#guard hits Pack.styF05 "Text.\n\n- item\n\n> # a heading in a quotation" = []
+-- A heading with no word gives no hit. The segmenter does not read a setext heading.
+#guard hits Pack.styF05 "# `code`\n\nText." = [] && hits Pack.styF05 "Title\n===" = []
+#guard (Pack.styF05.needs, Pack.styF05.severity, Pack.styF05.budget) = ([.markdown], .warn, none)
+-- The rule is off by default.
+#guard Pack.styF05.off && !Pack.styF02.off && !Pack.styF04.off
+#guard (Pack.styF05.findings (doc "## A part")).map (·.message) = ["Heading (level 2)."]
+
 /-! ## The two rules -/
 
 #guard (Pack.styF02.needs, Pack.styF02.severity, Pack.styF02.budget) = ([.markdown], .ban, none)
@@ -102,5 +114,7 @@ def paraReason (strong : Bool) : String :=
 example : (Pack.styF02.hits (doc "- **a** b")).map (·.span) = [⟨0, 1⟩] := by decide +kernel
 
 example : (Pack.styF04.hits (doc "*a* b")).map (·.span) = [⟨0, 1⟩] := by decide +kernel
+
+example : (Pack.styF05.hits (doc "# a b")).map (·.span) = [⟨0, 2⟩] := by decide +kernel
 
 end BarocoTest.Style.Markup
