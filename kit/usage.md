@@ -76,6 +76,8 @@ Inside a block, the delimiters of emphasis and of a link are no words: `*not*` i
 
 The checks do not read a code block or an HTML comment. They also do not read a table, an HTML block, a thematic break, a setext heading, display mathematics, an indented block or a link reference definition: each of these gives the finding `SRC-UNSUPPORTED`. Write the content as text if the checks must read it.
 
+The finding `SRC-COVER` means that the server cut the source wrongly. It is a fault of the tool and not of the text: set the blame `tool` and report it.
+
 ## Words
 
 The server fixes the words of each paragraph. A paragraph has an id: `p01`, `p02`, and so on. A word has a number in its paragraph; the first word has the number 0. A punctuation mark is a word in this sense, but it does not count in a word count. A contraction such as `don't` is two words: `do` and `n't`. A hyphenated compound is one word.

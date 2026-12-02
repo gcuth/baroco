@@ -138,7 +138,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.42** (v0.27.2) Audit, helpers of private types: the environment audit takes the helpers that Lean generates for a private inductive type and for its constructors as generated, and still reads each private declaration of an author.
 - [x] **M1.43** (v0.28.0) Blocks, second part (D24): headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1). The marker of a block is a typed span, and the tokenizer does not read it.
 - [x] **M1.44** (v0.29.0) Inline spans (D7, D25): emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment. The tokenizer reads the text of emphasis and of a link and no other byte of a span.
-- [ ] **M1.45** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [x] **M1.45** (v0.30.0) `Cover.check` (`Source/Cover.lean`): the partition of the source into blocks and of each block of text into tokens, markup and whitespace; the words of each token; the shape of each typed span; no crossing spans. A wrong segmentation gives the finding `SRC-COVER`.
 - [ ] **M1.46** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
 - [ ] **M1.47** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
 - [ ] **M1.48** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.

@@ -12,6 +12,7 @@ import Baroco.Report.Source
 import Baroco.Sort
 import Baroco.Source.Block
 import Baroco.Source.Bytes
+import Baroco.Source.Cover
 import Baroco.Source.Inline
 import Baroco.Source.Line
 import Baroco.Source.Sentence

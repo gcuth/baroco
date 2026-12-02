@@ -29,7 +29,7 @@ def report (version : String) : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of document.blocks (← fields.lexicon)
     log := ← fields.log
-    source := sourceFindings document.others }
+    source := sourceFindings document.source document.parts }
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
   unless ["markdown", "json"].contains format do

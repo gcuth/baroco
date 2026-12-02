@@ -16,10 +16,11 @@ open Baroco.Source
 structure Document where
   /-- The characters of the source. -/
   source : List Char
-  /-- The blocks of text, with the paragraph ids of the record of layer L0. -/
-  blocks : List Block
-  /-- The blocks that hold no text for annotation. -/
-  others : List Other := []
+  /-- The blocks, with the paragraph ids of the record of layer L0. -/
+  parts : List Part
+
+/-- The blocks of text of a document. -/
+def Document.blocks (document : Document) : List Block := textBlocks document.parts
 
 /-- The fields of a request that hold a version of a document. -/
 def documentFields : List String := ["source", "blocks"]
@@ -27,8 +28,7 @@ def documentFields : List String := ["source", "blocks"]
 /-- The version of a document in the fields `source` and `blocks` of a request. -/
 def Fields.document (fields : Fields) : Decoded Document := do
   let source := (← (← fields.required "source").string).toList
-  let parts ← decodeBlocks source (← fields.required "blocks")
-  pure { source, blocks := textBlocks parts, others := otherBlocks parts }
+  pure { source, parts := ← decodeBlocks source (← fields.required "blocks") }
 
 /--
 The blocks of the paragraphs that the list at a cursor names, in the order of

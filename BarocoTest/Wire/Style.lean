@@ -216,7 +216,7 @@ def packNames : String :=
 the source. -/
 def withSource : StyleRun :=
   { run "a x" (rules := [whole, Pack.styW02]) with
-    source := sourceFindings (otherBlocks (layout "---\n\n| a |".toList)) }
+    source := sourceFindings "---\n\n| a |".toList (layout "---\n\n| a |".toList) }
 
 -- The findings in words are first, then the findings about the source, then the findings of
 -- the rules about the document. The first lines count the two kinds of findings.

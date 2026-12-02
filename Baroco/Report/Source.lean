@@ -1,11 +1,18 @@
 import Baroco.Report.Finding
+import Baroco.Source.Cover
 
 /-!
 # Findings about the source
 
 The segmenter reads a part of Markdown. Each other construct, such as a table,
 gives the finding `SRC-UNSUPPORTED`, so that nothing is left out with no
-report. Such a finding is about the document as a whole: it has no words.
+report.
+
+The segmenter can be wrong. `Cover.check` validates its result, and each fault
+that the check finds gives the finding `SRC-COVER`: an error, and a fault of
+the tool.
+
+Each of these findings is about the document as a whole: it has no words.
 -/
 
 namespace Baroco.Report
@@ -46,8 +53,21 @@ private def unsupportedFrom (earlier : List (String × String)) : List Other →
         unsupportedFrom ((what, first) :: earlier) rest
     | _ => unsupportedFrom earlier rest
 
-/-- The findings about the source: one for each construct that the segmenter does not read,
-in source order. -/
-def sourceFindings (others : List Other) : List Finding := unsupportedFrom [] others
+/-- The findings for the faults of the segmentation of a source into the blocks `parts`.
+There is none when the segmenter is right. -/
+def coverFindings (source : List Char) (parts : List Part) : List Finding :=
+  (Cover.check source parts).map fun fault =>
+    { check := "SRC-COVER"
+      severity := .error
+      place := none
+      message := s!"The segmentation of the source has a fault. {fault} This is a fault of " ++
+                 "baroco, not of the text."
+      evidence := [("fault", .text fault)]
+      repairs := ["Report the fault with the source text."] }
+
+/-- The findings about a source with the blocks `parts`: the faults of the segmentation, and
+one finding for each construct that the segmenter does not read, in source order. -/
+def sourceFindings (source : List Char) (parts : List Part) : List Finding :=
+  coverFindings source parts ++ unsupportedFrom [] (otherBlocks parts)
 
 end Baroco.Report

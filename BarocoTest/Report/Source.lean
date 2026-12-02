@@ -10,7 +10,7 @@ open Baroco.Source
 open Baroco.Report
 
 /-- The findings about the source `source`. -/
-def found (source : String) : List Finding := sourceFindings (otherBlocks (layout source.toList))
+def found (source : String) : List Finding := sourceFindings source.toList (layout source.toList)
 
 -- A table gives a finding about the document as a whole, with a warning.
 #guard found "Text.\n\n| a | b |\n|---|---|\n\nMore." =
@@ -40,6 +40,24 @@ def found (source : String) : List Finding := sourceFindings (otherBlocks (layou
   [[("what", .text thematicBreak), ("first", .text "---"), ("occurrence", .count 1)],
    [("what", .text thematicBreak), ("first", .text "---"), ("occurrence", .count 2)]]
 #guard (found "Text.\n\n---").map (·.evidence) = (found "A longer text.\n\n---").map (·.evidence)
+
+/-! ## A fault of the segmentation -/
+
+-- The segmenter gives no fault for these sources.
+#guard coverFindings "# A\n\n*b* c.".toList (layout "# A\n\n*b* c.".toList) = []
+
+-- With a block left out, the check finds a fault, and the fault is an error of the tool.
+#guard coverFindings "A b.\n\nC d.".toList ((layout "A b.\n\nC d.".toList).take 1) =
+  [{ check := "SRC-COVER", severity := .error, place := none,
+     message := "The segmentation of the source has a fault. The blocks do not fit the " ++
+                "source: a byte outside the blocks is no whitespace, or a block is not the " ++
+                "text at its byte range. This is a fault of baroco, not of the text.",
+     evidence := [("fault", .text ("The blocks do not fit the source: a byte outside the " ++
+                  "blocks is no whitespace, or a block is not the text at its byte range."))],
+     repairs := ["Report the fault with the source text."] }]
+-- The findings about the faults are before the findings about the constructs.
+#guard (sourceFindings "A b.\n\n---\n\nC d.".toList ((layout "A b.\n\n---\n\nC d.".toList).take 2)).map
+    (·.check) = ["SRC-COVER", "SRC-UNSUPPORTED"]
 
 -- A long first line is cut.
 #guard firstLine "0123456789012345678901234567890123456789".toList =

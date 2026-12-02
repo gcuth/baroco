@@ -158,6 +158,8 @@ A block of text has inline spans. `Baroco/Source/Inline.lean` finds them.
 
 The rules of the scanner are simple to state. A backslash before a punctuation mark makes the mark plain text. No space follows the opening delimiter of emphasis, and no space is before the closing delimiter. A delimiter `_` inside a word is plain text, and so is a run of three delimiters or more. The text of a link is scanned by itself, so emphasis does not go across the end of a link. Markup that is not complete is plain text, and the tokenizer reads it.
 
+The segmenter and the inline scanner can be wrong, so their result is not on trust. `Cover.check` in `Baroco/Source/Cover.lean` is a small function that reads the result as data and does not call them. It accepts a result only if the blocks are the slices of the source at their byte ranges and each byte outside them is whitespace; if each byte of a block of text is in one token, in one stretch of markup, or is whitespace; if the words of each token make up the token; if each typed span has the shape of its type; and if no two spans cross. Each fault gives the finding `SRC-COVER`, an error that blames the tool. The kernel evaluates the check.
+
 Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
 
 Some rules are about paragraphs only: the second kind of `STY-P01` and the paragraph part of `STY-P03` do not read a heading, a list item, a block quotation or a footnote definition.
