@@ -22,7 +22,7 @@ The work on milestone M2 (syntax and structural style) is in progress. `syntax_p
 | `Baroco/Lexicon/` | word classes as data |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
-| `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, and the validation of an annotation |
+| `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |

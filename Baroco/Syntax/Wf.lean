@@ -1,6 +1,6 @@
 import Baroco.Report.Finding
 import Baroco.Syntax.Edit
-import Baroco.Syntax.Row
+import Baroco.Syntax.View
 
 /-!
 # The validation of a syntax annotation
@@ -282,24 +282,13 @@ private def escapeFindings (block : Block) (reader : String) (rows : List Row) :
         "Give each of these words its part of speech and its relation." .warn]
     else []
 
-/-- Is the word `above` on the way from the word `word` to the root of its sentence? `heads`
-holds the head of each word of the paragraph, in order, and the fuel is at least the number
-of the words. -/
-private def isBelow (heads : List (Option Nat)) (above : Nat) : Nat → Nat → Bool
-  | 0, _ => false
-  | fuel + 1, word =>
-    match heads[word]? with
-    | some (some head) => head == above || isBelow heads above fuel head
-    | _ => false
-
 /-- The findings of `SYN-NONPROJ`: a note for each word with a word between it and its head
 that is not below that head. The arc of such a word crosses a different arc. -/
 private def crossingFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
-  let heads := rows.map (·.head)
   rows.filterMap fun row => row.head.bind fun head =>
     let low := min row.word head
     let between := (rows.drop (low + 1)).take (max row.word head - low - 1)
-    (between.find? fun other => !isBelow heads head rows.length other.word).map fun other =>
+    (between.find? fun other => !isBelow rows head other.word).map fun other =>
       fault block reader "SYN-NONPROJ" ⟨row.word, row.word + 1⟩
         (s!"The word \"{other.form}\" is between this word and its head, but it is not below " ++
          "that head in the tree. Such a crossing arc is rare in English.")
