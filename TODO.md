@@ -179,21 +179,22 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.1** (v0.47.2) `Syntax/UD.lean` (D34): the 17 UPOS tags, the 37 universal relations, the closed English subtypes, features. An unknown subtype maps to its base relation with a note.
 - [x] **M2.2** (v0.47.3) `Wire/Conllu.lean`: CoNLL-U text to raw rows: ten columns, comments, sentences, range lines, `Alt=<head>:<relation>:<live|remote>` in MISC. Errors name the line.
 - [x] **M2.3** (v0.47.4) `Syntax/Row.lean`: typed rows; sentence-local ids to paragraph word ids.
-- [ ] **M2.4** `Syntax/Wf.lean`, errors: `SYN-ECHO` with an edit report (port of the token diff), `SYN-COVER`, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
-- [ ] **M2.5** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
-- [ ] **M2.6** Ten malformed files, each with the expected check and word id.
-- [ ] **M2.7** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
-- [ ] **M2.8** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing. `doc_revise` carries the annotation of each unchanged paragraph to the next version, and `doc_status` gives the state of the annotation of each paragraph for each reader.
-- [ ] **M2.9** Sentences from L2 replace the provisional split; `lemma/UPOS` keys become active.
-- [ ] **M2.10** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
-- [ ] **M2.11** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.
-- [ ] **M2.12** Rules: `STY-S10`, `STY-S11`, `STY-S13`.
-- [ ] **M2.13** Rules: `STY-S14`, `STY-S15`, `STY-S16`.
-- [ ] **M2.14** Rules: `STY-S17`, `STY-S18`, `STY-P02`.
-- [ ] **M2.15** Rules: `STY-T06` (syntax part), `STY-T07`.
-- [ ] **M2.16** Hits that depend on an `Alt` analysis carry `analysis-dependent` (§12.1).
-- [ ] **M2.17** Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
-- [ ] **M2.18** `doc_status`, `report` and the documents cover L2.
+- [x] **M2.4** (v0.47.5) `Syntax/Edit.lean`: the edit report for the forms of the rows against the words of the paragraph (port of the token diff, total and structural).
+- [ ] **M2.5** `Syntax/Wf.lean`, errors: `SYN-ECHO` and `SYN-COVER` from the edit report, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
+- [ ] **M2.6** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
+- [ ] **M2.7** Ten malformed files, each with the expected check and word id.
+- [ ] **M2.8** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
+- [ ] **M2.9** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing. `doc_revise` carries the annotation of each unchanged paragraph to the next version, and `doc_status` gives the state of the annotation of each paragraph for each reader.
+- [ ] **M2.10** Sentences from L2 replace the provisional split; `lemma/UPOS` keys become active.
+- [ ] **M2.11** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
+- [ ] **M2.12** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.
+- [ ] **M2.13** Rules: `STY-S10`, `STY-S11`, `STY-S13`.
+- [ ] **M2.14** Rules: `STY-S14`, `STY-S15`, `STY-S16`.
+- [ ] **M2.15** Rules: `STY-S17`, `STY-S18`, `STY-P02`.
+- [ ] **M2.16** Rules: `STY-T06` (syntax part), `STY-T07`.
+- [ ] **M2.17** Hits that depend on an `Alt` analysis carry `analysis-dependent` (§12.1).
+- [ ] **M2.18** Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
+- [ ] **M2.19** `doc_status`, `report` and the documents cover L2.
 
 ## M3 Uptake (T2)
 
