@@ -164,7 +164,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.57** (v0.41.0) Subcommand `doc_revise`: the next version of a document from a new text, with the status of each paragraph, the layer records and the findings; the new version takes the findings log of the old version (D33).
 - [x] **M1.58** (v0.42.0) Tool `doc_revise`: the server stores the new version. Only the last version of a document can be revised.
 - [x] **M1.59** (v0.43.0) `doc_status`: the state of the layer records of each paragraph (`current`, `stale`, `absent`), the findings of tier T0 with the open ones, and the suggested next call. Layers of readers come with M2.
-- [ ] **M1.60** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [x] **M1.60** (v0.43.1) `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
 - [ ] **M1.61** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
 - [ ] **M1.62** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 

@@ -24,11 +24,11 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves |
-| `lexicon/` | the base lexicon and the house lexicon |
+| `lexicon/` | the base lexicon, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `scripts/` | the check script and the version script |
-| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon), and the Unicode Character Database (tables of the check for NFC) |
+| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
 
 ## Build
 
@@ -207,6 +207,8 @@ A later document removes a member from a class only with `drop`: `{"drop": {"sto
 `register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives.
 
 A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
+
+`lexicon/common-words.txt` holds the forms that each reader knows: about 69,000 keys, one on each line. It comes from the word lists of SCOWL up to the size 50, the size of a medium dictionary, with the spellings of each region; `lexicon/NOTICE.md` names the version and the changes. A word of a draft that is not in the list needs a register in the local lexicon. The list is the same for each text, and no tool changes it.
 
 ## Style rules
 

@@ -15,3 +15,15 @@ Changes for this project:
 - The two classes `estimative-first` and `estimative-second` hold the two columns of terms of the estimative scale of ICD 203.
 
 `house.json` holds the additions of the owner. It starts with no class.
+
+`common-words.txt` holds the forms that each reader knows: one key on each line. A word of a draft that is not in the list needs a decision in the local lexicon.
+
+The list comes from SCOWL (Spell Checking Oriented Word Lists) by Kevin Atkinson, version 2020.12.07 (wordlist.aspell.net; the SHA-256 of the archive `scowl-2020.12.07.tar.gz` is `5587667caa20c4891390c2d42dbb4d5c4c3f41bee77af1457ece3ba23fb859cc`). SCOWL permits use, change and distribution with its copyright notices: they are in `LICENSES/SCOWL.txt`.
+
+Changes for this project:
+
+- The list has the files `<spelling>-words.<size>`, `<spelling>-upper.<size>` and `<spelling>-contractions.<size>` of the directory `final`, for the spellings `english`, `american`, `british`, `british_z`, `canadian` and `australian`, and for each size up to 50. This is the size of a medium dictionary. The list thus has the words of each of these spellings, the capitalized words that a dictionary has, and words with an apostrophe such as `o'clock`. It has no compound with a hyphen.
+- A form is written as its key: ASCII letters in lower case.
+- A form with the ending `'s` is not in the list, because the tokenizer cuts this ending from a word.
+
+`mcp/tests/common_words.py` makes the list from the directory `final` of the archive.
