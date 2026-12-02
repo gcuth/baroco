@@ -8,6 +8,22 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 The project is at milestone M0 (skeleton). The executable has one subcommand, `guide`. No check is available yet.
 
+## Layout
+
+| Path | Content |
+|---|---|
+| `Baroco/` | the Lean library: every check |
+| `Baroco/Command/` | one module for each subcommand |
+| `Baroco/Wire/` | the JSON and text formats, and the command line |
+| `Main.lean` | the executable `baroco` |
+| `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
+| `mcp/baroco_mcp/` | the Python package `baroco-mcp`; `procs.py` runs child processes |
+| `mcp/tests/` | the Python tests |
+| `kit/` | the texts that `guide` serves |
+| `schema/` | a JSON Schema file for each wire format |
+| `fixtures/` | test data |
+| `scripts/` | the check script and the version script |
+
 ## Build
 
 The Lean part needs [elan](https://github.com/leanprover/elan). The file `lean-toolchain` pins the Lean version. The Python part, in `mcp/`, needs [uv](https://docs.astral.sh/uv/) and Python 3.11 or later.

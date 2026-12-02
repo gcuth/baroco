@@ -3,18 +3,16 @@
 import json
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, TypeAlias
+from typing import Any, TypeAlias
 
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-if TYPE_CHECKING:
-    from collections.abc import Sequence
+from baroco_mcp.procs import JSON
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 ID_PREFIX = "urn:baroco:schema:"
 
-JSON: TypeAlias = "str | int | float | bool | Mapping[str, JSON] | Sequence[JSON] | None"
 Schema: TypeAlias = dict[str, Any]
 # The type that jsonschema gives to the contents of a registry.
 SchemaContents: TypeAlias = bool | Mapping[str, Any]

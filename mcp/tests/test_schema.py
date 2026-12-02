@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
+from baroco_mcp import procs
 from tests.schemas import DIALECT, ID_PREFIX, faults, load_schemas
 
 REPO = Path(__file__).resolve().parents[2]
@@ -29,6 +30,11 @@ def examples(kind: str) -> list[Any]:
 def test_schema_files_exist() -> None:
     """The schema directory holds the formats of milestone M0."""
     assert {"common", "error", "guide.request", "guide.response", "blocks", "words"} <= set(SCHEMAS)
+
+
+def test_server_uses_the_schema_id_of_the_schema_files() -> None:
+    """The schema id that the server sends is the id that the schema files require."""
+    assert SCHEMAS["common"]["$defs"]["schemaId"]["const"] == procs.SCHEMA
 
 
 @pytest.mark.parametrize("name", sorted(SCHEMAS))
