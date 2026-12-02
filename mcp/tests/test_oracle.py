@@ -60,3 +60,16 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
     assert response["text"].startswith("Style: 3 findings from 1 rule; 2 open.")
+
+
+def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
+    """A multiword member gives one finding over its words; a tagged member gives none."""
+    _, response = CASES["style_check", "multiword-and-tagged-members"]
+    assert [(item["span"], item["quote"]) for item in response["findings"]] == [
+        ([0, 3], "It doesn't"),
+        ([0, 1], "Naïve"),
+    ]
+    assert response["inactive_entries"] == 2  # noqa: PLR2004
+    assert response["text"].endswith(
+        "2 lexicon entries with a part of speech did not apply: they need the layer syntax."
+    )

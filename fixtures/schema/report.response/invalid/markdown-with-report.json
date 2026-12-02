@@ -136,6 +136,7 @@
         "status": "run"
       }
     ],
+    "inactive_entries": 0,
     "waivers": [
       {
         "finding": "F-0002",

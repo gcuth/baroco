@@ -133,40 +133,95 @@ def recorded(found: list[Json], log: list[Json]) -> tuple[list[Json], list[Json]
     return current, new
 
 
-def stock_findings(records: list[Json], lexicon: Json) -> list[Json]:
-    """Return the findings of STY-W02: each word whose form is in the class `stock`."""
-    stock = {
-        form
+def members_of(lexicon: Json, name: str) -> list[Any]:
+    """Return the members of a class in the three documents of a lexicon."""
+    return [
+        member
         for document in lexicon.values()
         if document is not None
-        for form in document["cls"].get("stock", [])
-    }
-    evidence = {"rule": "Stock vocabulary", "why": "class stock"}
-    return [
-        {
-            "key": finding_key("STY-W02", record["para"], [word["w"], word["w"] + 1], evidence),
-            "check": "STY-W02",
-            "severity": "error",
-            "para": record["para"],
-            "span": [word["w"], word["w"] + 1],
-            "quote": word["form"],
-            "message": f'Stock vocabulary: "{word["form"]}" (class stock).',
-            "evidence": evidence,
-            "repairs": ["Use a plain word, or remove the word."],
-            "readers": [],
-            "flags": [],
-            "blame": "open",
-            "status": "open",
-        }
-        for record in records
-        for word in record["words"]
-        if word["form"].lower() in stock
+        for member in document["cls"].get(name, [])
     ]
 
 
-def style(records: list[Json], lexicon: Json, log: list[Json]) -> tuple[Json, list[str]]:
+def inactive_entries(lexicon: Json) -> int:
+    """Return the number of members with a part of speech, such as `leverage/VERB`."""
+    return sum(
+        1
+        for document in lexicon.values()
+        if document is not None
+        for members in document["cls"].values()
+        for member in members
+        if isinstance(member, str) and "/" in member
+    )
+
+
+def quote_of(record: Json, text: str, start: int, stop: int) -> str:
+    """Return the text of the words `start` to `stop` of a paragraph, cut from the paragraph."""
+    tokens = record["tokens"]
+    first, last = record["words"][start], record["words"][stop - 1]
+    if first["tok"] == last["tok"] and stop - start == 1:
+        return str(first["form"])
+    begin, end = tokens[first["tok"]]["start"], tokens[last["tok"]]["end"]
+    return text.encode()[begin:end].decode()
+
+
+def stock_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
+    """Return the findings of STY-W02 in text order.
+
+    A word gives a finding if its form is a member of the class `stock`. A run
+    of words gives a finding if it is a multiword member of the class.
+    """
+    members = members_of(lexicon, "stock")
+    forms = {member for member in members if isinstance(member, str)}
+    phrases: list[list[str]] = [member for member in members if isinstance(member, list)]
+    evidence = {"rule": "Stock vocabulary", "why": "class stock"}
+    found: list[Json] = []
+    for record, text in zip(records, paras, strict=True):
+        lower = [word["form"].lower() for word in record["words"]]
+        spans = [(start, start + 1) for start, form in enumerate(lower) if form in forms]
+        spans += [
+            (start, start + len(phrase))
+            for start in range(len(lower))
+            for phrase in phrases
+            if lower[start : start + len(phrase)] == phrase
+        ]
+        for start, stop in sorted(spans):
+            quote = quote_of(record, text, start, stop)
+            found.append(
+                {
+                    "key": finding_key("STY-W02", record["para"], [start, stop], evidence),
+                    "check": "STY-W02",
+                    "severity": "error",
+                    "para": record["para"],
+                    "span": [start, stop],
+                    "quote": quote,
+                    "message": f'Stock vocabulary: "{quote}" (class stock).',
+                    "evidence": evidence,
+                    "repairs": ["Use a plain word, or remove the word."],
+                    "readers": [],
+                    "flags": [],
+                    "blame": "open",
+                    "status": "open",
+                }
+            )
+    return found
+
+
+def inactive_lines(lexicon: Json) -> list[str]:
+    """Return the line of text about the members with a part of speech, if there is one."""
+    count = inactive_entries(lexicon)
+    if count == 0:
+        return []
+    subject = "1 lexicon entry" if count == 1 else f"{count} lexicon entries"
+    pronoun = "it needs" if count == 1 else "they need"
+    return [f"{subject} with a part of speech did not apply: {pronoun} the layer syntax."]
+
+
+def style(
+    records: list[Json], paras: list[str], lexicon: Json, log: list[Json]
+) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules."""
-    found, new = recorded(stock_findings(records, lexicon), log)
+    found, new = recorded(stock_findings(records, paras, lexicon), log)
     still_open = sum(1 for item in found if item["status"] == "open")
     counted = f"Style: {plural(len(found), 'finding')} from {plural(len(RULES), 'rule')}"
     lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
@@ -185,8 +240,9 @@ def style(records: list[Json], lexicon: Json, log: list[Json]) -> tuple[Json, li
         "findings_total": len(found),
         "append": new,
         "rules": RULES,
+        "inactive_entries": inactive_entries(lexicon),
     }
-    return fields, lines
+    return fields, lines + inactive_lines(lexicon)
 
 
 def doc_open(
@@ -199,7 +255,7 @@ def doc_open(
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    fields, style_lines = style(records, lexicon, [])
+    fields, style_lines = style(records, paras, lexicon, [])
     lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
     lines += [
         f"{record['para']}: {plural(count, 'word')}"
@@ -230,7 +286,7 @@ def style_check(
 ) -> Json:
     """Return the response of `style_check`."""
     _, records = layers(source, paras, splits or {})
-    fields, lines = style(records, lexicon, log or [])
+    fields, lines = style(records, paras, lexicon, log or [])
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
 
@@ -263,8 +319,13 @@ def word_count(records: list[Json]) -> int:
     )
 
 
-def report_markdown(handle: str, draft: Draft, found: list[Json], log: list[Json]) -> str:
-    """Return the Markdown text of a report that shows every finding."""
+def report_markdown(
+    handle: str, draft: Draft, found: list[Json], log: list[Json], inactive: list[str]
+) -> str:
+    """Return the Markdown text of a report that shows every finding.
+
+    `inactive` holds the line about the lexicon entries that did not apply, if there is one.
+    """
     blocks, records = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
         name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES
@@ -297,6 +358,7 @@ def report_markdown(handle: str, draft: Draft, found: list[Json], log: list[Json
     waived = [item for item in found if item["status"] == "waived"]
     lines += ["## Document", "", "No finding is about the document as a whole.", ""]
     lines += ["## Checks", "", "- STY-W02 (Stock vocabulary): run."]
+    lines += [f"- {line}" for line in inactive]
     lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
     lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
     lines += ["", "## Lexicon overrides", "", "None.", ""]
@@ -306,9 +368,9 @@ def report_markdown(handle: str, draft: Draft, found: list[Json], log: list[Json
 def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
     """Return the response of `report` with the lowest severity `note`."""
     blocks, records = layers(draft.source, draft.paras, draft.splits)
-    found, new = recorded(stock_findings(records, lexicon), log)
+    found, new = recorded(stock_findings(records, draft.paras, lexicon), log)
     if form == "markdown":
-        text = report_markdown(handle, draft, found, log)
+        text = report_markdown(handle, draft, found, log, inactive_lines(lexicon))
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     still_open = sum(1 for item in found if item["status"] == "open")
     reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
@@ -332,6 +394,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
         ],
         "document": [],
         "rules": RULES,
+        "inactive_entries": inactive_entries(lexicon),
         "waivers": [
             {"finding": item["id"], "reason": reasons[item["id"]]}
             for item in found
@@ -368,6 +431,14 @@ LOUD_LOG: list[Json] = [
     {"finding": "F-0002", "status": "waived", "blame": "text", "reason": "A French word."},
 ]
 LOUDER = lexicon_of(stock=["follow", "café", "naïve"])
+# A lexicon with a multiword member, which matches `It does n't`, and two members with a part
+# of speech, which do not apply.
+MIXED: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {"stock": [["it", "does", "n't"], "leverage/VERB", "naïve"], "hype": ["robust/ADJ"]},
+    }
+}
 TWO_DRAFT = Draft(TWO_SOURCE, TWO, TWO_SPLITS)
 TWO_HANDLE = "doc-56f3@v001"
 
@@ -442,6 +513,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
             style_check(TWO_SOURCE, TWO, lexicon_of(stock=["follow", "naïve"]), TWO_SPLITS),
         ),
+        ("style_check", "multiword-and-tagged-members"): (
+            version(MIXED),
+            style_check(TWO_SOURCE, TWO, MIXED, TWO_SPLITS),
+        ),
         ("style_check", "log-keeps-ids-and-states"): (
             version(LOUDER, log=LOUD_LOG),
             style_check(TWO_SOURCE, TWO, LOUDER, TWO_SPLITS, LOUD_LOG),
@@ -458,8 +533,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             version(lexicon_of(stock=["Follow"])),
             rejected(
                 "bad-request",
-                'The field "lexicon.base.cls.stock[0]" must be a form in lower case '
-                'with no space and no "/".',
+                'The field "lexicon.base.cls.stock[0]" must be a form in lower case with no '
+                'space, or a lemma and a part of speech such as "leverage/VERB".',
             ),
         ),
         ("style_check", "other-source"): (

@@ -63,6 +63,16 @@ def waived : Log :=
 #guard (styleEntries [Pack.styW02] (doc "a x b x x") waived).map (fun entry =>
     (entry.id, entry.isNew)) = [(1, false), (2, false), (3, true)]
 
+-- The count of the lexicon entries with a part of speech.
+#guard inactiveLines { classes := [] } = []
+#guard inactiveLines { classes := [("stock", [.tagged "leverage" "VERB"])] } =
+  ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
+#guard (styleLines [Pack.styW02]
+    (Doc.of (segment "a b".toList)
+      { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])] })
+    Log.empty).getLast? =
+  some "2 lexicon entries with a part of speech did not apply: they need the layer syntax."
+
 -- A finding with no place has no place in its line.
 #guard findingLine { finding := { check := "SRC-NFC", severity := .note, place := none,
                                   message := "Text." },

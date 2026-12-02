@@ -52,7 +52,17 @@ def styleEntries (rules : List Rule) (doc : Doc) (log : Log) : List Entry :=
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def styleFields (rules : List Rule) (doc : Doc) (log : Log) : List (String × Json) :=
   findingsFields (doc.paras.map (·.block)) (styleEntries rules doc log) ++
-  [("rules", Json.arr (rules.map ruleJson).toArray)]
+  [("rules", Json.arr (rules.map ruleJson).toArray),
+   ("inactive_entries", doc.lexicon.taggedCount)]
+
+/-- The line of text about the lexicon entries with a part of speech, which do not apply
+without a syntax annotation. There is no line when the lexicon has no such entry. -/
+def inactiveLines (lexicon : Lexicon) : List String :=
+  match lexicon.taggedCount with
+  | 0 => []
+  | 1 => ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
+  | count =>
+    [s!"{count} lexicon entries with a part of speech did not apply: they need the layer syntax."]
 
 /-- The lines of text for the result of the style rules on a document. -/
 def styleLines (rules : List Rule) (doc : Doc) (log : Log) : List String :=
@@ -63,7 +73,8 @@ def styleLines (rules : List Rule) (doc : Doc) (log : Log) : List String :=
    s!"{(runnable rules).length} rule{if (runnable rules).length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
   findingsLines entries ++
-  idle.map fun rule =>
-    s!"{rule.id} did not run: it needs the layer {(missingLayer rule).map needsName |>.getD ""}."
+  (idle.map fun rule =>
+    s!"{rule.id} did not run: it needs the layer {(missingLayer rule).map needsName |>.getD ""}.") ++
+  inactiveLines doc.lexicon
 
 end Baroco.Wire

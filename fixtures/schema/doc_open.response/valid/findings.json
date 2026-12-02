@@ -264,5 +264,6 @@
       "severity": "ban",
       "status": "run"
     }
-  ]
+  ],
+  "inactive_entries": 0
 }

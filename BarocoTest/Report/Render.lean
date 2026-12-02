@@ -37,7 +37,8 @@ def content (floor : Baroco.Report.Severity) : Content :=
                 entry 3 .warn none],
     floor, rules := [Pack.styW02, needsSyntax],
     log := { findings := [], dispositions :=
-      [{ finding := 2, status := .waived, blame := .text, reason := "A reason." }] } }
+      [{ finding := 2, status := .waived, blame := .text, reason := "A reason." }] },
+    lexicon := { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])] } }
 
 /-! ## The lowest severity -/
 
@@ -65,6 +66,7 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "## Checks\n\n" ++
   "- STY-W02 (Stock vocabulary): run.\n" ++
   "- STY-S10 (Agentless passives): not run. It needs the layer syntax.\n" ++
+  "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- Tiers T1 to T5: not in this build.\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n\n" ++

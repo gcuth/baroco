@@ -36,6 +36,8 @@ structure Content where
   rules : List Rule
   /-- The findings log. -/
   log : Log
+  /-- The lexicon. -/
+  lexicon : Lexicon
 
 namespace Content
 
@@ -123,7 +125,7 @@ def renderMarkdown (report : Content) : String :=
      s!"{report.count .note} note). Open: {report.stillOpen}.",
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
-    ["", "## Checks", ""] ++ checks ++
+    ["", "## Checks", ""] ++ checks ++ (inactiveLines report.lexicon).map ("- " ++ ·) ++
     ["- Tiers T1 to T5: not in this build.",
      "",
      "## Waivers",

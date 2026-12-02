@@ -21,14 +21,42 @@ private def isClassName (name : String) : Bool :=
 private def isForm (text : String) : Bool :=
   !text.isEmpty && text == text.toLower && text.all fun c => !c.isWhitespace && c != '/'
 
+/-- The parts of speech: the 17 tags of Universal Dependencies. -/
+def partsOfSpeech : List String :=
+  ["ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM", "PART", "PRON", "PROPN",
+   "PUNCT", "SCONJ", "SYM", "VERB", "X"]
+
 /-- The form at a cursor. -/
 private def form (cursor : Cursor) : Decoded String := do
   let text ← cursor.string
   if isForm text then pure text
   else cursor.mustBe "a form in lower case with no space and no \"/\""
 
+/-- The member of a class at a cursor: a form, a lemma with a part of speech, or a list of
+two forms or more. -/
+private def entry (cursor : Cursor) : Decoded Member :=
+  match cursor.value with
+  | .arr _ => do
+    let forms ← (← cursor.array).mapM form
+    if forms.length < 2 then cursor.mustBe "a list of two forms or more"
+    pure (.phrase forms)
+  | _ => do
+    match (← cursor.string).splitOn "/" with
+    | [text] =>
+      if isForm text then pure (.form text) else rejectEntry
+    | [lemma, upos] =>
+      if isForm lemma && partsOfSpeech.contains upos then pure (.tagged lemma upos)
+      else rejectEntry
+    | _ => rejectEntry
+where
+  /-- The rejection for a string that is not a member of a class. -/
+  rejectEntry {α : Type} : Decoded α :=
+    cursor.mustBe <|
+      "a form in lower case with no space, or a lemma and a part of speech such as " ++
+      "\"leverage/VERB\""
+
 /-- The classes in the object at a cursor. -/
-private def classes (cursor : Cursor) : Decoded (List (String × List String)) :=
+private def classes (cursor : Cursor) : Decoded (List (String × List Member)) :=
   match cursor.value with
   | .obj fields => fields.toList.mapM fun (name, value) => do
       unless isClassName name do
@@ -36,7 +64,7 @@ private def classes (cursor : Cursor) : Decoded (List (String × List String)) :
           s!"The field \"{cursor.path}\" has the class name \"{name}\". A class name must be " ++
           "lower-case words with hyphens between them, such as \"grand-noun\"."
       let members ← Cursor.array { path := s!"{cursor.path}.{name}", value }
-      pure (name, ← members.mapM form)
+      pure (name, ← members.mapM entry)
   | _ => cursor.mustBe "an object"
 
 /-- The lexicon in the document at a cursor. -/

@@ -14,7 +14,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "cls": {
-      "description": "The classes. The name of a class is lower-case words with hyphens between them. A member is a form in lower case.",
+      "description": "The classes. The name of a class is lower-case words with hyphens between them.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z]+(-[a-z]+)*$"
@@ -22,8 +22,28 @@
       "additionalProperties": {
         "type": "array",
         "items": {
-          "type": "string",
-          "pattern": "^[^\\sA-Z/]+$"
+          "oneOf": [
+            {
+              "description": "A form in lower case.",
+              "type": "string",
+              "pattern": "^[^\\sA-Z/]+$"
+            },
+            {
+              "description": "A lemma and a part of speech, such as `leverage/VERB`. This member applies only with a syntax annotation.",
+              "type": "string",
+              "pattern": "^[^\\sA-Z/]+/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X)$"
+            },
+            {
+              "description": "A multiword member: forms that follow each other in the text.",
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "description": "A form in lower case.",
+                "type": "string",
+                "pattern": "^[^\\sA-Z/]+$"
+              }
+            }
+          ]
         }
       }
     }

@@ -67,7 +67,8 @@
             "document",
             "rules",
             "waivers",
-            "drops"
+            "drops",
+            "inactive_entries"
           ],
           "additionalProperties": false,
           "properties": {
@@ -188,6 +189,10 @@
             "drops": {
               "description": "The classes that a later lexicon document removed from a word.",
               "type": "array"
+            },
+            "inactive_entries": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
             }
           }
         },

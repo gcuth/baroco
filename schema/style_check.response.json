@@ -10,7 +10,8 @@
     "findings_total",
     "rules",
     "text",
-    "append"
+    "append",
+    "inactive_entries"
   ],
   "additionalProperties": false,
   "properties": {
@@ -33,6 +34,10 @@
     },
     "append": {
       "$ref": "urn:baroco:schema:common#/$defs/append"
+    },
+    "inactive_entries": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
     }
   }
 }

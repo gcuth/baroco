@@ -44,6 +44,31 @@ def sentenceSpans (text : String) : List (List (Nat × Nat)) :=
 #guard (lexical "hype" (doc "We delve into robust claims.")) = []
 #guard (lexical "nothing" (doc "We delve into robust claims.")) = []
 
+/-! ## Multiword members -/
+
+/-- A document with multiword members in the class `throat`. -/
+def throat (text : String) : Doc :=
+  Doc.of (segment text.toList)
+    { classes := [("throat", [.phrase ["it", "is", "worth", "noting"], .phrase ["importantly", ","],
+                               .form "notably", .phrase ["worth", "noting"]])] }
+
+/-- The spans of the hits of the class `throat` in a text. -/
+def throatSpans (text : String) : List (Nat × Nat) :=
+  (lexical "throat" (throat text)).map fun hit => (hit.span.start, hit.span.stop)
+
+#guard throatSpans "It is worth noting that this holds." = [(0, 4), (2, 4)]
+#guard throatSpans "Importantly, it holds. Notably so." = [(0, 2), (5, 6)]
+-- A multiword member matches forms that follow each other, and no part of it alone.
+#guard throatSpans "It is worth a note." = []
+#guard throatSpans "Importantly it holds." = []
+#guard throatSpans "It is" = []
+-- A multiword member does not cross a paragraph.
+#guard throatSpans "It is worth\n\nnoting." = []
+
+#guard startsWith ["it", "is"] ((throat "It IS so").paras.flatMap (·.words))
+#guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
+#guard startsWith [] []
+
 /-! ## STY-W02: stock vocabulary -/
 
 -- Hits.

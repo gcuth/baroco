@@ -44,7 +44,8 @@ def report (version : String) : Wire.Handler := fun request => do
     entries := Wire.styleEntries Style.rules doc log
     floor
     rules := Style.rules
-    log }
+    log
+    lexicon := doc.lexicon }
   let summary :=
     s!"Report for {report.doc}: {report.shown.length} " ++
     s!"finding{if report.shown.length == 1 then "" else "s"}, {report.stillOpen} open."

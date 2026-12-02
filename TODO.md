@@ -22,7 +22,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D2 | A `baroco` subcommand reads one JSON request from standard input and writes one JSON response to standard output. It reads and writes no file. Exit code 0 means a result. Exit code 2 means a rejected request; the response then holds `error` with a code and a correction. Exceptions: `check` at T4 and `certify` start `lake env lean`. | A pure function is simple to test with golden files (§17.1). |
 | D3 | `baroco-mcp` owns the workspace: handles, files, staleness, the call log, child processes. `baroco` computes each SHA-256 stamp, so a layer record is complete when it leaves the executable; Python compares stamps. A subcommand request is the tool input with each handle replaced by the stored content that the handle names. Python makes no decision about a check. | §6.1 and §17.1 give storage and staleness to Python. |
 | D4 | Lean unit tests are in `BarocoTest/` and run with `lake test`. Golden tests run the built binary from `pytest`. | A test at build time does not run again when only a fixture changes. |
-| D5 | On the checking path, the text of a block is a `List Char`. A word form is a `String`. | Measured in the Lean 4.36.0 kernel: `String.toList` on 450 characters takes 6.8 s; lists of characters and short strings are fast. |
+| D5 | On the checking path, the text of a block is a `List Char`. A word form is a `String`. A function on the checking path reads the characters of a form with `toList`, not with `String.all` or `String.any`. | Measured in the Lean 4.36.0 kernel: `String.toList` on 450 characters takes 6.8 s; lists of characters and short strings are fast. The kernel does not evaluate `String.all`. |
 | D6 | Paragraph ids are stable across versions. `doc_open` gives `p01`, `p02`, ... in text order. `doc_revise` aligns old and new paragraphs: an unchanged or changed paragraph keeps its id, and a new paragraph gets the next unused id. | §8.1 requires obligation ids that do not change when other paragraphs change. §5 requires unchanged paragraphs to keep their layers. |
 | D7 | Token offsets are byte offsets from the first byte of the block. Delimiters of emphasis and links are typed markup spans, and the text inside them is tokenized. Code, mathematics, citations, footnote references and HTML comments are opaque spans. | §7.1 requires each byte in exactly one token, whitespace run or typed span. |
 | D8 | The segmenter is written in Lean and supports only the constructs of §7.1. Each other construct gives `SRC-UNSUPPORTED`. | §6.2 permits no other run-time dependency, so a Python Markdown parser is not available. |
@@ -96,37 +96,38 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 ### Sentences and the lexicon
 
 - [x] **M1.18** (v0.10.1) Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
-- [ ] **M1.19** Lexicon, second part: multiword entries, `lemma/UPOS` keys (inactive without L2, and counted), `register`, `drop` with printed drops (P11), severities and budgets from `house.json`.
-- [ ] **M1.20** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
-- [ ] **M1.21** Budgets (`Style/Rule.lean`): a count for each document, a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
+- [x] **M1.19** (v0.11.0) Lexicon, entry kinds: a member of a class is a form, a list of forms (a multiword entry) or `lemma/UPOS`. The lexical detector matches multiword entries. An entry with a part of speech does not apply without L2, and each response counts these entries.
+- [ ] **M1.20** Lexicon, `register` and `drop`: the register of a word (`technical`, `proper`, `rare`, `plain`); a later document removes a class from a word only with `drop`, and every report lists the drops (P11).
+- [ ] **M1.21** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
+- [ ] **M1.22** Rule settings and budgets: severities, budgets and the switch `off` for a rule in `house.json`; a budget is a count for each document or a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
 
 ### Lexical rules of appendix A
 
-- [ ] **M1.22** Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
-- [ ] **M1.23** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
-- [ ] **M1.24** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
-- [ ] **M1.25** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
-- [ ] **M1.26** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
-- [ ] **M1.27** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
-- [ ] **M1.28** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
+- [ ] **M1.23** Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
+- [ ] **M1.24** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
+- [ ] **M1.25** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
+- [ ] **M1.26** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
+- [ ] **M1.27** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
+- [ ] **M1.28** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
+- [ ] **M1.29** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.
 
 ### Markdown
 
-- [ ] **M1.29** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
-- [ ] **M1.30** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
-- [ ] **M1.31** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
-- [ ] **M1.32** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
-- [ ] **M1.33** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
-- [ ] **M1.34** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
-- [ ] **M1.35** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [ ] **M1.30** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
+- [ ] **M1.31** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
+- [ ] **M1.32** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [ ] **M1.33** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
+- [ ] **M1.34** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
+- [ ] **M1.35** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
+- [ ] **M1.36** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.36** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.37** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.38** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.39** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.40** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.37** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.38** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.39** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.40** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.41** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

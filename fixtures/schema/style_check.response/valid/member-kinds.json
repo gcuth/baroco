@@ -1,0 +1,114 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 2 findings from 1 rule.\nF-0001 STY-W02 error p01 [0, 3): Stock vocabulary: \"It doesn't\" (class stock).\nF-0002 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
+  "findings": [
+    {
+      "key": "cf3a29bddcd57cca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "It doesn't",
+      "message": "Stock vocabulary: \"It doesn't\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "207e0e2202b41ff2",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "cf3a29bddcd57cca",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "It doesn't",
+      "message": "Stock vocabulary: \"It doesn't\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "207e0e2202b41ff2",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 2
+}
