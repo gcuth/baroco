@@ -1,2 +1,30 @@
 # baroco
+
 A logical checker for argumentative, philosophical, and scholarly prose (with a Lean 4 core and an MCP surface).
+
+`docs/SPEC.md` is the specification. `TODO.md` is the build plan and shows what is complete.
+
+## Status
+
+The project is at milestone M0 (skeleton). The executable prints its version. No check is available yet.
+
+## Build
+
+The build needs [elan](https://github.com/leanprover/elan). The file `lean-toolchain` pins the Lean version.
+
+```sh
+lake build    # build the library and the executable
+lake test     # run the Lean tests
+lake lint     # run the Lean linters
+.lake/build/bin/baroco --version
+```
+
+A build fails on each compiler warning and each linter warning.
+
+## Versions
+
+`lakefile.toml` holds the version. To change it, run `scripts/bump.sh <major.minor.patch>`. Each version has a Git tag `v<version>`.
+
+## Licence
+
+MIT. See `LICENSE`.

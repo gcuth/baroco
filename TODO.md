@@ -50,7 +50,7 @@ The builder cannot do these. They do not block the build.
 
 Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 
-- [ ] **M0.1** Lean package. `lean-toolchain` (4.36.0), `lakefile.toml` with the options of D11, library `Baroco`, executable `baroco`, test library `BarocoTest` as the test driver, `Baroco/Version.lean` (version read from `lakefile.toml`), `baroco --version`, `scripts/bump.sh`. Accept: `lake build`, `lake test` and `lake lint` pass with no warning.
+- [x] **M0.1** (v0.1.0) Lean package. `lean-toolchain` (4.36.0), `lakefile.toml` with the options of D11, library `Baroco`, executable `baroco`, test library `BarocoTest` as the test driver, `Baroco/Version.lean` (version read from `lakefile.toml`), `baroco --version`, `scripts/bump.sh`. Accept: `lake build`, `lake test` and `lake lint` pass with no warning.
 - [ ] **M0.2** Forbidden search. `scripts/forbidden.sh` rejects `sorry`, `axiom`, `native_decide`, `partial def`, `unsafe`, `implemented_by`, `extern` under `Baroco/` outside `Wire/`, and in no case `sorry`. Fixtures show three rejected files and three accepted files.
 - [ ] **M0.3** Environment audit. `BarocoTest/Audit.lean` reads the compiled environment and fails when a declaration of `Baroco` outside `Baroco.Wire` uses an axiom outside `propext`, `Classical.choice`, `Quot.sound`, or is partial, unsafe or opaque.
 - [ ] **M0.4** CLI protocol. `Baroco/Wire/Envelope.lean`: schema id, request and response envelope, error codes. `Main.lean`: subcommand table, standard input to standard output, exit codes of D2, `--help`. Unit tests on the pure dispatch function.

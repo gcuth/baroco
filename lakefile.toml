@@ -1,0 +1,32 @@
+name = "baroco"
+version = "0.1.0"
+description = "A local checker for argumentative prose, with a Lean 4 core and an MCP surface."
+license = "MIT"
+defaultTargets = ["Baroco", "baroco"]
+testDriver = "BarocoTest"
+builtinLint = true
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warningAsError = true
+linter.all = true
+
+# `Main.lean` reads the version from this file when it is compiled.
+[[input_file]]
+name = "lakefile"
+path = "lakefile.toml"
+text = true
+
+[[lean_lib]]
+name = "Baroco"
+globs = ["Baroco.*"]
+
+[[lean_lib]]
+name = "BarocoTest"
+globs = ["BarocoTest.+"]
+
+[[lean_exe]]
+name = "baroco"
+root = "Main"
+needs = ["lakefile"]
