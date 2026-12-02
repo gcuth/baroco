@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 19 rules.\nF-0001 STY-W02 error p01 [0, 3): Stock vocabulary: \"It doesn't\" (class stock).\nF-0002 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
+  "text": "Style: 2 findings from 19 rules.\nF-0001 STY-W02 error p01 [0, 3) \"It doesn't\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.\n2 lexicon entries with a part of speech did not apply: they need the layer syntax.",
   "findings": [
     {
       "key": "cf3a29bddcd57cca",
@@ -12,7 +12,7 @@
         3
       ],
       "quote": "It doesn't",
-      "message": "Stock vocabulary: \"It doesn't\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -36,7 +36,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -63,7 +63,7 @@
         3
       ],
       "quote": "It doesn't",
-      "message": "Stock vocabulary: \"It doesn't\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -87,7 +87,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"

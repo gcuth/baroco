@@ -133,12 +133,15 @@ def encodeEntry (blocks : List Block) (entry : Entry) : Json :=
 finding. -/
 def findingLimit : Nat := 30
 
-/-- One line of text for a finding: its id, its check, its severity, its place, its message,
-and its status if a decision was made. -/
-def findingLine (entry : Entry) : String :=
+/-- One line of text for a finding: its id, its check, its severity, its place with the
+quoted words, its message, and its status if a decision was made. A long quote has its short
+form. -/
+def findingLine (blocks : List Block) (entry : Entry) : String :=
   let finding := entry.finding
   let place := match finding.place with
-    | some place => s!" {place.para} [{place.span.start}, {place.span.stop})"
+    | some place =>
+      s!" {place.para} [{place.span.start}, {place.span.stop})" ++
+      ((shortQuote blocks place).map fun text => s!" \"{text}\"").getD ""
     | none => ""
   let decided := if entry.status == .open then "" else s!" [{entry.status}]"
   s!"{findingId entry.id} {finding.check} {finding.severity}{place}: {finding.message}{decided}"
@@ -152,9 +155,9 @@ def findingsFields (blocks : List Block) (entries : List Entry) : List (String Ã
 
 /-- The lines of text for some findings: the first `findingLimit` findings, and a line that
 counts the rest. -/
-def findingsLines (entries : List Entry) : List String :=
+def findingsLines (blocks : List Block) (entries : List Entry) : List String :=
   let rest := entries.length - findingLimit
-  (entries.take findingLimit).map findingLine ++
+  (entries.take findingLimit).map (findingLine blocks) ++
   (if rest == 0 then [] else
     [s!"... and {rest} more finding{if rest == 1 then "" else "s"}. Call report for all findings."])
 

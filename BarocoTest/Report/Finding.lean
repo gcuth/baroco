@@ -35,6 +35,22 @@ def finding (para start stop : Nat) : Finding :=
 #guard quote blocks ⟨⟨1⟩, ⟨4, 6⟩⟩ = none
 #guard quote blocks ⟨⟨7⟩, ⟨0, 1⟩⟩ = none
 
+/-! ## The short form of a quote, for a line of text -/
+
+/-- A paragraph of 14 words. -/
+def long : List Block := segment "a b c d e f g h i j k l m n".toList
+
+-- A quote of 12 words or fewer is whole.
+#guard shortQuote long ⟨⟨1⟩, ⟨0, 12⟩⟩ = some "a b c d e f g h i j k l"
+#guard shortQuote blocks ⟨⟨1⟩, ⟨0, 3⟩⟩ = quote blocks ⟨⟨1⟩, ⟨0, 3⟩⟩
+-- A longer quote shows its first 6 words and its last 3 words.
+#guard shortQuote long ⟨⟨1⟩, ⟨0, 13⟩⟩ = some "a b c d e f ... k l m"
+#guard shortQuote long ⟨⟨1⟩, ⟨1, 14⟩⟩ = some "b c d e f g ... l m n"
+-- No quote, no short form.
+#guard shortQuote long ⟨⟨1⟩, ⟨3, 3⟩⟩ = none
+#guard shortQuote long ⟨⟨2⟩, ⟨0, 13⟩⟩ = none
+#guard shortQuote long ⟨⟨1⟩, ⟨0, 15⟩⟩ = none
+
 /-! ## Severities have an order -/
 
 #guard Severity.note.rank < Severity.warn.rank && Severity.warn.rank < Severity.error.rank

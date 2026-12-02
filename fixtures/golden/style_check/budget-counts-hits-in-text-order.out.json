@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 1 finding from 19 rules.\nF-0001 STY-T09 error p02 [0, 1): Hype or filler: \"Naïve\" (class hype). This is hit 2 of 2; the budget is 1 for each document.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Style: 1 finding from 19 rules.\nF-0001 STY-T09 error p02 [0, 1) \"Naïve\": Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "findings": [
     {
       "key": "95197a604fd75532",
@@ -12,7 +12,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Hype or filler: \"Naïve\" (class hype). This is hit 2 of 2; the budget is 1 for each document.",
+      "message": "Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.",
       "evidence": {
         "rule": "Hype or filler",
         "why": "class hype",
@@ -40,7 +40,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Hype or filler: \"Naïve\" (class hype). This is hit 2 of 2; the budget is 1 for each document.",
+      "message": "Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document.",
       "evidence": {
         "rule": "Hype or filler",
         "why": "class hype",

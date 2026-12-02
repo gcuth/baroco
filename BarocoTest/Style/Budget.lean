@@ -63,8 +63,8 @@ def starts (rule : Rule) (text : String) : List Nat :=
 
 -- The message says which hit this is, and the evidence names the budget.
 #guard (findings [intensifiers (some (.count 1))] (doc "Very, very, really.")).map (·.message) =
-  ["Intensifiers: \"very\" (class intensifier). This is hit 2 of 3; the budget is 1 for each document.",
-   "Intensifiers: \"really\" (class intensifier). This is hit 3 of 3; the budget is 1 for each document."]
+  ["Intensifiers (class intensifier). This is hit 2 of 3; the budget is 1 for each document.",
+   "Intensifiers (class intensifier). This is hit 3 of 3; the budget is 1 for each document."]
 #guard (findings [intensifiers (some (.count 1))] (doc "Very, very.")).map (·.evidence) =
   [[("rule", .text "Intensifiers"), ("why", .text "class intensifier"),
     ("budget", .text "1 for each document")]]

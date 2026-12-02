@@ -31,7 +31,7 @@
               4
             ],
             "quote": "follow",
-            "message": "Stock vocabulary: \"follow\" (class stock).",
+            "message": "Stock vocabulary (class stock).",
             "evidence": {
               "rule": "Stock vocabulary",
               "why": "class stock"
@@ -60,7 +60,7 @@
               1
             ],
             "quote": "Naïve",
-            "message": "Stock vocabulary: \"Naïve\" (class stock).",
+            "message": "Stock vocabulary (class stock).",
             "evidence": {
               "rule": "Stock vocabulary",
               "why": "class stock"
@@ -84,7 +84,7 @@
               2
             ],
             "quote": "café",
-            "message": "Stock vocabulary: \"café\" (class stock).",
+            "message": "Stock vocabulary (class stock).",
             "evidence": {
               "rule": "Stock vocabulary",
               "why": "class stock"
@@ -257,7 +257,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"

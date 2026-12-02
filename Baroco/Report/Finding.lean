@@ -145,4 +145,18 @@ def quote (blocks : List Block) (place : Place) : Option String :=
   | some block => (block.quote place.span).map String.ofList
   | none => none
 
+/-- The largest number of words of a quote that a line of text shows whole. -/
+def longQuote : Nat := 12
+
+/-- The words of a place for a line of text: a quote of more than `longQuote` words shows
+its first 6 words and its last 3 words, with `...` between them. The record of a finding and
+the report have every word. -/
+def shortQuote (blocks : List Block) (place : Place) : Option String :=
+  let span := place.span
+  if span.stop - span.start ≤ longQuote then quote blocks place
+  else do
+    let head ← quote blocks { place with span := ⟨span.start, span.start + 6⟩ }
+    let tail ← quote blocks { place with span := ⟨span.stop - 3, span.stop⟩ }
+    pure s!"{head} ... {tail}"
+
 end Baroco.Report

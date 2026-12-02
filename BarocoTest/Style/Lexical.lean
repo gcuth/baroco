@@ -149,8 +149,7 @@ def puffed (text : String) : Doc :=
 -- So a budget permits the first hits of the text, not the hits of the first class.
 #guard (({ Pack.styT09 with budget := some (.count 1) } : Rule).findings
     (puffed "A sense of an amazing day.")).map (·.message) =
-  ["Hype or filler: \"amazing\" (class hype). This is hit 2 of 2; the budget is 1 for each " ++
-   "document."]
+  ["Hype or filler (class hype). This is hit 2 of 2; the budget is 1 for each document."]
 
 /-- Stock vocabulary with a detector that gives its hits last hit first. -/
 def lastFirst : Rule := { Pack.styW02 with detect := fun doc => (Pack.styW02.detect doc).reverse }
@@ -170,7 +169,7 @@ def found (text : String) : List Finding := findings [Pack.styW02] (doc text)
 
 #guard found "We delve into the question." =
   [{ check := "STY-W02", severity := .error, place := some ⟨⟨1⟩, ⟨1, 2⟩⟩,
-     message := "Stock vocabulary: \"delve\" (class stock).",
+     message := "Stock vocabulary (class stock).",
      evidence := [("rule", .text "Stock vocabulary"), ("why", .text "class stock")],
      repairs := ["Use a plain word, or remove the word."] }]
 

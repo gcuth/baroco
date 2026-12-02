@@ -104,6 +104,9 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
       { block, words, sentences := sentences (lexicon.has abbreviationClass) words }
     lexicon }
 
+/-- The blocks of a document, in text order. -/
+def Doc.blocks (doc : Doc) : List Block := doc.paras.map (·.block)
+
 /-- The number of words of a document. A punctuation mark is not a word here. -/
 def Doc.wordCount (doc : Doc) : Nat :=
   (doc.paras.map fun para => Source.wordCount para.words).sum
@@ -162,23 +165,23 @@ def Rule.hits (rule : Rule) (doc : Doc) : List Hit := inTextOrder doc (rule.dete
 /--
 The finding for a hit of a rule.
 
+The message names the rule and says which class or pattern the words match. It
+does not repeat the words: the place of the finding gives them.
+
 For a rule with a budget, `over` holds the number of the hit among the `total`
 hits of the document. The message gives these numbers. The evidence gives only
 the budget, so the key of the finding stays the same when another hit of the
 document changes.
 -/
-def Rule.finding (rule : Rule) (doc : Doc) (over : Option (Nat × Nat × Budget)) (hit : Hit) :
-    Finding :=
-  let place : Place := { para := hit.para, span := hit.span }
-  let quoted := (quote (doc.paras.map (·.block)) place).getD ""
+def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit) : Finding :=
   let counted := match over with
     | some (number, total, budget) =>
       s!" This is hit {number} of {total}; the budget is {budget.describe}."
     | none => ""
   { check := rule.id
     severity := rule.severity.toReport
-    place := some place
-    message := s!"{rule.title}: \"{quoted}\" ({hit.why}).{counted}"
+    place := some { para := hit.para, span := hit.span }
+    message := s!"{rule.title} ({hit.why}).{counted}"
     evidence := [("rule", .text rule.title), ("why", .text hit.why)] ++
       (over.map fun (_, _, budget) => ("budget", Datum.text budget.describe)).toList
     repairs := rule.repairs }
@@ -188,10 +191,10 @@ over the budget: the hits after the first hits of the text that the budget permi
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let hits := rule.hits doc
   match rule.budget with
-  | none => hits.map (rule.finding doc none)
+  | none => hits.map (rule.finding none)
   | some budget =>
     (hits.zipIdx.drop (budget.allowed doc.wordCount)).map fun (hit, index) =>
-      rule.finding doc (some (index + 1, hits.length, budget)) hit
+      rule.finding (some (index + 1, hits.length, budget)) hit
 
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/

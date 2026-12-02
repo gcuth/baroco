@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 3 findings from 19 rules; 2 open.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock). [waived]\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Style: 3 findings from 19 rules; 2 open.\nF-0001 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0003 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p02 [1, 2) \"café\": Stock vocabulary (class stock). [waived]\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "findings": [
     {
       "key": "e69db2143b3ea275",
@@ -12,7 +12,7 @@
         4
       ],
       "quote": "follow",
-      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -36,7 +36,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -60,7 +60,7 @@
         2
       ],
       "quote": "café",
-      "message": "Stock vocabulary: \"café\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"
@@ -87,7 +87,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock"

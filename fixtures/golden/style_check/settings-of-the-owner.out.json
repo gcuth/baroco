@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 18 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nOff: STY-W08.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Style: 2 findings from 18 rules.\nF-0001 STY-W02 note p02 [0, 1) \"Naïve\": Stock vocabulary (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2) \"café\": Stock vocabulary (class stock). This is hit 3 of 3; the budget is 1 for each document.\nOff: STY-W08.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "findings": [
     {
       "key": "491742b81cdb6b46",
@@ -12,7 +12,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "message": "Stock vocabulary (class stock). This is hit 2 of 3; the budget is 1 for each document.",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock",
@@ -37,7 +37,7 @@
         2
       ],
       "quote": "café",
-      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "message": "Stock vocabulary (class stock). This is hit 3 of 3; the budget is 1 for each document.",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock",
@@ -65,7 +65,7 @@
         1
       ],
       "quote": "Naïve",
-      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "message": "Stock vocabulary (class stock). This is hit 2 of 3; the budget is 1 for each document.",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock",
@@ -90,7 +90,7 @@
         2
       ],
       "quote": "café",
-      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "message": "Stock vocabulary (class stock). This is hit 3 of 3; the budget is 1 for each document.",
       "evidence": {
         "rule": "Stock vocabulary",
         "why": "class stock",

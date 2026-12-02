@@ -56,6 +56,8 @@ VERSION = "{{version}}"
 SHOWN = ("id", "title", "severity", "budget")
 """The fields of a rule of the catalogue that a response has."""
 LAYERS = ("words", "syntax", "reading", "markdown")
+LONG_QUOTE = 12
+"""The largest number of words of a quote that a line of text shows whole."""
 WORK_GAP = 3
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
@@ -281,6 +283,17 @@ def quote_of(record: Json, text: str, start: int, stop: int) -> str:
         return str(first["form"])
     begin, end = tokens[first["tok"]]["start"], tokens[last["tok"]]["end"]
     return text.encode()[begin:end].decode()
+
+
+def short_quote(record: Json, text: str, start: int, stop: int) -> str:
+    """Return the quote of some words for a line of text.
+
+    A quote of more than 12 words shows its first 6 words and its last 3 words.
+    """
+    if stop - start <= LONG_QUOTE:
+        return quote_of(record, text, start, stop)
+    head, tail = quote_of(record, text, start, start + 6), quote_of(record, text, stop - 3, stop)
+    return f"{head} ... {tail}"
 
 
 def hits_of(
@@ -568,7 +581,7 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
                 "para": record["para"],
                 "span": [start, stop],
                 "quote": quote,
-                "message": f'{rule["title"]}: "{quote}" ({why}).{counted}',
+                "message": f"{rule['title']} ({why}).{counted}",
                 "evidence": evidence,
                 "repairs": [rule["repair"]],
                 "readers": [],
@@ -642,12 +655,13 @@ def style(
     ran = sum(1 for rule in rules if rule["status"] == "run")
     counted = f"Style: {plural(len(found), 'finding')} from {plural(ran, 'rule')}"
     lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
+    places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
     for item in found[:FINDING_LIMIT]:
         start, stop = item["span"]
-        place = f"{item['para']} [{start}, {stop})"
+        quote = short_quote(*places[item["para"]], start, stop)
         decided = "" if item["status"] == "open" else f" [{item['status']}]"
-        head = f"{item['id']} {item['check']} {item['severity']} {place}"
-        lines.append(f"{head}: {item['message']}{decided}")
+        head = f"{item['id']} {item['check']} {item['severity']} {item['para']} [{start}, {stop})"
+        lines.append(f'{head} "{quote}": {item["message"]}{decided}')
     rest = len(found) - FINDING_LIMIT
     if rest > 0:
         noun = "finding" if rest == 1 else "findings"

@@ -110,7 +110,7 @@ def stateLines (run : StyleRun) : List String :=
 
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
-  findingsFields (run.doc.paras.map (·.block)) run.entries ++
+  findingsFields run.doc.blocks run.entries ++
   [("rules", Json.arr (run.rules.map run.ruleJson).toArray),
    ("inactive_entries", run.doc.lexicon.taggedCount)]
 
@@ -132,6 +132,6 @@ def StyleRun.lines (run : StyleRun) : List String :=
   [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
-  findingsLines entries ++ run.stateLines ++ inactiveLines run.doc.lexicon
+  findingsLines run.doc.blocks entries ++ run.stateLines ++ inactiveLines run.doc.lexicon
 
 end Baroco.Wire

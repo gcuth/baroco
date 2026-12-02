@@ -72,7 +72,7 @@ def settings : Settings :=
 -- The setting changes the findings: one hit is in the budget, and the other is a note.
 #guard (run "x a x" (settings := settings)).lines =
   ["Style: 1 finding from 1 rule.",
-   "F-0001 STY-W02 note p01 [2, 3): Stock vocabulary: \"x\" (class stock). " ++
+   "F-0001 STY-W02 note p01 [2, 3) \"x\": Stock vocabulary (class stock). " ++
    "This is hit 2 of 2; the budget is 1 for each document.",
    "Off: STY-S10."]
 -- A rule that is off gives no finding.
@@ -93,7 +93,7 @@ def settings : Settings :=
 
 #guard (run "a x b").lines =
   ["Style: 1 finding from 1 rule.",
-   "F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: \"x\" (class stock).",
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
    "Not run, because the layer syntax is absent: STY-S10."]
 #guard (run "a b" (rules := [Pack.styW02])).lines = ["Style: 0 findings from 1 rule."]
 
@@ -105,8 +105,8 @@ def waived : Log :=
 -- A finding of the log keeps its id and shows its status; the summary counts the open ones.
 #guard (run "a x b x" waived (rules := [Pack.styW02])).lines =
   ["Style: 2 findings from 1 rule; 1 open.",
-   "F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: \"x\" (class stock). [waived]",
-   "F-0002 STY-W02 error p01 [3, 4): Stock vocabulary: \"x\" (class stock)."]
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock). [waived]",
+   "F-0002 STY-W02 error p01 [3, 4) \"x\": Stock vocabulary (class stock)."]
 -- Only a new finding goes to the log.
 #guard (run "a x b x x" waived).entries.map (fun entry => (entry.id, entry.isNew)) =
   [(1, false), (2, false), (3, true)]
@@ -122,10 +122,23 @@ def waived : Log :=
   some "2 lexicon entries with a part of speech did not apply: they need the layer syntax."
 
 -- A finding with no place has no place in its line.
-#guard findingLine { finding := { check := "SRC-NFC", severity := .note, place := none,
-                                  message := "Text." },
-                     id := 7, status := .open, blame := .open, isNew := true } =
+#guard findingLine [] { finding := { check := "SRC-NFC", severity := .note, place := none,
+                                     message := "Text." },
+                        id := 7, status := .open, blame := .open, isNew := true } =
   "F-0007 SRC-NFC note: Text."
+
+/-- A finding about the first `count` words of a paragraph of 14 words, as a line of text. -/
+def lineOf (count : Nat) : String :=
+  findingLine (segment "a b c d e f g h i j k l m n".toList)
+    { finding := { check := "STY-S04", severity := .error, place := some ⟨⟨1⟩, ⟨0, count⟩⟩,
+                   message := "Text." },
+      id := 1, status := .fixed, blame := .text, isNew := false }
+
+-- The line quotes the words of the finding, and a long quote in its short form.
+#guard lineOf 2 = "F-0001 STY-S04 error p01 [0, 2) \"a b\": Text. [fixed]"
+#guard lineOf 14 = "F-0001 STY-S04 error p01 [0, 14) \"a b c d e f ... l m n\": Text. [fixed]"
+-- A place with no words has no quote.
+#guard lineOf 20 = "F-0001 STY-S04 error p01 [0, 20): Text. [fixed]"
 
 /-! ## At most 30 findings in a response -/
 
@@ -143,10 +156,10 @@ def counts (text : String) : Option Nat × Option Nat :=
 #guard (run (xs 30)).lines.length = 32
 #guard (run (xs 31)).lines.getLast? =
   some "Not run, because the layer syntax is absent: STY-S10."
-#guard (findingsLines (run (xs 31)).entries).getLast? =
+#guard (findingsLines (run (xs 31)).doc.blocks (run (xs 31)).entries).getLast? =
   some "... and 1 more finding. Call report for all findings."
-#guard (findingsLines (run (xs 75)).entries).getLast? =
+#guard (findingsLines (run (xs 75)).doc.blocks (run (xs 75)).entries).getLast? =
   some "... and 45 more findings. Call report for all findings."
-#guard (findingsLines (run (xs 75)).entries).length = 31
+#guard (findingsLines (run (xs 75)).doc.blocks (run (xs 75)).entries).length = 31
 
 end BarocoTest.Wire.Style

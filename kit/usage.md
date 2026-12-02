@@ -30,6 +30,14 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 
 A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source.
 
+A line of a result is one finding: its id, its check, its severity, its place, the quoted words, and the message. For example:
+
+```
+F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).
+```
+
+A quote of more than 12 words shows its first 6 words and its last 3 words, with `...` between them. The structured content and the report have every word.
+
 A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
 
 A result lists 30 findings at most and gives the number of all findings. The tool `report` lists all of them.

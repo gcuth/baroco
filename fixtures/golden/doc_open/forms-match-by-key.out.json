@@ -7,7 +7,7 @@
       "words": 7
     }
   ],
-  "text": "Opened doc-6f57@v001: 1 paragraph, 7 words.\np01: 7 words\nStyle: 2 findings from 19 rules.\nF-0001 STY-T01 error p01 [0, 4): False suspense: \"Here’s the thing\" (class suspense).\nF-0002 STY-T09 error p01 [6, 7): Hype or filler: \"cutting\u2011edge\" (class hype).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "text": "Opened doc-6f57@v001: 1 paragraph, 7 words.\np01: 7 words\nStyle: 2 findings from 19 rules.\nF-0001 STY-T01 error p01 [0, 4) \"Here’s the thing\": False suspense (class suspense).\nF-0002 STY-T09 error p01 [6, 7) \"cutting\u2011edge\": Hype or filler (class hype).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -136,7 +136,7 @@
         4
       ],
       "quote": "Here’s the thing",
-      "message": "False suspense: \"Here’s the thing\" (class suspense).",
+      "message": "False suspense (class suspense).",
       "evidence": {
         "rule": "False suspense",
         "why": "class suspense"
@@ -160,7 +160,7 @@
         7
       ],
       "quote": "cutting\u2011edge",
-      "message": "Hype or filler: \"cutting\u2011edge\" (class hype).",
+      "message": "Hype or filler (class hype).",
       "evidence": {
         "rule": "Hype or filler",
         "why": "class hype"
@@ -187,7 +187,7 @@
         4
       ],
       "quote": "Here’s the thing",
-      "message": "False suspense: \"Here’s the thing\" (class suspense).",
+      "message": "False suspense (class suspense).",
       "evidence": {
         "rule": "False suspense",
         "why": "class suspense"
@@ -211,7 +211,7 @@
         7
       ],
       "quote": "cutting\u2011edge",
-      "message": "Hype or filler: \"cutting\u2011edge\" (class hype).",
+      "message": "Hype or filler (class hype).",
       "evidence": {
         "rule": "Hype or filler",
         "why": "class hype"
