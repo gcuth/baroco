@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 5 findings from 41 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [1, 2) \"does\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 5 findings from 44 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [1, 2) \"does\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f605026c586d592a",
@@ -516,6 +516,27 @@
       "pack": "clarity",
       "title": "Late subject",
       "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
       "status": "run"
     },
     {

@@ -1,0 +1,156 @@
+{
+  "rule": "STY-S16",
+  "cases": [
+    {
+      "name": "a dash between two clauses",
+      "text": "It was clear — the plan failed.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 3 nsubj",
+            "was be AUX 3 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "clear clear ADJ 0 root",
+            "— — PUNCT 7 punct",
+            "the the DET 6 det",
+            "plan plan NOUN 7 nsubj",
+            "failed fail VERB 3 parataxis Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "—"
+        }
+      ]
+    },
+    {
+      "name": "a colon between two clauses",
+      "text": "He had one goal: he wanted more.",
+      "syntax": {
+        "p01": [
+          [
+            "He he PRON 2 nsubj",
+            "had have VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "one one NUM 4 nummod",
+            "goal goal NOUN 2 obj",
+            ": : PUNCT 7 punct",
+            "he he PRON 7 nsubj",
+            "wanted want VERB 2 parataxis Mood=Ind|Tense=Past|VerbForm=Fin",
+            "more more ADJ 7 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            5
+          ],
+          "quote": ":"
+        }
+      ]
+    },
+    {
+      "name": "two hyphens as a dash",
+      "text": "The court agreed -- the firm lost.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "-- -- PUNCT 3 punct",
+            "the the DET 6 det",
+            "firm firm NOUN 7 nsubj",
+            "lost lose VERB 3 parataxis Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "--"
+        }
+      ]
+    },
+    {
+      "name": "a colon before a list",
+      "text": "We need two things: flour and milk.",
+      "syntax": {
+        "p01": [
+          [
+            "We we PRON 2 nsubj",
+            "need need VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "two two NUM 4 nummod",
+            "things thing NOUN 2 obj",
+            ": : PUNCT 6 punct",
+            "flour flour NOUN 4 appos",
+            "and and CCONJ 8 cc",
+            "milk milk NOUN 6 conj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a pair of dashes around an apposition",
+      "text": "The plan — a draft — was old.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 8 nsubj",
+            "— — PUNCT 5 punct",
+            "a a DET 5 det",
+            "draft draft NOUN 2 appos",
+            "— — PUNCT 5 punct",
+            "was be AUX 8 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "old old ADJ 0 root",
+            ". . PUNCT 8 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a dash between two numbers",
+      "text": "We read pages 3–5 and she left.",
+      "syntax": {
+        "p01": [
+          [
+            "We we PRON 2 nsubj",
+            "read read VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "pages page NOUN 2 obj",
+            "3 3 NUM 3 nummod",
+            "– – PUNCT 6 punct",
+            "5 5 NUM 4 nmod",
+            "and and CCONJ 9 cc",
+            "she she PRON 9 nsubj",
+            "left leave VERB 2 conj Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "It was clear — the plan failed.",
+      "hits": []
+    }
+  ]
+}

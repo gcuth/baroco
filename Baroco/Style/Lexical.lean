@@ -45,8 +45,7 @@ private def lexicalFrom (lexicon : Lexicon) (name : String) (exemptTechnical : B
   | word :: rest =>
     let why := s!"class {name}"
     let row := para.rowOf word.index
-    let isTerm := lexicon.registerOf word.form == some .technical ||
-      row.any fun found => lexicon.registerOf found.lemma == some .technical
+    let isTerm := lexicon.isTerm word.form || row.any fun found => lexicon.isTerm found.lemma
     let single : List Hit :=
       if isMember lexicon name word row && !(exemptTechnical && isTerm) then
         [{ para := para.block.id, span := ⟨word.index, word.index + 1⟩, why }]

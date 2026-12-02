@@ -81,6 +81,8 @@ def registered : Lexicon :=
 
 #guard registered.registerOf "Supervenience" = some .technical
 #guard registered.registerOf "hume" = some .proper && registered.registerOf "cause" = none
+-- A declared term is a word with the register `technical`.
+#guard registered.isTerm "Supervenience" && !registered.isTerm "hume" && !registered.isTerm "cause"
 -- A later lexicon replaces the register of a word.
 #guard (registered.merge { classes := [], register := [("hume", .plain), ("qualia", .rare)] }).register =
   [("hume", .plain), ("qualia", .rare), ("supervenience", .technical)]

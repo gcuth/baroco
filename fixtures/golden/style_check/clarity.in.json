@@ -1,16 +1,23 @@
 {
   "schema": "baroco/0.1",
-  "source": "The first plan was approved. The long report was written. An investigation of the fire took place. After the long and hard debate on the reform of the tax, the court agreed.\n",
+  "source": "The first plan was approved. The long report was written. An investigation of the fire took place. After the long and hard debate on the reform of the tax, the court agreed.\n\nThe mind supervenience base claim was clear — the tax reform plan failed. He had one goal: he wanted more.\n",
   "blocks": {
     "schema": "baroco/0.1",
-    "sha": "4fbbbcbb666e67186fdf8fb6bc6ae409f361866573866964f94531834bf9961b",
-    "last_id": "p01",
+    "sha": "c2f78feb0f6426a7fa26f053abbc7701e1711e76b85ea3324a33e7b991afda32",
+    "last_id": "p02",
     "blocks": [
       {
         "kind": "para",
         "id": "p01",
         "start": 0,
         "end": 173,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 175,
+        "end": 283,
         "spans": []
       }
     ]
@@ -28,12 +35,16 @@
         "be": [
           "was"
         ]
+      },
+      "register": {
+        "supervenience": "technical"
       }
     }
   },
   "syntax": {
     "s1": {
-      "p01": "1\tThe\tthe\tDET\t_\t_\t3\tdet\t_\t_\n2\tfirst\tfirst\tADJ\t_\t_\t3\tamod\t_\t_\n3\tplan\tplan\tNOUN\t_\t_\t5\tnsubj:pass\t_\t_\n4\twas\tbe\tAUX\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t5\taux:pass\t_\t_\n5\tapproved\tapprove\tVERB\t_\tTense=Past|VerbForm=Part|Voice=Pass\t0\troot\t_\t_\n6\t.\t.\tPUNCT\t_\t_\t5\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t3\tdet\t_\t_\n2\tlong\tlong\tADJ\t_\t_\t3\tamod\t_\t_\n3\treport\treport\tNOUN\t_\t_\t5\tnsubj:pass\t_\t_\n4\twas\tbe\tAUX\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t5\taux:pass\t_\t_\n5\twritten\twrite\tVERB\t_\tTense=Past|VerbForm=Part|Voice=Pass\t0\troot\t_\t_\n6\t.\t.\tPUNCT\t_\t_\t5\tpunct\t_\t_\n\n1\tAn\ta\tDET\t_\t_\t2\tdet\t_\t_\n2\tinvestigation\tinvestigation\tNOUN\t_\t_\t6\tnsubj\t_\t_\n3\tof\tof\tADP\t_\t_\t5\tcase\t_\t_\n4\tthe\tthe\tDET\t_\t_\t5\tdet\t_\t_\n5\tfire\tfire\tNOUN\t_\t_\t2\tnmod\t_\t_\n6\ttook\ttake\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n7\tplace\tplace\tNOUN\t_\t_\t6\tobj\t_\t_\n8\t.\t.\tPUNCT\t_\t_\t6\tpunct\t_\t_\n\n1\tAfter\tafter\tADP\t_\t_\t6\tcase\t_\t_\n2\tthe\tthe\tDET\t_\t_\t6\tdet\t_\t_\n3\tlong\tlong\tADJ\t_\t_\t6\tamod\t_\t_\n4\tand\tand\tCCONJ\t_\t_\t5\tcc\t_\t_\n5\thard\thard\tADJ\t_\t_\t3\tconj\t_\t_\n6\tdebate\tdebate\tNOUN\t_\t_\t16\tobl\t_\t_\n7\ton\ton\tADP\t_\t_\t9\tcase\t_\t_\n8\tthe\tthe\tDET\t_\t_\t9\tdet\t_\t_\n9\treform\treform\tNOUN\t_\t_\t6\tnmod\t_\t_\n10\tof\tof\tADP\t_\t_\t12\tcase\t_\t_\n11\tthe\tthe\tDET\t_\t_\t12\tdet\t_\t_\n12\ttax\ttax\tNOUN\t_\t_\t9\tnmod\t_\t_\n13\t,\t,\tPUNCT\t_\t_\t6\tpunct\t_\t_\n14\tthe\tthe\tDET\t_\t_\t15\tdet\t_\t_\n15\tcourt\tcourt\tNOUN\t_\t_\t16\tnsubj\t_\t_\n16\tagreed\tagree\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n17\t.\t.\tPUNCT\t_\t_\t16\tpunct\t_\t_\n"
+      "p01": "1\tThe\tthe\tDET\t_\t_\t3\tdet\t_\t_\n2\tfirst\tfirst\tADJ\t_\t_\t3\tamod\t_\t_\n3\tplan\tplan\tNOUN\t_\t_\t5\tnsubj:pass\t_\t_\n4\twas\tbe\tAUX\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t5\taux:pass\t_\t_\n5\tapproved\tapprove\tVERB\t_\tTense=Past|VerbForm=Part|Voice=Pass\t0\troot\t_\t_\n6\t.\t.\tPUNCT\t_\t_\t5\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t3\tdet\t_\t_\n2\tlong\tlong\tADJ\t_\t_\t3\tamod\t_\t_\n3\treport\treport\tNOUN\t_\t_\t5\tnsubj:pass\t_\t_\n4\twas\tbe\tAUX\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t5\taux:pass\t_\t_\n5\twritten\twrite\tVERB\t_\tTense=Past|VerbForm=Part|Voice=Pass\t0\troot\t_\t_\n6\t.\t.\tPUNCT\t_\t_\t5\tpunct\t_\t_\n\n1\tAn\ta\tDET\t_\t_\t2\tdet\t_\t_\n2\tinvestigation\tinvestigation\tNOUN\t_\t_\t6\tnsubj\t_\t_\n3\tof\tof\tADP\t_\t_\t5\tcase\t_\t_\n4\tthe\tthe\tDET\t_\t_\t5\tdet\t_\t_\n5\tfire\tfire\tNOUN\t_\t_\t2\tnmod\t_\t_\n6\ttook\ttake\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n7\tplace\tplace\tNOUN\t_\t_\t6\tobj\t_\t_\n8\t.\t.\tPUNCT\t_\t_\t6\tpunct\t_\t_\n\n1\tAfter\tafter\tADP\t_\t_\t6\tcase\t_\t_\n2\tthe\tthe\tDET\t_\t_\t6\tdet\t_\t_\n3\tlong\tlong\tADJ\t_\t_\t6\tamod\t_\t_\n4\tand\tand\tCCONJ\t_\t_\t5\tcc\t_\t_\n5\thard\thard\tADJ\t_\t_\t3\tconj\t_\t_\n6\tdebate\tdebate\tNOUN\t_\t_\t16\tobl\t_\t_\n7\ton\ton\tADP\t_\t_\t9\tcase\t_\t_\n8\tthe\tthe\tDET\t_\t_\t9\tdet\t_\t_\n9\treform\treform\tNOUN\t_\t_\t6\tnmod\t_\t_\n10\tof\tof\tADP\t_\t_\t12\tcase\t_\t_\n11\tthe\tthe\tDET\t_\t_\t12\tdet\t_\t_\n12\ttax\ttax\tNOUN\t_\t_\t9\tnmod\t_\t_\n13\t,\t,\tPUNCT\t_\t_\t6\tpunct\t_\t_\n14\tthe\tthe\tDET\t_\t_\t15\tdet\t_\t_\n15\tcourt\tcourt\tNOUN\t_\t_\t16\tnsubj\t_\t_\n16\tagreed\tagree\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n17\t.\t.\tPUNCT\t_\t_\t16\tpunct\t_\t_\n",
+      "p02": "1\tThe\tthe\tDET\t_\t_\t5\tdet\t_\t_\n2\tmind\tmind\tNOUN\t_\t_\t5\tcompound\t_\t_\n3\tsupervenience\tsupervenience\tNOUN\t_\t_\t5\tcompound\t_\t_\n4\tbase\tbase\tNOUN\t_\t_\t5\tcompound\t_\t_\n5\tclaim\tclaim\tNOUN\t_\t_\t7\tnsubj\t_\t_\n6\twas\tbe\tAUX\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t7\tcop\t_\t_\n7\tclear\tclear\tADJ\t_\t_\t0\troot\t_\t_\n8\t—\t—\tPUNCT\t_\t_\t13\tpunct\t_\t_\n9\tthe\tthe\tDET\t_\t_\t12\tdet\t_\t_\n10\ttax\ttax\tNOUN\t_\t_\t12\tcompound\t_\t_\n11\treform\treform\tNOUN\t_\t_\t12\tcompound\t_\t_\n12\tplan\tplan\tNOUN\t_\t_\t13\tnsubj\t_\t_\n13\tfailed\tfail\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t7\tparataxis\t_\t_\n14\t.\t.\tPUNCT\t_\t_\t7\tpunct\t_\t_\n\n1\tHe\the\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\thad\thave\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_\n3\tone\tone\tNUM\t_\t_\t4\tnummod\t_\t_\n4\tgoal\tgoal\tNOUN\t_\t_\t2\tobj\t_\t_\n5\t:\t:\tPUNCT\t_\t_\t7\tpunct\t_\t_\n6\the\the\tPRON\t_\t_\t7\tnsubj\t_\t_\n7\twanted\twant\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t2\tparataxis\t_\t_\n8\tmore\tmore\tADJ\t_\t_\t7\tobj\t_\t_\n9\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n"
     }
   }
 }

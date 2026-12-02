@@ -1,0 +1,353 @@
+{
+  "rule": "STY-S14",
+  "cases": [
+    {
+      "name": "an apposition and a relative clause in 38 words",
+      "text": "The committee, a group of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "committee committee NOUN 27 nsubj",
+            ", , PUNCT 5 punct",
+            "a a DET 5 det",
+            "group group NOUN 2 appos",
+            "of of ADP 8 case",
+            "nine nine NUM 8 nummod",
+            "members member NOUN 5 nmod",
+            ", , PUNCT 11 punct",
+            "which which PRON 11 nsubj",
+            "met meet VERB 2 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            "for for ADP 15 case",
+            "the the DET 15 det",
+            "first first ADJ 15 amod",
+            "time time NOUN 11 obl",
+            "in in ADP 17 case",
+            "March March PROPN 11 obl",
+            "after after ADP 21 case",
+            "the the DET 21 det",
+            "long long ADJ 21 amod",
+            "delay delay NOUN 11 obl",
+            "of of ADP 25 case",
+            "the the DET 25 det",
+            "last last ADJ 25 amod",
+            "year year NOUN 21 nmod",
+            ", , PUNCT 11 punct",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 30 det",
+            "new new ADJ 30 amod",
+            "plan plan NOUN 27 obj",
+            "for for ADP 33 case",
+            "the the DET 33 det",
+            "reform reform NOUN 30 nmod",
+            "of of ADP 37 case",
+            "the the DET 37 det",
+            "old old ADJ 37 amod",
+            "tax tax NOUN 33 nmod",
+            "on on ADP 39 case",
+            "land land NOUN 37 nmod",
+            "and and CCONJ 41 cc",
+            "houses house NOUN 39 conj",
+            ". . PUNCT 27 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            42
+          ],
+          "quote": "The committee, a group of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses."
+        }
+      ]
+    },
+    {
+      "name": "a parenthetical clause and a relative clause in 39 words",
+      "text": "The court, it seems, rejected the appeal that the firm had filed in the spring of the last year, and the judges gave a long account of the reasons for the decision in a report of two hundred pages.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 7 nsubj",
+            ", , PUNCT 5 punct",
+            "it it PRON 5 nsubj",
+            "seems seem VERB 7 parataxis Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ", , PUNCT 5 punct",
+            "rejected reject VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 9 det",
+            "appeal appeal NOUN 7 obj",
+            "that that PRON 14 obj",
+            "the the DET 12 det",
+            "firm firm NOUN 14 nsubj",
+            "had have AUX 14 aux Mood=Ind|Tense=Past|VerbForm=Fin",
+            "filed file VERB 9 acl:relcl Tense=Past|VerbForm=Part",
+            "in in ADP 17 case",
+            "the the DET 17 det",
+            "spring spring NOUN 14 obl",
+            "of of ADP 21 case",
+            "the the DET 21 det",
+            "last last ADJ 21 amod",
+            "year year NOUN 17 nmod",
+            ", , PUNCT 26 punct",
+            "and and CCONJ 26 cc",
+            "the the DET 25 det",
+            "judges judge NOUN 26 nsubj",
+            "gave give VERB 7 conj Mood=Ind|Tense=Past|VerbForm=Fin",
+            "a a DET 29 det",
+            "long long ADJ 29 amod",
+            "account account NOUN 26 obj",
+            "of of ADP 32 case",
+            "the the DET 32 det",
+            "reasons reason NOUN 29 nmod",
+            "for for ADP 35 case",
+            "the the DET 35 det",
+            "decision decision NOUN 32 nmod",
+            "in in ADP 38 case",
+            "a a DET 38 det",
+            "report report NOUN 26 obl",
+            "of of ADP 42 case",
+            "two two NUM 41 compound",
+            "hundred hundred NUM 42 nummod",
+            "pages page NOUN 38 nmod",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            43
+          ],
+          "quote": "The court, it seems, rejected the appeal that the firm had filed in the spring of the last year, and the judges gave a long account of the reasons for the decision in a report of two hundred pages."
+        }
+      ]
+    },
+    {
+      "name": "in the second sentence",
+      "text": "It ended. The committee, a group of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "committee committee NOUN 27 nsubj",
+            ", , PUNCT 5 punct",
+            "a a DET 5 det",
+            "group group NOUN 2 appos",
+            "of of ADP 8 case",
+            "nine nine NUM 8 nummod",
+            "members member NOUN 5 nmod",
+            ", , PUNCT 11 punct",
+            "which which PRON 11 nsubj",
+            "met meet VERB 2 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            "for for ADP 15 case",
+            "the the DET 15 det",
+            "first first ADJ 15 amod",
+            "time time NOUN 11 obl",
+            "in in ADP 17 case",
+            "March March PROPN 11 obl",
+            "after after ADP 21 case",
+            "the the DET 21 det",
+            "long long ADJ 21 amod",
+            "delay delay NOUN 11 obl",
+            "of of ADP 25 case",
+            "the the DET 25 det",
+            "last last ADJ 25 amod",
+            "year year NOUN 21 nmod",
+            ", , PUNCT 11 punct",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 30 det",
+            "new new ADJ 30 amod",
+            "plan plan NOUN 27 obj",
+            "for for ADP 33 case",
+            "the the DET 33 det",
+            "reform reform NOUN 30 nmod",
+            "of of ADP 37 case",
+            "the the DET 37 det",
+            "old old ADJ 37 amod",
+            "tax tax NOUN 33 nmod",
+            "on on ADP 39 case",
+            "land land NOUN 37 nmod",
+            "and and CCONJ 41 cc",
+            "houses house NOUN 39 conj",
+            ". . PUNCT 27 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            45
+          ],
+          "quote": "The committee, a group of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses."
+        }
+      ]
+    },
+    {
+      "name": "the two asides in 34 words",
+      "text": "The committee, a group of nine members, which met for the first time in March after the long delay, approved the new plan for the reform of the old tax on land and houses.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "committee committee NOUN 23 nsubj",
+            ", , PUNCT 5 punct",
+            "a a DET 5 det",
+            "group group NOUN 2 appos",
+            "of of ADP 8 case",
+            "nine nine NUM 8 nummod",
+            "members member NOUN 5 nmod",
+            ", , PUNCT 11 punct",
+            "which which PRON 11 nsubj",
+            "met meet VERB 2 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            "for for ADP 15 case",
+            "the the DET 15 det",
+            "first first ADJ 15 amod",
+            "time time NOUN 11 obl",
+            "in in ADP 17 case",
+            "March March PROPN 11 obl",
+            "after after ADP 21 case",
+            "the the DET 21 det",
+            "long long ADJ 21 amod",
+            "delay delay NOUN 11 obl",
+            ", , PUNCT 11 punct",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 26 det",
+            "new new ADJ 26 amod",
+            "plan plan NOUN 23 obj",
+            "for for ADP 29 case",
+            "the the DET 29 det",
+            "reform reform NOUN 26 nmod",
+            "of of ADP 33 case",
+            "the the DET 33 det",
+            "old old ADJ 33 amod",
+            "tax tax NOUN 29 nmod",
+            "on on ADP 35 case",
+            "land land NOUN 33 nmod",
+            "and and CCONJ 37 cc",
+            "houses house NOUN 35 conj",
+            ". . PUNCT 23 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a relative clause and no parenthetical",
+      "text": "The committee of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "committee committee NOUN 24 nsubj",
+            "of of ADP 5 case",
+            "nine nine NUM 5 nummod",
+            "members member NOUN 2 nmod",
+            ", , PUNCT 8 punct",
+            "which which PRON 8 nsubj",
+            "met meet VERB 2 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            "for for ADP 12 case",
+            "the the DET 12 det",
+            "first first ADJ 12 amod",
+            "time time NOUN 8 obl",
+            "in in ADP 14 case",
+            "March March PROPN 8 obl",
+            "after after ADP 18 case",
+            "the the DET 18 det",
+            "long long ADJ 18 amod",
+            "delay delay NOUN 8 obl",
+            "of of ADP 22 case",
+            "the the DET 22 det",
+            "last last ADJ 22 amod",
+            "year year NOUN 18 nmod",
+            ", , PUNCT 8 punct",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 27 det",
+            "new new ADJ 27 amod",
+            "plan plan NOUN 24 obj",
+            "for for ADP 30 case",
+            "the the DET 30 det",
+            "reform reform NOUN 27 nmod",
+            "of of ADP 34 case",
+            "the the DET 34 det",
+            "old old ADJ 34 amod",
+            "tax tax NOUN 30 nmod",
+            "on on ADP 36 case",
+            "land land NOUN 34 nmod",
+            "and and CCONJ 38 cc",
+            "houses house NOUN 36 conj",
+            ". . PUNCT 24 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "an apposition and no relative clause",
+      "text": "The committee, a group of nine members, approved the new plan for the reform of the old tax on land and houses after the long delay of the last year and a debate of two days in March.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "committee committee NOUN 10 nsubj",
+            ", , PUNCT 5 punct",
+            "a a DET 5 det",
+            "group group NOUN 2 appos",
+            "of of ADP 8 case",
+            "nine nine NUM 8 nummod",
+            "members member NOUN 5 nmod",
+            ", , PUNCT 5 punct",
+            "approved approve VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 13 det",
+            "new new ADJ 13 amod",
+            "plan plan NOUN 10 obj",
+            "for for ADP 16 case",
+            "the the DET 16 det",
+            "reform reform NOUN 13 nmod",
+            "of of ADP 20 case",
+            "the the DET 20 det",
+            "old old ADJ 20 amod",
+            "tax tax NOUN 16 nmod",
+            "on on ADP 22 case",
+            "land land NOUN 20 nmod",
+            "and and CCONJ 24 cc",
+            "houses house NOUN 22 conj",
+            "after after ADP 28 case",
+            "the the DET 28 det",
+            "long long ADJ 28 amod",
+            "delay delay NOUN 10 obl",
+            "of of ADP 32 case",
+            "the the DET 32 det",
+            "last last ADJ 32 amod",
+            "year year NOUN 28 nmod",
+            "and and CCONJ 35 cc",
+            "a a DET 35 det",
+            "debate debate NOUN 28 conj",
+            "of of ADP 38 case",
+            "two two NUM 38 nummod",
+            "days day NOUN 35 nmod",
+            "in in ADP 40 case",
+            "March March PROPN 35 nmod",
+            ". . PUNCT 10 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The committee, a group of nine members, which met for the first time in March after the long delay of the last year, approved the new plan for the reform of the old tax on land and houses.",
+      "hits": []
+    }
+  ]
+}

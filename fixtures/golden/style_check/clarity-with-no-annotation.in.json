@@ -1,16 +1,23 @@
 {
   "schema": "baroco/0.1",
-  "source": "The first plan was approved. The long report was written. An investigation of the fire took place. After the long and hard debate on the reform of the tax, the court agreed.\n",
+  "source": "The first plan was approved. The long report was written. An investigation of the fire took place. After the long and hard debate on the reform of the tax, the court agreed.\n\nThe mind supervenience base claim was clear — the tax reform plan failed. He had one goal: he wanted more.\n",
   "blocks": {
     "schema": "baroco/0.1",
-    "sha": "4fbbbcbb666e67186fdf8fb6bc6ae409f361866573866964f94531834bf9961b",
-    "last_id": "p01",
+    "sha": "c2f78feb0f6426a7fa26f053abbc7701e1711e76b85ea3324a33e7b991afda32",
+    "last_id": "p02",
     "blocks": [
       {
         "kind": "para",
         "id": "p01",
         "start": 0,
         "end": 173,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 175,
+        "end": 283,
         "spans": []
       }
     ]
@@ -28,6 +35,9 @@
         "be": [
           "was"
         ]
+      },
+      "register": {
+        "supervenience": "technical"
       }
     }
   }

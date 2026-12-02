@@ -1,5 +1,6 @@
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
+import Baroco.Style.Sentences
 
 /-!
 # Detectors that read the tree of a syntax annotation
@@ -310,5 +311,108 @@ def lateSubjects (doc : Doc) : List Hit :=
                   { para := para.block.id, span
                     why := s!"the subject starts after {before} words" }
               else none
+
+/-! ## Stacked asides -/
+
+/-- The smallest number of words of a sentence with stacked asides. -/
+def stackedAsidesLimit : Nat := 35
+
+/--
+The hits of stacked asides: a sentence of 35 words or more with a
+parenthetical and a relative clause. A parenthetical is a word with the
+relation `parataxis` or `appos`, or with a subtype of one of them. A relative
+clause is a word with the relation `acl:relcl`.
+
+The hit is the sentence. A paragraph with no annotation gives no hit.
+-/
+def stackedAsides (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      para.sentenceWords.filterMap fun sentence =>
+        let rows := parse.rows.filter fun row =>
+          sentence.span.start ≤ row.word && row.word < sentence.span.stop
+        let aside := rows.any fun row =>
+          row.relation.base == .parataxis || row.relation.base == .appos
+        if sentence.length ≥ stackedAsidesLimit && aside && rows.any (·.relation == .aclRelcl) then
+          some { para := para.block.id, span := sentence.span
+                 why := s!"a sentence of {sentence.length} words with a parenthetical and a " ++
+                   "relative clause" }
+        else none
+
+/-! ## Noun stacks -/
+
+/-- The smallest number of nouns in a row that is a noun stack. -/
+def nounStackLimit : Nat := 3
+
+/--
+The hits of noun stacks: three nouns or more in a row in one sentence, as in
+`the employee compensation level evaluation`. A noun is a word with the part
+of speech `NOUN`.
+
+A noun whose form or lemma has the register `technical` is a declared term:
+it is in no stack, and it ends a row of nouns. The hit is the nouns. A
+paragraph with no annotation gives no hit.
+-/
+def nounStacks (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let inStack (row : Row) : Bool :=
+        row.upos == .noun && !doc.lexicon.isTerm row.form && !doc.lexicon.isTerm row.lemma
+      (sentenceRows parse.rows).flatMap fun sentence =>
+        (sentence.splitBy fun first second => inStack first == inStack second).filterMap
+          fun run =>
+            if run.all inStack && run.length ≥ nounStackLimit then
+              (spanOf run).map fun span =>
+                { para := para.block.id, span, why := s!"{run.length} nouns in a row" }
+            else none
+
+/-! ## A dash or a colon between two clauses -/
+
+/-- Is the form a dash: one or more of the characters `-`, `–` and `—`, and no other
+character? -/
+def isDash (form : String) : Bool :=
+  !form.isEmpty && form.toList.all fun char => char == '-' || char == '–' || char == '—'
+
+/--
+The hits of dramatic dashes and colons: a dash or a colon between a complete
+clause and a clause with its own subject, as in `It was clear — the plan had
+failed.`
+
+A clause is before the mark if its head, and the subject among the dependents
+of its head, are before the mark in the sentence. A clause is after the mark
+in the same way. The mark is a hit if its head in the tree is the head of a
+clause on one side, and the sentence has a clause on the other side. So a
+colon before a list is no hit, and the dash of `pages 3 – 5` is none.
+
+The hit is the mark. The hit for a colon has the severity `warn`. A paragraph
+with no annotation gives no hit.
+-/
+def dramaticMarks (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      rows.filterMap fun mark =>
+        let colon := mark.form == ":"
+        if !(colon || isDash mark.form) then none else
+          let clauseOn (isBefore : Bool) (row : Row) : Bool :=
+            let onSide (word : Nat) : Bool :=
+              if isBefore then word < mark.word else word > mark.word
+            row.sentence == mark.sentence && onSide row.word && isClauseHead rows row &&
+              (ownSubject rows row).any fun subject => onSide subject.word
+          let between := (headOf rows mark).any fun head =>
+            (clauseOn true head && rows.any (clauseOn false)) ||
+            (clauseOn false head && rows.any (clauseOn true))
+          if between then
+            some { para := para.block.id, span := ⟨mark.word, mark.word + 1⟩
+                   why := s!"a complete clause, then a {if colon then "colon" else "dash"}, " ++
+                     "then a clause with its own subject"
+                   severity := if colon then some .warn else none }
+          else none
 
 end Baroco.Style

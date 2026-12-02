@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 0 findings from 0 rules.\nNot run, because the layer syntax is absent: STY-S10, STY-S11, STY-S13.",
+  "text": "Style: 0 findings from 0 rules.\nNot run, because the layer syntax is absent: STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16.",
   "findings": [],
   "findings_total": 0,
   "append": [],
@@ -34,6 +34,30 @@
       "pack": "clarity",
       "title": "Late subject",
       "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
       "status": "not-run",
       "needs": "syntax"
     }

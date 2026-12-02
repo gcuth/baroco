@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 3 findings from 41 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 3 findings from 44 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "82bcf2903275e80c",
@@ -338,6 +338,27 @@
       "pack": "clarity",
       "title": "Late subject",
       "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
       "status": "run"
     },
     {

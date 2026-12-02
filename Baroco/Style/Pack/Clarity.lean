@@ -5,7 +5,7 @@ import Baroco.Style.Structural
 
 The rules of the pack `clarity` of the specification, appendix A. Each of
 them needs a syntax annotation or a reading. This build has the rules that
-need the syntax layer.
+need the syntax layer and no reading.
 -/
 
 namespace Baroco.Style.Pack
@@ -33,7 +33,26 @@ def styS13 : Rule :=
   onTree "STY-S13" "Late subject"
     "Move the subject to the start of the sentence, or divide the sentence." lateSubjects
 
+/-- `STY-S14`: stacked asides. -/
+def styS14 : Rule :=
+  onTree "STY-S14" "Stacked asides" "Divide the sentence, or remove an aside." stackedAsides
+
+/-- `STY-S15`: a noun stack. -/
+def styS15 : Rule :=
+  onTree "STY-S15" "Noun stack"
+    ("Show how the nouns relate, with a preposition or a verb. If a noun is a term of the " ++
+     "field, register it as technical.")
+    nounStacks
+
+/-- `STY-S16`: a dramatic dash or colon. A dash is a ban, and a colon is a warning. -/
+def styS16 : Rule :=
+  { onTree "STY-S16" "Dramatic dash or colon"
+      "Write two sentences, or join the clauses with a word that says how they relate."
+      dramaticMarks
+    with severity := .ban }
+
 /-- The pack `clarity`. -/
-def clarity : Pack := { name := "clarity", rules := [styS10, styS11, styS13] }
+def clarity : Pack :=
+  { name := "clarity", rules := [styS10, styS11, styS13, styS14, styS15, styS16] }
 
 end Baroco.Style.Pack

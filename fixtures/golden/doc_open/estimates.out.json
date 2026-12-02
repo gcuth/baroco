@@ -13,7 +13,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-1d2b@v001: 1 paragraph, 35 words.\np01: 35 words\nStyle: 4 findings from 35 rules.\nF-0001 STY-E03 warn p01 [2, 12) \"likely tomorrow, and we judge this with high confidence\": Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).\nF-0002 STY-E02 warn p01 [15, 16) \"probable\": Mixed scale terms (class estimative-second in a document that starts with class estimative-first).\nF-0003 STY-E01 warn p01 [22, 23) \"may\": Vague likelihood word (class likelihood-vague).\nF-0004 STY-E04 warn p01 [39, 40) \"certain\": Certainty word (class certainty).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-S10, STY-S11, STY-S13.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-1d2b@v001: 1 paragraph, 35 words.\np01: 35 words\nStyle: 4 findings from 35 rules.\nF-0001 STY-E03 warn p01 [2, 12) \"likely tomorrow, and we judge this with high confidence\": Likelihood and confidence together (a term of the estimative scale and a level of confidence in one sentence).\nF-0002 STY-E02 warn p01 [15, 16) \"probable\": Mixed scale terms (class estimative-second in a document that starts with class estimative-first).\nF-0003 STY-E01 warn p01 [22, 23) \"may\": Vague likelihood word (class likelihood-vague).\nF-0004 STY-E04 warn p01 [39, 40) \"certain\": Certainty word (class certainty).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -977,6 +977,30 @@
       "pack": "clarity",
       "title": "Late subject",
       "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
       "status": "not-run",
       "needs": "syntax"
     },

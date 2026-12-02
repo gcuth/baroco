@@ -140,6 +140,10 @@ private def addClass (classes : List (String × List Member)) (name : String)
 def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
   lexicon.register.lookup (Source.formKey form)
 
+/-- Is the word a declared term: has it the register `technical`? -/
+def isTerm (lexicon : Lexicon) (form : String) : Bool :=
+  lexicon.registerOf form == some .technical
+
 /-- The reader who decided the register of a word, compared by its key, if the decision has
 the name of a reader. -/
 def deciderOf (lexicon : Lexicon) (form : String) : Option String :=

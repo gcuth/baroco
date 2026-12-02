@@ -179,6 +179,12 @@ PASSIVE = {"nsubj:pass", "csubj:pass", "aux:pass"}
 """The relations of the dependents that make a clause passive."""
 LATE_SUBJECT = 12
 """The smallest number of words before the subject of a sentence that makes the subject late."""
+STACKED_ASIDES = 35
+"""The smallest number of words of a sentence with stacked asides."""
+ASIDES = {"parataxis", "appos"}
+"""The relations of a parenthetical."""
+NOUN_STACK = 3
+"""The smallest number of nouns in a row that is a noun stack."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -1208,6 +1214,109 @@ def late_subjects(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def stacked_asides(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence of 35 words or more with two asides.
+
+    The sentence has a parenthetical, which is a word with the relation
+    `parataxis` or `appos`, and a relative clause, which is a word with the
+    relation `acl:relcl`. A hit is the sentence.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        spans: list[tuple[int, int]] = record["sentences"] if rows else []
+        for start, stop in spans:
+            relations = [row.relation for row in rows[start:stop]]
+            count = word_count([{"words": record["words"][start:stop]}])
+            aside = any(syntax.base(relation) in ASIDES for relation in relations)
+            if count >= STACKED_ASIDES and aside and "acl:relcl" in relations:
+                why = f"a sentence of {count} words with a parenthetical and a relative clause"
+                hits.append((number, start, stop, why))
+    return hits
+
+
+def noun_stacks(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of three nouns or more in a row in one sentence.
+
+    A noun whose form or lemma has the register `technical` is a declared
+    term: it is in no row of nouns, and it ends one.
+    """
+    registers = registers_of(lexicon)
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        spans: list[tuple[int, int]] = record["sentences"] if rows else []
+        for start, stop in spans:
+            run: list[syntax.Word] = []
+            for row in rows[start:stop]:
+                is_term = "technical" in {
+                    registers.get(key(row.form)),
+                    registers.get(key(row.lemma)),
+                }
+                if row.upos == "NOUN" and not is_term:
+                    run.append(row)
+                    continue
+                if len(run) >= NOUN_STACK:
+                    hits.append((number, *syntax.span_of(run), f"{len(run)} nouns in a row"))
+                run = []
+            if len(run) >= NOUN_STACK:
+                hits.append((number, *syntax.span_of(run), f"{len(run)} nouns in a row"))
+    return hits
+
+
+def is_dash(form: str) -> bool:
+    """Say whether a form is a dash: hyphens, en dashes and em dashes, and no other character."""
+    return bool(form) and set(form) <= set("-\u2013\u2014")
+
+
+def dramatic_marks(name: str) -> Detector:
+    """Return the detector of a dash or of a colon between two clauses.
+
+    `name` is `dash` or `colon`. A clause is on a side of the mark if its
+    head, and the subject among the dependents of its head, are on that side
+    in the sentence. The mark is a hit if its head in the tree is the head of
+    a clause on one side, and the sentence has a clause on the other side.
+    """
+
+    def find(records: list[Json], _lexicon: Json) -> list[Hit]:
+        hits: list[Hit] = []
+        for number, record in enumerate(records):
+            rows: Sequence[syntax.Word] = record.get("rows", [])
+            for mark in rows:
+                is_mark = mark.form == ":" if name == "colon" else is_dash(mark.form)
+                if not is_mark or mark.head is None:
+                    continue
+                start, stop = next(
+                    span for span in record["sentences"] if span[0] <= mark.word < span[1]
+                )
+                before = [row for row in rows[start : mark.word] if has_own_subject(rows, row)]
+                after = [row for row in rows[mark.word + 1 : stop] if has_own_subject(rows, row)]
+                before = [
+                    row for row in before if subject_number(rows, row) in range(start, mark.word)
+                ]
+                after = [
+                    row for row in after if subject_number(rows, row) in range(mark.word + 1, stop)
+                ]
+                head = rows[mark.head]
+                if (head in before and after) or (head in after and before):
+                    why = f"a complete clause, then a {name}, then a clause with its own subject"
+                    hits.append((number, mark.word, mark.word + 1, why))
+        return hits
+
+    return find
+
+
+def subject_number(rows: Sequence[syntax.Word], clause: syntax.Word) -> int | None:
+    """Return the number of the subject among the dependents of the head of a clause."""
+    subject = syntax.own_subject(rows, clause)
+    return None if subject is None else subject.word
+
+
+def has_own_subject(rows: Sequence[syntax.Word], row: syntax.Word) -> bool:
+    """Say whether a word is the head of a clause with a subject among its dependents."""
+    return syntax.is_clause_head(rows, row) and subject_number(rows, row) is not None
+
+
 def adjacent(*pairs: tuple[str, str]) -> Detector:
     """Return the detector of a word of one class directly before a word of another class.
 
@@ -2022,6 +2131,36 @@ def rules_of_the_build() -> list[Json]:
             "severity": "warn",
             "repair": "Move the subject to the start of the sentence, or divide the sentence.",
             "find": late_subjects,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S14",
+            "title": "Stacked asides",
+            "severity": "warn",
+            "repair": "Divide the sentence, or remove an aside.",
+            "find": stacked_asides,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S15",
+            "title": "Noun stack",
+            "severity": "warn",
+            "repair": (
+                "Show how the nouns relate, with a preposition or a verb. If a noun is a term "
+                "of the field, register it as technical."
+            ),
+            "find": noun_stacks,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S16",
+            "title": "Dramatic dash or colon",
+            "severity": "ban",
+            "repair": (
+                "Write two sentences, or join the clauses with a word that says how they relate."
+            ),
+            "find": dramatic_marks("dash"),
+            "strong": ("warn", dramatic_marks("colon")),
             "needs": "syntax",
         },
         {
@@ -4414,13 +4553,20 @@ def shapes(annotations: Json | None) -> Json:
 
 # A paragraph of four sentences for the first rules of the pack `clarity`: two passive
 # clauses with no agent, an action noun as the subject of a light verb, and a late subject.
+# No sentence of the draft has 35 words: the rule fixtures have such sentences.
 CLEAR_TEXT = (
     "The first plan was approved. The long report was written. "
     "An investigation of the fire took place. "
     "After the long and hard debate on the reform of the tax, the court agreed."
 )
-CLEAR = [CLEAR_TEXT]
-CLEAR_DRAFT = Draft(CLEAR_TEXT + "\n", CLEAR, {})
+# A second paragraph for the rules of noun stacks, of the dash and of the colon. The word
+# `supervenience` is a declared term, so the first three nouns are no stack.
+MARKS_TEXT = (
+    "The mind supervenience base claim was clear \u2014 the tax reform plan failed. "
+    "He had one goal: he wanted more."
+)
+CLEAR = [CLEAR_TEXT, MARKS_TEXT]
+CLEAR_DRAFT = Draft("\n\n".join(CLEAR) + "\n", CLEAR, {})
 PASSIVE_PART = "Tense=Past|VerbForm=Part|Voice=Pass"
 
 
@@ -4470,10 +4616,45 @@ CLEAR_STORED = {
                 row(16, "agreed", "VERB", 0, "root", lemma="agree", feats=PAST),
                 row(17, ".", "PUNCT", 16, "punct"),
             ],
-        )
+        ),
+        "p02": conllu(
+            [
+                row(1, "The", "DET", 5, "det"),
+                row(2, "mind", "NOUN", 5, "compound"),
+                row(3, "supervenience", "NOUN", 5, "compound"),
+                row(4, "base", "NOUN", 5, "compound"),
+                row(5, "claim", "NOUN", 7, "nsubj"),
+                row(6, "was", "AUX", 7, "cop", lemma="be", feats=PAST),
+                row(7, "clear", "ADJ", 0, "root"),
+                row(8, "\u2014", "PUNCT", 13, "punct"),
+                row(9, "the", "DET", 12, "det"),
+                row(10, "tax", "NOUN", 12, "compound"),
+                row(11, "reform", "NOUN", 12, "compound"),
+                row(12, "plan", "NOUN", 13, "nsubj"),
+                row(13, "failed", "VERB", 7, "parataxis", lemma="fail", feats=PAST),
+                row(14, ".", "PUNCT", 7, "punct"),
+            ],
+            [
+                row(1, "He", "PRON", 2, "nsubj"),
+                row(2, "had", "VERB", 0, "root", lemma="have", feats=PAST),
+                row(3, "one", "NUM", 4, "nummod"),
+                row(4, "goal", "NOUN", 2, "obj"),
+                row(5, ":", "PUNCT", 7, "punct"),
+                row(6, "he", "PRON", 7, "nsubj"),
+                row(7, "wanted", "VERB", 2, "parataxis", lemma="want", feats=PAST),
+                row(8, "more", "ADJ", 7, "obj"),
+                row(9, ".", "PUNCT", 2, "punct"),
+            ],
+        ),
     }
 }
-CLEAR_LEXICON = lexicon_of(nominal=["investigation"], light=["take"], be=["was"])
+CLEAR_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {"nominal": ["investigation"], "light": ["take"], "be": ["was"]},
+        "register": {"supervenience": "technical"},
+    }
+}
 # The owner permits 1 passive clause for each 2 clauses, permits no action noun, and gives the
 # rule of the late subject a budget in words.
 CLEAR_SETTINGS: Json = CLEAR_LEXICON | {

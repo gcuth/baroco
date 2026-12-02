@@ -24,7 +24,8 @@ def lexicon : Lexicon :=
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
                 ("copula-substitute", [.phrase ["serves", "as"]]),
-                ("plain-ly", ["only", "early"])] }
+                ("plain-ly", ["only", "early"])]
+    register := [("supervenience", .technical), ("base", .plain)] }
 
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
 and a row has the form, the lemma, the part of speech, the id of the head and the relation
@@ -317,6 +318,117 @@ def late (count : Nat) : List (List String) :=
 #guard spans lateSubjects (doc [[["Go go VERB 0 root", "! ! PUNCT 1 punct"]]]) = []
 #guard spans lateSubjects (doc [bare "In the end the court agreed"]) = []
 
+/-! ## Stacked asides -/
+
+/-- A sentence of `count` words: `The plan, a draft, which we saw, is very ... very old.`
+The word `draft` has the relation `aside`, and the word `saw` has the relation `clause`. -/
+def asides (count : Nat) (aside : String := "appos") (clause : String := "acl:relcl") :
+    List (List String) :=
+  let root := count + 3
+  [["The the DET 2 det", s!"plan plan NOUN {root} nsubj", ", , PUNCT 5 punct", "a a DET 5 det",
+    s!"draft draft NOUN 2 {aside}", ", , PUNCT 9 punct", "which which PRON 9 obj",
+    "we we PRON 9 nsubj", s!"saw see VERB 2 {clause}", ", , PUNCT 9 punct",
+    s!"is be AUX {root} cop"] ++
+   List.replicate (count - 9) s!"very very ADV {root} advmod" ++
+   ["old old ADJ 0 root", s!". . PUNCT {root} punct"]]
+
+-- A sentence of 35 words with an apposition and a relative clause: the hit is the sentence.
+#guard (stackedAsides (doc [asides 35])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 39, "a sentence of 35 words with a parenthetical and a relative clause")]
+#guard spans stackedAsides (doc [asides 34]) = []
+-- A word with the relation `parataxis` is a parenthetical too.
+#guard (stackedAsides (doc [asides 40 "parataxis"])).map (·.why) =
+  ["a sentence of 40 words with a parenthetical and a relative clause"]
+-- A long sentence with only one of the two is no hit.
+#guard spans stackedAsides (doc [asides 35 "nmod"]) = []
+#guard spans stackedAsides (doc [asides 35 "appos" "acl"]) = []
+-- The parenthetical and the relative clause are in one sentence.
+#guard spans stackedAsides (doc [asides 35 "nmod" ++ asides 35 "appos" "acl"]) = []
+#guard spans stackedAsides (doc [asides 9 ++ asides 35]) = [("p01", 13, 52)]
+
+/-! ## Noun stacks -/
+
+/-- `The employee compensation level evaluation is late.` -/
+def stack : List (List String) :=
+  [["The the DET 5 det", "employee employee NOUN 5 compound",
+    "compensation compensation NOUN 5 compound", "level level NOUN 5 compound",
+    "evaluation evaluation NOUN 7 nsubj", "is be AUX 7 cop", "late late ADJ 0 root",
+    ". . PUNCT 7 punct"]]
+
+-- Four nouns in a row: the hit is the nouns.
+#guard (nounStacks (doc [stack])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(1, 5, "4 nouns in a row")]
+-- Two nouns in a row, and three words in a row of which one is a proper noun.
+#guard spans nounStacks (doc [[["The the DET 3 det", "compensation compensation NOUN 3 compound",
+    "level level NOUN 5 nsubj", "is be AUX 5 cop", "low low ADJ 0 root", ". . PUNCT 5 punct"]]]) =
+  []
+#guard spans nounStacks (doc [[["The the DET 4 det", "Kant Kant PROPN 4 compound",
+    "study study NOUN 4 compound", "group group NOUN 5 nsubj", "met meet VERB 0 root",
+    ". . PUNCT 5 punct"]]]) = []
+-- A noun with the register `technical` is a declared term: it is in no stack, and it ends a
+-- row of nouns. A noun with another register is a noun as each other noun.
+#guard spans nounStacks (doc [[["The the DET 5 det", "mind mind NOUN 5 compound",
+    "supervenience supervenience NOUN 5 compound", "base base NOUN 5 compound",
+    "claim claim NOUN 6 nsubj", "failed fail VERB 0 root", ". . PUNCT 6 punct"]]]) = []
+#guard spans nounStacks (doc [[["The the DET 5 det",
+    "supervenience supervenience NOUN 5 compound", "base base NOUN 5 compound",
+    "claim claim NOUN 5 compound", "list list NOUN 6 nsubj", "failed fail VERB 0 root",
+    ". . PUNCT 6 punct"]]]) = [("p01", 2, 5)]
+-- The lemma of a word can have the register.
+#guard spans nounStacks (doc [[["The the DET 4 det", "base base NOUN 4 compound",
+    "claim claim NOUN 4 compound", "Superveniences supervenience NOUN 5 nsubj",
+    "failed fail VERB 0 root", ". . PUNCT 5 punct"]]]) = []
+-- The nouns of a stack are in one sentence.
+#guard spans nounStacks (doc [[["Cost cost NOUN 2 compound", "level level NOUN 0 root"],
+    ["Evaluation evaluation NOUN 2 nsubj", "follows follow VERB 0 root",
+     ". . PUNCT 2 punct"]]]) = []
+#guard spans nounStacks (doc [bare "employee compensation level evaluation"]) = []
+
+/-! ## A dash or a colon between two clauses -/
+
+/-- `It was clear — the plan failed.` The dash has the head with the id `head`. -/
+def dashed (head : Nat := 7) : List (List String) :=
+  [["It it PRON 3 nsubj", "was be AUX 3 cop", "clear clear ADJ 0 root", s!"— — PUNCT {head} punct",
+    "the the DET 6 det", "plan plan NOUN 7 nsubj", "failed fail VERB 3 parataxis",
+    ". . PUNCT 3 punct"]]
+
+-- A clause, a dash, and a clause with its own subject: the hit is the dash. The dash can
+-- have the head of the clause after it or the head of the clause before it as its head.
+#guard (dramaticMarks (doc [dashed])).map (fun hit =>
+    (hit.span.start, hit.span.stop, hit.why, hit.severity)) =
+  [(3, 4, "a complete clause, then a dash, then a clause with its own subject", none)]
+#guard spans dramaticMarks (doc [dashed 3]) = [("p01", 3, 4)]
+-- A dash with another head is no hit.
+#guard spans dramaticMarks (doc [dashed 6]) = []
+-- A hit for a colon has a severity of its own.
+#guard (dramaticMarks (doc [[["He he PRON 2 nsubj", "had have VERB 0 root", "one one NUM 4 nummod",
+    "goal goal NOUN 2 obj", ": : PUNCT 7 punct", "he he PRON 7 nsubj",
+    "wanted want VERB 2 parataxis", "more more ADJ 7 obj", ". . PUNCT 2 punct"]]])).map
+    (fun hit => (hit.span.start, hit.why, hit.severity)) =
+  [(4, "a complete clause, then a colon, then a clause with its own subject", some .warn)]
+-- Each form of a dash is a dash.
+#guard ["-", "–", "—", "--", "---"].all isDash && !isDash "" && !isDash "a-b" && !isDash ":"
+-- A colon before a list, and a pair of dashes with no clause before the first one.
+#guard spans dramaticMarks (doc [[["We we PRON 2 nsubj", "need need VERB 0 root",
+    "two two NUM 4 nummod", "things thing NOUN 2 obj", ": : PUNCT 6 punct",
+    "flour flour NOUN 4 appos", "and and CCONJ 8 cc", "milk milk NOUN 6 conj",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans dramaticMarks (doc [[["The the DET 2 det", "plan plan NOUN 8 nsubj",
+    "— — PUNCT 5 punct", "a a DET 5 det", "draft draft NOUN 2 appos", "— — PUNCT 5 punct",
+    "was be AUX 8 cop", "old old ADJ 0 root", ". . PUNCT 8 punct"]]]) = []
+-- The clause after the mark has its subject after the mark: in `The plan — which failed —
+-- was old`, the subject of the clause after the second dash is before it.
+#guard spans dramaticMarks (doc [[["The the DET 2 det", "plan plan NOUN 8 nsubj",
+    "— — PUNCT 5 punct", "which which PRON 5 nsubj", "failed fail VERB 2 acl:relcl",
+    "— — PUNCT 5 punct", "was be AUX 8 cop", "old old ADJ 0 root", ". . PUNCT 8 punct"]]]) = []
+-- A dash between two numbers has a number as its head: it is no hit, also with a clause on
+-- each side of it.
+#guard spans dramaticMarks (doc [[["We we PRON 2 nsubj", "read read VERB 0 root",
+    "pages page NOUN 2 obj", "3 3 NUM 3 nummod", "– – PUNCT 6 punct", "5 5 NUM 4 nmod",
+    "and and CCONJ 9 cc", "she she PRON 9 nsubj", "left leave VERB 2 conj",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans dramaticMarks (doc [bare "It was clear — the plan failed"]) = []
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -345,7 +457,12 @@ def late (count : Nat) : List (List String) :=
     (finding.place.map (·.para.toString), finding.message)) =
   [(some "p02", "Agentless passive (a passive clause with no agent). This is hit 2 of 2; " ++
      "the budget is 1 for each 10 clauses.")]
-#guard Pack.clarity.rules.map (·.id) = ["STY-S10", "STY-S11", "STY-S13"]
+#guard Pack.clarity.rules.map (·.id) =
+  ["STY-S10", "STY-S11", "STY-S13", "STY-S14", "STY-S15", "STY-S16"]
+-- The rule of the dash and the colon is a ban for a dash and a warning for a colon.
+#guard Pack.styS16.severity == .ban && Pack.styS14.severity == .warn &&
+  Pack.styS15.severity == .warn
+#guard (Pack.styS16.findings (doc [dashed])).map (·.severity) = [.error]
 -- The rule of the copula substitutes has the members of its class and the copula verbs.
 #guard spans Pack.styW06.detect (doc [advance, bare "It serves as a sign"]) =
   [("p02", 1, 3), ("p01", 2, 6)]
@@ -376,6 +493,10 @@ example : ((triads small).length, (trailingParticiples small).length,
     (gerundFragments small).length, (agentlessPassives small).length,
     (hiddenActions small).length, (lateSubjects small).length, small.clauseCount) =
     (0, 0, 0, 0, 0, 0, 1) := by
+  decide +kernel
+
+example : ((stackedAsides small).length, (nounStacks small).length,
+    (dramaticMarks small).length) = (0, 0, 0) := by
   decide +kernel
 
 end BarocoTest.Style.Structural

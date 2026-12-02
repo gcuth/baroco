@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 1 finding from 41 rules.\nF-0001 STY-S11 warn p01 [12, 18) \"An investigation of the fire took\": Action hidden in a noun (the action noun \"investigation\" is the subject of the light verb \"took\"). This is hit 1 of 1; the budget is 0 for each 10 clauses.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 4 findings from 44 rules.\nF-0001 STY-S11 warn p01 [12, 18) \"An investigation of the fire took\": Action hidden in a noun (the action noun \"investigation\" is the subject of the light verb \"took\"). This is hit 1 of 1; the budget is 0 for each 10 clauses.\nF-0002 STY-S16 error p02 [7, 8) \"—\": Dramatic dash or colon (a complete clause, then a dash, then a clause with its own subject).\nF-0003 STY-S15 warn p02 [9, 12) \"tax reform plan\": Noun stack (3 nouns in a row).\nF-0004 STY-S16 warn p02 [18, 19) \":\": Dramatic dash or colon (a complete clause, then a colon, then a clause with its own subject).\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "df4604869f3a8f5a",
@@ -28,9 +28,87 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
+    },
+    {
+      "key": "06e2b9a2eb1f0a7b",
+      "check": "STY-S16",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "—",
+      "message": "Dramatic dash or colon (a complete clause, then a dash, then a clause with its own subject).",
+      "evidence": {
+        "rule": "Dramatic dash or colon",
+        "why": "a complete clause, then a dash, then a clause with its own subject"
+      },
+      "repairs": [
+        "Write two sentences, or join the clauses with a word that says how they relate."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "e0787d2350f522c7",
+      "check": "STY-S15",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        12
+      ],
+      "quote": "tax reform plan",
+      "message": "Noun stack (3 nouns in a row).",
+      "evidence": {
+        "rule": "Noun stack",
+        "why": "3 nouns in a row"
+      },
+      "repairs": [
+        "Show how the nouns relate, with a preposition or a verb. If a noun is a term of the field, register it as technical."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "7dc3d49a20ff798b",
+      "check": "STY-S16",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        18,
+        19
+      ],
+      "quote": ":",
+      "message": "Dramatic dash or colon (a complete clause, then a colon, then a clause with its own subject).",
+      "evidence": {
+        "rule": "Dramatic dash or colon",
+        "why": "a complete clause, then a colon, then a clause with its own subject"
+      },
+      "repairs": [
+        "Write two sentences, or join the clauses with a word that says how they relate."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
     }
   ],
-  "findings_total": 1,
+  "findings_total": 4,
   "append": [
     {
       "key": "df4604869f3a8f5a",
@@ -58,6 +136,84 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
+    },
+    {
+      "key": "06e2b9a2eb1f0a7b",
+      "check": "STY-S16",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "—",
+      "message": "Dramatic dash or colon (a complete clause, then a dash, then a clause with its own subject).",
+      "evidence": {
+        "rule": "Dramatic dash or colon",
+        "why": "a complete clause, then a dash, then a clause with its own subject"
+      },
+      "repairs": [
+        "Write two sentences, or join the clauses with a word that says how they relate."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "e0787d2350f522c7",
+      "check": "STY-S15",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        12
+      ],
+      "quote": "tax reform plan",
+      "message": "Noun stack (3 nouns in a row).",
+      "evidence": {
+        "rule": "Noun stack",
+        "why": "3 nouns in a row"
+      },
+      "repairs": [
+        "Show how the nouns relate, with a preposition or a verb. If a noun is a term of the field, register it as technical."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "7dc3d49a20ff798b",
+      "check": "STY-S16",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        18,
+        19
+      ],
+      "quote": ":",
+      "message": "Dramatic dash or colon (a complete clause, then a colon, then a clause with its own subject).",
+      "evidence": {
+        "rule": "Dramatic dash or colon",
+        "why": "a complete clause, then a colon, then a clause with its own subject"
+      },
+      "repairs": [
+        "Write two sentences, or join the clauses with a word that says how they relate."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
     }
   ],
   "packs": [
@@ -332,6 +488,27 @@
       "status": "run"
     },
     {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
       "id": "STY-F01",
       "pack": "format",
       "title": "Em dashes",
@@ -414,6 +591,10 @@
   "in_force": [
     {
       "para": "p01",
+      "reader": "s1"
+    },
+    {
+      "para": "p02",
       "reader": "s1"
     }
   ],

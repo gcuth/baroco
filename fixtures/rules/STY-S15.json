@@ -1,0 +1,180 @@
+{
+  "rule": "STY-S15",
+  "register": {
+    "supervenience": "technical"
+  },
+  "cases": [
+    {
+      "name": "four nouns in a row",
+      "text": "The employee compensation level evaluation is late.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 5 det",
+            "employee employee NOUN 5 compound",
+            "compensation compensation NOUN 5 compound",
+            "level level NOUN 5 compound",
+            "evaluation evaluation NOUN 7 nsubj",
+            "is be AUX 7 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "late late ADJ 0 root",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            5
+          ],
+          "quote": "employee compensation level evaluation"
+        }
+      ]
+    },
+    {
+      "name": "three nouns as an object",
+      "text": "We read the customer support ticket.",
+      "syntax": {
+        "p01": [
+          [
+            "We we PRON 2 nsubj",
+            "read read VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 6 det",
+            "customer customer NOUN 6 compound",
+            "support support NOUN 6 compound",
+            "ticket ticket NOUN 2 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "customer support ticket"
+        }
+      ]
+    },
+    {
+      "name": "in the second paragraph",
+      "text": "It ended.\n\nThe tax reform plan failed.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 nsubj",
+            "ended end VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ],
+        "p02": [
+          [
+            "The the DET 4 det",
+            "tax tax NOUN 4 compound",
+            "reform reform NOUN 4 compound",
+            "plan plan NOUN 5 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 5 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            1,
+            4
+          ],
+          "quote": "tax reform plan"
+        }
+      ]
+    },
+    {
+      "name": "three nouns after a declared term",
+      "text": "The supervenience base claim list failed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 5 det",
+            "supervenience supervenience NOUN 5 compound",
+            "base base NOUN 5 compound",
+            "claim claim NOUN 5 compound",
+            "list list NOUN 6 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            5
+          ],
+          "quote": "base claim list"
+        }
+      ]
+    },
+    {
+      "name": "two nouns in a row",
+      "text": "The compensation level is low.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 3 det",
+            "compensation compensation NOUN 3 compound",
+            "level level NOUN 5 nsubj",
+            "is be AUX 5 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "low low ADJ 0 root",
+            ". . PUNCT 5 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a proper noun and two nouns",
+      "text": "The Kant study group met.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 4 det",
+            "Kant Kant PROPN 4 compound",
+            "study study NOUN 4 compound",
+            "group group NOUN 5 nsubj",
+            "met meet VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 5 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a declared term between the nouns",
+      "text": "The mind supervenience base claim failed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 5 det",
+            "mind mind NOUN 5 compound",
+            "supervenience supervenience NOUN 5 compound",
+            "base base NOUN 5 compound",
+            "claim claim NOUN 6 nsubj",
+            "failed fail VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The employee compensation level evaluation is late.",
+      "hits": []
+    }
+  ]
+}

@@ -38,7 +38,7 @@
     "comment": 1,
     "unsupported": 2
   },
-  "text": "Opened doc-b3b2@v001: 6 paragraphs, 34 words.\np01 (heading): 2 words\np02: 11 words\np03 (item): 2 words\np04 (item): 6 words\np05 (quote): 8 words\np06 (footnote): 5 words\nNot read as text: 1 code block, 1 HTML comment, 2 unsupported constructs.\nSource: 2 findings.\nStyle: 0 findings from 35 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has a table at the bytes 230 to 249: \"| a | b |\". The checks do not read it.\nF-0002 SRC-UNSUPPORTED warn: The source has a thematic break or a setext heading at the bytes 251 to 254: \"---\". The checks do not read it.\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-S10, STY-S11, STY-S13.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-b3b2@v001: 6 paragraphs, 34 words.\np01 (heading): 2 words\np02: 11 words\np03 (item): 2 words\np04 (item): 6 words\np05 (quote): 8 words\np06 (footnote): 5 words\nNot read as text: 1 code block, 1 HTML comment, 2 unsupported constructs.\nSource: 2 findings.\nStyle: 0 findings from 35 rules.\nF-0001 SRC-UNSUPPORTED warn: The source has a table at the bytes 230 to 249: \"| a | b |\". The checks do not read it.\nF-0002 SRC-UNSUPPORTED warn: The source has a thematic break or a setext heading at the bytes 251 to 254: \"---\". The checks do not read it.\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -991,6 +991,30 @@
       "pack": "clarity",
       "title": "Late subject",
       "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
       "status": "not-run",
       "needs": "syntax"
     },
