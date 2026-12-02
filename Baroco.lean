@@ -1,7 +1,9 @@
 import Baroco.Command
+import Baroco.Command.Guide
 import Baroco.Version
 import Baroco.Wire.Cli
 import Baroco.Wire.Envelope
+import Baroco.Wire.Request
 
 /-!
 # Baroco

@@ -1,0 +1,4 @@
+{
+  "schema": "baroco/0.1",
+  "error": {"code": "bad-request", "message": "The field \"topic\" must be a string."}
+}

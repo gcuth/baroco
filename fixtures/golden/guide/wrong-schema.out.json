@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-schema",
+    "message": "The request has the schema id \"baroco/0.0\". This build reads \"baroco/0.1\". Set the field \"schema\" to \"baroco/0.1\"."
+  }
+}

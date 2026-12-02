@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-The project is at milestone M0 (skeleton). The executable has its command-line protocol and no subcommand yet. No check is available yet.
+The project is at milestone M0 (skeleton). The executable has one subcommand, `guide`. No check is available yet.
 
 ## Build
 
@@ -36,6 +36,15 @@ A subcommand reads one JSON request from standard input and writes one JSON resp
 | 0 | a result | the result |
 | 2 | a rejected request | `{"schema": ..., "error": {"code": ..., "message": ...}}`; the message says how to correct the request |
 | 64 | a command line that `baroco` cannot use | nothing; the usage text is on standard error |
+
+Each response has the field `text`: text for a reader. The other fields hold the same data in structured form.
+
+```sh
+echo '{"schema": "baroco/0.1"}' | baroco guide                      # the topics and the first call
+echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage text
+```
+
+The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
 ## Checks
 

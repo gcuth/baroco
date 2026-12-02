@@ -1,5 +1,5 @@
 name = "baroco"
-version = "0.2.0"
+version = "0.3.0"
 description = "A local checker for argumentative prose, with a Lean 4 core and an MCP surface."
 license = "MIT"
 defaultTargets = ["Baroco", "baroco"]
@@ -18,6 +18,12 @@ name = "lakefile"
 path = "lakefile.toml"
 text = true
 
+# `Main.lean` reads the texts of `kit/` when it is compiled.
+[[input_dir]]
+name = "kit"
+path = "kit"
+text = true
+
 [[lean_lib]]
 name = "Baroco"
 globs = ["Baroco.*"]
@@ -29,4 +35,4 @@ globs = ["BarocoTest.+"]
 [[lean_exe]]
 name = "baroco"
 root = "Main"
-needs = ["lakefile"]
+needs = ["lakefile", "kit"]

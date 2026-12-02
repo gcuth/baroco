@@ -55,7 +55,7 @@ Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 - [x] **M0.3** (v0.1.2) Check script. `scripts/ci.sh` runs every check that exists: the forbidden search, the build, the tests, the linters. Each later task adds its checks to this script.
 - [x] **M0.4** (v0.1.3) Environment audit. `BarocoTest/Audit.lean` reads the compiled environment and fails when a declaration of `Baroco` outside `Baroco.Wire` uses an axiom outside `propext`, `Classical.choice`, `Quot.sound`, or is partial, unsafe, opaque, `implemented_by`, `extern`, or defined by well-founded recursion or a partial fixpoint.
 - [x] **M0.5** (v0.2.0) CLI protocol. `Baroco/Wire/Envelope.lean`: schema id, request and response envelope, error codes. `Main.lean`: subcommand table, standard input to standard output, exit codes of D2, `--help`. Unit tests on the pure dispatch function.
-- [ ] **M0.6** `guide` subcommand. Topic texts in `kit/`, compiled in (D12). No topic: the topic list and the recommended first call. Unknown topic: an error that lists the topics.
+- [x] **M0.6** (v0.3.0) `guide` subcommand. Topic texts in `kit/`, compiled in (D12). No topic: the topic list and the recommended first call. Unknown topic: an error that lists the topics.
 - [ ] **M0.7** JSON Schema files in `schema/`: envelope, error, `guide`, L0 blocks, L1 words (§7.1, §7.2).
 - [ ] **M0.8** Python project. `mcp/pyproject.toml` with `uv`, MCP SDK 2.x, the tools of D11, `baroco_mcp` package, version agreement test (D10), `uv.lock`.
 - [ ] **M0.9** `procs.py`. Run a child in its own process group with a timeout; kill the group on timeout or cancellation (§6.6). Tests use stub binaries.
