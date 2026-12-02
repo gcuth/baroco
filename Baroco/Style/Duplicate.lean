@@ -1,3 +1,4 @@
+import Baroco.Source.Runs
 import Baroco.Style.Rule
 
 /-!
@@ -28,33 +29,6 @@ def sharedRun : Nat := 5
 
 /-- The smallest number of words of a run that is duplicated text where it is repeated. -/
 def repeatedRun : Nat := 12
-
-/-- Each run of `size` items that follow each other, as one text with spaces between the
-items. -/
-def grams (size : Nat) : List String → List String
-  | [] => []
-  | item :: rest =>
-    let run := (item :: rest).take size
-    if run.length == size then " ".intercalate run :: grams size rest else []
-
-/-- A sorted list without the items that repeat the item before them. -/
-private def dropRepeats : List String → List String
-  | first :: second :: rest =>
-    if first == second then dropRepeats (second :: rest) else first :: dropRepeats (second :: rest)
-  | items => items
-
-/-- The distinct items of a list, in the order of the texts. -/
-def distinctSorted (items : List String) : List String :=
-  dropRepeats (sortBy (· < ·) items)
-
-/-- The number of items that two sorted lists of distinct items share. `fuel` is at least the
-number of items of the two lists. -/
-def shared : Nat → List String → List String → Nat
-  | fuel + 1, first :: more, second :: others =>
-    if first == second then 1 + shared fuel more others
-    else if first < second then shared fuel more (second :: others)
-    else shared fuel (first :: more) others
-  | _, _, _ => 0
 
 /-- The keys of the words of a paragraph that have a letter or a digit. -/
 private def keysOf (para : Para) : List String :=

@@ -24,17 +24,6 @@ def doc (text : String) : Doc := Doc.of (segment text.toList) Lexicon.empty
 def hits (text : String) : List (String × Nat × Nat × String) :=
   (duplicates (doc text)).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop, hit.why)
 
-/-! ## Runs of words -/
-
-#guard grams 2 ["a", "b", "c"] = ["a b", "b c"]
-#guard grams 3 ["a", "b", "c"] = ["a b c"]
-#guard grams 5 ["a", "b"] = [] && grams 2 [] = []
-
--- The number of items that two sorted lists of distinct items share.
-#guard shared 6 ["a", "c", "e"] ["b", "c", "e"] = 2
-#guard shared 4 ["a", "b"] ["c", "d"] = 0 && shared 2 [] ["a", "b"] = 0
-#guard distinctSorted ["b", "a", "b", "c", "a"] = ["a", "b", "c"]
-
 /-! ## Two paragraphs that share half of their runs of 5 words -/
 
 -- Hits: the later paragraph, with all its words.

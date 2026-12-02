@@ -85,7 +85,7 @@ def sentenceOf (para : Para) (cite : Citation) : Option Nat :=
   if cite.bracketed then before <|> after else after <|> before
 
 /-- The words that two spans share, if they share a word. -/
-private def shared (first second : Span) : Option Span :=
+private def overlap (first second : Span) : Option Span :=
   let start := max first.start second.start
   let stop := min first.stop second.stop
   if start < stop then some ⟨start, stop⟩ else none
@@ -104,7 +104,7 @@ def unlocated (doc : Doc) : List Hit :=
       (sentenceOf para cite).map fun index => (index, cite)
     para.sentences.zipIdx.filterMap fun (sentence, index) =>
       let here := (placed.filter (·.1 == index)).map (·.2)
-      match here, para.quoted.filterMap (shared sentence) with
+      match here, para.quoted.filterMap (overlap sentence) with
       | first :: _, span :: _ =>
         if here.any (·.located) then none
         else some { para := para.block.id, span

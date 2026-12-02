@@ -11,6 +11,7 @@ import Baroco.Report.Render
 import Baroco.Report.Source
 import Baroco.Report.Waiver
 import Baroco.Sort
+import Baroco.Source.Align
 import Baroco.Source.Block
 import Baroco.Source.Bytes
 import Baroco.Source.Cover
@@ -18,6 +19,7 @@ import Baroco.Source.Inline
 import Baroco.Source.Line
 import Baroco.Source.Nfc
 import Baroco.Source.NfcData
+import Baroco.Source.Runs
 import Baroco.Source.Sentence
 import Baroco.Source.Token
 import Baroco.Style.Citation
