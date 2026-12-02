@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 5 findings from 27 rules; 4 open.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nF-0003 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0004 STY-W02 error p02 [1, 2) \"café\": Stock vocabulary (class stock). [waived]\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Style: 5 findings from 28 rules; 4 open.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p02 [0, 1) \"Naïve\": Stock vocabulary (class stock).\nF-0003 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0004 STY-W02 error p02 [1, 2) \"café\": Stock vocabulary (class stock). [waived]\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "findings": [
     {
       "key": "01379defeba49448",
@@ -331,6 +331,12 @@
     {
       "id": "STY-C01",
       "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
     },

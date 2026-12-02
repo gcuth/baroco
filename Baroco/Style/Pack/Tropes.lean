@@ -1,3 +1,4 @@
+import Baroco.Style.Duplicate
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
 import Baroco.Style.Sentences
@@ -156,6 +157,11 @@ def styC01 : Rule :=
   banned "STY-C01" "Announced conclusion" "State the conclusion; do not announce it."
     (lexical "conclusion")
 
+/-- `STY-C02`: duplicated text. -/
+def styC02 : Rule :=
+  banned "STY-C02" "Duplicated text" "Remove the second copy, or refer to the first place."
+    duplicates
+
 /-- `STY-C07`: flat rhythm. The finding is about the document as a whole. -/
 def styC07 : Rule :=
   onSentences { id := "STY-C07", title := "Flat rhythm", needs := [.words], severity := .note
@@ -166,6 +172,6 @@ def styC07 : Rule :=
 def tropes : List Rule :=
   [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03, styS04,
    styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04, styT05, styT06, styT09, styT10,
-   styC01, styC07]
+   styC01, styC02, styC07]
 
 end Baroco.Style.Pack

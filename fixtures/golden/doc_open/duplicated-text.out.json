@@ -1,0 +1,1611 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-a491@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 10
+    },
+    {
+      "id": "p02",
+      "words": 10
+    },
+    {
+      "id": "p03",
+      "words": 41
+    },
+    {
+      "id": "p04",
+      "words": 41
+    }
+  ],
+  "text": "Opened doc-a491@v001: 4 paragraphs, 102 words.\np01: 10 words\np02: 10 words\np03: 41 words\np04: 41 words\nStyle: 2 findings from 28 rules.\nF-0001 STY-C02 error p02 [0, 11) \"The first premise states a general claim about every cause.\": Duplicated text (shares 5 runs of 5 words with p01).\nF-0002 STY-C02 error p04 [20, 33) \"the conclusion follows only if each ... the same sense\": Duplicated text (a run of 13 words repeats words of p03).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "a4914b3da1fc3c162b3015d4d12ac7fc657327d40b80a81d8483fed5fbfa9b1a",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 59,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 61,
+          "end": 120,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 122,
+          "end": 335,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p04",
+          "start": 337,
+          "end": 558,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "639e4d183f8795483230cefa2badc489c8de13837574ae0142b27e02983625ae",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "first",
+          "start": 4,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": "premise",
+          "start": 10,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "states",
+          "start": 18,
+          "end": 24
+        },
+        {
+          "i": 4,
+          "form": "a",
+          "start": 25,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "general",
+          "start": 27,
+          "end": 34
+        },
+        {
+          "i": 6,
+          "form": "claim",
+          "start": 35,
+          "end": 40
+        },
+        {
+          "i": 7,
+          "form": "about",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 8,
+          "form": "every",
+          "start": 47,
+          "end": 52
+        },
+        {
+          "i": 9,
+          "form": "event",
+          "start": 53,
+          "end": 58
+        },
+        {
+          "i": 10,
+          "form": ".",
+          "start": 58,
+          "end": 59
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "first"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "premise"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "states"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "a"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "general"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "claim"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "about"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "every"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "event"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "fd5adf58a28a18dd82ea9dc4246176dd9f7fe7b63212ccbb89d91e1d4d596af2",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "first",
+          "start": 4,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": "premise",
+          "start": 10,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "states",
+          "start": 18,
+          "end": 24
+        },
+        {
+          "i": 4,
+          "form": "a",
+          "start": 25,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "general",
+          "start": 27,
+          "end": 34
+        },
+        {
+          "i": 6,
+          "form": "claim",
+          "start": 35,
+          "end": 40
+        },
+        {
+          "i": 7,
+          "form": "about",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 8,
+          "form": "every",
+          "start": 47,
+          "end": 52
+        },
+        {
+          "i": 9,
+          "form": "cause",
+          "start": 53,
+          "end": 58
+        },
+        {
+          "i": 10,
+          "form": ".",
+          "start": 58,
+          "end": 59
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "first"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "premise"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "states"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "a"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "general"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "claim"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "about"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "every"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "cause"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "8445e6793b76fab58dd865788242b53423e8d3de6e377abbfc203bdbfa5c0c4c",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "A",
+          "start": 0,
+          "end": 1
+        },
+        {
+          "i": 1,
+          "form": "critic",
+          "start": 2,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "of",
+          "start": 9,
+          "end": 11
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 12,
+          "end": 15
+        },
+        {
+          "i": 4,
+          "form": "argument",
+          "start": 16,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": "can",
+          "start": 25,
+          "end": 28
+        },
+        {
+          "i": 6,
+          "form": "grant",
+          "start": 29,
+          "end": 34
+        },
+        {
+          "i": 7,
+          "form": "its",
+          "start": 35,
+          "end": 38
+        },
+        {
+          "i": 8,
+          "form": "form",
+          "start": 39,
+          "end": 43
+        },
+        {
+          "i": 9,
+          "form": "and",
+          "start": 44,
+          "end": 47
+        },
+        {
+          "i": 10,
+          "form": "still",
+          "start": 48,
+          "end": 53
+        },
+        {
+          "i": 11,
+          "form": "deny",
+          "start": 54,
+          "end": 58
+        },
+        {
+          "i": 12,
+          "form": "its",
+          "start": 59,
+          "end": 62
+        },
+        {
+          "i": 13,
+          "form": "force",
+          "start": 63,
+          "end": 68
+        },
+        {
+          "i": 14,
+          "form": ",",
+          "start": 68,
+          "end": 69
+        },
+        {
+          "i": 15,
+          "form": "because",
+          "start": 70,
+          "end": 77
+        },
+        {
+          "i": 16,
+          "form": "the",
+          "start": 78,
+          "end": 81
+        },
+        {
+          "i": 17,
+          "form": "conclusion",
+          "start": 82,
+          "end": 92
+        },
+        {
+          "i": 18,
+          "form": "follows",
+          "start": 93,
+          "end": 100
+        },
+        {
+          "i": 19,
+          "form": "only",
+          "start": 101,
+          "end": 105
+        },
+        {
+          "i": 20,
+          "form": "if",
+          "start": 106,
+          "end": 108
+        },
+        {
+          "i": 21,
+          "form": "each",
+          "start": 109,
+          "end": 113
+        },
+        {
+          "i": 22,
+          "form": "premise",
+          "start": 114,
+          "end": 121
+        },
+        {
+          "i": 23,
+          "form": "is",
+          "start": 122,
+          "end": 124
+        },
+        {
+          "i": 24,
+          "form": "true",
+          "start": 125,
+          "end": 129
+        },
+        {
+          "i": 25,
+          "form": "in",
+          "start": 130,
+          "end": 132
+        },
+        {
+          "i": 26,
+          "form": "the",
+          "start": 133,
+          "end": 136
+        },
+        {
+          "i": 27,
+          "form": "same",
+          "start": 137,
+          "end": 141
+        },
+        {
+          "i": 28,
+          "form": "sense",
+          "start": 142,
+          "end": 147
+        },
+        {
+          "i": 29,
+          "form": ",",
+          "start": 147,
+          "end": 148
+        },
+        {
+          "i": 30,
+          "form": "and",
+          "start": 149,
+          "end": 152
+        },
+        {
+          "i": 31,
+          "form": "the",
+          "start": 153,
+          "end": 156
+        },
+        {
+          "i": 32,
+          "form": "writer",
+          "start": 157,
+          "end": 163
+        },
+        {
+          "i": 33,
+          "form": "has",
+          "start": 164,
+          "end": 167
+        },
+        {
+          "i": 34,
+          "form": "not",
+          "start": 168,
+          "end": 171
+        },
+        {
+          "i": 35,
+          "form": "shown",
+          "start": 172,
+          "end": 177
+        },
+        {
+          "i": 36,
+          "form": "this",
+          "start": 178,
+          "end": 182
+        },
+        {
+          "i": 37,
+          "form": "for",
+          "start": 183,
+          "end": 186
+        },
+        {
+          "i": 38,
+          "form": "the",
+          "start": 187,
+          "end": 190
+        },
+        {
+          "i": 39,
+          "form": "second",
+          "start": 191,
+          "end": 197
+        },
+        {
+          "i": 40,
+          "form": "premise",
+          "start": 198,
+          "end": 205
+        },
+        {
+          "i": 41,
+          "form": "at",
+          "start": 206,
+          "end": 208
+        },
+        {
+          "i": 42,
+          "form": "all",
+          "start": 209,
+          "end": 212
+        },
+        {
+          "i": 43,
+          "form": ".",
+          "start": 212,
+          "end": 213
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "A"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "critic"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "of"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "argument"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "can"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "grant"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "its"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "form"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "and"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "still"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "deny"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "its"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "force"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": ","
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "because"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "the"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "conclusion"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "follows"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "only"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "if"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "each"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "premise"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "is"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "true"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "in"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "the"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "same"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "sense"
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": ","
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "and"
+        },
+        {
+          "w": 31,
+          "tok": 31,
+          "form": "the"
+        },
+        {
+          "w": 32,
+          "tok": 32,
+          "form": "writer"
+        },
+        {
+          "w": 33,
+          "tok": 33,
+          "form": "has"
+        },
+        {
+          "w": 34,
+          "tok": 34,
+          "form": "not"
+        },
+        {
+          "w": 35,
+          "tok": 35,
+          "form": "shown"
+        },
+        {
+          "w": 36,
+          "tok": 36,
+          "form": "this"
+        },
+        {
+          "w": 37,
+          "tok": 37,
+          "form": "for"
+        },
+        {
+          "w": 38,
+          "tok": 38,
+          "form": "the"
+        },
+        {
+          "w": 39,
+          "tok": 39,
+          "form": "second"
+        },
+        {
+          "w": 40,
+          "tok": 40,
+          "form": "premise"
+        },
+        {
+          "w": 41,
+          "tok": 41,
+          "form": "at"
+        },
+        {
+          "w": 42,
+          "tok": 42,
+          "form": "all"
+        },
+        {
+          "w": 43,
+          "tok": 43,
+          "form": "."
+        }
+      ]
+    },
+    "p04.words": {
+      "schema": "baroco/0.1",
+      "para": "p04",
+      "sha": "417454af89362554505ba619a34381b1d4c5c0caca51f77719c5fc804723993c",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Later",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "in",
+          "start": 6,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "the",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 3,
+          "form": "essay",
+          "start": 13,
+          "end": 18
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 19,
+          "end": 22
+        },
+        {
+          "i": 5,
+          "form": "writer",
+          "start": 23,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "returns",
+          "start": 30,
+          "end": 37
+        },
+        {
+          "i": 7,
+          "form": "to",
+          "start": 38,
+          "end": 40
+        },
+        {
+          "i": 8,
+          "form": "the",
+          "start": 41,
+          "end": 44
+        },
+        {
+          "i": 9,
+          "form": "point",
+          "start": 45,
+          "end": 50
+        },
+        {
+          "i": 10,
+          "form": "with",
+          "start": 51,
+          "end": 55
+        },
+        {
+          "i": 11,
+          "form": "a",
+          "start": 56,
+          "end": 57
+        },
+        {
+          "i": 12,
+          "form": "new",
+          "start": 58,
+          "end": 61
+        },
+        {
+          "i": 13,
+          "form": "example",
+          "start": 62,
+          "end": 69
+        },
+        {
+          "i": 14,
+          "form": "about",
+          "start": 70,
+          "end": 75
+        },
+        {
+          "i": 15,
+          "form": "causes",
+          "start": 76,
+          "end": 82
+        },
+        {
+          "i": 16,
+          "form": "and",
+          "start": 83,
+          "end": 86
+        },
+        {
+          "i": 17,
+          "form": "says",
+          "start": 87,
+          "end": 91
+        },
+        {
+          "i": 18,
+          "form": "again",
+          "start": 92,
+          "end": 97
+        },
+        {
+          "i": 19,
+          "form": "that",
+          "start": 98,
+          "end": 102
+        },
+        {
+          "i": 20,
+          "form": "the",
+          "start": 103,
+          "end": 106
+        },
+        {
+          "i": 21,
+          "form": "conclusion",
+          "start": 107,
+          "end": 117
+        },
+        {
+          "i": 22,
+          "form": "follows",
+          "start": 118,
+          "end": 125
+        },
+        {
+          "i": 23,
+          "form": "only",
+          "start": 126,
+          "end": 130
+        },
+        {
+          "i": 24,
+          "form": "if",
+          "start": 131,
+          "end": 133
+        },
+        {
+          "i": 25,
+          "form": "each",
+          "start": 134,
+          "end": 138
+        },
+        {
+          "i": 26,
+          "form": "premise",
+          "start": 139,
+          "end": 146
+        },
+        {
+          "i": 27,
+          "form": "is",
+          "start": 147,
+          "end": 149
+        },
+        {
+          "i": 28,
+          "form": "true",
+          "start": 150,
+          "end": 154
+        },
+        {
+          "i": 29,
+          "form": "in",
+          "start": 155,
+          "end": 157
+        },
+        {
+          "i": 30,
+          "form": "the",
+          "start": 158,
+          "end": 161
+        },
+        {
+          "i": 31,
+          "form": "same",
+          "start": 162,
+          "end": 166
+        },
+        {
+          "i": 32,
+          "form": "sense",
+          "start": 167,
+          "end": 172
+        },
+        {
+          "i": 33,
+          "form": ",",
+          "start": 172,
+          "end": 173
+        },
+        {
+          "i": 34,
+          "form": "which",
+          "start": 174,
+          "end": 179
+        },
+        {
+          "i": 35,
+          "form": "the",
+          "start": 180,
+          "end": 183
+        },
+        {
+          "i": 36,
+          "form": "example",
+          "start": 184,
+          "end": 191
+        },
+        {
+          "i": 37,
+          "form": "about",
+          "start": 192,
+          "end": 197
+        },
+        {
+          "i": 38,
+          "form": "causes",
+          "start": 198,
+          "end": 204
+        },
+        {
+          "i": 39,
+          "form": "does",
+          "start": 205,
+          "end": 209
+        },
+        {
+          "i": 40,
+          "form": "not",
+          "start": 210,
+          "end": 213
+        },
+        {
+          "i": 41,
+          "form": "settle",
+          "start": 214,
+          "end": 220
+        },
+        {
+          "i": 42,
+          "form": ".",
+          "start": 220,
+          "end": 221
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Later"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "in"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "the"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "essay"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "writer"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "returns"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "to"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "the"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "point"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "with"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "a"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "new"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "example"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "about"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "causes"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "and"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "says"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "again"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "that"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "the"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "conclusion"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "follows"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "only"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "if"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "each"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "premise"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "is"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "true"
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": "in"
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "the"
+        },
+        {
+          "w": 31,
+          "tok": 31,
+          "form": "same"
+        },
+        {
+          "w": 32,
+          "tok": 32,
+          "form": "sense"
+        },
+        {
+          "w": 33,
+          "tok": 33,
+          "form": ","
+        },
+        {
+          "w": 34,
+          "tok": 34,
+          "form": "which"
+        },
+        {
+          "w": 35,
+          "tok": 35,
+          "form": "the"
+        },
+        {
+          "w": 36,
+          "tok": 36,
+          "form": "example"
+        },
+        {
+          "w": 37,
+          "tok": 37,
+          "form": "about"
+        },
+        {
+          "w": 38,
+          "tok": 38,
+          "form": "causes"
+        },
+        {
+          "w": 39,
+          "tok": 39,
+          "form": "does"
+        },
+        {
+          "w": 40,
+          "tok": 40,
+          "form": "not"
+        },
+        {
+          "w": 41,
+          "tok": 41,
+          "form": "settle"
+        },
+        {
+          "w": 42,
+          "tok": 42,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "6940d4672c70f479",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        11
+      ],
+      "message": "Duplicated text (shares 5 runs of 5 words with p01).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "shares 5 runs of 5 words with p01"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "The first premise states a general claim about every cause.",
+      "id": "F-0001"
+    },
+    {
+      "key": "f8f483264882ca54",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p04",
+      "span": [
+        20,
+        33
+      ],
+      "message": "Duplicated text (a run of 13 words repeats words of p03).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "a run of 13 words repeats words of p03"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "the conclusion follows only if each premise is true in the same sense",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "6940d4672c70f479",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        11
+      ],
+      "message": "Duplicated text (shares 5 runs of 5 words with p01).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "shares 5 runs of 5 words with p01"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "The first premise states a general claim about every cause.",
+      "id": "F-0001"
+    },
+    {
+      "key": "f8f483264882ca54",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p04",
+      "span": [
+        20,
+        33
+      ],
+      "message": "Duplicated text (a run of 13 words repeats words of p03).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "a run of 13 words repeats words of p03"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "the conclusion follows only if each premise is true in the same sense",
+      "id": "F-0002"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

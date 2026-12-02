@@ -335,6 +335,12 @@
         "status": "run"
       },
       {
+        "id": "STY-C02",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
         "id": "STY-C07",
         "title": "Flat rhythm",
         "severity": "note",

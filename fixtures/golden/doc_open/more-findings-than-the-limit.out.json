@@ -7,7 +7,7 @@
       "words": 31
     }
   ],
-  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 27 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0004 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [29, 30) \"delve\": Stock vocabulary (class stock).\n... and 1 more finding. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 32 findings from 28 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-C02 error p01 [1, 31) \"delve delve delve delve delve delve ... delve delve delve\": Duplicated text (a run of 30 words repeats words of p01).\nF-0004 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\n... and 2 more findings. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -423,6 +423,30 @@
       "id": "F-0002"
     },
     {
+      "key": "e4e0b026521f4458",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        31
+      ],
+      "message": "Duplicated text (a run of 30 words repeats words of p01).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "a run of 30 words repeats words of p01"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve",
+      "id": "F-0003"
+    },
+    {
       "key": "a070830605346030",
       "check": "STY-W02",
       "severity": "error",
@@ -444,7 +468,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0003"
+      "id": "F-0004"
     },
     {
       "key": "e69db2143b3ea275",
@@ -468,7 +492,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0004"
+      "id": "F-0005"
     },
     {
       "key": "863372d30c8a3c17",
@@ -492,7 +516,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0005"
+      "id": "F-0006"
     },
     {
       "key": "16c542ebe819bc15",
@@ -516,7 +540,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0006"
+      "id": "F-0007"
     },
     {
       "key": "fec06ea22f1f7b17",
@@ -540,7 +564,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0007"
+      "id": "F-0008"
     },
     {
       "key": "e7b969494648b03b",
@@ -564,7 +588,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0008"
+      "id": "F-0009"
     },
     {
       "key": "4b343c5b2b7bc21f",
@@ -588,7 +612,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0009"
+      "id": "F-0010"
     },
     {
       "key": "5a8793c0d552c0ee",
@@ -612,7 +636,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0010"
+      "id": "F-0011"
     },
     {
       "key": "1cd7f1d00befab04",
@@ -636,7 +660,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0011"
+      "id": "F-0012"
     },
     {
       "key": "4adadba07787b7b1",
@@ -660,7 +684,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0012"
+      "id": "F-0013"
     },
     {
       "key": "9d0283dc8b58ef0f",
@@ -684,7 +708,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0013"
+      "id": "F-0014"
     },
     {
       "key": "e37d0d6f8e2aeb55",
@@ -708,7 +732,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0014"
+      "id": "F-0015"
     },
     {
       "key": "fb7143487d098614",
@@ -732,7 +756,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0015"
+      "id": "F-0016"
     },
     {
       "key": "1515bbcbb38108be",
@@ -756,7 +780,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0016"
+      "id": "F-0017"
     },
     {
       "key": "8b89b2abf57fa10e",
@@ -780,7 +804,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0017"
+      "id": "F-0018"
     },
     {
       "key": "6c7818462889ebb6",
@@ -804,7 +828,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0018"
+      "id": "F-0019"
     },
     {
       "key": "01cb015cfb7d34e7",
@@ -828,7 +852,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0019"
+      "id": "F-0020"
     },
     {
       "key": "7052e76c85414d64",
@@ -852,7 +876,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0020"
+      "id": "F-0021"
     },
     {
       "key": "4db62ef9fa295147",
@@ -876,7 +900,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0021"
+      "id": "F-0022"
     },
     {
       "key": "0d6fb8365d88462a",
@@ -900,7 +924,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0022"
+      "id": "F-0023"
     },
     {
       "key": "422f5d924bdfaf55",
@@ -924,7 +948,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0023"
+      "id": "F-0024"
     },
     {
       "key": "fb1bee92ffd27fb6",
@@ -948,7 +972,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0024"
+      "id": "F-0025"
     },
     {
       "key": "526912cf3cfda9fb",
@@ -972,7 +996,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0025"
+      "id": "F-0026"
     },
     {
       "key": "a37ef314aa5fb5e1",
@@ -996,7 +1020,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0026"
+      "id": "F-0027"
     },
     {
       "key": "06b7e821a024ef4b",
@@ -1020,7 +1044,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0027"
+      "id": "F-0028"
     },
     {
       "key": "ba02cd568cbd2f4d",
@@ -1044,7 +1068,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0028"
+      "id": "F-0029"
     },
     {
       "key": "7c2ade1d84d23e2b",
@@ -1068,34 +1092,10 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0029"
-    },
-    {
-      "key": "f9d109d8069b9888",
-      "check": "STY-W02",
-      "severity": "error",
-      "para": "p01",
-      "span": [
-        29,
-        30
-      ],
-      "message": "Stock vocabulary (class stock).",
-      "evidence": {
-        "rule": "Stock vocabulary",
-        "why": "class stock"
-      },
-      "repairs": [
-        "Use a plain word, or remove the word."
-      ],
-      "readers": [],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "quote": "delve",
       "id": "F-0030"
     }
   ],
-  "findings_total": 31,
+  "findings_total": 32,
   "append": [
     {
       "key": "fa14e72f51134441",
@@ -1146,6 +1146,30 @@
       "id": "F-0002"
     },
     {
+      "key": "e4e0b026521f4458",
+      "check": "STY-C02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        31
+      ],
+      "message": "Duplicated text (a run of 30 words repeats words of p01).",
+      "evidence": {
+        "rule": "Duplicated text",
+        "why": "a run of 30 words repeats words of p01"
+      },
+      "repairs": [
+        "Remove the second copy, or refer to the first place."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve delve",
+      "id": "F-0003"
+    },
+    {
       "key": "a070830605346030",
       "check": "STY-W02",
       "severity": "error",
@@ -1167,7 +1191,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0003"
+      "id": "F-0004"
     },
     {
       "key": "e69db2143b3ea275",
@@ -1191,7 +1215,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0004"
+      "id": "F-0005"
     },
     {
       "key": "863372d30c8a3c17",
@@ -1215,7 +1239,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0005"
+      "id": "F-0006"
     },
     {
       "key": "16c542ebe819bc15",
@@ -1239,7 +1263,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0006"
+      "id": "F-0007"
     },
     {
       "key": "fec06ea22f1f7b17",
@@ -1263,7 +1287,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0007"
+      "id": "F-0008"
     },
     {
       "key": "e7b969494648b03b",
@@ -1287,7 +1311,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0008"
+      "id": "F-0009"
     },
     {
       "key": "4b343c5b2b7bc21f",
@@ -1311,7 +1335,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0009"
+      "id": "F-0010"
     },
     {
       "key": "5a8793c0d552c0ee",
@@ -1335,7 +1359,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0010"
+      "id": "F-0011"
     },
     {
       "key": "1cd7f1d00befab04",
@@ -1359,7 +1383,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0011"
+      "id": "F-0012"
     },
     {
       "key": "4adadba07787b7b1",
@@ -1383,7 +1407,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0012"
+      "id": "F-0013"
     },
     {
       "key": "9d0283dc8b58ef0f",
@@ -1407,7 +1431,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0013"
+      "id": "F-0014"
     },
     {
       "key": "e37d0d6f8e2aeb55",
@@ -1431,7 +1455,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0014"
+      "id": "F-0015"
     },
     {
       "key": "fb7143487d098614",
@@ -1455,7 +1479,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0015"
+      "id": "F-0016"
     },
     {
       "key": "1515bbcbb38108be",
@@ -1479,7 +1503,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0016"
+      "id": "F-0017"
     },
     {
       "key": "8b89b2abf57fa10e",
@@ -1503,7 +1527,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0017"
+      "id": "F-0018"
     },
     {
       "key": "6c7818462889ebb6",
@@ -1527,7 +1551,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0018"
+      "id": "F-0019"
     },
     {
       "key": "01cb015cfb7d34e7",
@@ -1551,7 +1575,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0019"
+      "id": "F-0020"
     },
     {
       "key": "7052e76c85414d64",
@@ -1575,7 +1599,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0020"
+      "id": "F-0021"
     },
     {
       "key": "4db62ef9fa295147",
@@ -1599,7 +1623,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0021"
+      "id": "F-0022"
     },
     {
       "key": "0d6fb8365d88462a",
@@ -1623,7 +1647,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0022"
+      "id": "F-0023"
     },
     {
       "key": "422f5d924bdfaf55",
@@ -1647,7 +1671,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0023"
+      "id": "F-0024"
     },
     {
       "key": "fb1bee92ffd27fb6",
@@ -1671,7 +1695,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0024"
+      "id": "F-0025"
     },
     {
       "key": "526912cf3cfda9fb",
@@ -1695,7 +1719,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0025"
+      "id": "F-0026"
     },
     {
       "key": "a37ef314aa5fb5e1",
@@ -1719,7 +1743,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0026"
+      "id": "F-0027"
     },
     {
       "key": "06b7e821a024ef4b",
@@ -1743,7 +1767,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0027"
+      "id": "F-0028"
     },
     {
       "key": "ba02cd568cbd2f4d",
@@ -1767,7 +1791,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0028"
+      "id": "F-0029"
     },
     {
       "key": "7c2ade1d84d23e2b",
@@ -1791,7 +1815,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0029"
+      "id": "F-0030"
     },
     {
       "key": "f9d109d8069b9888",
@@ -1815,7 +1839,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0030"
+      "id": "F-0031"
     },
     {
       "key": "9faca293e18cb59a",
@@ -1839,7 +1863,7 @@
       "blame": "open",
       "status": "open",
       "quote": "delve",
-      "id": "F-0031"
+      "id": "F-0032"
     }
   ],
   "rules": [
@@ -2023,6 +2047,12 @@
     {
       "id": "STY-C01",
       "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
     },

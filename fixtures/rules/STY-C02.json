@@ -1,0 +1,62 @@
+{
+  "rule": "STY-C02",
+  "cases": [
+    {
+      "name": "a paragraph that is nearly a copy",
+      "text": "The first premise states a general claim about every event.\n\nThe first premise states a general claim about every cause.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            11
+          ],
+          "quote": "The first premise states a general claim about every cause."
+        }
+      ]
+    },
+    {
+      "name": "a copy after another paragraph",
+      "text": "The second premise names a single case of that kind.\n\nIt rained for the whole day, and we stayed inside.\n\nThe second premise names a single case of that kind.",
+      "hits": [
+        {
+          "para": "p03",
+          "span": [
+            0,
+            11
+          ],
+          "quote": "The second premise names a single case of that kind."
+        }
+      ]
+    },
+    {
+      "name": "a run of thirteen words in a longer paragraph",
+      "text": "A critic of the argument can grant its form and still deny its force, because the conclusion follows only if each premise is true in the same sense, and the writer has not shown this for the second premise at all.\n\nLater in the essay the writer returns to the point with a new example about causes and says again that the conclusion follows only if each premise is true in the same sense, which the example about causes does not settle.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            20,
+            33
+          ],
+          "quote": "the conclusion follows only if each premise is true in the same sense"
+        }
+      ]
+    },
+    {
+      "name": "a run of eleven words",
+      "text": "A critic of the argument can grant its form and still deny its force, because the conclusion follows only if each premise is true in the same sense, and the writer has not shown this for the second premise at all.\n\nLater in the essay the writer returns to the point with a new example about causes and says again that the conclusion follows only if each premise is true in the other sense, which the example about causes does not settle.",
+      "hits": []
+    },
+    {
+      "name": "paragraphs that share a few words",
+      "text": "The first premise states a general claim about every event.\n\nThe second premise names a single case of that kind.",
+      "hits": []
+    },
+    {
+      "name": "short paragraphs",
+      "text": "It rained all day.\n\nIt rained all day.",
+      "hits": []
+    }
+  ]
+}

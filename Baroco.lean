@@ -13,6 +13,7 @@ import Baroco.Source.Block
 import Baroco.Source.Bytes
 import Baroco.Source.Sentence
 import Baroco.Source.Token
+import Baroco.Style.Duplicate
 import Baroco.Style.Lexical
 import Baroco.Style.Pack
 import Baroco.Style.Pack.Format

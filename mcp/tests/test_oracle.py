@@ -55,9 +55,13 @@ def test_oracle_describes_the_worked_example() -> None:
 def test_oracle_limits_the_findings_of_a_response() -> None:
     """A response has 30 findings at most, and counts all of them."""
     _, response = CASES["doc_open", "more-findings-than-the-limit"]
+    more = response["findings_total"] - oracle.FINDING_LIMIT
     assert len(response["findings"]) == oracle.FINDING_LIMIT
-    assert response["findings_total"] == oracle.FINDING_LIMIT + 1
-    assert "... and 1 more finding. Call report for all findings." in response["text"].splitlines()
+    assert more > 0
+    assert (
+        f"... and {oracle.plural(more, 'more finding')}. Call report for all findings."
+        in response["text"].splitlines()
+    )
 
 
 def test_oracle_numbers_the_words_of_a_contraction() -> None:
@@ -317,3 +321,23 @@ def test_oracle_judges_the_rhythm_with_exact_numbers() -> None:
     assert oracle.flat_rhythm([record([14] * 6 + [26] * 6)]) != []
     assert oracle.flat_rhythm([record([13] * 6 + [27] * 6)]) == []
     assert oracle.flat_rhythm([record([10] * 11)]) == []
+
+
+def test_oracle_finds_duplicated_text() -> None:
+    """A paragraph that is nearly a copy is a hit, and so is a run of 12 words or more."""
+    _, response = CASES["doc_open", "duplicated-text"]
+    copies = of_check(response, "STY-C02")
+    assert [(item["para"], item["span"], item["evidence"]["why"]) for item in copies] == [
+        ("p02", [0, 11], "shares 5 runs of 5 words with p01"),
+        ("p04", [20, 33], "a run of 13 words repeats words of p03"),
+    ]
+    assert copies[1]["quote"] == (
+        "the conclusion follows only if each premise is true in the same sense"
+    )
+    # A word that is there 31 times is a run of 12 words that the text has again and again.
+    _, many = CASES["doc_open", "more-findings-than-the-limit"]
+    (run,) = [item for item in many["append"] if item["check"] == "STY-C02"]
+    assert (run["span"], run["evidence"]["why"]) == (
+        [1, 31],
+        "a run of 30 words repeats words of p01",
+    )

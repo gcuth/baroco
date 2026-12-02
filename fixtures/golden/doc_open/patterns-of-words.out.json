@@ -7,7 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 27 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 28 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -826,6 +826,12 @@
     {
       "id": "STY-C01",
       "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
     },

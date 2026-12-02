@@ -62,6 +62,10 @@ END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
 EFFECT_WORDS = 4
+SHARED_RUN = 5
+"""The number of words of a run that two paragraphs can share."""
+REPEATED_RUN = 12
+"""The smallest number of words of a repeated run that is duplicated text."""
 RHYTHM_SENTENCES = 12
 """The smallest number of sentences for a judgement of the rhythm of a document."""
 FLAT_RHYTHM = Fraction(35, 100)
@@ -581,6 +585,57 @@ def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def runs_of(keys: list[str], size: int) -> list[str]:
+    """Return each run of `size` keys that follow each other, as one text."""
+    return [" ".join(keys[place : place + size]) for place in range(len(keys) - size + 1)]
+
+
+def duplicates(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of duplicated text.
+
+    A paragraph is a hit if it shares half or more of its runs of 5 words with
+    an earlier paragraph, and the earlier paragraph shares half or more of its
+    runs with it. A run of 12 words or more that is in the text for the second
+    time is a hit too, but not in a paragraph with a hit of the first kind. A
+    run of words is a run of the keys of the words with a letter or a digit.
+    """
+    lexical = [
+        [word for word in record["words"] if LEXICAL.search(word["form"])] for record in records
+    ]
+    keys = [[key(word["form"]) for word in words] for words in lexical]
+    shared = [set(runs_of(paragraph, SHARED_RUN)) for paragraph in keys]
+    hits: list[Hit] = []
+    copies: set[int] = set()
+    for number, runs in enumerate(shared):
+        for earlier in range(number):
+            common = len(runs & shared[earlier])
+            if common and 2 * common >= max(len(runs), len(shared[earlier])):
+                why = f"shares {common} runs of {SHARED_RUN} words with {records[earlier]['para']}"
+                hits.append((number, 0, len(records[number]["words"]), why))
+                copies.add(number)
+                break
+    first: dict[str, int] = {}
+    for number, paragraph in enumerate(keys):
+        again: list[tuple[int, int]] = []
+        for place, run in enumerate(runs_of(paragraph, REPEATED_RUN)):
+            if run in first:
+                again.append((place, first[run]))
+            first.setdefault(run, number)
+        starts = [
+            spot
+            for spot, (place, _) in enumerate(again)
+            if spot == 0 or again[spot - 1][0] != place - 1
+        ]
+        for start, after in itertools.pairwise([*starts, len(again)]):
+            if number in copies:
+                break
+            begin, end = again[start][0], again[after - 1][0] + REPEATED_RUN - 1
+            source = records[again[start][1]]["para"]
+            why = f"a run of {end - begin + 1} words repeats words of {source}"
+            hits.append((number, lexical[number][begin]["w"], lexical[number][end]["w"] + 1, why))
+    return hits
+
+
 def flat_rhythm(records: list[Json]) -> list[str]:
     """Return the reason for a finding of flat rhythm, or no reason.
 
@@ -833,6 +888,13 @@ def catalogue() -> list[Json]:
             "severity": "ban",
             "repair": "State the conclusion; do not announce it.",
             "find": of_classes("conclusion"),
+        },
+        {
+            "id": "STY-C02",
+            "title": "Duplicated text",
+            "severity": "ban",
+            "repair": "Remove the second copy, or refer to the first place.",
+            "find": duplicates,
         },
         {
             "id": "STY-C07",
@@ -1310,6 +1372,23 @@ PATTERNS_LEXICON: Json = {
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
 DECOR_LEXICON = lexicon_of(decor=["\u2192", "\u201c", "\u201d", "\u2019", "\u2022"])
+# The second paragraph is nearly a copy of the first paragraph. The fourth paragraph has 13
+# words of the third paragraph.
+COPIES = [
+    "The first premise states a general claim about every event.",
+    "The first premise states a general claim about every cause.",
+    (
+        "A critic of the argument can grant its form and still deny its force, because the "
+        "conclusion follows only if each premise is true in the same sense, and the writer has "
+        "not shown this for the second premise at all."
+    ),
+    (
+        "Later in the essay the writer returns to the point with a new example about causes "
+        "and says again that the conclusion follows only if each premise is true in the same "
+        "sense, which the example about causes does not settle."
+    ),
+]
+COPIES_SOURCE = "\n\n".join(COPIES) + "\n"
 # Two paragraphs with 12 sentences of 7 to 9 words: the rhythm is flat.
 FLAT = [
     (
@@ -1410,6 +1489,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},
             doc_open(DECOR + "\n", None, [DECOR], DECOR_LEXICON, DECOR_SPLITS),
+        ),
+        ("doc_open", "duplicated-text"): (
+            {"schema": SCHEMA, "lexicon": lexicon_of(), "text": COPIES_SOURCE},
+            doc_open(COPIES_SOURCE, None, COPIES, lexicon_of()),
         ),
         ("doc_open", "flat-rhythm"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": FLAT_SOURCE},

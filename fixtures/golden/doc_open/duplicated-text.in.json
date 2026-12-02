@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The first premise states a general claim about every event.\n\nThe first premise states a general claim about every cause.\n\nA critic of the argument can grant its form and still deny its force, because the conclusion follows only if each premise is true in the same sense, and the writer has not shown this for the second premise at all.\n\nLater in the essay the writer returns to the point with a new example about causes and says again that the conclusion follows only if each premise is true in the same sense, which the example about causes does not settle.\n"
+}

@@ -171,6 +171,7 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-T09` | Hype or filler | `tropes` | words | none | ban | none | classes `hype` and `filler` |
 | `STY-T10` | Staged candour | `tropes` | words | none | warn | none | class `candour` |
 | `STY-C01` | Announced conclusion | `tropes` | words | none | ban | none | class `conclusion` |
+| `STY-C02` | Duplicated text | `tropes` | words | none | ban | none | a paragraph that shares half or more of its runs of 5 words with an earlier paragraph, where the same is true for the earlier paragraph; a run of 12 words or more that is in the text for the second time |
 | `STY-C07` | Flat rhythm | `tropes` | words | syntax | note | none | the document has 12 sentences or more, and the coefficient of variation of their lengths is under 0.35 |
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
 | `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
@@ -180,6 +181,8 @@ Some rules of the specification list more than one layer. Such a rule runs when 
 Some rules read sentences. With no syntax annotation, these are the provisional sentences: a paragraph is cut at `.`, `?`, `!` and `…`, with exceptions for the class `abbreviation`, for initials, and for an end mark before a word in lower case. This split can be wrong, so each of these rules names `syntax` in "Refined by". A pattern of sentences is in one paragraph, and a count of words does not count punctuation marks. The finding for three paragraphs that open with ordinals points at the ordinal of the first paragraph.
 
 A rule can have a second reaction for the hits of one kind. `STY-P01` gives a warning for a short sentence, and a ban for a paragraph of one short sentence. The budget of a rule does not count the hits of the second kind: each of them is a finding. For `STY-P01`, a sentence ends in an end mark, so a title is not a sentence.
+
+For `STY-C02`, a run of words is a run of the keys of the words with a letter or a digit, so punctuation marks and capital letters do not hide a copy. The rule sorts the runs of the document with a merge sort, so its time grows as `n log n` with the number of words.
 
 A rule can give a finding about the document as a whole. Such a finding has no paragraph, no span and no quote, and the report lists it under "Document". `STY-C07` is such a rule. The coefficient of variation is the standard deviation of the sentence lengths divided by their mean. The rule compares squares by cross-multiplication, so it uses whole numbers only.
 
