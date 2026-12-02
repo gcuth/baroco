@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from tests import oracle_oblig as oblig
+from tests import oracle_reading as reading
 from tests import oracle_syntax as syntax
 
 Json = dict[str, Any]
@@ -4423,6 +4424,180 @@ def obligations(
     }
 
 
+def fault_findings(
+    faults: Sequence[reading.Fault], places: Mapping[str, tuple[Json, str]], reader: str
+) -> list[Json]:
+    """Return the records of the findings about a reading by a reader.
+
+    `places` holds the record of the words and the text of each paragraph.
+    """
+    items: list[Json] = []
+    for fault in faults:
+        place: Json = {}
+        if fault.place:
+            para, start, stop = fault.place
+            quote = quote_of(*places[para], start, stop)
+            place = {"para": para, "span": [start, stop], "quote": quote}
+        items.append(
+            {
+                "key": finding_key(fault.check, place, fault.evidence, [reader]),
+                "check": fault.check,
+                "severity": fault.severity,
+                **place,
+                "message": fault.message,
+                "evidence": fault.evidence,
+                "repairs": [fault.repair],
+                "readers": [reader],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    return items
+
+
+def reading_request(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json | None,
+    sections: Json,
+    *,
+    stored: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    log: Sequence[Json] | None = None,
+) -> Json:
+    """Return a request of `reading_put` for the first version of a draft.
+
+    `sections` has the record of the reader, the sections of the call and the
+    ids to remove. `stored` is the record of the stored reading of the reader.
+    """
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record, **sections}
+    if lexicon is not None:
+        request["lexicon"] = lexicon
+    if stored is not None:
+        request["reading"] = stored
+    if annotations is not None:
+        request["syntax"] = annotations
+    return request if log is None else request | {"log": list(log)}
+
+
+def with_kinds(numbers: Sequence[tuple[str, int]]) -> str:
+    """Return a number with its parts by kind, as in `3 (REF 1, CONN 2)`, or `0`."""
+    total = sum(number for _, number in numbers)
+    named = ", ".join(f"{kind} {number}" for kind, number in numbers if number)
+    return f"{total} ({named})" if total else "0"
+
+
+def reading_put(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json,
+    sections: Json,
+    *,
+    stored: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    log: Sequence[Json] = (),
+) -> Json:
+    """Return the response of `reading_put` for the first version of a draft.
+
+    A reading with an error of its form, with units that overlap or with an
+    antecedent after its word is rejected: the findings have no id. For an
+    accepted reading the response has the record for the workspace, the
+    numbers of the obligations, the first open obligations, and the warnings
+    with their ids from the log.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, annotations or {})
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+
+    def stamp_of(para: str) -> str | None:
+        return str(places[para][0]["sha"]) if para in places else None
+
+    kept, stale = reading.current(stored, stamp_of) if stored else (None, [])
+    merged = reading.merged(kept, sections, sections.get("remove") or [])
+    reader = merged["reader"]["id"]
+    named = f"the reading of the reader {reader}"
+    obligations, _ = obligations_of(records, draft.paras, lexicon)
+    faults = reading.form_faults(shape, merged) or (
+        reading.overlap_faults(merged) + reading.ante_faults(shape, obligations, merged)
+    )
+    if faults:
+        items = fault_findings(faults, places, reader)
+        lines = [
+            (
+                f"Rejected {named}: {plural(len(items), 'error')}. Correct the sections and "
+                "send them again."
+            ),
+            *(finding_text(item, places) for item in items[:FINDING_LIMIT]),
+        ]
+        if len(items) > FINDING_LIMIT:
+            lines.append(f"... and {plural(len(items) - FINDING_LIMIT, 'more error')}.")
+        return {
+            "schema": SCHEMA,
+            "reader": reader,
+            "accepted": False,
+            "findings": items[:FINDING_LIMIT],
+            "findings_total": len(items),
+            "append": [],
+            "text": "\n".join(lines),
+        }
+    record = reading.stamped(merged, stamp_of, SCHEMA)
+    numbers = reading.tally(obligations, merged)
+    still = [item for item in obligations if reading.state_of(merged, item) == "open"]
+    warnings = fault_findings(reading.unknown_faults(shape, obligations, merged), places, reader)
+    current, new = recorded(warnings, list(log))
+    undecided = sum(1 for item in current if item["status"] == "open")
+    size = (
+        f"{plural(len(merged['chains']), 'chain')}, {plural(len(merged['units']), 'unit')}, "
+        f"{plural(len(merged['answers']), 'answer')}" + (", a gist" if "gist" in merged else "")
+    )
+    lines = [f"Accepted {named}{'' if record != stored else ', with no change'}: {size}."]
+    if stale:
+        these = "this paragraph" if len(stale) == 1 else "these paragraphs"
+        lines.append(
+            f"Removed the stored items for {', '.join(stale)}: the text of {these} is another "
+            "text now."
+        )
+    counted = f"Obligations: {with_kinds([(item['kind'], item['total']) for item in numbers])}. "
+    counted += f"Open: {with_kinds([(item['kind'], item['open']) for item in numbers])}."
+    if any(item["na"] for item in numbers):
+        reasons = with_kinds([(item["kind"], item["na"]) for item in numbers])
+        counted += f" Reasons for no answer: {reasons}."
+    lines += [counted, *(oblig.line(item) for item in still[:FINDING_LIMIT])]
+    if len(still) > FINDING_LIMIT:
+        lines.append(f"... and {plural(len(still) - FINDING_LIMIT, 'more open obligation')}.")
+    lines.append(
+        f"Reading: {plural(len(current), 'finding')}"
+        + ("." if undecided == len(current) else f"; {undecided} open.")
+    )
+    return {
+        "schema": SCHEMA,
+        "reader": reader,
+        "accepted": True,
+        "changed": record != stored,
+        "reading": record,
+        "stale": stale,
+        "counts": {
+            "chains": len(merged["chains"]),
+            "units": len(merged["units"]),
+            "answers": len(merged["answers"]),
+            "gist": "gist" in merged,
+        },
+        "obligations": numbers,
+        "open": still[:FINDING_LIMIT],
+        "open_total": len(still),
+        "findings": current[:FINDING_LIMIT],
+        "findings_total": len(current),
+        "append": new,
+        "text": "\n".join([*lines, *finding_lines(current, places)]),
+    }
+
+
 def bad_conllu(conllu: str) -> Json:
     """Return the response of `syntax_put` to a text that is not correct CoNLL-U text."""
     _, faults = syntax.read_conllu(conllu)
@@ -5861,6 +6036,144 @@ CLAUSES_CHANGED_DRAFT = Draft(
     CLAUSES[0].replace("ends", "stops") + "\n", [CLAUSES[0].replace("ends", "stops")], {}
 )
 QUOTED_DRAFT = Draft(QUOTED_SOURCE, QUOTED, {})
+# The readers and the readings of the cases of `reading_put`.
+B1: Json = {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]}
+FORCE_NAMES = (
+    '"assert", "suppose", "define", "stipulate", "question", "direct", "promise", "recall", '
+    '"concede", "deny", "report", "exemplify", "quote", "meta" or "aside"'
+)
+
+
+def place_at(start: int, stop: int, para: str = "p01") -> Json:
+    """Return a place: some words of a paragraph."""
+    return {"para": para, "span": [start, stop]}
+
+
+def unit_at(name: str, start: int, stop: int, para: str = "p01", **more: Any) -> Json:  # noqa: ANN401
+    """Return a unit that the author asserts in the root context, with the fields `more`."""
+    unit = {"id": name, "para": para, "span": [start, stop], "force": "assert"}
+    return unit | {"holder": "author", "ctx": "root"} | more
+
+
+# The reading of the worked example by the reader `b1`: the layers L3 and L4 of appendix C.
+WORKED_UNITS = [
+    unit_at("u1", 0, 5),
+    unit_at("u2", 7, 14),
+    unit_at("u3", 15, 26),
+    unit_at("u4", 28, 33),
+]
+WORKED_CHAINS: list[Json] = [
+    {
+        "id": "e1",
+        "label": "the first cause",
+        "kind": "abstract",
+        "mentions": [place_at(16, 17), place_at(21, 22)],
+    }
+]
+WORKED_ANSWERS: Json = {
+    "O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "deductive"},
+    "O:p01:CONN:15": {
+        "type": "condition",
+        "from": [place_at(16, 20)],
+        "to": place_at(21, 26),
+    },
+    "O:p01:REF:21": {"type": "bound", "ante": place_at(16, 17)},
+    "O:p01:CONN:27": {
+        "type": "inference",
+        "from": ["u2", "u3"],
+        "to": "u4",
+        "mode": "deductive",
+    },
+}
+WORKED_GIST: Json = {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}
+WORKED_READING: Json = {
+    "reader": B1,
+    "chains": WORKED_CHAINS,
+    "units": WORKED_UNITS,
+    "answers": WORKED_ANSWERS,
+    "gist": WORKED_GIST,
+}
+# The same reading with values that mean "absent": the record has none of them.
+WORKED_WITH_ABSENT: Json = {
+    "reader": B1,
+    "chains": None,
+    "units": [unit | {"endorse": None} for unit in WORKED_UNITS],
+    "answers": WORKED_ANSWERS
+    | {
+        "O:p01:REF:21": {
+            "type": "bound",
+            "ante": place_at(16, 17),
+            "cataphoric": False,
+            "alts": [],
+        },
+        "O:p01:CONN:6": {
+            "type": "inference",
+            "from": ["u1"],
+            "to": "u2",
+            "mode": "deductive",
+            "alts": [
+                {"type": "explanation", "from": ["u1"], "to": "u2", "status": "remote", "why": None}
+            ],
+        },
+    },
+    "gist": None,
+    "remove": None,
+}
+# A reading of the draft with a trigger of each kind: an answer of each form.
+UPTAKE_READING: Json = {
+    "reader": {
+        "id": "a1",
+        "role": "author",
+        "independence": "shared",
+        "saw": ["text", "words", "intent"],
+    },
+    "chains": [
+        {
+            "id": "v1",
+            "label": "the view of Smith",
+            "kind": "claim",
+            "mentions": [place_at(3, 8), place_at(3, 5, "p02")],
+        },
+        {"id": "k1", "label": "the critics", "kind": "group", "mentions": [place_at(6, 7, "p02")]},
+    ],
+    "units": [
+        unit_at("a1", 0, 8, force="report", holder="smith", endorse="neutral"),
+        unit_at("a2", 9, 20, force="report", holder="smith", endorse="neutral"),
+        unit_at("c1", 0, 7, "p02"),
+        unit_at("c2", 8, 20, "p02", force="promise"),
+        unit_at("c3", 21, 24, "p02", force="question"),
+    ],
+    "answers": {
+        "O:p01:ATTR:1": {"holder": "smith", "extent": place_at(2, 8), "endorse": "neutral"},
+        "O:p01:ATTR:9": {"holder": "smith", "extent": place_at(14, 20), "endorse": "neutral"},
+        "O:p01:REF:14": {"type": "expletive"},
+        "O:p01:CONN:14": {"type": "inference", "from": ["a1"], "to": "a2", "mode": "deductive"},
+        "O:p02:STANCE:0": {"support": []},
+        "O:p02:REF:3": {
+            "type": "chain",
+            "chain": "v1",
+            "alts": [
+                {
+                    "type": "discourse",
+                    "range": place_at(9, 20),
+                    "status": "live",
+                    "why": "the sentence before",
+                }
+            ],
+        },
+        "O:p02:PROM:8": {"gloss": "an argument that the critics are right", "delivered": "outside"},
+        "O:p02:PROM:11": {"gloss": "the same argument", "delivered": None},
+        "O:p02:REF:13": {"type": "chain", "chain": "k1"},
+        "O:p02:BACK:17": {"target": "c1"},
+        "O:p02:BACK:19": {"target": place_at(0, 8)},
+        "O:p02:QUEST:21": {"type": "open", "answer": None},
+        "O:p02:CONN:23": {"type": "none"},
+    },
+    "gist": {"thesis": "c2", "supports": [], "unargued": ["c1"]},
+}
+# A draft with more open obligations than a response lists.
+OPEN_MANY = " ".join(["It holds."] * 35)
+OPEN_MANY_DRAFT = Draft(OPEN_MANY + "\n", [OPEN_MANY], {})
 
 
 def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
@@ -5878,6 +6191,82 @@ def without(request: Json, field: str) -> Json:
 
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
+    whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
+    units_first = reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "units": WORKED_UNITS})
+    no_answer: Json = {"reader": B1, "answers": {"O:p01:REF:21": {"na": "other-sense"}}}
+    removing: Json = {"reader": B1, "remove": ["e1", "O:p01:REF:21", "u9"]}
+    only_reader: Json = {"reader": UPTAKE_READING["reader"]}
+    uptake = reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)
+    uptake_stale: Json = uptake["reading"] | {
+        "paras": uptake["reading"]["paras"] | {"p02": sha("another text")}
+    }
+    clause_layer = {"s1": {"p01": clause_rows("PRON")}}
+    clause_units: Json = {
+        "reader": B1,
+        "units": [unit_at("x1", 0, 5), unit_at("x2", 6, 13, force="direct")],
+    }
+    to_nothing: Json = {"reader": B1, "answers": {"O:p01:REF:3": {"type": "generic"}}}
+    warned = reading_put(WORKED_DRAFT, STARTING, to_nothing, stored=whole["reading"])
+    dangling: Json = {
+        "reader": B1,
+        "units": WORKED_UNITS,
+        "answers": {
+            "O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u9", "mode": "deductive"},
+            "O:p01:REF:21": {"type": "chain", "chain": "e7"},
+        },
+        "gist": {"thesis": "u8", "supports": ["u1"], "unargued": []},
+    }
+    misplaced: Json = {
+        "reader": B1,
+        "chains": [
+            {"id": "u1", "label": "x", "kind": "other", "mentions": [place_at(33, 35)]},
+        ],
+        "units": [
+            unit_at("u1", 0, 5),
+            unit_at("u2", 3, 9),
+            unit_at("u2", 30, 40),
+            unit_at("u3", 5, 5),
+            unit_at("u4", 0, 2, "p09"),
+        ],
+        "answers": {"O:p01:REF:21": {"type": "bound", "ante": place_at(40, 41)}},
+    }
+    in_context: Json = {
+        "reader": B1,
+        "units": [
+            unit_at("u1", 0, 5),
+            unit_at("u2", 7, 14, ctx="u1"),
+            unit_at("u3", 15, 26, force="suppose", ctx="u4"),
+            unit_at("u4", 28, 33, force="suppose"),
+        ],
+    }
+    saw_more = B1 | {"saw": ["text", "words", "intent", "findings"]}
+    overlapping: Json = {
+        "reader": B1,
+        "units": [unit_at("u1", 0, 5), unit_at("u2", 3, 9), unit_at("u3", 3, 4)],
+    }
+    late: Json = {
+        "reader": B1,
+        "answers": {
+            "O:p01:REF:21": {
+                "type": "bound",
+                "ante": place_at(28, 29),
+                "alts": [
+                    {"type": "discourse", "range": place_at(21, 26), "status": "remote"},
+                    {
+                        "type": "bound",
+                        "ante": place_at(30, 31),
+                        "cataphoric": True,
+                        "status": "live",
+                    },
+                ],
+            }
+        },
+    }
+    many_faults: Json = {
+        "reader": B1,
+        "units": [unit_at(f"x{number}", 40 + number, 50 + number) for number in range(32)],
+    }
+    b2 = B1 | {"id": "b2"}
     open_base: Json = {"schema": SCHEMA, "lexicon": QUIET}
     no_paragraph = 'There is no paragraph "p09". The paragraphs are: p01, p02.'
     other_source = (
@@ -7128,6 +7517,139 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "no-lexicon"): (
             without(syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED), "lexicon"),
             rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("reading_put", "whole-reading"): (
+            reading_request(WORKED_DRAFT, STARTING, WORKED_READING),
+            whole,
+        ),
+        ("reading_put", "same-sections-again"): (
+            reading_request(WORKED_DRAFT, STARTING, WORKED_READING, stored=whole["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, WORKED_READING, stored=whole["reading"]),
+        ),
+        ("reading_put", "values-that-are-absent"): (
+            reading_request(WORKED_DRAFT, STARTING, WORKED_WITH_ABSENT),
+            reading_put(WORKED_DRAFT, STARTING, WORKED_WITH_ABSENT),
+        ),
+        ("reading_put", "units-first"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1, "units": WORKED_UNITS}),
+            units_first,
+        ),
+        ("reading_put", "answers-after-units"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": WORKED_ANSWERS},
+                stored=units_first["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": WORKED_ANSWERS},
+                stored=units_first["reading"],
+            ),
+        ),
+        ("reading_put", "reason-for-no-answer"): (
+            reading_request(WORKED_DRAFT, STARTING, no_answer, stored=whole["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, no_answer, stored=whole["reading"]),
+        ),
+        ("reading_put", "remove-items"): (
+            reading_request(WORKED_DRAFT, STARTING, removing, stored=whole["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, removing, stored=whole["reading"]),
+        ),
+        ("reading_put", "each-form-of-answer"): (
+            reading_request(UPTAKE_DRAFT, STARTING, UPTAKE_READING),
+            uptake,
+        ),
+        ("reading_put", "stale-paragraph"): (
+            reading_request(UPTAKE_DRAFT, STARTING, only_reader, stored=uptake_stale),
+            reading_put(UPTAKE_DRAFT, STARTING, only_reader, stored=uptake_stale),
+        ),
+        ("reading_put", "clauses"): (
+            reading_request(CLAUSES_DRAFT, STARTING, clause_units, annotations=clause_layer),
+            reading_put(CLAUSES_DRAFT, STARTING, clause_units, annotations=clause_layer),
+        ),
+        ("reading_put", "more-open-than-the-limit"): (
+            reading_request(OPEN_MANY_DRAFT, STARTING, {"reader": B1}),
+            reading_put(OPEN_MANY_DRAFT, STARTING, {"reader": B1}),
+        ),
+        ("reading_put", "answer-to-no-obligation"): (
+            reading_request(WORKED_DRAFT, STARTING, to_nothing, stored=whole["reading"], log=[]),
+            warned,
+        ),
+        ("reading_put", "answer-to-no-obligation-again"): (
+            reading_request(
+                WORKED_DRAFT, STARTING, to_nothing, stored=warned["reading"], log=warned["append"]
+            ),
+            reading_put(
+                WORKED_DRAFT, STARTING, to_nothing, stored=warned["reading"], log=warned["append"]
+            ),
+        ),
+        ("reading_put", "name-of-no-unit"): (
+            reading_request(WORKED_DRAFT, STARTING, dangling),
+            reading_put(WORKED_DRAFT, STARTING, dangling),
+        ),
+        ("reading_put", "ids-and-spans"): (
+            reading_request(WORKED_DRAFT, STARTING, misplaced),
+            reading_put(WORKED_DRAFT, STARTING, misplaced),
+        ),
+        ("reading_put", "context-of-no-supposition"): (
+            reading_request(WORKED_DRAFT, STARTING, in_context),
+            reading_put(WORKED_DRAFT, STARTING, in_context),
+        ),
+        ("reading_put", "fresh-reader-that-saw-more"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": saw_more}),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": saw_more}),
+        ),
+        ("reading_put", "units-that-overlap"): (
+            reading_request(WORKED_DRAFT, STARTING, overlapping),
+            reading_put(WORKED_DRAFT, STARTING, overlapping),
+        ),
+        ("reading_put", "antecedent-after-its-word"): (
+            reading_request(WORKED_DRAFT, STARTING, late, stored=whole["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, late, stored=whole["reading"]),
+        ),
+        ("reading_put", "more-errors-than-the-limit"): (
+            reading_request(WORKED_DRAFT, STARTING, many_faults),
+            reading_put(WORKED_DRAFT, STARTING, many_faults),
+        ),
+        ("reading_put", "other-reader"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": b2}, stored=whole["reading"]),
+            rejected(
+                "other-reader",
+                'The stored reading is the reading of the reader "b1", and the request is for '
+                'the reader "b2". Give the stored reading of the same reader, or no stored '
+                "reading.",
+            ),
+        ),
+        ("reading_put", "remove-that-is-no-id"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1, "remove": ["u1", "the unit"]}),
+            rejected(
+                "bad-request",
+                'The field "remove[1]" must be the id of a chain or of a unit, or the id of an '
+                'obligation, such as "O:p01:REF:21".',
+            ),
+        ),
+        ("reading_put", "no-reader"): (
+            reading_request(WORKED_DRAFT, STARTING, {"units": WORKED_UNITS}),
+            rejected("bad-request", 'The request has no field "reader".'),
+        ),
+        ("reading_put", "no-lexicon"): (
+            reading_request(WORKED_DRAFT, None, WORKED_READING),
+            rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("reading_put", "unit-of-no-force"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "units": [unit_at("u1", 0, 5, force="claim")]},
+            ),
+            rejected("bad-request", f'The field "units[0].force" must be {FORCE_NAMES}.'),
+        ),
+        ("reading_put", "stored-reading-with-no-stamps"): (
+            reading_request(
+                WORKED_DRAFT, STARTING, {"reader": B1}, stored=without(whole["reading"], "paras")
+            ),
+            rejected("bad-request", 'The value at "reading" has no field "paras".'),
         ),
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),

@@ -348,6 +348,48 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["findings"].clear(),
     ),
     (
+        "reading_put",
+        expected("reading_put", "whole-reading"),
+        "accepted-with-no-record-for-the-workspace",
+        lambda r: r.pop("reading"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "units-first"),
+        "more-open-obligations-than-the-limit",
+        lambda r: r["open"].extend(r["open"] * 8),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "whole-reading"),
+        "record-with-no-stamps",
+        lambda r: r["reading"].pop("paras"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "answer-to-no-obligation"),
+        "accepted-finding-with-no-id",
+        lambda r: r["findings"][0].pop("id"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "name-of-no-unit"),
+        "rejected-with-a-record-for-the-workspace",
+        lambda r: r.update(reading=expected("reading_put", "whole-reading")["reading"]),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "name-of-no-unit"),
+        "rejected-finding-with-an-id",
+        lambda r: r["findings"][0].update(id="F-0001"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "units-that-overlap"),
+        "rejected-with-no-finding",
+        lambda r: r["findings"].clear(),
+    ),
+    (
         "report",
         expected("report", "obligations-json"),
         "no-obligations",

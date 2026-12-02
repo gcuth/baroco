@@ -53,10 +53,11 @@ TOOLS = (
     "report",
     "syntax_put",
     "obligations",
+    "reading_put",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
-STORED = frozenset({"records", "append", "local", "annotation", "annotations"})
+STORED = frozenset({"records", "append", "local", "annotation", "annotations", "reading"})
 """The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
@@ -623,7 +624,82 @@ def reader_tools(context: Context) -> list[Tool]:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    return [syntax_put]
+    @tool
+    async def reading_put(  # noqa: PLR0913 - the sections of a reading
+        doc: str,
+        reader: dict[str, str | list[str]],
+        *,
+        chains: list[dict[str, object]] | None = None,
+        units: list[dict[str, object]] | None = None,
+        answers: dict[str, dict[str, object]] | None = None,
+        gist: dict[str, object] | None = None,
+        remove: list[str] | None = None,
+    ) -> CallToolResult:
+        """Give sections of a reading of the text, and get the result of its validation.
+
+        A reading says what a reader takes the text to say: chains of the
+        things that the text refers to, units of the discourse, an answer to
+        each obligation, and a gist. Get the obligations from the tool
+        `obligations`. Send the sections in one call or in more calls: the
+        server merges them into the stored reading of the reader by id. A
+        chain, a unit or an answer takes the place of the stored item with
+        its id. The result says if the reading is accepted. A reading with an
+        error is not stored: correct what the findings name, and send the
+        sections again. The result of an accepted reading has the numbers of
+        the obligations and the first obligations that are still open.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            reader: The record of the reader: `id` (a name, for example `b1`), `role`
+                (`blind`, `author`, `syntax`, `formaliser`, `parser` or `human`),
+                `independence` (`fresh`, `shared` or `tool`) and `saw` (a list of
+                `text`, `words`, `syntax`, `intent`, `readings`, `findings`,
+                `versions`, `files`).
+            chains: Chains: `id`, `label`, `kind` (`person`, `group`, `object`, `event`,
+                `abstract`, `claim`, `text` or `other`) and `mentions`, each
+                `{"para": "p01", "span": [16, 17]}`.
+            units: Units: `id`, `para`, `span`, `force` (for example `assert`,
+                `suppose`, `question`, `report`), `holder` (`author`, `reader`,
+                `hypothetical`, `common`, or the id of an opponent or a source) and
+                `ctx` (`root`, or the id of the supposition that is open). A unit
+                with the force `report` also has `endorse`.
+            answers: Answers: for the id of an obligation, the answer of the form of
+                its kind, or `{"na": "<reason>"}`. For example
+                `{"O:p01:REF:21": {"type": "bound", "ante": {"para": "p01", "span": [16, 17]}}}`.
+            gist: The gist: `thesis` (the id of a unit, or `null`), `supports` and
+                `unargued` (lists of ids of units).
+            remove: The ids of stored chains and units to remove, and the ids of
+                obligations whose stored answers to remove.
+
+        """
+        async with writing:
+            store.require_last_version(workspace, doc)
+            name = reader.get("id")
+            stored = (
+                store.load_reading(workspace, doc, str(name))
+                if store.is_reader_name(name)
+                else None
+            )
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
+                "reading": stored,
+                "reader": cast("JSON", reader),
+                "chains": cast("JSON", chains),
+                "units": cast("JSON", units),
+                "answers": cast("JSON", answers),
+                "gist": cast("JSON", gist),
+                "remove": cast("JSON", remove),
+            }
+            response = await ask(binary, "reading_put", request)
+            if "reading" in response:
+                store.save_reading(workspace, doc, cast("Mapping[str, JSON]", response["reading"]))
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    return [syntax_put, reading_put]
 
 
 def build_server(chosen: Settings) -> MCPServer:

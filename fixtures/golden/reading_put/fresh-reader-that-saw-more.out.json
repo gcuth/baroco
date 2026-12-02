@@ -1,0 +1,31 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "52a8ea2bcefdc1de",
+      "check": "READ-WF-READER",
+      "severity": "error",
+      "message": "The record of the reader \"b1\" has the independence \"fresh\", and it says that the reader saw \"intent\", \"findings\". A fresh reader sees only a blind packet: the text, the words and the syntax annotations.",
+      "evidence": {
+        "saw": [
+          "intent",
+          "findings"
+        ]
+      },
+      "repairs": [
+        "Give the independence shared, or correct the field saw."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-READER error: The record of the reader \"b1\" has the independence \"fresh\", and it says that the reader saw \"intent\", \"findings\". A fresh reader sees only a blind packet: the text, the words and the syntax annotations."
+}

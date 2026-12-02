@@ -1,0 +1,155 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "b687c34788899e38bd0b75b8aeaa6e39c2ce0312a90db0ffb78d6d6b7cda522d"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          7,
+          14
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          15,
+          26
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u4",
+        "para": "p01",
+        "span": [
+          28,
+          33
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {}
+  },
+  "stale": [],
+  "counts": {
+    "chains": 0,
+    "units": 4,
+    "answers": 0,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 4,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "CONN",
+      "total": 3,
+      "na": 0,
+      "open": 3
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:CONN:6",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p01:CONN:15",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "question": "Which relation does \"If\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "if"
+    },
+    {
+      "id": "O:p01:REF:21",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:CONN:27",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "question": "Which relation does \"Therefore\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "therefore"
+    }
+  ],
+  "open_total": 4,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 4 (REF 1, CONN 3).\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nReading: 0 findings."
+}

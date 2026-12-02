@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "other-reader",
+    "message": "The stored reading is the reading of the reader \"b1\", and the request is for the reader \"b2\". Give the stored reading of the same reader, or no stored reading."
+  }
+}

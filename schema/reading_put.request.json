@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:reading_put.request",
+  "title": "Request of reading_put",
+  "description": "Merge sections of the reading of a version by one reader into the stored reading of the reader.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon",
+    "reader"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version."
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "reading": {
+      "description": "The record of the stored reading of the reader, if the workspace has one. The MCP server reads the file `readings/<reader>/reading.json` of the version.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:reading"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:reading#/$defs/reader"
+    },
+    "chains": {
+      "description": "Chains of layer L3. A chain takes the place of the stored chain with its id.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "urn:baroco:schema:reading#/$defs/chain"
+      }
+    },
+    "units": {
+      "description": "Units of layer L4. A unit takes the place of the stored unit with its id.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "urn:baroco:schema:reading#/$defs/unit"
+      }
+    },
+    "answers": {
+      "description": "Answers of layer L4. An answer takes the place of the stored answer to its obligation.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:reading#/$defs/answers"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gist": {
+      "description": "The gist. It takes the place of the stored gist.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:reading#/$defs/gist"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remove": {
+      "description": "The ids of the stored chains and units that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          },
+          {
+            "type": "string",
+            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):(REF|CONN|ATTR|STANCE|QUEST|PROM|BACK):(0|[1-9][0-9]*)$"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "55ea260113efd466",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The answer to O:p01:CONN:6 names the unit \"u9\", and the reading has no such unit.",
+      "evidence": {
+        "obligation": "O:p01:CONN:6",
+        "id": "u9"
+      },
+      "repairs": [
+        "Give the unit in the field units, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a008efb94ebaaf57",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "it",
+      "message": "The answer to O:p01:REF:21 names the chain \"e7\", and the reading has no such chain.",
+      "evidence": {
+        "obligation": "O:p01:REF:21",
+        "id": "e7"
+      },
+      "repairs": [
+        "Give the chain in the field chains, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "6a2733e8a4f2b954",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The gist names the unit \"u8\", and the reading has no such unit.",
+      "evidence": {
+        "gist": "u8"
+      },
+      "repairs": [
+        "Give the unit in the field units, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 3,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 3 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [6, 7) \"So\": The answer to O:p01:CONN:6 names the unit \"u9\", and the reading has no such unit.\nREAD-WF-RESOLVE error p01 [21, 22) \"it\": The answer to O:p01:REF:21 names the chain \"e7\", and the reading has no such chain.\nREAD-WF-RESOLVE error: The gist names the unit \"u8\", and the reading has no such unit."
+}

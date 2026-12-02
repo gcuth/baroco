@@ -1,0 +1,184 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "c82df83ce3794c4ac4a26c36511321027ed592b9306a683efd7cfcc7e21a62fa"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "x1",
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "x2",
+        "para": "p01",
+        "span": [
+          6,
+          13
+        ],
+        "force": "direct",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {}
+  },
+  "stale": [],
+  "counts": {
+    "chains": 0,
+    "units": 2,
+    "answers": 0,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 6,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 4,
+      "na": 0,
+      "open": 4
+    },
+    {
+      "kind": "CONN",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "ATTR",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "BACK",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:REF:2",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "question": "What does \"that\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "that"
+    },
+    {
+      "id": "O:p01:REF:3",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:ATTR:4",
+      "kind": "ATTR",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "holds"
+    },
+    {
+      "id": "O:p01:BACK:6",
+      "kind": "BACK",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does \"Recall\" point at?",
+      "answer_type": "pointer",
+      "source": "trigger",
+      "trigger": "recall"
+    },
+    {
+      "id": "O:p01:REF:8",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "question": "What does \"one\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "one"
+    },
+    {
+      "id": "O:p01:CONN:10",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "question": "Which relation does \"before\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "before"
+    },
+    {
+      "id": "O:p01:REF:11",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "open_total": 7,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 2 units, 0 answers.\nObligations: 13 (UNIT 6, REF 4, CONN 1, ATTR 1, BACK 1). Open: 7 (REF 4, CONN 1, ATTR 1, BACK 1).\nO:p01:REF:2 [2, 3) What does \"that\" refer to?\nO:p01:REF:3 [3, 4) What does \"it\" refer to?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:BACK:6 [6, 7) What does \"Recall\" point at?\nO:p01:REF:8 [8, 9) What does \"one\" refer to?\nO:p01:CONN:10 [10, 11) Which relation does \"before\" signal, and between which units?\nO:p01:REF:11 [11, 12) What does \"it\" refer to?\nReading: 0 findings."
+}

@@ -171,12 +171,12 @@ def tagged (tags : List Upos) : Doc :=
 
 -- For each kind with an obligation: the number of obligations, of reasons for no answer, and
 -- of obligations with no answer.
-#guard (tally doc reading).map (fun item => (item.kind.name, item.total, item.na, item.unanswered)) =
+#guard (tally (gen doc).obligations reading).map (fun item => (item.kind.name, item.total, item.na, item.unanswered)) =
   [("UNIT", 5, 0, 0), ("REF", 2, 0, 0), ("CONN", 3, 0, 0), ("STANCE", 1, 0, 0)]
-#guard (tally doc (answering ⟨⟨1⟩, .ref, 21⟩ (some (.na .quoted)))).map
+#guard (tally (gen doc).obligations (answering ⟨⟨1⟩, .ref, 21⟩ (some (.na .quoted)))).map
     (fun item => (item.kind.name, item.total, item.na, item.unanswered)) =
   [("UNIT", 5, 0, 0), ("REF", 2, 1, 0), ("CONN", 3, 0, 0), ("STANCE", 1, 0, 0)]
-#guard (tally doc { reader := reading.reader }).map
+#guard (tally (gen doc).obligations { reader := reading.reader }).map
     (fun item => (item.kind.name, item.total, item.na, item.unanswered)) =
   [("UNIT", 5, 0, 5), ("REF", 2, 0, 2), ("CONN", 3, 0, 3), ("STANCE", 1, 0, 1)]
 

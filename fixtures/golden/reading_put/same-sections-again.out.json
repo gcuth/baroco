@@ -1,0 +1,182 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": false,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "b687c34788899e38bd0b75b8aeaa6e39c2ce0312a90db0ffb78d6d6b7cda522d"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [
+      {
+        "id": "e1",
+        "label": "the first cause",
+        "kind": "abstract",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              16,
+              17
+            ]
+          },
+          {
+            "para": "p01",
+            "span": [
+              21,
+              22
+            ]
+          }
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          7,
+          14
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          15,
+          26
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u4",
+        "para": "p01",
+        "span": [
+          28,
+          33
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:CONN:6": {
+        "type": "inference",
+        "from": [
+          "u1"
+        ],
+        "to": "u2",
+        "mode": "deductive"
+      },
+      "O:p01:CONN:15": {
+        "type": "condition",
+        "from": [
+          {
+            "para": "p01",
+            "span": [
+              16,
+              20
+            ]
+          }
+        ],
+        "to": {
+          "para": "p01",
+          "span": [
+            21,
+            26
+          ]
+        }
+      },
+      "O:p01:REF:21": {
+        "type": "bound",
+        "ante": {
+          "para": "p01",
+          "span": [
+            16,
+            17
+          ]
+        }
+      },
+      "O:p01:CONN:27": {
+        "type": "inference",
+        "from": [
+          "u2",
+          "u3"
+        ],
+        "to": "u4",
+        "mode": "deductive"
+      }
+    },
+    "gist": {
+      "thesis": "u4",
+      "supports": [
+        "u1",
+        "u3"
+      ],
+      "unargued": [
+        "u1",
+        "u3"
+      ]
+    }
+  },
+  "stale": [],
+  "counts": {
+    "chains": 1,
+    "units": 4,
+    "answers": 4,
+    "gist": true
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 4,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 1,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CONN",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1, with no change: 1 chain, 4 units, 4 answers, a gist.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.\nReading: 0 findings."
+}

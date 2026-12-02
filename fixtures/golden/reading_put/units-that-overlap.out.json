@@ -1,0 +1,38 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "e17641fdce91b33c",
+      "check": "READ-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        5
+      ],
+      "quote": "a cause",
+      "message": "The units \"u1\" and \"u2\" share these words, and neither has each word of the other. Two units share words only if one of them is inside the other.",
+      "evidence": {
+        "fault": "overlap",
+        "units": [
+          "u1",
+          "u2"
+        ]
+      },
+      "repairs": [
+        "Correct the span of one of the two units."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-COVER error p01 [3, 5) \"a cause\": The units \"u1\" and \"u2\" share these words, and neither has each word of the other. Two units share words only if one of them is inside the other."
+}

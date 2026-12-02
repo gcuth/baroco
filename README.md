@@ -6,13 +6,13 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, and the readings that answer them are not in this build.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, and `reading_put` takes the reading of a reader, validates it and stores it. The comparison of two readings, and the findings of a reading in a report, are not in this build.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
 Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its lemma, its part of speech, its head and its relation, as a treebank of Universal Dependencies does. `syntax_put` validates the annotation of a paragraph, and the workspace stores an accepted annotation. The style rules then read the sentences and the tree of the annotation in force for a paragraph: the rules of the pack `clarity` and some rules of the pack `tropes` need the annotation, and other rules give a narrower or a more complete result with it. A finding that a live alternative of the annotation removes has the flag `analysis-dependent`. The lexicon audit reads lemmas and lists the verbs and the nouns that need a decision on a class, and the report says whether the pack `clarity` is certified for the document.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, and the section "Obligations" describes the questions. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, and the section "Readings" describes the answers. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -113,6 +113,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
+| `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -141,7 +142,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation` and `annotations` as structured content: these five fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations` and `reading` as structured content: these six fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Markdown
 
@@ -497,13 +498,78 @@ Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 
 The kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` come with milestone M4. `obligations` reads a draft of 5,000 words in about 0.3 seconds.
 
+## Readings
+
+A reading is what one reader says about the text of a version: the chains of the things that the text refers to (layer L3), the units of the discourse and the answers to the obligations (layer L4), and a gist. `reading_put` takes sections of a reading, merges them into the stored reading of the reader, and validates the result.
+
+```json
+{"reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+ "chains": [{"id": "e1", "label": "the first cause", "kind": "abstract",
+             "mentions": [{"para": "p01", "span": [16, 17]}, {"para": "p01", "span": [21, 22]}]}],
+ "units": [{"id": "u1", "para": "p01", "span": [0, 5], "force": "assert", "holder": "author", "ctx": "root"},
+           {"id": "u2", "para": "p01", "span": [7, 14], "force": "assert", "holder": "author", "ctx": "root"}],
+ "answers": {"O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "deductive"},
+             "O:p01:REF:21": {"type": "bound", "ante": {"para": "p01", "span": [16, 17]}}},
+ "gist": {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}}
+```
+
+- The record of the reader has its name, its role (`syntax`, `blind`, `author`, `formaliser`, `parser`, `human`), its independence (`fresh`, `shared`, `tool`) and what it was shown (`text`, `words`, `syntax`, `intent`, `readings`, `findings`, `versions`, `files`). The caller declares these, and the server cannot check them. A reader with the independence `fresh` saw only what a blind packet holds: the text, the words and the syntax annotations.
+- A chain is one thing and the places where the text mentions it. Its kind is `person`, `group`, `object`, `event`, `abstract`, `claim`, `text` or `other`. A place is a paragraph and a span of words.
+- A unit is some words of one paragraph that do one thing. Its force is `assert`, `suppose`, `define`, `stipulate`, `question`, `direct`, `promise`, `recall`, `concede`, `deny`, `report`, `exemplify`, `quote`, `meta` or `aside`. Its holder is `author`, `reader`, `hypothetical`, `common`, or the id of an opponent or the citation key of a source. Its context is `root`, or the id of the unit with the force `suppose` that opened the context. A unit with the force `report` also has `endorse`: `yes`, `no`, `neutral` or `unclear`.
+- An id of a chain or of a unit is a letter and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. An id names one thing in a reading.
+- The gist names the unit that states the thesis, or `null`, the units that support it, and the units that the text gives with no argument.
+
+An answer has the form of the kind of its obligation, or it is a reason for no answer: `{"na": "other-sense"}` for a form with another sense here, and `{"na": "quoted"}` for a form in quoted words. `CONN` and `QUEST` have the reason `quoted` only: a connective with another sense has the relation `none`.
+
+| Kind | Answer |
+|---|---|
+| `UNIT` | no answer in `answers`: a unit that has a word of the sentence, or the head of the clause, answers it |
+| `REF` | `{"type": "chain", "chain": "e1"}`; `{"type": "bound", "ante": <place>}` for a word that a quantifier phrase binds; `{"type": "discourse", "range": <place>}` for a word that points at a part of the text; `{"type": "expletive"}`; `{"type": "generic"}`. The first three can have `"cataphoric": true` |
+| `CONN` | `{"type": "inference", "from": [<unit ids>], "to": <unit id>, "mode": "deductive"}`, with the mode `deductive` or `defeasible`; `{"type": <relation>, "from": [<sides>], "to": <side>}` for each other relation, where a side is a unit id or a place; `{"type": "none"}` |
+| `ATTR` | `{"holder": <holder>, "extent": <place>, "endorse": "yes"}`, with `yes`, `no`, `neutral` or `unclear` |
+| `STANCE` | `{"support": [<unit ids>]}`; an empty list says that nothing in the text supports the claim |
+| `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
+| `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
+| `BACK` | `{"target": <unit id, place or null>}` |
+
+The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
+
+A reader can send a reading in more than one call. An item of a call takes the place of the stored item with its id: a chain, a unit, or the answer to an obligation. The gist of a call takes the place of the stored gist, and the record of the reader is that of the last call. The field `remove` names stored chains and units to remove, by id, and obligations whose stored answers to remove. The stored reading has its chains in the order of their ids, its units in the order of their words, and its answers in the order of the obligations, so the same call a second time changes nothing: the response has `changed: false`.
+
+A reading with an error is rejected: the response has `accepted: false`, its findings say what to correct, and the workspace keeps the stored reading. These findings have no id, and the findings log gets no record.
+
+| Check | The reading must be such that |
+|---|---|
+| `READ-WF-ID` | each id names one chain or one unit |
+| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has |
+| `READ-WF-SPAN` | the words of a chain, of a unit and of an answer have a word and are words of a paragraph of the document |
+| `READ-WF-CTX` | the context of a unit is `root`, or a unit with the force `suppose` that starts before the unit |
+| `READ-WF-READER` | a reader with the independence `fresh` saw only `text`, `words` and `syntax` |
+| `READ-COVER` | two units share words only if one of them is inside the other |
+| `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
+
+The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the two other checks.
+
+A reading with no error is accepted. The response then has:
+
+- `reading`: the record for the workspace (`schema/reading.json`), which the MCP server writes to `readings/<reader>/reading.json` of the version and does not return;
+- `changed`, and `counts`: the numbers of chains, units and answers, and the fact that the reading has a gist;
+- `obligations`: for each kind with an obligation, the number of obligations, of reasons for no answer (`na`) and of open obligations;
+- `open` and `open_total`: the first 30 obligations that the reading does not answer, in the order of the text, and their number. A reader sends a reading in more than one call, so an open obligation is no finding here;
+- `findings`: the warnings about the reading, each with its id from the findings log. `OBL-UNKNOWN` is an answer to no obligation of the document: the id can be wrong, or a later syntax annotation removed the obligation;
+- `stale`: the paragraphs of the stored reading whose text is another text now.
+
+The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading reads. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. The obligations of the removed answers are then open again.
+
+`reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 480 units in about 0.3 seconds.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
 
 Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
-`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. The tests of these models and the Lean tests of the library state the same cases.
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. The tests of these models and the Lean tests of the library state the same cases.
 
 ## Rule fixtures
 
@@ -527,6 +593,8 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
       p01.words.json ...       layer L1, one file for each paragraph
       syntax/<reader>/p01.conllu ...
                                layer L2: the annotation of a paragraph by a reader
+      readings/<reader>/reading.json
+                               layers L3 and L4: the reading of the version by a reader
       findings.jsonl           the findings log: findings and decisions; it only grows
     v002/ ...                  the next version, with the same files
   lexicon/local.json           the local lexicon: the decisions for this workspace
@@ -539,6 +607,8 @@ A document has one line of versions. `doc_revise` takes the last version only, a
 
 A new version gets the annotations of the paragraphs that it keeps, with its other files. `syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
+`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading reads. A new version of a document does not get the readings of the version before in this build.
+
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 
 `log/calls.jsonl` gets one record for each tool call: the time, the tool, the duration, the outcome and, for an error, the text of the error.
@@ -549,7 +619,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 
 The formats of the subcommands have their examples in the golden cases. A golden request must have the form of its schema, unless the executable rejects the request for its form: then it must break the schema. A golden response must have the form of its schema. A test also changes golden responses in one place, and the schema must reject each changed response. Thus a schema and the executable cannot disagree on a recorded case.
 
-Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second.
+Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second. A second test sends each example of a reading to `reading_put` as a stored reading: the executable must reject each invalid example for its form, and no valid example.
 
 | Schema | Format |
 |---|---|
@@ -568,6 +638,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `lexicon.request`, `lexicon.response` | the subcommand `lexicon` |
 | `syntax_put.request`, `syntax_put.response` | the subcommand `syntax_put` |
 | `obligations.request`, `obligations.response` | the subcommand `obligations` |
+| `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading reads |
 | `disposition` | one decision about a finding |

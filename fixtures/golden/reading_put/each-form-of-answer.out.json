@@ -1,0 +1,276 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+      "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+    },
+    "reader": {
+      "id": "a1",
+      "role": "author",
+      "independence": "shared",
+      "saw": [
+        "text",
+        "words",
+        "intent"
+      ]
+    },
+    "chains": [
+      {
+        "id": "k1",
+        "label": "the critics",
+        "kind": "group",
+        "mentions": [
+          {
+            "para": "p02",
+            "span": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "id": "v1",
+        "label": "the view of Smith",
+        "kind": "claim",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              3,
+              8
+            ]
+          },
+          {
+            "para": "p02",
+            "span": [
+              3,
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "a1",
+        "para": "p01",
+        "span": [
+          0,
+          8
+        ],
+        "force": "report",
+        "holder": "smith",
+        "ctx": "root",
+        "endorse": "neutral"
+      },
+      {
+        "id": "a2",
+        "para": "p01",
+        "span": [
+          9,
+          20
+        ],
+        "force": "report",
+        "holder": "smith",
+        "ctx": "root",
+        "endorse": "neutral"
+      },
+      {
+        "id": "c1",
+        "para": "p02",
+        "span": [
+          0,
+          7
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "c2",
+        "para": "p02",
+        "span": [
+          8,
+          20
+        ],
+        "force": "promise",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "c3",
+        "para": "p02",
+        "span": [
+          21,
+          24
+        ],
+        "force": "question",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:ATTR:1": {
+        "holder": "smith",
+        "extent": {
+          "para": "p01",
+          "span": [
+            2,
+            8
+          ]
+        },
+        "endorse": "neutral"
+      },
+      "O:p01:ATTR:9": {
+        "holder": "smith",
+        "extent": {
+          "para": "p01",
+          "span": [
+            14,
+            20
+          ]
+        },
+        "endorse": "neutral"
+      },
+      "O:p01:REF:14": {
+        "type": "expletive"
+      },
+      "O:p01:CONN:14": {
+        "type": "inference",
+        "from": [
+          "a1"
+        ],
+        "to": "a2",
+        "mode": "deductive"
+      },
+      "O:p02:STANCE:0": {
+        "support": []
+      },
+      "O:p02:REF:3": {
+        "type": "chain",
+        "chain": "v1",
+        "alts": [
+          {
+            "type": "discourse",
+            "range": {
+              "para": "p01",
+              "span": [
+                9,
+                20
+              ]
+            },
+            "status": "live",
+            "why": "the sentence before"
+          }
+        ]
+      },
+      "O:p02:PROM:8": {
+        "gloss": "an argument that the critics are right",
+        "delivered": "outside"
+      },
+      "O:p02:PROM:11": {
+        "gloss": "the same argument",
+        "delivered": null
+      },
+      "O:p02:REF:13": {
+        "type": "chain",
+        "chain": "k1"
+      },
+      "O:p02:BACK:17": {
+        "target": "c1"
+      },
+      "O:p02:BACK:19": {
+        "target": {
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ]
+        }
+      },
+      "O:p02:QUEST:21": {
+        "type": "open",
+        "answer": null
+      },
+      "O:p02:CONN:23": {
+        "type": "none"
+      }
+    },
+    "gist": {
+      "thesis": "c2",
+      "supports": [],
+      "unargued": [
+        "c1"
+      ]
+    }
+  },
+  "stale": [],
+  "counts": {
+    "chains": 2,
+    "units": 5,
+    "answers": 13,
+    "gist": true
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 5,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CONN",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "ATTR",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "STANCE",
+      "total": 1,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "QUEST",
+      "total": 1,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "PROM",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "BACK",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader a1: 2 chains, 5 units, 13 answers, a gist.\nObligations: 18 (UNIT 5, REF 3, CONN 2, ATTR 2, STANCE 1, QUEST 1, PROM 2, BACK 2). Open: 0.\nReading: 0 findings."
+}

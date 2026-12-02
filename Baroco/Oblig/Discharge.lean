@@ -25,6 +25,9 @@ rests on that annotation too.
 
 `tally` gives the numbers for a report: for each kind, the obligations, the
 reasons for no answer, and the obligations with no answer.
+
+The functions of the findings take the obligations of the document, so that a
+caller computes them one time.
 -/
 
 namespace Baroco.Oblig
@@ -69,8 +72,8 @@ private def fault (check : String) (severity : Severity) (readers : List String)
   { check, severity, place, message, evidence, repairs := [repair], readers }
 
 /-- The findings of `OBL-OPEN`: each obligation of a kind other than `UNIT` with no answer, in
-the order of the text. -/
-private def openFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
+the order of the text. `obligations` are the obligations of the document. -/
+def openFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
     List Finding :=
   let added := (addedBySyntax doc).map (·.id)
   (obligations.filter fun obligation =>
@@ -91,8 +94,8 @@ private def wordOf (doc : Doc) (key : Key) : Option Place :=
 
 /-- The findings of `OBL-UNKNOWN`: each answer whose id is the id of no obligation of the
 document. The units answer an obligation of the kind `UNIT`, so an answer to one is such an
-answer too. -/
-private def unknownFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
+answer too. `obligations` are the obligations of the document. -/
+def unknownFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
     List Finding :=
   (reading.answers.filter fun (key, _) =>
     key.kind == .unit || !obligations.any (·.key == key)).map fun (key, _) =>
@@ -110,8 +113,9 @@ private def antecedent : Body → Option Place
   | _ => none
 
 /-- The findings of `OBL-ANTE`: an answer, or an alternative of it, whose antecedent does not
-start before the first word of the obligation. -/
-private def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
+start before the first word of the obligation. `obligations` are the obligations of the
+document. -/
+def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
     List Finding :=
   let order := doc.paras.map (·.block.id)
   obligations.flatMap fun obligation =>
@@ -148,9 +152,10 @@ structure Tally where
   unanswered : Nat
   deriving DecidableEq, Repr
 
-/-- The numbers of a reading of a document, for each kind that has an obligation. -/
-def tally (doc : Doc) (reading : Reading) : List Tally :=
-  let states := (gen doc).obligations.map fun obligation =>
+/-- The numbers of a reading for the obligations of a document, for each kind that has an
+obligation. -/
+def tally (obligations : List Obligation) (reading : Reading) : List Tally :=
+  let states := obligations.map fun obligation =>
     (obligation.kind, stateOf reading obligation)
   Kind.all.filterMap fun kind =>
     let own := (states.filter (·.1 == kind)).map (·.2)

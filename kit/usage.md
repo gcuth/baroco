@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers. The tools that take a reading, and the checks of a reading (tiers T2 to T5), are not in this build.
+This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, and `reading_put` takes the reading of a reader: chains, units, answers and a gist. The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
 
 ## Order of calls
 
@@ -33,6 +33,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation; the obligations that an accepted annotation adds |
+| `reading_put` | `doc` (the last version); `reader` (the record of the reader); `chains`, `units`, `answers`, `gist`, `remove` (each optional) | the fact that the reading is accepted or rejected; the findings; the numbers of the obligations, and the first obligations that are still open |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
@@ -205,6 +206,50 @@ An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`.
 - A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).` The report has the same line in its section "Obligations".
 - In a paragraph with a syntax annotation, the head of each clause raises a `UNIT` at its word. A unit that has this word answers it. A sentence whose first word is the head of a clause has one `UNIT` at this word.
+
+## Readings
+
+A reading says what a reader takes the text to say. It has chains (the things that the text refers to, with the places of their mentions), units (words of one paragraph that do one thing), an answer to each obligation, and a gist. Report what a careful reader takes the words to say. Do not repair the text.
+
+1. Call `obligations` for the questions, and `words` for the numbers of the words.
+2. Call `reading_put` with the record of the reader and some sections. Send the units before the answers that name them, or in the same call.
+3. Read the result. If the reading is rejected, correct what the findings name, and send the sections again. If it is accepted, the result lists the obligations that are still open.
+4. Send more sections until no obligation is open. An item with the id of a stored item takes its place. The argument `remove` removes stored items by id.
+
+```json
+{"reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+ "chains": [{"id": "e1", "label": "the first cause", "kind": "abstract",
+             "mentions": [{"para": "p01", "span": [16, 17]}, {"para": "p01", "span": [21, 22]}]}],
+ "units": [{"id": "u1", "para": "p01", "span": [0, 5], "force": "assert", "holder": "author", "ctx": "root"},
+           {"id": "u2", "para": "p01", "span": [7, 14], "force": "assert", "holder": "author", "ctx": "root"}],
+ "answers": {"O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "deductive"},
+             "O:p01:REF:21": {"type": "bound", "ante": {"para": "p01", "span": [16, 17]}}},
+ "gist": {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}}
+```
+
+- The record of the reader: `id` (a name such as `b1`), `role` (`blind`, `author`, `syntax`, `formaliser`, `parser`, `human`), `independence` (`fresh`: a new context that saw only the text, the words and the syntax annotations; `shared`: the drafting session; `tool`) and `saw` (a list of `text`, `words`, `syntax`, `intent`, `readings`, `findings`, `versions`, `files`).
+- A place is `{"para": "p01", "span": [16, 17]}`: the words from the first number up to, and without, the second number.
+- A chain: `id`, `label`, `kind` (`person`, `group`, `object`, `event`, `abstract`, `claim`, `text`, `other`) and `mentions` (places). A pronoun whose answer names the chain needs no entry in the mentions.
+- A unit: `id`, `para`, `span`, `force` (`assert`, `suppose`, `define`, `stipulate`, `question`, `direct`, `promise`, `recall`, `concede`, `deny`, `report`, `exemplify`, `quote`, `meta`, `aside`), `holder` (`author`, `reader`, `hypothetical`, `common`, or the id of an opponent or the citation key of a source) and `ctx` (`root`, or the id of the supposition that is open). A unit with the force `report` also has `endorse` (`yes`, `no`, `neutral`, `unclear`). Each sentence has a unit. Two units share words only if one of them is inside the other.
+- An id is a letter and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. A chain and a unit do not share an id.
+- The gist: `thesis` (the id of a unit, or `null`), `supports` and `unargued` (lists of ids of units).
+
+An answer has the form of the kind of its obligation:
+
+| Kind | Answer |
+|---|---|
+| `UNIT` | no answer in `answers`: a unit that has a word of the sentence, or the head of the clause, answers it |
+| `REF` | `{"type": "chain", "chain": "e1"}`; `{"type": "bound", "ante": <place>}` for a word that a quantifier phrase binds; `{"type": "discourse", "range": <place>}` for a word that points at a part of the text; `{"type": "expletive"}`; `{"type": "generic"}`. The first three can have `"cataphoric": true` |
+| `CONN` | `{"type": "inference", "from": [<unit ids>], "to": <unit id>, "mode": "deductive"}`, with the mode `deductive` or `defeasible`; `{"type": <relation>, "from": [<sides>], "to": <side>}` for each other relation, where a side is a unit id or a place; `{"type": "none"}` |
+| `ATTR` | `{"holder": <holder>, "extent": <place>, "endorse": "yes"}`, with `yes`, `no`, `neutral` or `unclear` |
+| `STANCE` | `{"support": [<unit ids>]}`; an empty list says that nothing in the text supports the claim |
+| `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
+| `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
+| `BACK` | `{"target": <unit id, place or null>}` |
+
+The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only.
+
+An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit or of a chain that the reading does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), and an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
 
 ## Rules for every tool
 

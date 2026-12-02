@@ -1,0 +1,165 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "c2d77142bbc0ce3d",
+      "check": "READ-WF-ID",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The id \"u1\" names 2 things of the reading. An id names one chain or one unit.",
+      "evidence": {
+        "id": "u1",
+        "count": 2
+      },
+      "repairs": [
+        "Give each chain and each unit an id of its own."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "20e79ac491df4b87",
+      "check": "READ-WF-ID",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        9
+      ],
+      "quote": "a cause. So there is",
+      "message": "The id \"u2\" names 2 things of the reading. An id names one chain or one unit.",
+      "evidence": {
+        "id": "u2",
+        "count": 2
+      },
+      "repairs": [
+        "Give each chain and each unit an id of its own."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "141fbaedf1b45347",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The chain \"u1\" has the words [33, 35) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "chain": "u1",
+        "para": "p01",
+        "start": 33,
+        "stop": 35
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f0e635806866842a",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"u3\" has the span [5, 5), which has no word.",
+      "evidence": {
+        "unit": "u3",
+        "para": "p01",
+        "start": 5,
+        "stop": 5
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1036e80f106d8a69",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"u2\" has the words [30, 40) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "u2",
+        "para": "p01",
+        "start": 30,
+        "stop": 40
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "6b7ee127948c9d55",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"u4\" has the words [0, 2) of p09, and the document has no such paragraph.",
+      "evidence": {
+        "unit": "u4",
+        "para": "p09",
+        "start": 0,
+        "stop": 2
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "79ccea3aa9744ac8",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The answer to O:p01:REF:21 has the words [40, 41) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "obligation": "O:p01:REF:21",
+        "para": "p01",
+        "start": 40,
+        "stop": 41
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 7,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 7 errors. Correct the sections and send them again.\nREAD-WF-ID error p01 [0, 5) \"Every event has a cause\": The id \"u1\" names 2 things of the reading. An id names one chain or one unit.\nREAD-WF-ID error p01 [3, 9) \"a cause. So there is\": The id \"u2\" names 2 things of the reading. An id names one chain or one unit.\nREAD-WF-SPAN error: The chain \"u1\" has the words [33, 35) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u3\" has the span [5, 5), which has no word.\nREAD-WF-SPAN error: The unit \"u2\" has the words [30, 40) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u4\" has the words [0, 2) of p09, and the document has no such paragraph.\nREAD-WF-SPAN error: The answer to O:p01:REF:21 has the words [40, 41) of p01, and the paragraph has 34 words."
+}

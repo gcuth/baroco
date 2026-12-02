@@ -1,0 +1,631 @@
+"""The reading of a text, derived a second time in plain Python.
+
+The model works on the JSON form of a reading. It does not read a source: the
+caller gives the paragraphs of the document in the order of the text, the
+number of words of each, and the obligations of the document. So the model
+has the rules of the specification, sections 7.4, 8.3 and 6.5, and no rule
+about tokens, sentences or triggers.
+
+The rules: the merge of the sections of a call into a stored reading by id;
+the checks of the form of a reading (`READ-WF-*`); units that overlap
+(`READ-COVER`); the discharge of the obligations (`OBL-ANTE`, `OBL-UNKNOWN`,
+and the state of each obligation); and the part of a stored reading that is
+current for a text.
+"""
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from tests import oracle_oblig as oblig
+
+Json = dict[str, Any]
+
+Place = tuple[str, int, int]
+"""A place: a paragraph, the number of the first word and the number after the last word."""
+
+PACKET = ("text", "words", "syntax")
+"""What a blind packet holds, as the field `saw` of a reader record names it."""
+
+
+@dataclass(frozen=True, slots=True)
+class Fault:
+    """A finding about a reading, before it has its record."""
+
+    check: str
+    severity: str
+    place: Place | None
+    message: str
+    evidence: Json
+    repair: str
+
+
+@dataclass(frozen=True, slots=True)
+class Text:
+    """What the checks of a reading read of a document."""
+
+    order: Sequence[str]
+    """The ids of the paragraphs, in the order of the text."""
+    sizes: Mapping[str, int]
+    """The number of words of each paragraph. A punctuation mark is a word here."""
+
+
+# ---------------------------------------------------------------- the parts of a reading
+
+
+def place_of(item: Json) -> Place:
+    """Return the place that an object with a paragraph and a span gives."""
+    return (item["para"], item["span"][0], item["span"][1])
+
+
+def key_parts(key: str) -> tuple[str, str, int]:
+    """Return the paragraph, the kind and the first word of the id of an obligation."""
+    _, para, kind, word = key.split(":")
+    return para, kind, int(word)
+
+
+def bodies(answer: Json) -> list[Json]:
+    """Return each body of an answer: its own body, and the body of each alternative."""
+    return [] if "na" in answer else [answer, *(answer.get("alts") or [])]
+
+
+def sides(body: Json) -> list[Any]:
+    """Return the sides of a relation that is no inference: those in `from`, and then `to`."""
+    return [*body["from"], body["to"]]
+
+
+def body_units(kind: str, body: Json) -> list[str]:
+    """Return the ids of the units that a body of an answer to a kind names."""
+    named: list[Any] = []
+    if kind == "CONN" and body["type"] == "inference":
+        named = [*body["from"], body["to"]]
+    elif kind == "CONN" and body["type"] != "none":
+        named = sides(body)
+    elif kind == "STANCE":
+        named = list(body["support"])
+    elif kind == "QUEST":
+        named = [body["answer"] if body["type"] == "open" else body["asserts"]]
+    elif kind == "PROM" and body["delivered"] != "outside":
+        named = [body["delivered"]]
+    elif kind == "BACK":
+        named = [body["target"]]
+    return [name for name in named if isinstance(name, str)]
+
+
+def body_chains(kind: str, body: Json) -> list[str]:
+    """Return the ids of the chains that a body of an answer to a kind names."""
+    return [body["chain"]] if kind == "REF" and body["type"] == "chain" else []
+
+
+def body_places(kind: str, body: Json) -> list[Place]:
+    """Return the places that a body of an answer to a kind names."""
+    if kind == "REF":
+        named = {"bound": "ante", "discourse": "range"}.get(body["type"])
+        return [place_of(body[named])] if named else []
+    if kind == "CONN" and body["type"] not in {"inference", "none"}:
+        return [place_of(side) for side in sides(body) if not isinstance(side, str)]
+    if kind == "ATTR":
+        return [place_of(body["extent"])]
+    target: Json | str | None = body["target"] if kind == "BACK" else None
+    return [] if target is None or isinstance(target, str) else [place_of(target)]
+
+
+def unique(items: Sequence[Any]) -> list[Any]:
+    """Return the items with each item once, in the order of the first places."""
+    found: list[Any] = []
+    for item in items:
+        if item not in found:
+            found.append(item)
+    return found
+
+
+def para_number(para: str) -> int:
+    """Return the number of a paragraph id."""
+    return int(para[1:])
+
+
+# ---------------------------------------------------------------- the merge
+
+
+def normal_body(body: Json, *, alternative: bool) -> Json:
+    """Return the body of an answer as the executable writes it.
+
+    The flag `cataphoric` is there only if it is true. An alternative has its
+    reason only if the reason has text.
+    """
+    kept = {
+        name: value for name, value in body.items() if name not in {"alts", "cataphoric", "why"}
+    }
+    if body.get("cataphoric") is True:
+        kept["cataphoric"] = True
+    if alternative and body.get("why"):
+        kept["why"] = body["why"]
+    return kept
+
+
+def normal_answer(answer: Json) -> Json:
+    """Return an answer as the executable writes it: with its alternatives only if it has one."""
+    if "na" in answer:
+        return dict(answer)
+    given: list[Json] = answer.get("alts") or []
+    alts = [normal_body(item, alternative=True) for item in given]
+    return normal_body(answer, alternative=False) | ({"alts": alts} if alts else {})
+
+
+def normal_unit(unit: Json) -> Json:
+    """Return a unit as the executable writes it: with no endorsement that is `null`."""
+    return {name: value for name, value in unit.items() if value is not None}
+
+
+def unit_order(unit: Json) -> tuple[int, int, int, str]:
+    """Return the key of the order of the units: paragraph, first word, the longer unit, id."""
+    return (para_number(unit["para"]), unit["span"][0], -unit["span"][1], unit["id"])
+
+
+def answer_order(key: str) -> tuple[int, int, int]:
+    """Return the key of the order of the answers: the order of the obligations."""
+    para, kind, word = key_parts(key)
+    return (para_number(para), word, oblig.KINDS.index(kind))
+
+
+def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
+    """Return the stored reading with the sections of a call.
+
+    `sent` has the record of the reader and the sections of the call. An item
+    of the call takes the place of the stored item with its id, and the ids in
+    `remove` name stored items that go. The chains are then in the order of
+    their ids, the units in the order of their words, and the answers in the
+    order of the obligations.
+    """
+    old: Json = stored or {"chains": [], "units": [], "answers": {}}
+    chains: list[Json] = sent.get("chains") or []
+    sent_units: list[Json] = sent.get("units") or []
+    sent_answers: dict[str, Json] = sent.get("answers") or {}
+    units = [normal_unit(unit) for unit in sent_units]
+    answers = {key: normal_answer(answer) for key, answer in sent_answers.items()}
+
+    def stays(name: str, new: Sequence[str]) -> bool:
+        return name not in remove and name not in new
+
+    chain_ids = [chain["id"] for chain in chains]
+    unit_ids = [unit["id"] for unit in units]
+    all_chains = [chain for chain in old["chains"] if stays(chain["id"], chain_ids)] + chains
+    all_units = [unit for unit in old["units"] if stays(unit["id"], unit_ids)] + units
+    old_answers: dict[str, Json] = old["answers"]
+    all_answers = {
+        key: answer for key, answer in old_answers.items() if stays(key, list(answers))
+    } | answers
+    gist = sent.get("gist") or old.get("gist")
+    return {
+        "reader": sent["reader"],
+        "chains": sorted(all_chains, key=lambda chain: chain["id"]),
+        "units": sorted(all_units, key=unit_order),
+        "answers": {key: all_answers[key] for key in sorted(all_answers, key=answer_order)},
+    } | ({"gist": gist} if gist else {})
+
+
+# ---------------------------------------------------------------- the form of a reading
+
+
+def is_inside(text: Text, place: Place) -> bool:
+    """Say whether a place has a word and is a place of a paragraph of the document."""
+    para, start, stop = place
+    return start < stop and para in text.sizes and stop <= text.sizes[para]
+
+
+def shown(text: Text, place: Place) -> Place | None:
+    """Return a place, if it is a place of the document."""
+    return place if is_inside(text, place) else None
+
+
+def starts_before(text: Text, first: Place, second: Place) -> bool:
+    """Say whether a place starts before another place in the order of the text."""
+    if first[0] not in text.order or second[0] not in text.order:
+        return False
+    a, b = text.order.index(first[0]), text.order.index(second[0])
+    return a < b or (a == b and first[1] < second[1])
+
+
+def first_word(key: str) -> Place:
+    """Return the first word of the obligation of an id, as a place."""
+    para, _, word = key_parts(key)
+    return (para, word, word + 1)
+
+
+def id_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-ID`: an id that names more than one chain or unit."""
+    ids = [chain["id"] for chain in reading["chains"]] + [unit["id"] for unit in reading["units"]]
+    found: list[Fault] = []
+    for name in unique([item for item in ids if ids.count(item) > 1]):
+        places = [shown(text, place_of(unit)) for unit in reading["units"] if unit["id"] == name]
+        found.append(
+            Fault(
+                "READ-WF-ID",
+                "error",
+                next((place for place in places if place), None),
+                f'The id "{name}" names {ids.count(name)} things of the reading. An id names '
+                "one chain or one unit.",
+                {"id": name, "count": ids.count(name)},
+                "Give each chain and each unit an id of its own.",
+            )
+        )
+    return found
+
+
+UNIT_REPAIR = "Give the unit in the field units, or correct the id."
+CHAIN_REPAIR = "Give the chain in the field chains, or correct the id."
+
+
+def resolve_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-RESOLVE`: a name of a unit or of a chain that names nothing."""
+    units = {unit["id"] for unit in reading["units"]}
+    chains = {chain["id"] for chain in reading["chains"]}
+    found = [
+        Fault(
+            "READ-WF-RESOLVE",
+            "error",
+            shown(text, place_of(unit)),
+            f'The unit "{unit["id"]}" has the context "{unit["ctx"]}", and the reading has no '
+            f'unit "{unit["ctx"]}".',
+            {"unit": unit["id"], "id": unit["ctx"]},
+            UNIT_REPAIR,
+        )
+        for unit in reading["units"]
+        if unit["ctx"] != "root" and unit["ctx"] not in units
+    ]
+    for key, answer in reading["answers"].items():
+        kind = key_parts(key)[1]
+        named_units = unique([name for body in bodies(answer) for name in body_units(kind, body)])
+        named_chains = unique([name for body in bodies(answer) for name in body_chains(kind, body)])
+        missing = [("unit", name, UNIT_REPAIR) for name in named_units if name not in units]
+        missing += [("chain", name, CHAIN_REPAIR) for name in named_chains if name not in chains]
+        found += [
+            Fault(
+                "READ-WF-RESOLVE",
+                "error",
+                shown(text, first_word(key)),
+                f'The answer to {key} names the {what} "{name}", and the reading has no such '
+                f"{what}.",
+                {"obligation": key, "id": name},
+                repair,
+            )
+            for what, name, repair in missing
+        ]
+    gist = reading.get("gist")
+    if gist:
+        named = unique([gist["thesis"], *gist["supports"], *gist["unargued"]])
+        found += [
+            Fault(
+                "READ-WF-RESOLVE",
+                "error",
+                None,
+                f'The gist names the unit "{name}", and the reading has no such unit.',
+                {"gist": name},
+                UNIT_REPAIR,
+            )
+            for name in named
+            if name is not None and name not in units
+        ]
+    return found
+
+
+def span_fault(text: Text, subject: str, named: tuple[str, str], place: Place) -> Fault | None:
+    """Return the fault of `READ-WF-SPAN` for a place of a thing, if it is no place of the text."""
+    para, start, stop = place
+    span = f"[{start}, {stop})"
+    if start >= stop:
+        problem = f"the span {span}, which has no word."
+    elif para not in text.sizes:
+        problem = f"the words {span} of {para}, and the document has no such paragraph."
+    elif stop > text.sizes[para]:
+        size = text.sizes[para]
+        problem = (
+            f"the words {span} of {para}, and the paragraph has {size} "
+            f"word{'' if size == 1 else 's'}."
+        )
+    else:
+        return None
+    return Fault(
+        "READ-WF-SPAN",
+        "error",
+        None,
+        f"{subject} has {problem}",
+        {named[0]: named[1], "para": para, "start": start, "stop": stop},
+        "Call words for the numbers of the words of the paragraph, and correct the span.",
+    )
+
+
+def span_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-SPAN`: words that are no words of a paragraph of the text."""
+    found: list[Fault | None] = []
+    for chain in reading["chains"]:
+        subject, named = f'The chain "{chain["id"]}"', ("chain", chain["id"])
+        places = unique([place_of(item) for item in chain["mentions"]])
+        found += [span_fault(text, subject, named, place) for place in places]
+    for unit in reading["units"]:
+        subject = f'The unit "{unit["id"]}"'
+        found.append(span_fault(text, subject, ("unit", unit["id"]), place_of(unit)))
+    for key, answer in reading["answers"].items():
+        kind = key_parts(key)[1]
+        places = unique([place for body in bodies(answer) for place in body_places(kind, body)])
+        found += [
+            span_fault(text, f"The answer to {key}", ("obligation", key), place) for place in places
+        ]
+    return [fault for fault in found if fault]
+
+
+def ctx_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-CTX`: a context that no supposition before the unit opens."""
+    found: list[Fault] = []
+    for unit in reading["units"]:
+        openers = [other for other in reading["units"] if other["id"] == unit["ctx"]]
+        if unit["ctx"] == "root" or not openers:
+            continue
+        opener = openers[0]
+        start = f'The unit "{unit["id"]}" has the context "{opener["id"]}", and the unit '
+        start += f'"{opener["id"]}" '
+        if opener["force"] != "suppose":
+            problem = (
+                f'has the force "{opener["force"]}". Only a unit with the force "suppose" opens '
+                "a context."
+            )
+        elif starts_before(text, place_of(opener), place_of(unit)):
+            continue
+        else:
+            problem = (
+                "does not start before it. A supposition opens a context for the units after it."
+            )
+        found.append(
+            Fault(
+                "READ-WF-CTX",
+                "error",
+                shown(text, place_of(unit)),
+                start + problem,
+                {"unit": unit["id"], "ctx": opener["id"]},
+                "Give the context root, or the id of the supposition that is open.",
+            )
+        )
+    return found
+
+
+def reader_faults(reading: Json) -> list[Fault]:
+    """Return the fault of `READ-WF-READER`: a fresh reader that saw more than a blind packet."""
+    reader = reading["reader"]
+    seen = [name for name in reader["saw"] if name not in PACKET]
+    if reader["independence"] != "fresh" or not seen:
+        return []
+    names = ", ".join(f'"{name}"' for name in seen)
+    return [
+        Fault(
+            "READ-WF-READER",
+            "error",
+            None,
+            f'The record of the reader "{reader["id"]}" has the independence "fresh", and it '
+            f"says that the reader saw {names}. A fresh reader sees only a blind packet: the "
+            "text, the words and the syntax annotations.",
+            {"saw": seen},
+            "Give the independence shared, or correct the field saw.",
+        )
+    ]
+
+
+def form_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of the checks `READ-WF-*` for a reading, in the order of the checks."""
+    return (
+        id_faults(text, reading)
+        + resolve_faults(text, reading)
+        + span_faults(text, reading)
+        + ctx_faults(text, reading)
+        + reader_faults(reading)
+    )
+
+
+# ---------------------------------------------------------------- units and obligations
+
+
+def overlap_faults(reading: Json) -> list[Fault]:
+    """Return the faults of `READ-COVER` for units that share words and are not nested."""
+    units = reading["units"]
+    found: list[Fault] = []
+    for index, first in enumerate(units):
+        for second in units[index + 1 :]:
+            (a_start, a_stop), (b_start, b_stop) = first["span"], second["span"]
+            apart = a_stop <= b_start or b_stop <= a_start
+            nested = (a_start <= b_start and b_stop <= a_stop) or (
+                b_start <= a_start and a_stop <= b_stop
+            )
+            if first["para"] != second["para"] or apart or nested:
+                continue
+            found.append(
+                Fault(
+                    "READ-COVER",
+                    "error",
+                    (first["para"], max(a_start, b_start), min(a_stop, b_stop)),
+                    f'The units "{first["id"]}" and "{second["id"]}" share these words, and '
+                    "neither has each word of the other. Two units share words only if one of "
+                    "them is inside the other.",
+                    {"fault": "overlap", "units": [first["id"], second["id"]]},
+                    "Correct the span of one of the two units.",
+                )
+            )
+    return found
+
+
+def ante_faults(text: Text, obligations: Sequence[Json], reading: Json) -> list[Fault]:
+    """Return the faults of `OBL-ANTE`: an antecedent that does not start before its word."""
+    found: list[Fault] = []
+    for item in obligations:
+        answer = reading["answers"].get(item["id"])
+        if answer is None or item["kind"] != "REF":
+            continue
+        word: Place = (item["para"], item["span"][0], item["span"][1])
+        antes = unique(
+            [
+                place
+                for body in bodies(answer)
+                if body.get("cataphoric") is not True
+                for place in body_places("REF", body)
+            ]
+        )
+        found += [
+            Fault(
+                "OBL-ANTE",
+                "error",
+                word,
+                f"The antecedent of this answer is the words [{ante[1]}, {ante[2]}) of "
+                f"{ante[0]}, which do not start before the word. An antecedent starts before "
+                "its word, unless the answer has the flag cataphoric.",
+                {"obligation": item["id"], "para": ante[0], "start": ante[1], "stop": ante[2]},
+                "Correct the antecedent, or give the flag cataphoric.",
+            )
+            for ante in antes
+            if not starts_before(text, ante, word)
+        ]
+    return found
+
+
+def unknown_faults(text: Text, obligations: Sequence[Json], reading: Json) -> list[Fault]:
+    """Return the faults of `OBL-UNKNOWN`: an answer to no obligation of the document."""
+    known = {item["id"] for item in obligations if item["kind"] != "UNIT"}
+    found: list[Fault] = []
+    for key in reading["answers"]:
+        if key in known:
+            continue
+        para, _, word = key_parts(key)
+        there = para in text.sizes and word < text.sizes[para]
+        found.append(
+            Fault(
+                "OBL-UNKNOWN",
+                "warn",
+                (para, word, word + 1) if there else None,
+                f"The answer to {key} is an answer to no obligation: the document has no "
+                "obligation with this id.",
+                {"obligation": key},
+                "Call obligations for the ids, and correct the id or remove the answer.",
+            )
+        )
+    return found
+
+
+def state_of(reading: Json, item: Json) -> str:
+    """Return what a reading does with an obligation: `answered`, `na` or `open`.
+
+    The units of the reading answer an obligation of the kind `UNIT`: a unit
+    that shares a word with its words.
+    """
+    start, stop = item["span"]
+    if item["kind"] == "UNIT":
+        shares = any(
+            unit["para"] == item["para"] and unit["span"][0] < stop and start < unit["span"][1]
+            for unit in reading["units"]
+        )
+        return "answered" if shares else "open"
+    answer = reading["answers"].get(item["id"])
+    if answer is None:
+        return "open"
+    return "na" if "na" in answer else "answered"
+
+
+def tally(obligations: Sequence[Json], reading: Json) -> list[Json]:
+    """Return the numbers of a reading for each kind of obligation that the document has."""
+    states = [(item["kind"], state_of(reading, item)) for item in obligations]
+    return [
+        {
+            "kind": kind,
+            "total": sum(1 for name, _ in states if name == kind),
+            "na": states.count((kind, "na")),
+            "open": states.count((kind, "open")),
+        }
+        for kind in oblig.KINDS
+        if any(name == kind for name, _ in states)
+    ]
+
+
+# ---------------------------------------------------------------- a stored reading
+
+
+def paras_of(reading: Json) -> list[str]:
+    """Return the paragraphs that a reading reads, in the order of their numbers."""
+    found = [unit["para"] for unit in reading["units"]]
+    found += [item["para"] for chain in reading["chains"] for item in chain["mentions"]]
+    for key, answer in reading["answers"].items():
+        para, kind, _ = key_parts(key)
+        found.append(para)
+        found += [place[0] for body in bodies(answer) for place in body_places(kind, body)]
+    return sorted(unique(found), key=para_number)
+
+
+def without(reading: Json, stale: Sequence[str]) -> Json:
+    """Return a reading without the items of some paragraphs, and what names a removed item.
+
+    A unit in the context of a removed supposition goes, and so does an answer
+    that names a removed unit or chain, or words of a removed paragraph. A
+    chain goes if each of its mentions is removed, and a gist goes if its
+    thesis is removed.
+    """
+    chains = [
+        chain | {"mentions": [item for item in chain["mentions"] if item["para"] not in stale]}
+        for chain in reading["chains"]
+        if not chain["mentions"] or any(item["para"] not in stale for item in chain["mentions"])
+    ]
+    units = [unit for unit in reading["units"] if unit["para"] not in stale]
+    while True:
+        ids = {unit["id"] for unit in units}
+        kept = [unit for unit in units if unit["ctx"] == "root" or unit["ctx"] in ids]
+        if len(kept) == len(units):
+            break
+        units = kept
+    unit_ids = {unit["id"] for unit in units}
+    chain_ids = {chain["id"] for chain in chains}
+
+    def stays(key: str, answer: Json) -> bool:
+        para, kind, _ = key_parts(key)
+        return para not in stale and all(
+            all(place[0] not in stale for place in body_places(kind, body))
+            and all(name in unit_ids for name in body_units(kind, body))
+            and all(name in chain_ids for name in body_chains(kind, body))
+            for body in bodies(answer)
+        )
+
+    result = reading | {
+        "chains": chains,
+        "units": units,
+        "answers": {
+            key: answer for key, answer in reading["answers"].items() if stays(key, answer)
+        },
+    }
+    gist = reading.get("gist")
+    if gist and (gist["thesis"] is None or gist["thesis"] in unit_ids):
+        result["gist"] = gist | {
+            "supports": [name for name in gist["supports"] if name in unit_ids],
+            "unargued": [name for name in gist["unargued"] if name in unit_ids],
+        }
+    else:
+        result.pop("gist", None)
+    return result
+
+
+def reading_of(record: Json) -> Json:
+    """Return the reading of the record of a stored reading."""
+    return {name: value for name, value in record.items() if name not in {"schema", "paras"}}
+
+
+def current(record: Json, stamp_of: Callable[[str], str | None]) -> tuple[Json, list[str]]:
+    """Return the part of a stored reading that is current for a text, and the stale paragraphs.
+
+    A paragraph is stale if the text has no such paragraph, or if its stamp is
+    not the stamp of the record.
+    """
+    reading = reading_of(record)
+    stale = [
+        para
+        for para in paras_of(reading)
+        if stamp_of(para) is None or record["paras"].get(para) != stamp_of(para)
+    ]
+    return without(reading, stale), stale
+
+
+def stamped(reading: Json, stamp_of: Callable[[str], str | None], schema: str) -> Json:
+    """Return the record of a reading: the reading with the stamps of its paragraphs."""
+    stamps = {para: stamp_of(para) for para in paras_of(reading) if stamp_of(para) is not None}
+    return {"schema": schema, "paras": stamps} | reading

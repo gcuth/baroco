@@ -1,0 +1,64 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "97385015f509482d",
+      "check": "OBL-ANTE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "it",
+      "message": "The antecedent of this answer is the words [28, 29) of p01, which do not start before the word. An antecedent starts before its word, unless the answer has the flag cataphoric.",
+      "evidence": {
+        "obligation": "O:p01:REF:21",
+        "para": "p01",
+        "start": 28,
+        "stop": 29
+      },
+      "repairs": [
+        "Correct the antecedent, or give the flag cataphoric."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1fb1edb292e922aa",
+      "check": "OBL-ANTE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "it",
+      "message": "The antecedent of this answer is the words [21, 26) of p01, which do not start before the word. An antecedent starts before its word, unless the answer has the flag cataphoric.",
+      "evidence": {
+        "obligation": "O:p01:REF:21",
+        "para": "p01",
+        "start": 21,
+        "stop": 26
+      },
+      "repairs": [
+        "Correct the antecedent, or give the flag cataphoric."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 2 errors. Correct the sections and send them again.\nOBL-ANTE error p01 [21, 22) \"it\": The antecedent of this answer is the words [28, 29) of p01, which do not start before the word. An antecedent starts before its word, unless the answer has the flag cataphoric.\nOBL-ANTE error p01 [21, 22) \"it\": The antecedent of this answer is the words [21, 26) of p01, which do not start before the word. An antecedent starts before its word, unless the answer has the flag cataphoric."
+}

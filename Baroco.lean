@@ -6,6 +6,7 @@ import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Lexicon
 import Baroco.Command.Obligations
+import Baroco.Command.ReadingPut
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.SyntaxPut

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:reading_put.response",
+  "title": "Response of reading_put",
+  "description": "The result of the merge of sections into the reading of a reader. A reading with no error is accepted. A reading with an error is rejected, and the workspace does not store it.",
+  "oneOf": [
+    {
+      "title": "accepted",
+      "description": "The reading has no error. The response has its record for the workspace, the numbers of the obligations and the first open obligations. A warning about the reading is a finding of the document: it has its id and its state from the findings log.",
+      "type": "object",
+      "required": [
+        "schema",
+        "reader",
+        "accepted",
+        "changed",
+        "reading",
+        "stale",
+        "counts",
+        "obligations",
+        "open",
+        "open_total",
+        "findings",
+        "findings_total",
+        "append",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader",
+          "description": "The reader of the reading."
+        },
+        "findings_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all findings."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        },
+        "accepted": {
+          "const": true
+        },
+        "changed": {
+          "description": "Is the record another record than the stored one? The same call a second time changes nothing.",
+          "type": "boolean"
+        },
+        "reading": {
+          "$ref": "urn:baroco:schema:reading",
+          "description": "The record of the reading for the workspace. The MCP server writes it to the file `readings/<reader>/reading.json` of the version and does not return it to the client."
+        },
+        "stale": {
+          "description": "The paragraphs of the stored reading whose text is another text now. The call removed their items, and each item that names a removed item.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          }
+        },
+        "counts": {
+          "description": "The numbers of the items of the reading after the merge.",
+          "type": "object",
+          "required": [
+            "chains",
+            "units",
+            "answers",
+            "gist"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "chains": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "units": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "answers": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "gist": {
+              "description": "Does the reading have a gist?",
+              "type": "boolean"
+            }
+          }
+        },
+        "obligations": {
+          "$ref": "urn:baroco:schema:common#/$defs/tally"
+        },
+        "open": {
+          "description": "The first 30 obligations that the reading does not answer, in the order of the text. An open obligation of the kind `UNIT` is a sentence or a clause with no unit. The field `open_total` counts all of them.",
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "$ref": "urn:baroco:schema:obligation"
+          }
+        },
+        "open_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all open obligations."
+        },
+        "findings": {
+          "$ref": "urn:baroco:schema:common#/$defs/findings"
+        },
+        "append": {
+          "$ref": "urn:baroco:schema:common#/$defs/append"
+        }
+      }
+    },
+    {
+      "title": "rejected",
+      "description": "The reading has an error: a name that names nothing, words that the paragraph does not have, units that overlap, or an antecedent that is not before its word. The findings say what to correct. They have no id, and the findings log gets no record.",
+      "type": "object",
+      "required": [
+        "schema",
+        "reader",
+        "accepted",
+        "findings",
+        "findings_total",
+        "append",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader",
+          "description": "The reader of the reading."
+        },
+        "findings_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all findings."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        },
+        "accepted": {
+          "const": false
+        },
+        "findings": {
+          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "urn:baroco:schema:finding"
+              }
+            ],
+            "not": {
+              "required": [
+                "id"
+              ]
+            },
+            "properties": {
+              "severity": {
+                "const": "error"
+              }
+            }
+          }
+        },
+        "append": {
+          "description": "No record: the findings log does not change.",
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  ]
+}

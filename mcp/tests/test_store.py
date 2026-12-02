@@ -657,3 +657,97 @@ def test_save_revision_refuses_an_annotation_name_that_is_not_safe(tmp_path: Pat
     with pytest.raises(store.StoreError, match="not the names of an annotation"):
         store.save_revision(tmp_path, before, response | {"annotations": [unsafe]}, text)
     assert not store.version_dir(tmp_path, before).with_name("v002").exists()
+
+
+# ---------------------------------------------------------------- readings
+
+READING: dict[str, JSON] = {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text"]},
+    "chains": [],
+    "units": [],
+    "answers": {},
+}
+
+
+def test_save_reading_writes_the_file_of_the_reader(tmp_path: Path) -> None:
+    """A reading is the file `readings/<reader>/reading.json` of the version."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_reading(tmp_path, handle, "b1") is None
+    store.save_reading(tmp_path, handle, READING)
+    path = store.version_dir(tmp_path, handle) / "readings" / "b1" / "reading.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == READING
+    assert store.load_reading(tmp_path, handle, "b1") == READING
+    assert store.load_reading(tmp_path, handle, "b2") is None
+
+
+def test_save_reading_replaces_the_reading_of_the_same_reader(tmp_path: Path) -> None:
+    """A later record replaces the file, and the same record again gives the same bytes."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    gist: dict[str, JSON] = {"thesis": None, "supports": ["u1"], "unargued": ["u1"]}
+    later = READING | {"gist": gist}
+    path = store.version_dir(tmp_path, handle) / "readings" / "b1" / "reading.json"
+    store.save_reading(tmp_path, handle, READING)
+    store.save_reading(tmp_path, handle, later)
+    first = path.read_bytes()
+    store.save_reading(tmp_path, handle, later)
+    assert path.read_bytes() == first
+    assert store.load_reading(tmp_path, handle, "b1") == later
+    assert sorted(item.name for item in path.parent.parent.iterdir()) == ["b1"]
+
+
+@pytest.mark.parametrize("reader", ["../b1", "B1", "", "b1/x", "b 1"])
+def test_a_reading_refuses_a_name_that_is_not_safe(tmp_path: Path, reader: str) -> None:
+    """The name of a reader becomes the name of a directory."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    record = READING | {"reader": {"id": reader}}
+    with pytest.raises(store.StoreError, match="is not the name of a reader"):
+        store.save_reading(tmp_path, handle, record)
+    with pytest.raises(store.StoreError, match="is not the name of a reader"):
+        store.load_reading(tmp_path, handle, reader)
+    assert not (store.version_dir(tmp_path, handle) / "readings").exists()
+
+
+def test_a_reading_with_no_reader_record_is_refused(tmp_path: Path) -> None:
+    """The record of a reading names its reader."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    with pytest.raises(store.StoreError, match="is not the name of a reader"):
+        store.save_reading(tmp_path, str(response["doc"]), {"reader": "b1"})
+
+
+def test_a_reading_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """A reading is for a version of a document of the workspace."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_reading(tmp_path, "essay-0000@v001", READING)
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_reading(tmp_path, "essay-0000@v001", "b1")
+
+
+def test_a_reading_file_that_is_no_json_object_is_a_fault(tmp_path: Path) -> None:
+    """A person can damage a file: the error names the file."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    store.save_reading(tmp_path, handle, READING)
+    path = store.version_dir(tmp_path, handle) / "readings" / "b1" / "reading.json"
+    path.write_text("[1, 2", encoding="utf-8")
+    with pytest.raises(store.StoreError, match=r"reading\.json.* is not a JSON object"):
+        store.load_reading(tmp_path, handle, "b1")
+
+
+def test_is_reader_name_reads_the_form_of_a_name() -> None:
+    """The name of a reader is lower-case letters, digits and hyphens, with a letter first."""
+    assert store.is_reader_name("b1")
+    assert store.is_reader_name("blind-reader-2")
+    assert not store.is_reader_name("B1")
+    assert not store.is_reader_name("../b1")
+    assert not store.is_reader_name(None)
+    assert not store.is_reader_name(7)

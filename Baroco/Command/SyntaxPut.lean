@@ -50,17 +50,6 @@ private def badConllu (path : String) (faults : List Wire.ConlluFault) : Wire.Re
     ((faults.take lineFaultLimit).map fun fault => s!"Line {fault.line}: {fault.message}") ++
     (if rest == 0 then [] else [s!"... and {counted rest "more line"} with a fault."])⟩
 
-/-- The fields and the lines of text for the findings of a rejected annotation. The findings
-have no id, and the log gets no record. -/
-private def rejectedFindings (blocks : List Block) (errors : List Report.Finding) :
-    List (String × Json) × List String :=
-  let rest := errors.length - Wire.findingLimit
-  ([("findings", Json.arr ((errors.take Wire.findingLimit).map (Wire.encodeFinding blocks)).toArray),
-    ("findings_total", errors.length),
-    ("append", Json.arr #[])],
-   (errors.take Wire.findingLimit).map (Wire.findingText blocks) ++
-   (if rest == 0 then [] else [s!"... and {counted rest "more error"}."]))
-
 /-- The fields and the lines of text for the obligations that an accepted annotation adds.
 `inForce` is the reader of the annotation in force for the block after the call. If this
 is another reader, the annotation adds no obligation. -/
@@ -104,7 +93,7 @@ def syntaxPut : Wire.Handler := fun request => do
     Json.mkObj (("text", ("\n".intercalate lines : Json)) :: common ++ more)
   match result.rows with
   | none =>
-    let (found, lines) := rejectedFindings document.blocks result.findings
+    let (found, lines) := Wire.rejectedFindings document.blocks result.findings
     pure <| finish found <|
       (s!"Rejected {named}: {counted result.findings.length "error"}. Correct the rows and " ++
        "send the annotation again.") :: lines

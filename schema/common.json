@@ -534,6 +534,38 @@
           }
         }
       }
+    },
+    "tally": {
+      "description": "The numbers of a reading for each kind of obligation that the document has, in the order of the kinds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "total",
+          "na",
+          "open"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "urn:baroco:schema:common#/$defs/obligationKind"
+          },
+          "total": {
+            "description": "The number of obligations of the kind.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "na": {
+            "$ref": "urn:baroco:schema:common#/$defs/count",
+            "description": "The number of them with a reason for no answer."
+          },
+          "open": {
+            "$ref": "urn:baroco:schema:common#/$defs/count",
+            "description": "The number of them with no answer."
+          }
+        }
+      }
     }
   }
 }

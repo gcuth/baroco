@@ -441,10 +441,11 @@ def storedFields : List String := ["schema", "paras"] ++ readingFields
 def isSha256 (text : String) : Bool :=
   text.length == 64 && text.toList.all fun c => c.isDigit || ('a' ≤ c && c ≤ 'f')
 
-/-- The stamps in the object at a cursor: the id of a paragraph, and the SHA-256 of its text. -/
+/-- The stamps in the object at a cursor: the id of a paragraph, and the SHA-256 of its text.
+The stamps are in the order of the numbers of the paragraphs, as the executable makes them. -/
 private def stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
   let fields ← cursor.anyObject
-  fields.fields.toList.mapM fun (name, _) => do
+  let found ← fields.fields.toList.mapM fun (name, _) => do
     let some para := ParaId.parse name
       | throw <| badRequest <|
           s!"The field \"{cursor.path}\" has the name \"{name}\", which is not a paragraph " ++
@@ -454,6 +455,7 @@ private def stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
     unless isSha256 sha do
       found.mustBe "a SHA-256: 64 hexadecimal digits in lower case"
     pure (para, sha)
+  pure (sortBy (fun first second => first.1.number < second.1.number) found)
 
 /-- The stored reading in the record at a cursor. The record has each section, and the gist
 if the reader gave one. -/

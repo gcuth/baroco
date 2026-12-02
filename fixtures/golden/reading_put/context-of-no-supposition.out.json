@@ -1,0 +1,60 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "17baa6ea271d637c",
+      "check": "READ-WF-CTX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The unit \"u2\" has the context \"u1\", and the unit \"u1\" has the force \"assert\". Only a unit with the force \"suppose\" opens a context.",
+      "evidence": {
+        "unit": "u2",
+        "ctx": "u1"
+      },
+      "repairs": [
+        "Give the context root, or the id of the supposition that is open."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5ca4c5351e5f9c74",
+      "check": "READ-WF-CTX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The unit \"u3\" has the context \"u4\", and the unit \"u4\" does not start before it. A supposition opens a context for the units after it.",
+      "evidence": {
+        "unit": "u3",
+        "ctx": "u4"
+      },
+      "repairs": [
+        "Give the context root, or the id of the supposition that is open."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 2 errors. Correct the sections and send them again.\nREAD-WF-CTX error p01 [7, 14) \"there is something that caused every event\": The unit \"u2\" has the context \"u1\", and the unit \"u1\" has the force \"assert\". Only a unit with the force \"suppose\" opens a context.\nREAD-WF-CTX error p01 [15, 26) \"If something caused every event, it existed before anything else\": The unit \"u3\" has the context \"u4\", and the unit \"u4\" does not start before it. A supposition opens a context for the units after it."
+}

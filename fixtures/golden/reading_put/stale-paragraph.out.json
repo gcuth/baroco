@@ -1,0 +1,317 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f"
+    },
+    "reader": {
+      "id": "a1",
+      "role": "author",
+      "independence": "shared",
+      "saw": [
+        "text",
+        "words",
+        "intent"
+      ]
+    },
+    "chains": [
+      {
+        "id": "v1",
+        "label": "the view of Smith",
+        "kind": "claim",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              3,
+              8
+            ]
+          }
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "a1",
+        "para": "p01",
+        "span": [
+          0,
+          8
+        ],
+        "force": "report",
+        "holder": "smith",
+        "ctx": "root",
+        "endorse": "neutral"
+      },
+      {
+        "id": "a2",
+        "para": "p01",
+        "span": [
+          9,
+          20
+        ],
+        "force": "report",
+        "holder": "smith",
+        "ctx": "root",
+        "endorse": "neutral"
+      }
+    ],
+    "answers": {
+      "O:p01:ATTR:1": {
+        "holder": "smith",
+        "extent": {
+          "para": "p01",
+          "span": [
+            2,
+            8
+          ]
+        },
+        "endorse": "neutral"
+      },
+      "O:p01:ATTR:9": {
+        "holder": "smith",
+        "extent": {
+          "para": "p01",
+          "span": [
+            14,
+            20
+          ]
+        },
+        "endorse": "neutral"
+      },
+      "O:p01:REF:14": {
+        "type": "expletive"
+      },
+      "O:p01:CONN:14": {
+        "type": "inference",
+        "from": [
+          "a1"
+        ],
+        "to": "a2",
+        "mode": "deductive"
+      }
+    }
+  },
+  "stale": [
+    "p02"
+  ],
+  "counts": {
+    "chains": 1,
+    "units": 2,
+    "answers": 4,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 5,
+      "na": 0,
+      "open": 3
+    },
+    {
+      "kind": "REF",
+      "total": 3,
+      "na": 0,
+      "open": 2
+    },
+    {
+      "kind": "CONN",
+      "total": 2,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "ATTR",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "STANCE",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "QUEST",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "PROM",
+      "total": 2,
+      "na": 0,
+      "open": 2
+    },
+    {
+      "kind": "BACK",
+      "total": 2,
+      "na": 0,
+      "open": 2
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        8
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:STANCE:0",
+      "kind": "STANCE",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "question": "What in the text supports the claim that \"Of course\" marks?",
+      "answer_type": "support",
+      "source": "trigger",
+      "trigger": "of course"
+    },
+    {
+      "id": "O:p02:REF:3",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does \"this\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p02:UNIT:8",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        8,
+        21
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:PROM:8",
+      "kind": "PROM",
+      "para": "p02",
+      "span": [
+        8,
+        11
+      ],
+      "question": "What does \"I will argue\" promise, and where does the text deliver it?",
+      "answer_type": "promise",
+      "source": "trigger",
+      "trigger": "i will argue"
+    },
+    {
+      "id": "O:p02:PROM:11",
+      "kind": "PROM",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "question": "What does \"below\" promise, and where does the text deliver it?",
+      "answer_type": "promise",
+      "source": "trigger",
+      "trigger": "below"
+    },
+    {
+      "id": "O:p02:REF:13",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "question": "What does \"they\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "they"
+    },
+    {
+      "id": "O:p02:BACK:17",
+      "kind": "BACK",
+      "para": "p02",
+      "span": [
+        17,
+        19
+      ],
+      "question": "What does \"as noted\" point at?",
+      "answer_type": "pointer",
+      "source": "trigger",
+      "trigger": "as noted"
+    },
+    {
+      "id": "O:p02:BACK:19",
+      "kind": "BACK",
+      "para": "p02",
+      "span": [
+        19,
+        20
+      ],
+      "question": "What does \"above\" point at?",
+      "answer_type": "pointer",
+      "source": "trigger",
+      "trigger": "above"
+    },
+    {
+      "id": "O:p02:UNIT:21",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:QUEST:21",
+      "kind": "QUEST",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "question": "Is this a real question, and where does the text answer it?",
+      "answer_type": "question",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:CONN:23",
+      "kind": "CONN",
+      "para": "p02",
+      "span": [
+        23,
+        24
+      ],
+      "question": "Which relation does \"so\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    }
+  ],
+  "open_total": 12,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader a1: 1 chain, 2 units, 4 answers.\nRemoved the stored items for p02: the text of this paragraph is another text now.\nObligations: 18 (UNIT 5, REF 3, CONN 2, ATTR 2, STANCE 1, QUEST 1, PROM 2, BACK 2). Open: 12 (UNIT 3, REF 2, CONN 1, STANCE 1, QUEST 1, PROM 2, BACK 2).\nO:p02:UNIT:0 [0, 8) What does this sentence say, with what force, and who says it?\nO:p02:STANCE:0 [0, 2) What in the text supports the claim that \"Of course\" marks?\nO:p02:REF:3 [3, 4) What does \"this\" refer to?\nO:p02:UNIT:8 [8, 21) What does this sentence say, with what force, and who says it?\nO:p02:PROM:8 [8, 11) What does \"I will argue\" promise, and where does the text deliver it?\nO:p02:PROM:11 [11, 12) What does \"below\" promise, and where does the text deliver it?\nO:p02:REF:13 [13, 14) What does \"they\" refer to?\nO:p02:BACK:17 [17, 19) What does \"as noted\" point at?\nO:p02:BACK:19 [19, 20) What does \"above\" point at?\nO:p02:UNIT:21 [21, 25) What does this sentence say, with what force, and who says it?\nO:p02:QUEST:21 [21, 25) Is this a real question, and where does the text answer it?\nO:p02:CONN:23 [23, 24) Which relation does \"so\" signal, and between which units?\nReading: 0 findings."
+}

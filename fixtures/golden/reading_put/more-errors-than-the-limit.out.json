@@ -1,0 +1,640 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "466339b3fe5bd1a2",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x0\" has the words [40, 50) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x0",
+        "para": "p01",
+        "start": 40,
+        "stop": 50
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "c8530e5a20916d8f",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x1\" has the words [41, 51) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x1",
+        "para": "p01",
+        "start": 41,
+        "stop": 51
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a013d21bd97c8188",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x2\" has the words [42, 52) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x2",
+        "para": "p01",
+        "start": 42,
+        "stop": 52
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "2c2ad9d3c3c9877d",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x3\" has the words [43, 53) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x3",
+        "para": "p01",
+        "start": 43,
+        "stop": 53
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "6c475547aab7bf3e",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x4\" has the words [44, 54) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x4",
+        "para": "p01",
+        "start": 44,
+        "stop": 54
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a12e6b3c9f06c105",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x5\" has the words [45, 55) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x5",
+        "para": "p01",
+        "start": 45,
+        "stop": 55
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5552b2797eef151e",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x6\" has the words [46, 56) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x6",
+        "para": "p01",
+        "start": 46,
+        "stop": 56
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ab2594066ac8baca",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x7\" has the words [47, 57) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x7",
+        "para": "p01",
+        "start": 47,
+        "stop": 57
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0d80ce98fa57b8e0",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x8\" has the words [48, 58) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x8",
+        "para": "p01",
+        "start": 48,
+        "stop": 58
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a5a5c0d900a5702a",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x9\" has the words [49, 59) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x9",
+        "para": "p01",
+        "start": 49,
+        "stop": 59
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3350e9e414154c19",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x10\" has the words [50, 60) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x10",
+        "para": "p01",
+        "start": 50,
+        "stop": 60
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "08e25a49d86402bd",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x11\" has the words [51, 61) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x11",
+        "para": "p01",
+        "start": 51,
+        "stop": 61
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "cd9bd1305840aec2",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x12\" has the words [52, 62) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x12",
+        "para": "p01",
+        "start": 52,
+        "stop": 62
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5c0a4c0c5eca4807",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x13\" has the words [53, 63) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x13",
+        "para": "p01",
+        "start": 53,
+        "stop": 63
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f0f6980db7911db1",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x14\" has the words [54, 64) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x14",
+        "para": "p01",
+        "start": 54,
+        "stop": 64
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "be37d62592afa9be",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x15\" has the words [55, 65) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x15",
+        "para": "p01",
+        "start": 55,
+        "stop": 65
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d1596b27c3b7aac8",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x16\" has the words [56, 66) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x16",
+        "para": "p01",
+        "start": 56,
+        "stop": 66
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d9852aa9fa727ae8",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x17\" has the words [57, 67) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x17",
+        "para": "p01",
+        "start": 57,
+        "stop": 67
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8a81c47c15be46ee",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x18\" has the words [58, 68) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x18",
+        "para": "p01",
+        "start": 58,
+        "stop": 68
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "71f54c475ca13b48",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x19\" has the words [59, 69) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x19",
+        "para": "p01",
+        "start": 59,
+        "stop": 69
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8f8fc3a11905f416",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x20\" has the words [60, 70) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x20",
+        "para": "p01",
+        "start": 60,
+        "stop": 70
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "bdc0241d641189ab",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x21\" has the words [61, 71) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x21",
+        "para": "p01",
+        "start": 61,
+        "stop": 71
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e597fcfc4b63ce02",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x22\" has the words [62, 72) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x22",
+        "para": "p01",
+        "start": 62,
+        "stop": 72
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "30d04fd22333e4b8",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x23\" has the words [63, 73) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x23",
+        "para": "p01",
+        "start": 63,
+        "stop": 73
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "82cfff20c192e969",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x24\" has the words [64, 74) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x24",
+        "para": "p01",
+        "start": 64,
+        "stop": 74
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e2e223849f58f9d6",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x25\" has the words [65, 75) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x25",
+        "para": "p01",
+        "start": 65,
+        "stop": 75
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f1a2eea6c8273102",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x26\" has the words [66, 76) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x26",
+        "para": "p01",
+        "start": 66,
+        "stop": 76
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4d529735cea6b1eb",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x27\" has the words [67, 77) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x27",
+        "para": "p01",
+        "start": 67,
+        "stop": 77
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b2aa2c6c7480699a",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x28\" has the words [68, 78) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x28",
+        "para": "p01",
+        "start": 68,
+        "stop": 78
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d5311b22288316f6",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"x29\" has the words [69, 79) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "unit": "x29",
+        "para": "p01",
+        "start": 69,
+        "stop": 79
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 32,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 32 errors. Correct the sections and send them again.\nREAD-WF-SPAN error: The unit \"x0\" has the words [40, 50) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x1\" has the words [41, 51) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x2\" has the words [42, 52) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x3\" has the words [43, 53) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x4\" has the words [44, 54) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x5\" has the words [45, 55) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x6\" has the words [46, 56) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x7\" has the words [47, 57) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x8\" has the words [48, 58) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x9\" has the words [49, 59) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x10\" has the words [50, 60) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x11\" has the words [51, 61) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x12\" has the words [52, 62) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x13\" has the words [53, 63) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x14\" has the words [54, 64) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x15\" has the words [55, 65) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x16\" has the words [56, 66) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x17\" has the words [57, 67) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x18\" has the words [58, 68) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x19\" has the words [59, 69) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x20\" has the words [60, 70) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x21\" has the words [61, 71) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x22\" has the words [62, 72) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x23\" has the words [63, 73) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x24\" has the words [64, 74) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x25\" has the words [65, 75) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x26\" has the words [66, 76) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x27\" has the words [67, 77) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x28\" has the words [68, 78) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"x29\" has the words [69, 79) of p01, and the paragraph has 34 words.\n... and 2 more errors."
+}

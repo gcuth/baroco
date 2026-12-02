@@ -92,6 +92,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "report",
         "syntax_put",
         "obligations",
+        "reading_put",
     )
     for tool in tools:
         assert tool.description
@@ -517,6 +518,137 @@ async def test_syntax_put_stores_nothing_for_a_rejected_annotation(
     assert result.structured_content["accepted"] is False
     assert not (store.version_dir(workspace, handle) / "syntax").exists()
     assert len(store.load_log(workspace, handle)) == 1
+
+
+# A stand-in for `baroco` that accepts each reading: the record for the workspace has the
+# record of the reader and the units of the request, after the units of the stored reading.
+KEEP = """
+import json, sys
+request = json.load(sys.stdin)
+stored = request.get("reading") or {"units": []}
+record = {"reader": request["reader"], "units": stored["units"] + request.get("units", [])}
+print(json.dumps({
+    "schema": "baroco/0.1",
+    "accepted": True,
+    "text": "Accepted.",
+    "request": request,
+    "reading": record,
+    "append": [{"id": "F-0002", "key": "fedcba9876543210"}],
+}))
+"""
+
+B1 = {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text"]}
+
+
+async def test_reading_put_sends_the_stored_reading_and_stores_the_record(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the layers of the version and the stored reading of the reader.
+
+    The record of an accepted reading goes to the file of the reader, and the
+    new findings go to the log. The record is not in the result.
+    """
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "x"})
+    async with Client(server.build_server(settings(stub(KEEP), workspace))) as client:
+        first = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": B1, "units": [{"id": "u1"}]}
+        )
+        second = await client.call_tool(
+            "reading_put",
+            {
+                "doc": handle,
+                "reader": B1,
+                "units": [{"id": "u2"}],
+                "chains": [{"id": "e1"}],
+                "answers": {"O:p01:REF:0": {"type": "generic"}},
+                "gist": {"thesis": None},
+                "remove": ["u9"],
+            },
+        )
+        other = await client.call_tool("reading_put", {"doc": handle, "reader": B1 | {"id": "b2"}})
+    assert not first.is_error
+    assert text_of(first) == "Accepted."
+    request = first.structured_content["request"]
+    assert (request["source"], request["reader"], request["units"]) == ("A b.", B1, [{"id": "u1"}])
+    assert request["lexicon"] == store.load_lexicon(LEXICON, workspace)
+    assert request["syntax"] == {"s1": {"p01": "x"}}
+    assert request["log"] == [{"id": "F-0001", "key": "0123456789abcdef"}]
+    # The first call has no stored reading, and no section that the caller did not give.
+    assert all(name not in request for name in ("reading", "chains", "answers", "gist", "remove"))
+    assert "doc" not in request
+    # The record is for the workspace, and the result does not have it.
+    assert "reading" not in first.structured_content
+    assert "append" not in first.structured_content
+    # The second call has the stored reading of the reader, and each section of the caller.
+    again = second.structured_content["request"]
+    assert again["reading"] == {"reader": B1, "units": [{"id": "u1"}]}
+    assert (again["chains"], again["gist"], again["remove"]) == (
+        [{"id": "e1"}],
+        {"thesis": None},
+        ["u9"],
+    )
+    assert again["answers"] == {"O:p01:REF:0": {"type": "generic"}}
+    assert store.load_reading(workspace, handle, "b1") == {
+        "reader": B1,
+        "units": [{"id": "u1"}, {"id": "u2"}],
+    }
+    # Another reader has another file.
+    assert "reading" not in other.structured_content["request"]
+    assert store.load_reading(workspace, handle, "b2") == {"reader": B1 | {"id": "b2"}, "units": []}
+    assert [record["id"] for record in store.load_log(workspace, handle)] == [  # type: ignore[index, call-overload]
+        "F-0001",
+        "F-0002",
+        "F-0002",
+        "F-0002",
+    ]
+
+
+async def test_reading_put_stores_nothing_for_a_rejected_reading(
+    stub: Stub, workspace: Path
+) -> None:
+    """A reading with an error is a result, and the workspace does not change."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(REFUSE), workspace))) as client:
+        result = await client.call_tool("reading_put", {"doc": handle, "reader": B1})
+    assert not result.is_error
+    assert result.structured_content["accepted"] is False
+    assert not (store.version_dir(workspace, handle) / "readings").exists()
+    assert len(store.load_log(workspace, handle)) == 1
+
+
+async def test_reading_put_sends_a_reader_record_with_no_safe_name_as_it_is(
+    stub: Stub, workspace: Path
+) -> None:
+    """The server reads no file for a name that is not safe: the executable rejects the record."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        unsafe = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": B1 | {"id": "../b1"}}
+        )
+        nameless = await client.call_tool("reading_put", {"doc": handle, "reader": {}})
+    assert unsafe.structured_content["request"]["reader"]["id"] == "../b1"
+    assert "reading" not in unsafe.structured_content["request"]
+    assert nameless.structured_content["request"]["reader"] == {}
+    assert not (store.version_dir(workspace, handle) / "readings").exists()
+
+
+async def test_reading_put_takes_the_last_version_only(stub: Stub, workspace: Path) -> None:
+    """A reading is for the last version of a document."""
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
+        await client.call_tool("doc_revise", {"doc": "essay-3f9a@v001", "text": "A c."})
+    async with Client(server.build_server(settings(stub(KEEP), workspace))) as client:
+        result = await client.call_tool("reading_put", {"doc": "essay-3f9a@v001", "reader": B1})
+    assert result.is_error
+    assert not (store.version_dir(workspace, "essay-3f9a@v001") / "readings").exists()
 
 
 @pytest.mark.parametrize("name", ["style_check", "report"])

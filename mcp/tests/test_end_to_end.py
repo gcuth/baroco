@@ -5,7 +5,7 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 from subprocess import PIPE
-from typing import Any
+from typing import Any, cast
 
 import anyio
 import pytest
@@ -1033,6 +1033,76 @@ async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:
     ]
     assert clauses == [[1, 2], [4, 5], [6, 7], [9, 10], [12, 13]]
     assert [item["trigger"] for item in after.structured_content["silent"]] == ["that"]
+
+
+async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None:
+    """A reader sends a reading of the worked example in two calls, and corrects a fault.
+
+    The first call has the units, and the response lists the obligations that
+    are still open. The second call has the rest. The same call again changes
+    nothing, and a call with an error changes nothing.
+    """
+    reader = oracle.B1
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        first = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": reader, "units": oracle.WORKED_UNITS}
+        )
+        rest = {
+            "doc": handle,
+            "reader": reader,
+            "chains": oracle.WORKED_CHAINS,
+            "answers": oracle.WORKED_ANSWERS,
+            "gist": oracle.WORKED_GIST,
+        }
+        second = await client.call_tool("reading_put", rest)
+        again = await client.call_tool("reading_put", rest)
+        stored = store.load_reading(tmp_path, handle, "b1")
+        wrong = await client.call_tool(
+            "reading_put",
+            {"doc": handle, "reader": reader, "units": [oracle.unit_at("u5", 30, 40)]},
+        )
+        removed = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": reader, "remove": ["O:p01:REF:21"]}
+        )
+        malformed = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": reader | {"role": "critic"}}
+        )
+    # The first call: the units answer the four obligations of the kind `UNIT`.
+    content = first.structured_content
+    assert (content["accepted"], content["changed"]) == (True, True)
+    assert [item["id"] for item in content["open"]] == [
+        "O:p01:CONN:6",
+        "O:p01:CONN:15",
+        "O:p01:REF:21",
+        "O:p01:CONN:27",
+    ]
+    assert "reading" not in content
+    # The second call: each obligation has its answer, and the record is that of the oracle.
+    whole = oracle.reading_put(oracle.WORKED_DRAFT, oracle.STARTING, oracle.WORKED_READING)
+    assert second.structured_content["open_total"] == 0
+    assert second.structured_content["counts"] == whole["counts"]
+    assert stored == whole["reading"]
+    (text,) = second.content
+    assert isinstance(text, TextContent)
+    assert text.text.splitlines() == [
+        "Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.",
+        "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.",
+        "Reading: 0 findings.",
+    ]
+    # The same call again changes nothing.
+    assert again.structured_content["changed"] is False
+    # A reading with an error is a result, and the stored reading stays.
+    assert wrong.structured_content["accepted"] is False
+    assert [item["check"] for item in wrong.structured_content["findings"]] == ["READ-WF-SPAN"]
+    # A call can remove an answer: its obligation is open again.
+    assert [item["id"] for item in removed.structured_content["open"]] == ["O:p01:REF:21"]
+    after = store.load_reading(tmp_path, handle, "b1")
+    assert after is not None
+    assert "O:p01:REF:21" not in cast("dict[str, Any]", after["answers"])
+    # A record of a reader with a fault of its form is an error of the tool.
+    assert malformed.is_error
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

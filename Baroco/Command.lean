@@ -5,6 +5,7 @@ import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.Lexicon
 import Baroco.Command.Obligations
+import Baroco.Command.ReadingPut
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.SyntaxPut
@@ -34,6 +35,7 @@ def commands (topics : List Command.Topic) (version : String) : List (String × 
    ("finding_set", Command.findingSet),
    ("report", Command.report version),
    ("syntax_put", Command.syntaxPut),
-   ("obligations", Command.obligations)]
+   ("obligations", Command.obligations),
+   ("reading_put", Command.readingPut)]
 
 end Baroco

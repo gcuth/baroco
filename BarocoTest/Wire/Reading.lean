@@ -325,6 +325,10 @@ def record : String :=
 #guard (storedJson { reading, stamps := [(⟨1⟩, sha)] }).compress = compact record
 #guard (stored (storedJson { reading, stamps := [(⟨1⟩, sha)] }).compress) ==
   .ok { reading, stamps := [(⟨1⟩, sha)] }
+-- The stamps are in the order of the numbers of the paragraphs.
+#guard (stored (record.replace "\"p01\": \"" ("\"p100\": \"" ++ sha ++ "\", \"p11\": \""))).map
+    (·.stamps.map (·.1.number)) == .ok [11, 100]
+
 -- A record has its schema id, its stamps and each section.
 #guard stored ("{" ++ worked.drop 1) ==
   .error "bad-request: The value at \"reading\" has no field \"schema\"."

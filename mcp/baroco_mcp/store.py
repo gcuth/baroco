@@ -343,6 +343,65 @@ def load_annotations(root: Path, handle: str) -> dict[str, JSON]:
     return dict(found)
 
 
+def is_reader_name(value: object) -> bool:
+    """Say whether a value is the name of a reader: safe as the name of a directory."""
+    return isinstance(value, str) and READER_NAME.fullmatch(value) is not None
+
+
+def _reading_path(directory: Path, reader: object) -> Path:
+    """Return the path of the file of the reading of a reader in the directory of a version.
+
+    Raises:
+        StoreError: The name of the reader is not safe as the name of a directory.
+
+    """
+    if not is_reader_name(reader):
+        message = f'"{reader}" is not the name of a reader, so it names no reading.'
+        raise StoreError(message)
+    return directory / "readings" / str(reader) / "reading.json"
+
+
+def save_reading(root: Path, handle: str, record: Mapping[str, JSON]) -> None:
+    """Write the record of the reading of a version by a reader.
+
+    `record` is the field `reading` of a response of `reading_put`. It becomes
+    the file `readings/<reader>/reading.json` of the version, and it replaces
+    the earlier reading of the same reader. To write the same record again
+    changes nothing.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or the record does not name a reader whose name is safe
+            as the name of a directory.
+
+    """
+    reader = record.get("reader")
+    name = reader.get("id") if isinstance(reader, Mapping) else None
+    _write_record(_reading_path(version_dir(root, handle), name), record)
+
+
+def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None:
+    """Return the record of the reading of a version by a reader, or `None` if there is none.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, the name of the reader is not safe as the name of a
+            directory, or the file is not a JSON object.
+
+    """
+    path = _reading_path(version_dir(root, handle), reader)
+    if not path.is_file():
+        return None
+    try:
+        record = json.loads(path.read_bytes())
+    except ValueError:
+        record = None
+    if not isinstance(record, dict):
+        message = f"The file {path} is not a JSON object. Remove it, and send the reading again."
+        raise StoreError(message)
+    return cast("dict[str, JSON]", record)
+
+
 def load_source(root: Path, handle: str) -> str:
     """Return the source text of a version.
 
