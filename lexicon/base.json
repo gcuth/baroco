@@ -326,6 +326,10 @@
       "✗",
       "✘"
     ],
+    "em-dash": [
+      "—",
+      "---"
+    ],
     "emphasis-adverb": [
       "quietly",
       "deeply",

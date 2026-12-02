@@ -32,12 +32,8 @@ structure Content where
   entries : List Entry
   /-- The lowest severity that the report shows. -/
   floor : Severity
-  /-- The style rules of the executable. -/
-  rules : List Rule
-  /-- The findings log. -/
-  log : Log
-  /-- The lexicon. -/
-  lexicon : Lexicon
+  /-- The style check: the rules, the settings, the document and the findings log. -/
+  run : StyleRun
 
 namespace Content
 
@@ -65,7 +61,7 @@ def stillOpen (report : Content) : Nat := (report.shown.filter (·.status == .op
 
 /-- The reason of the last decision about a finding. -/
 def reasonOf (report : Content) (finding : Nat) : String :=
-  ((report.log.dispositions.filter (·.finding == finding)).getLast?.map (·.reason)).getD ""
+  ((report.run.log.dispositions.filter (·.finding == finding)).getLast?.map (·.reason)).getD ""
 
 /-- The findings that are waived, each with the reason. Every waived finding is listed, also
 one that the report does not show. -/
@@ -106,14 +102,15 @@ def renderMarkdown (report : Content) : String :=
   let document := match report.aboutDocument with
     | [] => ["No finding is about the document as a whole."]
     | entries => entries.map (item report.blocks)
-  let checks := report.rules.map fun rule =>
-    match missingLayer rule with
-    | none => s!"- {rule.id} ({rule.title}): run."
-    | some layer => s!"- {rule.id} ({rule.title}): not run. It needs the layer {needsName layer}."
+  let checks := report.run.rules.map fun rule =>
+    if isOff report.run.settings rule.id then s!"- {rule.id} ({rule.title}): off."
+    else match missingLayer rule with
+      | none => s!"- {rule.id} ({rule.title}): run."
+      | some layer => s!"- {rule.id} ({rule.title}): not run. It needs the layer {needsName layer}."
   let waivers := match report.waivers with
     | [] => ["None."]
     | waived => waived.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"
-  let overrides := match report.lexicon.drops with
+  let overrides := match report.run.doc.lexicon.drops with
     | [] => ["None."]
     | drops => drops.map fun (name, member) =>
         s!"- The class {name} does not have \"{member.text}\": a lexicon document drops it."
@@ -129,7 +126,7 @@ def renderMarkdown (report : Content) : String :=
      s!"{report.count .note} note). Open: {report.stillOpen}.",
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
-    ["", "## Checks", ""] ++ checks ++ (inactiveLines report.lexicon).map ("- " ++ ·) ++
+    ["", "## Checks", ""] ++ checks ++ (inactiveLines report.run.doc.lexicon).map ("- " ++ ·) ++
     ["- Tiers T1 to T5: not in this build.",
      "",
      "## Waivers",

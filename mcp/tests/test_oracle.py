@@ -59,7 +59,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         ("F-0002", "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 1 rule; 2 open.")
+    assert response["text"].startswith("Style: 3 findings from 3 rules; 2 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -89,3 +89,23 @@ def test_oracle_drops_members_and_lists_the_drops() -> None:
         '- The class stock does not have "it does": a lexicon document drops it.'
         in markdown["text"].splitlines()
     )
+
+
+def test_oracle_applies_the_settings_of_the_owner() -> None:
+    """A setting changes the severity and the budget of a rule, or turns the rule off."""
+    _, response = CASES["style_check", "settings-of-the-owner"]
+    assert [(item["quote"], item["severity"]) for item in response["findings"]] == [
+        ("Naïve", "note"),
+        ("café", "note"),
+    ]
+    assert response["findings"][0]["message"].endswith(
+        "This is hit 2 of 3; the budget is 1 for each document."
+    )
+    assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
+        ("STY-W02", "note", "run"),
+        ("STY-W08", "warn", "off"),
+        ("STY-F01", "warn", "run"),
+    ]
+    assert response["rules"][2]["budget"] == {"limit": 1, "per": 500}
+    assert response["text"].splitlines()[0] == "Style: 2 findings from 2 rules."
+    assert response["text"].splitlines()[-1] == "STY-W08 is off."

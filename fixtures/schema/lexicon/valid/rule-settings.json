@@ -1,0 +1,16 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "rules": {
+    "STY-W08": {
+      "off": true
+    },
+    "STY-F01": {
+      "budget": {
+        "limit": 1,
+        "per": 500
+      },
+      "severity": "warn"
+    }
+  }
+}

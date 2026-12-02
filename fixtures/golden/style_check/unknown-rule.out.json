@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-rule",
+    "message": "The field \"lexicon.base.rules\" has the rule id \"STY-X99\". No rule has this id."
+  }
+}

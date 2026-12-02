@@ -1,0 +1,9 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "rules": {
+    "STY-W02": {
+      "severity": "error"
+    }
+  }
+}

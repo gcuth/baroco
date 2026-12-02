@@ -14,6 +14,7 @@ import Baroco.Source.Sentence
 import Baroco.Source.Token
 import Baroco.Style.Lexical
 import Baroco.Style.Pack
+import Baroco.Style.Pack.Format
 import Baroco.Style.Pack.Tropes
 import Baroco.Style.Rule
 import Baroco.Version

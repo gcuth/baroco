@@ -99,7 +99,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.19** (v0.11.0) Lexicon, entry kinds: a member of a class is a form, a list of forms (a multiword entry) or `lemma/UPOS`. The lexical detector matches multiword entries. An entry with a part of speech does not apply without L2, and each response counts these entries.
 - [x] **M1.20** (v0.12.0) Lexicon, `register` and `drop`: the register of a word (`technical`, `proper`, `rare`, `plain`); a later document removes a class from a word only with `drop`, and every report lists the drops (P11).
 - [x] **M1.21** (v0.13.0) Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
-- [ ] **M1.22** Rule settings and budgets: severities, budgets and the switch `off` for a rule in `house.json`; a budget is a count for each document or a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
+- [x] **M1.22** (v0.14.0) Rule settings and budgets: severities, budgets and the switch `off` for a rule in `house.json`; a budget is a count for each document or a ratio by cross-multiplication; `STY-W08`, `STY-F01`.
 
 ### Lexical rules of appendix A
 

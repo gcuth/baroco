@@ -138,6 +138,26 @@ A later document removes a member from a class only with `drop`: `{"drop": {"sto
 
 A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
 
+## Style rules
+
+A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
+
+| Rule | Title | Pack | Needs | Severity | Budget | Detection |
+|---|---|---|---|---|---|---|
+| `STY-W02` | Stock vocabulary | `tropes` | words | ban | none | class `stock` |
+| `STY-W08` | Intensifiers | `tropes` | words | warn | 1 for each 200 words | class `intensifier` |
+| `STY-F01` | Em dashes | `format` | words | ban | 2 for each document | class `em-dash` |
+
+The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the field `rules`:
+
+```json
+{"schema": "baroco/0.1", "cls": {},
+ "rules": {"STY-W08": {"severity": "note", "budget": {"limit": 1, "per": 100}},
+           "STY-F01": {"off": true}}}
+```
+
+Each response lists every rule with its severity and budget after these settings, and with its status: `run`, `not-run` (a layer that the rule needs is absent) or `off`.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.

@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build cuts a draft into paragraphs and words, and checks the first style rule (`STY-W02`, stock vocabulary). The other checks are not available yet.
+This build cuts a draft into paragraphs and words, and checks the first style rules: `STY-W02` (stock vocabulary), `STY-W08` (intensifiers) and `STY-F01` (em dashes). The other checks are not available yet.
 
 ## Order of calls
 
@@ -34,6 +34,8 @@ A finding names its check, for example `STY-W02`, and has a severity: `error`, `
 A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
 
 A result lists 30 findings at most and gives the number of all findings. The tool `report` lists all of them.
+
+Some rules have a budget: for example, 2 em dashes for each document. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
 
 ## Decisions about findings
 

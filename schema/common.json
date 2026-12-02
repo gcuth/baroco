@@ -94,7 +94,7 @@
       }
     },
     "rules": {
-      "description": "The style rules, each with the fact that it ran, or with the layer that it needs and that is absent.",
+      "description": "The style rules of the executable, each with its severity and budget after the settings of the owner, and with the fact that it ran, did not run, or is off.",
       "type": "array",
       "items": {
         "type": "object",
@@ -115,7 +115,7 @@
             "minLength": 1
           },
           "severity": {
-            "description": "The reaction to a hit of the rule.",
+            "description": "The reaction to a hit of the rule, after the settings of the owner.",
             "enum": [
               "ban",
               "warn",
@@ -123,9 +123,11 @@
             ]
           },
           "status": {
+            "description": "`run`: the rule ran. `not-run`: a layer that the rule needs is absent. `off`: a setting of the owner turns the rule off.",
             "enum": [
               "run",
-              "not-run"
+              "not-run",
+              "off"
             ]
           },
           "needs": {
@@ -136,6 +138,9 @@
               "reading",
               "markdown"
             ]
+          },
+          "budget": {
+            "$ref": "urn:baroco:schema:common#/$defs/budget"
           }
         },
         "allOf": [
@@ -192,6 +197,23 @@
             "$ref": "urn:baroco:schema:disposition"
           }
         ]
+      }
+    },
+    "budget": {
+      "description": "A budget: the number of hits that a rule permits. With `per`, the limit is for each `per` words of the document, rounded up; without it, the limit is for the document. A rule with a budget gives a finding only for each hit over the budget.",
+      "type": "object",
+      "required": [
+        "limit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "$ref": "urn:baroco:schema:common#/$defs/count"
+        },
+        "per": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     }
   }

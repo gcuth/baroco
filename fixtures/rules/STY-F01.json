@@ -1,0 +1,70 @@
+{
+  "rule": "STY-F01",
+  "cases": [
+    {
+      "name": "three em dashes",
+      "text": "One — two — three — four.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "—"
+        }
+      ]
+    },
+    {
+      "name": "em dashes written as three hyphens",
+      "text": "One --- two --- three --- four --- five.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "---"
+        },
+        {
+          "para": "p01",
+          "span": [
+            7,
+            8
+          ],
+          "quote": "---"
+        }
+      ]
+    },
+    {
+      "name": "the third em dash is in the second paragraph",
+      "text": "One — two — three.\n\nFour — five.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "—"
+        }
+      ]
+    },
+    {
+      "name": "two em dashes",
+      "text": "One — two — three.",
+      "hits": []
+    },
+    {
+      "name": "en dashes and hyphens",
+      "text": "Pages 3–5 of a well-known text – and more – and more -- so.",
+      "hits": []
+    },
+    {
+      "name": "no dash",
+      "text": "One, two, three: four.",
+      "hits": []
+    }
+  ]
+}

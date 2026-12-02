@@ -1,0 +1,89 @@
+{
+  "rule": "STY-W08",
+  "cases": [
+    {
+      "name": "two intensifiers in a short text",
+      "text": "It is very good and really new.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "really"
+        }
+      ]
+    },
+    {
+      "name": "three intensifiers in a short text",
+      "text": "This is truly, utterly and extremely clear.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            5
+          ],
+          "quote": "utterly"
+        },
+        {
+          "para": "p01",
+          "span": [
+            6,
+            7
+          ],
+          "quote": "extremely"
+        }
+      ]
+    },
+    {
+      "name": "hits in two paragraphs count together",
+      "text": "A very old idea.\n\nA highly new idea.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "highly"
+        }
+      ]
+    },
+    {
+      "name": "three intensifiers in a longer text",
+      "text": "Very. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. Really. Truly.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            304,
+            305
+          ],
+          "quote": "Truly"
+        }
+      ]
+    },
+    {
+      "name": "one intensifier in a short text",
+      "text": "It is very good.",
+      "hits": []
+    },
+    {
+      "name": "no intensifier",
+      "text": "It is good and new.",
+      "hits": []
+    },
+    {
+      "name": "two intensifiers in a text of more than 200 words",
+      "text": "Very. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. The plan has a number of parts that we state one at a time. Really.",
+      "hits": []
+    },
+    {
+      "name": "a word that only starts like an intensifier",
+      "text": "The verity of it is realistic and vast.",
+      "hits": []
+    }
+  ]
+}

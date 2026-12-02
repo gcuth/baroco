@@ -38,11 +38,11 @@ def encodeReport (report : Content) : Json :=
           ("id", block.id.toString),
           ("findings", Json.arr (entries.map finding).toArray)]),
     ("document", Json.arr (report.aboutDocument.map finding).toArray),
-    ("rules", Json.arr (report.rules.map ruleJson).toArray),
-    ("inactive_entries", report.lexicon.taggedCount),
+    ("rules", Json.arr (report.run.rules.map report.run.ruleJson).toArray),
+    ("inactive_entries", report.run.doc.lexicon.taggedCount),
     ("waivers", Json.arr <| List.toArray <| report.waivers.map fun (entry, reason) =>
       Json.mkObj [("finding", findingId entry.id), ("reason", reason)]),
-    ("drops", Json.arr <| List.toArray <| report.lexicon.drops.map fun (name, member) =>
+    ("drops", Json.arr <| List.toArray <| report.run.doc.lexicon.drops.map fun (name, member) =>
       Json.mkObj [("cls", name), ("member", memberJson member)])]
 
 end Baroco.Wire

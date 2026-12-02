@@ -1,0 +1,141 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 2 findings from 2 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nSTY-W08 is off.",
+  "findings": [
+    {
+      "key": "491742b81cdb6b46",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2f586f22d409f377",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "491742b81cdb6b46",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2f586f22d409f377",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "note",
+      "budget": {
+        "limit": 1
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "off"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 500
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

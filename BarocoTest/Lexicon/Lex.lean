@@ -176,6 +176,48 @@ def dropping : Lexicon := { classes := [], drops := [("stock", .form "robust")] 
   .error "The field \"lexicon.house.cls.hype[0]\" must be a string."
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
-          "Its fields are: \"schema\", \"cls\", \"register\", \"drop\".")
+          "Its fields are: \"schema\", \"cls\", \"register\", \"drop\", \"rules\".")
+
+/-! ## Settings of the owner for style rules -/
+
+/-- The settings of the request in `text`, for the rules `STY-W02` and `STY-W08`, or the
+message of its rejection. -/
+def settings (text : String) : Except String Style.Settings :=
+  let decoded : Decoded Style.Settings := do
+    (← (Cursor.top (json text)).object ["lexicon"]).settings ["STY-W02", "STY-W08"]
+  decoded.mapError (·.message)
+
+/-- A lexicon document with the field `rules`, as JSON text. -/
+def withRules (rules : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"rules\": " ++ rules ++ "}"
+
+#guard settings (request (document "") "null" "null") = .ok []
+#guard settings (request (document "")
+    (withRules "{\"STY-W02\": {\"severity\": \"note\"}, \"STY-W08\": {\"budget\": {\"limit\": 3}}}")
+    (withRules "{\"STY-W08\": {\"budget\": {\"limit\": 1, \"per\": 100}, \"off\": true}}")) =
+  .ok [("STY-W02", { severity := some .note }),
+       ("STY-W08", { budget := some (.rate 1 100), off := some true })]
+-- The documents with settings are also lexicon documents.
+#guard (decode (request (withRules "{\"STY-W02\": {\"off\": true}}") "null" "null")).isOk
+
+#guard settings (request (withRules "{\"STY-X99\": {\"off\": true}}") "null" "null") =
+  .error "The field \"lexicon.base.rules\" has the rule id \"STY-X99\". No rule has this id."
+-- An unknown rule id has the right form, so the rejection has a code of its own.
+#guard (do (← (Cursor.top (json (request (withRules "{\"STY-X99\": {}}") "null" "null"))).object
+      ["lexicon"]).settings ["STY-W02"] : Decoded Style.Settings).mapError (·.code) =
+  .error "unknown-rule"
+#guard settings (request (withRules "{\"STY-W02\": {\"severity\": \"error\"}}") "null" "null") =
+  .error "The field \"lexicon.base.rules.STY-W02.severity\" must be \"ban\", \"warn\" or \"note\"."
+#guard settings (request (withRules "{\"STY-W02\": {\"budget\": {\"limit\": 1, \"per\": 0}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.rules.STY-W02.budget.per\" must be a whole number of words " ++
+          "that is 1 or more.")
+#guard settings (request (withRules "{\"STY-W02\": {\"budget\": {\"per\": 100}}}") "null" "null") =
+  .error "The value at \"lexicon.base.rules.STY-W02.budget\" has no field \"limit\"."
+#guard settings (request (withRules "[]") "null" "null") =
+  .error "The field \"lexicon.base.rules\" must be an object."
+#guard settings (request (withRules "{\"STY-W02\": {\"on\": true}}") "null" "null") =
+  .error ("The value at \"lexicon.base.rules.STY-W02\" has the unknown field \"on\". " ++
+          "Its fields are: \"severity\", \"budget\", \"off\".")
 
 end BarocoTest.Lexicon.Lex

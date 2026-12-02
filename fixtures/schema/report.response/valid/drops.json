@@ -4,7 +4,7 @@
   "text": "Report for doc-56f3@v001: 2 findings, 2 open.",
   "report": {
     "doc": "doc-56f3@v001",
-    "version": "0.11.1",
+    "version": "0.13.1",
     "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
     "paras": 2,
     "words": 7,
@@ -83,6 +83,25 @@
         "id": "STY-W02",
         "title": "Stock vocabulary",
         "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F01",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
         "status": "run"
       }
     ],

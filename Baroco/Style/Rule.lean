@@ -43,6 +43,32 @@ def Severity.toReport : Severity → Report.Severity
   | .warn => .warn
   | .note => .note
 
+/-- A budget: the number of hits that a rule permits in a document. -/
+inductive Budget where
+  /-- At most `limit` hits in a document. -/
+  | count (limit : Nat)
+  /-- At most `limit` hits for each `per` words of the document. -/
+  | rate (limit per : Nat)
+  deriving DecidableEq, Repr
+
+/--
+The number of hits that a budget permits in a document of `words` words.
+
+A rate permits `limit × words / per` hits, rounded up: the budget `1 for each
+200 words` permits 1 hit in a text of 150 words and 2 hits in a text of 250
+words. A rule is over its budget when `hits × per > limit × words`, apart from
+the rounding.
+-/
+def Budget.allowed (budget : Budget) (words : Nat) : Nat :=
+  match budget with
+  | .count limit => limit
+  | .rate limit per => if per == 0 then 0 else (limit * words + per - 1) / per
+
+/-- A budget in words, such as `2 for each document`. -/
+def Budget.describe : Budget → String
+  | .count limit => s!"{limit} for each document"
+  | .rate limit per => s!"{limit} for each {per} words"
+
 /-- One paragraph, with its words and its sentences. -/
 structure Para where
   /-- The block. -/
@@ -71,6 +97,10 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
       { block, words, sentences := sentences (lexicon.has abbreviationClass) words }
     lexicon }
 
+/-- The number of words of a document. A punctuation mark is not a word here. -/
+def Doc.wordCount (doc : Doc) : Nat :=
+  (doc.paras.map fun para => Source.wordCount para.words).sum
+
 /-- One place where a rule gives a hit. -/
 structure Hit where
   /-- The paragraph. -/
@@ -93,19 +123,44 @@ structure Rule where
   severity : Severity
   /-- Ways to repair a hit. -/
   repairs : List String
+  /-- The budget of the rule. A rule with no budget permits no hit. -/
+  budget : Option Budget := none
   /-- The hits of the rule in a document, in text order. -/
   detect : Doc → List Hit
 
-/-- The finding for a hit of a rule. -/
-def Rule.finding (rule : Rule) (doc : Doc) (hit : Hit) : Finding :=
+/--
+The finding for a hit of a rule.
+
+For a rule with a budget, `over` holds the number of the hit among the `total`
+hits of the document. The message gives these numbers. The evidence gives only
+the budget, so the key of the finding stays the same when another hit of the
+document changes.
+-/
+def Rule.finding (rule : Rule) (doc : Doc) (over : Option (Nat × Nat × Budget)) (hit : Hit) :
+    Finding :=
   let place : Place := { para := hit.para, span := hit.span }
   let quoted := (quote (doc.paras.map (·.block)) place).getD ""
+  let counted := match over with
+    | some (number, total, budget) =>
+      s!" This is hit {number} of {total}; the budget is {budget.describe}."
+    | none => ""
   { check := rule.id
     severity := rule.severity.toReport
     place := some place
-    message := s!"{rule.title}: \"{quoted}\" ({hit.why})."
-    evidence := [("rule", .text rule.title), ("why", .text hit.why)]
+    message := s!"{rule.title}: \"{quoted}\" ({hit.why}).{counted}"
+    evidence := [("rule", .text rule.title), ("why", .text hit.why)] ++
+      (over.map fun (_, _, budget) => ("budget", Datum.text budget.describe)).toList
     repairs := rule.repairs }
+
+/-- The findings of one rule in a document. A rule with a budget gives a finding for each hit
+over the budget: the hits after the first hits that the budget permits. -/
+def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
+  let hits := rule.detect doc
+  match rule.budget with
+  | none => hits.map (rule.finding doc none)
+  | some budget =>
+    (hits.zipIdx.drop (budget.allowed doc.wordCount)).map fun (hit, index) =>
+      rule.finding doc (some (index + 1, hits.length, budget)) hit
 
 /-- Put a finding into a list that is in order of the first word, then of the check id. -/
 private def insertFinding (finding : Finding) : List Finding → List Finding
@@ -119,8 +174,48 @@ private def insertFinding (finding : Finding) : List Finding → List Finding
 /-- The findings of some rules in a document, in text order: by paragraph, then by the first
 word, then by the check id. -/
 def findings (rules : List Rule) (doc : Doc) : List Finding :=
-  let all := rules.flatMap fun rule => (rule.detect doc).map (rule.finding doc)
+  let all := rules.flatMap (·.findings doc)
   doc.paras.flatMap fun para =>
     (all.filter fun finding => finding.place.any (·.para == para.block.id)).foldr insertFinding []
+
+/-- What the owner changes for one rule. A field with no value keeps what the rule has. -/
+structure Setting where
+  /-- The reaction to a hit. -/
+  severity : Option Severity := none
+  /-- The budget. -/
+  budget : Option Budget := none
+  /-- `true` turns the rule off. -/
+  off : Option Bool := none
+  deriving DecidableEq, Repr
+
+/-- The settings of the owner: for the id of a rule, what changes. -/
+abbrev Settings := List (String × Setting)
+
+/-- The settings of both. For a rule that both name, the later setting replaces the fields
+that it gives and keeps the others. -/
+def mergeSettings (earlier later : Settings) : Settings :=
+  let merged := earlier.map fun (id, setting) =>
+    match later.lookup id with
+    | some change =>
+      (id, { severity := change.severity <|> setting.severity
+             budget := change.budget <|> setting.budget
+             off := change.off <|> setting.off : Setting })
+    | none => (id, setting)
+  merged ++ later.filter fun (id, _) => !earlier.any (·.1 == id)
+
+/-- Do the settings turn the rule with the id `id` off? -/
+def isOff (settings : Settings) (id : String) : Bool :=
+  ((settings.lookup id).bind (·.off)).getD false
+
+/-- The rules with the settings applied: a rule that is off is not in the result, and the
+other rules have the severity and the budget of their setting. -/
+def configure (rules : List Rule) (settings : Settings) : List Rule :=
+  (rules.filter fun rule => !isOff settings rule.id).map fun rule =>
+    match settings.lookup rule.id with
+    | some setting =>
+      { rule with
+        severity := setting.severity.getD rule.severity
+        budget := setting.budget <|> rule.budget }
+    | none => rule
 
 end Baroco.Style

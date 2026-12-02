@@ -11,7 +11,7 @@
       "words": 3
     }
   ],
-  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 1 rule.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
+  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 3 rules.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",

@@ -1,0 +1,110 @@
+import Baroco.Style.Pack
+
+/-!
+# Tests for budgets and for the settings of rules
+-/
+
+namespace BarocoTest.Style.Budget
+
+open Baroco
+open Baroco.Source
+open Baroco.Report
+open Baroco.Style
+
+/-- A lexicon where `very` and `really` are intensifiers and `x` is stock vocabulary. -/
+def lexicon : Lexicon :=
+  { classes := [("intensifier", ["very", "really"]), ("stock", ["x"]), ("em-dash", ["—", "---"])] }
+
+/-- The document of a text. -/
+def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
+
+/-- A text of `count` plain words. -/
+def filler (count : Nat) : String := " ".intercalate (List.replicate count "word")
+
+/-! ## The number of hits that a budget permits -/
+
+#guard (Budget.count 2).allowed 0 = 2 && (Budget.count 2).allowed 5000 = 2
+-- A rate permits `limit × words / per` hits, rounded up.
+#guard (Budget.rate 1 200).allowed 0 = 0
+#guard (Budget.rate 1 200).allowed 1 = 1
+#guard (Budget.rate 1 200).allowed 200 = 1
+#guard (Budget.rate 1 200).allowed 201 = 2
+#guard (Budget.rate 2 100).allowed 250 = 5
+#guard (Budget.rate 2 100).allowed 251 = 6
+#guard (Budget.rate 1 0).allowed 100 = 0
+
+#guard (Budget.count 2).describe = "2 for each document"
+#guard (Budget.rate 1 200).describe = "1 for each 200 words"
+
+/-! ## A rule with a budget gives findings only for the hits over the budget -/
+
+/-- A rule on the class `intensifier` with the budget `budget`. -/
+def intensifiers (budget : Option Budget) : Rule :=
+  { id := "STY-W08", title := "Intensifiers", needs := [.words], severity := .warn,
+    repairs := ["Remove the intensifier."], budget, detect := lexical "intensifier" }
+
+/-- The first words of the findings of a rule in a text. -/
+def starts (rule : Rule) (text : String) : List Nat :=
+  (findings [rule] (doc text)).filterMap fun finding => finding.place.map (·.span.start)
+
+-- With no budget, each hit is a finding.
+#guard starts (intensifiers none) "It is very good and really new." = [2, 5]
+-- With a budget of 1 for the document, the second hit is over the budget.
+#guard starts (intensifiers (some (.count 1))) "It is very good and really new." = [5]
+#guard starts (intensifiers (some (.count 2))) "It is very good and really new." = []
+#guard starts (intensifiers (some (.count 0))) "It is very good and really new." = [2, 5]
+-- A rate: 7 words permit one hit for each started 200 words.
+#guard starts (intensifiers (some (.rate 1 200))) "It is very good and really new." = [5]
+#guard starts (intensifiers (some (.rate 1 200))) ("Very " ++ filler 200 ++ " really.") = []
+#guard starts (intensifiers (some (.rate 1 200))) ("Very " ++ filler 197 ++ " really.") = [198]
+-- The hits of a document count together, across its paragraphs.
+#guard (findings [intensifiers (some (.count 1))] (doc "Very good.\n\nReally new.")).map
+    (fun finding => finding.place.map (·.para.toString)) = [some "p02"]
+
+-- The message says which hit this is, and the evidence names the budget.
+#guard (findings [intensifiers (some (.count 1))] (doc "Very, very, really.")).map (·.message) =
+  ["Intensifiers: \"very\" (class intensifier). This is hit 2 of 3; the budget is 1 for each document.",
+   "Intensifiers: \"really\" (class intensifier). This is hit 3 of 3; the budget is 1 for each document."]
+#guard (findings [intensifiers (some (.count 1))] (doc "Very, very.")).map (·.evidence) =
+  [[("rule", .text "Intensifiers"), ("why", .text "class intensifier"),
+    ("budget", .text "1 for each document")]]
+
+/-! ## Settings: the owner changes the severity or the budget of a rule, or turns it off -/
+
+/-- The rules of the tests. -/
+def rules : List Rule := [Pack.styW02, intensifiers (some (.rate 1 200))]
+
+/-- Settings that change each of the two rules. -/
+def settings : Settings :=
+  [("STY-W02", { severity := some .note }),
+   ("STY-W08", { budget := some (.count 0), off := some false })]
+
+#guard ((configure rules settings).map fun rule => (rule.id, rule.severity, rule.budget)) =
+  [("STY-W02", .note, none), ("STY-W08", .warn, some (.count 0))]
+#guard ((configure rules [("STY-W08", { off := some true })]).map (·.id)) = ["STY-W02"]
+#guard ((configure rules []).map (·.id)) = ["STY-W02", "STY-W08"]
+#guard isOff [("STY-W08", { off := some true })] "STY-W08"
+#guard !isOff settings "STY-W08" && !isOff [] "STY-W02"
+
+-- A later setting for a rule replaces the fields that it gives and keeps the others.
+#guard mergeSettings [("STY-W08", { severity := some .note, budget := some (.count 3) })]
+    [("STY-W08", { budget := some (.count 0) }), ("STY-W02", { off := some true })] =
+  [("STY-W08", { severity := some .note, budget := some (.count 0) }),
+   ("STY-W02", { off := some true })]
+
+/-! ## The rules of this task -/
+
+#guard starts Pack.styW08 "It is very good and really new." = [5]
+#guard (Pack.styW08.severity, Pack.styW08.budget) = (.warn, some (.rate 1 200))
+#guard starts Pack.styF01 "One — two — three — four --- five." = [5, 7]
+#guard starts Pack.styF01 "One — two — three." = []
+#guard (Pack.styF01.severity, Pack.styF01.budget) = (.ban, some (.count 2))
+#guard (Style.rules.map (·.id)) = ["STY-W02", "STY-W08", "STY-F01"]
+
+/-! ## The kernel evaluates a rule with a budget -/
+
+example : (findings [intensifiers (some (.count 1))]
+    (Doc.of (segment "very very".toList) { classes := [("intensifier", ["very"])] })).length = 1 := by
+  decide +kernel
+
+end BarocoTest.Style.Budget

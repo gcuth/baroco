@@ -40,11 +40,14 @@ def docOpen : Wire.Handler := fun request => do
   let handle : Wire.Handle := { doc := Wire.docId title (Wire.sha256 text), version := 1 }
   let counts := blocks.map fun block => (block.id, wordCount block.words)
   let total := (counts.map (·.2)).sum
-  let doc := Style.Doc.of blocks lexicon
+  let run : Wire.StyleRun := {
+    rules := Style.rules
+    settings := ← fields.settings (Style.rules.map (·.id))
+    doc := Style.Doc.of blocks lexicon
+    log := Wire.Log.empty }
   let summary :=
     s!"Opened {handle}: {counted blocks.length "paragraph"}, {counted total "word"}." ::
-    (counts.map fun (id, count) => s!"{id}: {counted count "word"}") ++
-    Wire.styleLines Style.rules doc Wire.Log.empty
+    (counts.map fun (id, count) => s!"{id}: {counted count "word"}") ++ run.lines
   let records : List (String × Json) :=
     ("blocks", Wire.encodeBlocks source blocks) ::
     blocks.map fun block => (s!"{block.id}.words", Wire.encodeWords block)
@@ -55,7 +58,7 @@ def docOpen : Wire.Handler := fun request => do
      ("text", "\n".intercalate summary),
      ("records", Json.mkObj records)]
   pure <| Json.mkObj <|
-    fields ++ Wire.styleFields Style.rules doc Wire.Log.empty ++
+    fields ++ run.fields ++
     (title.map fun title => ("title", (title : Json))).toList
 
 end Baroco.Command

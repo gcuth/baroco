@@ -47,6 +47,34 @@
       "additionalProperties": {
         "$ref": "#/$defs/members"
       }
+    },
+    "rules": {
+      "description": "The settings of the owner for style rules, by the id of the rule. A later document replaces the fields that it gives.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^STY-[A-Z][0-9]{2}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "severity": {
+            "description": "The reaction to a hit.",
+            "enum": [
+              "ban",
+              "warn",
+              "note"
+            ]
+          },
+          "budget": {
+            "$ref": "urn:baroco:schema:common#/$defs/budget"
+          },
+          "off": {
+            "description": "`true` turns the rule off.",
+            "type": "boolean"
+          }
+        }
+      }
     }
   },
   "$defs": {

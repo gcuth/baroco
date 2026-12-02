@@ -20,9 +20,12 @@ open Lean (Json)
 def styleCheck : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object ("lexicon" :: "log" :: Wire.documentFields)
   let document ← fields.document
-  let doc := Style.Doc.of document.blocks (← fields.lexicon)
-  let log ← fields.log
-  let text : Json := "\n".intercalate (Wire.styleLines Style.rules doc log)
-  pure <| Json.mkObj (("text", text) :: Wire.styleFields Style.rules doc log)
+  let run : Wire.StyleRun := {
+    rules := Style.rules
+    settings := ← fields.settings (Style.rules.map (·.id))
+    doc := Style.Doc.of document.blocks (← fields.lexicon)
+    log := ← fields.log }
+  let text : Json := "\n".intercalate run.lines
+  pure <| Json.mkObj (("text", text) :: run.fields)
 
 end Baroco.Command

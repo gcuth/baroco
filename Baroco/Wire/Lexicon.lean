@@ -1,4 +1,4 @@
-import Baroco.Lexicon.Lex
+import Baroco.Style.Rule
 import Baroco.Wire.Decode
 
 /-!
@@ -9,6 +9,9 @@ A request carries the lexicon in the field `lexicon`, as three documents:
 describes one document. The MCP server reads the documents from
 `lexicon/base.json`, `lexicon/house.json` and the local lexicon of the
 workspace, and does not read their content.
+
+A document can also hold the settings of the owner for style rules, in the
+field `rules`: the severity, the budget, and the switch `off`.
 -/
 
 namespace Baroco.Wire
@@ -89,7 +92,7 @@ def memberJson : Member → Lean.Json
 
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
-  let fields ← cursor.object ["schema", "cls", "register", "drop"]
+  let fields ← cursor.object ["schema", "cls", "register", "drop", "rules"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
@@ -111,5 +114,63 @@ def Fields.lexicon (fields : Fields) : Decoded Lexicon := do
   let additions ← ["house", "local"].filterMapM fun name =>
     (documents.optional name).mapM (·.lexiconDocument)
   pure (additions.foldl Lexicon.merge (Lexicon.empty.merge base))
+
+/-- The name of the reaction to a hit of a rule. -/
+def severityName : Style.Severity → String
+  | .ban => "ban"
+  | .warn => "warn"
+  | .note => "note"
+
+/-- The JSON form of a budget: `{"limit": 2}` for each document, or `{"limit": 1, "per": 200}`
+for each 200 words. -/
+def budgetJson : Style.Budget → Lean.Json
+  | .count limit => Lean.Json.mkObj [("limit", limit)]
+  | .rate limit per => Lean.Json.mkObj [("limit", limit), ("per", per)]
+
+/-- The budget at a cursor. -/
+private def budget (cursor : Cursor) : Decoded Style.Budget := do
+  let fields ← cursor.object ["limit", "per"]
+  let limit ← (← fields.required "limit").nat
+  match fields.optional "per" with
+  | none => pure (.count limit)
+  | some perCursor =>
+    let per ← perCursor.nat
+    if per == 0 then perCursor.mustBe "a whole number of words that is 1 or more"
+    pure (.rate limit per)
+
+/-- The setting of one rule at a cursor. -/
+private def setting (cursor : Cursor) : Decoded Style.Setting := do
+  let fields ← cursor.object ["severity", "budget", "off"]
+  let severity ← (fields.optional "severity").mapM fun severityCursor => do
+    match [Style.Severity.ban, .warn, .note].find? (severityName · == (← severityCursor.string)) with
+    | some severity => pure severity
+    | none => severityCursor.mustBe "\"ban\", \"warn\" or \"note\""
+  pure {
+    severity
+    budget := ← (fields.optional "budget").mapM budget
+    off := ← (fields.optional "off").mapM (·.bool) }
+
+/-- The settings in the field `rules` of the lexicon document at a cursor. `known` are the
+ids of the rules of the executable. -/
+private def documentSettings (known : List String) (cursor : Cursor) : Decoded Style.Settings := do
+  let fields ← cursor.anyObject
+  match fields.optional "rules" with
+  | none => pure []
+  | some rules =>
+    match rules.value with
+    | .obj entries => entries.toList.mapM fun (id, value) => do
+        unless known.contains id do
+          throw ⟨"unknown-rule",
+            s!"The field \"{rules.path}\" has the rule id \"{id}\". No rule has this id."⟩
+        pure (id, ← setting { path := s!"{rules.path}.{id}", value })
+    | _ => rules.mustBe "an object"
+
+/-- The settings of the owner for the style rules, from the field `rules` of the lexicon
+documents of a request. A later document replaces the fields that it gives. -/
+def Fields.settings (fields : Fields) (known : List String) : Decoded Style.Settings := do
+  let documents ← (← fields.required "lexicon").anyObject
+  let each ← ["base", "house", "local"].filterMapM fun name =>
+    (documents.optional name).mapM (documentSettings known)
+  pure (each.foldl Style.mergeSettings [])
 
 end Baroco.Wire

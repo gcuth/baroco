@@ -24,8 +24,11 @@ def report (version : String) : Wire.Handler := fun request => do
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
-  let doc := Style.Doc.of document.blocks (← fields.lexicon)
-  let log ← fields.log
+  let run : Wire.StyleRun := {
+    rules := Style.rules
+    settings := ← fields.settings (Style.rules.map (·.id))
+    doc := Style.Doc.of document.blocks (← fields.lexicon)
+    log := ← fields.log }
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
   unless ["markdown", "json"].contains format do
@@ -41,11 +44,9 @@ def report (version : String) : Wire.Handler := fun request => do
     version
     sha := Wire.sha256Chars document.source
     blocks := document.blocks
-    entries := Wire.styleEntries Style.rules doc log
+    entries := run.entries
     floor
-    rules := Style.rules
-    log
-    lexicon := doc.lexicon }
+    run }
   let summary :=
     s!"Report for {report.doc}: {report.shown.length} " ++
     s!"finding{if report.shown.length == 1 then "" else "s"}, {report.stillOpen} open."

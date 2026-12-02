@@ -1,7 +1,7 @@
 {
   "schema": "baroco/0.1",
   "format": "markdown",
-  "text": "# Report for doc-56f3@v001\n\nbaroco 0.9.1. Source SHA-256 56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7. 2 paragraphs, 7 words.\n\nFindings: 3 (3 error, 0 warn, 0 note). Open: 2.\n\n## p01\n\n- F-0001 STY-W02 error, words [3, 4) \"follow\". Stock vocabulary: \"follow\" (class stock). Repair: Use a plain word, or remove the word.\n\n## p02\n\n- F-0003 STY-W02 error, words [0, 1) \"Naïve\". Stock vocabulary: \"Naïve\" (class stock). Repair: Use a plain word, or remove the word.\n- F-0002 STY-W02 error, words [1, 2) \"café\". Stock vocabulary: \"café\" (class stock). Repair: Use a plain word, or remove the word. Status: waived.\n\n## Document\n\nNo finding is about the document as a whole.\n\n## Checks\n\n- STY-W02 (Stock vocabulary): run.\n- Tiers T1 to T5: not in this build.\n\n## Waivers\n\n- F-0002: A French word.\n\n## Lexicon overrides\n\nNone.\n",
+  "text": "# Report for doc-56f3@v001\n\nbaroco 0.13.1. Source SHA-256 56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7. 2 paragraphs, 7 words.\n\nFindings: 3 (3 error, 0 warn, 0 note). Open: 2.\n\n## p01\n\n- F-0001 STY-W02 error, words [3, 4) \"follow\". Stock vocabulary: \"follow\" (class stock). Repair: Use a plain word, or remove the word.\n\n## p02\n\n- F-0003 STY-W02 error, words [0, 1) \"Naïve\". Stock vocabulary: \"Naïve\" (class stock). Repair: Use a plain word, or remove the word.\n- F-0002 STY-W02 error, words [1, 2) \"café\". Stock vocabulary: \"café\" (class stock). Repair: Use a plain word, or remove the word. Status: waived.\n\n## Document\n\nNo finding is about the document as a whole.\n\n## Checks\n\n- STY-W02 (Stock vocabulary): run.\n- STY-W08 (Intensifiers): run.\n- STY-F01 (Em dashes): run.\n- Tiers T1 to T5: not in this build.\n\n## Waivers\n\n- F-0002: A French word.\n\n## Lexicon overrides\n\nNone.\n",
   "append": [
     {
       "key": "207e0e2202b41ff2",
@@ -30,7 +30,7 @@
   ],
   "report": {
     "doc": "doc-56f3@v001",
-    "version": "0.9.1",
+    "version": "0.13.1",
     "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
     "paras": 2,
     "words": 7,
@@ -133,6 +133,25 @@
         "id": "STY-W02",
         "title": "Stock vocabulary",
         "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F01",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
         "status": "run"
       }
     ],

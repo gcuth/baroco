@@ -1,0 +1,12 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "rules": {
+    "STY-W02": {
+      "budget": {
+        "limit": 1,
+        "per": 0
+      }
+    }
+  }
+}
