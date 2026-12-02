@@ -1,0 +1,43 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "local": {
+    "schema": "baroco/0.1",
+    "cls": {
+      "stock": [
+        "café"
+      ]
+    },
+    "register": {
+      "café": "rare",
+      "supervenience": "technical"
+    },
+    "drop": {
+      "stock": [
+        "café",
+        [
+          "it",
+          "does"
+        ]
+      ]
+    },
+    "decided": {
+      "café": "b1",
+      "supervenience": "b1"
+    }
+  },
+  "decisions": [
+    {
+      "word": "café",
+      "register": "rare",
+      "reader": "b1",
+      "before": "plain"
+    },
+    {
+      "word": "supervenience",
+      "register": "technical",
+      "reader": "b1"
+    }
+  ],
+  "text": "Recorded 2 decisions of the reader b1 in the local lexicon.\ncafé: rare (before: plain)\nsupervenience: technical"
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "local": {
+    "schema": "baroco/0.1",
+    "cls": {},
+    "register": {
+      "o'brien": "proper"
+    },
+    "decided": {
+      "o'brien": "owner"
+    }
+  },
+  "decisions": [
+    {
+      "word": "o'brien",
+      "register": "proper",
+      "reader": "owner"
+    }
+  ],
+  "text": "Recorded 1 decision of the reader owner in the local lexicon.\no'brien: proper"
+}

@@ -97,7 +97,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log` and `records` (optional) | the state of the layer records of each paragraph (`current`, `stale` or `absent`), the number of findings of each tier with the number of open findings, and the tool to call next |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
-| `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified |
+| `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common`; for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -127,7 +127,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records` and `append` as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append` and `local` as structured content: these three fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Markdown
 
@@ -218,6 +218,8 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 - The list of common words has no compound with a hyphen. A compound needs no decision if each of its parts needs none: `well-known` is known.
 
 The MCP server reads the list from `lexicon/common-words.txt` and gives it to the subcommand in the field `common`.
+
+`lexicon` with the operation `put` records the registers that a reader decided: `{"op": "put", "entries": {"register": {"supervenience": "technical"}}, "reader": "b1"}`. The response has the new local document in the field `local`: the local document of the request with each register, and with the name of the reader in the field `decided`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay. A register that the owner wrote in a file has no name in `decided`. A later decision about a word replaces the register and the reader.
 
 ## Style rules
 
@@ -335,6 +337,7 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
       p01.words.json ...       layer L1, one file for each paragraph
       findings.jsonl           the findings log: findings and decisions; it only grows
     v002/ ...                  the next version, with the same files
+  lexicon/local.json           the local lexicon: the decisions for this workspace
   log/calls.jsonl              one record for each tool call
 ```
 

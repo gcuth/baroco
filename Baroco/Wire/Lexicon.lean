@@ -75,7 +75,7 @@ private def classes (cursor : Cursor) : Decoded (List (String × List Member)) :
   | _ => cursor.mustBe "an object"
 
 /-- The registers in the object at a cursor: for each word, the name of its register. -/
-private def registers (cursor : Cursor) : Decoded (List (String × Register)) :=
+def Cursor.registers (cursor : Cursor) : Decoded (List (String × Register)) :=
   match cursor.value with
   | .obj fields => fields.toList.mapM fun (word, value) => do
       let place : Cursor := { path := s!"{cursor.path}.{word}", value }
@@ -87,6 +87,34 @@ private def registers (cursor : Cursor) : Decoded (List (String × Register)) :=
       pure (word, register)
   | _ => cursor.mustBe "an object"
 
+/-- Is `name` the name of a reader: lower-case ASCII letters, digits and hyphens, with a
+letter first? -/
+def isReaderName (name : String) : Bool :=
+  match name.toList with
+  | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
+  | [] => false
+
+/-- The name of a reader at a cursor. -/
+def Cursor.reader (cursor : Cursor) : Decoded String := do
+  let name ← cursor.string
+  unless isReaderName name do
+    cursor.mustBe <| "the name of a reader: lower-case letters, digits and hyphens, with a " ++
+      "letter first, such as \"b1\""
+  pure name
+
+/-- The readers who decided registers, in the object at a cursor: for each word, the name of
+the reader. `registered` holds the words that have a register in the same document. -/
+private def deciders (registered : List String) (cursor : Cursor) :
+    Decoded (List (String × String)) :=
+  match cursor.value with
+  | .obj fields => fields.toList.mapM fun (word, value) => do
+      unless registered.contains word do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the word \"{word}\", and the document gives no " ++
+          "register to this word."
+      pure (word, ← Cursor.reader { path := s!"{cursor.path}.{word}", value })
+  | _ => cursor.mustBe "an object"
+
 /-- The JSON form of a member of a class. -/
 def memberJson : Member → Lean.Json
   | .form form => form
@@ -95,17 +123,21 @@ def memberJson : Member → Lean.Json
 
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
-  let fields ← cursor.object ["schema", "cls", "register", "drop", "rules"]
+  let fields ← cursor.object ["schema", "cls", "register", "decided", "drop", "rules"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
   let dropped ← match fields.optional "drop" with
     | some drop => classes drop
     | none => pure []
+  let register ← match fields.optional "register" with
+    | some register => register.registers
+    | none => pure []
   pure {
     classes := ← classes (← fields.required "cls")
-    register := ← match fields.optional "register" with
-      | some register => registers register
+    register
+    decided := ← match fields.optional "decided" with
+      | some decided => deciders (register.map (·.1)) decided
       | none => pure []
     drops := dropped.flatMap fun (name, members) => members.map (name, ·) }
 

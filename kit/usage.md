@@ -27,7 +27,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | `doc_status` | `doc` | the state of the layers of each paragraph; the number of findings and of open findings; the tool to call next |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
-| `lexicon` | `op`: `get` or `audit`; `cls` (optional, with `get`); `doc` (with `audit`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register |
+| `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register. `put`: the record of the decisions |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -58,6 +58,8 @@ The rules `STY-W03` (grand nouns) and `STY-W05` (force words) do not apply to a 
 A finding of a rule that reads a word class names the class, for example `class stock`. `lexicon` with the operation `get` and the name of the class gives the members of the class.
 
 A rule cannot flag a word that nobody classified. `lexicon` with the operation `audit` lists the words of a document that are not in the list of common words and have no register. Each of them needs a register in the local lexicon: `technical` for a term of a field, `proper` for a proper name, `rare` for an uncommon word that is no term, or `plain`. Do not guess a register: the owner or a reader decides it.
+
+`lexicon` with the operation `put` records such decisions: `entries` is `{"register": {"supervenience": "technical"}}`, with each word in lower case, and `reader` is the name of the reader who decided, for example `b1` or `owner`. The decisions are in the local lexicon of the workspace, with the name of the reader, and they hold for each document of the workspace. A later decision about a word replaces the earlier one.
 
 Some rules run on the words, and a syntax annotation or a reading refines them. Without that layer, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.` A finding of such a rule is an approximation. For example, `STY-W04` finds a form of `do` before `work`, and it cannot see that `work` is a verb in a question. Read the quoted words before you blame the text.
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:lexicon.request",
   "title": "Request of lexicon",
-  "description": "Show the lexicon of a request, or compare a version of a document with it. The field `op` names the operation.",
+  "description": "Show the lexicon of a request, compare a version of a document with it, or record decisions about words. The field `op` names the operation.",
   "oneOf": [
     {
       "title": "get",
@@ -80,6 +80,60 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    {
+      "title": "put",
+      "description": "Record the registers that a reader decided for some words.",
+      "type": "object",
+      "required": [
+        "schema",
+        "op",
+        "lexicon",
+        "entries",
+        "reader"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "op": {
+          "const": "put"
+        },
+        "lexicon": {
+          "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+        },
+        "entries": {
+          "description": "The decisions.",
+          "type": "object",
+          "required": [
+            "register"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "register": {
+              "description": "The register of each word: one word at least.",
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+              },
+              "additionalProperties": {
+                "enum": [
+                  "technical",
+                  "proper",
+                  "rare",
+                  "plain"
+                ]
+              }
+            }
+          }
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:lexicon#/$defs/reader",
+          "description": "The name of the reader who decided."
         }
       }
     }

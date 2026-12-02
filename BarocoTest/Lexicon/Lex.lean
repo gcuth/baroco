@@ -85,6 +85,18 @@ def registered : Lexicon :=
 #guard (registered.merge { classes := [], register := [("hume", .plain), ("qualia", .rare)] }).register =
   [("hume", .plain), ("qualia", .rare), ("supervenience", .technical)]
 #guard (Register.all.map (·.toString)) = ["technical", "proper", "rare", "plain"]
+
+/-- A lexicon where a reader decided the register of one word. -/
+def decided : Lexicon :=
+  { classes := [], register := [("supervenience", .technical), ("hume", .proper)]
+    decided := [("supervenience", "b1")] }
+
+#guard decided.deciderOf "Supervenience" = some "b1" && decided.deciderOf "hume" = none
+-- A later lexicon that gives a register to a word also says who decided it, or nobody.
+#guard (decided.merge { classes := [], register := [("hume", .plain)], decided := [("hume", "b2")]
+    }).decided = [("hume", "b2"), ("supervenience", "b1")]
+#guard (decided.merge { classes := [], register := [("supervenience", .rare)] }).decided = []
+#guard (decided.merge { classes := [("stock", ["delve"])] }).decided = [("supervenience", "b1")]
 #guard Register.parse "rare" = some .rare && Register.parse "common" = none
 
 /-! ## Drops: a later lexicon removes a member only with an explicit drop -/
@@ -201,7 +213,7 @@ def memberRule (path : String) : String :=
   .error "The field \"lexicon.house.cls.hype[0]\" must be a string."
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
-          "Its fields are: \"schema\", \"cls\", \"register\", \"drop\", \"rules\".")
+          "Its fields are: \"schema\", \"cls\", \"register\", \"decided\", \"drop\", \"rules\".")
 
 /-! ## Settings of the owner for style rules -/
 
@@ -244,5 +256,29 @@ def withRules (rules : String) : String :=
 #guard settings (request (withRules "{\"STY-W02\": {\"on\": true}}") "null" "null") =
   .error ("The value at \"lexicon.base.rules.STY-W02\" has the unknown field \"on\". " ++
           "Its fields are: \"severity\", \"budget\", \"off\".")
+
+/-! ## Who decided a register -/
+
+/-- A lexicon document with the register `proper` for the word `hume`, and with the field
+`decided` that has the JSON text `decided`. -/
+def withDecided (decided : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"register\": {\"hume\": \"proper\"}, " ++
+  "\"decided\": " ++ decided ++ "}"
+
+#guard decode (request (document "") "null" (withDecided "{\"hume\": \"b1\"}")) =
+  .ok { classes := [], register := [("hume", .proper)], decided := [("hume", "b1")] }
+#guard (decode (request (document "") "null" (withDecided "{}"))).map (·.decided) = .ok []
+-- The field names a word that has a register in the same document.
+#guard decode (request (document "") "null" (withDecided "{\"kant\": \"b1\"}")) =
+  .error ("The field \"lexicon.local.decided\" has the word \"kant\", and the document " ++
+          "gives no register to this word.")
+-- The name of a reader has lower-case letters, digits and hyphens, with a letter first.
+#guard decode (request (document "") "null" (withDecided "{\"hume\": \"Reader 1\"}")) =
+  .error ("The field \"lexicon.local.decided.hume\" must be the name of a reader: lower-case " ++
+          "letters, digits and hyphens, with a letter first, such as \"b1\".")
+#guard (decode (request (document "") "null" (withDecided "{\"hume\": 1}"))).isOk = false
+#guard (decode (request (document "") "null" (withDecided "[]"))).isOk = false
+#guard ["b1", "owner", "reader-2", "a"].all isReaderName
+#guard !["", "1b", "B1", "b 1", "b_1", "-b", "b\u00e9"].any isReaderName
 
 end BarocoTest.Lexicon.Lex

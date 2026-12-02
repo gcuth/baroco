@@ -1,0 +1,29 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          [
+            "it",
+            "does",
+            "n't"
+          ],
+          "leverage/VERB",
+          "naïve"
+        ],
+        "hype": [
+          "robust/ADJ"
+        ]
+      }
+    }
+  },
+  "entries": {
+    "register": {
+      "o'brien": "proper"
+    }
+  },
+  "reader": "owner"
+}

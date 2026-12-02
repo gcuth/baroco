@@ -504,3 +504,23 @@ def test_load_common_words_reads_the_list(tmp_path: Path) -> None:
     assert store.load_common_words(tmp_path) == ["a", "caf\u00e9", "o'clock"]
     with pytest.raises(store.StoreError, match="The list of common words"):
         store.load_common_words(tmp_path / "missing")
+
+
+def test_save_local_lexicon_writes_the_document_of_the_workspace(tmp_path: Path) -> None:
+    """The local lexicon is `lexicon/local.json` in the workspace, as indented JSON."""
+    document: dict[str, JSON] = {
+        "schema": "baroco/0.1",
+        "cls": {},
+        "register": {"caf\u00e9": "rare"},
+        "decided": {"caf\u00e9": "b1"},
+    }
+    store.save_local_lexicon(tmp_path, document)
+    path = tmp_path / "lexicon" / "local.json"
+    assert (
+        path.read_text(encoding="utf-8")
+        == json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+    )
+    later: dict[str, JSON] = {**document, "register": {"caf\u00e9": "plain"}}
+    store.save_local_lexicon(tmp_path, later)
+    assert json.loads(path.read_text(encoding="utf-8")) == later
+    assert not list(tmp_path.rglob("*.tmp"))

@@ -18,6 +18,11 @@ each word that has one, and the drops. With the name of a class in the field
 word that is not in the list of common words, has no register and is in no
 class. The request holds the list of common words in the field `common`.
 `Baroco/Lexicon/Audit.lean` describes the audit.
+
+`put` records decisions of a reader about words: the register of each word.
+The response has the new local document in the field `local`, with each
+decision and the name of the reader. The MCP server stores this document as
+the local lexicon of the workspace.
 -/
 
 namespace Baroco.Command
@@ -97,6 +102,40 @@ private def auditOp (fields : Wire.Fields) (lexicon : Lexicon) :
     ("total", undecided.length),
     ("text", "\n".intercalate text)]
 
+/-- The field of an object of JSON, or an object with no field if the object has no such
+field. -/
+private def objectAt (value : Json) (name : String) : Json :=
+  ((value.getObjVal? name).toOption).getD (Json.mkObj [])
+
+/-- The operation `put`: the registers that a reader decided, in the local document. -/
+private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List (String × Json)) := do
+  let reader ← (← fields.required "reader").reader
+  let entries ← (← fields.required "entries").object ["register"]
+  let registerCursor ← entries.required "register"
+  let decided ← registerCursor.registers
+  if decided.isEmpty then
+    throw <| Wire.badRequest <|
+      s!"The field \"{registerCursor.path}\" must give a register to one word at least."
+  let documents ← (← fields.required "lexicon").anyObject
+  let before : Json := ((documents.optional "local").map (·.value)).getD <|
+    Json.mkObj [("schema", Wire.schemaId), ("cls", Json.mkObj [])]
+  let registers := decided.foldl (init := objectAt before "register") fun all (word, register) =>
+    all.setObjVal! word register.toString
+  let deciders := decided.foldl (init := objectAt before "decided") fun all (word, _) =>
+    all.setObjVal! word reader
+  let text :=
+    s!"Recorded {counted decided.length "decision"} of the reader {reader} in the local lexicon." ::
+    decided.map fun (word, register) =>
+      s!"{word}: {register.toString}" ++
+      ((lexicon.registerOf word).map fun earlier => s!" (before: {earlier.toString})").getD ""
+  pure [
+    ("local", (before.setObjVal! "register" registers).setObjVal! "decided" deciders),
+    ("decisions", Json.arr (decided.map fun (word, register) => Json.mkObj <|
+      [("word", (word : Json)), ("register", register.toString), ("reader", reader)] ++
+      ((lexicon.registerOf word).map fun earlier => ("before", (earlier.toString : Json))).toList
+      ).toArray),
+    ("text", "\n".intercalate text)]
+
 /-- The subcommand `lexicon`. -/
 def lexicon : Wire.Handler := fun request => do
   let top := Wire.Cursor.top request
@@ -109,7 +148,10 @@ def lexicon : Wire.Handler := fun request => do
     | "audit" => do
       let fields ← top.object (["op", "lexicon", "doc", "common"] ++ Wire.documentFields)
       auditOp fields (← fields.lexicon)
-    | _ => opCursor.mustBe "\"get\" or \"audit\""
+    | "put" => do
+      let fields ← top.object ["op", "lexicon", "entries", "reader"]
+      put fields (← fields.lexicon)
+    | _ => opCursor.mustBe "\"get\", \"audit\" or \"put\""
   pure <| Json.mkObj (("op", (op : Json)) :: result)
 
 end Baroco.Command

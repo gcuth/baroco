@@ -9,6 +9,7 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/p01.words.json
     docs/<doc-id>/v001/findings.jsonl
     docs/<doc-id>/v002/...
+    lexicon/local.json
     log/calls.jsonl
 
 The executable makes each record, with its SHA-256 stamp. This module only
@@ -332,6 +333,11 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
         name: json.loads(path.read_bytes()) if path.is_file() else None
         for name, path in paths.items()
     }
+
+
+def save_local_lexicon(root: Path, document: JSON) -> None:
+    """Write the local lexicon of the workspace `root`: the file `lexicon/local.json`."""
+    _write_record(root / "lexicon" / "local.json", document)
 
 
 def load_common_words(lexicon_dir: Path) -> list[JSON]:

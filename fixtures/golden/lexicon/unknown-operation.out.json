@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"op\" must be \"get\" or \"audit\"."
+    "message": "The field \"op\" must be \"get\", \"audit\" or \"put\"."
   }
 }

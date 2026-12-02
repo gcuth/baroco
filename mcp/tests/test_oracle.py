@@ -817,3 +817,31 @@ def test_oracle_lists_the_words_that_nobody_classified() -> None:
     )
     assert oracle.is_decided("well-known", oracle.NO_CLASS, ["well", "known"])
     assert not oracle.is_decided("well-formed", oracle.NO_CLASS, ["well", "known"])
+
+
+def test_oracle_records_the_decisions_of_a_reader() -> None:
+    """The new local document has each decision and the reader; its other fields stay."""
+    _, put = CASES["lexicon", "put"]
+    assert put["local"] == {
+        "schema": "baroco/0.1",
+        "cls": {"stock": ["caf\u00e9"]},
+        "register": {"caf\u00e9": "rare", "supervenience": "technical"},
+        "decided": {"caf\u00e9": "b1", "supervenience": "b1"},
+        "drop": {"stock": ["caf\u00e9", ["it", "does"]]},
+    }
+    assert put["decisions"] == [
+        {"word": "caf\u00e9", "register": "rare", "reader": "b1", "before": "plain"},
+        {"word": "supervenience", "register": "technical", "reader": "b1"},
+    ]
+    assert put["text"].splitlines() == [
+        "Recorded 2 decisions of the reader b1 in the local lexicon.",
+        "caf\u00e9: rare (before: plain)",
+        "supervenience: technical",
+    ]
+    _, first = CASES["lexicon", "put-the-first-decision"]
+    assert first["local"] == {
+        "schema": "baroco/0.1",
+        "cls": {},
+        "register": {"o'brien": "proper"},
+        "decided": {"o'brien": "owner"},
+    }

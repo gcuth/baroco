@@ -2093,6 +2093,42 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
     }
 
 
+def lexicon_put(lexicon: Json, registers: Mapping[str, str], reader: str) -> Json:
+    """Return the response of `lexicon` for the operation `put`.
+
+    `registers` gives the register that the reader `reader` decided for each
+    word. The new local document is the local document of the lexicon with
+    these registers and with the name of the reader for each of them.
+    """
+    before = registers_of(lexicon)
+    local: Json = lexicon.get("local") or {"schema": SCHEMA, "cls": {}}
+    words = sorted(registers)
+    decisions = [
+        {"word": word, "register": registers[word], "reader": reader}
+        | ({"before": before[word]} if word in before else {})
+        for word in words
+    ]
+    lines = [
+        f"Recorded {plural(len(words), 'decision')} of the reader {reader} in the local lexicon."
+    ]
+    lines += [
+        f"{item['word']}: {item['register']}"
+        + (f" (before: {item['before']})" if "before" in item else "")
+        for item in decisions
+    ]
+    document = local | {
+        "register": local.get("register", {}) | dict(registers),
+        "decided": local.get("decided", {}) | dict.fromkeys(words, reader),
+    }
+    return {
+        "schema": SCHEMA,
+        "op": "put",
+        "local": document,
+        "decisions": decisions,
+        "text": "\n".join(lines),
+    }
+
+
 def is_decided(word: str, lexicon: Json, common: Sequence[str]) -> bool:
     """Say whether somebody classified a word: it is common, has a register or is in a class.
 
@@ -3188,7 +3224,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("lexicon", "unknown-operation"): (
             {"schema": SCHEMA, "op": "erase", "lexicon": MIXED},
-            rejected("bad-request", 'The field "op" must be "get" or "audit".'),
+            rejected("bad-request", 'The field "op" must be "get", "audit" or "put".'),
         ),
         ("lexicon", "audit"): (
             version(AUDITED_LEXICON, op="audit", doc=AUDITED_HANDLE, common=AUDITED_COMMON)
@@ -3219,6 +3255,48 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'The request has the unknown fields "blocks", "doc", "source". '
                 'The fields of this subcommand are: "op", "lexicon", "cls".',
             ),
+        ),
+        ("lexicon", "put"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": DROPPING,
+                "entries": {"register": {"supervenience": "technical", "caf\u00e9": "rare"}},
+                "reader": "b1",
+            },
+            lexicon_put(DROPPING, {"supervenience": "technical", "caf\u00e9": "rare"}, "b1"),
+        ),
+        ("lexicon", "put-the-first-decision"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": MIXED,
+                "entries": {"register": {"o'brien": "proper"}},
+                "reader": "owner",
+            },
+            lexicon_put(MIXED, {"o'brien": "proper"}, "owner"),
+        ),
+        ("lexicon", "put-with-no-decision"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": MIXED,
+                "entries": {"register": {}},
+                "reader": "owner",
+            },
+            rejected(
+                "bad-request",
+                'The field "entries.register" must give a register to one word at least.',
+            ),
+        ),
+        ("lexicon", "put-with-no-reader"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": MIXED,
+                "entries": {"register": {"hume": "proper"}},
+            },
+            rejected("bad-request", 'The request has no field "reader".'),
         ),
         ("doc_status", "open-findings"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_WORDS),

@@ -125,6 +125,74 @@
           "type": "string"
         }
       }
+    },
+    {
+      "title": "put",
+      "description": "The decisions of a reader, and the local lexicon document that has them.",
+      "type": "object",
+      "required": [
+        "schema",
+        "op",
+        "local",
+        "decisions",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "op": {
+          "const": "put"
+        },
+        "local": {
+          "$ref": "urn:baroco:schema:lexicon",
+          "description": "The new local lexicon document: the document of the request with the decisions. The MCP server stores it in `lexicon/local.json` of the workspace and does not return it to the client."
+        },
+        "decisions": {
+          "description": "The decisions, in the order of the words.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "word",
+              "register",
+              "reader"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "word": {
+                "type": "string"
+              },
+              "register": {
+                "enum": [
+                  "technical",
+                  "proper",
+                  "rare",
+                  "plain"
+                ]
+              },
+              "reader": {
+                "$ref": "urn:baroco:schema:lexicon#/$defs/reader"
+              },
+              "before": {
+                "enum": [
+                  "technical",
+                  "proper",
+                  "rare",
+                  "plain"
+                ],
+                "description": "The register that the lexicon gave to the word before this decision, if it gave one."
+              }
+            }
+          }
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        }
+      }
     }
   ]
 }

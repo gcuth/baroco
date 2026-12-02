@@ -3,17 +3,18 @@
 Each tool is one subcommand of the `baroco` executable, with the same name.
 A tool reads from the workspace what the subcommand needs, sends one request,
 and stores in the workspace what the response has for it: the layer records
-in the field `records`, and the new records of the findings log in the field
-`append`. The result of the tool is the field `text` for the reader, and the
-response without these two fields as structured content. An error of the tool
+in the field `records`, the new records of the findings log in the field
+`append`, and the local lexicon in the field `local`. The result of the tool
+is the field `text` for the reader, and the response without these three
+fields as structured content. An error of the tool
 carries the text that says how to correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
 
-The tools are in three groups: the tools that make a version of a document,
-the tools that only read, and the tools that give findings and record
-decisions about them.
+The tools are in four groups: the tools that make a version of a document,
+the tools that only read, the tool for the lexicon, and the tools that give
+findings and record decisions about them.
 """
 
 import functools
@@ -50,7 +51,7 @@ TOOLS = (
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
-STORED = frozenset({"records", "append"})
+STORED = frozenset({"records", "append", "local"})
 """The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
@@ -122,8 +123,8 @@ def result(response: Mapping[str, JSON]) -> CallToolResult:
     """Return the result of a tool for a response of a subcommand.
 
     The field `text` is the text for the reader. The response without the
-    fields `records` and `append`, which are for the workspace, is the
-    structured content.
+    fields of `STORED`, which are for the workspace, is the structured
+    content.
     """
     text = TextContent(type="text", text=str(response.get("text", "")))
     structured = {name: value for name, value in response.items() if name not in STORED}
@@ -337,9 +338,23 @@ def reading_tools(context: Context) -> list[Tool]:
         request = {**store.load_version(workspace, doc), "paras": paras}
         return result(await ask(binary, "words", request))
 
+    return [guide, doc_status, words]
+
+
+def lexicon_tools(context: Context) -> list[Tool]:
+    """Return the tool for the lexicon. It reads the lexicon, and one operation writes to it."""
+    chosen, writing = context.settings, context.writing
+    binary, workspace = chosen.binary, chosen.workspace
+
     @tool
-    async def lexicon(op: str, cls: str | None = None, doc: str | None = None) -> CallToolResult:
-        """Show the lexicon, or list the words of a document that nobody classified.
+    async def lexicon(
+        op: str,
+        cls: str | None = None,
+        doc: str | None = None,
+        entries: dict[str, dict[str, str]] | None = None,
+        reader: str | None = None,
+    ) -> CallToolResult:
+        """Show the lexicon, list the words that nobody classified, or record decisions.
 
         The lexicon is the base lexicon, the house lexicon of the owner and
         the local lexicon of the workspace, merged in this order. A finding
@@ -350,11 +365,19 @@ def reading_tools(context: Context) -> list[Tool]:
             op: The operation. `get` gives each class with its members, the register of
                 each word that has one, and the members that a document drops. `audit`
                 lists the words of a document that are not in the list of common words
-                and have no register: each of them needs a register.
+                and have no register: each of them needs a register. `put` records the
+                registers that a reader decided, in the local lexicon of the workspace.
             cls: With `get`: the name of one class, for example `stock`. The result then
                 has this class only, and its text lists the members.
             doc: With `audit`: the handle of a version of a document, for example
                 `essay-3f9a@v001`.
+            entries: With `put`: the decisions, for example
+                `{"register": {"supervenience": "technical", "hume": "proper"}}`. A word
+                is in lower case, and a register is `technical` (a term of a field),
+                `proper` (a proper name), `rare` (an uncommon word that is no term) or
+                `plain`.
+            reader: With `put`: the name of the reader who decided, for example `b1` or
+                `owner`.
 
         """
         if (op == "audit") != (doc is not None):
@@ -364,17 +387,23 @@ def reading_tools(context: Context) -> list[Tool]:
                 else "Only the operation audit takes a document. Leave out the argument doc."
             )
             raise ToolError(message)
-        request: dict[str, JSON] = {
-            "op": op,
-            "cls": cls,
-            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
-        }
-        if doc is not None:
-            request |= store.load_version(workspace, doc)
-            request |= {"doc": doc, "common": store.load_common_words(chosen.lexicon)}
-        return result(await ask(binary, "lexicon", request))
+        async with writing:
+            request: dict[str, JSON] = {
+                "op": op,
+                "cls": cls,
+                "entries": cast("JSON", entries),
+                "reader": reader,
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+            }
+            if doc is not None:
+                request |= store.load_version(workspace, doc)
+                request |= {"doc": doc, "common": store.load_common_words(chosen.lexicon)}
+            response = await ask(binary, "lexicon", request)
+            if "local" in response:
+                store.save_local_lexicon(workspace, response["local"])
+        return result(response)
 
-    return [guide, doc_status, words, lexicon]
+    return [lexicon]
 
 
 def finding_tools(context: Context) -> list[Tool]:
@@ -490,7 +519,12 @@ def build_server(chosen: Settings) -> MCPServer:
         middleware=[call_logger(chosen.workspace)],
     )
     context = Context(settings=chosen, writing=anyio.Lock())
-    made = [*document_tools(context), *reading_tools(context), *finding_tools(context)]
+    made = [
+        *document_tools(context),
+        *reading_tools(context),
+        *lexicon_tools(context),
+        *finding_tools(context),
+    ]
     tools = {made_tool.__name__: made_tool for made_tool in made}
     for name in TOOLS:
         server.add_tool(tools[name])

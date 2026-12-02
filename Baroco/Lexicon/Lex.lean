@@ -23,7 +23,7 @@ It removes a member of a class only with an explicit drop, and each report
 lists the drops.
 
 The lexicon also gives a register to a word: `technical`, `proper`, `rare` or
-`plain`.
+`plain`. A document can name the reader who decided a register.
 -/
 
 namespace Baroco
@@ -80,6 +80,9 @@ structure Lexicon where
   register : List (String × Register) := []
   /-- The drops: each names a class and a member that is not in the class any more. -/
   drops : List (String × Member) := []
+  /-- Who decided the register of a word: the name of a reader, for each word whose decision
+  has a name. -/
+  decided : List (String × String) := []
   deriving DecidableEq, Repr
 
 namespace Lexicon
@@ -129,6 +132,11 @@ private def addClass (classes : List (String × List Member)) (name : String)
 def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
   lexicon.register.lookup (Source.formKey form)
 
+/-- The reader who decided the register of a word, compared by its key, if the decision has
+the name of a reader. -/
+def deciderOf (lexicon : Lexicon) (form : String) : Option String :=
+  lexicon.decided.lookup (Source.formKey form)
+
 /-- The classes without the dropped members. -/
 private def withoutDropped (classes : List (String × List Member))
     (drops : List (String × Member)) : List (String × List Member) :=
@@ -140,7 +148,8 @@ The lexicon with the content of both.
 
 The later lexicon `addition` adds classes and members, replaces the register
 of a word, and adds drops. A dropped member is in no class of the result, also
-when the later lexicon adds it again.
+when the later lexicon adds it again. With the register of a word, the later
+lexicon also replaces who decided it.
 -/
 def merge (lexicon addition : Lexicon) : Lexicon :=
   let drops := lexicon.drops ++ addition.drops.filter (!lexicon.drops.contains ·)
@@ -149,7 +158,9 @@ def merge (lexicon addition : Lexicon) : Lexicon :=
   { classes := withoutDropped classes drops
     register := addition.register ++
       lexicon.register.filter fun (form, _) => !addition.register.any (·.1 == form)
-    drops }
+    drops
+    decided := addition.decided ++
+      lexicon.decided.filter fun (form, _) => !addition.register.any (·.1 == form) }
 
 end Lexicon
 

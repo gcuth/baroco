@@ -131,13 +131,73 @@ def many (count : Nat) : String :=
    "Each of them needs a register in the local lexicon: technical, proper, rare or plain."]
 #guard field (respond (audited (many 32) common)) "total" = some "32"
 
+/-! ## The operation `put` -/
+
+/-- The fields of a request that records the registers `registers` for the reader `reader`. -/
+def decisions (registers : List (String × String)) (reader : String := "b1") :
+    List (String × Json) :=
+  [("op", "put"), ("reader", reader),
+   ("entries", Json.mkObj [("register", Json.mkObj (registers.map fun (word, register) =>
+      (word, (register : Json))))])]
+
+-- The response has the new local document: the document of the request with the registers
+-- and with the reader who decided each of them. Its other fields stay.
+#guard field (respond (decisions [("hume", "proper"), ("kant", "technical")])) "local" =
+  some ("{\"cls\":{\"term\":[\"supervenience\"]}," ++
+        "\"decided\":{\"hume\":\"b1\",\"kant\":\"b1\"}," ++
+        "\"drop\":{\"stock\":[\"robust\"]}," ++
+        "\"register\":{\"hume\":\"proper\",\"kant\":\"technical\"," ++
+        "\"supervenience\":\"technical\"},\"schema\":\"baroco/0.1\"}")
+-- Each decision has its word, its register, its reader, and the register before it.
+#guard field (respond (decisions [("hume", "proper"), ("kant", "technical")])) "decisions" =
+  some ("[{\"reader\":\"b1\",\"register\":\"proper\",\"word\":\"hume\"}," ++
+        "{\"before\":\"plain\",\"reader\":\"b1\",\"register\":\"technical\"," ++
+        "\"word\":\"kant\"}]")
+#guard lines (respond (decisions [("hume", "proper"), ("kant", "technical")])) =
+  ["Recorded 2 decisions of the reader b1 in the local lexicon.",
+   "hume: proper",
+   "kant: technical (before: plain)"]
+#guard lines (respond (decisions [("hume", "rare")] "owner")) =
+  ["Recorded 1 decision of the reader owner in the local lexicon.", "hume: rare"]
+
+/-- The response to a request with a lexicon that has no local document. -/
+def withoutLocal (fields : List (String × Json)) : Json :=
+  (Json.parse (Wire.respond Command.lexicon (Json.mkObj ([("schema", ("baroco/0.1" : Json)),
+    ("lexicon", Json.mkObj [("base", Json.mkObj [("schema", "baroco/0.1"),
+      ("cls", Json.mkObj [])])])] ++ fields)).compress).stdout).toOption.getD .null
+
+-- With no local document, the response has a new one.
+#guard field (withoutLocal (decisions [("hume", "proper")])) "local" =
+  some ("{\"cls\":{},\"decided\":{\"hume\":\"b1\"},\"register\":{\"hume\":\"proper\"}," ++
+        "\"schema\":\"baroco/0.1\"}")
+-- A later decision about a word replaces the register and the reader.
+#guard ((respond (decisions [("supervenience", "rare")] "b2")).getObjVal? "local" >>=
+    (·.getObjVal? "decided")).toOption.map (·.compress) = some "{\"supervenience\":\"b2\"}"
+
+-- The request must give a register to one word at least, in the form of a key, and the name
+-- of a reader.
+#guard code (respond (decisions [])) = some "bad-request"
+#guard ((respond (decisions [])).getObjVal? "error" >>= (·.getObjValAs? String "message")).toOption =
+  some "The field \"entries.register\" must give a register to one word at least."
+#guard code (respond (decisions [("Hume", "proper")])) = some "bad-request"
+#guard code (respond (decisions [("hume", "name")])) = some "bad-request"
+#guard code (respond (decisions [("hume", "proper")] "Reader 1")) = some "bad-request"
+#guard code (respond ((decisions [("hume", "proper")]).filter (·.1 != "reader"))) =
+  some "bad-request"
+#guard code (respond ((decisions [("hume", "proper")]).filter (·.1 != "entries"))) =
+  some "bad-request"
+#guard code (respond (decisions [("hume", "proper")] ++ [("cls", ("stock" : Json))])) =
+  some "bad-request"
+#guard code (respond ((decisions [("hume", "proper")]).filter (·.1 != "entries") ++
+    [("entries", Json.mkObj [("cls", Json.mkObj [])])])) = some "bad-request"
+
 /-! ## Rejections -/
 
 #guard code (respond []) = some "bad-request"
 #guard code (respond [("op", "erase")]) = some "bad-request"
 #guard ((respond [("op", "erase")]).getObjVal? "error" >>=
     (·.getObjValAs? String "message")).toOption =
-  some "The field \"op\" must be \"get\" or \"audit\"."
+  some "The field \"op\" must be \"get\", \"audit\" or \"put\"."
 #guard code (respond [("op", 3)]) = some "bad-request"
 -- Each operation has its fields.
 #guard code (respond [("op", "get"), ("doc", "essay-0a1b@v001")]) = some "bad-request"

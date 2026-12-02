@@ -38,6 +38,16 @@
         ]
       }
     },
+    "decided": {
+      "description": "Who decided the register of a word: for a word that has a register in this document, the name of the reader. A register with no name here was written in the file by its owner.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/reader"
+      }
+    },
     "drop": {
       "description": "For a class, the members that are not in the class any more. A later document removes a member only in this way, and each report lists the drops.",
       "type": "object",
@@ -129,6 +139,11 @@
           }
         }
       ]
+    },
+    "reader": {
+      "description": "The name of a reader: lower-case letters, digits and hyphens, with a letter first.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
     }
   }
 }
