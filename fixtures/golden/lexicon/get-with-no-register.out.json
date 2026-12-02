@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "classes": {
+    "hype": [
+      "robust/ADJ"
+    ],
+    "stock": [
+      [
+        "it",
+        "does",
+        "n't"
+      ],
+      "leverage/VERB",
+      "naïve"
+    ]
+  },
+  "register": {},
+  "drops": [],
+  "text": "The lexicon has 2 classes, 0 registers and 0 drops.\nhype: 1 member\nstock: 3 members"
+}

@@ -3,6 +3,7 @@ import Baroco.Command.DocRevise
 import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
+import Baroco.Command.Lexicon
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.Words
@@ -27,6 +28,7 @@ def commands (topics : List Command.Topic) (version : String) : List (String × 
    ("doc_status", Command.docStatus),
    ("words", Command.words),
    ("style_check", Command.styleCheck),
+   ("lexicon", Command.lexicon),
    ("finding_set", Command.findingSet),
    ("report", Command.report version)]
 

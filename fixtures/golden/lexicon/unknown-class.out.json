@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-class",
+    "message": "The lexicon has no class \"buzz\". The classes are: hype, stock."
+  }
+}

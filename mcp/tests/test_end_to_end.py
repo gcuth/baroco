@@ -370,6 +370,34 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
     assert len(log.read_text(encoding="utf-8").splitlines()) == 6  # noqa: PLR2004
 
 
+async def test_lexicon_shows_the_classes_of_the_three_documents(tmp_path: Path) -> None:
+    """The tool reads the base lexicon, the house lexicon and the local lexicon of the workspace."""
+    local = {
+        "schema": "baroco/0.1",
+        "cls": {"term": ["supervenience"]},
+        "register": {"kant": "proper"},
+    }
+    (tmp_path / "lexicon").mkdir()
+    (tmp_path / "lexicon" / "local.json").write_text(json.dumps(local), encoding="utf-8")
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        merged = await client.call_tool("lexicon", {"op": "get"})
+        stock = await client.call_tool("lexicon", {"op": "get", "cls": "stock"})
+        unknown = await client.call_tool("lexicon", {"op": "get", "cls": "buzz"})
+    classes = merged.structured_content["classes"]
+    assert classes["term"] == ["supervenience"]
+    assert "delve" in classes["stock"]
+    assert merged.structured_content["register"] == {"kant": "proper"}
+    assert list(stock.structured_content["classes"]) == ["stock"]
+    (block,) = stock.content
+    assert isinstance(block, TextContent)
+    assert block.text.startswith(f"Class stock: {len(classes['stock'])} members.\n")
+    assert "delve" in block.text.splitlines()[1].split(", ")
+    assert unknown.is_error
+    (problem,) = unknown.content
+    assert isinstance(problem, TextContent)
+    assert 'The lexicon has no class "buzz". The classes are: ' in problem.text
+
+
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
     text = "We delve into the question \u2192 and the result of the work is robust."

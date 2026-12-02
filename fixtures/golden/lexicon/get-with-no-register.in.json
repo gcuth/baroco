@@ -1,0 +1,24 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          [
+            "it",
+            "does",
+            "n't"
+          ],
+          "leverage/VERB",
+          "naïve"
+        ],
+        "hype": [
+          "robust/ADJ"
+        ]
+      }
+    }
+  },
+  "cls": null
+}

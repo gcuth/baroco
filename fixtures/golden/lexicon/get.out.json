@@ -1,0 +1,27 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "classes": {
+    "stock": [
+      "follow",
+      "naïve"
+    ]
+  },
+  "register": {
+    "café": "plain"
+  },
+  "drops": [
+    {
+      "cls": "stock",
+      "member": "café"
+    },
+    {
+      "cls": "stock",
+      "member": [
+        "it",
+        "does"
+      ]
+    }
+  ],
+  "text": "The lexicon has 1 class, 1 register and 2 drops.\nstock: 2 members\nRegisters: café (plain).\nDrops: café from stock, it does from stock."
+}

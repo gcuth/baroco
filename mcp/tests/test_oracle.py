@@ -764,3 +764,26 @@ def test_oracle_gives_the_status_of_a_version() -> None:
     assert damaged["text"].splitlines()[1] == "Layer words: stale for p01; absent for p02."
     _, bare = CASES["doc_status", "no-records"]
     assert bare["text"].splitlines()[1] == "Layer words: absent for p01, p02."
+
+
+def test_oracle_gives_the_merged_lexicon() -> None:
+    """The classes have no dropped member, and a later document gives the register of a word."""
+    _, merged = CASES["lexicon", "get"]
+    assert merged["classes"] == {"stock": ["follow", "na\u00efve"]}
+    assert merged["register"] == {"caf\u00e9": "plain"}
+    assert merged["drops"] == [
+        {"cls": "stock", "member": "caf\u00e9"},
+        {"cls": "stock", "member": ["it", "does"]},
+    ]
+    assert merged["text"].splitlines() == [
+        "The lexicon has 1 class, 1 register and 2 drops.",
+        "stock: 2 members",
+        "Registers: caf\u00e9 (plain).",
+        "Drops: caf\u00e9 from stock, it does from stock.",
+    ]
+    _, one = CASES["lexicon", "get-one-class"]
+    assert list(one["classes"]) == ["stock"]
+    assert one["text"].splitlines() == [
+        "Class stock: 3 members.",
+        "it does n't, leverage/VERB, na\u00efve",
+    ]

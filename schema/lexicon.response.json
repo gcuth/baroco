@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:lexicon.response",
+  "title": "Response of lexicon",
+  "description": "The merged lexicon of a request: the base document, then the house document, then the local document.",
+  "type": "object",
+  "required": [
+    "schema",
+    "op",
+    "classes",
+    "register",
+    "drops",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "op": {
+      "description": "The operation of the request.",
+      "enum": [
+        "get"
+      ]
+    },
+    "classes": {
+      "description": "The members of each class, without the dropped members. With the name of a class in the request, only this class.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z]+(-[a-z]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:lexicon#/$defs/members"
+      }
+    },
+    "register": {
+      "description": "The register of each word that has one. A later document replaces the register that an earlier document gives.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "technical",
+          "proper",
+          "rare",
+          "plain"
+        ]
+      }
+    },
+    "drops": {
+      "$ref": "urn:baroco:schema:common#/$defs/drops"
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    }
+  }
+}

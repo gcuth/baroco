@@ -27,6 +27,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | `doc_status` | `doc` | the state of the layers of each paragraph; the number of findings and of open findings; the tool to call next |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
+| `lexicon` | `op` (`get`); `cls` (optional) | the word classes of the lexicon with their members; with `cls`, the members of one class |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -53,6 +54,8 @@ A finding has an id, for example `F-0012`. The finding keeps its id when a later
 A result lists 30 findings at most and gives the number of all findings. The tool `report` lists all of them.
 
 The rules `STY-W03` (grand nouns) and `STY-W05` (force words) do not apply to a word that the local lexicon registers as `technical`.
+
+A finding of a rule that reads a word class names the class, for example `class stock`. `lexicon` with the operation `get` and the name of the class gives the members of the class.
 
 Some rules run on the words, and a syntax annotation or a reading refines them. Without that layer, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.` A finding of such a rule is an approximation. For example, `STY-W04` finds a form of `do` before `work`, and it cannot see that `work` is a verb in a question. Read the quoted words before you blame the text.
 

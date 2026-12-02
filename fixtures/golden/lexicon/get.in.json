@@ -1,0 +1,41 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follow",
+          "café",
+          [
+            "it",
+            "does"
+          ],
+          "naïve"
+        ]
+      }
+    },
+    "house": null,
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "café"
+        ]
+      },
+      "register": {
+        "café": "plain"
+      },
+      "drop": {
+        "stock": [
+          "café",
+          [
+            "it",
+            "does"
+          ]
+        ]
+      }
+    }
+  }
+}

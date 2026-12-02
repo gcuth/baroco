@@ -10,6 +10,10 @@ carries the text that says how to correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
+
+The tools are in three groups: the tools that make a version of a document,
+the tools that only read, and the tools that give findings and record
+decisions about them.
 """
 
 import functools
@@ -40,6 +44,7 @@ TOOLS = (
     "doc_status",
     "words",
     "style_check",
+    "lexicon",
     "finding_set",
     "report",
 )
@@ -182,29 +187,23 @@ def call_logger(workspace: Path) -> ServerMiddleware[Any]:
     return log_tool_call
 
 
-def build_server(chosen: Settings) -> MCPServer:
-    """Return the server for some settings."""
+Tool = Callable[..., Awaitable[CallToolResult]]
+"""A tool of the server: a function that the server gives to a client."""
+
+
+@dataclass(frozen=True, slots=True)
+class Context:
+    """What each tool of one server shares."""
+
+    settings: Settings
+    writing: anyio.Lock
+    """A tool that reads the workspace and then writes to it holds this lock."""
+
+
+def document_tools(context: Context) -> list[Tool]:
+    """Return the tools that make a version of a document."""
+    chosen, writing = context.settings, context.writing
     binary, workspace = chosen.binary, chosen.workspace
-    writing = anyio.Lock()
-    server = MCPServer(
-        name="baroco",
-        version=version("baroco-mcp"),
-        instructions=INSTRUCTIONS,
-        middleware=[call_logger(workspace)],
-    )
-
-    @tool
-    async def guide(topic: str | None = None) -> CallToolResult:
-        """Give the usage text and the protocol texts of baroco.
-
-        With no topic, the result lists the topics and the recommended first
-        call. With a topic, the result is the text of that topic.
-
-        Args:
-            topic: The name of a topic, for example `usage`.
-
-        """
-        return result(await ask(binary, "guide", {"topic": topic}))
 
     @tool
     async def doc_open(
@@ -278,6 +277,27 @@ def build_server(chosen: Settings) -> MCPServer:
             store.save_revision(workspace, doc, response, draft)
         return result(response)
 
+    return [doc_open, doc_revise]
+
+
+def reading_tools(context: Context) -> list[Tool]:
+    """Return the tools that read a version of a document and write nothing."""
+    chosen = context.settings
+    binary, workspace = chosen.binary, chosen.workspace
+
+    @tool
+    async def guide(topic: str | None = None) -> CallToolResult:
+        """Give the usage text and the protocol texts of baroco.
+
+        With no topic, the result lists the topics and the recommended first
+        call. With a topic, the result is the text of that topic.
+
+        Args:
+            topic: The name of a topic, for example `usage`.
+
+        """
+        return result(await ask(binary, "guide", {"topic": topic}))
+
     @tool
     async def doc_status(doc: str) -> CallToolResult:
         """Say where the work on a version of a document is, and which call is next.
@@ -316,6 +336,37 @@ def build_server(chosen: Settings) -> MCPServer:
         """
         request = {**store.load_version(workspace, doc), "paras": paras}
         return result(await ask(binary, "words", request))
+
+    @tool
+    async def lexicon(op: str, cls: str | None = None) -> CallToolResult:
+        """Show the lexicon: the word classes that the style rules read.
+
+        The lexicon is the base lexicon, the house lexicon of the owner and
+        the local lexicon of the workspace, merged in this order. A finding
+        of a style rule names the class of its word, for example `class
+        stock`.
+
+        Args:
+            op: The operation. `get` gives each class with its members, the register of
+                each word that has one, and the members that a document drops.
+            cls: With `get`: the name of one class, for example `stock`. The result then
+                has this class only, and its text lists the members.
+
+        """
+        request = {
+            "op": op,
+            "cls": cls,
+            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+        }
+        return result(await ask(binary, "lexicon", request))
+
+    return [guide, doc_status, words, lexicon]
+
+
+def finding_tools(context: Context) -> list[Tool]:
+    """Return the tools that give findings and record decisions about them."""
+    chosen, writing = context.settings, context.writing
+    binary, workspace = chosen.binary, chosen.workspace
 
     @tool
     async def style_check(
@@ -413,16 +464,20 @@ def build_server(chosen: Settings) -> MCPServer:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
-        "guide": guide,
-        "doc_open": doc_open,
-        "doc_revise": doc_revise,
-        "doc_status": doc_status,
-        "words": words,
-        "style_check": style_check,
-        "finding_set": finding_set,
-        "report": report,
-    }
+    return [style_check, finding_set, report]
+
+
+def build_server(chosen: Settings) -> MCPServer:
+    """Return the server for some settings."""
+    server = MCPServer(
+        name="baroco",
+        version=version("baroco-mcp"),
+        instructions=INSTRUCTIONS,
+        middleware=[call_logger(chosen.workspace)],
+    )
+    context = Context(settings=chosen, writing=anyio.Lock())
+    made = [*document_tools(context), *reading_tools(context), *finding_tools(context)]
+    tools = {made_tool.__name__: made_tool for made_tool in made}
     for name in TOOLS:
         server.add_tool(tools[name])
     return server

@@ -2053,6 +2053,46 @@ def doc_status(
     return response | ({"next": call} if call else {})
 
 
+def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
+    """Return the response of `lexicon` for the operation `get`.
+
+    With the name of a class in `cls`, the response has this class only.
+    """
+    names = sorted({name for document in documents_of(lexicon) for name in document["cls"]})
+    registers = dict(sorted(registers_of(lexicon).items()))
+    drops = drops_of(lexicon)
+    if cls is None:
+        counts = (
+            f"{len(names)} class{'' if len(names) == 1 else 'es'}",
+            plural(len(registers), "register"),
+            plural(len(drops), "drop"),
+        )
+        lines = [f"The lexicon has {counts[0]}, {counts[1]} and {counts[2]}."]
+        lines += [f"{name}: {plural(len(members_of(lexicon, name)), 'member')}" for name in names]
+        if registers:
+            listed = ", ".join(f"{word} ({register})" for word, register in registers.items())
+            lines.append(f"Registers: {listed}.")
+        if drops:
+            listed = ", ".join(
+                f"{member_text(drop['member'])} from {drop['cls']}" for drop in drops
+            )
+            lines.append(f"Drops: {listed}.")
+    else:
+        members = members_of(lexicon, cls)
+        lines = [
+            f"Class {cls}: {plural(len(members), 'member')}.",
+            ", ".join(member_text(member) for member in members),
+        ]
+    return {
+        "schema": SCHEMA,
+        "op": "get",
+        "classes": {name: members_of(lexicon, name) for name in ([cls] if cls else names)},
+        "register": registers,
+        "drops": drops,
+        "text": "\n".join(lines),
+    }
+
+
 def lexical_keys(text: str) -> list[str]:
     """Return the keys of the words of a block that have a letter or a digit.
 
@@ -3021,6 +3061,32 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "citations"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE},
             doc_open(CITED_SOURCE, None, CITED, NO_CLASS),
+        ),
+        ("lexicon", "get"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": DROPPING},
+            lexicon_get(DROPPING),
+        ),
+        ("lexicon", "get-with-no-register"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": MIXED, "cls": None},
+            lexicon_get(MIXED),
+        ),
+        ("lexicon", "get-one-class"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": MIXED, "cls": "stock"},
+            lexicon_get(MIXED, "stock"),
+        ),
+        ("lexicon", "unknown-class"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": MIXED, "cls": "buzz"},
+            rejected(
+                "unknown-class", 'The lexicon has no class "buzz". The classes are: hype, stock.'
+            ),
+        ),
+        ("lexicon", "no-operation"): (
+            {"schema": SCHEMA, "lexicon": MIXED},
+            rejected("bad-request", 'The request has no field "op".'),
+        ),
+        ("lexicon", "unknown-operation"): (
+            {"schema": SCHEMA, "op": "erase", "lexicon": MIXED},
+            rejected("bad-request", 'The field "op" must be "get".'),
         ),
         ("doc_status", "open-findings"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, records=TWO_WORDS),

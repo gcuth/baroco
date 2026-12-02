@@ -97,6 +97,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log` and `records` (optional) | the state of the layer records of each paragraph (`current`, `stale` or `absent`), the number of findings of each tier with the number of open findings, and the tool to call next |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
+| `lexicon` | `op` (`get`), `lexicon` and `cls` (optional) | the merged lexicon: the members of each class, the register of each word that has one, and the drops; with `cls`, one class |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 

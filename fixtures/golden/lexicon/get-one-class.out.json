@@ -1,0 +1,18 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "classes": {
+    "stock": [
+      [
+        "it",
+        "does",
+        "n't"
+      ],
+      "leverage/VERB",
+      "naïve"
+    ]
+  },
+  "register": {},
+  "drops": [],
+  "text": "Class stock: 3 members.\nit does n't, leverage/VERB, naïve"
+}

@@ -4,6 +4,7 @@ import Baroco.Command.DocRevise
 import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
+import Baroco.Command.Lexicon
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.Version
