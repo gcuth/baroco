@@ -73,7 +73,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 ### Words, end to end
 
 - [x] **M1.1** (v0.4.3) Character classes (`Source/Bytes.lean`): whitespace, symbol ranges, word characters, UTF-8 byte length of a character list.
-- [ ] **M1.2** Tokenizer (`Source/Token.lean`, §7.2 rules 1 to 3): pieces of a character list by a local boundary rule; tokens with byte offsets. Total, structural recursion. Two firing and two non-firing tests for each rule.
+- [x] **M1.2** (v0.4.4) Tokenizer (`Source/Token.lean`, §7.2 rules 1 to 3): pieces of a character list by a local boundary rule; tokens with byte offsets. Total, structural recursion. Two firing and two non-firing tests for each rule.
 - [ ] **M1.3** Round-trip theorem: the pieces of a text, joined, are the text. Offset theorem: each token starts at the byte length of the pieces before it.
 - [ ] **M1.4** Words (§7.2 rule 4): the closed clitic list, `cannot`, hyphenated compounds stay whole, byte range of each word.
 - [ ] **M1.5** Blocks, first part (`Source/Block.lean`): lines, blank lines, paragraphs with byte ranges, ids `p01`...

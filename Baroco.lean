@@ -1,6 +1,7 @@
 import Baroco.Command
 import Baroco.Command.Guide
 import Baroco.Source.Bytes
+import Baroco.Source.Token
 import Baroco.Version
 import Baroco.Wire.Cli
 import Baroco.Wire.Envelope
