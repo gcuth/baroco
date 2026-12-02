@@ -1,6 +1,30 @@
 {
   "schema": "baroco/0.1",
   "cls": {
+    "abbreviation": [
+      "mr",
+      "mrs",
+      "ms",
+      "dr",
+      "prof",
+      "st",
+      "vs",
+      "cf",
+      "etc",
+      "ed",
+      "eds",
+      "vol",
+      "pp",
+      "ch",
+      "sec",
+      "fig",
+      "viz",
+      "ibid",
+      "al",
+      "esp",
+      "approx",
+      "ca"
+    ],
     "stock": [
       "delve",
       "delves",

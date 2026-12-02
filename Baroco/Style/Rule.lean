@@ -1,5 +1,6 @@
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
+import Baroco.Source.Sentence
 
 /-!
 # Style rules
@@ -42,12 +43,15 @@ def Severity.toReport : Severity → Report.Severity
   | .warn => .warn
   | .note => .note
 
-/-- One paragraph, with its words. -/
+/-- One paragraph, with its words and its sentences. -/
 structure Para where
   /-- The block. -/
   block : Block
   /-- The words of the block. -/
   words : List Word
+  /-- The sentences of the block: spans that cover the words in order. Without a syntax
+  annotation, these are the provisional sentences. -/
+  sentences : List Span
 
 /-- What a rule sees of a document. -/
 structure Doc where
@@ -56,9 +60,16 @@ structure Doc where
   /-- The lexicon. -/
   lexicon : Lexicon
 
+/-- The name of the class of the lexicon that holds the abbreviations. A full stop after
+one of them does not end a sentence. -/
+def abbreviationClass : String := "abbreviation"
+
 /-- The document for some blocks and a lexicon. -/
 def Doc.of (blocks : List Block) (lexicon : Lexicon) : Doc :=
-  { paras := blocks.map fun block => { block, words := block.words }, lexicon }
+  { paras := blocks.map fun block =>
+      let words := block.words
+      { block, words, sentences := sentences (lexicon.has abbreviationClass) words }
+    lexicon }
 
 /-- One place where a rule gives a hit. -/
 structure Hit where

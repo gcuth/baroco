@@ -95,7 +95,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 
 ### Sentences and the lexicon
 
-- [ ] **M1.18** Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
+- [x] **M1.18** (v0.10.1) Provisional sentences (`Source/Sentence.lean`): terminal punctuation, class `abbreviation`, closing quotation marks and brackets.
 - [ ] **M1.19** Lexicon, second part: multiword entries, `lemma/UPOS` keys (inactive without L2, and counted), `register`, `drop` with printed drops (P11), severities and budgets from `house.json`.
 - [ ] **M1.20** Base lexicon: port the closed classes of StoryLangLib `base-lexicon.json`; add the classes that appendix A names.
 - [ ] **M1.21** Budgets (`Style/Rule.lean`): a count for each document, a ratio by cross-multiplication; `STY-W08`, `STY-F01`.

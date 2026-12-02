@@ -1,0 +1,75 @@
+import Baroco.Source.Sentence
+
+/-!
+# Tests for `Baroco.Source.Sentence`
+-/
+
+namespace BarocoTest.Source.Sentence
+
+open Baroco.Source
+
+/-- The abbreviations of the tests. -/
+def abbreviations : List String := ["dr", "etc", "cf"]
+
+/-- The sentences of a text: for each, its first word and the word after its last word. -/
+def spans (text : String) : List (Nat × Nat) :=
+  (sentences (abbreviations.contains ·) (words (tokenize text.toList))).map fun span =>
+    (span.start, span.stop)
+
+/-! ## A sentence ends at a full stop, a question mark or an exclamation mark -/
+
+#guard spans "Every event has a cause. So there is something." = [(0, 6), (6, 11)]
+#guard spans "Is it so? It is! Good." = [(0, 4), (4, 7), (7, 9)]
+-- The worked example has four sentences.
+#guard spans ("Every event has a cause. So there is something that caused every event. " ++
+    "If something caused every event, it existed before anything else. " ++
+    "Therefore something existed before anything else.") = [(0, 6), (6, 15), (15, 27), (27, 34)]
+-- Words after the last end mark are a sentence too, and so is a text with no end mark.
+#guard spans "It ends. Then more" = [(0, 3), (3, 5)]
+#guard spans "A heading with no stop" = [(0, 5)]
+#guard spans "" = []
+
+/-! ## A full stop after an abbreviation or a single letter does not end a sentence -/
+
+#guard spans "Dr. Smith agrees. He left." = [(0, 5), (5, 8)]
+#guard spans "See e.g. Smith. He agrees." = [(0, 7), (7, 10)]
+#guard spans "J. S. Mill wrote it." = [(0, 8)]
+-- The word `I` can end a sentence.
+#guard spans "So do I. He left." = [(0, 4), (4, 7)]
+#guard spans "Compare cf. Kant and others, etc. and so on." = [(0, 13)]
+-- A number with a decimal point is one token.
+#guard spans "It costs 3.5 units. Then less." = [(0, 5), (5, 8)]
+-- The cost of the rule: an abbreviation at the end of a sentence hides the end.
+#guard spans "We saw cats etc. Then we left." = [(0, 9)]
+
+/-! ## An end mark before a word in lower case does not end a sentence -/
+
+#guard spans "Well... maybe. Yes." = [(0, 4), (4, 6)]
+#guard spans "\"Why?\" he asked. Nobody knew." = [(0, 7), (7, 10)]
+#guard spans "He said no! and left." = [(0, 7)]
+-- An ellipsis before a capital letter ends a sentence.
+#guard spans "Well... Maybe." = [(0, 2), (2, 4)]
+
+/-! ## Closing quotation marks and brackets stay with their sentence -/
+
+#guard spans "He asked \"Why?\" Then he left." = [(0, 6), (6, 10)]
+#guard spans "(See above.) Next one." = [(0, 5), (5, 8)]
+#guard spans "She said “no.” He agreed." = [(0, 6), (6, 9)]
+
+/-! ## The sentences cover the words -/
+
+#guard ["Every event has a cause. So there is something.", "Dr. Smith agrees. He left.",
+        "\"Why?\" he asked. Nobody knew.", "A heading with no stop", "..."].all fun text =>
+  let all := spans text
+  let count := (words (tokenize text.toList)).length
+  (all.head?.map (·.1)).getD 0 = 0 &&
+  (all.getLast?.map (·.2)).getD 0 = count &&
+  (all.zip (all.drop 1)).all fun (first, second) => first.2 = second.1
+
+/-! ## The kernel evaluates the splitter -/
+
+example : (sentences (fun _ => false) (words (tokenize "It is. So be.".toList))).map (·.stop) =
+    [3, 6] := by
+  decide +kernel
+
+end BarocoTest.Source.Sentence

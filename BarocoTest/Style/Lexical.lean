@@ -25,6 +25,17 @@ def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
 def hits (rule : Rule) (text : String) : List (String × Nat × Nat) :=
   (rule.detect (doc text)).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop)
 
+/-! ## The document: paragraphs with words and sentences -/
+
+/-- The sentences of each paragraph of a text, with the abbreviation `dr`. -/
+def sentenceSpans (text : String) : List (List (Nat × Nat)) :=
+  (Doc.of (segment text.toList) { classes := [("abbreviation", ["dr"])] }).paras.map fun para =>
+    para.sentences.map fun span => (span.start, span.stop)
+
+#guard sentenceSpans "Dr. Smith agrees. He left.\n\nOne more." = [[(0, 5), (5, 8)], [(0, 3)]]
+-- With no abbreviation class, the full stop after `Dr` ends a sentence.
+#guard ((doc "Dr. Smith agrees.").paras.map fun para => para.sentences.length) = [2]
+
 /-! ## The lexical detector: each word whose form is in a class -/
 
 #guard (lexical "stock" (doc "We delve into robust claims.")).map (fun hit =>
