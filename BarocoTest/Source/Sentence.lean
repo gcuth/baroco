@@ -56,6 +56,12 @@ def spans (text : String) : List (Nat × Nat) :=
 #guard spans "(See above.) Next one." = [(0, 5), (5, 8)]
 #guard spans "She said “no.” He agreed." = [(0, 6), (6, 9)]
 
+-- A straight quotation mark after an end mark closes the sentence only if a quotation is
+-- open in it. If not, the mark opens the next sentence.
+#guard spans "It is so. \"Why?\" Yes, it is." = [(0, 4), (4, 8), (8, 13)]
+#guard spans "He said \"no.\" \"Why?\" she asked." = [(0, 6), (6, 13)]
+#guard spans "\"One.\" \"Two.\" Three." = [(0, 4), (4, 8), (8, 10)]
+
 /-! ## End marks that follow each other end one sentence -/
 
 #guard spans "Really?! Yes." = [(0, 3), (3, 5)]

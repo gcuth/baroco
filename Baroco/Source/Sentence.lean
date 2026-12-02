@@ -12,7 +12,8 @@ exceptions. A full stop after an abbreviation or after a single letter other
 than `I` does not end a sentence. No end mark ends a sentence before a word in
 lower case or before `,`, `;` or `:`. Closing quotation marks, closing
 brackets and more end marks after an end mark stay with the sentence, so `?!`
-ends one sentence.
+ends one sentence. The straight quotation mark `"` closes a sentence only if
+the sentence has an open quotation; if not, it opens the next sentence.
 
 The split is a heuristic, and a wrong split is possible. For example, an
 abbreviation at the end of a sentence hides the end.
@@ -59,27 +60,36 @@ def endsSentence (isAbbreviation : String → Bool) (before : Option String) (fo
   !(form == "." && before.any fun word => isAbbreviation (formKey word) || isInitial word) &&
   ((after.dropWhile joinsEnd).head?.all canStart)
 
+/-- The straight quotation mark. It opens a quotation and it closes one. -/
+def straightQuote : String := "\""
+
 /--
 The sentences of some words from the word number `index` on.
 
 `start` is the number of the first word of the current sentence, `before` is
 the form of the word before `index`, and `ended` says that an end mark closed
 the current sentence, so that only closing marks and end marks can still join
-it.
+it. `quoted` says that the current sentence has a straight quotation mark with
+no partner: only then does the next straight quotation mark close the
+sentence. If not, the mark opens the next sentence.
 -/
 private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
-    (before : Option String) (ended : Bool) : List String → List Span
+    (before : Option String) (ended quoted : Bool) : List String → List Span
   | [] => if start < index then [⟨start, index⟩] else []
   | form :: rest =>
     let ends := endsSentence isAbbreviation before form rest
-    if ended && !joinsEnd form then
-      ⟨start, index⟩ :: sentencesFrom isAbbreviation index (index + 1) (some form) ends rest
+    let isQuote := form == straightQuote
+    let joins := if isQuote then quoted else joinsEnd form
+    if ended && !joins then
+      ⟨start, index⟩ ::
+        sentencesFrom isAbbreviation index (index + 1) (some form) ends isQuote rest
     else
-      sentencesFrom isAbbreviation start (index + 1) (some form) (ended || ends) rest
+      sentencesFrom isAbbreviation start (index + 1) (some form) (ended || ends)
+        (quoted != isQuote) rest
 
 /-- The provisional sentences of the words of a paragraph: spans that cover the words in
 order. `isAbbreviation` says whether the key of a form is an abbreviation. -/
 def sentences (isAbbreviation : String → Bool) (words : List Word) : List Span :=
-  sentencesFrom isAbbreviation 0 0 none false (words.map (·.form))
+  sentencesFrom isAbbreviation 0 0 none false false (words.map (·.form))
 
 end Baroco.Source
