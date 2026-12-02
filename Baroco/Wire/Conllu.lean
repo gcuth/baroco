@@ -1,3 +1,5 @@
+import Baroco.Syntax.Row
+
 /-!
 # CoNLL-U text
 
@@ -7,10 +9,11 @@ sentence, and the ids of the words start again at 1 in each sentence. A line
 that starts with `#` is a comment. A range line, such as `2-3`, gives the form
 of a token that is two words, such as `doesn't`.
 
-This module reads the text into raw rows: the columns as text, with the
-numbers of the columns ID and HEAD. It does not know the words of the
-paragraph or the lists of Universal Dependencies; the checks of the syntax
-layer compare the rows with them. A fault of the form names its line, and the
+This module reads the text into raw rows (`Baroco/Syntax/Row.lean`): the
+columns as text, with the numbers of the columns ID and HEAD and with the
+features of the column FEATS. It does not know the words of the paragraph or
+the lists of parts of speech and of relations; the checks of the syntax layer
+compare the rows with them. A fault of the form names its line, and the
 reader gives each line with a fault.
 
 A reader of a text can give a second analysis for a word in the column MISC:
@@ -19,57 +22,7 @@ A reader of a text can give a second analysis for a word in the column MISC:
 
 namespace Baroco.Wire
 
-/-- A second analysis of a word: another head and another relation. -/
-structure RawAlt where
-  /-- The id of the head in the sentence, or 0 for the root. -/
-  head : Nat
-  /-- The label of the relation. -/
-  relation : String
-  /-- Is the analysis live: could a careful reader take it? If not, it is remote. -/
-  live : Bool
-  deriving DecidableEq, Repr
-
-/-- A row of a file: one word of a sentence, with its columns as text. -/
-structure RawRow where
-  /-- The number of the line in the text. The first line has the number 1. -/
-  line : Nat
-  /-- The id of the word in its sentence. The first word has the id 1. -/
-  id : Nat
-  /-- The column FORM. -/
-  form : String
-  /-- The column LEMMA. -/
-  lemma : String
-  /-- The column UPOS. -/
-  upos : String
-  /-- The column FEATS. -/
-  feats : String
-  /-- The column HEAD: the id of the head in the sentence, or 0 for the root. -/
-  head : Nat
-  /-- The column DEPREL. -/
-  deprel : String
-  /-- The alternatives of the column MISC. -/
-  alts : List RawAlt
-  deriving DecidableEq, Repr
-
-/-- A range line: a token that is the words with the ids `first` to `last`. -/
-structure RawRange where
-  /-- The number of the line in the text. -/
-  line : Nat
-  /-- The id of the first word. -/
-  first : Nat
-  /-- The id of the last word. -/
-  last : Nat
-  /-- The form of the token. -/
-  form : String
-  deriving DecidableEq, Repr
-
-/-- A sentence of a file. -/
-structure RawSentence where
-  /-- The rows, in order: the ids are 1, 2, and so on. -/
-  rows : List RawRow
-  /-- The range lines. -/
-  ranges : List RawRange
-  deriving DecidableEq, Repr
+open Baroco.Syntax
 
 /-- A fault of the form of a CoNLL-U text. -/
 structure ConlluFault where
@@ -159,15 +112,18 @@ private def readLine (number : Nat) (text : String) : Line :=
       | .word wordId =>
         if form.isEmpty then .fault "The column FORM is empty."
         else if lemma.isEmpty then .fault "The column LEMMA is empty."
-        else match head.toNat?, readAlts misc with
-          | none, _ =>
+        else match head.toNat?, readFeatures feats, readAlts misc with
+          | none, _, _ =>
             .fault <| s!"The head \"{head}\" must be the id of a row of the sentence, or 0 for " ++
               "the root."
-          | _, .error item =>
+          | _, none, _ =>
+            .fault <| s!"The column FEATS \"{feats}\" must be \"_\" or features with \"|\" " ++
+              "between them, such as Tense=Past|VerbForm=Fin, each feature once."
+          | _, _, .error item =>
             .fault <| s!"The alternative \"{item}\" must have the form " ++
               "Alt=<head>:<relation>:<live|remote>."
-          | some headId, .ok alts =>
-            .word { line := number, id := wordId, form, lemma, upos, feats, head := headId,
+          | some headId, some features, .ok alts =>
+            .word { line := number, id := wordId, form, lemma, upos, features, head := headId,
                     deprel, alts }
     | columns =>
       .fault <| s!"The row has {columns.length} column{if columns.length == 1 then "" else "s"}. " ++

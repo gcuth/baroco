@@ -7,6 +7,7 @@ import Baroco.Wire.Conllu
 namespace BarocoTest.Wire.Conllu
 
 open Baroco.Wire
+open Baroco.Syntax
 
 deriving instance DecidableEq for Except
 
@@ -44,10 +45,14 @@ def forms (text : String) : Option (List (List (Nat × String))) :=
 #guard forms example1 =
   some [[(1, "Every"), (2, "event"), (3, "has"), (4, "a"), (5, "cause"), (6, ".")]]
 -- A row has its line, its lemma, its tag, its features, its head and its relation as text.
-#guard ((readConllu example1).toOption.bind fun sentences =>
-    (sentences.head?.bind fun sentence => sentence.rows[2]?).map fun row =>
-      (row.line, row.lemma, row.upos, row.feats, row.head, row.deprel)) =
-  some (4, "have", "VERB", "Mood=Ind|Tense=Pres|VerbForm=Fin", 0, "root")
+/-- The third row of the sentence of the specification. -/
+def third : Option RawRow :=
+  (readConllu example1).toOption.bind fun sentences =>
+    sentences.head?.bind fun sentence => sentence.rows[2]?
+
+#guard third.map (fun row => (row.line, row.lemma, row.upos)) = some (4, "have", "VERB")
+#guard third.map (fun row => (row.head, row.deprel)) = some (0, "root")
+#guard third.map (·.features) = some [("Mood", "Ind"), ("Tense", "Pres"), ("VerbForm", "Fin")]
 
 /-! ## Sentences, comments and line ends -/
 
@@ -135,6 +140,11 @@ def alts (misc : String) : Option (List (Nat × String × Bool)) :=
   [(1, "The column FORM is empty.")]
 #guard faults (row ["1", "One", "", "NOUN", "_", "_", "0", "root", "_", "_"]) =
   [(1, "The column LEMMA is empty.")]
+-- The column FEATS has the form of features.
+#guard faults (row ["1", "One", "one", "NOUN", "_", "Number", "0", "root", "_", "_"]) =
+  [(1, "The column FEATS \"Number\" must be \"_\" or features with \"|\" between them, such " ++
+       "as Tense=Past|VerbForm=Fin, each feature once.")]
+#guard (faults (row ["1", "One", "one", "NOUN", "_", "", "0", "root", "_", "_"])).length = 1
 -- A range starts at the next id, has two ids or more, and each of its ids has a row.
 #guard faults (row ["2-3", "ab", "_", "_", "_", "_", "_", "_", "_", "_"] ++ "\n" ++
     word "1" "a" "0" "root") =

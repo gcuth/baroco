@@ -178,7 +178,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 
 - [x] **M2.1** (v0.47.2) `Syntax/UD.lean` (D34): the 17 UPOS tags, the 37 universal relations, the closed English subtypes, features. An unknown subtype maps to its base relation with a note.
 - [x] **M2.2** (v0.47.3) `Wire/Conllu.lean`: CoNLL-U text to raw rows: ten columns, comments, sentences, range lines, `Alt=<head>:<relation>:<live|remote>` in MISC. Errors name the line.
-- [ ] **M2.3** `Syntax/Row.lean`: typed rows; sentence-local ids to paragraph word ids.
+- [x] **M2.3** (v0.47.4) `Syntax/Row.lean`: typed rows; sentence-local ids to paragraph word ids.
 - [ ] **M2.4** `Syntax/Wf.lean`, errors: `SYN-ECHO` with an edit report (port of the token diff), `SYN-COVER`, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
 - [ ] **M2.5** `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
 - [ ] **M2.6** Ten malformed files, each with the expected check and word id.
