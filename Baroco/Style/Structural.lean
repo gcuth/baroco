@@ -43,10 +43,6 @@ def actorOf (rows : List Row) (clause : Row) : Option Row :=
       (headOf rows clause).getD subject
     else subject
 
-/-- The syntax annotation in force for the paragraph `para`, if it has one. -/
-def Doc.parseOf (doc : Doc) (para : ParaId) : Option Parse :=
-  (doc.paras.find? (·.block.id == para)).bind (·.parse)
-
 /-! ## Doing work -/
 
 /--

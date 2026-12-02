@@ -35,7 +35,7 @@ def docOpen : Wire.Handler := fun request => do
   let run := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of blocks lexicon
+    doc := Doc.of blocks lexicon
     log := Wire.Log.empty } source parts
   let (lines, result) := run.response run.current
   let summary :=

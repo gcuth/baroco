@@ -34,7 +34,7 @@ def styleCheck : Wire.Handler := fun request => do
     packs := ← fields.packs
     only
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
     layer
     log := ← fields.log }
   let (lines, result) := run.response run.current

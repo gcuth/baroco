@@ -73,7 +73,7 @@ def docRevise : Wire.Handler := fun request => do
   let checked := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of blocks lexicon (Wire.parsesOf layer)
+    doc := Doc.of blocks lexicon (Wire.parsesOf layer)
     layer
     log := ← fields.log } source alignment.parts
   let found := checked.current

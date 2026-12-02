@@ -1,7 +1,7 @@
 import Baroco.Style.Pack
 
 /-!
-# Tests for the syntax annotation in force in a document (`Baroco.Style.Rule`)
+# Tests for the rules on a document with a syntax annotation in force (`Baroco.Style.Rule`)
 -/
 
 namespace BarocoTest.Style.Parse

@@ -33,7 +33,7 @@ def report (version : String) : Wire.Handler := fun request => do
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
     layer
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"

@@ -16,53 +16,22 @@ namespace Baroco.Style
 
 open Baroco.Source
 
-/-- One sentence of a paragraph, with its words. -/
-structure Sentence where
-  /-- The words of the sentence, as a span of the paragraph. -/
-  span : Span
-  /-- The words of the sentence. -/
-  words : List Word
-
-namespace Sentence
-
-/-- The words of a sentence that have a letter or a digit. -/
-def lexical (sentence : Sentence) : List Word := sentence.words.filter Word.isLexical
-
-/-- The number of words of a sentence. A punctuation mark is not a word here. -/
-def length (sentence : Sentence) : Nat := sentence.lexical.length
-
 /-- The key of the first word of a sentence. -/
-def opening (sentence : Sentence) : Option String := sentence.lexical.head?.map (·.key)
+def _root_.Baroco.Sentence.opening (sentence : Sentence) : Option String :=
+  sentence.lexical.head?.map (·.key)
 
 /-- The keys of the first two words of a sentence, if the sentence has two words. -/
-def firstTwo (sentence : Sentence) : Option (String × String) :=
+def _root_.Baroco.Sentence.firstTwo (sentence : Sentence) : Option (String × String) :=
   match sentence.lexical with
   | first :: second :: _ => some (first.key, second.key)
   | _ => none
 
-/-- Does the sentence end in a question mark? The marks that end the sentence are read from
-its last word back: closing quotation marks, closing brackets and end marks. -/
-def isQuestion (sentence : Sentence) : Bool :=
-  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any (·.form == "?")
-
-/-- Does the sentence end in an end mark? Words with no end mark, such as a title, are not
-a sentence for a rule about short sentences. -/
-def hasEnd (sentence : Sentence) : Bool :=
-  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any fun word =>
-    isEndMark word.form
-
 /-- The largest number of words of a short sentence. -/
-def shortLimit : Nat := 8
+def _root_.Baroco.Sentence.shortLimit : Nat := 8
 
 /-- Is the sentence short: does it have a word, and at most `shortLimit` words? -/
-def isShort (sentence : Sentence) : Bool := 0 < sentence.length && sentence.length ≤ shortLimit
-
-end Sentence
-
-/-- The sentences of a paragraph, each with its words. -/
-def Para.sentenceWords (para : Para) : List Sentence :=
-  para.sentences.map fun span =>
-    { span, words := (para.words.drop span.start).take (span.stop - span.start) }
+def _root_.Baroco.Sentence.isShort (sentence : Sentence) : Bool :=
+  0 < sentence.length && sentence.length ≤ Sentence.shortLimit
 
 /-- The maximal runs of sentences that follow each other and have one key. -/
 private def runs {κ : Type} [BEq κ] (key : Sentence → κ) (sentences : List Sentence) :

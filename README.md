@@ -21,6 +21,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | Path | Content |
 |---|---|
 | `Baroco/` | the Lean library: every check |
+| `Baroco/Doc.lean` | the view of a document that the checks share: paragraphs, sentences, and the syntax annotation in force for a paragraph |
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |

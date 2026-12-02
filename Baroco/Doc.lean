@@ -1,0 +1,202 @@
+import Baroco.Lexicon.Lex
+import Baroco.Sort
+import Baroco.Source.Sentence
+import Baroco.Syntax.View
+
+/-!
+# The view of a document
+
+The checks read a document as paragraphs. A paragraph has its block, its
+words and its sentences. The style rules, the obligations and the checks of
+a reading share this view.
+
+A paragraph can have a parse: the syntax annotation of a reader that is in
+force for the paragraph. Its sentences are then the sentences of the
+annotation. Without a parse, they are the provisional sentences: a split by
+end marks and a list of abbreviations, which can be wrong.
+
+A count of words is a count of the words with a letter or a digit.
+-/
+
+namespace Baroco
+
+open Baroco.Source
+
+/-- A parse: the syntax annotation that is in force for a paragraph. -/
+structure Parse where
+  /-- The name of the reader who gave the annotation. -/
+  reader : String
+  /-- The typed rows of the annotation: the row of the word `n` is the item `n`. -/
+  rows : List Syntax.Row
+
+/-- One paragraph, with its words and its sentences. -/
+structure Para where
+  /-- The block. -/
+  block : Block
+  /-- The words of the block. -/
+  words : List Word
+  /-- The sentences of the block: spans that cover the words in order. With a parse, these
+  are the sentences of the annotation. Without one, they are the provisional sentences. -/
+  sentences : List Span
+  /-- The syntax annotation in force for the block, if the block has one. -/
+  parse : Option Parse := none
+  /-- The quoted words of the block: the words between two quotation marks, and each word of
+  a block quotation. A rule does not read them, if the rule does not say otherwise. -/
+  quoted : List Span := []
+  /-- The ids of the rules that the source waives for the block. Such a rule leaves out its
+  hits in the block. -/
+  waived : List String := []
+
+/-- What a check sees of a document. -/
+structure Doc where
+  /-- The paragraphs, in text order. -/
+  paras : List Para
+  /-- The lexicon. -/
+  lexicon : Lexicon
+
+/-- The name of the class of the lexicon that holds the abbreviations. A full stop after
+one of them does not end a sentence. -/
+def abbreviationClass : String := "abbreviation"
+
+/--
+The quoted words of some words: for each pair of quotation marks, the words
+between them. `opened` is the number of the mark that is open.
+
+A quotation mark is the straight double mark, which opens and closes, or one
+of the two curly double marks. A mark with no partner quotes nothing, so that
+a missing mark does not hide the rest of a paragraph. A single quotation mark
+is not read as a mark of a quotation, because it can be an apostrophe.
+-/
+private def quotedFrom (opened : Option Nat) : List Word → List Span
+  | [] => []
+  | word :: rest =>
+    match opened with
+    | none =>
+      quotedFrom (if word.form == "\"" || word.form == "“" then some word.index else none) rest
+    | some first =>
+      if word.form == "\"" || word.form == "”" then
+        ⟨first + 1, word.index⟩ :: quotedFrom none rest
+      else quotedFrom opened rest
+
+/-- The provisional sentences of a block: the split at the end marks, for a paragraph with no
+syntax annotation in force. -/
+private def provisional (lexicon : Lexicon) (block : Block) (words : List Word) : List Span :=
+  sentences (lexicon.has abbreviationClass) words (standIns block words)
+
+/-- The document for some blocks and a lexicon. `parses` holds the syntax annotation in
+force for each block that has one. -/
+def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × Parse) := []) :
+    Doc :=
+  { paras := blocks.map fun block =>
+      let words := block.words
+      let parse := parses.lookup block.id
+      { block, words, parse
+        sentences := match parse with
+          | some found => Syntax.sentenceSpans found.rows
+          | none => provisional lexicon block words
+        quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
+    lexicon }
+
+/-- The document without its syntax annotations: each paragraph has no parse, and its
+sentences are the provisional sentences. -/
+def Doc.plain (doc : Doc) : Doc :=
+  { doc with paras := doc.paras.map fun para =>
+      { para with parse := none, sentences := provisional doc.lexicon para.block para.words } }
+
+/-- The row of the word with the number `word` in the syntax annotation in force for the
+paragraph, if the paragraph has one. -/
+def Para.rowOf (para : Para) (word : Nat) : Option Syntax.Row :=
+  para.parse.bind fun found => Syntax.rowAt found.rows word
+
+/-- The reader of the syntax annotation in force for a paragraph. -/
+def Doc.readerOf (doc : Doc) (para : ParaId) : Option String :=
+  (doc.paras.find? (·.block.id == para)).bind fun found => found.parse.map (·.reader)
+
+/-- The readers with a syntax annotation in force in the document, in the order of their
+names. -/
+def Doc.readers (doc : Doc) : List String :=
+  sortBy (· < ·) ((doc.paras.filterMap fun para => para.parse.map (·.reader)).eraseDups)
+
+/-- The document with the waivers of the source. Each waiver is the id of a rule and the
+block for which the source waives the rule. -/
+def Doc.waiving (doc : Doc) (waivers : List (String × ParaId)) : Doc :=
+  { doc with paras := doc.paras.map fun para =>
+      { para with waived := (waivers.filter (·.2 == para.block.id)).map (·.1) } }
+
+/-- Does the source waive the rule with the id `rule` for the block `para`? -/
+def Doc.waives (doc : Doc) (rule : String) (para : ParaId) : Bool :=
+  doc.paras.any fun item => item.block.id == para && item.waived.contains rule
+
+/-- The blocks of a document, in text order. -/
+def Doc.blocks (doc : Doc) : List Block := doc.paras.map (·.block)
+
+/-- The number of words of a document. A punctuation mark is not a word here. -/
+def Doc.wordCount (doc : Doc) : Nat :=
+  (doc.paras.map fun para => Source.wordCount para.words).sum
+
+/-- The number of words of the paragraphs that have a syntax annotation in force. A
+punctuation mark is not a word here. -/
+def Doc.parsedWordCount (doc : Doc) : Nat :=
+  ((doc.paras.filter (·.parse.isSome)).map fun para => Source.wordCount para.words).sum
+
+/-- The number of clauses of the paragraphs that have a syntax annotation in force. -/
+def Doc.clauseCount (doc : Doc) : Nat :=
+  (doc.paras.map fun para =>
+    ((para.parse.map fun parse => (Syntax.clauseHeads parse.rows).length).getD 0)).sum
+
+/-- The analyses of a paragraph that its reader gave as live alternatives: for each live
+alternative of each word, the word, and the rows with the alternative in the place of the
+head and the relation of the word. The validation of an annotation makes sure that these
+rows are a tree with one root for each sentence. -/
+def Parse.alternatives (parse : Parse) : List (Syntax.Row × List Syntax.Row) :=
+  parse.rows.flatMap fun row =>
+    (row.alts.filter (·.live)).map fun alt =>
+      (row, parse.rows.map fun other =>
+        if other.word == row.word then { other with head := alt.head, relation := alt.relation }
+        else other)
+
+/-- The syntax annotation in force for the paragraph `para`, if it has one. -/
+def Doc.parseOf (doc : Doc) (para : ParaId) : Option Parse :=
+  (doc.paras.find? (·.block.id == para)).bind (·.parse)
+
+/-- Are the words `span` of the paragraph `para` all quoted: inside one quotation of the
+paragraph? -/
+def Doc.isQuoted (doc : Doc) (para : ParaId) (span : Span) : Bool :=
+  doc.paras.any fun item =>
+    item.block.id == para && item.quoted.any fun quotation =>
+      quotation.start ≤ span.start && span.stop ≤ quotation.stop
+
+/-- One sentence of a paragraph, with its words. -/
+structure Sentence where
+  /-- The words of the sentence, as a span of the paragraph. -/
+  span : Span
+  /-- The words of the sentence. -/
+  words : List Word
+
+namespace Sentence
+
+/-- The words of a sentence that have a letter or a digit. -/
+def lexical (sentence : Sentence) : List Word := sentence.words.filter Word.isLexical
+
+/-- The number of words of a sentence. A punctuation mark is not a word here. -/
+def length (sentence : Sentence) : Nat := sentence.lexical.length
+
+/-- Does the sentence end in a question mark? The marks that end the sentence are read from
+its last word back: closing quotation marks, closing brackets and end marks. -/
+def isQuestion (sentence : Sentence) : Bool :=
+  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any (·.form == "?")
+
+/-- Does the sentence end in an end mark? Words with no end mark, such as a title, are not
+a sentence for a rule about short sentences. -/
+def hasEnd (sentence : Sentence) : Bool :=
+  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any fun word =>
+    isEndMark word.form
+
+end Sentence
+
+/-- The sentences of a paragraph, each with its words. -/
+def Para.sentenceWords (para : Para) : List Sentence :=
+  para.sentences.map fun span =>
+    { span, words := (para.words.drop span.start).take (span.stop - span.start) }
+
+end Baroco

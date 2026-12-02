@@ -228,6 +228,7 @@ Accept (§18): the M3 threshold; a blind reader started from the kit completes a
 
 - [x] **M3.1** (v0.65.0) `lexicon/triggers.json` (appendix B) and `Lexicon/Trigger.lean`: trigger forms for each kind, multiword triggers, `narrow` forms.
 - [x] **M3.2** (v0.65.1) `Oblig/Kind.lean`: the obligation record, the kinds, the answer type and the closed `na` reasons of each kind.
+- [x] **M3.2a** (v0.65.2) The view of a document that the checks share (`Baroco/Doc.lean`): paragraphs, sentences and parses move out of the style module, so that the obligations and the readings do not depend on the style rules.
 - [ ] **M3.3** `Oblig/Gen.lean`: `UNIT`, `QUEST`, `REF`.
 - [ ] **M3.4** `Oblig/Gen.lean`: `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`; count of `narrow` forms that raised nothing (P2).
 - [ ] **M3.5** Obligations with L2: `UNIT` for each clause head; `that` and `one` by tag.

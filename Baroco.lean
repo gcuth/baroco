@@ -11,6 +11,7 @@ import Baroco.Command.SyntaxPut
 import Baroco.Command.Version
 import Baroco.Command.Words
 import Baroco.Counted
+import Baroco.Doc
 import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
 import Baroco.Lexicon.Trigger

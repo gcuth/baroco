@@ -11,6 +11,7 @@ that did not run.
 
 namespace BarocoTest.Report.Render
 
+open Baroco
 open Baroco.Source
 open Baroco.Style
 open Baroco.Report
