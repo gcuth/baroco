@@ -144,23 +144,29 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 
 A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget: the budget permits the first hits of the text. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
 
-| Rule | Title | Pack | Needs | Severity | Budget | Detection |
-|---|---|---|---|---|---|---|
-| `STY-W01` | Emphasis adverb | `tropes` | words | ban | none | class `emphasis-adverb` |
-| `STY-W02` | Stock vocabulary | `tropes` | words | ban | none | class `stock` |
-| `STY-W03` | Grand noun | `tropes` | words | ban | none | class `grand-noun`, without the words with the register `technical` |
-| `STY-W05` | Force word | `tropes` | words | ban | none | class `force-word`, without the words with the register `technical` |
-| `STY-W07` | Sincerity marker | `tropes` | words | ban | none | class `sincerity` |
-| `STY-W08` | Intensifiers | `tropes` | words | warn | 1 for each 200 words | class `intensifier` |
-| `STY-S06` | Filler transition | `tropes` | words | ban | none | class `throat` |
-| `STY-T01` | False suspense | `tropes` | words | ban | none | class `suspense` |
-| `STY-T02` | Classroom frame | `tropes` | words | ban | none | class `classroom` |
-| `STY-T03` | Analogy frame | `tropes` | words | warn | none | class `analogy` |
-| `STY-T04` | Invitation to imagine | `tropes` | words | ban | none | class `imagine` |
-| `STY-T09` | Hype or filler | `tropes` | words | ban | none | classes `hype` and `filler` |
-| `STY-T10` | Staged candour | `tropes` | words | warn | none | class `candour` |
-| `STY-C01` | Announced conclusion | `tropes` | words | ban | none | class `conclusion` |
-| `STY-F01` | Em dashes | `format` | words | ban | 2 for each document | class `em-dash` |
+| Rule | Title | Pack | Needs | Refined by | Severity | Budget | Detection on words |
+|---|---|---|---|---|---|---|---|
+| `STY-W01` | Emphasis adverb | `tropes` | words | none | ban | none | class `emphasis-adverb` |
+| `STY-W02` | Stock vocabulary | `tropes` | words | none | ban | none | class `stock` |
+| `STY-W03` | Grand noun | `tropes` | words | none | ban | none | class `grand-noun`, without the words with the register `technical` |
+| `STY-W04` | Doing work | `tropes` | words | syntax | ban | none | a form of `do` (class `do`), then at most three words, then `work`; a word between is not a punctuation mark, not a form of `not` (class `not`) and not a form of `do` |
+| `STY-W05` | Force word | `tropes` | words | none | ban | none | class `force-word`, without the words with the register `technical` |
+| `STY-W06` | Copula substitute | `tropes` | words | syntax | ban | none | class `copula-substitute` |
+| `STY-W07` | Sincerity marker | `tropes` | words | none | ban | none | class `sincerity` |
+| `STY-W08` | Intensifiers | `tropes` | words | none | warn | 1 for each 200 words | class `intensifier` |
+| `STY-S06` | Filler transition | `tropes` | words | none | ban | none | class `throat` |
+| `STY-T01` | False suspense | `tropes` | words | none | ban | none | class `suspense` |
+| `STY-T02` | Classroom frame | `tropes` | words | none | ban | none | class `classroom` |
+| `STY-T03` | Analogy frame | `tropes` | words | none | warn | none | class `analogy` |
+| `STY-T04` | Invitation to imagine | `tropes` | words | none | ban | none | class `imagine` |
+| `STY-T05` | Asserted obviousness | `tropes` | words | reading | warn | none | class `obvious` |
+| `STY-T06` | Inflated stakes | `tropes` | words | syntax | ban | none | a word of the class `significance` directly before a word of the class `vague`, or a word of the class `scope` directly before a word of the class `trend` |
+| `STY-T09` | Hype or filler | `tropes` | words | none | ban | none | classes `hype` and `filler` |
+| `STY-T10` | Staged candour | `tropes` | words | none | warn | none | class `candour` |
+| `STY-C01` | Announced conclusion | `tropes` | words | none | ban | none | class `conclusion` |
+| `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
+
+Some rules of the specification list more than one layer. Such a rule runs when the layers that it needs are present, and each other layer refines its result: the column "Refined by" names it. This build has only the layer of words, so such a rule gives an approximation. For example, `STY-W04` cannot see that the subject of `do` is a person. Each response names the absent layers in the field `without` of the rule, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.`, and the report says `run without the layer syntax`.
 
 The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.
 

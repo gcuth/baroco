@@ -122,10 +122,28 @@
         "status": "run"
       },
       {
+        "id": "STY-W04",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
         "id": "STY-W05",
         "title": "Force word",
         "severity": "ban",
         "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
       },
       {
         "id": "STY-W07",
@@ -172,6 +190,24 @@
         "title": "Invitation to imagine",
         "severity": "ban",
         "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-T06",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
       },
       {
         "id": "STY-T09",

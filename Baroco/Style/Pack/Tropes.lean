@@ -1,4 +1,5 @@
 import Baroco.Style.Lexical
+import Baroco.Style.Pattern
 
 /-!
 # The pack `tropes`
@@ -30,12 +31,24 @@ def styW03 : Rule :=
     "Name the thing itself. If the word is a term of the field, register it as technical."
     (lexicalNonTechnical "grand-noun")
 
+/-- `STY-W04`: "doing work". On words, the rule finds a form of `do`, at most three words
+and `work`. A syntax annotation limits it to a subject that is not a person. -/
+def styW04 : Rule :=
+  { banned "STY-W04" "Doing work" "Say what the thing does." doingWork with refines := [.syntax] }
+
 /-- `STY-W05`: force words. A word that the lexicon registers as `technical` is exempt. -/
 def styW05 : Rule :=
   banned "STY-W05" "Force word"
     ("Say what one claim does to the other. If the word is a term of the field, register it " ++
      "as technical.")
     (lexicalNonTechnical "force-word")
+
+/-- `STY-W06`: copula substitutes. On words, the rule finds the members of the class
+`copula-substitute`, such as `serves as`. A syntax annotation adds `mark` and `represent`
+with a predicate noun phrase. -/
+def styW06 : Rule :=
+  { banned "STY-W06" "Copula substitute" "Use a form of \"be\"." (lexical "copula-substitute")
+    with refines := [.syntax] }
 
 /-- `STY-W07`: sincerity markers. -/
 def styW07 : Rule :=
@@ -76,6 +89,19 @@ def styT03 : Rule :=
 def styT04 : Rule :=
   banned "STY-T04" "Invitation to imagine" "State the case as a supposition." (lexical "imagine")
 
+/-- `STY-T05`: asserted obviousness. On words, each member of the class `obvious` gives a
+warning. A reading makes the hit a ban when nobody holds the claim. -/
+def styT05 : Rule :=
+  { warned "STY-T05" "Asserted obviousness" "Remove the word, or give the reason."
+      (lexical "obvious") with refines := [.reading] }
+
+/-- `STY-T06`: inflated stakes. On words, the rule finds a word of the class `significance`
+directly before a word of the class `vague`, and a word of the class `scope` directly before
+a word of the class `trend`. A syntax annotation finds the modifier of the noun. -/
+def styT06 : Rule :=
+  { banned "STY-T06" "Inflated stakes" "State the fact that makes the thing important."
+      (adjacent [("significance", "vague"), ("scope", "trend")]) with refines := [.syntax] }
+
 /-- `STY-T09`: hype and filler. -/
 def styT09 : Rule :=
   banned "STY-T09" "Hype or filler" "Remove the words, or give the fact that they stand for."
@@ -92,7 +118,7 @@ def styC01 : Rule :=
 
 /-- The rules of the pack `tropes`, in the order of the specification, appendix A. -/
 def tropes : List Rule :=
-  [styW01, styW02, styW03, styW05, styW07, styW08, styS06, styT01, styT02, styT03, styT04,
-   styT09, styT10, styC01]
+  [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS06, styT01, styT02,
+   styT03, styT04, styT05, styT06, styT09, styT10, styC01]
 
 end Baroco.Style.Pack

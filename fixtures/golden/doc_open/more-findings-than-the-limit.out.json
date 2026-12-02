@@ -7,7 +7,7 @@
       "words": 31
     }
   ],
-  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 15 rules.\nF-0001 STY-W02 error p01 [0, 1): Stock vocabulary: \"delve\" (class stock).\nF-0002 STY-W02 error p01 [1, 2): Stock vocabulary: \"delve\" (class stock).\nF-0003 STY-W02 error p01 [2, 3): Stock vocabulary: \"delve\" (class stock).\nF-0004 STY-W02 error p01 [3, 4): Stock vocabulary: \"delve\" (class stock).\nF-0005 STY-W02 error p01 [4, 5): Stock vocabulary: \"delve\" (class stock).\nF-0006 STY-W02 error p01 [5, 6): Stock vocabulary: \"delve\" (class stock).\nF-0007 STY-W02 error p01 [6, 7): Stock vocabulary: \"delve\" (class stock).\nF-0008 STY-W02 error p01 [7, 8): Stock vocabulary: \"delve\" (class stock).\nF-0009 STY-W02 error p01 [8, 9): Stock vocabulary: \"delve\" (class stock).\nF-0010 STY-W02 error p01 [9, 10): Stock vocabulary: \"delve\" (class stock).\nF-0011 STY-W02 error p01 [10, 11): Stock vocabulary: \"delve\" (class stock).\nF-0012 STY-W02 error p01 [11, 12): Stock vocabulary: \"delve\" (class stock).\nF-0013 STY-W02 error p01 [12, 13): Stock vocabulary: \"delve\" (class stock).\nF-0014 STY-W02 error p01 [13, 14): Stock vocabulary: \"delve\" (class stock).\nF-0015 STY-W02 error p01 [14, 15): Stock vocabulary: \"delve\" (class stock).\nF-0016 STY-W02 error p01 [15, 16): Stock vocabulary: \"delve\" (class stock).\nF-0017 STY-W02 error p01 [16, 17): Stock vocabulary: \"delve\" (class stock).\nF-0018 STY-W02 error p01 [17, 18): Stock vocabulary: \"delve\" (class stock).\nF-0019 STY-W02 error p01 [18, 19): Stock vocabulary: \"delve\" (class stock).\nF-0020 STY-W02 error p01 [19, 20): Stock vocabulary: \"delve\" (class stock).\nF-0021 STY-W02 error p01 [20, 21): Stock vocabulary: \"delve\" (class stock).\nF-0022 STY-W02 error p01 [21, 22): Stock vocabulary: \"delve\" (class stock).\nF-0023 STY-W02 error p01 [22, 23): Stock vocabulary: \"delve\" (class stock).\nF-0024 STY-W02 error p01 [23, 24): Stock vocabulary: \"delve\" (class stock).\nF-0025 STY-W02 error p01 [24, 25): Stock vocabulary: \"delve\" (class stock).\nF-0026 STY-W02 error p01 [25, 26): Stock vocabulary: \"delve\" (class stock).\nF-0027 STY-W02 error p01 [26, 27): Stock vocabulary: \"delve\" (class stock).\nF-0028 STY-W02 error p01 [27, 28): Stock vocabulary: \"delve\" (class stock).\nF-0029 STY-W02 error p01 [28, 29): Stock vocabulary: \"delve\" (class stock).\nF-0030 STY-W02 error p01 [29, 30): Stock vocabulary: \"delve\" (class stock).\n... and 1 more finding. Call report for all findings.",
+  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 19 rules.\nF-0001 STY-W02 error p01 [0, 1): Stock vocabulary: \"delve\" (class stock).\nF-0002 STY-W02 error p01 [1, 2): Stock vocabulary: \"delve\" (class stock).\nF-0003 STY-W02 error p01 [2, 3): Stock vocabulary: \"delve\" (class stock).\nF-0004 STY-W02 error p01 [3, 4): Stock vocabulary: \"delve\" (class stock).\nF-0005 STY-W02 error p01 [4, 5): Stock vocabulary: \"delve\" (class stock).\nF-0006 STY-W02 error p01 [5, 6): Stock vocabulary: \"delve\" (class stock).\nF-0007 STY-W02 error p01 [6, 7): Stock vocabulary: \"delve\" (class stock).\nF-0008 STY-W02 error p01 [7, 8): Stock vocabulary: \"delve\" (class stock).\nF-0009 STY-W02 error p01 [8, 9): Stock vocabulary: \"delve\" (class stock).\nF-0010 STY-W02 error p01 [9, 10): Stock vocabulary: \"delve\" (class stock).\nF-0011 STY-W02 error p01 [10, 11): Stock vocabulary: \"delve\" (class stock).\nF-0012 STY-W02 error p01 [11, 12): Stock vocabulary: \"delve\" (class stock).\nF-0013 STY-W02 error p01 [12, 13): Stock vocabulary: \"delve\" (class stock).\nF-0014 STY-W02 error p01 [13, 14): Stock vocabulary: \"delve\" (class stock).\nF-0015 STY-W02 error p01 [14, 15): Stock vocabulary: \"delve\" (class stock).\nF-0016 STY-W02 error p01 [15, 16): Stock vocabulary: \"delve\" (class stock).\nF-0017 STY-W02 error p01 [16, 17): Stock vocabulary: \"delve\" (class stock).\nF-0018 STY-W02 error p01 [17, 18): Stock vocabulary: \"delve\" (class stock).\nF-0019 STY-W02 error p01 [18, 19): Stock vocabulary: \"delve\" (class stock).\nF-0020 STY-W02 error p01 [19, 20): Stock vocabulary: \"delve\" (class stock).\nF-0021 STY-W02 error p01 [20, 21): Stock vocabulary: \"delve\" (class stock).\nF-0022 STY-W02 error p01 [21, 22): Stock vocabulary: \"delve\" (class stock).\nF-0023 STY-W02 error p01 [22, 23): Stock vocabulary: \"delve\" (class stock).\nF-0024 STY-W02 error p01 [23, 24): Stock vocabulary: \"delve\" (class stock).\nF-0025 STY-W02 error p01 [24, 25): Stock vocabulary: \"delve\" (class stock).\nF-0026 STY-W02 error p01 [25, 26): Stock vocabulary: \"delve\" (class stock).\nF-0027 STY-W02 error p01 [26, 27): Stock vocabulary: \"delve\" (class stock).\nF-0028 STY-W02 error p01 [27, 28): Stock vocabulary: \"delve\" (class stock).\nF-0029 STY-W02 error p01 [28, 29): Stock vocabulary: \"delve\" (class stock).\nF-0030 STY-W02 error p01 [29, 30): Stock vocabulary: \"delve\" (class stock).\n... and 1 more finding. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -1862,10 +1862,28 @@
       "status": "run"
     },
     {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
       "id": "STY-W05",
       "title": "Force word",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-W07",
@@ -1912,6 +1930,24 @@
       "title": "Invitation to imagine",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-T09",

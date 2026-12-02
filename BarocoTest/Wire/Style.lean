@@ -18,6 +18,10 @@ def needsSyntax : Rule :=
   { id := "STY-S10", title := "Agentless passives", needs := [.words, .syntax], severity := .warn,
     repairs := [], detect := fun _ => [] }
 
+/-- A rule that runs on words, and that a syntax annotation and a reading refine. -/
+def refined : Rule :=
+  { Pack.styW02 with id := "STY-W04", title := "Doing work", refines := [.syntax, .reading] }
+
 /-- The rules of the tests: one that runs and one that does not. -/
 def rules : List Rule := [Pack.styW02, needsSyntax]
 
@@ -41,6 +45,13 @@ def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
 #guard ((run "a").ruleJson needsSyntax).compress =
   "{\"id\":\"STY-S10\",\"needs\":\"syntax\",\"severity\":\"warn\",\"status\":\"not-run\"," ++
   "\"title\":\"Agentless passives\"}"
+-- A rule that ran names the layers that refine it and that are absent.
+#guard ((run "a").ruleJson refined).compress =
+  "{\"id\":\"STY-W04\",\"severity\":\"ban\",\"status\":\"run\",\"title\":\"Doing work\"," ++
+  "\"without\":[\"syntax\",\"reading\"]}"
+#guard (run "a").stateOf Pack.styW02 = .ran [] && (run "a").stateOf needsSyntax = .notRun .syntax
+#guard (run "a").stateOf refined = .ran [.syntax, .reading]
+#guard (run "a" (settings := [("STY-W04", { off := some true })])).stateOf refined = .off
 -- A rule with a budget shows its budget.
 #guard ((run "a").ruleJson Pack.styW08).compress =
   "{\"budget\":{\"limit\":1,\"per\":200},\"id\":\"STY-W08\",\"severity\":\"warn\"," ++
@@ -63,18 +74,27 @@ def settings : Settings :=
   ["Style: 1 finding from 1 rule.",
    "F-0001 STY-W02 note p01 [2, 3): Stock vocabulary: \"x\" (class stock). " ++
    "This is hit 2 of 2; the budget is 1 for each document.",
-   "STY-S10 is off."]
+   "Off: STY-S10."]
 -- A rule that is off gives no finding.
 #guard (run "x" (settings := [("STY-W02", { off := some true })])).lines =
-  ["Style: 0 findings from 0 rules.", "STY-W02 is off.",
-   "STY-S10 did not run: it needs the layer syntax."]
+  ["Style: 0 findings from 0 rules.", "Off: STY-W02.",
+   "Not run, because the layer syntax is absent: STY-S10."]
+-- One line names the rules of each state, in the order of the rules.
+#guard (run "a" (settings := [("STY-W08", { off := some true }), ("STY-W02", { off := some true })])
+    (rules := [Pack.styW02, needsSyntax, refined, Pack.styW08, { needsSyntax with id := "STY-S11" },
+               { refined with id := "STY-T05", refines := [.reading] }])).lines =
+  ["Style: 0 findings from 2 rules.",
+   "Off: STY-W02, STY-W08.",
+   "Not run, because the layer syntax is absent: STY-S10, STY-S11.",
+   "Run without the layer syntax: STY-W04.",
+   "Run without the layer reading: STY-W04, STY-T05."]
 
 /-! ## The lines of text -/
 
 #guard (run "a x b").lines =
   ["Style: 1 finding from 1 rule.",
    "F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: \"x\" (class stock).",
-   "STY-S10 did not run: it needs the layer syntax."]
+   "Not run, because the layer syntax is absent: STY-S10."]
 #guard (run "a b" (rules := [Pack.styW02])).lines = ["Style: 0 findings from 1 rule."]
 
 /-- The log after a first run on the text `a x b x`, where the first finding was waived. -/
@@ -121,7 +141,8 @@ def counts (text : String) : Option Nat × Option Nat :=
 #guard counts (xs 75) = (some 75, some 30)
 
 #guard (run (xs 30)).lines.length = 32
-#guard (run (xs 31)).lines.getLast? = some "STY-S10 did not run: it needs the layer syntax."
+#guard (run (xs 31)).lines.getLast? =
+  some "Not run, because the layer syntax is absent: STY-S10."
 #guard (findingsLines (run (xs 31)).entries).getLast? =
   some "... and 1 more finding. Call report for all findings."
 #guard (findingsLines (run (xs 75)).entries).getLast? =

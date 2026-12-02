@@ -157,8 +157,10 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     (block,) = checked.content
     assert isinstance(block, TextContent)
     assert block.text.splitlines() == [
-        "Style: 1 finding from 15 rules.",
+        "Style: 1 finding from 19 rules.",
         'F-0001 STY-W02 error p01 [1, 2): Stock vocabulary: "delve" (class stock).',
+        "Run without the layer syntax: STY-W04, STY-W06, STY-T06.",
+        "Run without the layer reading: STY-T05.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
 

@@ -8,6 +8,10 @@ import Baroco.Source.Sentence
 A style rule is a total function from a document to hits, with a line of
 configuration: its id, its title, the layers that it needs, its severity and
 its repairs. A hit points at the words that break the rule.
+
+Some rules of the specification list more than one layer. Such a rule runs
+when the layers that it needs are present. Each other layer of its list
+refines the result, and a report names the refining layers that were absent.
 -/
 
 namespace Baroco.Style
@@ -26,6 +30,9 @@ inductive Needs where
   /-- The Markdown structure of layer L0. -/
   | markdown
   deriving DecidableEq, Repr
+
+/-- Each layer that a rule can need, in the order of the layers. -/
+def Needs.all : List Needs := [.words, .syntax, .reading, .markdown]
 
 /-- The reaction to a hit of a rule. -/
 inductive Severity where
@@ -135,8 +142,11 @@ structure Rule where
   id : String
   /-- The name of the rule, with a capital letter, such as `Stock vocabulary`. -/
   title : String
-  /-- The layers that the rule needs. -/
+  /-- The layers that the rule needs. Without one of them, the rule does not run. -/
   needs : List Needs
+  /-- The layers that refine the rule: with one of them, the rule gives a narrower or a more
+  complete result. Without it, the rule runs and the report says so. -/
+  refines : List Needs := []
   /-- The reaction to a hit. -/
   severity : Severity
   /-- Ways to repair a hit. -/

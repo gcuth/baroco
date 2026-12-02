@@ -1,0 +1,75 @@
+{
+  "rule": "STY-W06",
+  "cases": [
+    {
+      "name": "serves as",
+      "text": "The example serves as a warning.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "serves as"
+        }
+      ]
+    },
+    {
+      "name": "stands as",
+      "text": "The essay stands as a rebuke.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "stands as"
+        }
+      ]
+    },
+    {
+      "name": "two past forms",
+      "text": "It stood as proof and served as a guide.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "stood as"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            7
+          ],
+          "quote": "served as"
+        }
+      ]
+    },
+    {
+      "name": "a form of be",
+      "text": "The example is a warning.",
+      "hits": []
+    },
+    {
+      "name": "the verb with an object",
+      "text": "The court serves the public.",
+      "hits": []
+    },
+    {
+      "name": "the verb with another preposition",
+      "text": "They stand by the claim.",
+      "hits": []
+    },
+    {
+      "name": "another verb before as",
+      "text": "It works as a guide.",
+      "hits": []
+    }
+  ]
+}

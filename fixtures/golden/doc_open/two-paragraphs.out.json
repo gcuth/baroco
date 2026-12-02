@@ -11,7 +11,7 @@
       "words": 3
     }
   ],
-  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 15 rules.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
+  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 19 rules.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -277,10 +277,28 @@
       "status": "run"
     },
     {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
       "id": "STY-W05",
       "title": "Force word",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-W07",
@@ -327,6 +345,24 @@
       "title": "Invitation to imagine",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-T09",

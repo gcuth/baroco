@@ -7,7 +7,8 @@ import Baroco.Wire.Log
 
 A response that holds style findings also lists the rules, so a reader sees
 which rules ran and which did not run. A rule does not run when a layer that
-it needs is absent.
+it needs is absent. A rule that ran names the layers that refine it and that
+are absent: its result is then an approximation.
 -/
 
 namespace Baroco.Wire
@@ -30,6 +31,21 @@ def missingLayer (rule : Rule) : Option Needs := rule.needs.find? (!presentLayer
 
 /-- The rules that can run: the rules that need no absent layer. -/
 def runnable (rules : List Rule) : List Rule := rules.filter (missingLayer · |>.isNone)
+
+/-- What a style check did with a rule. -/
+inductive RuleState where
+  /-- A setting of the owner turns the rule off. -/
+  | off
+  /-- The rule did not run: the layer `layer` is absent. -/
+  | notRun (layer : Needs)
+  /-- The rule ran. The layers `without` refine the rule and are absent. -/
+  | ran (without : List Needs)
+  deriving DecidableEq, Repr
+
+/-- Layers in words: `layer syntax`, or `layers syntax and reading`. -/
+def layersText : List Needs → String
+  | [layer] => s!"layer {needsName layer}"
+  | layers => s!"layers {" and ".intercalate (layers.map needsName)}"
 
 /--
 A style check: the rules of the executable, the settings of the owner, the
@@ -56,24 +72,41 @@ def ran (run : StyleRun) : List Rule := runnable run.active
 /-- The current findings, each with its id and state from the log. -/
 def entries (run : StyleRun) : List Entry := run.log.record (findings run.ran run.doc)
 
-/-- One rule in a response: its id, its title, its severity, its budget, and whether it
-ran. -/
+/-- What the style check did with a rule. -/
+def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
+  if isOff run.settings rule.id then .off
+  else match missingLayer rule with
+    | some layer => .notRun layer
+    | none => .ran (rule.refines.filter (!presentLayers.contains ·))
+
+/-- One rule in a response: its id, its title, its severity, its budget, and what the style
+check did with it. -/
 def ruleJson (run : StyleRun) (rule : Rule) : Json :=
   let shown := ((configure [rule] run.settings).head?).getD rule
-  let status : List (String × Json) :=
-    if isOff run.settings rule.id then [("status", "off")]
-    else match missingLayer rule with
-      | none => [("status", "run")]
-      | some layer => [("status", "not-run"), ("needs", needsName layer)]
+  let state : List (String × Json) := match run.stateOf rule with
+    | .off => [("status", "off")]
+    | .notRun layer => [("status", "not-run"), ("needs", needsName layer)]
+    | .ran [] => [("status", "run")]
+    | .ran without =>
+      [("status", "run"), ("without", Json.arr (without.map (Json.str ∘ needsName)).toArray)]
   Json.mkObj <|
     [("id", (rule.id : Json)), ("title", rule.title), ("severity", severityName shown.severity)] ++
-    (shown.budget.map fun budget => ("budget", budgetJson budget)).toList ++ status
+    (shown.budget.map fun budget => ("budget", budgetJson budget)).toList ++ state
 
-/-- The line of text for a rule that did not run, and no line for a rule that ran. -/
-def idleLine (run : StyleRun) (rule : Rule) : Option String :=
-  if isOff run.settings rule.id then some s!"{rule.id} is off."
-  else (missingLayer rule).map fun layer =>
-    s!"{rule.id} did not run: it needs the layer {needsName layer}."
+/-- The lines of text about the rules that did not run or that ran without a layer. One line
+names the rules of each state, so the text stays short when the rules are many. -/
+def stateLines (run : StyleRun) : List String :=
+  let line (label : String) (holds : RuleState → Bool) : List String :=
+    match (run.rules.filter fun rule => holds (run.stateOf rule)).map (·.id) with
+    | [] => []
+    | ids => [s!"{label}: {", ".intercalate ids}."]
+  line "Off" (· == .off) ++
+  (Needs.all.flatMap fun layer =>
+    line s!"Not run, because the layer {needsName layer} is absent" (· == .notRun layer)) ++
+  (Needs.all.flatMap fun layer =>
+    line s!"Run without the layer {needsName layer}" fun state => match state with
+      | .ran without => without.contains layer
+      | _ => false)
 
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
@@ -99,6 +132,6 @@ def StyleRun.lines (run : StyleRun) : List String :=
   [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
-  findingsLines entries ++ run.rules.filterMap run.idleLine ++ inactiveLines run.doc.lexicon
+  findingsLines entries ++ run.stateLines ++ inactiveLines run.doc.lexicon
 
 end Baroco.Wire

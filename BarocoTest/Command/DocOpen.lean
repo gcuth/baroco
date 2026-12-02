@@ -42,7 +42,10 @@ def code (fields : String) : Option String :=
 
 -- The summary counts paragraphs and words, in the singular for one, and gives the findings.
 #guard field "\"text\": \"One.\"" "text" =
-  some "Opened doc-7027@v001: 1 paragraph, 1 word.\np01: 1 word\nStyle: 0 findings from 15 rules."
+  some ("Opened doc-7027@v001: 1 paragraph, 1 word.\np01: 1 word\n" ++
+        "Style: 0 findings from 19 rules.\n" ++
+        "Run without the layer syntax: STY-W04, STY-W06, STY-T06.\n" ++
+        "Run without the layer reading: STY-T05.")
 #guard ((response "\"text\": \"We delve.\"").getObjValAs? Nat "findings_total").toOption = some 1
 #guard ((response "\"text\": \"We dig.\"").getObjValAs? Nat "findings_total").toOption = some 0
 

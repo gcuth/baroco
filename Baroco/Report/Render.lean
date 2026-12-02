@@ -103,10 +103,11 @@ def renderMarkdown (report : Content) : String :=
     | [] => ["No finding is about the document as a whole."]
     | entries => entries.map (item report.blocks)
   let checks := report.run.rules.map fun rule =>
-    if isOff report.run.settings rule.id then s!"- {rule.id} ({rule.title}): off."
-    else match missingLayer rule with
-      | none => s!"- {rule.id} ({rule.title}): run."
-      | some layer => s!"- {rule.id} ({rule.title}): not run. It needs the layer {needsName layer}."
+    s!"- {rule.id} ({rule.title}): " ++ match report.run.stateOf rule with
+      | .off => "off."
+      | .notRun layer => s!"not run. It needs the layer {needsName layer}."
+      | .ran [] => "run."
+      | .ran without => s!"run without the {layersText without}."
   let waivers := match report.waivers with
     | [] => ["None."]
     | waived => waived.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"

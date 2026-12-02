@@ -31,9 +31,10 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D11 | Lean: `autoImplicit` off, `linter.all`, warnings are errors, `lake lint`. The forbidden search of §6.7 also rejects `unsafe`, `implemented_by` and `extern`. A test inspects the compiled environment and rejects each axiom outside the permitted three. Python: `ruff` with all rules, `mypy --strict`, `pyright` strict, 100% branch coverage. | The owner asked for the strictest available tools. |
 | D12 | Guide and protocol texts are compiled into the binary. A Lake `input_dir` target makes a text change start a rebuild. Lexicon and profile files are data in each request. | The owner edits lexicon files; a rebuild for each edit is not acceptable. |
 | D13 | `SRC-NFC` uses the Unicode quick check. Its result has three values: in NFC, not in NFC, possibly not in NFC. | Lean core has no normalisation tables. P5 requires that unknown is not reported as a pass. |
-| D14 | A rule that lists more than one layer in appendix A runs when its first layer is present. Each further layer refines the result. The report names the layers that a rule used. | Appendix A lists such rules as `W, R` or `X; W fallback`. |
+| D14 | A rule that lists more than one layer in appendix A runs when the layers that it needs are present. Each other layer of the list refines the result. A rule with a words part or a words fallback needs only the words. Each response and each report names the refining layers that a rule ran without. | Appendix A lists such rules as `W, R` or `X; W fallback`. P12 requires a report of what did not run. |
 | D15 | Work is on the branch `develop`. Nothing is pushed. | The owner reviews before `main` changes. |
 | D16 | A word is compared with a word list by the key of its form: ASCII letters in lower case and, in a form of two characters or more, `'` for each apostrophe and `-` for each hyphen. A letter outside ASCII keeps its case. | §12.2 gives lower-cased keys and no more. A writer can type either apostrophe. Lean core has no Unicode case tables, and the lexicon is English. |
+| D17 | The words part of `STY-W04` gives no hit when a punctuation mark, a form of `not` or a second form of `do` is between the form of `do` and `work`. A hit starts at the nearest form of `do`. | In `does not work`, the word `work` is the verb. Appendix A gives only "a form of `do`, at most three words, `work`"; without this limit, a common sentence is an error. Questions such as `does it work` stay hits until the syntax layer refines the rule. |
 
 ## Owner actions
 
@@ -108,7 +109,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.24** (v0.16.0) Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
 - [x] **M1.25** (v0.17.0) Form keys (D16): the lexical detector, the registers and the abbreviation list compare a word by the key of its form, so a member with a clitic matches a text with either apostrophe; a lexicon document writes each form as its key.
 - [x] **M1.26** (v0.17.1) Hits in text order: the hits of a rule are put in text order before its budget applies, so a rule that reads more than one class counts its hits as the text has them.
-- [ ] **M1.27** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
+- [x] **M1.27** (v0.18.0) Pattern rules on words: `STY-W04` (words part, D17), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part). A rule names the layers that refine it, and each response names those that are absent (D14).
 - [ ] **M1.28** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
 - [ ] **M1.29** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
 - [ ] **M1.30** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.

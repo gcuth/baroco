@@ -1,0 +1,43 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "do": [
+          "do",
+          "does",
+          "did",
+          "doing",
+          "done"
+        ],
+        "not": [
+          "not",
+          "n't"
+        ],
+        "copula-substitute": [
+          [
+            "serves",
+            "as"
+          ]
+        ],
+        "obvious": [
+          "clearly"
+        ],
+        "significance": [
+          "key"
+        ],
+        "vague": [
+          "factor"
+        ],
+        "scope": [
+          "broader"
+        ],
+        "trend": [
+          "trend"
+        ]
+      }
+    }
+  },
+  "text": "Clearly, the premise does a lot of work. It serves as a key factor in a broader trend. The reply doesn’t work, and the key is a factor.\n"
+}

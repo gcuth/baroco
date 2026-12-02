@@ -1,0 +1,89 @@
+{
+  "rule": "STY-T06",
+  "cases": [
+    {
+      "name": "a significance word before a vague noun",
+      "text": "It plays a crucial role.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            5
+          ],
+          "quote": "crucial role"
+        }
+      ]
+    },
+    {
+      "name": "a scope word before a trend noun",
+      "text": "This is part of a broader trend.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            7
+          ],
+          "quote": "broader trend"
+        }
+      ]
+    },
+    {
+      "name": "two pairs",
+      "text": "A key aspect of the growing movement.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "key aspect"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            7
+          ],
+          "quote": "growing movement"
+        }
+      ]
+    },
+    {
+      "name": "two words that match both pairs",
+      "text": "A fundamental shift.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "fundamental shift"
+        }
+      ]
+    },
+    {
+      "name": "the words in the other order",
+      "text": "The role is crucial.",
+      "hits": []
+    },
+    {
+      "name": "a word between",
+      "text": "A crucial new aspect.",
+      "hits": []
+    },
+    {
+      "name": "a scope word before a vague noun",
+      "text": "A broader aspect.",
+      "hits": []
+    },
+    {
+      "name": "plain words",
+      "text": "It has a part in this.",
+      "hits": []
+    }
+  ]
+}

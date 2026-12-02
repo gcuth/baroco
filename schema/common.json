@@ -94,7 +94,7 @@
       }
     },
     "rules": {
-      "description": "The style rules of the executable, each with its severity and budget after the settings of the owner, and with the fact that it ran, did not run, or is off.",
+      "description": "The style rules of the executable, each with its severity and budget after the settings of the owner, and with what the style check did with it: the rule ran, did not run, or is off.",
       "type": "array",
       "items": {
         "type": "object",
@@ -141,6 +141,20 @@
           },
           "budget": {
             "$ref": "urn:baroco:schema:common#/$defs/budget"
+          },
+          "without": {
+            "description": "Only for a rule that ran: the layers that refine the rule and that are absent. With such a layer, the rule gives a narrower or a more complete result.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "words",
+                "syntax",
+                "reading",
+                "markdown"
+              ]
+            }
           }
         },
         "allOf": [
@@ -160,6 +174,20 @@
             "else": {
               "properties": {
                 "needs": false
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "run"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "without": false
               }
             }
           }

@@ -1,0 +1,252 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 2 findings from 18 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nOff: STY-W08.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "findings": [
+    {
+      "key": "491742b81cdb6b46",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2f586f22d409f377",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "491742b81cdb6b46",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2f586f22d409f377",
+      "check": "STY-W02",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "café",
+      "message": "Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock",
+        "budget": "1 for each document"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "note",
+      "budget": {
+        "limit": 1
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "off",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 500
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

@@ -13,6 +13,7 @@ directory `mcp`.
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -52,127 +53,14 @@ FINDING_LIMIT = 30
 SEVERITIES = ("error", "warn", "note")
 VERSION = "{{version}}"
 """In a fixture file, this text stands for the version of the executable."""
-TECHNICAL = "If the word is a term of the field, register it as technical."
-CATALOGUE: list[Json] = [
-    {
-        "id": "STY-W01",
-        "title": "Emphasis adverb",
-        "severity": "ban",
-        "cls": "emphasis-adverb",
-        "repair": "Remove the adverb, or state what the emphasis stands for.",
-    },
-    {
-        "id": "STY-W02",
-        "title": "Stock vocabulary",
-        "severity": "ban",
-        "cls": "stock",
-        "repair": "Use a plain word, or remove the word.",
-    },
-    {
-        "id": "STY-W03",
-        "title": "Grand noun",
-        "severity": "ban",
-        "cls": "grand-noun",
-        "repair": f"Name the thing itself. {TECHNICAL}",
-        "exempt": True,
-    },
-    {
-        "id": "STY-W05",
-        "title": "Force word",
-        "severity": "ban",
-        "cls": "force-word",
-        "repair": f"Say what one claim does to the other. {TECHNICAL}",
-        "exempt": True,
-    },
-    {
-        "id": "STY-W07",
-        "title": "Sincerity marker",
-        "severity": "ban",
-        "cls": "sincerity",
-        "repair": "Remove the marker.",
-    },
-    {
-        "id": "STY-W08",
-        "title": "Intensifiers",
-        "severity": "warn",
-        "budget": {"limit": 1, "per": 200},
-        "cls": "intensifier",
-        "repair": "Remove the intensifier, or state the degree with a fact.",
-    },
-    {
-        "id": "STY-S06",
-        "title": "Filler transition",
-        "severity": "ban",
-        "cls": "throat",
-        "repair": "Start with the claim itself.",
-    },
-    {
-        "id": "STY-T01",
-        "title": "False suspense",
-        "severity": "ban",
-        "cls": "suspense",
-        "repair": "State the point.",
-    },
-    {
-        "id": "STY-T02",
-        "title": "Classroom frame",
-        "severity": "ban",
-        "cls": "classroom",
-        "repair": "Start the analysis; do not announce it.",
-    },
-    {
-        "id": "STY-T03",
-        "title": "Analogy frame",
-        "severity": "warn",
-        "cls": "analogy",
-        "repair": "State the claim; add the analogy only if it gives new information.",
-    },
-    {
-        "id": "STY-T04",
-        "title": "Invitation to imagine",
-        "severity": "ban",
-        "cls": "imagine",
-        "repair": "State the case as a supposition.",
-    },
-    {
-        "id": "STY-T09",
-        "title": "Hype or filler",
-        "severity": "ban",
-        "cls": "hype filler",
-        "repair": "Remove the words, or give the fact that they stand for.",
-    },
-    {
-        "id": "STY-T10",
-        "title": "Staged candour",
-        "severity": "warn",
-        "cls": "candour",
-        "repair": "Remove the frame and state the point.",
-    },
-    {
-        "id": "STY-C01",
-        "title": "Announced conclusion",
-        "severity": "ban",
-        "cls": "conclusion",
-        "repair": "State the conclusion; do not announce it.",
-    },
-    {
-        "id": "STY-F01",
-        "title": "Em dashes",
-        "severity": "ban",
-        "budget": {"limit": 2},
-        "cls": "em-dash",
-        "repair": "Use a comma, a colon or two sentences.",
-    },
-]
-"""The style rules of the executable, in the order of the catalogue.
-
-Each rule here finds the members of one class of the lexicon, or of more than
-one: the field `cls` holds the names of the classes with spaces between them.
-The fields `cls`, `repair` and `exempt` describe the rule for this module; a
-response does not have them. `exempt` says that a word with the register
-`technical` gives no hit.
-"""
 SHOWN = ("id", "title", "severity", "budget")
+"""The fields of a rule of the catalogue that a response has."""
+LAYERS = ("words", "syntax", "reading", "markdown")
+WORK_GAP = 3
+"""The largest number of words between a form of `do` and `work`."""
+Hit = tuple[int, int, int, str]
+"""A hit of a rule: the number of the paragraph, the span of words, and the reason."""
+Detector = Callable[[list[Json], Json], list[Hit]]
 FINDING_SEVERITY = {"ban": "error", "warn": "warn", "note": "note"}
 
 
@@ -318,7 +206,7 @@ def configured(lexicon: Json) -> list[Json]:
     """Return the rules of the catalogue with the settings of the owner applied."""
     settings = settings_of(lexicon)
     rules: list[Json] = []
-    for rule in CATALOGUE:
+    for rule in catalogue():
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
         rules.append(shown | {"status": "off" if change.get("off") else "run"})
@@ -326,11 +214,18 @@ def configured(lexicon: Json) -> list[Json]:
 
 
 def rules_of(lexicon: Json) -> list[Json]:
-    """Return the rules as a response lists them, with the settings of the owner applied."""
-    return [
-        {name: rule[name] for name in (*SHOWN, "status") if name in rule}
-        for rule in configured(lexicon)
-    ]
+    """Return the rules as a response lists them, with the settings of the owner applied.
+
+    This build has only the layer of words. A rule that ran names each layer
+    that refines it in the field `without`, because the layer is absent.
+    """
+    rules: list[Json] = []
+    for rule in configured(lexicon):
+        shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
+        if rule["status"] == "run" and "refines" in rule:
+            shown["without"] = rule["refines"]
+        rules.append(shown)
+    return rules
 
 
 def registers_of(lexicon: Json) -> Json:
@@ -417,28 +312,245 @@ def hits_of(
     return hits
 
 
+def forms_of(lexicon: Json, name: str) -> set[str]:
+    """Return the members of a class that are single forms."""
+    return {member for member in members_of(lexicon, name) if isinstance(member, str)}
+
+
+def of_classes(*names: str, exempt_technical: bool = False) -> Detector:
+    """Return the detector of the members of some classes of the lexicon.
+
+    With `exempt_technical`, a word with the register `technical` gives no hit.
+    """
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        registers = registers_of(lexicon)
+        technical = {word for word, register in registers.items() if register == "technical"}
+        exempt: set[str] = technical if exempt_technical else set()
+        return [
+            (*hit, f"class {name}")
+            for name in names
+            for hit in hits_of(name, exempt, records, lexicon)
+        ]
+
+    return find
+
+
+def doing_work(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of "doing work": a form of `do`, at most three words, `work`.
+
+    A word between is not a punctuation mark, not a form of `do` and not a
+    form of `not`. So a hit starts at the nearest form of `do`, and in `does
+    not work`, where `work` is the verb, there is no hit.
+    """
+    forms_of_do = forms_of(lexicon, "do")
+    ends = forms_of_do | forms_of(lexicon, "not")
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        keys = [key(word["form"]) for word in record["words"]]
+        for start, form in enumerate(keys):
+            if form not in forms_of_do:
+                continue
+            for place in range(start + 1, min(start + WORK_GAP + 2, len(keys))):
+                if keys[place] == "work":
+                    hits.append((number, start, place + 1, 'a form of "do" before "work"'))
+                    break
+                if not LEXICAL.search(keys[place]) or keys[place] in ends:
+                    break
+    return hits
+
+
+def adjacent(*pairs: tuple[str, str]) -> Detector:
+    """Return the detector of a word of one class directly before a word of another class.
+
+    Two words that match more than one pair give one hit, for the first pair.
+    """
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        hits: list[Hit] = []
+        for number, record in enumerate(records):
+            keys = [key(word["form"]) for word in record["words"]]
+            for start in range(len(keys) - 1):
+                matched = [
+                    f"class {first} before class {second}"
+                    for first, second in pairs
+                    if keys[start] in forms_of(lexicon, first)
+                    and keys[start + 1] in forms_of(lexicon, second)
+                ]
+                hits += [(number, start, start + 2, why) for why in matched[:1]]
+        return hits
+
+    return find
+
+
+TECHNICAL = "If the word is a term of the field, register it as technical."
+
+
+def catalogue() -> list[Json]:
+    """Return the style rules of the executable, in the order of the catalogue.
+
+    The fields `repair`, `find` and `refines` describe a rule for this module;
+    a response does not have them. `find` is the detector of the rule, and
+    `refines` names the layers that refine the rule.
+    """
+    return [
+        {
+            "id": "STY-W01",
+            "title": "Emphasis adverb",
+            "severity": "ban",
+            "repair": "Remove the adverb, or state what the emphasis stands for.",
+            "find": of_classes("emphasis-adverb"),
+        },
+        {
+            "id": "STY-W02",
+            "title": "Stock vocabulary",
+            "severity": "ban",
+            "repair": "Use a plain word, or remove the word.",
+            "find": of_classes("stock"),
+        },
+        {
+            "id": "STY-W03",
+            "title": "Grand noun",
+            "severity": "ban",
+            "repair": f"Name the thing itself. {TECHNICAL}",
+            "find": of_classes("grand-noun", exempt_technical=True),
+        },
+        {
+            "id": "STY-W04",
+            "title": "Doing work",
+            "severity": "ban",
+            "repair": "Say what the thing does.",
+            "find": doing_work,
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-W05",
+            "title": "Force word",
+            "severity": "ban",
+            "repair": f"Say what one claim does to the other. {TECHNICAL}",
+            "find": of_classes("force-word", exempt_technical=True),
+        },
+        {
+            "id": "STY-W06",
+            "title": "Copula substitute",
+            "severity": "ban",
+            "repair": 'Use a form of "be".',
+            "find": of_classes("copula-substitute"),
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-W07",
+            "title": "Sincerity marker",
+            "severity": "ban",
+            "repair": "Remove the marker.",
+            "find": of_classes("sincerity"),
+        },
+        {
+            "id": "STY-W08",
+            "title": "Intensifiers",
+            "severity": "warn",
+            "budget": {"limit": 1, "per": 200},
+            "repair": "Remove the intensifier, or state the degree with a fact.",
+            "find": of_classes("intensifier"),
+        },
+        {
+            "id": "STY-S06",
+            "title": "Filler transition",
+            "severity": "ban",
+            "repair": "Start with the claim itself.",
+            "find": of_classes("throat"),
+        },
+        {
+            "id": "STY-T01",
+            "title": "False suspense",
+            "severity": "ban",
+            "repair": "State the point.",
+            "find": of_classes("suspense"),
+        },
+        {
+            "id": "STY-T02",
+            "title": "Classroom frame",
+            "severity": "ban",
+            "repair": "Start the analysis; do not announce it.",
+            "find": of_classes("classroom"),
+        },
+        {
+            "id": "STY-T03",
+            "title": "Analogy frame",
+            "severity": "warn",
+            "repair": "State the claim; add the analogy only if it gives new information.",
+            "find": of_classes("analogy"),
+        },
+        {
+            "id": "STY-T04",
+            "title": "Invitation to imagine",
+            "severity": "ban",
+            "repair": "State the case as a supposition.",
+            "find": of_classes("imagine"),
+        },
+        {
+            "id": "STY-T05",
+            "title": "Asserted obviousness",
+            "severity": "warn",
+            "repair": "Remove the word, or give the reason.",
+            "find": of_classes("obvious"),
+            "refines": ["reading"],
+        },
+        {
+            "id": "STY-T06",
+            "title": "Inflated stakes",
+            "severity": "ban",
+            "repair": "State the fact that makes the thing important.",
+            "find": adjacent(("significance", "vague"), ("scope", "trend")),
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-T09",
+            "title": "Hype or filler",
+            "severity": "ban",
+            "repair": "Remove the words, or give the fact that they stand for.",
+            "find": of_classes("hype", "filler"),
+        },
+        {
+            "id": "STY-T10",
+            "title": "Staged candour",
+            "severity": "warn",
+            "repair": "Remove the frame and state the point.",
+            "find": of_classes("candour"),
+        },
+        {
+            "id": "STY-C01",
+            "title": "Announced conclusion",
+            "severity": "ban",
+            "repair": "State the conclusion; do not announce it.",
+            "find": of_classes("conclusion"),
+        },
+        {
+            "id": "STY-F01",
+            "title": "Em dashes",
+            "severity": "ban",
+            "budget": {"limit": 2},
+            "repair": "Use a comma, a colon or two sentences.",
+            "find": of_classes("em-dash"),
+        },
+    ]
+
+
 def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
     """Return the findings of one rule.
 
     The hits of the rule are in text order. With a budget, only the hits over
     the budget are findings: the hits after the first hits of the text.
     """
-    registers = registers_of(lexicon)
-    technical = {word for word, register in registers.items() if register == "technical"}
-    exempt: set[str] = technical if rule.get("exempt") else set()
-    found_by_class = [
-        (name, *hit)
-        for name in rule["cls"].split()
-        for hit in hits_of(name, exempt, records, lexicon)
-    ]
-    hits = sorted(found_by_class, key=lambda hit: hit[1:])
+    find: Detector = rule["find"]
+    hits = sorted(find(records, lexicon), key=lambda hit: hit[:3])
     budget = rule.get("budget")
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
     found: list[Json] = []
-    for number, (name, para, start, stop) in enumerate(hits, 1):
+    for number, (para, start, stop, why) in enumerate(hits, 1):
         if number <= first:
             continue
-        evidence = {"rule": rule["title"], "why": f"class {name}"}
+        evidence = {"rule": rule["title"], "why": why}
         if budget is not None:
             evidence["budget"] = budget_text(budget)
         record = records[para]
@@ -456,7 +568,7 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
                 "para": record["para"],
                 "span": [start, stop],
                 "quote": quote,
-                "message": f'{rule["title"]}: "{quote}" ({evidence["why"]}).{counted}',
+                "message": f'{rule["title"]}: "{quote}" ({why}).{counted}',
                 "evidence": evidence,
                 "repairs": [rule["repair"]],
                 "readers": [],
@@ -466,6 +578,32 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
             }
         )
     return found
+
+
+def state_lines(rules: list[Json]) -> list[str]:
+    """Return the lines of text about the rules that are off or that ran without a layer.
+
+    One line names the rules of each state.
+    """
+    off = [rule["id"] for rule in rules if rule["status"] == "off"]
+    lines = [f"Off: {', '.join(off)}."] if off else []
+    for layer in LAYERS:
+        without = [rule["id"] for rule in rules if layer in rule.get("without", [])]
+        if without:
+            lines.append(f"Run without the layer {layer}: {', '.join(without)}.")
+    return lines
+
+
+def check_line(rule: Json) -> str:
+    """Return the line of a report for a rule: what the style check did with the rule."""
+    layers = rule.get("without", [])
+    if rule["status"] == "off":
+        state = "off"
+    elif layers:
+        state = f"run without the layer{'s' if len(layers) > 1 else ''} {' and '.join(layers)}"
+    else:
+        state = "run"
+    return f"- {rule['id']} ({rule['title']}): {state}."
 
 
 def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
@@ -521,8 +659,7 @@ def style(
         "rules": rules,
         "inactive_entries": inactive_entries(lexicon),
     }
-    off = [f"{rule['id']} is off." for rule in rules if rule["status"] == "off"]
-    return fields, lines + off + inactive_lines(lexicon)
+    return fields, lines + state_lines(rules) + inactive_lines(lexicon)
 
 
 def doc_open(
@@ -628,7 +765,7 @@ def report_markdown(
     waived = [item for item in found if item["status"] == "waived"]
     lines += ["## Document", "", "No finding is about the document as a whole.", ""]
     lines += ["## Checks", ""]
-    lines += [f"- {rule['id']} ({rule['title']}): {rule['status']}." for rule in rules_of(lexicon)]
+    lines += [check_line(rule) for rule in rules_of(lexicon)]
     lines += [f"- {line}" for line in inactive_lines(lexicon)]
     lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
     lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
@@ -757,6 +894,28 @@ MIXED: Json = {
         "cls": {"stock": [["it", "does", "n't"], "leverage/VERB", "naïve"], "hype": ["robust/ADJ"]},
     }
 }
+# A text with a hit of each rule that reads a pattern of words, and with the words of each
+# pattern in places where they give no hit.
+PATTERNS = (
+    "Clearly, the premise does a lot of work. It serves as a key factor in a broader trend. "
+    "The reply doesn\u2019t work, and the key is a factor."
+)
+PATTERNS_SPLITS: Splits = {"p01": {23: ("does", "n\u2019t")}}
+PATTERNS_LEXICON: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {
+            "do": ["do", "does", "did", "doing", "done"],
+            "not": ["not", "n't"],
+            "copula-substitute": [["serves", "as"]],
+            "obvious": ["clearly"],
+            "significance": ["key"],
+            "vague": ["factor"],
+            "scope": ["broader"],
+            "trend": ["trend"],
+        },
+    }
+}
 # STY-T09 reads the class `hype` before the class `filler`. In the two-paragraph document,
 # the hit of the class `filler` is first, so a budget of 1 permits it.
 ORDERED: Json = {
@@ -820,6 +979,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "forms-match-by-key"): (
             {"schema": SCHEMA, "lexicon": KEYED_LEXICON, "text": KEYED + "\n"},
             doc_open(KEYED + "\n", None, [KEYED], KEYED_LEXICON, KEYED_SPLITS),
+        ),
+        ("doc_open", "patterns-of-words"): (
+            {"schema": SCHEMA, "lexicon": PATTERNS_LEXICON, "text": PATTERNS + "\n"},
+            doc_open(PATTERNS + "\n", None, [PATTERNS], PATTERNS_LEXICON, PATTERNS_SPLITS),
         ),
         ("doc_open", "no-text"): (
             open_base | {"title": "Essay"},

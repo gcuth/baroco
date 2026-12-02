@@ -16,6 +16,7 @@ import Baroco.Style.Lexical
 import Baroco.Style.Pack
 import Baroco.Style.Pack.Format
 import Baroco.Style.Pack.Tropes
+import Baroco.Style.Pattern
 import Baroco.Style.Rule
 import Baroco.Version
 import Baroco.Wire.Blocks

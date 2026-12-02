@@ -295,6 +295,40 @@
         "confidence"
       ]
     ],
+    "copula-substitute": [
+      [
+        "serve",
+        "as"
+      ],
+      [
+        "serves",
+        "as"
+      ],
+      [
+        "served",
+        "as"
+      ],
+      [
+        "serving",
+        "as"
+      ],
+      [
+        "stand",
+        "as"
+      ],
+      [
+        "stands",
+        "as"
+      ],
+      [
+        "stood",
+        "as"
+      ],
+      [
+        "standing",
+        "as"
+      ]
+    ],
     "decor": [
       "→",
       "←",
@@ -325,6 +359,13 @@
       "✔",
       "✗",
       "✘"
+    ],
+    "do": [
+      "do",
+      "does",
+      "did",
+      "doing",
+      "done"
     ],
     "em-dash": [
       "—",
@@ -649,6 +690,10 @@
       "might",
       "possible",
       "possibly"
+    ],
+    "not": [
+      "not",
+      "n't"
     ],
     "obvious": [
       "obviously",

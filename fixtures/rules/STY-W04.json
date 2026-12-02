@@ -1,0 +1,86 @@
+{
+  "rule": "STY-W04",
+  "cases": [
+    {
+      "name": "a lot of work",
+      "text": "The word does a lot of work here.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            7
+          ],
+          "quote": "does a lot of work"
+        }
+      ]
+    },
+    {
+      "name": "the form in -ing",
+      "text": "That premise is doing real work.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "doing real work"
+        }
+      ]
+    },
+    {
+      "name": "nothing between",
+      "text": "The second premise does work that the first cannot do.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            5
+          ],
+          "quote": "does work"
+        }
+      ]
+    },
+    {
+      "name": "after a negated auxiliary",
+      "text": "It does not do any work.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "do any work"
+        }
+      ]
+    },
+    {
+      "name": "more than three words between",
+      "text": "It does a lot of the hard work.",
+      "hits": []
+    },
+    {
+      "name": "a negated verb",
+      "text": "The argument does not work.",
+      "hits": []
+    },
+    {
+      "name": "a negated verb with a contraction",
+      "text": "The argument doesn't work.",
+      "hits": []
+    },
+    {
+      "name": "a punctuation mark between",
+      "text": "We do, at work, what we can.",
+      "hits": []
+    },
+    {
+      "name": "no form of do",
+      "text": "The premise works, and they make it work.",
+      "hits": []
+    }
+  ]
+}

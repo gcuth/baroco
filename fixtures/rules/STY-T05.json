@@ -1,0 +1,89 @@
+{
+  "rule": "STY-T05",
+  "cases": [
+    {
+      "name": "an adverb at the start",
+      "text": "Clearly, the premise is false.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Clearly"
+        }
+      ]
+    },
+    {
+      "name": "of course",
+      "text": "The reply is, of course, weak.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            6
+          ],
+          "quote": "of course"
+        }
+      ]
+    },
+    {
+      "name": "a clause",
+      "text": "It is clear that the view fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "It is clear that"
+        }
+      ]
+    },
+    {
+      "name": "two adverbs",
+      "text": "The view is obviously and simply wrong.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "obviously"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "simply"
+        }
+      ]
+    },
+    {
+      "name": "a plain statement",
+      "text": "The premise is false.",
+      "hits": []
+    },
+    {
+      "name": "adjectives with the same stems",
+      "text": "A clear and simple view.",
+      "hits": []
+    },
+    {
+      "name": "words of a member with another end",
+      "text": "It is clear to me.",
+      "hits": []
+    },
+    {
+      "name": "another use of course",
+      "text": "The course of the argument is long.",
+      "hits": []
+    }
+  ]
+}

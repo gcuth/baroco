@@ -36,7 +36,7 @@ def test_oracle_limits_the_findings_of_a_response() -> None:
     _, response = CASES["doc_open", "more-findings-than-the-limit"]
     assert len(response["findings"]) == oracle.FINDING_LIMIT
     assert response["findings_total"] == oracle.FINDING_LIMIT + 1
-    assert response["text"].endswith("... and 1 more finding. Call report for all findings.")
+    assert "... and 1 more finding. Call report for all findings." in response["text"].splitlines()
 
 
 def test_oracle_numbers_the_words_of_a_contraction() -> None:
@@ -61,7 +61,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         ("F-0002", "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 15 rules; 2 open.")
+    assert response["text"].startswith("Style: 3 findings from 19 rules; 2 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -103,19 +103,14 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
     assert response["findings"][0]["message"].endswith(
         "This is hit 2 of 3; the budget is 1 for each document."
     )
+    changed = {"STY-W02": ("note", "run"), "STY-W08": ("warn", "off"), "STY-F01": ("warn", "run")}
     assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
-        ("STY-W01", "ban", "run"),
-        ("STY-W02", "note", "run"),
-        ("STY-W03", "ban", "run"),
-        ("STY-W05", "ban", "run"),
-        ("STY-W07", "ban", "run"),
-        ("STY-W08", "warn", "off"),
-        *[(rule["id"], rule["severity"], "run") for rule in oracle.CATALOGUE[6:-1]],
-        ("STY-F01", "warn", "run"),
+        (rule["id"], *changed.get(rule["id"], (rule["severity"], "run")))
+        for rule in oracle.catalogue()
     ]
     assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 2 findings from 14 rules."
-    assert response["text"].splitlines()[-1] == "STY-W08 is off."
+    assert response["text"].splitlines()[0] == "Style: 2 findings from 18 rules."
+    assert "Off: STY-W08." in response["text"].splitlines()
 
 
 def test_oracle_orders_the_findings_of_several_rules() -> None:
@@ -166,3 +161,26 @@ def test_oracle_counts_the_hits_of_a_rule_in_text_order() -> None:
     assert response["findings"][0]["message"].endswith(
         "This is hit 2 of 2; the budget is 1 for each document."
     )
+
+
+def test_oracle_finds_the_patterns_of_words() -> None:
+    """Each pattern rule gives its hit, and names the layer that refines it."""
+    _, response = CASES["doc_open", "patterns-of-words"]
+    assert [(item["check"], item["quote"]) for item in response["findings"]] == [
+        ("STY-T05", "Clearly"),
+        ("STY-W04", "does a lot of work"),
+        ("STY-W06", "serves as"),
+        ("STY-T06", "key factor"),
+        ("STY-T06", "broader trend"),
+    ]
+    without = {rule["id"]: rule["without"] for rule in response["rules"] if "without" in rule}
+    assert without == {
+        "STY-W04": ["syntax"],
+        "STY-W06": ["syntax"],
+        "STY-T05": ["reading"],
+        "STY-T06": ["syntax"],
+    }
+    assert response["text"].splitlines()[-2:] == [
+        "Run without the layer syntax: STY-W04, STY-W06, STY-T06.",
+        "Run without the layer reading: STY-T05.",
+    ]

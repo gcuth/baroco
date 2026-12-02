@@ -1,0 +1,784 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c060@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 29
+    }
+  ],
+  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 19 rules.\nF-0001 STY-T05 warn p01 [0, 1): Asserted obviousness: \"Clearly\" (class obvious).\nF-0002 STY-W04 error p01 [4, 9): Doing work: \"does a lot of work\" (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13): Copula substitute: \"serves as\" (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16): Inflated stakes: \"key factor\" (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20): Inflated stakes: \"broader trend\" (class scope before class trend).\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-T05.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "c060128fc9e07ae88aaea482df273f7b19ef167f64951fb9830f03c822b91977",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 137,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "378430db069453b9e94b71cf9b8ea5b589262faec0fb0f9e7be933d9b606e2bf",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Clearly",
+          "start": 0,
+          "end": 7
+        },
+        {
+          "i": 1,
+          "form": ",",
+          "start": 7,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "the",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 3,
+          "form": "premise",
+          "start": 13,
+          "end": 20
+        },
+        {
+          "i": 4,
+          "form": "does",
+          "start": 21,
+          "end": 25
+        },
+        {
+          "i": 5,
+          "form": "a",
+          "start": 26,
+          "end": 27
+        },
+        {
+          "i": 6,
+          "form": "lot",
+          "start": 28,
+          "end": 31
+        },
+        {
+          "i": 7,
+          "form": "of",
+          "start": 32,
+          "end": 34
+        },
+        {
+          "i": 8,
+          "form": "work",
+          "start": 35,
+          "end": 39
+        },
+        {
+          "i": 9,
+          "form": ".",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 10,
+          "form": "It",
+          "start": 41,
+          "end": 43
+        },
+        {
+          "i": 11,
+          "form": "serves",
+          "start": 44,
+          "end": 50
+        },
+        {
+          "i": 12,
+          "form": "as",
+          "start": 51,
+          "end": 53
+        },
+        {
+          "i": 13,
+          "form": "a",
+          "start": 54,
+          "end": 55
+        },
+        {
+          "i": 14,
+          "form": "key",
+          "start": 56,
+          "end": 59
+        },
+        {
+          "i": 15,
+          "form": "factor",
+          "start": 60,
+          "end": 66
+        },
+        {
+          "i": 16,
+          "form": "in",
+          "start": 67,
+          "end": 69
+        },
+        {
+          "i": 17,
+          "form": "a",
+          "start": 70,
+          "end": 71
+        },
+        {
+          "i": 18,
+          "form": "broader",
+          "start": 72,
+          "end": 79
+        },
+        {
+          "i": 19,
+          "form": "trend",
+          "start": 80,
+          "end": 85
+        },
+        {
+          "i": 20,
+          "form": ".",
+          "start": 85,
+          "end": 86
+        },
+        {
+          "i": 21,
+          "form": "The",
+          "start": 87,
+          "end": 90
+        },
+        {
+          "i": 22,
+          "form": "reply",
+          "start": 91,
+          "end": 96
+        },
+        {
+          "i": 23,
+          "form": "doesn’t",
+          "start": 97,
+          "end": 106
+        },
+        {
+          "i": 24,
+          "form": "work",
+          "start": 107,
+          "end": 111
+        },
+        {
+          "i": 25,
+          "form": ",",
+          "start": 111,
+          "end": 112
+        },
+        {
+          "i": 26,
+          "form": "and",
+          "start": 113,
+          "end": 116
+        },
+        {
+          "i": 27,
+          "form": "the",
+          "start": 117,
+          "end": 120
+        },
+        {
+          "i": 28,
+          "form": "key",
+          "start": 121,
+          "end": 124
+        },
+        {
+          "i": 29,
+          "form": "is",
+          "start": 125,
+          "end": 127
+        },
+        {
+          "i": 30,
+          "form": "a",
+          "start": 128,
+          "end": 129
+        },
+        {
+          "i": 31,
+          "form": "factor",
+          "start": 130,
+          "end": 136
+        },
+        {
+          "i": 32,
+          "form": ".",
+          "start": 136,
+          "end": 137
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Clearly"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": ","
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "the"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "premise"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "does"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "a"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "lot"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "of"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "work"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "."
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "It"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "serves"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "as"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "a"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "key"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "factor"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "in"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "a"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "broader"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "trend"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "."
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "The"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "reply"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "does"
+        },
+        {
+          "w": 24,
+          "tok": 23,
+          "form": "n’t"
+        },
+        {
+          "w": 25,
+          "tok": 24,
+          "form": "work"
+        },
+        {
+          "w": 26,
+          "tok": 25,
+          "form": ","
+        },
+        {
+          "w": 27,
+          "tok": 26,
+          "form": "and"
+        },
+        {
+          "w": 28,
+          "tok": 27,
+          "form": "the"
+        },
+        {
+          "w": 29,
+          "tok": 28,
+          "form": "key"
+        },
+        {
+          "w": 30,
+          "tok": 29,
+          "form": "is"
+        },
+        {
+          "w": 31,
+          "tok": 30,
+          "form": "a"
+        },
+        {
+          "w": 32,
+          "tok": 31,
+          "form": "factor"
+        },
+        {
+          "w": 33,
+          "tok": 32,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "6bc278cb3e6c453a",
+      "check": "STY-T05",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Clearly",
+      "message": "Asserted obviousness: \"Clearly\" (class obvious).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "eb451466ec4d6a50",
+      "check": "STY-W04",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        9
+      ],
+      "quote": "does a lot of work",
+      "message": "Doing work: \"does a lot of work\" (a form of \"do\" before \"work\").",
+      "evidence": {
+        "rule": "Doing work",
+        "why": "a form of \"do\" before \"work\""
+      },
+      "repairs": [
+        "Say what the thing does."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e165fce1aadc418",
+      "check": "STY-W06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        13
+      ],
+      "quote": "serves as",
+      "message": "Copula substitute: \"serves as\" (class copula-substitute).",
+      "evidence": {
+        "rule": "Copula substitute",
+        "why": "class copula-substitute"
+      },
+      "repairs": [
+        "Use a form of \"be\"."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c04d3d846f57afec",
+      "check": "STY-T06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        16
+      ],
+      "quote": "key factor",
+      "message": "Inflated stakes: \"key factor\" (class significance before class vague).",
+      "evidence": {
+        "rule": "Inflated stakes",
+        "why": "class significance before class vague"
+      },
+      "repairs": [
+        "State the fact that makes the thing important."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "7bc5ea0b7f6a624e",
+      "check": "STY-T06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        20
+      ],
+      "quote": "broader trend",
+      "message": "Inflated stakes: \"broader trend\" (class scope before class trend).",
+      "evidence": {
+        "rule": "Inflated stakes",
+        "why": "class scope before class trend"
+      },
+      "repairs": [
+        "State the fact that makes the thing important."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "findings_total": 5,
+  "append": [
+    {
+      "key": "6bc278cb3e6c453a",
+      "check": "STY-T05",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Clearly",
+      "message": "Asserted obviousness: \"Clearly\" (class obvious).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "eb451466ec4d6a50",
+      "check": "STY-W04",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        9
+      ],
+      "quote": "does a lot of work",
+      "message": "Doing work: \"does a lot of work\" (a form of \"do\" before \"work\").",
+      "evidence": {
+        "rule": "Doing work",
+        "why": "a form of \"do\" before \"work\""
+      },
+      "repairs": [
+        "Say what the thing does."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e165fce1aadc418",
+      "check": "STY-W06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        13
+      ],
+      "quote": "serves as",
+      "message": "Copula substitute: \"serves as\" (class copula-substitute).",
+      "evidence": {
+        "rule": "Copula substitute",
+        "why": "class copula-substitute"
+      },
+      "repairs": [
+        "Use a form of \"be\"."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c04d3d846f57afec",
+      "check": "STY-T06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        16
+      ],
+      "quote": "key factor",
+      "message": "Inflated stakes: \"key factor\" (class significance before class vague).",
+      "evidence": {
+        "rule": "Inflated stakes",
+        "why": "class significance before class vague"
+      },
+      "repairs": [
+        "State the fact that makes the thing important."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "7bc5ea0b7f6a624e",
+      "check": "STY-T06",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        20
+      ],
+      "quote": "broader trend",
+      "message": "Inflated stakes: \"broader trend\" (class scope before class trend).",
+      "evidence": {
+        "rule": "Inflated stakes",
+        "why": "class scope before class trend"
+      },
+      "repairs": [
+        "State the fact that makes the thing important."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F01",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}
