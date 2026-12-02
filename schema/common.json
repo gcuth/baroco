@@ -51,6 +51,115 @@
       ],
       "items": false,
       "minItems": 2
+    },
+    "lexiconSet": {
+      "description": "The lexicon of a request: the base document, and the house document and the local document if they exist. The documents merge in this order.",
+      "type": "object",
+      "required": [
+        "base"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "$ref": "urn:baroco:schema:lexicon"
+        },
+        "house": {
+          "oneOf": [
+            {
+              "$ref": "urn:baroco:schema:lexicon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "local": {
+          "oneOf": [
+            {
+              "$ref": "urn:baroco:schema:lexicon"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "findings": {
+      "description": "The first 30 findings, in text order. The field `findings_total` counts all findings.",
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "urn:baroco:schema:finding"
+      }
+    },
+    "rules": {
+      "description": "The style rules, each with the fact that it ran, or with the layer that it needs and that is absent.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "severity",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^STY-[A-Z][0-9]{2}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "description": "The reaction to a hit of the rule.",
+            "enum": [
+              "ban",
+              "warn",
+              "note"
+            ]
+          },
+          "status": {
+            "enum": [
+              "run",
+              "not-run"
+            ]
+          },
+          "needs": {
+            "description": "Only for a rule that did not run: the layer that is absent.",
+            "enum": [
+              "words",
+              "syntax",
+              "reading",
+              "markdown"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "not-run"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "needs"
+              ]
+            },
+            "else": {
+              "properties": {
+                "needs": false
+              }
+            }
+          }
+        ]
+      }
     }
   }
 }

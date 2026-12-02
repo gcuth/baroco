@@ -1,0 +1,14 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 0 findings from 1 rule.",
+  "findings": [],
+  "findings_total": 0,
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    }
+  ]
+}

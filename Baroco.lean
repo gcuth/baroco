@@ -1,6 +1,7 @@
 import Baroco.Command
 import Baroco.Command.DocOpen
 import Baroco.Command.Guide
+import Baroco.Command.StyleCheck
 import Baroco.Command.Words
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
@@ -8,6 +9,7 @@ import Baroco.Source.Block
 import Baroco.Source.Bytes
 import Baroco.Source.Token
 import Baroco.Style.Lexical
+import Baroco.Style.Pack
 import Baroco.Style.Pack.Tropes
 import Baroco.Style.Rule
 import Baroco.Version
@@ -20,6 +22,7 @@ import Baroco.Wire.Finding
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Sha256
+import Baroco.Wire.Style
 import Baroco.Wire.Words
 
 /-!

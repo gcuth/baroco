@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace. No check is available yet. `kit/usage.md` describes the tools.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, and `style_check` reports the findings of the first style rule. `kit/usage.md` describes the tools.
 
 ## Layout
 
@@ -88,8 +88,9 @@ echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Ess
 | Subcommand | Request | Response |
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
-| `doc_open` | `text`, `title` (optional) | the handle of the first version of a document, the word count of each paragraph, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `doc_open` | `text`, `lexicon`, `title` (optional) | the handle of the first version of a document, the word count of each paragraph, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
+| `style_check` | `source`, `blocks`, `lexicon` | the findings of the style rules, and the rules with the fact that each ran or did not run |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`.
 
@@ -129,6 +130,12 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 
 Each subcommand must have a case with a result and a case with a rejection.
 
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`.
+
+## Rule fixtures
+
+`fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository.
+
 ## Workspace
 
 The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.
@@ -163,6 +170,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
 | `words.request`, `words.response` | the subcommand `words` |
+| `style_check.request`, `style_check.response` | the subcommand `style_check` |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence |
 | `call` | one record of the call log |

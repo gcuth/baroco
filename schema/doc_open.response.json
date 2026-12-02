@@ -2,14 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:doc_open.response",
   "title": "Response of doc_open",
-  "description": "The first version of a document: its handle, the word count of each paragraph, and its layer records.",
+  "description": "The first version of a document: its handle, the word count of each paragraph, its layer records, and the findings of the style rules that need only these layers.",
   "type": "object",
   "required": [
     "schema",
     "doc",
     "paras",
     "text",
-    "records"
+    "records",
+    "findings",
+    "findings_total",
+    "rules"
   ],
   "additionalProperties": false,
   "properties": {
@@ -68,6 +71,16 @@
           "description": "The record of layer L1 for one paragraph."
         }
       }
+    },
+    "findings": {
+      "$ref": "urn:baroco:schema:common#/$defs/findings"
+    },
+    "findings_total": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of all findings."
+    },
+    "rules": {
+      "$ref": "urn:baroco:schema:common#/$defs/rules"
     }
   }
 }

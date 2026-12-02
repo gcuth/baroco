@@ -1,0 +1,344 @@
+"""An independent description of expected responses, for the golden fixtures.
+
+The functions here state in plain Python what the executable must give for
+simple texts: texts with no markup, where a regular expression finds the
+tokens. A golden fixture that this module describes is not a copy of the
+output of the executable. A test checks that the fixture files are the
+responses that this module gives.
+
+To write the fixture files again, run `uv run python -m tests.oracle` in the
+directory `mcp`.
+"""
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+Json = dict[str, Any]
+Splits = dict[str, dict[int, tuple[str, ...]]]
+
+SCHEMA = "baroco/0.1"
+GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
+TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019-][^\W\d_]+)*|[^\w\s]")
+FINDING_LIMIT = 30
+RULES: list[Json] = [
+    {"id": "STY-W02", "title": "Stock vocabulary", "severity": "ban", "status": "run"}
+]
+
+
+def sha(text: str) -> str:
+    """Return the SHA-256 of a text."""
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def plural(count: int, noun: str) -> str:
+    """Return a number and a noun, such as `1 word` or `3 words`."""
+    return f"{count} {noun}" + ("" if count == 1 else "s")
+
+
+def lexicon_of(**classes: list[str]) -> Json:
+    """Return the field `lexicon` of a request: a base document with the classes given."""
+    return {"base": {"schema": SCHEMA, "cls": classes}}
+
+
+def words_record(para: str, text: str, split: dict[int, tuple[str, ...]]) -> Json:
+    """Return the record of layer L1. `split` maps the number of a token to its words."""
+    tokens: list[Json] = []
+    words: list[Json] = []
+    for match in TOKEN.finditer(text):
+        start = len(text[: match.start()].encode())
+        number = len(tokens)
+        end = start + len(match.group().encode())
+        tokens.append({"i": number, "form": match.group(), "start": start, "end": end})
+        first = len(words)
+        words.extend(
+            {"w": first + place, "tok": number, "form": form}
+            for place, form in enumerate(split.get(number, (match.group(),)))
+        )
+    return {"schema": SCHEMA, "para": para, "sha": sha(text), "tokens": tokens, "words": words}
+
+
+def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Json]]:
+    """Return the record of layer L0 and the records of layer L1 of a source.
+
+    `paras` are the texts of the paragraphs of the source, in order.
+    """
+    raw, offset = source.encode(), 0
+    blocks: list[Json] = []
+    records: list[Json] = []
+    for number, text in enumerate(paras, 1):
+        start = raw.index(text.encode(), offset)
+        offset = start + len(text.encode())
+        para = f"p{number:02d}"
+        blocks.append({"kind": "para", "id": para, "start": start, "end": offset, "spans": []})
+        records.append(words_record(para, text, splits.get(para, {})))
+    return {"schema": SCHEMA, "sha": sha(source), "blocks": blocks}, records
+
+
+def finding_key(check: str, para: str, span: list[int], evidence: Json) -> str:
+    """Return the key of a finding: the start of the SHA-256 of the fields that identify it."""
+    identity = {"check": check, "readers": [], "evidence": evidence, "para": para, "span": span}
+    return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
+
+
+def stock_findings(records: list[Json], lexicon: Json) -> list[Json]:
+    """Return the findings of STY-W02: each word whose form is in the class `stock`."""
+    stock = {
+        form
+        for document in lexicon.values()
+        if document is not None
+        for form in document["cls"].get("stock", [])
+    }
+    evidence = {"rule": "Stock vocabulary", "why": "class stock"}
+    return [
+        {
+            "key": finding_key("STY-W02", record["para"], [word["w"], word["w"] + 1], evidence),
+            "check": "STY-W02",
+            "severity": "error",
+            "para": record["para"],
+            "span": [word["w"], word["w"] + 1],
+            "quote": word["form"],
+            "message": f'Stock vocabulary: "{word["form"]}" (class stock).',
+            "evidence": evidence,
+            "repairs": ["Use a plain word, or remove the word."],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+        }
+        for record in records
+        for word in record["words"]
+        if word["form"].lower() in stock
+    ]
+
+
+def style(records: list[Json], lexicon: Json) -> tuple[Json, list[str]]:
+    """Return the fields and the lines of text that hold the result of the style rules."""
+    found = stock_findings(records, lexicon)
+    lines = [f"Style: {plural(len(found), 'finding')} from {plural(len(RULES), 'rule')}."]
+    for item in found[:FINDING_LIMIT]:
+        start, stop = item["span"]
+        place = f"{item['para']} [{start}, {stop})"
+        lines.append(f"{item['check']} {item['severity']} {place}: {item['message']}")
+    rest = len(found) - FINDING_LIMIT
+    if rest > 0:
+        noun = "finding" if rest == 1 else "findings"
+        lines.append(f"... and {rest} more {noun}. Call report for all findings.")
+    fields = {"findings": found[:FINDING_LIMIT], "findings_total": len(found), "rules": RULES}
+    return fields, lines
+
+
+def doc_open(
+    source: str, title: str | None, paras: list[str], lexicon: Json, splits: Splits | None = None
+) -> Json:
+    """Return the response of `doc_open`."""
+    blocks, records = layers(source, paras, splits or {})
+    counts = [
+        sum(1 for word in record["words"] if re.search(r"\w", word["form"])) for record in records
+    ]
+    name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
+    handle = f"{name}-{sha(source)[:4]}@v001"
+    fields, style_lines = style(records, lexicon)
+    lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
+    lines += [
+        f"{record['para']}: {plural(count, 'word')}"
+        for record, count in zip(records, counts, strict=True)
+    ]
+    response: Json = {
+        "schema": SCHEMA,
+        "doc": handle,
+        "paras": [
+            {"id": record["para"], "words": count}
+            for record, count in zip(records, counts, strict=True)
+        ],
+        "text": "\n".join(lines + style_lines),
+        "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
+        **fields,
+    }
+    if title is not None:
+        response["title"] = title
+    return response
+
+
+def style_check(source: str, paras: list[str], lexicon: Json, splits: Splits | None = None) -> Json:
+    """Return the response of `style_check`."""
+    _, records = layers(source, paras, splits or {})
+    fields, lines = style(records, lexicon)
+    return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
+
+
+def words(source: str, paras: list[str], asked: list[str], splits: Splits | None = None) -> Json:
+    """Return the response of `words` for the paragraph ids `asked`."""
+    _, records = layers(source, paras, splits or {})
+    forms = {record["para"]: [word["form"] for word in record["words"]] for record in records}
+    tables = [
+        para + "\n" + "".join(f"{number}\t{form}\n" for number, form in enumerate(forms[para]))
+        for para in asked
+    ]
+    return {
+        "schema": SCHEMA,
+        "paras": [{"id": para, "words": forms[para]} for para in asked],
+        "text": "\n".join(tables),
+    }
+
+
+def rejected(code: str, message: str) -> Json:
+    """Return the response to a rejected request."""
+    return {"schema": SCHEMA, "error": {"code": code, "message": message}}
+
+
+# ---------------------------------------------------------------- the cases
+
+WORKED_EXAMPLE = (
+    "Every event has a cause. So there is something that caused every event. "
+    "If something caused every event, it existed before anything else. "
+    "Therefore something existed before anything else."
+)
+TWO = ["It doesn't follow.", "Naïve café — 3.14!"]
+TWO_SOURCE = f"{TWO[0]}\n\n{TWO[1]}\n"
+TWO_SPLITS: Splits = {"p01": {1: ("does", "n't")}}
+TWO_BLOCKS = layers(TWO_SOURCE, TWO, TWO_SPLITS)[0]
+QUIET = lexicon_of(stock=["delve"])
+LOUD = lexicon_of(stock=["follow", "café"])
+MANY = " ".join(["delve"] * 31)
+
+
+def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
+    """Return a request about the two-paragraph document, with the fields `changes`."""
+    request: Json = {"schema": SCHEMA, "source": TWO_SOURCE, "blocks": TWO_BLOCKS}
+    if lexicon is not None:
+        request["lexicon"] = lexicon
+    return request | changes
+
+
+def without(request: Json, field: str) -> Json:
+    """Return a request without one of its fields."""
+    return {name: value for name, value in request.items() if name != field}
+
+
+def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return each case that this module describes: its request and its expected response."""
+    open_base: Json = {"schema": SCHEMA, "lexicon": QUIET}
+    no_paragraph = 'There is no paragraph "p09". The paragraphs are: p01, p02.'
+    other_source = (
+        'The field "blocks.sha" is not the SHA-256 of the source: the record is for another source.'
+    )
+    return {
+        ("doc_open", "worked-example"): (
+            open_base | {"title": "Worked example", "text": WORKED_EXAMPLE + "\n"},
+            doc_open(WORKED_EXAMPLE + "\n", "Worked example", [WORKED_EXAMPLE], QUIET),
+        ),
+        ("doc_open", "two-paragraphs"): (
+            {"schema": SCHEMA, "lexicon": LOUD, "text": TWO_SOURCE},
+            doc_open(TWO_SOURCE, None, TWO, LOUD, TWO_SPLITS),
+        ),
+        ("doc_open", "more-findings-than-the-limit"): (
+            open_base | {"text": MANY},
+            doc_open(MANY, None, [MANY], QUIET),
+        ),
+        ("doc_open", "no-text"): (
+            open_base | {"title": "Essay"},
+            rejected("bad-request", 'The request has no field "text".'),
+        ),
+        ("doc_open", "no-lexicon"): (
+            {"schema": SCHEMA, "text": "A b."},
+            rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("doc_open", "title-not-string"): (
+            open_base | {"text": "A b.", "title": 7},
+            rejected("bad-request", 'The field "title" must be a string.'),
+        ),
+        ("doc_open", "empty-text"): (
+            open_base | {"text": "  \n\n\t\n"},
+            rejected(
+                "empty-document",
+                'The text has no paragraph. Give the text of the draft in the field "text".',
+            ),
+        ),
+        ("style_check", "findings"): (
+            version(LOUD),
+            style_check(TWO_SOURCE, TWO, LOUD, TWO_SPLITS),
+        ),
+        ("style_check", "no-findings"): (
+            version(QUIET),
+            style_check(TWO_SOURCE, TWO, QUIET, TWO_SPLITS),
+        ),
+        ("style_check", "house-and-local-lexicon"): (
+            version(
+                {
+                    "base": {"schema": SCHEMA, "cls": {}},
+                    "house": {"schema": SCHEMA, "cls": {"stock": ["follow"]}},
+                    "local": {"schema": SCHEMA, "cls": {"stock": ["naïve"]}},
+                }
+            ),
+            style_check(TWO_SOURCE, TWO, lexicon_of(stock=["follow", "naïve"]), TWO_SPLITS),
+        ),
+        ("style_check", "no-lexicon"): (
+            version(),
+            rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("style_check", "upper-case-form"): (
+            version(lexicon_of(stock=["Follow"])),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.cls.stock[0]" must be a form in lower case '
+                'with no space and no "/".',
+            ),
+        ),
+        ("style_check", "other-source"): (
+            version(QUIET, source=TWO_SOURCE + "More.\n"),
+            rejected("bad-blocks", other_source),
+        ),
+        ("words", "one-paragraph"): (
+            version(paras=["p02"]),
+            words(TWO_SOURCE, TWO, ["p02"], TWO_SPLITS),
+        ),
+        ("words", "request-order"): (
+            version(paras=["p02", "p01"]),
+            words(TWO_SOURCE, TWO, ["p02", "p01"], TWO_SPLITS),
+        ),
+        ("words", "unknown-paragraph"): (
+            version(paras=["p01", "p09"]),
+            rejected("unknown-paragraph", no_paragraph),
+        ),
+        ("words", "no-paragraphs"): (
+            version(paras=[]),
+            rejected("bad-request", 'The field "paras" must name one paragraph at least.'),
+        ),
+        ("words", "repeated-paragraph"): (
+            version(paras=["p01", "p01"]),
+            rejected("bad-request", 'The field "paras[1]" repeats the paragraph "p01".'),
+        ),
+        ("words", "paragraph-id"): (
+            version(paras=["1"]),
+            rejected("bad-request", 'The field "paras[0]" must be a paragraph id such as "p01".'),
+        ),
+        ("words", "other-source"): (
+            version(paras=["p01"], source=TWO_SOURCE + "More.\n"),
+            rejected("bad-blocks", other_source),
+        ),
+        ("words", "no-source"): (
+            without(version(paras=["p01"]), "source"),
+            rejected("bad-request", 'The request has no field "source".'),
+        ),
+    }
+
+
+def file_text(value: Json) -> str:
+    """Return the text of a fixture file for a JSON value."""
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+def write_golden() -> None:
+    """Write the fixture files of each case."""
+    for (subcommand, case), (request, response) in cases().items():
+        directory = GOLDEN / subcommand
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / f"{case}.in.json").write_text(file_text(request), encoding="utf-8")
+        (directory / f"{case}.out.json").write_text(file_text(response), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    write_golden()

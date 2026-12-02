@@ -1,0 +1,50 @@
+"""The golden fixture files are the responses that the oracle describes."""
+
+import pytest
+
+from tests import oracle
+
+CASES = oracle.cases()
+PARAMETERS = [pytest.param(key, id="/".join(key)) for key in sorted(CASES)]
+
+
+@pytest.mark.parametrize("key", PARAMETERS)
+def test_fixture_files_are_the_cases_of_the_oracle(key: tuple[str, str]) -> None:
+    """Each case of the oracle has two files with the request and the response of the oracle."""
+    subcommand, case = key
+    request, response = CASES[key]
+    directory = oracle.GOLDEN / subcommand
+    assert (directory / f"{case}.in.json").read_text(encoding="utf-8") == oracle.file_text(request)
+    assert (directory / f"{case}.out.json").read_text(encoding="utf-8") == oracle.file_text(
+        response
+    )
+
+
+def test_oracle_describes_the_worked_example() -> None:
+    """The worked example has the 34 words of appendix C, and 29 of them are not punctuation."""
+    _, response = CASES["doc_open", "worked-example"]
+    words = response["records"]["p01.words"]["words"]
+    assert len(words) == 34  # noqa: PLR2004
+    assert [word["form"] for word in words[6:10]] == ["So", "there", "is", "something"]
+    assert response["paras"] == [{"id": "p01", "words": 29}]
+
+
+def test_oracle_limits_the_findings_of_a_response() -> None:
+    """A response has 30 findings at most, and counts all of them."""
+    _, response = CASES["doc_open", "more-findings-than-the-limit"]
+    assert len(response["findings"]) == oracle.FINDING_LIMIT
+    assert response["findings_total"] == oracle.FINDING_LIMIT + 1
+    assert response["text"].endswith("... and 1 more finding. Call report for all findings.")
+
+
+def test_oracle_numbers_the_words_of_a_contraction() -> None:
+    """The two words of a contraction have numbers that follow each other."""
+    _, response = CASES["doc_open", "two-paragraphs"]
+    words = response["records"]["p01.words"]["words"]
+    assert [(word["w"], word["tok"], word["form"]) for word in words] == [
+        (0, 0, "It"),
+        (1, 1, "does"),
+        (2, 1, "n't"),
+        (3, 2, "follow"),
+        (4, 3, "."),
+    ]

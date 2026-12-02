@@ -7,8 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words",
-  "title": "Worked example",
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 1 rule.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -406,5 +405,16 @@
         }
       ]
     }
-  }
+  },
+  "findings": [],
+  "findings_total": 0,
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    }
+  ],
+  "title": "Worked example"
 }

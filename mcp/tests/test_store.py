@@ -252,3 +252,41 @@ def test_missing_record_is_refused(tmp_path: Path) -> None:
     store.save_document(tmp_path, response, text)
     with pytest.raises(store.StoreError, match=re.escape('has no record "p09.words"')):
         store.load_record(tmp_path, "doc-56f3@v001", "p09.words")
+
+
+# ---------------------------------------------------------------- lexicon
+
+
+def test_load_lexicon_reads_the_three_documents(tmp_path: Path) -> None:
+    """The base and house documents are in one directory; the local one is in the workspace."""
+    shared, root = tmp_path / "lexicon", tmp_path / ".baroco"
+    (root / "lexicon").mkdir(parents=True)
+    shared.mkdir()
+    for path, word in (
+        (shared / "base.json", "delve"),
+        (shared / "house.json", "robust"),
+        (root / "lexicon" / "local.json", "naïve"),
+    ):
+        path.write_text(json.dumps({"schema": "baroco/0.1", "cls": {"stock": [word]}}), "utf-8")
+    lexicon = store.load_lexicon(shared, root)
+    assert {name: document["cls"]["stock"] for name, document in lexicon.items()} == {  # type: ignore[index, call-overload]
+        "base": ["delve"],
+        "house": ["robust"],
+        "local": ["naïve"],
+    }
+
+
+def test_load_lexicon_gives_none_for_a_document_that_does_not_exist(tmp_path: Path) -> None:
+    """Only the base lexicon is required."""
+    (tmp_path / "base.json").write_text('{"schema": "baroco/0.1", "cls": {}}', "utf-8")
+    assert store.load_lexicon(tmp_path, tmp_path / ".baroco") == {
+        "base": {"schema": "baroco/0.1", "cls": {}},
+        "house": None,
+        "local": None,
+    }
+
+
+def test_load_lexicon_needs_the_base_lexicon(tmp_path: Path) -> None:
+    """A missing base lexicon is a fault of the installation."""
+    with pytest.raises(store.StoreError, match="The base lexicon"):
+        store.load_lexicon(tmp_path, tmp_path / ".baroco")

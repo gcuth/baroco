@@ -1,0 +1,61 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 2 findings from 1 rule.\nSTY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nSTY-W02 error p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock).",
+  "findings": [
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "follow",
+      "message": "Stock vocabulary: \"follow\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "207e0e2202b41ff2",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    }
+  ]
+}

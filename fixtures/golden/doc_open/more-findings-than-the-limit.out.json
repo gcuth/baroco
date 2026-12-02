@@ -1,0 +1,1077 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-baf1@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "words": 31
+    }
+  ],
+  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 1 rule.\nSTY-W02 error p01 [0, 1): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [1, 2): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [2, 3): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [3, 4): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [4, 5): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [5, 6): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [6, 7): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [7, 8): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [8, 9): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [9, 10): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [10, 11): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [11, 12): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [12, 13): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [13, 14): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [14, 15): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [15, 16): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [16, 17): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [17, 18): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [18, 19): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [19, 20): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [20, 21): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [21, 22): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [22, 23): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [23, 24): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [24, 25): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [25, 26): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [26, 27): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [27, 28): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [28, 29): Stock vocabulary: \"delve\" (class stock).\nSTY-W02 error p01 [29, 30): Stock vocabulary: \"delve\" (class stock).\n... and 1 more finding. Call report for all findings.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "baf1146b5bcc2da7e5a55669e81e037fe3b20467ab19bd05d67b82c8de0b8202",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 185,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "baf1146b5bcc2da7e5a55669e81e037fe3b20467ab19bd05d67b82c8de0b8202",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "delve",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "delve",
+          "start": 6,
+          "end": 11
+        },
+        {
+          "i": 2,
+          "form": "delve",
+          "start": 12,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "delve",
+          "start": 18,
+          "end": 23
+        },
+        {
+          "i": 4,
+          "form": "delve",
+          "start": 24,
+          "end": 29
+        },
+        {
+          "i": 5,
+          "form": "delve",
+          "start": 30,
+          "end": 35
+        },
+        {
+          "i": 6,
+          "form": "delve",
+          "start": 36,
+          "end": 41
+        },
+        {
+          "i": 7,
+          "form": "delve",
+          "start": 42,
+          "end": 47
+        },
+        {
+          "i": 8,
+          "form": "delve",
+          "start": 48,
+          "end": 53
+        },
+        {
+          "i": 9,
+          "form": "delve",
+          "start": 54,
+          "end": 59
+        },
+        {
+          "i": 10,
+          "form": "delve",
+          "start": 60,
+          "end": 65
+        },
+        {
+          "i": 11,
+          "form": "delve",
+          "start": 66,
+          "end": 71
+        },
+        {
+          "i": 12,
+          "form": "delve",
+          "start": 72,
+          "end": 77
+        },
+        {
+          "i": 13,
+          "form": "delve",
+          "start": 78,
+          "end": 83
+        },
+        {
+          "i": 14,
+          "form": "delve",
+          "start": 84,
+          "end": 89
+        },
+        {
+          "i": 15,
+          "form": "delve",
+          "start": 90,
+          "end": 95
+        },
+        {
+          "i": 16,
+          "form": "delve",
+          "start": 96,
+          "end": 101
+        },
+        {
+          "i": 17,
+          "form": "delve",
+          "start": 102,
+          "end": 107
+        },
+        {
+          "i": 18,
+          "form": "delve",
+          "start": 108,
+          "end": 113
+        },
+        {
+          "i": 19,
+          "form": "delve",
+          "start": 114,
+          "end": 119
+        },
+        {
+          "i": 20,
+          "form": "delve",
+          "start": 120,
+          "end": 125
+        },
+        {
+          "i": 21,
+          "form": "delve",
+          "start": 126,
+          "end": 131
+        },
+        {
+          "i": 22,
+          "form": "delve",
+          "start": 132,
+          "end": 137
+        },
+        {
+          "i": 23,
+          "form": "delve",
+          "start": 138,
+          "end": 143
+        },
+        {
+          "i": 24,
+          "form": "delve",
+          "start": 144,
+          "end": 149
+        },
+        {
+          "i": 25,
+          "form": "delve",
+          "start": 150,
+          "end": 155
+        },
+        {
+          "i": 26,
+          "form": "delve",
+          "start": 156,
+          "end": 161
+        },
+        {
+          "i": 27,
+          "form": "delve",
+          "start": 162,
+          "end": 167
+        },
+        {
+          "i": 28,
+          "form": "delve",
+          "start": 168,
+          "end": 173
+        },
+        {
+          "i": 29,
+          "form": "delve",
+          "start": 174,
+          "end": 179
+        },
+        {
+          "i": 30,
+          "form": "delve",
+          "start": 180,
+          "end": 185
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "delve"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "delve"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "delve"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "delve"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "delve"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "delve"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "delve"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "delve"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "delve"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "delve"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "delve"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "delve"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "delve"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "delve"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "delve"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "delve"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "delve"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "delve"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "delve"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "delve"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "delve"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "delve"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "delve"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "delve"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "delve"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "delve"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "delve"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "delve"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "delve"
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": "delve"
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "delve"
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "fa14e72f51134441",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "79772e946fbe5073",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a070830605346030",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "863372d30c8a3c17",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "16c542ebe819bc15",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fec06ea22f1f7b17",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e7b969494648b03b",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4b343c5b2b7bc21f",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5a8793c0d552c0ee",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1cd7f1d00befab04",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4adadba07787b7b1",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "9d0283dc8b58ef0f",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e37d0d6f8e2aeb55",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fb7143487d098614",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1515bbcbb38108be",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8b89b2abf57fa10e",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "6c7818462889ebb6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "01cb015cfb7d34e7",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7052e76c85414d64",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4db62ef9fa295147",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0d6fb8365d88462a",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "422f5d924bdfaf55",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fb1bee92ffd27fb6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        23,
+        24
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "526912cf3cfda9fb",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a37ef314aa5fb5e1",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        25,
+        26
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "06b7e821a024ef4b",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ba02cd568cbd2f4d",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7c2ade1d84d23e2b",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f9d109d8069b9888",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "quote": "delve",
+      "message": "Stock vocabulary: \"delve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 31,
+  "rules": [
+    {
+      "id": "STY-W02",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    }
+  ]
+}

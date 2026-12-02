@@ -1,0 +1,76 @@
+import Baroco.Wire.Style
+
+/-!
+# Tests for `Baroco.Wire.Style` and for the summary of findings
+-/
+
+namespace BarocoTest.Wire.Style
+
+open Lean (Json)
+open Baroco
+open Baroco.Source
+open Baroco.Report
+open Baroco.Style
+open Baroco.Wire
+
+/-- A document where each word `x` is in the class `stock`. -/
+def doc (text : String) : Doc :=
+  Doc.of (segment text.toList) { classes := [("stock", ["x"])] }
+
+/-- A rule that needs a syntax annotation, which this build does not have. -/
+def needsSyntax : Rule :=
+  { id := "STY-S10", title := "Agentless passives", needs := [.words, .syntax], severity := .warn,
+    repairs := [], detect := fun _ => [] }
+
+/-- The rules of the tests: one that runs and one that does not. -/
+def rules : List Rule := [Pack.styW02, needsSyntax]
+
+/-- A text with `count` words `x`. -/
+def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
+
+/-! ## Rules that run and rules that do not run -/
+
+#guard missingLayer Pack.styW02 = none
+#guard missingLayer needsSyntax = some .syntax
+#guard (runnable rules).map (·.id) = ["STY-W02"]
+
+#guard (ruleJson Pack.styW02).compress =
+  "{\"id\":\"STY-W02\",\"severity\":\"ban\",\"status\":\"run\",\"title\":\"Stock vocabulary\"}"
+#guard (ruleJson needsSyntax).compress =
+  "{\"id\":\"STY-S10\",\"needs\":\"syntax\",\"severity\":\"warn\",\"status\":\"not-run\"," ++
+  "\"title\":\"Agentless passives\"}"
+
+/-! ## The lines of text -/
+
+#guard styleLines rules (doc "a x b") =
+  ["Style: 1 finding from 1 rule.",
+   "STY-W02 error p01 [1, 2): Stock vocabulary: \"x\" (class stock).",
+   "STY-S10 did not run: it needs the layer syntax."]
+#guard styleLines [Pack.styW02] (doc "a b") = ["Style: 0 findings from 1 rule."]
+
+-- A finding with no place has no place in its line.
+#guard findingLine { check := "SRC-NFC", severity := .note, place := none, message := "Text." } =
+  "SRC-NFC note: Text."
+
+/-! ## At most 30 findings in a response -/
+
+/-- The number in the field `findings_total` and the length of the field `findings`. -/
+def counts (text : String) : Option Nat × Option Nat :=
+  let fields := Json.mkObj (styleFields rules (doc text))
+  ((fields.getObjValAs? Nat "findings_total").toOption,
+   (fields.getObjVal? "findings" >>= (·.getArr?)).toOption.map (·.size))
+
+#guard counts (xs 3) = (some 3, some 3)
+#guard counts (xs 30) = (some 30, some 30)
+#guard counts (xs 31) = (some 31, some 30)
+#guard counts (xs 75) = (some 75, some 30)
+
+#guard (styleLines rules (doc (xs 30))).length = 32
+#guard (styleLines rules (doc (xs 31))).getLast? = some "STY-S10 did not run: it needs the layer syntax."
+#guard (findingsLines (findings [Pack.styW02] (doc (xs 31)))).getLast? =
+  some "... and 1 more finding. Call report for all findings."
+#guard (findingsLines (findings [Pack.styW02] (doc (xs 75)))).getLast? =
+  some "... and 45 more findings. Call report for all findings."
+#guard (findingsLines (findings [Pack.styW02] (doc (xs 75)))).length = 31
+
+end BarocoTest.Wire.Style

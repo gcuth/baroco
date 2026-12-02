@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"lexicon.base.cls.stock[0]\" must be a form in lower case with no space and no \"/\"."
+  }
+}

@@ -19,6 +19,7 @@ from mcp.types import (
 )
 
 from baroco_mcp import procs, server, store
+from tests.helpers import settings
 
 pytestmark = pytest.mark.anyio
 
@@ -48,7 +49,7 @@ async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> No
     """
     usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
     subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         tools = (await client.list_tools()).tools
     assert set(subcommands) >= PENDING_TOOLS
     assert [tool.name for tool in tools] == [
@@ -58,7 +59,7 @@ async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> No
 
 async def test_guide_lists_the_topics(tmp_path: Path) -> None:
     """With no topic, `guide` gives the topics and the first call."""
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         result = await client.call_tool("guide", {})
     assert not result.is_error
     assert result.structured_content["first_call"]["tool"] == "doc_open"
@@ -67,7 +68,7 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
 
 async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
     """The topic `usage` is the text of `kit/usage.md`."""
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         result = await client.call_tool("guide", {"topic": "usage"})
     (block,) = result.content
     assert isinstance(block, TextContent)
@@ -76,7 +77,7 @@ async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
 
 async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path) -> None:
     """The error text says which topics exist."""
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         result = await client.call_tool("guide", {"topic": "style"})
     (block,) = result.content
     assert result.is_error
@@ -87,7 +88,7 @@ async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path
 async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) -> None:
     """The tool gives the handle and the word counts, and the workspace has the layers."""
     text = "It doesn't follow.\n\nNaïve café — 3.14!\n"
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         result = await client.call_tool("doc_open", {"text": text})
     assert not result.is_error
     assert result.structured_content["doc"] == "doc-56f3@v001"
@@ -104,7 +105,7 @@ async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) ->
 
 async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None:
     """The correction of the executable is the error text of the tool."""
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         result = await client.call_tool("doc_open", {"text": " \n"})
     (block,) = result.content
     assert result.is_error
@@ -118,7 +119,7 @@ async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None
 async def test_words_gives_the_word_tables_of_a_document(tmp_path: Path) -> None:
     """After `doc_open`, `words` gives the numbered words of the paragraphs that are named."""
     text = "It doesn't follow.\n\nNaïve café — 3.14!\n"
-    async with Client(server.build_server(BINARY, tmp_path)) as client:
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         opened = await client.call_tool("doc_open", {"text": text})
         handle = opened.structured_content["doc"]
         result = await client.call_tool("words", {"doc": handle, "paras": ["p02", "p01"]})
@@ -138,6 +139,27 @@ async def test_words_gives_the_word_tables_of_a_document(tmp_path: Path) -> None
     assert unknown.is_error
     assert isinstance(problem, TextContent)
     assert problem.text.endswith('There is no paragraph "p07". The paragraphs are: p01, p02.')
+
+
+async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -> None:
+    """The base lexicon of the repository bans `delve`, and both tools report it with its quote."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": "We delve into the question."})
+        checked = await client.call_tool("style_check", {"doc": opened.structured_content["doc"]})
+    assert opened.structured_content["findings"] == checked.structured_content["findings"]
+    (finding,) = checked.structured_content["findings"]
+    assert (finding["check"], finding["para"], finding["span"], finding["quote"]) == (
+        "STY-W02",
+        "p01",
+        [1, 2],
+        "delve",
+    )
+    (block,) = checked.content
+    assert isinstance(block, TextContent)
+    assert block.text == (
+        "Style: 1 finding from 1 rule.\n"
+        'STY-W02 error p01 [1, 2): Stock vocabulary: "delve" (class stock).'
+    )
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

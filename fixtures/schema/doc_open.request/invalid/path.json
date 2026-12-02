@@ -1,4 +1,15 @@
 {
   "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follow",
+          "café"
+        ]
+      }
+    }
+  },
   "path": "draft.md"
 }

@@ -1,0 +1,89 @@
+{
+  "rule": "STY-W02",
+  "cases": [
+    {
+      "name": "a verb of the class",
+      "text": "We delve into the question.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "delve"
+        }
+      ]
+    },
+    {
+      "name": "an adjective of the class",
+      "text": "The account is robust.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "robust"
+        }
+      ]
+    },
+    {
+      "name": "upper case",
+      "text": "They UTILIZED the method.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "UTILIZED"
+        }
+      ]
+    },
+    {
+      "name": "two hits in the second paragraph",
+      "text": "A plain start.\n\nThe argument certainly harnesses an old idea.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "certainly"
+        },
+        {
+          "para": "p02",
+          "span": [
+            3,
+            4
+          ],
+          "quote": "harnesses"
+        }
+      ]
+    },
+    {
+      "name": "plain words",
+      "text": "We examine the question.",
+      "hits": []
+    },
+    {
+      "name": "a word that only starts like a member",
+      "text": "The delver dug a hole.",
+      "hits": []
+    },
+    {
+      "name": "a hyphenated compound is one word",
+      "text": "A robust-looking bridge.",
+      "hits": []
+    },
+    {
+      "name": "a plain verb in place of utilize",
+      "text": "They used the method here.",
+      "hits": []
+    }
+  ]
+}

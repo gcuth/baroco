@@ -192,3 +192,29 @@ def load_version(root: Path, handle: str) -> dict[str, JSON]:
 
     """
     return {"source": load_source(root, handle), "blocks": load_record(root, handle, "blocks")}
+
+
+def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
+    """Return the field `lexicon` of a request: the three lexicon documents.
+
+    `base` is `base.json` in `lexicon_dir`, `house` is `house.json` in the same
+    directory, and `local` is `lexicon/local.json` in the workspace `root`. A
+    house document or a local document that does not exist is `None`. This
+    function does not read the content of a document.
+
+    Raises:
+        StoreError: The base lexicon does not exist.
+
+    """
+    paths = {
+        "base": lexicon_dir / "base.json",
+        "house": lexicon_dir / "house.json",
+        "local": root / "lexicon" / "local.json",
+    }
+    if not paths["base"].is_file():
+        message = f'The base lexicon "{paths["base"]}" does not exist.'
+        raise StoreError(message)
+    return {
+        name: json.loads(path.read_bytes()) if path.is_file() else None
+        for name, path in paths.items()
+    }

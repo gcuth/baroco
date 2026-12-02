@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:style_check.response",
+  "title": "Response of style_check",
+  "description": "The findings of the style rules, and the rules with the fact that each ran or did not run.",
+  "type": "object",
+  "required": [
+    "schema",
+    "findings",
+    "findings_total",
+    "rules",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "findings": {
+      "$ref": "urn:baroco:schema:common#/$defs/findings"
+    },
+    "findings_total": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of all findings."
+    },
+    "rules": {
+      "$ref": "urn:baroco:schema:common#/$defs/rules"
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    }
+  }
+}

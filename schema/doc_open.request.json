@@ -2,11 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:doc_open.request",
   "title": "Request of doc_open",
-  "description": "Open a document: cut the text into blocks and words.",
+  "description": "Open a document: cut the text into blocks and words, and run the style rules that need only these layers.",
   "type": "object",
   "required": [
     "schema",
-    "text"
+    "text",
+    "lexicon"
   ],
   "additionalProperties": false,
   "properties": {
@@ -23,6 +24,9 @@
         "string",
         "null"
       ]
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     }
   }
 }

@@ -11,6 +11,7 @@ from mcp import Client
 from mcp.types import CallToolResult, TextContent
 
 from baroco_mcp import JSON, server, store
+from tests.helpers import LEXICON, settings
 from tests.schemas import faults, load_schemas
 
 pytestmark = pytest.mark.anyio
@@ -74,9 +75,10 @@ def call_log(workspace: Path) -> list[dict[str, JSON]]:
 
 async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Path) -> None:
     """The tool list is the list of `server.TOOLS`, and each tool says what it does."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         tools = (await client.list_tools()).tools
-    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide", "doc_open", "words"]
+    assert [tool.name for tool in tools] == list(server.TOOLS)
+    assert server.TOOLS == ("guide", "doc_open", "words", "style_check")
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"
@@ -84,7 +86,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
 
 async def test_guide_takes_an_optional_topic(stub: Stub, workspace: Path) -> None:
     """The input of `guide` is one optional string."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         guide = (await client.list_tools()).tools[0]
     assert list(guide.input_schema["properties"]) == ["topic"]
     assert "required" not in guide.input_schema
@@ -92,7 +94,7 @@ async def test_guide_takes_an_optional_topic(stub: Stub, workspace: Path) -> Non
 
 async def test_tool_result_has_the_text_and_the_response(stub: Stub, workspace: Path) -> None:
     """A result has the text for the reader and the whole response as structured content."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         result = await client.call_tool("guide", {"topic": "usage"})
     request = {"schema": "baroco/0.1", "topic": "usage"}
     assert not result.is_error
@@ -106,7 +108,7 @@ async def test_tool_result_has_the_text_and_the_response(stub: Stub, workspace: 
 
 async def test_an_argument_that_is_not_given_is_not_sent(stub: Stub, workspace: Path) -> None:
     """A request has no field for an optional argument that the caller left out."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         result = await client.call_tool("guide", {})
     assert result.structured_content["request"] == {"schema": "baroco/0.1"}
 
@@ -118,7 +120,7 @@ async def test_a_rejected_request_is_a_tool_error_with_the_correction(
     stub: Stub, workspace: Path
 ) -> None:
     """The error text of the tool is the correction that `baroco` gave."""
-    async with Client(server.build_server(stub(REJECT), workspace)) as client:
+    async with Client(server.build_server(settings(stub(REJECT), workspace))) as client:
         result = await client.call_tool("guide", {"topic": "style"})
     assert result.is_error
     assert text_of(result).endswith("The topics are: usage.")
@@ -126,7 +128,7 @@ async def test_a_rejected_request_is_a_tool_error_with_the_correction(
 
 async def test_a_fault_of_the_executable_is_a_tool_error(tmp_path: Path, workspace: Path) -> None:
     """A missing executable gives an error that says what to do."""
-    async with Client(server.build_server(tmp_path / "missing", workspace)) as client:
+    async with Client(server.build_server(settings(tmp_path / "missing", workspace))) as client:
         result = await client.call_tool("guide", {})
     assert result.is_error
     assert "lake build" in text_of(result)
@@ -134,7 +136,7 @@ async def test_a_fault_of_the_executable_is_a_tool_error(tmp_path: Path, workspa
 
 async def test_an_argument_of_the_wrong_type_is_a_tool_error(stub: Stub, workspace: Path) -> None:
     """The server rejects an argument that does not fit the input schema."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         result = await client.call_tool("guide", {"topic": ["usage"]})
     assert result.is_error
     assert "topic" in text_of(result)
@@ -145,7 +147,7 @@ async def test_an_argument_of_the_wrong_type_is_a_tool_error(stub: Stub, workspa
 
 async def test_each_call_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
     """A result and an error each give one record with the tool and the duration."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         await client.call_tool("guide", {})
         await client.call_tool("guide", {"topic": ["usage"]})
         await client.list_tools()
@@ -159,7 +161,7 @@ async def test_each_call_is_in_the_call_log(stub: Stub, workspace: Path) -> None
 
 async def test_a_rejected_request_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
     """The record of an error has the text that the caller saw."""
-    async with Client(server.build_server(stub(REJECT), workspace)) as client:
+    async with Client(server.build_server(settings(stub(REJECT), workspace))) as client:
         result = await client.call_tool("guide", {"topic": "style"})
     (record,) = call_log(workspace)
     assert record["outcome"] == "error"
@@ -168,7 +170,7 @@ async def test_a_rejected_request_is_in_the_call_log(stub: Stub, workspace: Path
 
 async def test_a_call_of_an_unknown_tool_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
     """A call of a tool that does not exist is an error, and the log names the tool."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         result = await client.call_tool("no_such_tool", {})
     assert result.is_error
     (record,) = call_log(workspace)
@@ -188,6 +190,7 @@ print(json.dumps({
     "title": request.get("title", "none"),
     "paras": [{"id": "p01", "words": 2}],
     "text": "Opened essay-3f9a@v001: 1 paragraph, 2 words.",
+    "lexicon": request.get("lexicon"),
     "records": {"blocks": blocks},
 }))
 """
@@ -197,7 +200,7 @@ async def test_doc_open_stores_the_records_and_returns_the_rest(
     stub: Stub, workspace: Path
 ) -> None:
     """The layer records go to the workspace; the result has the handle and the paragraphs."""
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         result = await client.call_tool("doc_open", {"text": "A b.", "title": "Essay"})
     assert not result.is_error
     assert text_of(result) == "Opened essay-3f9a@v001: 1 paragraph, 2 words."
@@ -207,6 +210,7 @@ async def test_doc_open_stores_the_records_and_returns_the_rest(
         "title": "Essay",
         "paras": [{"id": "p01", "words": 2}],
         "text": "Opened essay-3f9a@v001: 1 paragraph, 2 words.",
+        "lexicon": store.load_lexicon(LEXICON, workspace),
     }
     assert store.load_source(workspace, "essay-3f9a@v001") == "A b."
     assert store.load_record(workspace, "essay-3f9a@v001", "blocks")["seen"] == "A b."
@@ -218,7 +222,7 @@ async def test_doc_open_reads_the_text_from_a_file(
     """With a path, the text is the content of the file, byte for byte."""
     draft = tmp_path / "draft.md"
     draft.write_bytes("Naïve — one.\r\n".encode())
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         result = await client.call_tool("doc_open", {"path": str(draft)})
     assert not result.is_error
     assert store.load_source(workspace, "essay-3f9a@v001") == "Naïve — one.\r\n"
@@ -244,7 +248,7 @@ async def test_doc_open_refuses_an_input_that_it_cannot_use(
     stub: Stub, workspace: Path, arguments: dict[str, str], expected: str
 ) -> None:
     """The error text says what to give."""
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         result = await client.call_tool("doc_open", arguments)
     assert result.is_error
     assert expected in text_of(result)
@@ -257,7 +261,7 @@ async def test_doc_open_refuses_a_file_that_is_not_utf8(
     """A file with bytes that are not UTF-8 is not a draft."""
     draft = tmp_path / "draft.md"
     draft.write_bytes(b"caf\xe9")
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         result = await client.call_tool("doc_open", {"path": str(draft)})
     assert result.is_error
     assert f'The file "{draft}" is not UTF-8 text.' in text_of(result)
@@ -265,7 +269,7 @@ async def test_doc_open_refuses_a_file_that_is_not_utf8(
 
 async def test_a_fault_of_the_workspace_is_a_tool_error(stub: Stub, workspace: Path) -> None:
     """An error of the store reaches the caller with its text."""
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         await client.call_tool("doc_open", {"text": "A b."})
         result = await client.call_tool("doc_open", {"text": "Another text."})
     assert result.is_error
@@ -277,9 +281,9 @@ async def test_a_fault_of_the_workspace_is_a_tool_error(stub: Stub, workspace: P
 
 async def test_words_sends_the_version_and_the_paragraphs(stub: Stub, workspace: Path) -> None:
     """The request has the source and the blocks record of the version, and the paragraph ids."""
-    async with Client(server.build_server(stub(OPEN), workspace)) as client:
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         await client.call_tool("doc_open", {"text": "A b."})
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         result = await client.call_tool("words", {"doc": "essay-3f9a@v001", "paras": ["p01"]})
     assert not result.is_error
     request = result.structured_content["request"]
@@ -292,7 +296,7 @@ async def test_words_refuses_a_handle_that_the_workspace_does_not_have(
     stub: Stub, workspace: Path
 ) -> None:
     """The error says that the document does not exist, or that the text is not a handle."""
-    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         unknown = await client.call_tool("words", {"doc": "essay-3f9a@v001", "paras": ["p01"]})
         malformed = await client.call_tool("words", {"doc": "../etc", "paras": ["p01"]})
     assert unknown.is_error
@@ -301,11 +305,44 @@ async def test_words_refuses_a_handle_that_the_workspace_does_not_have(
     assert '"../etc" is not a handle.' in text_of(malformed)
 
 
+# ---------------------------------------------------------------- lexicon and style_check
+
+
+async def test_doc_open_and_style_check_send_the_lexicon(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """The request has the three lexicon documents; the server does not read their content."""
+    shared = tmp_path / "lexicon"
+    shared.mkdir()
+    (shared / "base.json").write_text('{"anything": 1}', encoding="utf-8")
+    (workspace / "lexicon").mkdir(parents=True)
+    (workspace / "lexicon" / "local.json").write_text('{"local": true}', encoding="utf-8")
+    expected = {"base": {"anything": 1}, "house": None, "local": {"local": True}}
+    async with Client(server.build_server(settings(stub(OPEN), workspace, shared))) as client:
+        opened = await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(ECHO), workspace, shared))) as client:
+        checked = await client.call_tool("style_check", {"doc": "essay-3f9a@v001"})
+    assert opened.structured_content["lexicon"] == expected
+    assert checked.structured_content["request"]["lexicon"] == expected
+    assert checked.structured_content["request"]["source"] == "A b."
+
+
+async def test_a_missing_base_lexicon_is_a_tool_error(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """Without the base lexicon, no request goes to the executable."""
+    async with Client(server.build_server(settings(stub(ECHO), workspace, tmp_path))) as client:
+        result = await client.call_tool("doc_open", {"text": "A b."})
+    assert result.is_error
+    assert "The base lexicon" in text_of(result)
+
+
 # ---------------------------------------------------------------- settings
 
 
 def test_settings_come_from_the_environment_and_the_start_directory(tmp_path: Path) -> None:
-    """The executable is in the repository; the workspace follows `store.workspace_root`."""
-    settings = server.settings({"BAROCO_HOME": "work"}, tmp_path)
-    assert settings.binary == REPO / ".lake" / "build" / "bin" / "baroco"
-    assert settings.workspace == store.workspace_root({"BAROCO_HOME": "work"}, tmp_path)
+    """The executable and the lexicon are in the repository; the workspace is where it is set."""
+    chosen = server.settings({"BAROCO_HOME": "work"}, tmp_path)
+    assert chosen.binary == REPO / ".lake" / "build" / "bin" / "baroco"
+    assert chosen.lexicon == REPO / "lexicon"
+    assert chosen.workspace == store.workspace_root({"BAROCO_HOME": "work"}, tmp_path)

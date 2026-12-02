@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build cuts a draft into paragraphs and words. No check is available yet.
+This build cuts a draft into paragraphs and words, and checks the first style rule (`STY-W02`, stock vocabulary). The other checks are not available yet.
 
 ## Order of calls
 
@@ -17,8 +17,16 @@ This build cuts a draft into paragraphs and words. No check is available yet.
 | Tool | Input | Output |
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
-| `doc_open` | `text` or `path`; `title` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts |
+| `doc_open` | `text` or `path`; `title` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
+
+| `style_check` | `doc` (a handle) | the findings of the style rules; the rules, each with the fact that it ran or with the layer that it needs |
+
+## Findings
+
+A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source.
+
+A result lists 30 findings at most and gives the number of all findings.
 
 ## Words
 

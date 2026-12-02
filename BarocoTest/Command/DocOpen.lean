@@ -13,38 +13,49 @@ namespace BarocoTest.Command.DocOpen
 open Lean (Json)
 open Baroco
 
+/-- A request with a lexicon whose class `stock` has the word `delve`, and with the other
+fields `fields`. -/
+def request (fields : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"lexicon\": {\"base\": {\"schema\": \"baroco/0.1\", " ++
+  "\"cls\": {\"stock\": [\"delve\"]}}}" ++ (if fields.isEmpty then "" else ", " ++ fields) ++ "}"
+
 /-- The response of `doc_open` to a request, as JSON. -/
-def response (request : String) : Json :=
-  (Json.parse (Wire.respond Command.docOpen request).stdout).toOption.getD .null
+def response (fields : String) : Json :=
+  (Json.parse (Wire.respond Command.docOpen (request fields)).stdout).toOption.getD .null
 
 /-- A string field of a response. -/
-def field (request name : String) : Option String :=
-  ((response request).getObjValAs? String name).toOption
+def field (fields name : String) : Option String :=
+  ((response fields).getObjValAs? String name).toOption
 
 /-- The code of a rejection. -/
-def code (request : String) : Option String :=
-  ((response request).getObjVal? "error" >>= (·.getObjValAs? String "code")).toOption
+def code (fields : String) : Option String :=
+  ((response fields).getObjVal? "error" >>= (·.getObjValAs? String "code")).toOption
 
 -- The handle has the name of the title, the start of the SHA-256 of the text, and version 1.
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"abc\", \"title\": \"My Essay\"}" "doc" =
-  some "my-essay-ba78@v001"
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"abc\"}" "doc" = some "doc-ba78@v001"
+#guard field "\"text\": \"abc\", \"title\": \"My Essay\"" "doc" = some "my-essay-ba78@v001"
+#guard field "\"text\": \"abc\"" "doc" = some "doc-ba78@v001"
 
 -- The response has the title only if the request has one.
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"abc\", \"title\": \"My Essay\"}" "title" =
-  some "My Essay"
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"abc\"}" "title" = none
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"abc\", \"title\": null}" "title" = none
+#guard field "\"text\": \"abc\", \"title\": \"My Essay\"" "title" = some "My Essay"
+#guard field "\"text\": \"abc\"" "title" = none
+#guard field "\"text\": \"abc\", \"title\": null" "title" = none
 
--- The summary counts paragraphs and words, in the singular for one.
-#guard field "{\"schema\": \"baroco/0.1\", \"text\": \"One.\"}" "text" =
-  some "Opened doc-7027@v001: 1 paragraph, 1 word.\np01: 1 word"
+-- The summary counts paragraphs and words, in the singular for one, and gives the findings.
+#guard field "\"text\": \"One.\"" "text" =
+  some "Opened doc-7027@v001: 1 paragraph, 1 word.\np01: 1 word\nStyle: 0 findings from 1 rule."
+#guard ((response "\"text\": \"We delve.\"").getObjValAs? Nat "findings_total").toOption = some 1
+#guard ((response "\"text\": \"We dig.\"").getObjValAs? Nat "findings_total").toOption = some 0
 
--- A text with no paragraph and a request with no text are rejected.
-#guard code "{\"schema\": \"baroco/0.1\", \"text\": \"\"}" = some "empty-document"
-#guard code "{\"schema\": \"baroco/0.1\", \"text\": \" \\n \"}" = some "empty-document"
-#guard code "{\"schema\": \"baroco/0.1\"}" = some "bad-request"
-#guard code "{\"schema\": \"baroco/0.1\", \"text\": \"abc\", \"path\": \"x\"}" = some "bad-request"
+-- A text with no paragraph and a request with a field missing are rejected.
+#guard code "\"text\": \"\"" = some "empty-document"
+#guard code "\"text\": \" \\n \"" = some "empty-document"
+#guard code "" = some "bad-request"
+#guard code "\"text\": \"abc\", \"path\": \"x\"" = some "bad-request"
+-- The lexicon is required.
+#guard ((Json.parse (Wire.respond Command.docOpen
+    "{\"schema\": \"baroco/0.1\", \"text\": \"abc\"}").stdout).toOption.bind fun response =>
+    (response.getObjVal? "error" >>= (·.getObjValAs? String "message")).toOption) =
+  some "The request has no field \"lexicon\"."
 
 #guard Command.counted 0 "word" = "0 words"
 #guard Command.counted 1 "word" = "1 word"

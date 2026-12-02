@@ -29,7 +29,7 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open", "words")
+TOOLS = ("guide", "doc_open", "words", "style_check")
 """The tools, in the order of the tool list. The order is fixed."""
 
 CALL_SECONDS = 60.0
@@ -49,6 +49,8 @@ class Settings:
     """The `baroco` executable."""
     workspace: Path
     """The workspace directory."""
+    lexicon: Path
+    """The directory of the base lexicon and the house lexicon."""
 
 
 def settings(environ: Mapping[str, str], start: Path) -> Settings:
@@ -56,6 +58,7 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
     return Settings(
         binary=REPO / ".lake" / "build" / "bin" / "baroco",
         workspace=store.workspace_root(environ, start),
+        lexicon=REPO / "lexicon",
     )
 
 
@@ -162,8 +165,9 @@ def call_logger(workspace: Path) -> ServerMiddleware[Any]:
     return log_tool_call
 
 
-def build_server(binary: Path, workspace: Path) -> MCPServer:
-    """Return the server for the executable `binary` and the workspace directory `workspace`."""
+def build_server(chosen: Settings) -> MCPServer:
+    """Return the server for some settings."""
+    binary, workspace = chosen.binary, chosen.workspace
     server = MCPServer(
         name="baroco",
         version=version("baroco-mcp"),
@@ -192,8 +196,9 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
 
         Give the text of the draft, or the path of a file that holds the text,
         not both. The result has the handle of the document, for example
-        `essay-3f9a@v001`, and the paragraphs with their ids and word counts.
-        Give the handle to the other tools.
+        `essay-3f9a@v001`, the paragraphs with their ids and word counts, and
+        the findings of the style rules that need only the words. Give the
+        handle to the other tools.
 
         Args:
             text: The text of the draft, in Markdown.
@@ -202,7 +207,9 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
 
         """
         draft = await read_draft(text, path)
-        response = await ask(binary, "doc_open", {"text": draft, "title": title})
+        lexicon = store.load_lexicon(chosen.lexicon, workspace)
+        request = {"text": draft, "title": title, "lexicon": lexicon}
+        response = await ask(binary, "doc_open", request)
         store.save_document(workspace, response, draft)
         return result(response)
 
@@ -222,10 +229,29 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
         request = {**store.load_version(workspace, doc), "paras": paras}
         return result(await ask(binary, "words", request))
 
+    @tool
+    async def style_check(doc: str) -> CallToolResult:
+        """Run the style rules on a document.
+
+        The result has the findings, each with the words that it points at,
+        and the list of rules. A rule that did not run names the layer that it
+        needs. The result lists 30 findings at most and counts all of them.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+
+        """
+        request = {
+            **store.load_version(workspace, doc),
+            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+        }
+        return result(await ask(binary, "style_check", request))
+
     tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
         "guide": guide,
         "doc_open": doc_open,
         "words": words,
+        "style_check": style_check,
     }
     for name in TOOLS:
         server.add_tool(tools[name])
@@ -234,5 +260,4 @@ def build_server(binary: Path, workspace: Path) -> MCPServer:
 
 def main() -> None:
     """Run the server on standard input and standard output."""
-    chosen = settings(os.environ, Path.cwd())
-    build_server(chosen.binary, chosen.workspace).run("stdio")
+    build_server(settings(os.environ, Path.cwd())).run("stdio")
