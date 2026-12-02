@@ -1,0 +1,8 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {
+    "Stock": [
+      "delve"
+    ]
+  }
+}

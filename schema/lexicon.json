@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:lexicon",
+  "title": "A lexicon document",
+  "description": "Word classes as data. Three documents merge: the base lexicon (`lexicon/base.json`), the house lexicon (`lexicon/house.json`) and the local lexicon of a workspace. A later document only adds.",
+  "type": "object",
+  "required": [
+    "schema",
+    "cls"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "cls": {
+      "description": "The classes. The name of a class is lower-case words with hyphens between them. A member is a form in lower case.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]+(-[a-z]+)*$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[^\\sA-Z/]+$"
+        }
+      }
+    }
+  }
+}

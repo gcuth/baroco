@@ -15,6 +15,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `Baroco/` | the Lean library: every check |
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, blocks, tokens, words |
+| `Baroco/Lexicon/` | word classes as data |
 | `Baroco/Report/` | findings |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
@@ -22,6 +23,7 @@ Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is i
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves |
+| `lexicon/` | the base lexicon and the house lexicon |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `scripts/` | the check script and the version script |
@@ -114,6 +116,12 @@ To register the server with a client, give the client this command and, if neces
 
 A tool result has a text for the reader, and the response of the subcommand without `records` as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
+## Lexicon
+
+A word class is data. `lexicon/base.json` holds the closed classes for every text. `lexicon/house.json` holds the additions of the owner. The local lexicon of a workspace holds the decisions for that workspace. The three documents merge in this order, and a later document only adds. A member of a class is a form in lower case; the forms of a verb are listed one by one, because the lexical checks run before a syntax annotation gives lemmas.
+
+A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
@@ -154,6 +162,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
 | `words.request`, `words.response` | the subcommand `words` |
+| `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
