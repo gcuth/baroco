@@ -11,20 +11,47 @@ open Baroco.Source
 open Baroco.Syntax
 open Baroco.Oblig
 
-/-- The lexicon of the tests: triggers of the kind `REF`, of which `that` and `one` are
-narrow. -/
+/-- The lexicon of the tests: some triggers of each kind. The references `that` and `one`
+and the connective `before` are narrow. -/
 def lexicon : Lexicon :=
   { classes := []
-    triggers := [{ kind := .ref, forms := ["it"] }, { kind := .ref, forms := ["this"] },
-                 { kind := .ref, forms := ["the", "former"] },
-                 { kind := .ref, forms := ["that"], narrow := [.pron, .det] },
-                 { kind := .ref, forms := ["one"], narrow := [.pron] }] }
+    triggers :=
+      [{ kind := .ref, forms := ["it"] }, { kind := .ref, forms := ["this"] },
+       { kind := .ref, forms := ["the", "former"] },
+       { kind := .ref, forms := ["that"], narrow := [.pron, .det] },
+       { kind := .ref, forms := ["one"], narrow := [.pron] },
+       { kind := .conn, forms := ["so"], types := [.inference] },
+       { kind := .conn, forms := ["if"], types := [.condition] },
+       { kind := .conn, forms := ["even", "if"], types := [.concession, .condition] },
+       { kind := .conn, forms := ["therefore"], types := [.inference] },
+       { kind := .conn, forms := ["that", "is"], types := [.restatement] },
+       { kind := .conn, forms := ["it", "follows", "that"], types := [.inference] },
+       { kind := .conn, forms := ["before"], types := [.temporal], narrow := [.sconj, .cconj] },
+       { kind := .attr, forms := ["argues"] },
+       { kind := .attr, forms := ["on", "this", "view"] },
+       { kind := .attr, forms := ["on", "*", "'s", "account"] },
+       { kind := .stance, forms := ["surely"] },
+       { kind := .stance, forms := ["of", "course"] },
+       { kind := .prom, forms := ["below"] },
+       { kind := .prom, forms := ["i", "will", "argue"] },
+       { kind := .back, forms := ["above"] },
+       { kind := .back, forms := ["as", "noted"] }] }
 
 /-- The document of a text, with no syntax annotation. -/
 def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
 
 /-- The ids of the obligations of a document. -/
 def ids (document : Doc) : List String := (gen document).obligations.map (·.id)
+
+/-- The silent places of a document: the kind, the first word and the trigger of each. -/
+def silent (document : Doc) : List (String × Nat × String) :=
+  (gen document).silent.map fun place => (place.kind.name, place.span.start, place.trigger)
+
+/-- The obligations of one kind in a document: the first word, the word after the last
+word, and the question of each. -/
+def ofKind (kind : Kind) (document : Doc) : List (Nat × Nat × String) :=
+  ((gen document).obligations.filter (·.kind == kind)).map fun obligation =>
+    (obligation.span.start, obligation.span.stop, obligation.question)
 
 /-- The paragraph of the worked example of the specification, appendix C. -/
 def worked : String :=
@@ -34,25 +61,33 @@ def worked : String :=
 
 /-! ## The worked example -/
 
--- Each of the four sentences raises a unit, and the pronoun `it` raises a reference. The
--- obligations are in text order.
+-- Each of the four sentences raises a unit. The connectives `So`, `If` and `Therefore` raise
+-- a relation, and the pronoun `it` raises a reference. The obligations are in text order,
+-- and at one word in the order of the kinds.
 #guard ids (doc worked) =
-  ["O:p01:UNIT:0", "O:p01:UNIT:6", "O:p01:UNIT:15", "O:p01:REF:21", "O:p01:UNIT:27"]
--- The form `that` is narrow: with no syntax annotation it raises nothing, and the result
--- has its place.
+  ["O:p01:UNIT:0", "O:p01:UNIT:6", "O:p01:CONN:6", "O:p01:UNIT:15", "O:p01:CONN:15",
+   "O:p01:REF:21", "O:p01:UNIT:27", "O:p01:CONN:27"]
+-- The forms `that` and `before` are narrow: with no syntax annotation they raise nothing,
+-- and the result has the three places.
 #guard ((gen (doc worked)).silent.map fun place =>
     (place.kind.name, place.para.toString, place.span.start, place.span.stop, place.trigger)) =
-  [("REF", "p01", 10, 11, "that")]
+  [("REF", "p01", 10, 11, "that"), ("CONN", "p01", 23, 24, "before"),
+   ("CONN", "p01", 30, 31, "before")]
+#guard (gen (doc worked)).silentCounts = [(Kind.ref, "that", 1), (Kind.conn, "before", 2)]
 -- An obligation has the words that raise it, its question, and what raised it.
 #guard ((gen (doc worked)).obligations.map fun obligation =>
     (obligation.span.start, obligation.span.stop, obligation.origin.name)) =
-  [(0, 6, "sentence"), (6, 15, "sentence"), (15, 27, "sentence"), (21, 22, "trigger"),
-   (27, 34, "sentence")]
+  [(0, 6, "sentence"), (6, 15, "sentence"), (6, 7, "trigger"), (15, 27, "sentence"),
+   (15, 16, "trigger"), (21, 22, "trigger"), (27, 34, "sentence"), (27, 28, "trigger")]
 #guard ((gen (doc worked)).obligations.filter (·.kind == .ref)).map
     (fun obligation => (obligation.question, obligation.origin.triggerText)) =
   [("What does \"it\" refer to?", some "it")]
 #guard (((gen (doc worked)).obligations.filter (·.kind == .unit)).map (·.question)).eraseDups =
   ["What does this sentence say, with what force, and who says it?"]
+#guard ofKind .conn (doc worked) =
+  [(6, 7, "Which relation does \"So\" signal, and between which units?"),
+   (15, 16, "Which relation does \"If\" signal, and between which units?"),
+   (27, 28, "Which relation does \"Therefore\" signal, and between which units?")]
 
 -- Each kind has its question. The question of a trigger quotes the words of the text.
 #guard Kind.all.map (question · "so") =
@@ -70,9 +105,9 @@ def worked : String :=
 
 -- A sentence that ends in a question mark raises a question too, after its unit.
 #guard ids (doc "It follows. So what? We ask.") =
-  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:QUEST:3", "O:p01:UNIT:6"]
-#guard (((gen (doc "So what?")).obligations.filter (·.kind == .quest)).map fun obligation =>
-    (obligation.span.start, obligation.span.stop, obligation.question)) =
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3",
+   "O:p01:UNIT:6"]
+#guard ofKind .quest (doc "So what?") =
   [(0, 3, "Is this a real question, and where does the text answer it?")]
 -- The id of an obligation has its paragraph, so another paragraph does not change it.
 #guard ids (doc "We ask.\n\nIt follows.") = ["O:p01:UNIT:0", "O:p02:UNIT:0", "O:p02:REF:0"]
@@ -87,42 +122,91 @@ def worked : String :=
 
 -- A trigger of two forms raises one obligation at its two words, and the question quotes
 -- the words of the text.
-#guard ((gen (doc "The former holds.")).obligations.filter (·.kind == .ref)).map
-    (fun obligation => (obligation.id, obligation.span.stop, obligation.question)) =
-  [("O:p01:REF:0", 2, "What does \"The former\" refer to?")]
+#guard ofKind .ref (doc "The former holds.") = [(0, 2, "What does \"The former\" refer to?")]
 -- Each match of a trigger raises an obligation, also in one sentence.
-#guard (ids (doc "It holds this and it holds.")).filter (·.endsWith "UNIT:0" == false) =
-  ["O:p01:REF:0", "O:p01:REF:2", "O:p01:REF:4"]
+#guard (ofKind .ref (doc "It holds this and it holds.")).map (·.1) = [0, 2, 4]
 -- A word in a token of two words can be a trigger.
-#guard ids (doc "It's so.") = ["O:p01:UNIT:0", "O:p01:REF:0"]
+#guard ids (doc "It's true.") = ["O:p01:UNIT:0", "O:p01:REF:0"]
+
+-- A reporting verb and a frame raise an attribution. The form `*` of a trigger is any one
+-- word, and the obligation keeps the text of its trigger.
+#guard ofKind .attr (doc "Smith argues the point.") =
+  [(1, 2, "Whose view does \"argues\" introduce, how far does the view extend, and does " ++
+    "the author endorse it?")]
+#guard ((gen (doc "On Smith's account the point holds.")).obligations.filter
+    (·.kind == .attr)).map (fun obligation =>
+      (obligation.id, obligation.span.stop, obligation.origin.triggerText)) =
+  [("O:p01:ATTR:0", 4, some "on * 's account")]
+#guard (ofKind .attr (doc "On Smith's account the point holds.")).map (·.2.2) =
+  ["Whose view does \"On Smith's account\" introduce, how far does the view extend, and " ++
+   "does the author endorse it?"]
+-- A word of assurance raises a stance.
+#guard ofKind .stance (doc "Surely the point holds, of course.") =
+  [(0, 1, "What in the text supports the claim that \"Surely\" marks?"),
+   (5, 7, "What in the text supports the claim that \"of course\" marks?")]
+-- A forward reference raises a promise, and a back reference raises a pointer.
+#guard ofKind .prom (doc "I will argue the point below.") =
+  [(0, 3, "What does \"I will argue\" promise, and where does the text deliver it?"),
+   (5, 6, "What does \"below\" promise, and where does the text deliver it?")]
+#guard ofKind .back (doc "As noted above, the point holds.") =
+  [(0, 2, "What does \"As noted\" point at?"), (2, 3, "What does \"above\" point at?")]
+
+-- In one kind, the trigger with the most forms wins, and no trigger of the kind starts
+-- inside its words: `Even if` raises one relation, and its word `if` raises none.
+#guard ids (doc "Even if it holds, so what?") =
+  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:QUEST:0", "O:p01:REF:2", "O:p01:CONN:5"]
+#guard (ofKind .conn (doc "Even if it holds, so what?")).map (fun found => (found.1, found.2.1)) =
+  [(0, 2), (5, 6)]
+-- The kinds do not hide each other: the words of a trigger can raise another kind.
+#guard ids (doc "On this view the point holds.") =
+  ["O:p01:UNIT:0", "O:p01:ATTR:0", "O:p01:REF:1"]
+#guard ids (doc "It follows that the point holds.") =
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:CONN:0"]
+#guard silent (doc "It follows that the point holds.") = [("REF", 2, "that")]
+#guard ids (doc "That is, the point holds.") = ["O:p01:UNIT:0", "O:p01:CONN:0"]
+#guard silent (doc "That is, the point holds.") = [("REF", 0, "that")]
 
 /-! ## Narrow triggers and the syntax annotation -/
 
-/-- The document of `We know that one holds.` where the reader `s1` gave the words the parts
-of speech `tags`. -/
-def tagged (tags : List Upos) : Doc :=
-  let blocks := segment "We know that one holds.".toList
+/-- The document of a text of one sentence where the reader `s1` gave the words the parts of
+speech `tags`. The second word is the root. -/
+def tagged (text : String) (tags : List Upos) : Doc :=
+  let blocks := segment text.toList
   Doc.of blocks lexicon <| blocks.map fun block =>
     (block.id, { reader := "s1", rows := (block.words.zip tags).map fun (word, upos) =>
       { word := word.index, sentence := 0, form := word.form, lemma := word.form, upos
         features := [], head := if word.index == 1 then none else some 1
         relation := if word.index == 1 then .root else .dep } })
 
+/-- The ids of the obligations of a document, and the triggers of its silent places. -/
+def both (document : Doc) : List String × List String :=
+  ((gen document).obligations.map (·.id), (gen document).silent.map (·.trigger))
+
 -- A narrow trigger raises an obligation where the row of its word has one of its parts of
 -- speech. Each other place of the form is in the list of the silent places.
-#guard (fun raised : Raised => (raised.obligations.map (·.id), raised.silent.map (·.trigger)))
-    (gen (tagged [.pron, .verb, .sconj, .pron, .verb, .punct])) =
+#guard both (tagged "We know that one holds." [.pron, .verb, .sconj, .pron, .verb, .punct]) =
   (["O:p01:UNIT:0", "O:p01:REF:3"], ["that"])
-#guard (fun raised : Raised => (raised.obligations.map (·.id), raised.silent.map (·.trigger)))
-    (gen (tagged [.pron, .verb, .pron, .num, .verb, .punct])) =
+#guard both (tagged "We know that one holds." [.pron, .verb, .pron, .num, .verb, .punct]) =
   (["O:p01:UNIT:0", "O:p01:REF:2"], ["one"])
-#guard (fun raised : Raised => (raised.obligations.map (·.id), raised.silent.map (·.trigger)))
-    (gen (doc "We know that one holds.")) = (["O:p01:UNIT:0"], ["that", "one"])
+#guard both (doc "We know that one holds.") = (["O:p01:UNIT:0"], ["that", "one"])
+-- The connective `before` is narrow: it raises a relation as a conjunction, and nothing as
+-- a preposition.
+#guard both (tagged "We left before it ended." [.pron, .verb, .sconj, .pron, .verb, .punct]) =
+  (["O:p01:UNIT:0", "O:p01:CONN:2", "O:p01:REF:3"], [])
+#guard both (tagged "We left before it." [.pron, .verb, .adp, .pron, .punct]) =
+  (["O:p01:UNIT:0", "O:p01:REF:3"], ["before"])
+
+/-! ## The number of silent places -/
+
+-- Each narrow trigger has the number of its silent places, in the order of its first place.
+#guard (gen (doc "We know that one holds. Before that, one more.")).silentCounts =
+  [(Kind.ref, "that", 2), (Kind.ref, "one", 2), (Kind.conn, "before", 1)]
+#guard (gen (doc "It follows.")).silentCounts = []
 
 /-! ## The kernel evaluates the generator -/
 
 example : ids (doc "It follows. So what?") =
-    ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:QUEST:3"] := by
+    ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3"] := by
   decide +kernel
 
 end BarocoTest.Oblig.Gen

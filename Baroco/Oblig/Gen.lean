@@ -14,11 +14,15 @@ other paragraph has its provisional sentences.
 
 A trigger of the lexicon raises an obligation of its kind at each place where
 its forms match the words. At a word, the trigger with the most forms wins,
-and no trigger of the kind starts inside the words of a match. A narrow
-trigger raises an obligation only where the row of its first word has one of
-its parts of speech. Each other place of a narrow trigger is a silent place:
-the result lists these places, so that a report can count them (principle
-P2).
+and no trigger of the kind starts inside the words of a match. The kinds do
+not hide each other: the words of the connective `it follows that` also raise
+a reference for `it`. The answer to such a question is short (`expletive`),
+and a rule that left it out could hide a real question.
+
+A narrow trigger raises an obligation only where the row of its first word
+has one of its parts of speech. Each other place of a narrow trigger is a
+silent place: the result lists these places, so that a report can count them
+(principle P2).
 
 The obligations of a paragraph are in the order of their first words, and at
 one word in the order of the kinds.
@@ -47,9 +51,6 @@ structure Raised where
   /-- The places where a narrow trigger raised no obligation, in text order. -/
   silent : List Silent := []
   deriving DecidableEq, Repr
-
-/-- The kinds that the triggers of this build raise. -/
-def triggered : List Kind := [.ref]
 
 /-- The question of an obligation of a kind, as text for a reader (the specification,
 section 8.2). A sentence raises the kinds `UNIT` and `QUEST`. A trigger raises each other
@@ -111,7 +112,8 @@ private def rank (kind : Kind) : Nat := (Kind.all.takeWhile (· != kind)).length
 /-- The obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
   doc.paras.foldl (init := {}) fun raised para =>
-    let byTrigger := triggered.map fun kind => ofTriggers doc.lexicon.triggers kind para
+    let byTrigger := (Kind.all.filter (·.hasTriggers)).map fun kind =>
+      ofTriggers doc.lexicon.triggers kind para
     let found := ofSentences para ++ byTrigger.flatMap (·.obligations)
     { obligations := raised.obligations ++ sortBy
         (fun first second =>
@@ -120,5 +122,13 @@ def gen (doc : Doc) : Raised :=
         found
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }
+
+/-- The number of silent places of each narrow trigger: the kind, the text of the trigger and
+the number of its places. The triggers are in the order of their first silent place. -/
+def Raised.silentCounts (raised : Raised) : List (Kind × String × Nat) :=
+  let keys := (raised.silent.map fun place => (place.kind, place.trigger)).eraseDups
+  keys.map fun (kind, trigger) =>
+    (kind, trigger,
+     (raised.silent.filter fun place => place.kind == kind && place.trigger == trigger).length)
 
 end Baroco.Oblig
