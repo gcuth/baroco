@@ -1,0 +1,30 @@
+{
+  "schema": "baroco/0.1",
+  "sha": "027dac0632b6a8ee3872c3e0e2091c695cef630df486471bb91f2ef2bba6db5e",
+  "blocks": [
+    {
+      "kind": "para",
+      "id": "p01",
+      "start": 0,
+      "end": 40,
+      "spans": [
+        {
+          "type": "emph",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "type": "link",
+          "start": 8,
+          "end": 20,
+          "text_end": 12
+        },
+        {
+          "type": "cite",
+          "start": 22,
+          "end": 30
+        }
+      ]
+    }
+  ]
+}

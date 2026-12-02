@@ -149,7 +149,7 @@
       ]
     },
     "span": {
-      "description": "A typed span of a block of text. Byte offsets count from the start of the block. `marker` is the markup of the block: `#` of a heading, `>` of a block quotation, the bullet or the number of a list item, or the label of a footnote definition. The tokenizer does not read a marker.",
+      "description": "A typed span of a block of text. Byte offsets count from the start of the block. `marker` is the markup of the block: `#` of a heading, `>` of a block quotation, the bullet or the number of a list item, or the label of a footnote definition. `emph`, `strong` and `link` hold text between their delimiters: the delimiters are markup, and the text is tokenized. `code`, `cite` (citation), `note` (footnote reference), `math` and `comment` are opaque: the tokenizer does not read them. A span can be inside another span.",
       "type": "object",
       "required": [
         "type",
@@ -160,7 +160,15 @@
       "properties": {
         "type": {
           "enum": [
-            "marker"
+            "marker",
+            "emph",
+            "strong",
+            "link",
+            "code",
+            "cite",
+            "note",
+            "math",
+            "comment"
           ]
         },
         "start": {
@@ -168,8 +176,33 @@
         },
         "end": {
           "$ref": "urn:baroco:schema:common#/$defs/offset"
+        },
+        "text_end": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset",
+          "description": "Only for a link: the offset of the byte that ends the link text. The first byte of the link and the bytes from this offset on are markup."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text_end"
+            ]
+          },
+          "else": {
+            "properties": {
+              "text_end": false
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -47,8 +47,9 @@ class Shape:
     """The kind of each block of text that is not a paragraph, by its id."""
     levels: dict[str, int]
     """The level of each heading."""
-    marks: dict[str, list[tuple[int, int]]]
-    """The markers of each block of text: byte offsets from the first byte of the block."""
+    spans: dict[str, list[Json]]
+    """The typed spans of each block of text, as the record of layer L0 has them: the
+    markers of the block and the inline spans, with byte offsets from the start of the block."""
     others: list[tuple[str, str, str]]
     """The blocks with no text for annotation, in source order: the kind, the text, and the
     name of a construct that the segmenter does not read."""
@@ -149,14 +150,46 @@ def lexicon_of(**classes: list[str]) -> Json:
     return {"base": {"schema": SCHEMA, "cls": classes}}
 
 
+def marker(start: int, end: int) -> Json:
+    """Return the span of a marker of a block."""
+    return {"type": "marker", "start": start, "end": end}
+
+
+def inline(kind: str, start: int, end: int) -> Json:
+    """Return an inline span of a kind that is not a link."""
+    return {"type": kind, "start": start, "end": end}
+
+
+def link(start: int, end: int, text_end: int) -> Json:
+    """Return the span of a link whose text ends at the byte `text_end`."""
+    return {"type": "link", "start": start, "end": end, "text_end": text_end}
+
+
+def hidden_bytes(span: Json) -> list[tuple[int, int]]:
+    """Return the stretches of bytes of a span that are not text.
+
+    For emphasis, strong emphasis and a link, these are the delimiters. For
+    each other kind, it is the whole span.
+    """
+    start, end = span["start"], span["end"]
+    delimiters = {"emph": 1, "strong": 2}
+    if span["type"] in delimiters:
+        width = delimiters[span["type"]]
+        return [(start, start + width), (end - width, end)]
+    if span["type"] == "link":
+        return [(start, start + 1), (span["text_end"], end)]
+    return [(start, end)]
+
+
 def words_record(
-    para: str, text: str, split: dict[int, tuple[str, ...]], marks: Sequence[tuple[int, int]] = ()
+    para: str, text: str, split: dict[int, tuple[str, ...]], spans: Sequence[Json] = ()
 ) -> Json:
     """Return the record of layer L1.
 
-    `split` maps the number of a token to its words. `marks` are the markers
-    of the block: a stretch of the text inside a marker is no token.
+    `split` maps the number of a token to its words. `spans` are the typed
+    spans of the block: a stretch of the text that is markup is no token.
     """
+    marks = [stretch for span in spans for stretch in hidden_bytes(span)]
     tokens: list[Json] = []
     words: list[Json] = []
     for match in TOKEN.finditer(text):
@@ -217,14 +250,13 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
         start = raw.index(text.encode(), offset)
         offset = start + len(text.encode())
         para = f"p{number:02d}"
-        marks = shape.marks.get(para, [])
+        spans = shape.spans.get(para, [])
         level = {"level": shape.levels[para]} if para in shape.levels else {}
-        spans = [{"type": "marker", "start": first, "end": after} for first, after in marks]
         kind = shape.kinds.get(para, "para")
         blocks.append(
             {"kind": kind, "id": para, "start": start, "end": offset, "spans": spans} | level
         )
-        records.append(words_record(para, text, splits.get(para, {}), marks))
+        records.append(words_record(para, text, splits.get(para, {}), spans))
     in_order = sorted(blocks + other_blocks(source), key=lambda block: block["start"])
     return {"schema": SCHEMA, "sha": sha(source), "blocks": in_order}, records
 
@@ -1702,12 +1734,12 @@ with_markdown(
     Shape(
         kinds={"p01": "heading", "p03": "item", "p04": "item", "p05": "quote", "p06": "footnote"},
         levels={"p01": 1},
-        marks={
-            "p01": [(0, 1)],
-            "p03": [(0, 1)],
-            "p04": [(0, 1)],
-            "p05": [(0, 1), (28, 29)],
-            "p06": [(0, 5)],
+        spans={
+            "p01": [marker(0, 1)],
+            "p03": [marker(0, 1)],
+            "p04": [marker(0, 1)],
+            "p05": [marker(0, 1), marker(28, 29)],
+            "p06": [marker(0, 5)],
         },
         others=[
             ("code", BLOCKS_CODE, ""),
@@ -1727,6 +1759,35 @@ BLOCKS_WRONG: Json = BLOCKS_RECORD | {
         *BLOCKS_RECORD["blocks"][1:],
     ]
 }
+# A paragraph with an inline span of each kind, and a block quotation with emphasis that goes
+# across its two lines.
+SPANS = [
+    "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h, and so the text goes on for more words.",
+    "> It is *not\n> so* at all.",
+]
+SPANS_SOURCE = "\n\n".join(SPANS) + "\n"
+with_markdown(
+    SPANS_SOURCE,
+    SPANS,
+    Shape(
+        kinds={"p02": "quote"},
+        levels={},
+        spans={
+            "p01": [
+                inline("emph", 2, 5),
+                inline("strong", 6, 11),
+                inline("code", 12, 15),
+                link(16, 22, 18),
+                inline("cite", 23, 27),
+                inline("note", 29, 33),
+                inline("math", 34, 37),
+                inline("comment", 38, 48),
+            ],
+            "p02": [marker(0, 1), inline("emph", 8, 18), marker(13, 14)],
+        },
+        others=[],
+    ),
+)
 # A text of more than 8 words with decorative characters, alone and inside a word.
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
@@ -1907,6 +1968,19 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "format": "markdown",
             },
             report(BLOCKS_HANDLE, BLOCKS_DRAFT, NO_CLASS, [], "markdown"),
+        ),
+        ("doc_open", "inline-spans"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": SPANS_SOURCE},
+            doc_open(SPANS_SOURCE, None, SPANS, NO_CLASS),
+        ),
+        ("words", "inline-spans"): (
+            {
+                "schema": SCHEMA,
+                "source": SPANS_SOURCE,
+                "blocks": layers(SPANS_SOURCE, SPANS, {})[0],
+                "paras": ["p01", "p02"],
+            },
+            words(SPANS_SOURCE, SPANS, ["p01", "p02"]),
         ),
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},

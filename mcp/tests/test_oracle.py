@@ -443,3 +443,23 @@ def test_oracle_describes_the_blocks_of_a_markdown_source() -> None:
         "- F-0001 SRC-UNSUPPORTED warn",
         "- F-0002 SRC-UNSUPPORTED warn",
     ]
+
+
+def test_oracle_describes_the_inline_spans_of_a_block() -> None:
+    """The delimiters of emphasis and of a link are no words; an opaque span has no words."""
+    _, response = CASES["words", "inline-spans"]
+    assert response["paras"][0]["words"] == [
+        "A", "b", "c", "e", "f", "h", ",", "and", "so", "the", "text", "goes", "on", "for", "more",
+        "words", ".",
+    ]  # fmt: skip
+    assert response["paras"][1]["words"] == ["It", "is", "not", "so", "at", "all", "."]
+    _, opened = CASES["doc_open", "inline-spans"]
+    spans = opened["records"]["blocks"]["blocks"][0]["spans"]
+    assert [span["type"] for span in spans] == [
+        "emph", "strong", "code", "link", "cite", "note", "math", "comment",
+    ]  # fmt: skip
+    assert spans[3] == {"type": "link", "start": 16, "end": 22, "text_end": 18}
+    assert oracle.hidden_bytes(spans[0]) == [(2, 3), (4, 5)]
+    assert oracle.hidden_bytes(spans[1]) == [(6, 8), (9, 11)]
+    assert oracle.hidden_bytes(spans[3]) == [(16, 17), (18, 22)]
+    assert oracle.hidden_bytes(spans[2]) == [(12, 15)]

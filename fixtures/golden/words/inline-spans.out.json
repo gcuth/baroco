@@ -1,0 +1,40 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    {
+      "id": "p01",
+      "words": [
+        "A",
+        "b",
+        "c",
+        "e",
+        "f",
+        "h",
+        ",",
+        "and",
+        "so",
+        "the",
+        "text",
+        "goes",
+        "on",
+        "for",
+        "more",
+        "words",
+        "."
+      ]
+    },
+    {
+      "id": "p02",
+      "words": [
+        "It",
+        "is",
+        "not",
+        "so",
+        "at",
+        "all",
+        "."
+      ]
+    }
+  ],
+  "text": "p01\n0\tA\n1\tb\n2\tc\n3\te\n4\tf\n5\th\n6\t,\n7\tand\n8\tso\n9\tthe\n10\ttext\n11\tgoes\n12\ton\n13\tfor\n14\tmore\n15\twords\n16\t.\n\np02\n0\tIt\n1\tis\n2\tnot\n3\tso\n4\tat\n5\tall\n6\t.\n"
+}

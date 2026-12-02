@@ -161,11 +161,34 @@ def wordsOf (source : String) : List String :=
 #guard parts "$$\nx = y\n\n$$\nText" = ["unsupported (display mathematics): $$/x = y//$$", "p01 para: Text"]
 #guard parts "$$ x = y $$\nText" = ["unsupported (display mathematics): $$ x = y $$", "p01 para: Text"]
 
+/-! ### Inline spans -/
+
+/-- The kinds and the byte ranges of the marks of the first block of text of a source. -/
+def typedMarks (source : String) : List (String × Nat × Nat) :=
+  ((segment source.toList).head?.map fun block =>
+    block.marks.map fun mark => (mark.kind.name, mark.start, mark.stop)).getD []
+
+-- The delimiters of emphasis and of a link are no words, and the text between them is words.
+-- A code span, a citation, a footnote reference, mathematics and a comment have no words.
+#guard wordsOf "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h." =
+  ["A", "b", "c", "e", "f", "h", "."]
+#guard wordsOf "It is *not* so, see <https://example.org>." = ["It", "is", "not", "so", ",", "see", "."]
+-- Markup that is not complete is text.
+#guard wordsOf "a * b, c_d and `e" = ["a", "*", "b", ",", "c", "_", "d", "and", "`", "e"]
+-- The marker of a block is no inline markup: the bullet `*` opens no emphasis.
+#guard typedMarks "* a *b*" = [("marker", 0, 1), ("emph", 4, 7)]
+#guard typedMarks "[^1]: A *note*." = [("marker", 0, 5), ("emph", 8, 14)]
+-- Emphasis can go across the lines of a block quotation.
+#guard typedMarks "> *a\n> b*" = [("marker", 0, 1), ("emph", 2, 9), ("marker", 5, 6)]
+#guard wordsOf "> *a\n> b*" = ["a", "b"]
+#guard typedMarks "## A `b` ##" = [("marker", 0, 2), ("code", 5, 8), ("marker", 9, 11)]
+
 /-! ### Each line that is not blank is in one block -/
 
 /-- Some sources with each kind of block. -/
 def sources : List String :=
   ["# Title\n\nText.\n\n- one\n  more\n- two\n\n> a\n> b\n\n[^1]: Note.",
+   "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h.\n\n> *a\n> b* [c *d*](e)",
    "```\ncode\n\n```\n<!-- c -->\n| a |\n\n    x\n---\n$$\nm\n$$",
    "é — ü\n## Ö\n> ñ\n\n\n1. ß", "Text\n- item\n> quote\n# h\n[^n]: f\nmore", ""]
 
@@ -190,7 +213,7 @@ def cut (source : String) (start stop : Nat) : List Char := (slice source.toList
   (segment source.toList).all fun block =>
     block.tokens.all fun token =>
       slice block.text token.start token.stop = some token.form.toList &&
-      block.marks.all fun mark => token.stop ≤ mark.start || mark.stop ≤ token.start
+      (hiddenBytes block.marks).all fun (start, stop) => token.stop ≤ start || stop ≤ token.start
 
 -- Only the blocks of text have ids, and the ids count from `p01`.
 #guard (segment "```\nx\n```\na\n\n<!-- c -->\n# b\n---\nc".toList).map (·.id.toString) =

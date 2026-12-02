@@ -21,9 +21,13 @@ namespace Baroco.Wire
 open Lean (Json)
 open Baroco.Source
 
-/-- One stretch of markup of a block. -/
+/-- One stretch of markup of a block. A link also has the offset of the end of its text. -/
 private def markJson (mark : Mark) : Json :=
-  Json.mkObj [("type", mark.kind.name), ("start", mark.start), ("end", mark.stop)]
+  Json.mkObj <|
+    [("type", (mark.kind.name : Json)), ("start", mark.start), ("end", mark.stop)] ++
+    (match mark.kind with
+     | .link textEnd => [("text_end", (textEnd : Json))]
+     | _ => [])
 
 /-- One block of the record. -/
 private def partJson : Part → Json
@@ -64,7 +68,8 @@ private def textKinds : List String := ["para", "heading", "item", "quote", "foo
 private def otherKinds : List String := ["code", "comment", "unsupported"]
 
 /-- The kinds of markup. -/
-private def markKinds : List String := ["marker"]
+private def markKinds : List String :=
+  ["marker", "emph", "strong", "link", "code", "cite", "note", "math", "comment"]
 
 /-- A list of names for a message: `"a", "b" or "c"`. -/
 private def alternatives (names : List String) : String :=
@@ -85,14 +90,18 @@ private structure Stored where
   /-- The byte after the last byte of the block. -/
   stop : Nat
 
-/-- Check the form of one stretch of markup of a record. -/
+/-- Check the form of one stretch of markup of a record. Only a link has the field
+`text_end`. -/
 private def storedMark (cursor : Cursor) : Decoded Unit := do
-  let fields ← cursor.object ["type", "start", "end"]
-  let kind ← fields.required "type"
-  unless markKinds.contains (← kind.string) do
-    kind.mustBe (alternatives markKinds)
+  let kindCursor ← (← cursor.anyObject).required "type"
+  let kind ← kindCursor.string
+  unless markKinds.contains kind do
+    kindCursor.mustBe (alternatives markKinds)
+  let fields ← cursor.object (["type", "start", "end"] ++ (if kind == "link" then ["text_end"] else []))
   let _ ← (← fields.required "start").nat
   let _ ← (← fields.required "end").nat
+  if kind == "link" then
+    let _ ← (← fields.required "text_end").nat
 
 /-- Read one block of a record, and check its form: the fields that its kind has. -/
 private def stored (cursor : Cursor) : Decoded Stored := do

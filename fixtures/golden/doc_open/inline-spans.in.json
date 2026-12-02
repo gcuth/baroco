@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h, and so the text goes on for more words.\n\n> It is *not\n> so* at all.\n"
+}

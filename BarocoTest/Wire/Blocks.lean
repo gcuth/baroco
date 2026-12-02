@@ -81,8 +81,25 @@ def mixed : List Char :=
   "{\"end\":79,\"kind\":\"unsupported\",\"start\":76," ++
     "\"what\":\"a thematic break or a setext heading\"}"]
 
+/-- A paragraph with inline spans of each kind. -/
+def inline : List Char :=
+  "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h.".toList
+
+-- An inline span has its kind, and a link has the offset of the end of its text.
+#guard ((encodeBlocks inline (layout inline)).getObjVal? "blocks" >>= (·.getArrVal? 0) >>=
+    (·.getObjVal? "spans") >>= (·.getArr?)).toOption.map (·.toList.map (·.compress)) = some [
+  "{\"end\":5,\"start\":2,\"type\":\"emph\"}",
+  "{\"end\":11,\"start\":6,\"type\":\"strong\"}",
+  "{\"end\":15,\"start\":12,\"type\":\"code\"}",
+  "{\"end\":22,\"start\":16,\"text_end\":18,\"type\":\"link\"}",
+  "{\"end\":27,\"start\":23,\"type\":\"cite\"}",
+  "{\"end\":33,\"start\":29,\"type\":\"note\"}",
+  "{\"end\":37,\"start\":34,\"type\":\"math\"}",
+  "{\"end\":48,\"start\":38,\"type\":\"comment\"}"]
+
 -- A record decodes to the blocks that it was made from.
-#guard ["A b.\n\nC d.\n", "a\nb\n\nc", "é\n\nb", "", "\n\n  \na\n\n\n", String.ofList mixed].all
+#guard ["A b.\n\nC d.\n", "a\nb\n\nc", "é\n\nb", "", "\n\n  \na\n\n\n", String.ofList mixed,
+        String.ofList inline].all
   fun text =>
     let chars := text.toList
     (decodeBlocks chars (Cursor.top (encodeBlocks chars (layout chars)))).toOption =
@@ -144,7 +161,16 @@ def mixed : List Char :=
   .error "The field \"blocks.blocks[0].spans[0]\" must be an object."
 #guard decode (record sourceSha ("{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
     "\"spans\": [{\"type\": \"bold\", \"start\": 0, \"end\": 1}]}")) =
-  .error "The field \"blocks.blocks[0].spans[0].type\" must be \"marker\"."
+  .error ("The field \"blocks.blocks[0].spans[0].type\" must be \"marker\", \"emph\", " ++
+          "\"strong\", \"link\", \"code\", \"cite\", \"note\", \"math\" or \"comment\".")
+-- Only a link has the offset of the end of its text.
+#guard decode (record sourceSha ("{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
+    "\"spans\": [{\"type\": \"link\", \"start\": 0, \"end\": 1}]}")) =
+  .error "The value at \"blocks.blocks[0].spans[0]\" has no field \"text_end\"."
+#guard decode (record sourceSha ("{\"kind\": \"para\", \"id\": \"p01\", \"start\": 0, \"end\": 4, " ++
+    "\"spans\": [{\"type\": \"emph\", \"start\": 0, \"end\": 3, \"text_end\": 2}]}")) =
+  .error ("The value at \"blocks.blocks[0].spans[0]\" has the unknown field \"text_end\". " ++
+          "Its fields are: \"type\", \"start\", \"end\".")
 -- The fields of a block are the fields of its kind.
 #guard decode (record sourceSha
     "{\"kind\": \"code\", \"id\": \"p01\", \"start\": 0, \"end\": 4}") =

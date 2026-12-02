@@ -1,3 +1,4 @@
+import Baroco.Source.Inline
 import Baroco.Source.Line
 import Baroco.Source.Token
 
@@ -13,7 +14,10 @@ A block that holds text is a paragraph in the sense of the specification: the
 unit of annotation, with an id `p01`, `p02`, ... There are five kinds of them:
 a paragraph, a heading, a list item, a block quotation and a footnote
 definition. The marker of such a block, for example `#`, `>` or `-`, is
-markup: the tokenizer does not read it.
+markup: the tokenizer does not read it. A block of text also has inline
+spans, which `Inline.lean` finds: the delimiters of emphasis and of a link
+are markup, and a code span, a citation, a footnote reference, mathematics
+and an HTML comment are opaque.
 
 A block that holds no text for annotation is a code block, an HTML comment or
 a construct that the segmenter does not read, such as a table. The server
@@ -77,28 +81,6 @@ def TextKind.name : TextKind → String
   | .quote => "quote"
   | .footnote => "footnote"
 
-/-- The kind of a stretch of markup in a block. -/
-inductive MarkKind where
-  /-- The marker of a block: `#` of a heading, `>` of a block quotation, the bullet or the
-  number of a list item, or the label of a footnote definition. -/
-  | marker
-  deriving DecidableEq, Repr
-
-/-- The name of a kind of markup on the wire. -/
-def MarkKind.name : MarkKind → String
-  | .marker => "marker"
-
-/-- A stretch of a block that is markup, such as the marker `#` of a heading. Its bytes are
-not text. The offsets are byte offsets from the first byte of the block. -/
-structure Mark where
-  /-- The offset of the first byte of the markup. -/
-  start : Nat
-  /-- The offset after the last byte of the markup. -/
-  stop : Nat
-  /-- The kind of the markup. -/
-  kind : MarkKind := .marker
-  deriving DecidableEq, Repr
-
 /-- A block of the source that holds text. -/
 structure Block where
   /-- The id of the block. -/
@@ -111,7 +93,8 @@ structure Block where
   stop : Nat
   /-- The characters of the block. -/
   text : List Char
-  /-- The markup of the block, in order. The stretches do not overlap. -/
+  /-- The markup of the block, in the order of the first bytes: the markers of the block and
+  the inline spans. A span can be inside another span. -/
   marks : List Mark := []
   deriving DecidableEq, Repr
 
@@ -362,17 +345,30 @@ private def lineMarks (kind : TextKind) (isFirst : Bool) (offset : Nat) (text : 
     [{ start := first, stop := first + byteLength label + 2 }]
   | _, _ => []
 
+/-- The characters of a text, with a space for each byte of the markers `markers`. `offset`
+is the byte offset of the first character. The inline scanner reads this text, so that it
+does not read a marker as inline markup, and the byte offsets stay the same. -/
+private def withoutMarkers (markers : List Mark) (offset : Nat) : List Char → List Char
+  | [] => []
+  | c :: rest =>
+    let inMarker := markers.any fun marker => marker.start ≤ offset && offset < marker.stop
+    (if inMarker then List.replicate c.utf8Size ' ' else [c]) ++
+      withoutMarkers markers (offset + c.utf8Size) rest
+
 /-- The block of text with the number `number`, the kind `kind` and the lines
 `first :: more`. -/
 private def textBlock (number : Nat) (kind : TextKind) (first : Line) (more : List Line) : Block :=
   let lines := first :: more
+  let text := (lines.map (·.text)).intersperse ['\n'] |>.flatten
+  let markers := lines.zipIdx.flatMap fun (line, index) =>
+    lineMarks kind (index == 0) (line.start - first.start) line.text
   { id := ⟨number⟩
     kind
     start := first.start
     stop := (more.getLast?.getD first).stop
-    text := (lines.map (·.text)).intersperse ['\n'] |>.flatten
-    marks := lines.zipIdx.flatMap fun (line, index) =>
-      lineMarks kind (index == 0) (line.start - first.start) line.text }
+    text
+    marks := sortBy (fun one other => one.start < other.start)
+      (markers ++ inlineMarks (withoutMarkers markers 0 text)) }
 
 /-- The blocks of some runs of lines, where the next block of text gets the number
 `number`. -/
@@ -410,24 +406,26 @@ def segment (source : List Char) : List Block := textBlocks (layout source)
 /-! ## Tokens and words -/
 
 /--
-The tokens of a text outside its markup. `index` is the number of the next
-token, and `offset` is the byte offset of the first character of `text`.
+The tokens of a text outside the stretches of bytes `hidden`, which are in
+order and do not overlap. `index` is the number of the next token, and
+`offset` is the byte offset of the first character of `text`.
 
-The text between two stretches of markup is tokenized by itself, so a token
-does not go across markup.
+The text between two stretches is tokenized by itself, so a token does not go
+across markup.
 -/
-def tokensOutside (index offset : Nat) (text : List Char) : List Mark → List Token
+def tokensOutside (index offset : Nat) (text : List Char) : List (Nat × Nat) → List Token
   | [] => tokensFrom index offset (pieces text)
-  | mark :: rest =>
-    match takeBytes (mark.start - offset) text, dropBytes (mark.stop - offset) text with
+  | (start, stop) :: rest =>
+    match takeBytes (start - offset) text, dropBytes (stop - offset) text with
     | some before, some after =>
       let tokens := tokensFrom index offset (pieces before)
-      tokens ++ tokensOutside (index + tokens.length) mark.stop after rest
+      tokens ++ tokensOutside (index + tokens.length) stop after rest
     | _, _ => tokensFrom index offset (pieces text)
 
-/-- The tokens of a block, with byte offsets from the start of the block. The markup of the
-block is in no token. -/
-def Block.tokens (block : Block) : List Token := tokensOutside 0 0 block.text block.marks
+/-- The tokens of a block, with byte offsets from the start of the block. No token has a
+byte of markup: a marker, a delimiter or an opaque span. -/
+def Block.tokens (block : Block) : List Token :=
+  tokensOutside 0 0 block.text (hiddenBytes block.marks)
 
 /-- The words of a block. -/
 def Block.words (block : Block) : List Word := Source.words block.tokens

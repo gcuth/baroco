@@ -1,0 +1,86 @@
+{
+  "schema": "baroco/0.1",
+  "source": "A *b* **c** `d` [e](u) [@k] f[^1] $x$ <!-- g --> h, and so the text goes on for more words.\n\n> It is *not\n> so* at all.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c814846ef9aa73574db010b17b015b4f1749181841aa7b260a29d26377e8d493",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 91,
+        "spans": [
+          {
+            "type": "emph",
+            "start": 2,
+            "end": 5
+          },
+          {
+            "type": "strong",
+            "start": 6,
+            "end": 11
+          },
+          {
+            "type": "code",
+            "start": 12,
+            "end": 15
+          },
+          {
+            "type": "link",
+            "start": 16,
+            "end": 22,
+            "text_end": 18
+          },
+          {
+            "type": "cite",
+            "start": 23,
+            "end": 27
+          },
+          {
+            "type": "note",
+            "start": 29,
+            "end": 33
+          },
+          {
+            "type": "math",
+            "start": 34,
+            "end": 37
+          },
+          {
+            "type": "comment",
+            "start": 38,
+            "end": 48
+          }
+        ]
+      },
+      {
+        "kind": "quote",
+        "id": "p02",
+        "start": 93,
+        "end": 119,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "type": "emph",
+            "start": 8,
+            "end": 18
+          },
+          {
+            "type": "marker",
+            "start": 13,
+            "end": 14
+          }
+        ]
+      }
+    ]
+  },
+  "paras": [
+    "p01",
+    "p02"
+  ]
+}

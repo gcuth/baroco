@@ -72,6 +72,8 @@ The status `open` removes an earlier decision. A decision is a new record of the
 
 A draft is a Markdown text. A paragraph, a heading, a list item, a block quotation and a footnote definition are blocks of text: each has an id such as `p01` and a word table. `doc_open` gives the kind of each of them. The marker of a block, for example `#`, `>` or `-`, is no word.
 
+Inside a block, the delimiters of emphasis and of a link are no words: `*not*` is the word `not`. A code span, a citation such as `[@key, p. 12]`, a footnote reference such as `[^1]`, mathematics between two `$`, and an HTML comment have no words.
+
 The checks do not read a code block or an HTML comment. They also do not read a table, an HTML block, a thematic break, a setext heading, display mathematics, an indented block or a link reference definition: each of these gives the finding `SRC-UNSUPPORTED`. Write the content as text if the checks must read it.
 
 ## Words

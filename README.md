@@ -143,6 +143,21 @@ A draft is a Markdown text. The segmenter in `Baroco/Source/Block.lean` cuts it 
 
 A block with words is a paragraph in the sense of the specification: it has an id `p01`, `p02`, ... and a word table. The marker of such a block, for example `#`, `>` or `-`, is markup: it is no word. The rules follow CommonMark where the two overlap: a blank line ends a block, a line that starts no block continues the block of text before it, and a list item with a number other than 1 does not interrupt a paragraph.
 
+A block of text has inline spans. `Baroco/Source/Inline.lean` finds them.
+
+| Inline span | Type | Markdown | Words |
+|---|---|---|---|
+| emphasis | `emph` | `*text*` or `_text_` | the text between the delimiters |
+| strong emphasis | `strong` | `**text**` or `__text__` | the text between the delimiters |
+| link | `link` | `[text](destination)`; an autolink `<scheme:...>` has no text | the text of the link |
+| code span | `code` | text between two runs of backticks of one length | no |
+| citation | `cite` | `[@key, p. 12]`, or `@key` with no letter or digit before it | no |
+| footnote reference | `note` | `[^label]` | no |
+| mathematics | `math` | `$...$` with no space inside the two `$` and no digit after the second; `$$...$$` | no |
+| HTML comment | `comment` | `<!-- ... -->` | no |
+
+The rules of the scanner are simple to state. A backslash before a punctuation mark makes the mark plain text. No space follows the opening delimiter of emphasis, and no space is before the closing delimiter. A delimiter `_` inside a word is plain text, and so is a run of three delimiters or more. The text of a link is scanned by itself, so emphasis does not go across the end of a link. Markup that is not complete is plain text, and the tokenizer reads it.
+
 Each construct that the segmenter does not read gives the finding `SRC-UNSUPPORTED`, a warning about the document as a whole, so nothing is left out with no report. The checks do not read the construct. `doc_open` gives the kind of each block of text, and the numbers of the other blocks in `other_blocks`.
 
 Some rules are about paragraphs only: the second kind of `STY-P01` and the paragraph part of `STY-P03` do not read a heading, a list item, a block quotation or a footnote definition.
