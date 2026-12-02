@@ -1,0 +1,62 @@
+{
+  "rule": "STY-T02",
+  "cases": [
+    {
+      "name": "with a contraction",
+      "text": "Let's break this down.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Let's break this down"
+        }
+      ]
+    },
+    {
+      "name": "with no contraction",
+      "text": "Let us unpack the claim.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "Let us unpack"
+        }
+      ]
+    },
+    {
+      "name": "inside a sentence",
+      "text": "Now let's dive in.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            5
+          ],
+          "quote": "let's dive in"
+        }
+      ]
+    },
+    {
+      "name": "a supposition",
+      "text": "Let us suppose that it holds.",
+      "hits": []
+    },
+    {
+      "name": "the same verb with no frame",
+      "text": "We break this down into parts.",
+      "hits": []
+    },
+    {
+      "name": "another subject",
+      "text": "They explore the idea.",
+      "hits": []
+    }
+  ]
+}

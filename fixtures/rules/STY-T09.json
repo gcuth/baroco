@@ -1,0 +1,78 @@
+{
+  "rule": "STY-T09",
+  "cases": [
+    {
+      "name": "a word of hype",
+      "text": "An amazing result.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "amazing"
+        }
+      ]
+    },
+    {
+      "name": "two fillers",
+      "text": "It plays a role in a variety of different cases.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            4
+          ],
+          "quote": "plays a role"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            9
+          ],
+          "quote": "a variety of different"
+        }
+      ]
+    },
+    {
+      "name": "hype and filler",
+      "text": "A world-class team at the end of the day.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            2
+          ],
+          "quote": "world-class"
+        },
+        {
+          "para": "p01",
+          "span": [
+            3,
+            9
+          ],
+          "quote": "at the end of the day"
+        }
+      ]
+    },
+    {
+      "name": "a plain adjective",
+      "text": "A good result.",
+      "hits": []
+    },
+    {
+      "name": "plain words",
+      "text": "It has a part in several cases.",
+      "hits": []
+    },
+    {
+      "name": "a part of a filler",
+      "text": "The day ends.",
+      "hits": []
+    }
+  ]
+}

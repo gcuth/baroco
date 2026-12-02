@@ -150,6 +150,14 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-W05` | Force word | `tropes` | words | ban | none | class `force-word`, without the words with the register `technical` |
 | `STY-W07` | Sincerity marker | `tropes` | words | ban | none | class `sincerity` |
 | `STY-W08` | Intensifiers | `tropes` | words | warn | 1 for each 200 words | class `intensifier` |
+| `STY-S06` | Filler transition | `tropes` | words | ban | none | class `throat` |
+| `STY-T01` | False suspense | `tropes` | words | ban | none | class `suspense` |
+| `STY-T02` | Classroom frame | `tropes` | words | ban | none | class `classroom` |
+| `STY-T03` | Analogy frame | `tropes` | words | warn | none | class `analogy` |
+| `STY-T04` | Invitation to imagine | `tropes` | words | ban | none | class `imagine` |
+| `STY-T09` | Hype or filler | `tropes` | words | ban | none | classes `hype` and `filler` |
+| `STY-T10` | Staged candour | `tropes` | words | warn | none | class `candour` |
+| `STY-C01` | Announced conclusion | `tropes` | words | ban | none | class `conclusion` |
 | `STY-F01` | Em dashes | `format` | words | ban | 2 for each document | class `em-dash` |
 
 The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.

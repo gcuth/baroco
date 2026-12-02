@@ -120,6 +120,54 @@
         "status": "run"
       },
       {
+        "id": "STY-S06",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T01",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T09",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
         "id": "STY-F01",
         "title": "Em dashes",
         "severity": "ban",

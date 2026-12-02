@@ -1,0 +1,62 @@
+{
+  "rule": "STY-T03",
+  "cases": [
+    {
+      "name": "think of it as",
+      "text": "Think of it as a map.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Think of it as"
+        }
+      ]
+    },
+    {
+      "name": "with a contraction",
+      "text": "It's like a river.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "It's like a"
+        }
+      ]
+    },
+    {
+      "name": "with no contraction",
+      "text": "It is like a river.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "It is like a"
+        }
+      ]
+    },
+    {
+      "name": "another object of the verb",
+      "text": "Think of a number.",
+      "hits": []
+    },
+    {
+      "name": "a plain statement",
+      "text": "It is a river.",
+      "hits": []
+    },
+    {
+      "name": "the verb like",
+      "text": "He likes a good map.",
+      "hits": []
+    }
+  ]
+}

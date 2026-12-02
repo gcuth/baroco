@@ -1,0 +1,62 @@
+{
+  "rule": "STY-T01",
+  "cases": [
+    {
+      "name": "with a contraction",
+      "text": "Here's the thing: it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Here's the thing"
+        }
+      ]
+    },
+    {
+      "name": "with no contraction",
+      "text": "And here is the kicker.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            5
+          ],
+          "quote": "here is the kicker"
+        }
+      ]
+    },
+    {
+      "name": "the long form",
+      "text": "Here's where it gets interesting.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            6
+          ],
+          "quote": "Here's where it gets interesting"
+        }
+      ]
+    },
+    {
+      "name": "a plain statement",
+      "text": "Here is the proof.",
+      "hits": []
+    },
+    {
+      "name": "the same words in another order",
+      "text": "The thing is here.",
+      "hits": []
+    },
+    {
+      "name": "a part of the long form",
+      "text": "It gets interesting later.",
+      "hits": []
+    }
+  ]
+}

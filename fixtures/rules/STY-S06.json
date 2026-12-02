@@ -1,0 +1,81 @@
+{
+  "rule": "STY-S06",
+  "cases": [
+    {
+      "name": "a transition of four words",
+      "text": "It is worth noting that the premise is false.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "It is worth noting"
+        }
+      ]
+    },
+    {
+      "name": "an adverb at the start",
+      "text": "Importantly, the reply fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "Importantly"
+        }
+      ]
+    },
+    {
+      "name": "a transition of three words",
+      "text": "At its core, the view is simple.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "At its core"
+        }
+      ]
+    },
+    {
+      "name": "an adverb with its comma",
+      "text": "Ultimately, it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Ultimately,"
+        }
+      ]
+    },
+    {
+      "name": "the claim itself",
+      "text": "The premise is false.",
+      "hits": []
+    },
+    {
+      "name": "words of a transition with another end",
+      "text": "It is worth a note.",
+      "hits": []
+    },
+    {
+      "name": "the same words in another order",
+      "text": "The core of the view is simple.",
+      "hits": []
+    },
+    {
+      "name": "the adverb with no comma",
+      "text": "The result is ultimately a matter of taste.",
+      "hits": []
+    }
+  ]
+}

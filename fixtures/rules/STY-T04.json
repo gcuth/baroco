@@ -1,0 +1,62 @@
+{
+  "rule": "STY-T04",
+  "cases": [
+    {
+      "name": "at the start",
+      "text": "Imagine a world where nobody lies.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Imagine a world where"
+        }
+      ]
+    },
+    {
+      "name": "inside a sentence",
+      "text": "Now imagine a world where it holds.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            5
+          ],
+          "quote": "imagine a world where"
+        }
+      ]
+    },
+    {
+      "name": "upper case",
+      "text": "IMAGINE A WORLD WHERE it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "IMAGINE A WORLD WHERE"
+        }
+      ]
+    },
+    {
+      "name": "another object",
+      "text": "Imagine a case.",
+      "hits": []
+    },
+    {
+      "name": "no invitation",
+      "text": "A world where nobody lies is possible.",
+      "hits": []
+    },
+    {
+      "name": "another form of the verb",
+      "text": "We imagine worlds.",
+      "hits": []
+    }
+  ]
+}

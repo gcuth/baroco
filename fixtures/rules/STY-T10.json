@@ -1,0 +1,62 @@
+{
+  "rule": "STY-T10",
+  "cases": [
+    {
+      "name": "with a contraction",
+      "text": "I'll be honest: it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "I'll be honest"
+        }
+      ]
+    },
+    {
+      "name": "two words",
+      "text": "Full disclosure: I disagree.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "Full disclosure"
+        }
+      ]
+    },
+    {
+      "name": "four words",
+      "text": "I have to admit that it works.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "I have to admit"
+        }
+      ]
+    },
+    {
+      "name": "another end",
+      "text": "I will be there.",
+      "hits": []
+    },
+    {
+      "name": "the same words in another order",
+      "text": "The disclosure was full.",
+      "hits": []
+    },
+    {
+      "name": "another verb",
+      "text": "I have to go.",
+      "hits": []
+    }
+  ]
+}

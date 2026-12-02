@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 2 findings from 6 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nSTY-W08 is off.",
+  "text": "Style: 2 findings from 14 rules.\nF-0001 STY-W02 note p02 [0, 1): Stock vocabulary: \"Naïve\" (class stock). This is hit 2 of 3; the budget is 1 for each document.\nF-0002 STY-W02 note p02 [1, 2): Stock vocabulary: \"café\" (class stock). This is hit 3 of 3; the budget is 1 for each document.\nSTY-W08 is off.",
   "findings": [
     {
       "key": "491742b81cdb6b46",
@@ -149,6 +149,54 @@
         "per": 200
       },
       "status": "off"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
     },
     {
       "id": "STY-F01",

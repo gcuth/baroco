@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 6 findings from 7 rules.\nF-0001 STY-W08 warn p01 [1, 2): Intensifiers: \"does\" (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W03 error p02 [0, 1): Grand noun: \"Naïve\" (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1): Sincerity marker: \"Naïve\" (class sincerity).\nF-0005 STY-W02 error p02 [0, 2): Stock vocabulary: \"Naïve café\" (class stock).\nF-0006 STY-W03 error p02 [1, 2): Grand noun: \"café\" (class grand-noun).",
+  "text": "Style: 6 findings from 15 rules.\nF-0001 STY-W08 warn p01 [1, 2): Intensifiers: \"does\" (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0003 STY-W03 error p02 [0, 1): Grand noun: \"Naïve\" (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1): Sincerity marker: \"Naïve\" (class sincerity).\nF-0005 STY-W02 error p02 [0, 2): Stock vocabulary: \"Naïve café\" (class stock).\nF-0006 STY-W03 error p02 [1, 2): Grand noun: \"café\" (class grand-noun).",
   "findings": [
     {
       "key": "bb44c71aac73054f",
@@ -335,6 +335,54 @@
         "limit": 1,
         "per": 200
       },
+      "status": "run"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
       "status": "run"
     },
     {

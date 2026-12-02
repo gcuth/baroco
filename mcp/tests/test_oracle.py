@@ -59,7 +59,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         ("F-0002", "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 7 rules; 2 open.")
+    assert response["text"].startswith("Style: 3 findings from 15 rules; 2 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -108,10 +108,11 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
         ("STY-W05", "ban", "run"),
         ("STY-W07", "ban", "run"),
         ("STY-W08", "warn", "off"),
+        *[(rule["id"], rule["severity"], "run") for rule in oracle.CATALOGUE[6:-1]],
         ("STY-F01", "warn", "run"),
     ]
     assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 2 findings from 6 rules."
+    assert response["text"].splitlines()[0] == "Style: 2 findings from 14 rules."
     assert response["text"].splitlines()[-1] == "STY-W08 is off."
 
 

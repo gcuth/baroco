@@ -87,6 +87,62 @@ CATALOGUE: list[Json] = [
         "repair": "Remove the intensifier, or state the degree with a fact.",
     },
     {
+        "id": "STY-S06",
+        "title": "Filler transition",
+        "severity": "ban",
+        "cls": "throat",
+        "repair": "Start with the claim itself.",
+    },
+    {
+        "id": "STY-T01",
+        "title": "False suspense",
+        "severity": "ban",
+        "cls": "suspense",
+        "repair": "State the point.",
+    },
+    {
+        "id": "STY-T02",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "cls": "classroom",
+        "repair": "Start the analysis; do not announce it.",
+    },
+    {
+        "id": "STY-T03",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "cls": "analogy",
+        "repair": "State the claim; add the analogy only if it gives new information.",
+    },
+    {
+        "id": "STY-T04",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "cls": "imagine",
+        "repair": "State the case as a supposition.",
+    },
+    {
+        "id": "STY-T09",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "cls": "hype filler",
+        "repair": "Remove the words, or give the fact that they stand for.",
+    },
+    {
+        "id": "STY-T10",
+        "title": "Staged candour",
+        "severity": "warn",
+        "cls": "candour",
+        "repair": "Remove the frame and state the point.",
+    },
+    {
+        "id": "STY-C01",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "cls": "conclusion",
+        "repair": "State the conclusion; do not announce it.",
+    },
+    {
         "id": "STY-F01",
         "title": "Em dashes",
         "severity": "ban",
@@ -97,9 +153,11 @@ CATALOGUE: list[Json] = [
 ]
 """The style rules of the executable, in the order of the catalogue.
 
-Each rule here bans the members of one class of the lexicon. The fields `cls`,
-`repair` and `exempt` describe the rule for this module; a response does not
-have them. `exempt` says that a word with the register `technical` gives no hit.
+Each rule here finds the members of one class of the lexicon, or of more than
+one: the field `cls` holds the names of the classes with spaces between them.
+The fields `cls`, `repair` and `exempt` describe the rule for this module; a
+response does not have them. `exempt` says that a word with the register
+`technical` gives no hit.
 """
 SHOWN = ("id", "title", "severity", "budget")
 FINDING_SEVERITY = {"ban": "error", "warn": "warn", "note": "note"}
@@ -307,19 +365,17 @@ def quote_of(record: Json, text: str, start: int, stop: int) -> str:
     return text.encode()[begin:end].decode()
 
 
-def hits_of(rule: Json, records: list[Json], lexicon: Json) -> list[tuple[int, int, int]]:
-    """Return the hits of a rule in text order: the number of the paragraph and the span.
+def hits_of(
+    name: str, exempt: set[str], records: list[Json], lexicon: Json
+) -> list[tuple[int, int, int]]:
+    """Return the hits of a class in text order: the number of the paragraph and the span.
 
-    A word gives a hit if its form is a member of the class of the rule. A run
-    of words gives a hit if it is a multiword member of the class.
+    A word gives a hit if its form is a member of the class and is not in
+    `exempt`. A run of words gives a hit if it is a multiword member.
     """
-    members = members_of(lexicon, rule["cls"])
+    members = members_of(lexicon, name)
     forms = {member for member in members if isinstance(member, str)}
     phrases: list[list[str]] = [member for member in members if isinstance(member, list)]
-    technical = {
-        word for word, register in registers_of(lexicon).items() if register == "technical"
-    }
-    exempt: set[str] = technical if rule.get("exempt") else set()
     hits: list[tuple[int, int, int]] = []
     for number, record in enumerate(records):
         lower = [word["form"].lower() for word in record["words"]]
@@ -340,16 +396,23 @@ def hits_of(rule: Json, records: list[Json], lexicon: Json) -> list[tuple[int, i
 
 def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
     """Return the findings of one rule. With a budget, only the hits over the budget count."""
-    hits = hits_of(rule, records, lexicon)
+    registers = registers_of(lexicon)
+    technical = {word for word, register in registers.items() if register == "technical"}
+    exempt: set[str] = technical if rule.get("exempt") else set()
+    hits = [
+        (name, *hit)
+        for name in rule["cls"].split()
+        for hit in hits_of(name, exempt, records, lexicon)
+    ]
     budget = rule.get("budget")
-    evidence = {"rule": rule["title"], "why": f"class {rule['cls']}"}
-    if budget is not None:
-        evidence["budget"] = budget_text(budget)
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
     found: list[Json] = []
-    for number, (para, start, stop) in enumerate(hits, 1):
+    for number, (name, para, start, stop) in enumerate(hits, 1):
         if number <= first:
             continue
+        evidence = {"rule": rule["title"], "why": f"class {name}"}
+        if budget is not None:
+            evidence["budget"] = budget_text(budget)
         record = records[para]
         quote = quote_of(record, paras[para], start, stop)
         counted = (

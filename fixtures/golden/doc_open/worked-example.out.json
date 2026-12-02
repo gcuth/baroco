@@ -7,7 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 7 rules.",
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 15 rules.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -448,6 +448,54 @@
         "limit": 1,
         "per": 200
       },
+      "status": "run"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
       "status": "run"
     },
     {

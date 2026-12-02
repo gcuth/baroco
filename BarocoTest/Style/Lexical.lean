@@ -115,6 +115,20 @@ def overlapping : List (String × Nat × Nat) :=
 #guard hits Pack.styW02 "Roburst is a wine." = []
 #guard hits Pack.styW02 "" = []
 
+/-! ## A rule on two classes, and a rule that warns -/
+
+/-- A document with one member in each of the classes `hype` and `filler`. -/
+def puffed (text : String) : Doc :=
+  Doc.of (segment text.toList)
+    { classes := [("hype", ["amazing"]), ("filler", [.phrase ["a", "sense", "of"]])] }
+
+#guard ((Pack.styT09.detect (puffed "A sense of an amazing day.")).map fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) = [(4, 5, "class hype"), (0, 3, "class filler")]
+-- The findings are in text order, whatever the order of the classes.
+#guard ((findings [Pack.styT09] (puffed "A sense of an amazing day.")).filterMap fun finding =>
+    finding.place.map (·.span.start)) = [0, 4]
+#guard (Pack.styT03.severity, Pack.styT10.severity, Pack.styT09.severity) = (.warn, .warn, .ban)
+
 /-! ## Findings of a rule -/
 
 /-- The findings of stock vocabulary in a text. -/

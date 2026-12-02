@@ -1,0 +1,62 @@
+{
+  "rule": "STY-C01",
+  "cases": [
+    {
+      "name": "in conclusion",
+      "text": "In conclusion, the view fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "In conclusion"
+        }
+      ]
+    },
+    {
+      "name": "to sum up",
+      "text": "To sum up, it fails.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "To sum up"
+        }
+      ]
+    },
+    {
+      "name": "in summary",
+      "text": "In summary: no.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "In summary"
+        }
+      ]
+    },
+    {
+      "name": "the noun alone",
+      "text": "The conclusion follows.",
+      "hits": []
+    },
+    {
+      "name": "another use of sum",
+      "text": "The sum is ten.",
+      "hits": []
+    },
+    {
+      "name": "another use of summary",
+      "text": "A summary of the view.",
+      "hits": []
+    }
+  ]
+}

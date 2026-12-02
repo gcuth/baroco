@@ -51,7 +51,48 @@ def styW08 : Rule :=
     budget := some (.rate 1 200)
     detect := lexical "intensifier" }
 
-/-- The rules of the pack `tropes`. -/
-def tropes : List Rule := [styW01, styW02, styW03, styW05, styW07, styW08]
+/-- A rule that gives a warning for what a detector finds. -/
+private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
+  { banned id title repair detect with severity := .warn }
+
+/-- `STY-S06`: filler transitions. -/
+def styS06 : Rule :=
+  banned "STY-S06" "Filler transition" "Start with the claim itself." (lexical "throat")
+
+/-- `STY-T01`: false suspense. -/
+def styT01 : Rule :=
+  banned "STY-T01" "False suspense" "State the point." (lexical "suspense")
+
+/-- `STY-T02`: classroom frame. -/
+def styT02 : Rule :=
+  banned "STY-T02" "Classroom frame" "Start the analysis; do not announce it." (lexical "classroom")
+
+/-- `STY-T03`: analogy frame. -/
+def styT03 : Rule :=
+  warned "STY-T03" "Analogy frame" "State the claim; add the analogy only if it gives new information."
+    (lexical "analogy")
+
+/-- `STY-T04`: invitation to imagine. -/
+def styT04 : Rule :=
+  banned "STY-T04" "Invitation to imagine" "State the case as a supposition." (lexical "imagine")
+
+/-- `STY-T09`: hype and filler. -/
+def styT09 : Rule :=
+  banned "STY-T09" "Hype or filler" "Remove the words, or give the fact that they stand for."
+    fun doc => lexical "hype" doc ++ lexical "filler" doc
+
+/-- `STY-T10`: staged candour. -/
+def styT10 : Rule :=
+  warned "STY-T10" "Staged candour" "Remove the frame and state the point." (lexical "candour")
+
+/-- `STY-C01`: announced conclusion. -/
+def styC01 : Rule :=
+  banned "STY-C01" "Announced conclusion" "State the conclusion; do not announce it."
+    (lexical "conclusion")
+
+/-- The rules of the pack `tropes`, in the order of the specification, appendix A. -/
+def tropes : List Rule :=
+  [styW01, styW02, styW03, styW05, styW07, styW08, styS06, styT01, styT02, styT03, styT04,
+   styT09, styT10, styC01]
 
 end Baroco.Style.Pack

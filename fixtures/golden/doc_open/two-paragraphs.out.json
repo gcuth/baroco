@@ -11,7 +11,7 @@
       "words": 3
     }
   ],
-  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 7 rules.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
+  "text": "Opened doc-56f3@v001: 2 paragraphs, 7 words.\np01: 4 words\np02: 3 words\nStyle: 2 findings from 15 rules.\nF-0001 STY-W02 error p01 [3, 4): Stock vocabulary: \"follow\" (class stock).\nF-0002 STY-W02 error p02 [1, 2): Stock vocabulary: \"café\" (class stock).",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -296,6 +296,54 @@
         "limit": 1,
         "per": 200
       },
+      "status": "run"
+    },
+    {
+      "id": "STY-S06",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T01",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T09",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "title": "Announced conclusion",
+      "severity": "ban",
       "status": "run"
     },
     {

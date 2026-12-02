@@ -104,7 +104,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 ### Lexical rules of appendix A
 
 - [x] **M1.23** (v0.15.0) Word-class rules: `STY-W01`, `STY-W03`, `STY-W05`, `STY-W07`; local exemption of a technical use.
-- [ ] **M1.24** Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
+- [x] **M1.24** (v0.16.0) Phrase-class rules: `STY-S06`, `STY-T01` to `STY-T04`, `STY-T09`, `STY-T10`, `STY-C01`.
 - [ ] **M1.25** Pattern rules on words: `STY-W04` (words part), `STY-W06` (words fallback), `STY-T05` (words part), `STY-T06` (words part).
 - [ ] **M1.26** Sentence rules: `STY-S02`, `STY-S03` (words part), `STY-S04`, `STY-S05` (semicolons), `STY-P01`, `STY-P03`.
 - [ ] **M1.27** Document rules: `STY-C02`, `STY-C07`, `STY-F03`.
