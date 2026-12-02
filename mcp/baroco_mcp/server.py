@@ -483,9 +483,10 @@ def finding_tools(context: Context) -> list[Tool]:
         """Give the report of a document: every current finding, in text order.
 
         The report lists the findings of each paragraph with their quoted
-        words, then the checks that ran and that did not run, the waivers and
-        the lexicon overrides. The other tools list 30 findings at most; the
-        report lists all of them.
+        words, then the checks that ran and that did not run, the waivers,
+        the lexicon overrides, and the words with a register and who decided
+        each one. The other tools list 30 findings at most; the report lists
+        all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.

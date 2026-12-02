@@ -2417,6 +2417,26 @@ def waiver_line(waiver: Json) -> str:
     return f"- {place} (comment in the source, {hits} left out): {waiver['reason']}"
 
 
+def registered_words(records: list[Json], lexicon: Json) -> list[Json]:
+    """Return the words of a document that have a register, in the order of their first places.
+
+    A word has the name of the reader who decided its register, if the last
+    document that gives the register also names a reader for the word.
+    """
+    registers = registers_of(lexicon)
+    last = {
+        word: document.get("decided", {}).get(word)
+        for document in documents_of(lexicon)
+        for word in document.get("register", {})
+    }
+    keys = dict.fromkeys(key(word["form"]) for record in records for word in record["words"])
+    return [
+        {"word": word, "register": registers[word]} | ({"reader": last[word]} if last[word] else {})
+        for word in keys
+        if word in registers
+    ]
+
+
 def report_markdown(
     handle: str, draft: Draft, found: list[Json], waivers: list[Json], lexicon: Json
 ) -> str:
@@ -2457,6 +2477,12 @@ def report_markdown(
         f'- The class {drop["cls"]} does not have "{member_text(drop["member"])}": '
         "a lexicon document drops it."
         for drop in drops_of(lexicon)
+    ] or ["None."]
+    lines += ["", "## Registers", ""]
+    lines += [
+        f"- {item['word']}: {item['register']}, "
+        + (f"decided by {item['reader']}" if "reader" in item else "in a lexicon file")
+        for item in registered_words(records, lexicon)
     ] or ["None."]
     return "\n".join([*lines, ""])
 
@@ -2504,6 +2530,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
         "inactive_entries": inactive_entries(lexicon),
         "waivers": waivers,
         "drops": drops_of(lexicon),
+        "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
     return {"schema": SCHEMA, "format": "json", "text": text, "report": content, "append": new}
@@ -2537,6 +2564,23 @@ DROPPING: Json = {
         "cls": {"stock": ["café"]},
         "register": {"café": "plain"},
         "drop": {"stock": ["café", ["it", "does"]]},
+    },
+}
+# A lexicon where three documents give registers to words of the two-paragraph document.
+# A reader decided two of them, and the house document then replaced one of these.
+DECIDING: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {},
+        "register": {"follow": "plain", "caf\u00e9": "rare", "kant": "proper"},
+        "decided": {"follow": "b1", "caf\u00e9": "b1"},
+    },
+    "house": {"schema": SCHEMA, "cls": {}, "register": {"caf\u00e9": "plain"}},
+    "local": {
+        "schema": SCHEMA,
+        "cls": {},
+        "register": {"na\u00efve": "technical"},
+        "decided": {"na\u00efve": "owner"},
     },
 }
 # The log of the two-paragraph document after `doc_open` with the lexicon LOUD and a waiver.
@@ -3752,6 +3796,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("report", "json"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="json", min_severity="note"),
             report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "json"),
+        ),
+        ("report", "registers"): (
+            version(DECIDING, doc=TWO_HANDLE, format="markdown"),
+            report(TWO_HANDLE, TWO_DRAFT, DECIDING, [], "markdown"),
+        ),
+        ("report", "registers-json"): (
+            version(DECIDING, doc=TWO_HANDLE, format="json"),
+            report(TWO_HANDLE, TWO_DRAFT, DECIDING, [], "json"),
         ),
         ("report", "no-findings"): (
             version(QUIET, doc=TWO_HANDLE, format="markdown"),

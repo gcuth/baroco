@@ -48,6 +48,9 @@ def encodeReport (report : Content) : Json :=
         Json.mkObj [("by", "source"), ("rule", waiver.rule), ("para", waiver.target.toString),
                     ("reason", waiver.reason), ("hits", hits)]),
     ("drops", Json.arr <| List.toArray <| report.run.doc.lexicon.drops.map fun (name, member) =>
-      Json.mkObj [("cls", name), ("member", memberJson member)])]
+      Json.mkObj [("cls", name), ("member", memberJson member)]),
+    ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
+      Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
+        (reader.map fun name => ("reader", (name : Json))).toList)]
 
 end Baroco.Wire

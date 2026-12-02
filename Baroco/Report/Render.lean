@@ -78,6 +78,15 @@ def sourceWaivers (report : Content) : List (SourceWaiver × Nat) :=
   run.waivers.map fun waiver =>
     (waiver, ((found.lookup waiver.rule).getD []).count waiver.target)
 
+/-- The words of the document that have a register in the lexicon, in the order of their
+first places: the key of the word, its register, and the reader who decided it if the
+decision has the name of a reader. -/
+def registers (report : Content) : List (String × Register × Option String) :=
+  let lexicon := report.run.doc.lexicon
+  let keys := (report.blocks.flatMap fun block => block.words.map (·.key)).eraseDups
+  keys.filterMap fun key =>
+    (lexicon.register.lookup key).map fun register => (key, register, lexicon.decided.lookup key)
+
 /-- The number of words of the document. A punctuation mark is not a word here. -/
 def words (report : Content) : Nat :=
   (report.blocks.map fun block => wordCount block.words).sum
@@ -126,6 +135,11 @@ def renderMarkdown (report : Content) : String :=
     | [] => ["None."]
     | drops => drops.map fun (name, member) =>
         s!"- The class {name} does not have \"{member.text}\": a lexicon document drops it."
+  let registers := match report.registers with
+    | [] => ["None."]
+    | decided => decided.map fun (word, register, reader) =>
+        s!"- {word}: {register.toString}, " ++
+        ((reader.map fun name => s!"decided by {name}").getD "in a lexicon file")
   let hidden := if report.hidden == 0 then [] else
     [s!"Not shown: {counted report.hidden "finding"} below the severity {report.floor}.", ""]
   "\n".intercalate <|
@@ -144,6 +158,7 @@ def renderMarkdown (report : Content) : String :=
      "",
      "## Waivers",
      ""] ++ waivers ++
-    ["", "## Lexicon overrides", ""] ++ overrides ++ [""]
+    ["", "## Lexicon overrides", ""] ++ overrides ++
+    ["", "## Registers", ""] ++ registers ++ [""]
 
 end Baroco.Report

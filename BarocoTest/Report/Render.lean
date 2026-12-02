@@ -60,7 +60,9 @@ def content (floor : Baroco.Report.Severity) : Content :=
         { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB", "two",
                                  "three"]),
                       ("intensifier", ["one"])],
-          drops := [("stock", .form "robust"), ("throat", .phrase ["in", "fact"])] } } }
+          drops := [("stock", .form "robust"), ("throat", .phrase ["in", "fact"])]
+          register := [("three", .technical), ("one", .plain), ("four", .rare)]
+          decided := [("three", "b1"), ("four", "b2")] } } }
 
 /-! ## The lowest severity -/
 
@@ -78,6 +80,11 @@ def content (floor : Baroco.Report.Severity) : Content :=
 #guard (content .note).sourceWaivers.map (fun (waiver, hits) => (waiver.rule, hits)) =
   [("STY-W02", 2), ("STY-W08", 0), ("STY-S10", 0), ("STY-F01", 0), ("STY-W02", 0)]
 #guard (Pack.styW08.found (content .note).run.doc).length = 1
+
+-- The words of the document with a register, in the order of their first places, each with
+-- the reader who decided it if the decision has a name. The word `four` is not in the text.
+#guard (content .note).registers =
+  [("one", .plain, none), ("three", .technical, some "b1")]
 
 /-! ## The Markdown text -/
 
@@ -108,7 +115,10 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- STY-W02 in p02 (comment in the source, 0 hits left out): no such block\n\n" ++
   "## Lexicon overrides\n\n" ++
   "- The class stock does not have \"robust\": a lexicon document drops it.\n" ++
-  "- The class throat does not have \"in fact\": a lexicon document drops it.\n"
+  "- The class throat does not have \"in fact\": a lexicon document drops it.\n\n" ++
+  "## Registers\n\n" ++
+  "- one: plain, in a lexicon file\n" ++
+  "- three: technical, decided by b1\n"
 
 -- With a higher lowest severity, the report counts what it does not show.
 #guard ((renderMarkdown (content .error)).splitOn "\n").take 9 =

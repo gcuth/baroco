@@ -1,0 +1,469 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-56f3@v001: 2 findings, 2 open.",
+  "report": {
+    "doc": "doc-56f3@v001",
+    "version": "{{version}}",
+    "sha": "56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7",
+    "paras": 2,
+    "words": 7,
+    "counts": {
+      "shown": 2,
+      "hidden": 0,
+      "open": 2,
+      "error": 2,
+      "warn": 0,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p01",
+        "findings": [
+          {
+            "key": "f30586a23809832b",
+            "check": "STY-P01",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "quote": "It doesn't follow.",
+            "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+            "evidence": {
+              "rule": "Short sentence for effect",
+              "why": "a paragraph of one sentence with 4 words"
+            },
+            "repairs": [
+              "Join the sentence to the sentence before it or after it."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0001"
+          }
+        ]
+      },
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "21a673619b033c08",
+            "check": "STY-P01",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              0,
+              5
+            ],
+            "quote": "Naïve café — 3.14!",
+            "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+            "evidence": {
+              "rule": "Short sentence for effect",
+              "why": "a paragraph of one sentence with 3 words"
+            },
+            "repairs": [
+              "Join the sentence to the sentence before it or after it."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          }
+        ]
+      }
+    ],
+    "document": [],
+    "packs": [
+      "tropes",
+      "clarity",
+      "format",
+      "estimative",
+      "scholarly"
+    ],
+    "rules": [
+      {
+        "id": "STY-W01",
+        "pack": "tropes",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W02",
+        "pack": "tropes",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W03",
+        "pack": "tropes",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W04",
+        "pack": "tropes",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W05",
+        "pack": "tropes",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "pack": "tropes",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W07",
+        "pack": "tropes",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "pack": "tropes",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-S02",
+        "pack": "tropes",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "pack": "tropes",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax",
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "pack": "tropes",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "pack": "tropes",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S06",
+        "pack": "tropes",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-P01",
+        "pack": "tropes",
+        "title": "Short sentence for effect",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P03",
+        "pack": "tropes",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T01",
+        "pack": "tropes",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "pack": "tropes",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "pack": "tropes",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "pack": "tropes",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "pack": "tropes",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-T06",
+        "pack": "tropes",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T09",
+        "pack": "tropes",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "pack": "tropes",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "pack": "tropes",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C02",
+        "pack": "tropes",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C07",
+        "pack": "tropes",
+        "title": "Flat rhythm",
+        "severity": "note",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-F01",
+        "pack": "format",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F02",
+        "pack": "format",
+        "title": "Bold opening of a list item",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F03",
+        "pack": "format",
+        "title": "Decorative character",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F04",
+        "pack": "format",
+        "title": "Emphasis as structure",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F05",
+        "pack": "format",
+        "title": "Heading",
+        "severity": "warn",
+        "status": "off"
+      },
+      {
+        "id": "STY-E01",
+        "pack": "estimative",
+        "title": "Vague likelihood word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-E02",
+        "pack": "estimative",
+        "title": "Mixed scale terms",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-E03",
+        "pack": "estimative",
+        "title": "Likelihood and confidence together",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-E04",
+        "pack": "estimative",
+        "title": "Certainty word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-Q03",
+        "pack": "scholarly",
+        "title": "Quotation with no locator",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      }
+    ],
+    "inactive_entries": 0,
+    "waivers": [],
+    "drops": [],
+    "registers": [
+      {
+        "word": "follow",
+        "register": "plain",
+        "reader": "b1"
+      },
+      {
+        "word": "naïve",
+        "register": "technical",
+        "reader": "owner"
+      },
+      {
+        "word": "café",
+        "register": "plain"
+      }
+    ]
+  },
+  "append": [
+    {
+      "key": "f30586a23809832b",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "It doesn't follow.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "21a673619b033c08",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Naïve café — 3.14!",
+      "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 3 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ]
+}

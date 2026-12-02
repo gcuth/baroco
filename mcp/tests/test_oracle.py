@@ -845,3 +845,23 @@ def test_oracle_records_the_decisions_of_a_reader() -> None:
         "register": {"o'brien": "proper"},
         "decided": {"o'brien": "owner"},
     }
+
+
+def test_oracle_names_the_registers_of_the_words_of_a_document() -> None:
+    """The report has each word with a register, and the reader who decided it."""
+    _, report = CASES["report", "registers-json"]
+    assert report["report"]["registers"] == [
+        {"word": "follow", "register": "plain", "reader": "b1"},
+        {"word": "na\u00efve", "register": "technical", "reader": "owner"},
+        {"word": "caf\u00e9", "register": "plain"},
+    ]
+    _, text = CASES["report", "registers"]
+    assert text["text"].split("## Registers")[1].splitlines() == [
+        "",
+        "",
+        "- follow: plain, decided by b1",
+        "- na\u00efve: technical, decided by owner",
+        "- caf\u00e9: plain, in a lexicon file",
+    ]
+    _, plain = CASES["report", "no-findings"]
+    assert plain["text"].endswith("## Registers\n\nNone.\n")

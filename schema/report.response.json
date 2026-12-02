@@ -69,7 +69,8 @@
             "waivers",
             "drops",
             "inactive_entries",
-            "packs"
+            "packs",
+            "registers"
           ],
           "additionalProperties": false,
           "properties": {
@@ -239,6 +240,35 @@
             },
             "packs": {
               "$ref": "urn:baroco:schema:common#/$defs/packs"
+            },
+            "registers": {
+              "description": "The words of the document that have a register in the lexicon, in the order of their first places. A register that a reader decided has the name of the reader; a register with no name is in a lexicon file.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "word",
+                  "register"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "word": {
+                    "description": "The key of the form of the word.",
+                    "type": "string"
+                  },
+                  "register": {
+                    "enum": [
+                      "technical",
+                      "proper",
+                      "rare",
+                      "plain"
+                    ]
+                  },
+                  "reader": {
+                    "$ref": "urn:baroco:schema:lexicon#/$defs/reader"
+                  }
+                }
+              }
             }
           }
         },

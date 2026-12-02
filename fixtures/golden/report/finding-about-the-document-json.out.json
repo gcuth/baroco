@@ -358,7 +358,8 @@
     ],
     "inactive_entries": 0,
     "waivers": [],
-    "drops": []
+    "drops": [],
+    "registers": []
   },
   "append": [
     {

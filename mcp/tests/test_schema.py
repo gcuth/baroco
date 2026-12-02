@@ -270,6 +270,19 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("report", expected("report", "markdown"), "no-append", lambda r: r.pop("append")),
     (
         "report",
+        expected("report", "registers-json"),
+        "register-without-word",
+        lambda r: r["report"]["registers"][0].pop("word"),
+    ),
+    (
+        "report",
+        expected("report", "registers-json"),
+        "reader-that-is-no-name",
+        lambda r: r["report"]["registers"][0].update(reader="Reader 1"),
+    ),
+    ("report", expected("report", "json"), "no-registers", lambda r: r["report"].pop("registers")),
+    (
+        "report",
         expected("report", "lexicon-drops-json"),
         "drop-without-class",
         lambda r: r["report"].update(drops=["café"]),

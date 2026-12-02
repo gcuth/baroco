@@ -99,7 +99,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common`; for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
-| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
+| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers, the lexicon overrides and the registers of the words of the document |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
 
@@ -220,6 +220,8 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 The MCP server reads the list from `lexicon/common-words.txt` and gives it to the subcommand in the field `common`.
 
 `lexicon` with the operation `put` records the registers that a reader decided: `{"op": "put", "entries": {"register": {"supervenience": "technical"}}, "reader": "b1"}`. The response has the new local document in the field `local`: the local document of the request with each register, and with the name of the reader in the field `decided`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay. A register that the owner wrote in a file has no name in `decided`. A later decision about a word replaces the register and the reader.
+
+Each report has the section "Registers": the words of the document that have a register, in the order of their first places, each with its register and with the reader who decided it. A register with no name of a reader is "in a lexicon file". So a reader of the report sees which words were classified, and by whom.
 
 ## Style rules
 
