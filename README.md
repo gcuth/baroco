@@ -216,7 +216,11 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 
 ## Wire formats
 
-`schema/` holds one JSON Schema file for each wire format. `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid` hold examples; a test checks that each schema accepts the first set and rejects the second.
+`schema/` holds one JSON Schema file for each wire format.
+
+The formats of the subcommands have their examples in the golden cases. A golden request must have the form of its schema, unless the executable rejects the request for its form: then it must break the schema. A golden response must have the form of its schema. A test also changes golden responses in one place, and the schema must reject each changed response. Thus a schema and the executable cannot disagree on a recorded case.
+
+Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second.
 
 | Schema | Format |
 |---|---|

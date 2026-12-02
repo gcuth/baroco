@@ -1,62 +1,34 @@
 """Golden tests: each subcommand of the executable gives the recorded response.
 
-A case is a pair of files in `fixtures/golden/<subcommand>/`: `<case>.in.json`
-holds the request and `<case>.out.json` holds the expected response. A response
-with the field `error` means that the executable must reject the request.
+The requests of the golden cases are also the examples of the request schemas:
+a request that the executable rejects for its form must break its schema, and
+each other request must have the form of its schema.
 """
 
 import json
-from importlib.metadata import version
-from pathlib import Path
 
 import pytest
 
-from baroco_mcp import JSON, procs
-from tests.schemas import faults, load_schemas
+from baroco_mcp import procs
+from tests.golden import (
+    CASES,
+    FORM_CODES,
+    GOLDEN,
+    SCHEMAS,
+    expected,
+    has_request_form,
+    rejection_code,
+    request_text,
+    results,
+    subcommands,
+)
+from tests.helpers import BINARY
+from tests.schemas import faults
 
 pytestmark = pytest.mark.anyio
 
-REPO = Path(__file__).resolve().parents[2]
-BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
-GOLDEN = REPO / "fixtures" / "golden"
-SCHEMAS = load_schemas(REPO / "schema")
-
-# A request with one of these rejection codes does not have the form of its schema.
-FORM_CODES = {"bad-json", "bad-request", "bad-schema"}
-
-CASES = sorted(
-    (path.parent.name, path.name.removesuffix(".in.json")) for path in GOLDEN.glob("*/*.in.json")
-)
-
-
-def subcommands() -> list[str]:
-    """Return the names of the directories of golden cases."""
-    return sorted(path.name for path in GOLDEN.iterdir() if path.is_dir())
-
-
-def expected(subcommand: str, case: str) -> dict[str, JSON]:
-    """Return the expected response of a case.
-
-    In a fixture file, the text `{{version}}` stands for the version of the executable.
-    """
-    text = (GOLDEN / subcommand / f"{case}.out.json").read_text(encoding="utf-8")
-    response: dict[str, JSON] = json.loads(text.replace("{{version}}", version("baroco-mcp")))
-    return response
-
-
-def rejection_code(response: dict[str, JSON]) -> str | None:
-    """Return the code of a response that is a rejection, and `None` for a result."""
-    error = response.get("error")
-    return str(error["code"]) if isinstance(error, dict) else None
-
-
-def has_request_form(subcommand: str, text: str) -> bool:
-    """Say whether `text` is JSON that is valid for the request schema of the subcommand."""
-    try:
-        request = json.loads(text)
-    except json.JSONDecodeError:
-        return False
-    return faults(SCHEMAS, f"{subcommand}.request", request) == []
+MINIMUM = 2
+"""The number of golden requests that a request schema must accept, and must reject."""
 
 
 async def test_each_subcommand_has_golden_cases() -> None:
@@ -84,11 +56,11 @@ def test_each_golden_file_belongs_to_a_case() -> None:
 @pytest.mark.parametrize(("subcommand", "case"), CASES, ids=[f"{s}/{c}" for s, c in CASES])
 async def test_golden_case(subcommand: str, case: str) -> None:
     """The executable gives the expected response, and both sides have the form of the schemas."""
-    request_text = (GOLDEN / subcommand / f"{case}.in.json").read_text(encoding="utf-8")
+    request = request_text(subcommand, case)
     response = expected(subcommand, case)
     code = rejection_code(response)
 
-    result = await procs.run([str(BINARY), subcommand], stdin=request_text)
+    result = await procs.run([str(BINARY), subcommand], stdin=request)
 
     assert result.stderr == ""
     assert result.stdout.endswith("\n")
@@ -98,4 +70,29 @@ async def test_golden_case(subcommand: str, case: str) -> None:
 
     response_schema = f"{subcommand}.response" if code is None else "error"
     assert faults(SCHEMAS, response_schema, response) == []
-    assert has_request_form(subcommand, request_text) == (code not in FORM_CODES)
+    assert has_request_form(subcommand, request) == (code not in FORM_CODES)
+
+
+@pytest.mark.parametrize("subcommand", subcommands())
+def test_request_schema_accepts_and_rejects_golden_requests(subcommand: str) -> None:
+    """A request schema has two golden requests or more that it accepts, and two that it rejects."""
+    forms = [
+        has_request_form(name, request_text(name, case))
+        for name, case in CASES
+        if name == subcommand
+    ]
+    assert forms.count(True) >= MINIMUM
+    assert forms.count(False) >= MINIMUM
+
+
+@pytest.mark.parametrize("subcommand", subcommands())
+async def test_subcommand_rejects_an_unknown_field(subcommand: str) -> None:
+    """A request with a field that the subcommand does not have is rejected, as by its schema."""
+    request = json.loads(request_text(subcommand, results(subcommand)[0])) | {"surplus": 1}
+
+    assert faults(SCHEMAS, f"{subcommand}.request", request) != []
+    with pytest.raises(
+        procs.Rejected, match='The request has the unknown field "surplus"'
+    ) as caught:
+        await procs.call(BINARY, subcommand, request, timeout=30)
+    assert caught.value.code == "bad-request"

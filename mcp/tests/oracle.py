@@ -1145,6 +1145,12 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "unknown-finding", 'There is no finding "F-0001". The document has no finding.'
             ),
         ),
+        ("finding_set", "no-log"): (
+            {"schema": SCHEMA, "finding": "F-0001", "status": "fixed"},
+            rejected(
+                "unknown-finding", 'There is no finding "F-0001". The document has no finding.'
+            ),
+        ),
         ("finding_set", "waiver-without-reason"): (
             {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0001", "status": "waived"},
             rejected(

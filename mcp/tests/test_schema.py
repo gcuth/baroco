@@ -1,6 +1,16 @@
-"""Each file in `schema/` is a valid schema, and its examples show what it accepts."""
+"""Each file in `schema/` is a valid schema, and examples show what it accepts and rejects.
 
+A format that a subcommand reads or writes has its examples in the golden
+cases. The requests of the golden cases show what a request schema accepts and
+rejects (see `test_golden.py`). The responses of the golden cases show what a
+response schema accepts, and each of `RESPONSE_FAULTS` is such a response with
+one change that the schema must reject. Each other format has example files in
+`fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`.
+"""
+
+import copy
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -8,14 +18,141 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from baroco_mcp import SCHEMA
-from tests.schemas import DIALECT, ID_PREFIX, faults, load_schemas
+from tests.golden import SCHEMAS, expected, subcommands
+from tests.helpers import REPO
+from tests.schemas import DIALECT, ID_PREFIX, faults
 
-REPO = Path(__file__).resolve().parents[2]
-SCHEMAS = load_schemas(REPO / "schema")
 EXAMPLES = REPO / "fixtures" / "schema"
 
+Json = dict[str, Any]
+Change = Callable[[Json], object]
+
+OF_SUBCOMMANDS = sorted(
+    f"{subcommand}.{side}" for subcommand in subcommands() for side in ("request", "response")
+)
+"""The formats that a subcommand reads or writes."""
+
 # The common definitions have no instance of their own.
-WITH_EXAMPLES = sorted(name for name in SCHEMAS if name != "common")
+WITH_EXAMPLES = sorted(name for name in SCHEMAS if name not in {"common", *OF_SUBCOMMANDS})
+
+MINIMUM = 2
+"""The number of examples of each kind that a format must have."""
+
+
+def rule_of(response: Json, rule: str) -> Json:
+    """Return the entry of a rule in the rule list of a response."""
+    (found,) = [entry for entry in response["rules"] if entry["id"] == rule]
+    entry: Json = found
+    return entry
+
+
+TOPIC: Json = {"schema": SCHEMA, "topic": "usage", "text": "# Usage of baroco\n"}
+"""The response of `guide` for a topic. The golden cases do not hold the text of a topic."""
+
+RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
+    ("guide", expected("guide", "index"), "index-with-topic", lambda r: r.update(topic="usage")),
+    ("guide", TOPIC, "topic-without-text", lambda r: r.pop("text")),
+    ("guide", TOPIC, "topic-with-first-call", lambda r: r.update(first_call={})),
+    ("words", expected("words", "one-paragraph"), "no-text", lambda r: r.pop("text")),
+    (
+        "words",
+        expected("words", "one-paragraph"),
+        "word-records",
+        lambda r: r["paras"][0].update(words=[{"w": 0, "form": "It"}]),
+    ),
+    ("finding_set", expected("finding_set", "waive"), "no-record", lambda r: r.pop("record")),
+    (
+        "finding_set",
+        expected("finding_set", "waive"),
+        "append-not-a-list",
+        lambda r: r.update(append=r["append"][0]),
+    ),
+    ("doc_open", expected("doc_open", "two-paragraphs"), "no-handle", lambda r: r.pop("doc")),
+    (
+        "doc_open",
+        expected("doc_open", "two-paragraphs"),
+        "handle-without-version",
+        lambda r: r.update(doc=r["doc"].split("@")[0]),
+    ),
+    (
+        "doc_open",
+        expected("doc_open", "two-paragraphs"),
+        "no-paragraph",
+        lambda r: r["paras"].clear(),
+    ),
+    (
+        "doc_open",
+        expected("doc_open", "two-paragraphs"),
+        "record-name",
+        lambda r: r["records"].update({"../x": r["records"]["p01.words"]}),
+    ),
+    (
+        "doc_open",
+        expected("doc_open", "two-paragraphs"),
+        "no-blocks-record",
+        lambda r: r["records"].pop("blocks"),
+    ),
+    ("doc_open", expected("doc_open", "two-paragraphs"), "no-rules", lambda r: r.pop("rules")),
+    ("doc_open", expected("doc_open", "two-paragraphs"), "no-append", lambda r: r.pop("append")),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "no-total",
+        lambda r: r.pop("findings_total"),
+    ),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "no-count-of-inactive-entries",
+        lambda r: r.pop("inactive_entries"),
+    ),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "finding-without-id",
+        lambda r: r["findings"][0].pop("id"),
+    ),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "not-run-without-the-layer",
+        lambda r: rule_of(r, "STY-W02").update(status="not-run"),
+    ),
+    (
+        "style_check",
+        expected("style_check", "settings-of-the-owner"),
+        "off-with-absent-layers",
+        lambda r: rule_of(r, "STY-W08").update(without=["syntax"]),
+    ),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "without-no-layer",
+        lambda r: rule_of(r, "STY-W04").update(without=[]),
+    ),
+    (
+        "style_check",
+        expected("style_check", "findings"),
+        "without-an-unknown-layer",
+        lambda r: rule_of(r, "STY-W04").update(without=["grammar"]),
+    ),
+    ("report", expected("report", "json"), "json-without-report", lambda r: r.pop("report")),
+    (
+        "report",
+        expected("report", "markdown"),
+        "markdown-with-report",
+        lambda r: r.update(report=expected("report", "json")["report"]),
+    ),
+    ("report", expected("report", "markdown"), "no-append", lambda r: r.pop("append")),
+    (
+        "report",
+        expected("report", "lexicon-drops-json"),
+        "drop-without-class",
+        lambda r: r["report"].update(drops=["café"]),
+    ),
+]
+"""For a subcommand: a response that its schema accepts, the name of a fault, and the change
+that gives the response this one fault."""
 
 
 def examples(kind: str) -> list[Any]:
@@ -28,8 +165,8 @@ def examples(kind: str) -> list[Any]:
 
 
 def test_schema_files_exist() -> None:
-    """The schema directory holds the formats of milestone M0."""
-    assert {"common", "error", "guide.request", "guide.response", "blocks", "words"} <= set(SCHEMAS)
+    """The schema directory holds the formats of each subcommand, and the common formats."""
+    assert {"common", "error", "blocks", "words", *OF_SUBCOMMANDS} <= set(SCHEMAS)
 
 
 def test_server_uses_the_schema_id_of_the_schema_files() -> None:
@@ -52,7 +189,7 @@ def test_schema_has_examples(name: str) -> None:
     """A schema has at least two valid and two invalid examples."""
     for kind in ("valid", "invalid"):
         found = list((EXAMPLES / name / kind).glob("*.json"))
-        assert len(found) >= 2, f"{name} has {len(found)} {kind} examples"  # noqa: PLR2004
+        assert len(found) >= MINIMUM, f"{name} has {len(found)} {kind} examples"
 
 
 def test_each_example_directory_has_a_schema() -> None:
@@ -70,3 +207,26 @@ def test_valid_example_is_accepted(name: str, path: Path) -> None:
 def test_invalid_example_is_rejected(name: str, path: Path) -> None:
     """The schema rejects each invalid example."""
     assert faults(SCHEMAS, name, json.loads(path.read_text(encoding="utf-8"))) != []
+
+
+@pytest.mark.parametrize(
+    ("subcommand", "response", "change"),
+    [
+        pytest.param(subcommand, response, change, id=f"{subcommand}/{fault}")
+        for subcommand, response, fault, change in RESPONSE_FAULTS
+    ],
+)
+def test_response_with_one_fault_is_rejected(
+    subcommand: str, response: Json, change: Change
+) -> None:
+    """A response schema accepts a response, and rejects it after one change."""
+    changed = copy.deepcopy(response)
+    change(changed)
+    assert faults(SCHEMAS, f"{subcommand}.response", response) == []
+    assert faults(SCHEMAS, f"{subcommand}.response", changed) != []
+
+
+@pytest.mark.parametrize("subcommand", subcommands())
+def test_response_schema_has_faults(subcommand: str) -> None:
+    """Each response schema has two responses with a fault, or more."""
+    assert sum(1 for name, *_ in RESPONSE_FAULTS if name == subcommand) >= MINIMUM

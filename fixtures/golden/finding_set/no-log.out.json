@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-finding",
+    "message": "There is no finding \"F-0001\". The document has no finding."
+  }
+}
