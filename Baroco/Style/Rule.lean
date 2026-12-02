@@ -1,5 +1,6 @@
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
+import Baroco.Sort
 import Baroco.Source.Sentence
 
 /-!
@@ -124,18 +125,6 @@ structure Hit where
   hit. -/
   severity : Option Severity := none
   deriving DecidableEq, Repr
-
-/-- Put `item` into a list that is in the order of `before`: after each item that is before
-it. -/
-private def insertBy {α : Type} (before : α → α → Bool) (item : α) : List α → List α
-  | [] => [item]
-  | other :: rest =>
-    if before other item then other :: insertBy before item rest else item :: other :: rest
-
-/-- The items in the order of `before`. Two items of which none is before the other keep
-their order. -/
-private def sortBy {α : Type} (before : α → α → Bool) (items : List α) : List α :=
-  items.foldr (insertBy before) []
 
 /-- The hits in text order: by paragraph, then by the first word, then by the word after the
 last word. Hits with one span keep their order. -/

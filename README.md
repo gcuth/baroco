@@ -60,6 +60,7 @@ These theorems are in the library. `BarocoTest/Audit.lean` checks that each uses
 | `Baroco.Source.pieces_flatten` | The tokenizer only groups characters: the pieces of a text (tokens and runs of whitespace), joined, are the text. |
 | `Baroco.Source.tokenize_forms` | The tokens of a text are its pieces that are not whitespace. |
 | `Baroco.Source.tokenize_slice` | Each token is the slice of the text at the byte offsets of the token. |
+| `Baroco.sortBy_perm` | The sort that puts hits and findings in text order only moves items: it does not drop, add or change one. |
 
 ## Command line
 
