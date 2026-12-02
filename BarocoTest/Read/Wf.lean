@@ -1,0 +1,192 @@
+import Baroco.Read.Wf
+
+/-!
+# Tests for `Baroco.Read.Wf`
+-/
+
+namespace BarocoTest.Read.Wf
+
+open Baroco
+open Baroco.Source
+open Baroco.Oblig
+open Baroco.Read
+open Baroco.Report
+
+/-- The blocks of the tests: the paragraph of the worked example of the specification, which
+has 34 words, and a paragraph of three words. -/
+def blocks : List Block :=
+  segment ("Every event has a cause. So there is something that caused every event. " ++
+    "If something caused every event, it existed before anything else. " ++
+    "Therefore something existed before anything else.\n\nIt follows.").toList
+
+/-- A place of a paragraph. -/
+def place (start stop : Nat) (para : Nat := 1) : Place := ⟨⟨para⟩, ⟨start, stop⟩⟩
+
+/-- A unit that the author asserts in the root context. -/
+def unit (id : String) (start stop : Nat) (para : Nat := 1) : TextUnit :=
+  { id, place := place start stop para, force := .assert, holder := .author, ctx := .root }
+
+/-- The reading of the worked example by the reader `b1`. -/
+def reading : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    chains := [{ id := "e1", label := "the first cause", kind := .abstract,
+                 mentions := [place 16 17, place 21 22] }]
+    units := [unit "u1" 0 5, unit "u2" 7 14, unit "u3" 15 26, unit "u4" 28 33]
+    answers :=
+      [(⟨⟨1⟩, .conn, 6⟩, .given (.inference ["u1"] "u2" .deductive)),
+       (⟨⟨1⟩, .conn, 15⟩,
+        .given (.relation .condition [.words (place 16 20)] (.words (place 21 26)))),
+       (⟨⟨1⟩, .ref, 21⟩, .given (.reference (.bound (place 16 17)))),
+       (⟨⟨1⟩, .conn, 27⟩, .given (.inference ["u2", "u3"] "u4" .deductive))]
+    gist := some { thesis := some "u4", supports := ["u1", "u3"], unargued := ["u1", "u3"] } }
+
+/-- The check, the place and the message of each finding of a reading. -/
+def found (subject : Reading) : List (String × Option (Nat × Nat × Nat) × String) :=
+  (validate blocks subject).map fun finding =>
+    (finding.check,
+     finding.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)),
+     finding.message)
+
+/-! ## A reading with no fault -/
+
+#guard validate blocks reading = []
+#guard validate blocks { reader := reading.reader } = []
+-- Each finding is an error, and it names the reader of the reading.
+#guard (validate blocks { reading with units := [unit "u1" 0 5, unit "u1" 7 14] }).all
+  fun finding => finding.severity == .error && finding.readers == ["b1"]
+
+/-! ## An id names one thing -/
+
+#guard found { reading with units := reading.units ++ [unit "u1" 0 3 2], answers := [] } =
+  [("READ-WF-ID", some (1, 0, 5),
+    "The id \"u1\" names 2 things of the reading. An id names one chain or one unit.")]
+-- A chain and a unit do not share an id. A finding about a chain has no place.
+#guard found { reader := reading.reader, units := [unit "e1" 0 5]
+               chains := [{ id := "e1", label := "x", kind := .other, mentions := [] },
+                          { id := "e1", label := "y", kind := .other, mentions := [] }] } =
+  [("READ-WF-ID", some (1, 0, 5),
+    "The id \"e1\" names 3 things of the reading. An id names one chain or one unit.")]
+#guard ((validate blocks { reader := reading.reader, units := [unit "e1" 0 5, unit "e1" 6 9] }).map
+    fun finding => (finding.evidence, finding.repairs)) =
+  [([("id", .text "e1"), ("count", .count 2)],
+    ["Give each chain and each unit an id of its own."])]
+
+/-! ## Each id resolves -/
+
+-- A context, an answer and the gist name units and chains that the reading has.
+#guard found { reading with units := [unit "u1" 0 5, { unit "u2" 7 14 with ctx := .within "u9" },
+                                      unit "u3" 15 26, unit "u4" 28 33] } =
+  [("READ-WF-RESOLVE", some (1, 7, 14),
+    "The unit \"u2\" has the context \"u9\", and the reading has no unit \"u9\".")]
+#guard found { reading with
+    answers := [(⟨⟨1⟩, .conn, 6⟩, .given (.inference ["u1", "u8"] "u9" .deductive)),
+                (⟨⟨1⟩, .ref, 21⟩, .given (.reference (.chain "e7"))
+                  [{ body := .reference (.chain "e8"), status := .live }]),
+                (⟨⟨2⟩, .ref, 0⟩, .given (.reference (.chain "e1")))] } =
+  [("READ-WF-RESOLVE", some (1, 6, 7),
+    "The answer to O:p01:CONN:6 names the unit \"u8\", and the reading has no such unit."),
+   ("READ-WF-RESOLVE", some (1, 6, 7),
+    "The answer to O:p01:CONN:6 names the unit \"u9\", and the reading has no such unit."),
+   ("READ-WF-RESOLVE", some (1, 21, 22),
+    "The answer to O:p01:REF:21 names the chain \"e7\", and the reading has no such chain."),
+   ("READ-WF-RESOLVE", some (1, 21, 22),
+    "The answer to O:p01:REF:21 names the chain \"e8\", and the reading has no such chain.")]
+#guard found { reading with gist := some { thesis := some "u7", supports := ["u1", "u8"],
+                                           unargued := ["u8"] } } =
+  [("READ-WF-RESOLVE", none,
+    "The gist names the unit \"u7\", and the reading has no such unit."),
+   ("READ-WF-RESOLVE", none,
+    "The gist names the unit \"u8\", and the reading has no such unit.")]
+-- Each form of answer can name a unit.
+#guard ([Body.relation .contrast [.unit "x1", .words (place 0 2)] (.unit "x2"), .support ["x3"],
+         .question (some "x4"), .rhetorical "x5", .promise "a proof" (.unit "x6"),
+         .pointer (some (.unit "x7"))].map fun body => (body.units, body.chains)) =
+  [(["x1", "x2"], []), (["x3"], []), (["x4"], []), (["x5"], []), (["x6"], []), (["x7"], [])]
+#guard (Body.reference (.chain "e1")).chains = ["e1"] && (Body.inference ["u1"] "u2" .deductive).units = ["u1", "u2"]
+-- An answer to an obligation of a paragraph that the document does not have has no place.
+#guard found { reader := reading.reader
+               answers := [(⟨⟨9⟩, .stance, 3⟩, .given (.support ["u1"]))] } =
+  [("READ-WF-RESOLVE", none,
+    "The answer to O:p09:STANCE:3 names the unit \"u1\", and the reading has no such unit.")]
+
+/-! ## Each span is in its paragraph -/
+
+#guard found { reading with units := [unit "u1" 0 5, unit "u2" 30 35, unit "u3" 0 3 9,
+                                      unit "u4" 5 5, unit "u5" 2 4 2], answers := [],
+                            gist := none } =
+  [("READ-WF-SPAN", none,
+    "The unit \"u2\" has the words [30, 35) of p01, and the paragraph has 34 words."),
+   ("READ-WF-SPAN", none,
+    "The unit \"u3\" has the words [0, 3) of p09, and the document has no such paragraph."),
+   ("READ-WF-SPAN", none,
+    "The unit \"u4\" has the span [5, 5), which has no word."),
+   ("READ-WF-SPAN", none,
+    "The unit \"u5\" has the words [2, 4) of p02, and the paragraph has 3 words.")]
+#guard found { reading with chains := [{ id := "e1", label := "x", kind := .other,
+                                         mentions := [place 16 17, place 33 35] }] } =
+  [("READ-WF-SPAN", none,
+    "The chain \"e1\" has the words [33, 35) of p01, and the paragraph has 34 words.")]
+#guard found { reading with
+    answers := [(⟨⟨1⟩, .ref, 21⟩, .given (.reference (.bound (place 40 41)))),
+                (⟨⟨1⟩, .attr, 2⟩, .given (.attribution .common (place 0 1 3) .neutral))] } =
+  [("READ-WF-SPAN", none,
+    "The answer to O:p01:REF:21 has the words [40, 41) of p01, and the paragraph has 34 words."),
+   ("READ-WF-SPAN", none,
+    "The answer to O:p01:ATTR:2 has the words [0, 1) of p03, and the document has no such " ++
+    "paragraph.")]
+-- The words of each form of answer.
+#guard ([Body.reference (.bound (place 1 2)), .reference (.discourse (place 3 4)),
+         .relation .contrast [.unit "x1", .words (place 5 6)] (.words (place 7 8)),
+         .attribution .author (place 9 10) .yes, .pointer (some (.words (place 11 12))),
+         .unrelated].map fun body => body.places.map (·.span.start)) =
+  [[1], [3], [5, 7], [9], [11], []]
+
+/-! ## Contexts -/
+
+/-- The worked example with a supposition: the third unit is a supposition, and the fourth
+unit is in its context. -/
+def supposed (opener : TextUnit) (inner : Ctx) : Reading :=
+  { reading with units := [unit "u1" 0 5, unit "u2" 7 14, opener, { unit "u4" 28 33 with ctx := inner }] }
+
+#guard found (supposed { unit "u3" 15 26 with force := .suppose } (.within "u3")) = []
+-- Only a supposition opens a context.
+#guard found (supposed (unit "u3" 15 26) (.within "u3")) =
+  [("READ-WF-CTX", some (1, 28, 33),
+    "The unit \"u4\" has the context \"u3\", and the unit \"u3\" has the force \"assert\". " ++
+    "Only a unit with the force \"suppose\" opens a context.")]
+-- A supposition opens a context for the units after it.
+#guard found (supposed { unit "u3" 30 33 with force := .suppose } (.within "u3")) =
+  [("READ-WF-CTX", some (1, 28, 33),
+    "The unit \"u4\" has the context \"u3\", and the unit \"u3\" does not start before it. A " ++
+    "supposition opens a context for the units after it.")]
+#guard found { reader := reading.reader
+               units := [{ unit "u1" 0 5 with force := .suppose, ctx := .within "u1" }] } =
+  [("READ-WF-CTX", some (1, 0, 5),
+    "The unit \"u1\" has the context \"u1\", and the unit \"u1\" does not start before it. A " ++
+    "supposition opens a context for the units after it.")]
+-- A supposition of an earlier paragraph can stay open: the order is the order of the text.
+#guard found { reader := reading.reader
+               units := [{ unit "u1" 28 33 with force := .suppose },
+                         { unit "u2" 0 2 2 with ctx := .within "u1" }] } = []
+#guard (found { reader := reading.reader
+                units := [{ unit "u1" 0 2 2 with force := .suppose },
+                          { unit "u2" 28 33 with ctx := .within "u1" }] }).map (·.1) =
+  ["READ-WF-CTX"]
+
+/-! ## The record of the reader -/
+
+#guard found { reader := { reading.reader with saw := [.text, .intent, .findings] } } =
+  [("READ-WF-READER", none,
+    "The record of the reader \"b1\" has the independence \"fresh\", and it says that the " ++
+    "reader saw \"intent\", \"findings\". A fresh reader sees only a blind packet: the text, " ++
+    "the words and the syntax annotations.")]
+#guard found { reader := { reading.reader with independence := .shared,
+                                               saw := [.text, .intent, .findings] } } = []
+
+/-! ## The kernel evaluates the checks -/
+
+example : (found { reading with units := [unit "u1" 0 5, unit "u2" 30 35], answers := [],
+                                gist := none }).map (·.1) = ["READ-WF-SPAN"] := by
+  decide +kernel
+
+end BarocoTest.Read.Wf

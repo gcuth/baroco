@@ -220,6 +220,46 @@ def Body.kind : Body → Kind
   | .promise .. => .prom
   | .pointer _ => .back
 
+/-- The units that a side of a relation names. -/
+private def unitOf : Target → List String
+  | .unit id => [id]
+  | .words _ => []
+
+/-- The words that a side of a relation names. -/
+private def wordsOf : Target → List Place
+  | .unit _ => []
+  | .words place => [place]
+
+namespace Body
+
+/-- The ids of the units that a body names. -/
+def units : Body → List String
+  | .inference premises conclusion _ => premises ++ [conclusion]
+  | .relation _ source target => source.flatMap unitOf ++ unitOf target
+  | .support units => units
+  | .question answer => answer.toList
+  | .rhetorical asserts => [asserts]
+  | .promise _ (.unit id) => [id]
+  | .pointer (some target) => unitOf target
+  | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none => []
+
+/-- The ids of the chains that a body names. -/
+def chains : Body → List String
+  | .reference (.chain id) _ => [id]
+  | _ => []
+
+/-- The places that a body names. -/
+def places : Body → List Place
+  | .reference (.bound ante) _ => [ante]
+  | .reference (.discourse range) _ => [range]
+  | .relation _ source target => source.flatMap wordsOf ++ wordsOf target
+  | .attribution _ extent _ => [extent]
+  | .pointer (some target) => wordsOf target
+  | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
+  | .promise .. | .pointer none => []
+
+end Body
+
 /-- An alternative: another answer that a careful reader could give. -/
 structure Alt where
   /-- The other answer. -/
@@ -249,6 +289,10 @@ def body : Answer → Option Body
 def alternatives : Answer → List Alt
   | .na _ => []
   | .given _ alts => alts
+
+/-- Each body of an answer: its own body, and the body of each alternative. -/
+def bodies (answer : Answer) : List Body :=
+  answer.body.toList ++ answer.alternatives.map (·.body)
 
 end Answer
 
