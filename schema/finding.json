@@ -96,7 +96,7 @@
       }
     },
     "flags": {
-      "description": "Marks such as `not-independent` and `corroborated`.",
+      "description": "Marks of the finding. `analysis-dependent`: a style rule does not give the hit with a live alternative of a word of the syntax annotation. Later layers add marks such as `not-independent` and `corroborated`.",
       "type": "array",
       "items": {
         "type": "string",

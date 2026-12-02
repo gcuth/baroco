@@ -285,6 +285,54 @@ ERRORS: list[tuple[str, str, list[Found]]] = [
         ),
         [("SYN-ROOT", (0, 1)), ("SYN-ROOT", (1, 2))],
     ),
+    (
+        "It follows .",
+        "\n".join(
+            [
+                line("1 It PRON 2 nsubj", misc="Alt=2:root:live"),
+                line("2 follows NOUN 0 root", misc="Alt=0:obj:live"),
+                line("3 . PUNCT 2 punct"),
+            ]
+        ),
+        [("SYN-ROOT", (0, 1)), ("SYN-ROOT", (1, 2))],
+    ),
+    (
+        "It follows now .",
+        "\n".join(
+            [
+                line("1 It PRON 2 nsubj"),
+                line("2 follows NOUN 0 root", misc="Alt=0:root:remote"),
+                line("3 now ADV 2 advmod", misc="Alt=1:advmod:live"),
+                line("4 . PUNCT 2 punct"),
+            ]
+        ),
+        [],
+    ),
+    (
+        "We know it works .",
+        "\n".join(
+            [
+                line("1 We PRON 2 nsubj"),
+                line("2 know NOUN 0 root"),
+                line("3 it PRON 4 nsubj"),
+                line("4 works NOUN 2 ccomp", misc="Alt=3:dep:live"),
+                line("5 . PUNCT 2 punct"),
+            ]
+        ),
+        [("SYN-CYCLE", (3, 4))],
+    ),
+    (
+        "a b c d",
+        "\n".join(
+            [
+                line("1 a X 0 root"),
+                line("2 b X 1 dep", misc="Alt=4:dep:live|Alt=9:dep:live|Alt=2:dep:remote"),
+                line("3 c X 2 dep"),
+                line("4 d X 3 dep"),
+            ]
+        ),
+        [("SYN-CYCLE", (1, 2)), ("SYN-CYCLE", (1, 2)), ("SYN-CYCLE", (1, 2))],
+    ),
 ]
 
 

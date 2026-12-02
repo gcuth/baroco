@@ -1,0 +1,86 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": false,
+  "sentences": 1,
+  "rows": 8,
+  "findings": [
+    {
+      "key": "9882bd69790f877d",
+      "check": "SYN-ROOT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "The",
+      "message": "With an alternative of this word in the place of its head, the sentence has two roots. An alternative gives one other head to one word.",
+      "evidence": {
+        "fault": "alt-second"
+      },
+      "repairs": [
+        "Correct the alternative in the column MISC, or remove it."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b922a1d5bacda615",
+      "check": "SYN-CYCLE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "code",
+      "message": "With an alternative of this word in the place of its head, the word is in a cycle of heads: the word with the id 5 is below this word.",
+      "evidence": {
+        "fault": "alt-cycle",
+        "head": 5
+      },
+      "repairs": [
+        "Correct the alternative in the column MISC, or remove it."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "31b633eafecfd5fb",
+      "check": "SYN-ROOT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "fails",
+      "message": "With an alternative of this word in the place of its head, the sentence has no root. An alternative gives one other head to one word.",
+      "evidence": {
+        "fault": "alt-none"
+      },
+      "repairs": [
+        "Correct the alternative in the column MISC, or remove it."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 3,
+  "append": [],
+  "text": "Rejected the annotation of p01 by the reader s1: 3 errors. Correct the rows and send the annotation again.\nSYN-ROOT error p01 [0, 1) \"The\": With an alternative of this word in the place of its head, the sentence has two roots. An alternative gives one other head to one word.\nSYN-CYCLE error p01 [1, 2) \"code\": With an alternative of this word in the place of its head, the word is in a cycle of heads: the word with the id 5 is below this word.\nSYN-ROOT error p01 [6, 7) \"fails\": With an alternative of this word in the place of its head, the sentence has no root. An alternative gives one other head to one word."
+}

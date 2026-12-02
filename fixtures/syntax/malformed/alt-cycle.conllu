@@ -1,0 +1,11 @@
+# The head of an alternative is below its word: the heads would make a cycle.
+# expect = SYN-CYCLE 4 5
+# text = Every event has a cause in time.
+1	Every	every	DET	_	_	2	det	_	_
+2	event	event	NOUN	_	Number=Sing	3	nsubj	_	_
+3	has	have	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4	a	a	DET	_	_	5	det	_	_
+5	cause	cause	NOUN	_	Number=Sing	3	obj	_	Alt=7:nmod:live
+6	in	in	ADP	_	_	7	case	_	_
+7	time	time	NOUN	_	Number=Sing	5	nmod	_	_
+8	.	.	PUNCT	_	_	3	punct	_	_

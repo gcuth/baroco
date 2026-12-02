@@ -16,7 +16,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
@@ -2542,6 +2542,40 @@ def found_hits(rule: Json, records: list[Json], lexicon: Json) -> tuple[list[Hit
     )
 
 
+def removed_by(rule: Json, records: list[Json], lexicon: Json) -> dict[tuple[bool, Hit], list[str]]:
+    """Return the hits of a rule that depend on the analysis, each with the words that remove it.
+
+    A paragraph with an annotation in force has one analysis for each live
+    alternative of one of its words: the rows with the alternative in the
+    place of the head and the relation of the word. A hit depends on the
+    analysis if the rule gives it for the paragraph alone, and does not give
+    it for the paragraph alone with one of these analyses. The key of a hit is
+    `True` for a hit of the second detector of the rule, and the hit. The
+    value holds the forms of the words whose alternative removes the hit.
+    """
+    removed: dict[tuple[bool, Hit], list[tuple[int, str]]] = {}
+    if not reads_syntax(rule):
+        return {}
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        alternatives = [(row, head, relation) for row in rows for head, relation in row.alts]
+        given: tuple[list[Hit], list[Hit]] = ([], [])
+        if alternatives:
+            given = found_hits(rule, [record], lexicon)
+        for row, head, relation in alternatives:
+            changed: list[syntax.Word] = [
+                replace(other, head=head, relation=relation) if other is row else other
+                for other in rows
+            ]
+            others = found_hits(rule, [record | {"rows": changed}], lexicon)
+            for strong in (False, True):
+                for hit in given[strong]:
+                    if hit not in others[strong]:
+                        words = removed.setdefault((strong, (number, *hit[1:])), [])
+                        words.append((row.word, row.form))
+    return {hit: [form for _, form in dict.fromkeys(words)] for hit, words in removed.items()}
+
+
 def rule_findings(
     rule: Json, records: list[Json], paras: list[str], lexicon: Json, waived: Sequence[str] = ()
 ) -> list[Json]:
@@ -2561,7 +2595,9 @@ def rule_findings(
 
     A finding rests on a syntax annotation if the rule does not give its hit
     for the records without the syntax layer. Such a finding names the reader
-    of the annotation in force for its paragraph. A finding about the document
+    of the annotation in force for its paragraph. A finding of a hit that
+    depends on the analysis (`removed_by`) has the flag `analysis-dependent`,
+    and its message names the words whose alternative removes the hit. A finding about the document
     as a whole that the rule does not give without the layer names each reader
     with an annotation in force.
     """
@@ -2587,6 +2623,7 @@ def rule_findings(
         else allowed_hits(budget, word_count(counted_records), clause_count(records))
     )
     numbers = {hit: number for number, (hit, _) in enumerate(sorted(plain), 1)}
+    removed = removed_by(rule, records, lexicon)
     found: list[Json] = []
     for hit, severity in sorted(plain + marked, key=lambda pair: pair[0][:3]):
         para, start, stop, why = hit
@@ -2606,10 +2643,20 @@ def rule_findings(
             "span": [start, stop],
             "quote": quote_of(record, paras[para], start, stop),
         }
-        is_known = hit in known[0 if (hit, severity) in plain else 1]
+        is_strong = (hit, severity) not in plain
+        is_known = hit in known[1 if is_strong else 0]
         readers = [record["reader"]] if "reader" in record and not is_known else []
-        message = f"{rule['title']} ({why}).{counted}"
-        found.append(finding(rule, severity, message, evidence, place, readers=readers))
+        words = [f'"{form}"' for form in removed.get((is_strong, hit), [])]
+        dependent = (
+            f" The hit is not there with the alternative analysis of {' or '.join(words)}."
+            if words
+            else ""
+        )
+        message = f"{rule['title']} ({why}).{counted}{dependent}"
+        flags = ["analysis-dependent"] if words else []
+        found.append(
+            finding(rule, severity, message, evidence, place, readers=readers, flags=flags)
+        )
     whole: Callable[[list[Json]], list[str]] = rule.get("whole", no_reason)
     in_force = sorted({record["reader"] for record in records if "reader" in record})
     return found + [
@@ -2638,12 +2685,14 @@ def finding(  # noqa: PLR0913 - the fields of a finding
     place: Json,
     *,
     readers: Sequence[str] = (),
+    flags: Sequence[str] = (),
 ) -> Json:
     """Return the record of a new finding of a rule.
 
     `place` holds the paragraph, the span and the quoted words. It is empty
     for a finding about the document as a whole. `readers` are the readers on
-    whose annotations the finding rests.
+    whose annotations the finding rests, and `flags` are the marks of the
+    finding.
     """
     return {
         "key": finding_key(rule["id"], place, evidence, readers),
@@ -2654,7 +2703,7 @@ def finding(  # noqa: PLR0913 - the fields of a finding
         "evidence": evidence,
         "repairs": [rule["repair"]],
         "readers": list(readers),
-        "flags": [],
+        "flags": list(flags),
         "blame": "open",
         "status": "open",
     }
@@ -5080,6 +5129,57 @@ def sources(annotations: Json | None) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# A sentence whose relative clause is bare with the head `fails` for the word `daily`. With
+# the live alternative, the word is in the clause: the hit depends on the analysis.
+DAILY = ["The code that people write daily fails."]
+DAILY_DRAFT = Draft(DAILY[0] + "\n", DAILY, {})
+
+
+def daily_rows(misc: str) -> str:
+    """Return the annotation of the draft, with the column MISC of the word `daily`."""
+    return conllu(
+        [
+            row(1, "The", "DET", 2, "det"),
+            row(2, "code", "NOUN", 7, "nsubj"),
+            row(3, "that", "PRON", 5, "obj"),
+            row(4, "people", "NOUN", 5, "nsubj"),
+            row(5, "write", "VERB", 2, "acl:relcl", feats=FINITE),
+            row(6, "daily", "ADV", 7, "advmod", misc=misc),
+            row(7, "fails", "VERB", 0, "root", lemma="fail", feats=FINITE),
+            row(8, ".", "PUNCT", 7, "punct"),
+        ]
+    )
+
+
+DAILY_LEXICON = lexicon_of()
+# The alternatives of this annotation give no tree: the first makes a second root, the second
+# has its head below its word, and the third gives the root a head.
+NO_TREE_ALTS = conllu(
+    [
+        row(1, "The", "DET", 2, "det", misc="Alt=0:root:live"),
+        row(2, "code", "NOUN", 7, "nsubj", misc="Alt=5:obj:remote"),
+        row(3, "that", "PRON", 5, "obj"),
+        row(4, "people", "NOUN", 5, "nsubj"),
+        row(5, "write", "VERB", 2, "acl:relcl", feats=FINITE),
+        row(6, "daily", "ADV", 7, "advmod"),
+        row(7, "fails", "VERB", 0, "root", lemma="fail", feats=FINITE, misc="Alt=2:dep:live"),
+        row(8, ".", "PUNCT", 7, "punct"),
+    ]
+)
+
+
+def daily(annotation: str) -> Json:
+    """Return a request of `style_check` for the draft with an annotation of its paragraph."""
+    record, _ = layers(DAILY_DRAFT.source, DAILY, {})
+    return {
+        "schema": SCHEMA,
+        "source": DAILY_DRAFT.source,
+        "blocks": record,
+        "lexicon": DAILY_LEXICON,
+        "syntax": {"s1": {"p01": annotation}},
+    }
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -5276,6 +5376,24 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "stakes-and-attributions"): (
             sources(SOURCES_STORED),
             style_check(SOURCES_DRAFT.source, SOURCES, SOURCES_LEXICON, annotations=SOURCES_STORED),
+        ),
+        ("style_check", "hit-that-depends-on-the-analysis"): (
+            daily(daily_rows("Alt=5:advmod:live")),
+            style_check(
+                DAILY_DRAFT.source,
+                DAILY,
+                DAILY_LEXICON,
+                annotations={"s1": {"p01": daily_rows("Alt=5:advmod:live")}},
+            ),
+        ),
+        ("style_check", "remote-alternative"): (
+            daily(daily_rows("Alt=5:advmod:remote")),
+            style_check(
+                DAILY_DRAFT.source,
+                DAILY,
+                DAILY_LEXICON,
+                annotations={"s1": {"p01": daily_rows("Alt=5:advmod:remote")}},
+            ),
         ),
         ("style_check", "shapes-of-sentences"): (
             shapes(SHAPES_STORED),
@@ -6127,6 +6245,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "no-tree-and-unknown-labels"): (
             syntax_request(SYNTAX_DRAFT, "p01", "s1", NO_TREE),
             syntax_put(SYNTAX_DRAFT, "p01", "s1", NO_TREE),
+        ),
+        ("syntax_put", "alternatives-that-give-no-tree"): (
+            syntax_request(DAILY_DRAFT, "p01", "s1", NO_TREE_ALTS),
+            syntax_put(DAILY_DRAFT, "p01", "s1", NO_TREE_ALTS),
+        ),
+        ("syntax_put", "live-alternative"): (
+            syntax_request(DAILY_DRAFT, "p01", "s1", daily_rows("Alt=5:advmod:live")),
+            syntax_put(DAILY_DRAFT, "p01", "s1", daily_rows("Alt=5:advmod:live")),
         ),
         ("syntax_put", "more-errors-than-the-limit"): (
             syntax_request(MANY_DRAFT, "p01", "s1", ""),

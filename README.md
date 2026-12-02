@@ -366,14 +366,16 @@ The text has one row for each word: ten columns with a tab between each two of t
 
 A text with a fault of this form is rejected with the code `bad-conllu`. The message names each line with a fault, 10 lines at most. A paragraph with no word, such as a paragraph that is one code span, has no annotation: a request for it is rejected with the code `no-words`.
 
+The reader can give a second analysis of a word in the column MISC: `Alt=<head>:<relation>:<live|remote>`. An alternative gives one other head and one other relation to one word. With the alternative in the place of the head of its word, the heads of the sentence still make a tree with one root: the checks `SYN-ROOT` and `SYN-CYCLE` make sure of this.
+
 The checks run in this order. Each finding points at words of the paragraph and names the reader.
 
 | Check | Severity | Condition |
 |---|---|---|
 | `SYN-ECHO` | error | each row has the form of its word, character for character |
 | `SYN-COVER` | error | the rows cover each word of the paragraph, in order, once |
-| `SYN-ROOT` | error | each sentence has one root: one row with the head 0; this row, and no other row, has the relation `root`; the same holds for an alternative |
-| `SYN-CYCLE` | error | the heads of a sentence make a tree: a head is a row of the sentence and not the row itself, also in an alternative, and no heads make a cycle |
+| `SYN-ROOT` | error | each sentence has one root: one row with the head 0; this row, and no other row, has the relation `root`. An alternative keeps the root: the alternative of the root has the head 0, and no other alternative has it |
+| `SYN-CYCLE` | error | the heads of a sentence make a tree: a head is a row of the sentence and not the row itself, and no heads make a cycle. The head of an alternative is a row of the sentence too, and it is not the word itself or a word below it |
 | `SYN-LABEL` | error | each part of speech is one of the 17 tags, and each relation is one of the 37 universal relations or one of the 16 subtypes for English; a subtype that is not in the list gives a note, and the checks read its universal relation |
 | `SYN-FEAT` | warn | a word with the tag `VERB` or `AUX` has the feature `VerbForm`; a finite word with the tag `VERB` has the feature `Tense`, but not in the imperative mood |
 | `SYN-PUNCT` | warn | a punctuation mark is the head of no word; it can be the head of a punctuation mark |
@@ -388,6 +390,8 @@ The MCP tool `syntax_put` takes the handle of the last version of a document in 
 The syntax layer of a version is the current annotations of its readers. `style_check`, `report`, `doc_status` and `doc_revise` get the annotations of the workspace in the field `syntax` of their requests, and validate each of them again. For the style rules, one annotation is in force for a paragraph: the current annotation of the reader whose name is first in the order of the names (decision D39 in `TODO.md`). The sentences of such a paragraph are the sentences of the annotation, and not the provisional sentences. The field `in_force` of a response names the reader for each paragraph, and the text has a line such as `Syntax in force: s1 for p01, p02.`
 
 A finding rests on an annotation if the rule does not give its hit for the document without the annotations: for example, a short sentence that only the annotation cuts, or a word that matches a member of a class by its lemma. Such a finding names the reader of the annotation in force for its paragraph, in its field `readers`. The readers of a finding are in its key, so the triage can blame the reading. A finding that the rule gives without the annotations too names no reader: it is the same finding before and after a reader gives an annotation, with its id and its decision. A lemma is compared by its key, as a form is. The detectors that read a closed list of forms, such as the forms of `do`, compare forms only (decision D40 in `TODO.md`).
+
+A hit can depend on the analysis of a word. A paragraph with an annotation in force has one more analysis for each live alternative of one of its words: the rows with the alternative in the place of the head and the relation of the word. If a rule gives a hit for the paragraph alone, and does not give it for the paragraph alone with one of these analyses, the finding of the hit has the flag `analysis-dependent`, and its message names the word: `The hit is not there with the alternative analysis of "daily".` A remote alternative gives no flag. A hit that only an alternative gives is no finding. The flag and the message are not in the key of a finding, so the finding keeps its id and its decision.
 
 The warnings and the notes of each current annotation, of each reader, are current findings of the document. `doc_status` counts them in tier T1, which the response has if the version has a current annotation.
 

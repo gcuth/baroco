@@ -113,6 +113,8 @@ LONG_LIMIT = 60
 COVER_RULE = "The rows cover each word of the paragraph, in order, once."
 COVER_REPAIR = "Call words for the word table of the paragraph, and give one row to each word."
 HEAD_REPAIR = "Correct the column HEAD of the row."
+ROOT_REPAIR = "Correct the head or the relation."
+ALT_REPAIR = "Correct the alternative in the column MISC, or remove it."
 LABEL_REPAIR = "Correct the label of the row."
 RELATION_RULE = (
     "Use a universal relation such as nsubj, obj or obl, or a subtype of English such as "
@@ -204,6 +206,9 @@ class Word:
     """The relation that the label is read as."""
     subtype: str | None
     """The subtype of the label, if it is not in the list of subtypes."""
+    alts: tuple[tuple[int | None, str], ...] = ()
+    """The live alternatives of the word: for each, the number of the head in the paragraph,
+    or `None` for the root, and the relation that the label is read as."""
 
 
 # ---------------------------------------------------------------- CoNLL-U text
@@ -524,28 +529,16 @@ def root_label_fault(whose: str, head: int, label: str) -> tuple[str, Evidence] 
 
 
 def root_label_faults(first: int, rows: Sequence[Row]) -> list[Fault]:
-    """Return the findings of `SYN-ROOT` for the labels of a sentence.
+    """Return the findings of `SYN-ROOT` for the labels of the rows of a sentence.
 
-    The head 0 and the relation `root` go together, for a row and for each of
-    its alternatives.
+    The head 0 and the relation `root` go together.
     """
     found: list[Fault] = []
     for row in rows:
         span = (first + row.number - 1, first + row.number)
-        faults = [
-            root_label_fault("This word", row.head, row.deprel),
-            *(
-                root_label_fault("An alternative of this word", alt.head, alt.relation)
-                for alt in row.alts
-            ),
-        ]
-        found.extend(
-            Fault(
-                "SYN-ROOT", "error", span, fault[0], fault[1], "Correct the head or the relation."
-            )
-            for fault in faults
-            if fault is not None
-        )
+        fault = root_label_fault("This word", row.head, row.deprel)
+        if fault is not None:
+            found.append(Fault("SYN-ROOT", "error", span, fault[0], fault[1], ROOT_REPAIR))
     return found
 
 
@@ -592,14 +585,50 @@ def cycle_faults(first: int, rows: Sequence[Row]) -> list[Fault]:
                 "make a tree with one root."
             )
             own = message, {"fault": "cycle", "words": forms}
-        others = [
-            head_fault(row, len(rows), "an alternative of this word", alt.head) for alt in row.alts
-        ]
-        found.extend(
-            Fault("SYN-CYCLE", "error", span, fault[0], fault[1], HEAD_REPAIR)
-            for fault in [own, *others]
-            if fault is not None
+        if own is not None:
+            found.append(Fault("SYN-CYCLE", "error", span, own[0], own[1], HEAD_REPAIR))
+    return found
+
+
+def alt_fault(rows: Sequence[Row], row: Row, alt: Alt) -> tuple[str, str, Evidence, str] | None:
+    """Return the check, the message, the evidence and the repair for a fault of an alternative.
+
+    An alternative gives one other head to one word. With this head in the
+    place of the head of the word, the heads of the sentence still make a
+    tree with one root. An alternative gives one fault at most.
+    """
+    with_alt = "With an alternative of this word in the place of its head, "
+    one_head = "An alternative gives one other head to one word."
+    head = head_fault(row, len(rows), "an alternative of this word", alt.head)
+    if head is not None:
+        return "SYN-CYCLE", head[0], head[1], HEAD_REPAIR
+    if alt.head == 0 and row.head != 0:
+        message = f"{with_alt}the sentence has two roots. {one_head}"
+        return "SYN-ROOT", message, {"fault": "alt-second"}, ALT_REPAIR
+    if alt.head != 0 and row.head == 0:
+        message = f"{with_alt}the sentence has no root. {one_head}"
+        return "SYN-ROOT", message, {"fault": "alt-none"}, ALT_REPAIR
+    label = root_label_fault("An alternative of this word", alt.head, alt.relation)
+    if label is not None:
+        return "SYN-ROOT", label[0], label[1], ROOT_REPAIR
+    if alt.head != 0 and row.number in ascent(rows, alt.head):
+        message = (
+            f"{with_alt}the word is in a cycle of heads: the word with the id {alt.head} is "
+            "below this word."
         )
+        return "SYN-CYCLE", message, {"fault": "alt-cycle", "head": alt.head}, ALT_REPAIR
+    return None
+
+
+def alt_faults(first: int, rows: Sequence[Row]) -> list[Fault]:
+    """Return the findings for the alternatives of the rows of a sentence."""
+    found: list[Fault] = []
+    for row in rows:
+        span = (first + row.number - 1, first + row.number)
+        for alt in row.alts:
+            fault = alt_fault(rows, row, alt)
+            if fault is not None:
+                found.append(Fault(fault[0], "error", span, fault[1], fault[2], fault[3]))
     return found
 
 
@@ -803,7 +832,14 @@ def placed(first: int, row: Row) -> Word:
         raise ValueError(message)
     head = None if row.head == 0 else first + row.head - 1
     number = first + row.number - 1
-    return Word(number, row.form, row.lemma, row.upos, row.feats, head, label[0], label[1])
+    alts = tuple(
+        (None if alt.head == 0 else first + alt.head - 1, read[0])
+        for alt in row.alts
+        if alt.live
+        for read in [read_label(alt.relation)]
+        if read is not None
+    )
+    return Word(number, row.form, row.lemma, row.upos, row.feats, head, label[0], label[1], alts)
 
 
 def validate(
@@ -813,8 +849,9 @@ def validate(
 
     `forms` are the words of the paragraph. The checks of the forms of the
     rows run first: if the forms are not the words of the paragraph, no other
-    check runs. An annotation with an error of the heads or of the labels has
-    only its errors. An accepted annotation has its warnings and its notes.
+    check runs. An annotation with an error of the heads, of the alternatives
+    or of the labels has only its errors. An accepted annotation has its
+    warnings and its notes.
     """
     found = edits(forms, [row.form for sentence in sentences for row in sentence])
     if found:
@@ -828,7 +865,11 @@ def validate(
         for first, rows in located
         for fault in root_faults(first, rows) + root_label_faults(first, rows)
     ]
-    errors += [fault for first, rows in located for fault in cycle_faults(first, rows)]
+    errors += [
+        fault
+        for first, rows in located
+        for fault in cycle_faults(first, rows) + alt_faults(first, rows)
+    ]
     labels = [label_fault(first + row.number - 1, row) for first, rows in located for row in rows]
     errors += [fault for fault in labels if fault is not None]
     if errors:

@@ -142,12 +142,12 @@ def first (result : Validation) : Option Finding := result.findings.head?
   ["This word has the relation root, and its head is the id 2. Only the root of a sentence " ++
    "has the relation root, and its head is 0."]
 -- The same holds for an alternative.
-#guard messages (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj" "Alt=0:obj:live",
-    line "2" "follows" "NOUN" "0" "root" "Alt=1:root:remote", line "3" "." "PUNCT" "2" "punct"])) =
-  ["An alternative of this word has the head 0, and its relation is \"obj\". The root of a " ++
-   "sentence has the relation root.",
-   "An alternative of this word has the relation root, and its head is the id 1. Only the " ++
-   "root of a sentence has the relation root, and its head is 0."]
+#guard messages (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj" "Alt=2:root:remote",
+    line "2" "follows" "NOUN" "0" "root" "Alt=0:obj:live", line "3" "." "PUNCT" "2" "punct"])) =
+  ["An alternative of this word has the relation root, and its head is the id 2. Only the " ++
+   "root of a sentence has the relation root, and its head is 0.",
+   "An alternative of this word has the head 0, and its relation is \"obj\". The root of a " ++
+   "sentence has the relation root."]
 -- A sentence with no root, where a row has the relation root: the two findings.
 #guard places (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj",
     line "2" "follows" "NOUN" "3" "root", line "3" "." "PUNCT" "2" "punct"])) =
@@ -188,9 +188,35 @@ def first (result : Validation) : Option Finding := result.findings.head?
     line "2" "follows" "VERB" "0" "root" "Alt=2:dep:remote", line "3" "." "PUNCT" "2" "punct"])) =
   ["The head of an alternative of this word is the id 9, and its sentence has the ids 1 to 3.",
    "The head of an alternative of this word is the word itself."]
-#guard (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj" "Alt=0:root:remote",
-    line "2" "follows" "VERB" "0" "root" "Alt=1:dep:live" (feats := fin),
-    line "3" "." "PUNCT" "2" "punct"])).findings = []
+-- An alternative is one other head for one word: with it in the place of the head of the
+-- word, the heads still make a tree with one root.
+#guard (check "It follows now." (file [line "1" "It" "PRON" "2" "nsubj",
+    line "2" "follows" "VERB" "0" "root" "Alt=0:root:remote" (feats := fin),
+    line "3" "now" "ADV" "2" "advmod" "Alt=1:advmod:live", line "4" "." "PUNCT" "2" "punct"])).findings
+  = []
+-- An alternative that makes a second root, and an alternative that gives the root a head.
+#guard (fun result => (places result, messages result))
+    (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj" "Alt=0:root:remote",
+      line "2" "follows" "VERB" "0" "root" "Alt=1:dep:live" (feats := fin),
+      line "3" "." "PUNCT" "2" "punct"])) =
+  ([("SYN-ROOT", some (0, 1)), ("SYN-ROOT", some (1, 2))],
+   ["With an alternative of this word in the place of its head, the sentence has two roots. " ++
+      "An alternative gives one other head to one word.",
+    "With an alternative of this word in the place of its head, the sentence has no root. " ++
+      "An alternative gives one other head to one word."])
+-- An alternative whose head is below the word makes a cycle.
+#guard (fun result => (places result, messages result, result.rows.isNone))
+    (check "We know it works." (file [line "1" "We" "PRON" "2" "nsubj",
+      line "2" "know" "VERB" "0" "root" (feats := fin), line "3" "it" "PRON" "4" "nsubj",
+      line "4" "works" "VERB" "2" "ccomp" "Alt=3:dep:live" (feats := fin),
+      line "5" "." "PUNCT" "2" "punct"])) =
+  ([("SYN-CYCLE", some (3, 4))],
+   ["With an alternative of this word in the place of its head, the word is in a cycle of " ++
+      "heads: the word with the id 3 is below this word."], true)
+-- A head two steps below the word makes a cycle too.
+#guard places (check "A b c d." (file [line "1" "A" "X" "0" "root" , line "2" "b" "X" "1" "dep" "Alt=4:dep:live",
+    line "3" "c" "X" "2" "dep", line "4" "d" "X" "3" "dep", line "5" "." "PUNCT" "1" "punct"])) =
+  [("SYN-CYCLE", some (1, 2))]
 
 /-! ## SYN-LABEL: the labels are in the closed lists -/
 

@@ -145,7 +145,7 @@ The rows are CoNLL-U text. A row has ten columns with a tab between each two of 
 
 The parts of speech are the 17 tags of Universal Dependencies, such as `NOUN`, `VERB`, `AUX` and `PUNCT`. The relations are the 37 universal relations, such as `nsubj`, `obj` and `obl`, and the subtypes for English, such as `nsubj:pass`, `aux:pass`, `obl:agent`, `acl:relcl`, `nmod:poss` and `compound:prt`. Give each verb and each auxiliary the feature `VerbForm`, and each finite verb the feature `Tense`.
 
-Where a careful reader could attach a word in a second way, record the second analysis in the last column: `Alt=<head>:<relation>:live`. Write `remote` in the place of `live` for an analysis that is possible but not probable.
+Where a careful reader could attach a word in a second way, record the second analysis in the last column: `Alt=<head>:<relation>:live`. Write `remote` in the place of `live` for an analysis that is possible but not probable. An alternative gives one other head to one word, and the other words keep their heads: the heads must still make a tree with one root. A style finding that a live alternative removes has the flag `analysis-dependent`, and its message names the word: the text can be read in a way that has no such fault.
 
 An error rejects the annotation, and the server does not store it:
 
@@ -153,8 +153,8 @@ An error rejects the annotation, and the server does not store it:
 |---|---|
 | `SYN-ECHO` | each row has the form of its word, character for character |
 | `SYN-COVER` | the rows cover each word of the paragraph, in order, once |
-| `SYN-ROOT` | each sentence has one root: one row with the head 0, and this row only has the relation `root` |
-| `SYN-CYCLE` | each head is a row of the sentence and not the row itself, and no heads make a cycle |
+| `SYN-ROOT` | each sentence has one root: one row with the head 0, and this row only has the relation `root`; an alternative does not change which word is the root |
+| `SYN-CYCLE` | each head is a row of the sentence and not the row itself, and no heads make a cycle; the head of an alternative is not a word below its word |
 | `SYN-LABEL` | each part of speech and each relation is in the lists |
 
 The findings of a rejected annotation have no id: they are not findings of the document. A text with a fault of the form, such as spaces in the place of tabs, is an error of the tool, and its text names each line with a fault.

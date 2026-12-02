@@ -11,8 +11,10 @@ field `register`, for a rule that reads the declared terms.
 A case can hold a syntax annotation in the field `syntax`: for a paragraph id,
 its sentences. A sentence is a list of rows, and a row is the form, the lemma,
 the part of speech, the id of the head and the relation of a word, with a
-space between each two of them. A row can have its features as a sixth item.
-The rule then runs with these annotations, by the reader `s1`.
+space between each two of them. A row can have its features as a sixth item,
+and the column MISC with its alternatives as a seventh item. The rule then
+runs with these annotations, by the reader `s1`. A hit of such a case names
+the flags of its finding, if the finding has a flag.
 """
 
 import json
@@ -65,8 +67,8 @@ def conllu_of(sentences: list[list[str]]) -> str:
     for sentence in sentences:
         for number, row in enumerate(sentence, 1):
             form, lemma, upos, head, deprel, *more = row.split(" ")
-            feats = more[0] if more else "_"
-            columns = [str(number), form, lemma, upos, "_", feats, head, deprel, "_", "_"]
+            feats, misc = [*more, "_", "_"][:2]
+            columns = [str(number), form, lemma, upos, "_", feats, head, deprel, "_", misc]
             lines.append("\t".join(columns))
         lines.append("")
     return "\n".join(lines)
@@ -119,7 +121,7 @@ async def test_rule_gives_the_expected_hits(rule: str, case: dict[str, Any]) -> 
     response = await checked(case, lexicon_of(FIXTURES[rule]))
     assert response["findings_total"] == len(response["findings"]), "a case has few findings"
     hits = [
-        {name: finding[name] for name in PLACE if name in finding}
+        {name: finding[name] for name in (*PLACE, "flags") if finding.get(name)}
         for finding in response["findings"]
         if finding["check"] == rule
     ]

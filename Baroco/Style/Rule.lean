@@ -221,6 +221,21 @@ def Doc.clauseCount (doc : Doc) : Nat :=
   (doc.paras.map fun para =>
     ((para.parse.map fun parse => (Syntax.clauseHeads parse.rows).length).getD 0)).sum
 
+/-- The flag of a finding whose hit depends on the analysis of a word: a live alternative
+of the word removes the hit. -/
+def analysisDependent : String := "analysis-dependent"
+
+/-- The analyses of a paragraph that its reader gave as live alternatives: for each live
+alternative of each word, the word, and the rows with the alternative in the place of the
+head and the relation of the word. The validation of an annotation makes sure that these
+rows are a tree with one root for each sentence. -/
+def Parse.alternatives (parse : Parse) : List (Syntax.Row × List Syntax.Row) :=
+  parse.rows.flatMap fun row =>
+    (row.alts.filter (·.live)).map fun alt =>
+      (row, parse.rows.map fun other =>
+        if other.word == row.word then { other with head := alt.head, relation := alt.relation }
+        else other)
+
 /-- One place where a rule gives a hit. -/
 structure Hit where
   /-- The paragraph. -/
@@ -297,6 +312,33 @@ no finding, and it does not count for a budget. -/
 def Rule.hits (rule : Rule) (doc : Doc) : List Hit :=
   (rule.found doc).filter fun hit => !doc.waives rule.id hit.para
 
+/--
+The hits of a rule that depend on the analysis, each with a word whose live
+alternative removes the hit.
+
+A paragraph with a syntax annotation in force has one analysis for each live
+alternative of one of its words (`Parse.alternatives`). A hit depends on the
+analysis if the rule gives it for the paragraph alone, and does not give it
+for the paragraph alone with one of these analyses. A hit that only an
+alternative gives is no hit of the rule. A rule that does not read the syntax
+layer has no such hit.
+-/
+def Rule.unstable (rule : Rule) (doc : Doc) : List (Hit × Syntax.Row) :=
+  if !rule.readsSyntax then [] else
+    doc.paras.flatMap fun para =>
+      match para.parse with
+      | none => []
+      | some parse =>
+        let alone (rows : List Syntax.Row) : List Hit :=
+          rule.hits { doc with paras := [{ para with parse := some { parse with rows } }] }
+        match parse.alternatives with
+        | [] => []
+        | alternatives =>
+          let given := alone parse.rows
+          alternatives.flatMap fun (word, rows) =>
+            let other := alone rows
+            (given.filter (!other.contains ·)).map (·, word)
+
 /-- A rule that reads the sentences. With a syntax annotation in force, these are the
 sentences of the annotation. Without one, they are the provisional sentences. So the syntax
 layer refines the rule, and this build reads the layer for it. -/
@@ -323,37 +365,46 @@ document changes.
 
 `reader` is the reader on whose syntax annotation the hit rests, if it rests
 on one. The finding names this reader.
+
+`alternatives` holds the forms of the words whose live alternative removes
+the hit (`Rule.unstable`). With one such word or more, the finding has the
+flag `analysis-dependent`, and the message names the words. The flag and the
+message are not in the key of a finding, so the finding keeps its id.
 -/
 def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit)
-    (reader : Option String := none) : Finding :=
+    (reader : Option String := none) (alternatives : List String := []) : Finding :=
   let counted := match over with
     | some (number, total, budget) =>
       s!" This is hit {number} of {total}; the budget is {budget.describe}."
     | none => ""
+  let dependent :=
+    if alternatives.isEmpty then ""
+    else
+      " The hit is not there with the alternative analysis of " ++
+      " or ".intercalate (alternatives.map fun form => s!"\"{form}\"") ++ "."
   { check := rule.id
     severity := (hit.severity.getD rule.severity).toReport
     place := some { para := hit.para, span := hit.span }
-    message := s!"{rule.title} ({hit.why}).{counted}"
+    message := s!"{rule.title} ({hit.why}).{counted}{dependent}"
     evidence := [("rule", .text rule.title), ("why", .text hit.why)] ++
       (over.map fun (_, _, budget) => ("budget", Datum.text budget.describe)).toList
     repairs := rule.repairs
-    readers := reader.toList }
+    readers := reader.toList
+    flags := if alternatives.isEmpty then [] else [analysisDependent] }
 
 /-- The findings for some hits of a rule with a budget that permits `allowed` of the `total`
 hits that the budget counts. `seen` is the number of counted hits before these hits, and
-`readerOf` gives the reader on whose annotation a hit rests. -/
-private def overBudget (rule : Rule) (budget : Budget) (allowed total : Nat)
-    (readerOf : Hit → Option String) : Nat → List Hit → List Finding
+`found` gives the finding for a hit, with its number if the budget counts it. -/
+private def overBudget (budget : Budget) (allowed total : Nat)
+    (found : Option (Nat × Nat × Budget) → Hit → Finding) : Nat → List Hit → List Finding
   | _, [] => []
   | seen, hit :: rest =>
     if hit.severity.isSome then
-      rule.finding none hit (readerOf hit) ::
-        overBudget rule budget allowed total readerOf seen rest
+      found none hit :: overBudget budget allowed total found seen rest
     else
       let number := seen + 1
-      (if number > allowed then [rule.finding (some (number, total, budget)) hit (readerOf hit)]
-       else []) ++
-        overBudget rule budget allowed total readerOf number rest
+      (if number > allowed then [found (some (number, total, budget)) hit] else []) ++
+        overBudget budget allowed total found number rest
 
 /-- The finding of a rule about the document as a whole, for the reason `why`. -/
 def Rule.wholeFinding (rule : Rule) (why : String) : Finding :=
@@ -375,6 +426,9 @@ is always a finding. A rule that needs the syntax layer reads only the
 paragraphs with an annotation in force, so a budget for a number of words
 counts the words of these paragraphs.
 
+A finding of a hit that depends on the analysis has the flag
+`analysis-dependent` (`Rule.unstable`).
+
 A finding rests on a syntax annotation if the rule does not give its hit for
 the document without the annotations (`Doc.plain`). Such a finding names the
 reader of the annotation in force for its paragraph. A finding about the
@@ -388,12 +442,17 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let known := (plain.map rule.hits).getD []
   let readerOf (hit : Hit) : Option String :=
     if plain.isSome && !known.contains hit then doc.readerOf hit.para else none
+  let unstable := rule.unstable doc
+  let found (over : Option (Nat × Nat × Budget)) (hit : Hit) : Finding :=
+    let words := ((unstable.filter (·.1 == hit)).map fun (_, word) =>
+      (word.word, word.form)).eraseDups
+    rule.finding over hit (readerOf hit) (words.map (·.2))
   let words := if rule.needs.contains .syntax then doc.parsedWordCount else doc.wordCount
   let inWords := match rule.budget with
-    | none => hits.map fun hit => rule.finding none hit (readerOf hit)
+    | none => hits.map (found none)
     | some budget =>
-      overBudget rule budget (budget.allowed words doc.clauseCount)
-        (hits.filter (·.severity.isNone)).length readerOf 0 hits
+      overBudget budget (budget.allowed words doc.clauseCount)
+        (hits.filter (·.severity.isNone)).length found 0 hits
   inWords ++ (rule.detectWhole doc).map fun why =>
     { rule.wholeFinding why with
       readers :=

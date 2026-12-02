@@ -1,0 +1,7 @@
+# An alternative gives the root a head: the sentence would have no root.
+# expect = SYN-ROOT 2 3
+# text = So it follows.
+1	So	so	ADV	_	_	3	advmod	_	_
+2	it	it	PRON	_	_	3	nsubj	_	_
+3	follows	follow	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	Alt=1:dep:live
+4	.	.	PUNCT	_	_	3	punct	_	_

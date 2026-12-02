@@ -181,6 +181,65 @@
       "name": "no annotation",
       "text": "The code that people write fails.",
       "hits": []
+    },
+    {
+      "name": "a live alternative puts an adverb in the clause",
+      "text": "The code that people write daily fails.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "code code NOUN 7 nsubj",
+            "that that PRON 5 obj",
+            "people people NOUN 5 nsubj",
+            "write write VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "daily daily ADV 7 advmod _ Alt=5:advmod:live",
+            "fails fail VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            5
+          ],
+          "quote": "that people write",
+          "flags": [
+            "analysis-dependent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a remote alternative puts an adverb in the clause",
+      "text": "The code that people write daily fails.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "code code NOUN 7 nsubj",
+            "that that PRON 5 obj",
+            "people people NOUN 5 nsubj",
+            "write write VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "daily daily ADV 7 advmod _ Alt=5:advmod:remote",
+            "fails fail VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            5
+          ],
+          "quote": "that people write"
+        }
+      ]
     }
   ]
 }

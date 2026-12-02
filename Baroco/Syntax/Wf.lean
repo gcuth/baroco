@@ -110,28 +110,31 @@ private def rootFindings (block : Block) (reader : String) (first : Nat) (rows :
          "one root.")
         [("fault", .text "second")] headRepair
 
-/-- The findings of `SYN-ROOT` for the labels of one sentence: the head 0 and the relation
-`root` go together, for a row and for each of its alternatives. A label that is no relation
-gives no finding here: the check of the labels reports it. -/
+/-- The finding of `SYN-ROOT` for a head and a label that do not go together: the head 0 and
+the relation `root` go together. `whose` names the analysis: that of a word, or that of an
+alternative. A label that is no relation gives no finding here: the check of the labels
+reports it. -/
+private def rootLabelFault (block : Block) (reader : String) (span : Span) (whose : String)
+    (head : Nat) (label : String) : Option Finding :=
+  let repair := "Correct the head or the relation."
+  if (readLabel label).relation.isNone || (head == 0) == (label == "root") then none
+  else if head == 0 then
+    some <| fault block reader "SYN-ROOT" span
+      (s!"{whose} has the head 0, and its relation is \"{label}\". The root of a sentence " ++
+       "has the relation root.")
+      [("fault", .text "relation"), ("label", .text label)] repair
+  else
+    some <| fault block reader "SYN-ROOT" span
+      (s!"{whose} has the relation root, and its head is the id {head}. Only the root of " ++
+       "a sentence has the relation root, and its head is 0.")
+      [("fault", .text "head"), ("head", .count head)] repair
+
+/-- The findings of `SYN-ROOT` for the labels of the rows of one sentence. -/
 private def rootLabelFindings (block : Block) (reader : String) (first : Nat)
     (rows : List RawRow) : List Finding :=
-  rows.flatMap fun row =>
-    let mismatch (whose : String) (head : Nat) (label : String) : Option Finding :=
-      let repair := "Correct the head or the relation."
-      let span : Span := ⟨first + row.id - 1, first + row.id⟩
-      if (readLabel label).relation.isNone || (head == 0) == (label == "root") then none
-      else if head == 0 then
-        some <| fault block reader "SYN-ROOT" span
-          (s!"{whose} has the head 0, and its relation is \"{label}\". The root of a sentence " ++
-           "has the relation root.")
-          [("fault", .text "relation"), ("label", .text label)] repair
-      else
-        some <| fault block reader "SYN-ROOT" span
-          (s!"{whose} has the relation root, and its head is the id {head}. Only the root of " ++
-           "a sentence has the relation root, and its head is 0.")
-          [("fault", .text "head"), ("head", .count head)] repair
-    (mismatch "This word" row.head row.deprel).toList ++
-    row.alts.filterMap fun alt => mismatch "An alternative of this word" alt.head alt.relation
+  rows.filterMap fun row =>
+    rootLabelFault block reader ⟨first + row.id - 1, first + row.id⟩ "This word" row.head
+      row.deprel
 
 /-- The ids on the way from the head of the row `id` up: the head, the head of the head, and
 so on, for `fuel` steps at most. The way ends at the root and at an id that is no row.
@@ -146,8 +149,8 @@ private def ascent (heads : List Nat) (fuel id : Nat) : List Nat :=
     | none => []
 
 /-- The findings of `SYN-CYCLE` for one sentence. A head is a row of the sentence and not the
-row itself, the head of an alternative too, and no row is its own head after some steps. A
-cycle gives one finding, at its first word. -/
+row itself, and no row is its own head after some steps. A cycle gives one finding, at its
+first word. -/
 private def cycleFindings (block : Block) (reader : String) (first : Nat) (rows : List RawRow) :
     List Finding :=
   let count := rows.length
@@ -174,10 +177,57 @@ private def cycleFindings (block : Block) (reader : String) (first : Nat) (rows 
            "sentence make a tree with one root.")
           [("fault", .text "cycle"), ("words", .texts forms)] headRepair]
       else []
-    own ++ row.alts.filterMap fun alt =>
-      if alt.head > count then some (outside "an alternative of this word" alt.head)
-      else if alt.head == row.id then some (itself "an alternative of this word")
-      else none
+    own
+
+/-- The repair for a fault of an alternative. -/
+private def altRepair : String := "Correct the alternative in the column MISC, or remove it."
+
+/--
+The findings for the alternatives of the rows of one sentence.
+
+An alternative gives one other head to one word. With this head in the place
+of the head of the word, the heads of the sentence still make a tree with one
+root. So the head of an alternative is a row of the sentence and not the word
+itself (`SYN-CYCLE`); the alternative of the root keeps it as the root, no
+alternative makes a second root, and the head 0 and the relation `root` go
+together (`SYN-ROOT`); and the head of an alternative is not below the word
+(`SYN-CYCLE`). An alternative gives one finding at most.
+-/
+private def altFindings (block : Block) (reader : String) (first : Nat) (rows : List RawRow) :
+    List Finding :=
+  let count := rows.length
+  let heads := rows.map (·.head)
+  rows.flatMap fun row =>
+    let span : Span := ⟨first + row.id - 1, first + row.id⟩
+    let withAlt : String := "With an alternative of this word in the place of its head, "
+    let oneHead : String := "An alternative gives one other head to one word."
+    row.alts.filterMap fun alt =>
+      if alt.head > count then
+        some <| fault block reader "SYN-CYCLE" span
+          (s!"The head of an alternative of this word is the id {alt.head}, and its sentence " ++
+           s!"has the ids 1 to {count}.")
+          [("fault", .text "outside"), ("head", .count alt.head)] headRepair
+      else if alt.head == row.id then
+        some <| fault block reader "SYN-CYCLE" span
+          "The head of an alternative of this word is the word itself."
+          [("fault", .text "self")] headRepair
+      else if alt.head == 0 && row.head != 0 then
+        some <| fault block reader "SYN-ROOT" span
+          s!"{withAlt}the sentence has two roots. {oneHead}"
+          [("fault", .text "alt-second")] altRepair
+      else if alt.head != 0 && row.head == 0 then
+        some <| fault block reader "SYN-ROOT" span
+          s!"{withAlt}the sentence has no root. {oneHead}"
+          [("fault", .text "alt-none")] altRepair
+      else
+        (rootLabelFault block reader span "An alternative of this word" alt.head
+          alt.relation).orElse fun _ =>
+          if alt.head != 0 && (ascent heads count alt.head).contains row.id then
+            some <| fault block reader "SYN-CYCLE" span
+              (s!"{withAlt}the word is in a cycle of heads: the word with the id {alt.head} " ++
+               "is below this word.")
+              [("fault", .text "alt-cycle"), ("head", .count alt.head)] altRepair
+          else none
 
 /-! ## The labels -/
 
@@ -325,9 +375,11 @@ The validation of the annotation `sentences` of the block `block` by the
 reader `reader`.
 
 The forms of the rows must be the words of the block. If they are, the checks
-of the heads and of the labels run, each for all rows. An annotation with no
-error has its typed rows, a note for each subtype that is not in the list, and
-the warnings and the notes of the other checks.
+of the heads, of the alternatives and of the labels run, each for all rows.
+An annotation with no error has its typed rows, a note for each subtype that
+is not in the list, and the warnings and the notes of the other checks. Each
+alternative of such an annotation gives a tree with one root, when it is in
+the place of the head of its word.
 -/
 def validate (block : Block) (reader : String) (sentences : List RawSentence) : Validation :=
   let words := block.words.map (·.form)
@@ -341,7 +393,8 @@ def validate (block : Block) (reader : String) (sentences : List RawSentence) : 
       rootFindings block reader first sentence.rows ++
       rootLabelFindings block reader first sentence.rows
     let cycles := located.flatMap fun (first, sentence) =>
-      cycleFindings block reader first sentence.rows
+      cycleFindings block reader first sentence.rows ++
+      altFindings block reader first sentence.rows
     let typed := placed.map fun row => (row, row.typed)
     let labels := typed.filterMap fun (row, result) =>
       match result with

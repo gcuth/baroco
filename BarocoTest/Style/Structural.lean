@@ -32,8 +32,9 @@ def lexicon : Lexicon :=
 
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
 and a row has the form, the lemma, the part of speech, the id of the head and the relation
-of a word, with a space between each two of them, and then its features if it has them. The
-words of a paragraph are the forms. A row with no space, such as `[@smith2020]`, is text
+of a word, with a space between each two of them, and then its features if it has them, and
+after the features the column MISC if it has alternatives. The words of a paragraph are the
+forms. A row with no space, such as `[@smith2020]`, is text
 with no word: it is in the text of the paragraph and not in the annotation. An annotation
 with an error gives a paragraph with no parse. The reader of each parse is `s1`. -/
 def doc (paragraphs : List (List (List String))) : Doc :=
@@ -43,6 +44,8 @@ def doc (paragraphs : List (List (List String))) : Doc :=
       "\t".intercalate [toString (id + 1), form, lemma, upos, "_", "_", head, deprel, "_", "_"]
     | [form, lemma, upos, head, deprel, feats] =>
       "\t".intercalate [toString (id + 1), form, lemma, upos, "_", feats, head, deprel, "_", "_"]
+    | [form, lemma, upos, head, deprel, feats, misc] =>
+      "\t".intercalate [toString (id + 1), form, lemma, upos, "_", feats, head, deprel, "_", misc]
     | _ => ""
   let texts := paragraphs.map fun sentences =>
     " ".intercalate (sentences.flatten.map fun columns => (columns.splitOn " ").headD "")
@@ -645,6 +648,54 @@ def seenAs (cited : Bool := false) : List (List String) :=
     "it it PRON 2 obj", "safe safe ADJ 2 xcomp", ". . PUNCT 2 punct"]]]) = []
 #guard spans vagueAttributions (doc [bare "Experts say it works"]) = []
 
+/-! ## A hit that depends on the analysis -/
+
+/-- `The code that people write daily fails.` The word `daily` has the head `fails`, and the
+alternative `alt` in the column MISC. -/
+def daily (alt : String := "Alt=5:advmod:live") : List (List String) :=
+  [["The the DET 2 det", "code code NOUN 7 nsubj", "that that PRON 5 obj",
+    "people people NOUN 5 nsubj", "write write VERB 2 acl:relcl", s!"daily daily ADV 7 advmod _ {alt}",
+    "fails fail VERB 0 root", ". . PUNCT 7 punct"]]
+
+-- With the head `fails`, the relative clause is bare. With the live alternative, the word
+-- `daily` is in the clause, and the clause is no hit: the hit depends on the analysis.
+#guard spans bareRelatives (doc [daily]) = [("p01", 2, 5)]
+#guard ((Pack.styS18.unstable (doc [daily])).map fun (hit, word) =>
+    (hit.span.start, hit.span.stop, word.form)) = [(2, 5, "daily")]
+#guard ((Pack.styS18.findings (doc [daily])).map fun finding => (finding.flags, finding.message)) =
+  [(["analysis-dependent"],
+    "Bare relative clause (a relative clause whose verb has no object, complement or " ++
+    "adverbial). The hit is not there with the alternative analysis of \"daily\".")]
+-- A remote alternative, and no alternative: the finding has no flag.
+#guard ((Pack.styS18.findings (doc [daily "Alt=5:advmod:remote"])).map fun finding =>
+    (finding.flags, finding.message)) =
+  [([], "Bare relative clause (a relative clause whose verb has no object, complement or " ++
+        "adverbial).")]
+#guard (Pack.styS18.findings (doc [daily "_"])).map (·.flags) = [[]]
+-- An alternative that keeps the hit gives no flag: `The` with the head `fails`.
+#guard (Pack.styS18.findings (doc [[["The the DET 2 det _ Alt=6:det:live", "code code NOUN 6 nsubj",
+    "that that PRON 5 obj", "people people NOUN 5 nsubj", "write write VERB 2 acl:relcl",
+    "fails fail VERB 0 root", ". . PUNCT 6 punct"]]])).map (·.flags) = [[]]
+-- The alternatives of two words: the message names the two.
+#guard ((Pack.styS18.findings (doc [[["The the DET 2 det", "code code NOUN 8 nsubj",
+    "that that PRON 5 obj", "people people NOUN 5 nsubj", "write write VERB 2 acl:relcl",
+    "daily daily ADV 8 advmod _ Alt=5:advmod:live", "now now ADV 8 advmod _ Alt=5:advmod:live",
+    "fails fail VERB 0 root", ". . PUNCT 8 punct"]]])).map (·.message)) =
+  ["Bare relative clause (a relative clause whose verb has no object, complement or " ++
+   "adverbial). The hit is not there with the alternative analysis of \"daily\" or \"now\"."]
+-- A hit that the rule gives without the annotation too can depend on the analysis: the
+-- finding names no reader, and it has the flag.
+#guard ((Pack.styT06.findings (doc [[["It it PRON 2 nsubj", "plays play VERB 0 root",
+    "a a DET 5 det", "key key ADJ 5 amod _ Alt=2:xcomp:live", "role role NOUN 2 obj",
+    ". . PUNCT 2 punct"]]])).map fun finding => (finding.readers, finding.flags)) =
+  [([], ["analysis-dependent"])]
+-- A rule that does not read the syntax layer has no such hit.
+#guard (Pack.styW02.unstable (doc [daily])).isEmpty && (Pack.styS18.unstable (doc [written])).isEmpty
+-- A paragraph in a document of two paragraphs: the hit of the other paragraph has no flag.
+#guard ((Pack.styS18.findings (doc [written, daily])).map fun finding =>
+    (finding.place.map (·.para.toString), finding.flags)) =
+  [(some "p01", []), (some "p02", ["analysis-dependent"])]
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -732,6 +783,9 @@ example : ((clefts small).length, (bareRelatives small).length, (shortClaims sma
 
 example : ((modified [("significance", "vague")] small).length,
     (vagueAttributions small).length) = (0, 0) := by
+  decide +kernel
+
+example : (Pack.styS18.unstable small).length = 0 := by
   decide +kernel
 
 end BarocoTest.Style.Structural

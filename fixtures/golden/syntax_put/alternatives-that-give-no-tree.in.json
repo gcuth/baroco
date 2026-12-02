@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "conllu": "1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\tAlt=0:root:live\n2\tcode\tcode\tNOUN\t_\t_\t7\tnsubj\t_\tAlt=5:obj:remote\n3\tthat\tthat\tPRON\t_\t_\t5\tobj\t_\t_\n4\tpeople\tpeople\tNOUN\t_\t_\t5\tnsubj\t_\t_\n5\twrite\twrite\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t2\tacl:relcl\t_\t_\n6\tdaily\tdaily\tADV\t_\t_\t7\tadvmod\t_\t_\n7\tfails\tfail\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\tAlt=2:dep:live\n8\t.\t.\tPUNCT\t_\t_\t7\tpunct\t_\t_\n",
+  "source": "The code that people write daily fails.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "d7e3ab2b9765f2ba91305ff59920711cdba7b392f8951200e4f0acda26f83266",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 39,
+        "spans": []
+      }
+    ]
+  }
+}
