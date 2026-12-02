@@ -234,6 +234,26 @@ ERRORS: list[tuple[str, str, list[Found]]] = [
     ),
     (
         "It follows .",
+        text("1 It PRON 2 nsubj; 2 follows NOUN 0 ccomp; 3 . PUNCT 2 punct"),
+        [("SYN-ROOT", (1, 2))],
+    ),
+    (
+        "It follows .",
+        text("1 It PRON 2 root; 2 follows NOUN 0 root; 3 . PUNCT 2 punct"),
+        [("SYN-ROOT", (0, 1))],
+    ),
+    (
+        "It follows .",
+        text("1 It PRON 2 nsubj; 2 follows NOUN 3 root; 3 . PUNCT 2 punct"),
+        [("SYN-ROOT", (0, 3)), ("SYN-ROOT", (1, 2)), ("SYN-CYCLE", (1, 2))],
+    ),
+    (
+        "It follows .",
+        text("1 It PRON 2 nsubj; 2 follows NOUN 0 predicate; 3 . PUNCT 2 punct"),
+        [("SYN-LABEL", (1, 2))],
+    ),
+    (
+        "It follows .",
         text("1 It PRON 7 nsubj; 2 follows NOUN 0 root; 3 . PUNCT 2 punct"),
         [("SYN-CYCLE", (0, 1))],
     ),
@@ -253,6 +273,17 @@ ERRORS: list[tuple[str, str, list[Found]]] = [
         "It follows .",
         text("1 It NN 2 nsubj; 2 follows NOUN 0 predicate; 3 . PUNCT 2 punct"),
         [("SYN-LABEL", (0, 1)), ("SYN-LABEL", (1, 2))],
+    ),
+    (
+        "It follows .",
+        "\n".join(
+            [
+                line("1 It PRON 2 nsubj", misc="Alt=0:obj:live"),
+                line("2 follows NOUN 0 root", misc="Alt=1:root:remote"),
+                line("3 . PUNCT 2 punct"),
+            ]
+        ),
+        [("SYN-ROOT", (0, 1)), ("SYN-ROOT", (1, 2))],
     ),
 ]
 

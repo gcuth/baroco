@@ -11,7 +11,8 @@ word of the fault. The checks run in an order, and each check has a name:
 
 * `SYN-ECHO`: each row has the form of the word at its place.
 * `SYN-COVER`: the rows cover each word of the paragraph, in order, once.
-* `SYN-ROOT`: each sentence has one root.
+* `SYN-ROOT`: each sentence has one root: one row with the head 0. The head 0 and the
+  relation `root` go together.
 * `SYN-CYCLE`: the heads of a sentence make a tree.
 * `SYN-LABEL`: each part of speech and each relation is in the closed lists.
 
@@ -108,6 +109,29 @@ private def rootFindings (block : Block) (reader : String) (first : Nat) (rows :
         (s!"This word and the word \"{root.form}\" before it have the head 0. A sentence has " ++
          "one root.")
         [("fault", .text "second")] headRepair
+
+/-- The findings of `SYN-ROOT` for the labels of one sentence: the head 0 and the relation
+`root` go together, for a row and for each of its alternatives. A label that is no relation
+gives no finding here: the check of the labels reports it. -/
+private def rootLabelFindings (block : Block) (reader : String) (first : Nat)
+    (rows : List RawRow) : List Finding :=
+  rows.flatMap fun row =>
+    let mismatch (whose : String) (head : Nat) (label : String) : Option Finding :=
+      let repair := "Correct the head or the relation."
+      let span : Span := ⟨first + row.id - 1, first + row.id⟩
+      if (readLabel label).relation.isNone || (head == 0) == (label == "root") then none
+      else if head == 0 then
+        some <| fault block reader "SYN-ROOT" span
+          (s!"{whose} has the head 0, and its relation is \"{label}\". The root of a sentence " ++
+           "has the relation root.")
+          [("fault", .text "relation"), ("label", .text label)] repair
+      else
+        some <| fault block reader "SYN-ROOT" span
+          (s!"{whose} has the relation root, and its head is the id {head}. Only the root of " ++
+           "a sentence has the relation root, and its head is 0.")
+          [("fault", .text "head"), ("head", .count head)] repair
+    (mismatch "This word" row.head row.deprel).toList ++
+    row.alts.filterMap fun alt => mismatch "An alternative of this word" alt.head alt.relation
 
 /-- The ids on the way from the head of the row `id` up: the head, the head of the head, and
 so on, for `fuel` steps at most. The way ends at the root and at an id that is no row.
@@ -325,7 +349,8 @@ def validate (block : Block) (reader : String) (sentences : List RawSentence) : 
   | [] =>
     let located := withFirst 0 sentences
     let roots := located.flatMap fun (first, sentence) =>
-      rootFindings block reader first sentence.rows
+      rootFindings block reader first sentence.rows ++
+      rootLabelFindings block reader first sentence.rows
     let cycles := located.flatMap fun (first, sentence) =>
       cycleFindings block reader first sentence.rows
     let typed := placed.map fun row => (row, row.typed)

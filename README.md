@@ -347,7 +347,7 @@ The checks run in this order. Each finding points at words of the paragraph and 
 |---|---|---|
 | `SYN-ECHO` | error | each row has the form of its word, character for character |
 | `SYN-COVER` | error | the rows cover each word of the paragraph, in order, once |
-| `SYN-ROOT` | error | each sentence has one root |
+| `SYN-ROOT` | error | each sentence has one root: one row with the head 0; this row, and no other row, has the relation `root`; the same holds for an alternative |
 | `SYN-CYCLE` | error | the heads of a sentence make a tree: a head is a row of the sentence and not the row itself, also in an alternative, and no heads make a cycle |
 | `SYN-LABEL` | error | each part of speech is one of the 17 tags, and each relation is one of the 37 universal relations or one of the 16 subtypes for English; a subtype that is not in the list gives a note, and the checks read its universal relation |
 | `SYN-FEAT` | warn | a word with the tag `VERB` or `AUX` has the feature `VerbForm`; a finite word with the tag `VERB` has the feature `Tense`, but not in the imperative mood |
@@ -376,7 +376,7 @@ Each subcommand must have a case with a result and a case with a rejection. In a
 
 ## Syntax fixtures
 
-`fixtures/syntax/malformed/` holds annotations with a fault: one CoNLL-U file for each, for a document of one paragraph. A comment `# text = ...` before each sentence gives the text of the sentence, as in a treebank; the paragraph is the sentences with a space between each two of them. A comment `# expect = SYN-ECHO 2 3` gives a finding that the validation must give: the check, the number of the first word, and the number of the word after the last word. `pytest` sends each file to `syntax_put` of the built executable, and the response must reject the annotation with these findings, in this order. The directory has ten files, and each check that rejects an annotation has a file.
+`fixtures/syntax/malformed/` holds annotations with a fault: one CoNLL-U file for each, for a document of one paragraph. A comment `# text = ...` before each sentence gives the text of the sentence, as in a treebank; the paragraph is the sentences with a space between each two of them. A comment `# expect = SYN-ECHO 2 3` gives a finding that the validation must give: the check, the number of the first word, and the number of the word after the last word. `pytest` sends each file to `syntax_put` of the built executable, and the response must reject the annotation with these findings, in this order. The directory has ten files or more, and each check that rejects an annotation has a file.
 
 ## Workspace
 

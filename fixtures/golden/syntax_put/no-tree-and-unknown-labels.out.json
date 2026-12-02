@@ -31,6 +31,31 @@
       "status": "open"
     },
     {
+      "key": "fbf131ef2376bbc4",
+      "check": "SYN-ROOT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "This word has the relation root, and its head is the id 1. Only the root of a sentence has the relation root, and its head is 0.",
+      "evidence": {
+        "fault": "head",
+        "head": 1
+      },
+      "repairs": [
+        "Correct the head or the relation."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
       "key": "15f3a21262d207d4",
       "check": "SYN-CYCLE",
       "severity": "error",
@@ -158,7 +183,7 @@
       "status": "open"
     }
   ],
-  "findings_total": 6,
+  "findings_total": 7,
   "append": [],
-  "text": "Rejected the annotation of p01 by the reader s1: 6 errors. Correct the rows and send the annotation again.\nSYN-ROOT error p01 [0, 3) \"It follows.\": This sentence has no root. One row of a sentence has the head 0.\nSYN-CYCLE error p01 [0, 1) \"It\": This word is in a cycle of heads: \"It\", \"follows\". The heads of a sentence make a tree with one root.\nSYN-CYCLE error p01 [3, 4) \"So\": The head of this word is the id 5, and its sentence has the ids 1 to 3.\nSYN-CYCLE error p01 [4, 5) \"what\": The head of an alternative of this word is the word itself.\nSYN-LABEL error p01 [3, 4) \"So\": The part of speech \"RB\" is not one of the 17 tags of Universal Dependencies: ADJ, ADP, ADV, AUX, CCONJ, DET, INTJ, NOUN, NUM, PART, PRON, PROPN, PUNCT, SCONJ, SYM, VERB, X.\nSYN-LABEL error p01 [5, 6) \"?\": The relation \"dobj\" is not a relation of Universal Dependencies. Use a universal relation such as nsubj, obj or obl, or a subtype of English such as nsubj:pass."
+  "text": "Rejected the annotation of p01 by the reader s1: 7 errors. Correct the rows and send the annotation again.\nSYN-ROOT error p01 [0, 3) \"It follows.\": This sentence has no root. One row of a sentence has the head 0.\nSYN-ROOT error p01 [1, 2) \"follows\": This word has the relation root, and its head is the id 1. Only the root of a sentence has the relation root, and its head is 0.\nSYN-CYCLE error p01 [0, 1) \"It\": This word is in a cycle of heads: \"It\", \"follows\". The heads of a sentence make a tree with one root.\nSYN-CYCLE error p01 [3, 4) \"So\": The head of this word is the id 5, and its sentence has the ids 1 to 3.\nSYN-CYCLE error p01 [4, 5) \"what\": The head of an alternative of this word is the word itself.\nSYN-LABEL error p01 [3, 4) \"So\": The part of speech \"RB\" is not one of the 17 tags of Universal Dependencies: ADJ, ADP, ADV, AUX, CCONJ, DET, INTJ, NOUN, NUM, PART, PRON, PROPN, PUNCT, SCONJ, SYM, VERB, X.\nSYN-LABEL error p01 [5, 6) \"?\": The relation \"dobj\" is not a relation of Universal Dependencies. Use a universal relation such as nsubj, obj or obl, or a subtype of English such as nsubj:pass."
 }

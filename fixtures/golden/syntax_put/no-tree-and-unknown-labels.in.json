@@ -2,7 +2,7 @@
   "schema": "baroco/0.1",
   "para": "p01",
   "reader": "s1",
-  "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t1\tdep\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tRB\t_\t_\t5\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\tAlt=2:obj:remote\n3\t?\t?\tPUNCT\t_\t_\t2\tdobj\t_\t_\n",
+  "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t1\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tRB\t_\t_\t5\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\tAlt=2:obj:remote\n3\t?\t?\tPUNCT\t_\t_\t2\tdobj\t_\t_\n",
   "source": "It follows. So what?\n\nIt doesn't follow.\n",
   "blocks": {
     "schema": "baroco/0.1",

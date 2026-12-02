@@ -3501,13 +3501,13 @@ UNSPLIT = conllu(
         row(4, ".", "PUNCT", 3, "punct"),
     ]
 )
-# The first sentence has no root. In the second sentence, a head is no row, a tag is of the
-# Penn Treebank, and a relation is of version 1 of Universal Dependencies. An alternative has
-# the word itself as its head.
+# The first sentence has no root, and its verb has the relation of a root. In the second
+# sentence, a head is no row, a tag is of the Penn Treebank, and a relation is of version 1
+# of Universal Dependencies. An alternative has the word itself as its head.
 NO_TREE = conllu(
     [
         row(1, "It", "PRON", 2, "nsubj"),
-        row(2, "follows", "VERB", 1, "dep", lemma="follow", feats=FINITE),
+        row(2, "follows", "VERB", 1, "root", lemma="follow", feats=FINITE),
         row(3, ".", "PUNCT", 2, "punct"),
     ],
     [

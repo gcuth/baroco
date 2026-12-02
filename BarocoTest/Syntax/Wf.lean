@@ -126,6 +126,37 @@ def first (result : Validation) : Option Finding := result.findings.head?
     line "2" "follows" "VERB" "3" "dep", line "3" "." "PUNCT" "2" "punct"]))).take 1 =
   ["This sentence has no root. One row of a sentence has the head 0."]
 
+-- The head 0 and the relation root go together.
+#guard places (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj",
+    line "2" "follows" "NOUN" "0" "ccomp", line "3" "." "PUNCT" "2" "punct"])) =
+  [("SYN-ROOT", some (1, 2))]
+#guard messages (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj",
+    line "2" "follows" "NOUN" "0" "ccomp", line "3" "." "PUNCT" "2" "punct"])) =
+  ["This word has the head 0, and its relation is \"ccomp\". The root of a sentence has the " ++
+   "relation root."]
+#guard places (check "It follows." (file [line "1" "It" "PRON" "2" "root",
+    line "2" "follows" "NOUN" "0" "root", line "3" "." "PUNCT" "2" "punct"])) =
+  [("SYN-ROOT", some (0, 1))]
+#guard messages (check "It follows." (file [line "1" "It" "PRON" "2" "root",
+    line "2" "follows" "NOUN" "0" "root", line "3" "." "PUNCT" "2" "punct"])) =
+  ["This word has the relation root, and its head is the id 2. Only the root of a sentence " ++
+   "has the relation root, and its head is 0."]
+-- The same holds for an alternative.
+#guard messages (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj" "Alt=0:obj:live",
+    line "2" "follows" "NOUN" "0" "root" "Alt=1:root:remote", line "3" "." "PUNCT" "2" "punct"])) =
+  ["An alternative of this word has the head 0, and its relation is \"obj\". The root of a " ++
+   "sentence has the relation root.",
+   "An alternative of this word has the relation root, and its head is the id 1. Only the " ++
+   "root of a sentence has the relation root, and its head is 0."]
+-- A sentence with no root, where a row has the relation root: the two findings.
+#guard places (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj",
+    line "2" "follows" "NOUN" "3" "root", line "3" "." "PUNCT" "2" "punct"])) =
+  [("SYN-ROOT", some (0, 3)), ("SYN-ROOT", some (1, 2)), ("SYN-CYCLE", some (1, 2))]
+-- A label that is no relation gives its finding of the check of the labels only.
+#guard places (check "It follows." (file [line "1" "It" "PRON" "2" "nsubj",
+    line "2" "follows" "NOUN" "0" "predicate", line "3" "." "PUNCT" "2" "punct"])) =
+  [("SYN-LABEL", some (1, 2))]
+
 /-! ## SYN-CYCLE: the heads of a sentence make a tree -/
 
 -- A head that is no row of the sentence, in the first sentence and in a later sentence.

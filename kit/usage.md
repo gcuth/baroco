@@ -153,7 +153,7 @@ An error rejects the annotation, and the server does not store it:
 |---|---|
 | `SYN-ECHO` | each row has the form of its word, character for character |
 | `SYN-COVER` | the rows cover each word of the paragraph, in order, once |
-| `SYN-ROOT` | each sentence has one root |
+| `SYN-ROOT` | each sentence has one root: one row with the head 0, and this row only has the relation `root` |
 | `SYN-CYCLE` | each head is a row of the sentence and not the row itself, and no heads make a cycle |
 | `SYN-LABEL` | each part of speech and each relation is in the lists |
 

@@ -1,0 +1,7 @@
+# The verb of the sentence has the head 0, and its relation is not root.
+# expect = SYN-ROOT 2 3
+# text = So it follows.
+1	So	so	ADV	_	_	3	advmod	_	_
+2	it	it	PRON	_	_	3	nsubj	_	_
+3	follows	follow	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	parataxis	_	_
+4	.	.	PUNCT	_	_	3	punct	_	_

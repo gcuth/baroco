@@ -502,6 +502,52 @@ def root_faults(first: int, rows: Sequence[Row]) -> list[Fault]:
     ]
 
 
+def root_label_fault(whose: str, head: int, label: str) -> tuple[str, Evidence] | None:
+    """Return the message and the evidence for a head 0 and a relation `root` that do not agree.
+
+    A label that is no relation gives nothing: the check of the labels reports it.
+    """
+    if read_label(label) is None or (head == 0) == (label == "root"):
+        return None
+    if head == 0:
+        message = (
+            f'{whose} has the head 0, and its relation is "{label}". The root of a sentence has '
+            "the relation root."
+        )
+        return message, {"fault": "relation", "label": label}
+    message = (
+        f"{whose} has the relation root, and its head is the id {head}. Only the root of a "
+        "sentence has the relation root, and its head is 0."
+    )
+    return message, {"fault": "head", "head": head}
+
+
+def root_label_faults(first: int, rows: Sequence[Row]) -> list[Fault]:
+    """Return the findings of `SYN-ROOT` for the labels of a sentence.
+
+    The head 0 and the relation `root` go together, for a row and for each of
+    its alternatives.
+    """
+    found: list[Fault] = []
+    for row in rows:
+        span = (first + row.number - 1, first + row.number)
+        faults = [
+            root_label_fault("This word", row.head, row.deprel),
+            *(
+                root_label_fault("An alternative of this word", alt.head, alt.relation)
+                for alt in row.alts
+            ),
+        ]
+        found.extend(
+            Fault(
+                "SYN-ROOT", "error", span, fault[0], fault[1], "Correct the head or the relation."
+            )
+            for fault in faults
+            if fault is not None
+        )
+    return found
+
+
 def ascent(rows: Sequence[Row], number: int) -> list[int]:
     """Return the ids on the way from the head of a row up.
 
@@ -775,7 +821,11 @@ def validate(
         sum(len(sentence) for sentence in sentences[:index]) for index in range(len(sentences))
     ]
     located = list(zip(firsts, sentences, strict=True))
-    errors = [fault for first, rows in located for fault in root_faults(first, rows)]
+    errors = [
+        fault
+        for first, rows in located
+        for fault in root_faults(first, rows) + root_label_faults(first, rows)
+    ]
     errors += [fault for first, rows in located for fault in cycle_faults(first, rows)]
     labels = [label_fault(first + row.number - 1, row) for first, rows in located for row in rows]
     errors += [fault for fault in labels if fault is not None]
