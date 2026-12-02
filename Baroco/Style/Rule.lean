@@ -111,6 +111,24 @@ structure Hit where
   why : String
   deriving DecidableEq, Repr
 
+/-- Put `item` into a list that is in the order of `before`: after each item that is before
+it. -/
+private def insertBy {α : Type} (before : α → α → Bool) (item : α) : List α → List α
+  | [] => [item]
+  | other :: rest =>
+    if before other item then other :: insertBy before item rest else item :: other :: rest
+
+/-- The items in the order of `before`. Two items of which none is before the other keep
+their order. -/
+private def sortBy {α : Type} (before : α → α → Bool) (items : List α) : List α :=
+  items.foldr (insertBy before) []
+
+/-- The hits in text order: by paragraph, then by the first word, then by the word after the
+last word. Hits with one span keep their order. -/
+def inTextOrder (doc : Doc) (hits : List Hit) : List Hit :=
+  doc.paras.flatMap fun para =>
+    sortBy (·.span.isBefore ·.span) (hits.filter (·.para == para.block.id))
+
 /-- A style rule. -/
 structure Rule where
   /-- The id of the rule, such as `STY-W02`. -/
@@ -125,8 +143,11 @@ structure Rule where
   repairs : List String
   /-- The budget of the rule. A rule with no budget permits no hit. -/
   budget : Option Budget := none
-  /-- The hits of the rule in a document, in text order. -/
+  /-- The hits of the rule in a document, in any order. -/
   detect : Doc → List Hit
+
+/-- The hits of a rule in a document, in text order. -/
+def Rule.hits (rule : Rule) (doc : Doc) : List Hit := inTextOrder doc (rule.detect doc)
 
 /--
 The finding for a hit of a rule.
@@ -153,37 +174,28 @@ def Rule.finding (rule : Rule) (doc : Doc) (over : Option (Nat × Nat × Budget)
     repairs := rule.repairs }
 
 /-- The findings of one rule in a document. A rule with a budget gives a finding for each hit
-over the budget: the hits after the first hits that the budget permits. -/
+over the budget: the hits after the first hits of the text that the budget permits. -/
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
-  let hits := rule.detect doc
+  let hits := rule.hits doc
   match rule.budget with
   | none => hits.map (rule.finding doc none)
   | some budget =>
     (hits.zipIdx.drop (budget.allowed doc.wordCount)).map fun (hit, index) =>
       rule.finding doc (some (index + 1, hits.length, budget)) hit
 
-/-- Is the finding `first` before the finding `second` in one paragraph? The order is by
-the first word, then by the word after the last word, then by the check id. -/
+/-- Is the finding `first` before the finding `second` in one paragraph? The order is the
+text order of their spans, then the order of their check ids. -/
 private def isBefore (first second : Finding) : Bool :=
-  let start (f : Finding) : Nat := (f.place.map (·.span.start)).getD 0
-  let stop (f : Finding) : Nat := (f.place.map (·.span.stop)).getD 0
-  start first < start second ||
-  (start first == start second &&
-    (stop first < stop second || (stop first == stop second && first.check < second.check)))
-
-/-- Put a finding into a list that is in the order of `isBefore`. -/
-private def insertFinding (finding : Finding) : List Finding → List Finding
-  | [] => [finding]
-  | other :: rest =>
-    if isBefore finding other then finding :: other :: rest
-    else other :: insertFinding finding rest
+  let span (finding : Finding) : Span := (finding.place.map (·.span)).getD ⟨0, 0⟩
+  (span first).isBefore (span second) ||
+  (span first == span second && first.check < second.check)
 
 /-- The findings of some rules in a document, in text order: by paragraph, then by the first
 word, then by the word after the last word, then by the check id. -/
 def findings (rules : List Rule) (doc : Doc) : List Finding :=
   let all := rules.flatMap (·.findings doc)
   doc.paras.flatMap fun para =>
-    (all.filter fun finding => finding.place.any (·.para == para.block.id)).foldr insertFinding []
+    sortBy isBefore (all.filter fun finding => finding.place.any (·.para == para.block.id))
 
 /-- What the owner changes for one rule. A field with no value keeps what the rule has. -/
 structure Setting where

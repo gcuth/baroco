@@ -138,11 +138,29 @@ def puffed (text : String) : Doc :=
   Doc.of (segment text.toList)
     { classes := [("hype", ["amazing"]), ("filler", [.phrase ["a", "sense", "of"]])] }
 
+-- The detector reads one class after the other.
 #guard ((Pack.styT09.detect (puffed "A sense of an amazing day.")).map fun hit =>
     (hit.span.start, hit.span.stop, hit.why)) = [(4, 5, "class hype"), (0, 3, "class filler")]
--- The findings are in text order, whatever the order of the classes.
+-- The hits of the rule are in text order, whatever the order of the classes.
+#guard ((Pack.styT09.hits (puffed "A sense of an amazing day.")).map fun hit =>
+    (hit.span.start, hit.span.stop, hit.why)) = [(0, 3, "class filler"), (4, 5, "class hype")]
 #guard ((findings [Pack.styT09] (puffed "A sense of an amazing day.")).filterMap fun finding =>
     finding.place.map (·.span.start)) = [0, 4]
+-- So a budget permits the first hits of the text, not the hits of the first class.
+#guard (({ Pack.styT09 with budget := some (.count 1) } : Rule).findings
+    (puffed "A sense of an amazing day.")).map (·.message) =
+  ["Hype or filler: \"amazing\" (class hype). This is hit 2 of 2; the budget is 1 for each " ++
+   "document."]
+
+/-- Stock vocabulary with a detector that gives its hits last hit first. -/
+def lastFirst : Rule := { Pack.styW02 with detect := fun doc => (Pack.styW02.detect doc).reverse }
+
+-- Text order: by paragraph, then by the first word, then by the word after the last word.
+#guard ((lastFirst.hits (doc "We delve.\n\nA robust result delves.")).map fun hit =>
+    (hit.para.toString, hit.span.start)) = [("p01", 1), ("p02", 1), ("p02", 3)]
+#guard (((lastFirst.hits (Doc.of (segment "It is so.".toList)
+      { classes := [("stock", [.phrase ["it", "is"], .form "it"])] })).map fun hit =>
+    (hit.span.start, hit.span.stop))) = [(0, 1), (0, 2)]
 #guard (Pack.styT03.severity, Pack.styT10.severity, Pack.styT09.severity) = (.warn, .warn, .ban)
 
 /-! ## Findings of a rule -/

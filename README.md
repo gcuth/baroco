@@ -142,7 +142,7 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 
 ## Style rules
 
-A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
+A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget: the budget permits the first hits of the text. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
 
 | Rule | Title | Pack | Needs | Severity | Budget | Detection |
 |---|---|---|---|---|---|---|

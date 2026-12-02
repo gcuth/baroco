@@ -155,3 +155,14 @@ def test_fixture_files_show_the_characters_that_look_like_others() -> None:
     text = oracle.file_text({"text": "a\u2011b\u2010c\u00a0d \u2019 é"})
     assert text == '{\n  "text": "a\\u2011b\\u2010c\\u00a0d \u2019 é"\n}\n'
     assert json.loads(text) == {"text": "a\u2011b\u2010c\u00a0d \u2019 é"}
+
+
+def test_oracle_counts_the_hits_of_a_rule_in_text_order() -> None:
+    """A budget permits the first hits of the text, not the hits of the first class of a rule."""
+    _, response = CASES["style_check", "budget-counts-hits-in-text-order"]
+    assert [(item["quote"], item["evidence"]["why"]) for item in response["findings"]] == [
+        ("Naïve", "class hype")
+    ]
+    assert response["findings"][0]["message"].endswith(
+        "This is hit 2 of 2; the budget is 1 for each document."
+    )

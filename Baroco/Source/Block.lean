@@ -122,6 +122,11 @@ structure Span where
   stop : Nat
   deriving DecidableEq, Repr
 
+/-- Is the span `first` before the span `second` in text order: by the first word, then by
+the word after the last word? -/
+def Span.isBefore (first second : Span) : Bool :=
+  first.start < second.start || (first.start == second.start && first.stop < second.stop)
+
 /-- The text of the words of a span of a block: the characters from the first byte of the
 first word to the last byte of the last word. There is no text for an empty span or for a
 span that is not inside the block. -/

@@ -418,15 +418,20 @@ def hits_of(
 
 
 def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
-    """Return the findings of one rule. With a budget, only the hits over the budget count."""
+    """Return the findings of one rule.
+
+    The hits of the rule are in text order. With a budget, only the hits over
+    the budget are findings: the hits after the first hits of the text.
+    """
     registers = registers_of(lexicon)
     technical = {word for word, register in registers.items() if register == "technical"}
     exempt: set[str] = technical if rule.get("exempt") else set()
-    hits = [
+    found_by_class = [
         (name, *hit)
         for name in rule["cls"].split()
         for hit in hits_of(name, exempt, records, lexicon)
     ]
+    hits = sorted(found_by_class, key=lambda hit: hit[1:])
     budget = rule.get("budget")
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
     found: list[Json] = []
@@ -752,6 +757,15 @@ MIXED: Json = {
         "cls": {"stock": [["it", "does", "n't"], "leverage/VERB", "naïve"], "hype": ["robust/ADJ"]},
     }
 }
+# STY-T09 reads the class `hype` before the class `filler`. In the two-paragraph document,
+# the hit of the class `filler` is first, so a budget of 1 permits it.
+ORDERED: Json = {
+    "base": {
+        "schema": SCHEMA,
+        "cls": {"hype": ["naïve"], "filler": [["it", "does"]]},
+        "rules": {"STY-T09": {"budget": {"limit": 1}}},
+    }
+}
 TWO_DRAFT = Draft(TWO_SOURCE, TWO, TWO_SPLITS)
 # A text with the right single quotation mark, the non-breaking hyphen and a capital letter
 # outside ASCII. The lexicon writes its members as keys, so the first two match.
@@ -865,6 +879,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "settings-of-the-owner"): (
             version(SETTINGS),
             style_check(TWO_SOURCE, TWO, SETTINGS, TWO_SPLITS),
+        ),
+        ("style_check", "budget-counts-hits-in-text-order"): (
+            version(ORDERED),
+            style_check(TWO_SOURCE, TWO, ORDERED, TWO_SPLITS),
         ),
         ("style_check", "unknown-rule"): (
             version(
