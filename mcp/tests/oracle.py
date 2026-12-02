@@ -17,7 +17,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 Json = dict[str, Any]
 Splits = dict[str, dict[int, tuple[str, ...]]]
@@ -60,6 +60,8 @@ LAYERS = ("words", "syntax", "reading", "markdown")
 END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
+EFFECT_WORDS = 4
+"""The largest number of words of a sentence that is short for effect."""
 """The largest number of words of a short sentence."""
 REPEATS = 3
 """The smallest number of sentences or paragraphs in a row that make a repeated pattern."""
@@ -212,13 +214,18 @@ def settings_of(lexicon: Json) -> Json:
 
 
 def configured(lexicon: Json) -> list[Json]:
-    """Return the rules of the catalogue with the settings of the owner applied."""
+    """Return the rules of the catalogue with the settings of the owner applied.
+
+    The field `uniform` says that the owner gave a severity: then each finding
+    of the rule has this severity.
+    """
     settings = settings_of(lexicon)
     rules: list[Json] = []
     for rule in catalogue():
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
-        rules.append(shown | {"status": "off" if change.get("off") else "run"})
+        state = {"status": "off" if change.get("off") else "run", "uniform": "severity" in change}
+        rules.append(shown | state)
     return rules
 
 
@@ -516,6 +523,35 @@ def semicolon_chains(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def has_end(record: Json, span: tuple[int, int]) -> bool:
+    """Say whether a sentence ends in an end mark. A title does not."""
+    return record["words"][span[1] - 1]["form"] in END_MARKS
+
+
+def short_sentences(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence of at most 4 words in a paragraph of more sentences."""
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        for span in spans if len(spans) > 1 else []:
+            count = len(sentence_keys(record, span))
+            if has_end(record, span) and 0 < count <= EFFECT_WORDS:
+                hits.append((number, *span, f"a sentence of {plural(count, 'word')}"))
+    return hits
+
+
+def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a paragraph of one sentence with at most 8 words."""
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans = sentences_of(record)
+        if len(spans) == 1 and has_end(record, spans[0]) and is_short(record, spans[0]):
+            count = len(sentence_keys(record, spans[0]))
+            why = f"a paragraph of one sentence with {plural(count, 'word')}"
+            hits.append((number, *spans[0], why))
+    return hits
+
+
 def ordinal_runs(records: list[Json], lexicon: Json) -> list[Hit]:
     """Return the hits of a list that is written as prose.
 
@@ -549,15 +585,21 @@ def ordinal_runs(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+def no_hit(_records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return no hit: the second detector of a rule that has one reaction."""
+    return []
+
+
 TECHNICAL = "If the word is a term of the field, register it as technical."
 
 
 def catalogue() -> list[Json]:
     """Return the style rules of the executable, in the order of the catalogue.
 
-    The fields `repair`, `find` and `refines` describe a rule for this module;
-    a response does not have them. `find` is the detector of the rule, and
-    `refines` names the layers that refine the rule.
+    The fields `repair`, `find`, `strong` and `refines` describe a rule for
+    this module; a response does not have them. `find` is the detector of the
+    rule, and `refines` names the layers that refine the rule. `strong` is a
+    second detector with a severity of its own.
     """
     return [
         {
@@ -659,6 +701,16 @@ def catalogue() -> list[Json]:
             "find": of_classes("throat"),
         },
         {
+            "id": "STY-P01",
+            "title": "Short sentence for effect",
+            "severity": "warn",
+            "budget": {"limit": 1, "per": 300},
+            "repair": "Join the sentence to the sentence before it or after it.",
+            "find": short_sentences,
+            "strong": ("ban", short_paragraphs),
+            "refines": ["syntax"],
+        },
+        {
             "id": "STY-P03",
             "title": "List written as prose",
             "severity": "warn",
@@ -747,33 +799,42 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
 
     The hits of the rule are in text order. With a budget, only the hits over
     the budget are findings: the hits after the first hits of the text.
+
+    A rule can have a second detector with a severity of its own, in the field
+    `strong`. The budget does not count the hits of this detector: each of
+    them is a finding. A severity of the owner is the severity of each finding.
     """
     find: Detector = rule["find"]
-    hits = sorted(find(records, lexicon), key=lambda hit: hit[:3])
+    own, find_more = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))
+    plain: list[tuple[Hit, str]] = [(hit, rule["severity"]) for hit in find(records, lexicon)]
+    marked: list[tuple[Hit, str]] = [
+        (hit, rule["severity"] if rule["uniform"] else own) for hit in find_more(records, lexicon)
+    ]
     budget = rule.get("budget")
     first = 0 if budget is None else allowed_hits(budget, word_count(records))
+    numbers = {hit: number for number, (hit, _) in enumerate(sorted(plain), 1)}
     found: list[Json] = []
-    for number, (para, start, stop, why) in enumerate(hits, 1):
-        if number <= first:
+    for hit, severity in sorted(plain + marked, key=lambda pair: pair[0][:3]):
+        para, start, stop, why = hit
+        counts = budget is not None and (hit, severity) in plain
+        if counts and numbers[hit] <= first:
             continue
         evidence = {"rule": rule["title"], "why": why}
-        if budget is not None:
+        counted = ""
+        if budget is not None and counts:
             evidence["budget"] = budget_text(budget)
+            counted = (
+                f" This is hit {numbers[hit]} of {len(plain)}; the budget is {budget_text(budget)}."
+            )
         record = records[para]
-        quote = quote_of(record, paras[para], start, stop)
-        counted = (
-            ""
-            if budget is None
-            else f" This is hit {number} of {len(hits)}; the budget is {budget_text(budget)}."
-        )
         found.append(
             {
                 "key": finding_key(rule["id"], record["para"], [start, stop], evidence),
                 "check": rule["id"],
-                "severity": FINDING_SEVERITY[rule["severity"]],
+                "severity": FINDING_SEVERITY[severity],
                 "para": record["para"],
                 "span": [start, stop],
-                "quote": quote,
+                "quote": quote_of(record, paras[para], start, stop),
                 "message": f"{rule['title']} ({why}).{counted}",
                 "evidence": evidence,
                 "repairs": [rule["repair"]],
@@ -1057,9 +1118,24 @@ DROPPING: Json = {
     },
 }
 # The log of the two-paragraph document after `doc_open` with the lexicon LOUD and a waiver.
+LOUD_FOUND: list[Json] = doc_open(TWO_SOURCE, None, TWO, LOUD, TWO_SPLITS)["append"]
+"""The first records of the findings log: the findings of the two-paragraph document."""
+
+
+def stock_id(quote: str) -> str:
+    """Return the id of the finding of stock vocabulary about a word of the document."""
+    (found,) = [
+        item["id"] for item in LOUD_FOUND if item["check"] == "STY-W02" and item["quote"] == quote
+    ]
+    return str(found)
+
+
+FOLLOW = stock_id("follow")
+CAFE = stock_id("café")
+LAST_ID = str(LOUD_FOUND[-1]["id"])
 LOUD_LOG: list[Json] = [
-    *doc_open(TWO_SOURCE, None, TWO, LOUD, TWO_SPLITS)["append"],
-    {"finding": "F-0002", "status": "waived", "blame": "text", "reason": "A French word."},
+    *LOUD_FOUND,
+    {"finding": CAFE, "status": "waived", "blame": "text", "reason": "A French word."},
 ]
 LOUDER = lexicon_of(stock=["follow", "café", "naïve"])
 # A lexicon where several rules give hits in the two-paragraph document, some at one word.
@@ -1076,7 +1152,8 @@ SEVERAL: Json = {
     }
 }
 # The house lexicon makes stock vocabulary a note with a budget of 1; the local lexicon turns
-# the intensifier rule off and changes the budget of the em dash rule.
+# the intensifier rule off, changes the budget of the em dash rule, and makes each finding of
+# short sentences a note.
 SETTINGS: Json = {
     "base": {"schema": SCHEMA, "cls": {"stock": ["follow", "café", "naïve"]}},
     "house": {
@@ -1090,6 +1167,7 @@ SETTINGS: Json = {
         "rules": {
             "STY-W08": {"off": True},
             "STY-F01": {"budget": {"limit": 1, "per": 500}, "severity": "warn"},
+            "STY-P01": {"severity": "note"},
         },
     },
 }
@@ -1329,38 +1407,38 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             {
                 "schema": SCHEMA,
                 "log": LOUD_LOG,
-                "finding": "F-0001",
+                "finding": FOLLOW,
                 "status": "waived",
                 "reason": "  The verb is in a quoted title. ",
             },
-            finding_set("F-0001", "waived", "text", "The verb is in a quoted title."),
+            finding_set(FOLLOW, "waived", "text", "The verb is in a quoted title."),
         ),
         ("finding_set", "reading-error"): (
-            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0002", "status": "reading-error"},
-            finding_set("F-0002", "reading-error", "reading", ""),
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": CAFE, "status": "reading-error"},
+            finding_set(CAFE, "reading-error", "reading", ""),
         ),
         ("finding_set", "blame-the-lexicon"): (
             {
                 "schema": SCHEMA,
                 "log": LOUD_LOG,
-                "finding": "F-0002",
+                "finding": CAFE,
                 "status": "fixed",
                 "blame": "lexicon",
                 "reason": "The class had a word that is not stock vocabulary.",
             },
             finding_set(
-                "F-0002", "fixed", "lexicon", "The class had a word that is not stock vocabulary."
+                CAFE, "fixed", "lexicon", "The class had a word that is not stock vocabulary."
             ),
         ),
         ("finding_set", "open-again"): (
-            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0002", "status": "open"},
-            finding_set("F-0002", "open", "open", ""),
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": CAFE, "status": "open"},
+            finding_set(CAFE, "open", "open", ""),
         ),
         ("finding_set", "unknown-finding"): (
             {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0009", "status": "fixed"},
             rejected(
                 "unknown-finding",
-                'There is no finding "F-0009". The findings have the ids F-0001 to F-0002.',
+                f'There is no finding "F-0009". The findings have the ids F-0001 to {LAST_ID}.',
             ),
         ),
         ("finding_set", "no-findings"): (
@@ -1376,14 +1454,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
         ),
         ("finding_set", "waiver-without-reason"): (
-            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0001", "status": "waived"},
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": FOLLOW, "status": "waived"},
             rejected(
                 "reason-required",
                 'A waiver needs a reason. Give the reason in the field "reason".',
             ),
         ),
         ("finding_set", "stale-is-not-a-decision"): (
-            {"schema": SCHEMA, "log": LOUD_LOG, "finding": "F-0001", "status": "stale"},
+            {"schema": SCHEMA, "log": LOUD_LOG, "finding": FOLLOW, "status": "stale"},
             rejected(
                 "bad-request",
                 'The field "status" must be "open", "fixed", "reading-error" or "waived".',

@@ -7,7 +7,7 @@
       "words": 7
     }
   ],
-  "text": "Opened doc-6f57@v001: 1 paragraph, 7 words.\np01: 7 words\nStyle: 2 findings from 24 rules.\nF-0001 STY-T01 error p01 [0, 4) \"Here’s the thing\": False suspense (class suspense).\nF-0002 STY-T09 error p01 [6, 7) \"cutting\u2011edge\": Hype or filler (class hype).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-6f57@v001: 1 paragraph, 7 words.\np01: 7 words\nStyle: 3 findings from 25 rules.\nF-0001 STY-T01 error p01 [0, 4) \"Here’s the thing\": False suspense (class suspense).\nF-0002 STY-P01 error p01 [0, 9) \"Here’s the thing: a cutting\u2011edge ÉCOLE.\": Short sentence for effect (a paragraph of one sentence with 7 words).\nF-0003 STY-T09 error p01 [6, 7) \"cutting\u2011edge\": Hype or filler (class hype).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -151,6 +151,30 @@
       "id": "F-0001"
     },
     {
+      "key": "c8dbb7e967e7b2b5",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 7 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 7 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
       "key": "de2f8d0bec802b80",
       "check": "STY-T09",
       "severity": "error",
@@ -172,10 +196,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0003"
     }
   ],
-  "findings_total": 2,
+  "findings_total": 3,
   "append": [
     {
       "key": "14d32bce7924666d",
@@ -202,6 +226,30 @@
       "id": "F-0001"
     },
     {
+      "key": "c8dbb7e967e7b2b5",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "quote": "Here’s the thing: a cutting\u2011edge ÉCOLE.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 7 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 7 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
       "key": "de2f8d0bec802b80",
       "check": "STY-T09",
       "severity": "error",
@@ -223,7 +271,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0003"
     }
   ],
   "rules": [
@@ -327,6 +375,19 @@
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-P03",

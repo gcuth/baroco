@@ -141,10 +141,15 @@ async def test_words_gives_the_word_tables_of_a_document(tmp_path: Path) -> None
     assert problem.text.endswith('There is no paragraph "p07". The paragraphs are: p01, p02.')
 
 
+TWO_FINDINGS = "We delve into the question, and the result of the work is robust."
+"""A text with two words of stock vocabulary, in one sentence of more than 8 words."""
+
+
 async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -> None:
     """The base lexicon of the repository bans `delve`, and both tools report it with its quote."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
-        opened = await client.call_tool("doc_open", {"text": "We delve into the question."})
+        text = "We delve into the question of what the argument shows."
+        opened = await client.call_tool("doc_open", {"text": text})
         checked = await client.call_tool("style_check", {"doc": opened.structured_content["doc"]})
     assert opened.structured_content["findings"] == checked.structured_content["findings"]
     (finding,) = checked.structured_content["findings"]
@@ -157,11 +162,11 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     (block,) = checked.content
     assert isinstance(block, TextContent)
     assert block.text.splitlines() == [
-        "Style: 1 finding from 24 rules.",
+        "Style: 1 finding from 25 rules.",
         'F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).',
         (
             "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, "
-            "STY-P03, STY-T06."
+            "STY-P01, STY-P03, STY-T06."
         ),
         "Run without the layer reading: STY-S03, STY-T05.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
@@ -171,7 +176,7 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
 async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path) -> None:
     """After `finding_set`, the finding has its status in each later result and in the log."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
-        opened = await client.call_tool("doc_open", {"text": "We delve. The result is robust."})
+        opened = await client.call_tool("doc_open", {"text": TWO_FINDINGS})
         handle = opened.structured_content["doc"]
         decided = await client.call_tool(
             "finding_set",
@@ -210,7 +215,7 @@ async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path)
 async def test_report_gives_every_finding_with_its_decision(tmp_path: Path) -> None:
     """The report names the version, quotes the words of each finding, and lists the waivers."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
-        opened = await client.call_tool("doc_open", {"text": "We delve. The result is robust."})
+        opened = await client.call_tool("doc_open", {"text": TWO_FINDINGS})
         handle = opened.structured_content["doc"]
         await client.call_tool(
             "finding_set",
@@ -245,7 +250,7 @@ async def test_report_gives_every_finding_with_its_decision(tmp_path: Path) -> N
 
 async def test_a_technical_term_of_the_local_lexicon_is_exempt(tmp_path: Path) -> None:
     """A word that the local lexicon registers as technical is not a grand noun any more."""
-    text = "The framework explains the paradigm."
+    text = "The framework explains the paradigm that the first part of the text gives."
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
         before = await client.call_tool("doc_open", {"text": text})
         local = tmp_path / "lexicon" / "local.json"

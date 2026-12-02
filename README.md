@@ -159,6 +159,7 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-S04` | Repeated openings | `tropes` | words | syntax | ban | none | three sentences or more in a row with the same first two words |
 | `STY-S05` | Triad or semicolon chain | `tropes` | words | syntax | warn | none | a sentence with two semicolons or more |
 | `STY-S06` | Filler transition | `tropes` | words | none | ban | none | class `throat` |
+| `STY-P01` | Short sentence for effect | `tropes` | words | syntax | warn; ban for a paragraph of one short sentence | 1 for each 300 words | a sentence of at most 4 words in a paragraph of more than one sentence; a paragraph of one sentence with at most 8 words |
 | `STY-P03` | List written as prose | `tropes` | words | syntax | warn | none | three sentences of one paragraph, or three paragraphs, in a row that open with a word of the class `ordinal` |
 | `STY-T01` | False suspense | `tropes` | words | none | ban | none | class `suspense` |
 | `STY-T02` | Classroom frame | `tropes` | words | none | ban | none | class `classroom` |
@@ -175,6 +176,8 @@ Some rules of the specification list more than one layer. Such a rule runs when 
 
 Some rules read sentences. With no syntax annotation, these are the provisional sentences: a paragraph is cut at `.`, `?`, `!` and `…`, with exceptions for the class `abbreviation`, for initials, and for an end mark before a word in lower case. This split can be wrong, so each of these rules names `syntax` in "Refined by". A pattern of sentences is in one paragraph, and a count of words does not count punctuation marks. The finding for three paragraphs that open with ordinals points at the ordinal of the first paragraph.
 
+A rule can have a second reaction for the hits of one kind. `STY-P01` gives a warning for a short sentence, and a ban for a paragraph of one short sentence. The budget of a rule does not count the hits of the second kind: each of them is a finding. For `STY-P01`, a sentence ends in an end mark, so a title is not a sentence.
+
 The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.
 
 The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the field `rules`:
@@ -184,6 +187,8 @@ The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the
  "rules": {"STY-W08": {"severity": "note", "budget": {"limit": 1, "per": 100}},
            "STY-F01": {"off": true}}}
 ```
+
+A severity in a setting is the severity of each finding of the rule, also for a rule with two reactions.
 
 Each response lists every rule with its severity and budget after these settings, and with its status: `run`, `not-run` (a layer that the rule needs is absent) or `off`.
 

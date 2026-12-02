@@ -45,6 +45,12 @@ its last word back: closing quotation marks, closing brackets and end marks. -/
 def isQuestion (sentence : Sentence) : Bool :=
   (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any (·.form == "?")
 
+/-- Does the sentence end in an end mark? Words with no end mark, such as a title, are not
+a sentence for a rule about short sentences. -/
+def hasEnd (sentence : Sentence) : Bool :=
+  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any fun word =>
+    isEndMark word.form
+
 /-- The largest number of words of a short sentence. -/
 def shortLimit : Nat := 8
 
@@ -156,6 +162,39 @@ def semicolonChains (doc : Doc) : List Hit :=
         some { para := para.block.id, span := sentence.span
                why := s!"{count} semicolons in one sentence" }
       else none
+
+/-! ## Short sentences -/
+
+/-- The largest number of words of a sentence that is short for effect. -/
+def effectLimit : Nat := 4
+
+/-- A number of words in words: `1 word` or `3 words`. -/
+private def wordsText (count : Nat) : String := s!"{count} word{if count == 1 then "" else "s"}"
+
+/-- The hits of one paragraph. -/
+private def shortIn (para : Para) : List Hit :=
+  match para.sentenceWords with
+  | [only] =>
+    if only.hasEnd && only.isShort then
+      [{ para := para.block.id, span := only.span
+         why := s!"a paragraph of one sentence with {wordsText only.length}"
+         severity := some .ban }]
+    else []
+  | sentences => sentences.filterMap fun sentence =>
+      if sentence.hasEnd && 0 < sentence.length && sentence.length ≤ effectLimit then
+        some { para := para.block.id, span := sentence.span
+               why := s!"a sentence of {wordsText sentence.length}" }
+      else none
+
+/--
+The hits of short sentences for effect.
+
+A sentence of at most `effectLimit` words in a paragraph of more than one
+sentence is a hit with the reaction of the rule. A paragraph of one sentence
+with at most `Sentence.shortLimit` words is a hit with a ban. A sentence ends
+in an end mark here: a title is not a sentence.
+-/
+def shortSentences (doc : Doc) : List Hit := doc.paras.flatMap shortIn
 
 /-! ## Sentences or paragraphs that open with ordinals -/
 

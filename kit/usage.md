@@ -50,6 +50,8 @@ Some rules read sentences, for example `STY-S04` (three sentences in a row with 
 
 Some rules have a budget: for example, 2 em dashes for each document. Such a rule gives a finding only for each hit over the budget, and the message says which hit this is.
 
+A rule can have two reactions. `STY-P01` gives a warning for a short sentence over its budget, and an error for a paragraph of one short sentence.
+
 ## Decisions about findings
 
 For each finding, in this order:

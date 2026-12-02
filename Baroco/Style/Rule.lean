@@ -119,6 +119,10 @@ structure Hit where
   span : Span
   /-- The class or the pattern that the words match. -/
   why : String
+  /-- The reaction to this hit, when it is not the reaction of the rule: some rules have a
+  second reaction for the hits of one kind. The budget of the rule does not count such a
+  hit. -/
+  severity : Option Severity := none
   deriving DecidableEq, Repr
 
 /-- Put `item` into a list that is in the order of `before`: after each item that is before
@@ -179,22 +183,41 @@ def Rule.finding (rule : Rule) (over : Option (Nat × Nat × Budget)) (hit : Hit
       s!" This is hit {number} of {total}; the budget is {budget.describe}."
     | none => ""
   { check := rule.id
-    severity := rule.severity.toReport
+    severity := (hit.severity.getD rule.severity).toReport
     place := some { para := hit.para, span := hit.span }
     message := s!"{rule.title} ({hit.why}).{counted}"
     evidence := [("rule", .text rule.title), ("why", .text hit.why)] ++
       (over.map fun (_, _, budget) => ("budget", Datum.text budget.describe)).toList
     repairs := rule.repairs }
 
-/-- The findings of one rule in a document. A rule with a budget gives a finding for each hit
-over the budget: the hits after the first hits of the text that the budget permits. -/
+/-- The findings for some hits of a rule with a budget that permits `allowed` of the `total`
+hits that the budget counts. `seen` is the number of counted hits before these hits. -/
+private def overBudget (rule : Rule) (budget : Budget) (allowed total : Nat) :
+    Nat → List Hit → List Finding
+  | _, [] => []
+  | seen, hit :: rest =>
+    if hit.severity.isSome then
+      rule.finding none hit :: overBudget rule budget allowed total seen rest
+    else
+      let number := seen + 1
+      (if number > allowed then [rule.finding (some (number, total, budget)) hit] else []) ++
+        overBudget rule budget allowed total number rest
+
+/--
+The findings of one rule in a document.
+
+A rule with a budget gives a finding for each hit over the budget: the hits
+after the first hits of the text that the budget permits. The budget counts
+only the hits with the reaction of the rule. A hit with a severity of its own
+is always a finding.
+-/
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let hits := rule.hits doc
   match rule.budget with
   | none => hits.map (rule.finding none)
   | some budget =>
-    (hits.zipIdx.drop (budget.allowed doc.wordCount)).map fun (hit, index) =>
-      rule.finding (some (index + 1, hits.length, budget)) hit
+    overBudget rule budget (budget.allowed doc.wordCount)
+      (hits.filter (·.severity.isNone)).length 0 hits
 
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/
@@ -239,15 +262,23 @@ def mergeSettings (earlier later : Settings) : Settings :=
 def isOff (settings : Settings) (id : String) : Bool :=
   ((settings.lookup id).bind (·.off)).getD false
 
+/-- The rule with the severity `chosen` for each hit. A hit that had a severity of its own
+keeps one, so the budget still does not count it. -/
+private def withSeverity (rule : Rule) (chosen : Severity) : Rule :=
+  { rule with
+    severity := chosen
+    detect := fun doc => (rule.detect doc).map fun hit =>
+      { hit with severity := hit.severity.map fun _ => chosen } }
+
 /-- The rules with the settings applied: a rule that is off is not in the result, and the
-other rules have the severity and the budget of their setting. -/
+other rules have the severity and the budget of their setting. A severity of the owner is
+the severity of each finding of the rule. -/
 def configure (rules : List Rule) (settings : Settings) : List Rule :=
   (rules.filter fun rule => !isOff settings rule.id).map fun rule =>
     match settings.lookup rule.id with
     | some setting =>
-      { rule with
-        severity := setting.severity.getD rule.severity
-        budget := setting.budget <|> rule.budget }
+      let graded := (setting.severity.map (withSeverity rule)).getD rule
+      { graded with budget := setting.budget <|> rule.budget }
     | none => rule
 
 end Baroco.Style

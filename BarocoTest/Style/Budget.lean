@@ -101,10 +101,49 @@ def settings : Settings :=
 #guard (Pack.styF01.severity, Pack.styF01.budget) = (.ban, some (.count 2))
 #guard (Style.rules.map (·.id)) =
   ["STY-W01", "STY-W02", "STY-W03", "STY-W04", "STY-W05", "STY-W06", "STY-W07", "STY-W08",
-   "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P03", "STY-T01", "STY-T02",
+   "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-P01", "STY-P03", "STY-T01",
+   "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T09", "STY-T10", "STY-C01", "STY-F01"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
+
+/-! ## A hit with a severity of its own -/
+
+/-- A rule that warns for each `x`, and that bans the first `x` of a text. The budget
+permits `limit` hits. -/
+def twoReactions (limit : Nat) : Rule :=
+  { id := "STY-P01", title := "Two reactions", needs := [.words], severity := .warn,
+    repairs := [], budget := some (.count limit)
+    detect := fun doc => (lexical "stock" doc).zipIdx.map fun (hit, index) =>
+      if index == 0 then { hit with severity := some .ban } else hit }
+
+/-- The severity, the first word and the message of each finding of a rule in a text. -/
+def reactions (rule : Rule) (text : String) : List (Report.Severity × Nat × String) :=
+  (rule.findings (doc text)).map fun finding =>
+    (finding.severity, (finding.place.map (·.span.start)).getD 0, finding.message)
+
+-- The hit with a severity of its own is a finding with that severity. The budget does not
+-- count it: the other three hits are the hits 1 to 3.
+#guard reactions (twoReactions 1) "x x x x" =
+  [(.error, 0, "Two reactions (class stock)."),
+   (.warn, 2, "Two reactions (class stock). This is hit 2 of 3; the budget is 1 for each document."),
+   (.warn, 3, "Two reactions (class stock). This is hit 3 of 3; the budget is 1 for each document.")]
+#guard (reactions (twoReactions 3) "x x x x").map (·.1) = [.error]
+-- Its finding has no budget in its evidence.
+#guard ((twoReactions 1).findings (doc "x x")).map (·.evidence.length) = [2]
+#guard ((twoReactions 0).findings (doc "x x")).map (·.evidence.length) = [2, 3]
+
+/-- The rule `twoReactions` after the settings `setting`. -/
+def configured (setting : Setting) : Rule :=
+  ((configure [twoReactions 1] [("STY-P01", setting)]).head?).getD (twoReactions 1)
+
+-- A severity of the owner is the severity of each finding of the rule. The budget still
+-- does not count the hit that had a severity of its own.
+#guard (reactions (configured { severity := some .note }) "x x x x").map (fun (severity, start, _) =>
+    (severity, start)) = [(.note, 0), (.note, 2), (.note, 3)]
+-- With no severity of the owner, each hit keeps its reaction.
+#guard (reactions (configured { budget := some (.count 2) }) "x x x x").map (fun (severity, start, _) =>
+    (severity, start)) = [(.error, 0), (.warn, 3)]
 
 /-! ## The kernel evaluates a rule with a budget -/
 

@@ -1,8 +1,32 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 6 findings from 24 rules.\nF-0001 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0002 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0003 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0004 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0005 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nF-0006 STY-W03 error p02 [1, 2) \"café\": Grand noun (class grand-noun).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Style: 8 findings from 25 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0003 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0004 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0005 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0006 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nF-0007 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0008 STY-W03 error p02 [1, 2) \"café\": Grand noun (class grand-noun).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
   "findings": [
     {
+      "key": "01379defeba49448",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "It doesn't follow.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
       "key": "bb44c71aac73054f",
       "check": "STY-W08",
       "severity": "warn",
@@ -25,7 +49,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
     },
     {
       "key": "e69db2143b3ea275",
@@ -49,7 +73,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0003"
     },
     {
       "key": "f8800a2514509568",
@@ -73,7 +97,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0004"
     },
     {
       "key": "a123e8dab99e3d6c",
@@ -97,7 +121,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0005"
     },
     {
       "key": "1caef01641af37c6",
@@ -121,7 +145,31 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0005"
+      "id": "F-0006"
+    },
+    {
+      "key": "0c34f785bb0ebbe7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Naïve café — 3.14!",
+      "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 3 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
     },
     {
       "key": "9cbcf855c3a61968",
@@ -145,11 +193,35 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0006"
+      "id": "F-0008"
     }
   ],
-  "findings_total": 6,
+  "findings_total": 8,
   "append": [
+    {
+      "key": "01379defeba49448",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "It doesn't follow.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
     {
       "key": "bb44c71aac73054f",
       "check": "STY-W08",
@@ -173,7 +245,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
     },
     {
       "key": "e69db2143b3ea275",
@@ -197,7 +269,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0003"
     },
     {
       "key": "f8800a2514509568",
@@ -221,7 +293,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0004"
     },
     {
       "key": "a123e8dab99e3d6c",
@@ -245,7 +317,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0005"
     },
     {
       "key": "1caef01641af37c6",
@@ -269,7 +341,31 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0005"
+      "id": "F-0006"
+    },
+    {
+      "key": "0c34f785bb0ebbe7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Naïve café — 3.14!",
+      "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 3 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
     },
     {
       "key": "9cbcf855c3a61968",
@@ -293,7 +389,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0006"
+      "id": "F-0008"
     }
   ],
   "rules": [
@@ -397,6 +493,19 @@
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-P03",

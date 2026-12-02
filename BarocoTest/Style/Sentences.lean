@@ -145,13 +145,55 @@ def sentencesOf (text : String) : List Sentence :=
 -- No hit: the ordinal is not the first word.
 #guard spans ordinalRuns "The first is red. The second is blue. The third is green." = []
 
+/-! ## STY-P01: short sentences, and a short paragraph of one sentence -/
+
+-- Hits: a sentence of at most 4 words, in a paragraph of more than one sentence.
+#guard spans shortSentences "It rained for the whole day. We stayed. The old roof leaked again." =
+  [("p01", 7, 10)]
+#guard spans shortSentences "We all stayed inside. It rained for the whole day. Why?" =
+  [("p01", 0, 5), ("p01", 12, 14)]
+#guard reasons shortSentences "We all stayed inside. It rained for the whole day. Why?" =
+  ["a sentence of 4 words", "a sentence of 1 word"]
+-- Hits: a paragraph of one sentence with at most 8 words. Its reaction is a ban.
+#guard spans shortSentences "It rained for the whole day, and we stayed.\n\nThen it stopped." =
+  [("p02", 0, 4)]
+#guard spans shortSentences "One two three four five six seven eight." = [("p01", 0, 9)]
+#guard ((shortSentences (doc "No.\n\nWe all stayed. It rained.")).map fun hit =>
+    (hit.para.toString, hit.why, hit.severity)) =
+  [("p01", "a paragraph of one sentence with 1 word", some .ban),
+   ("p02", "a sentence of 3 words", none), ("p02", "a sentence of 2 words", none)]
+
+-- No hit: a sentence of 5 words; a paragraph of one sentence with 9 words.
+#guard spans shortSentences "We all stayed inside today. It rained for the whole day." = []
+#guard spans shortSentences "One two three four five six seven eight nine." = []
+-- No hit: words with no end mark are not a sentence here, as in a title.
+#guard spans shortSentences "A Title Of Four" = []
+#guard spans shortSentences "It rained for the whole day. We stayed" = []
+#guard spans shortSentences "" = []
+
+/-- The findings of `STY-P01` in a text: the severity, the first word and the message. -/
+def shortFindings (text : String) : List (Report.Severity × String × Nat × String) :=
+  (Pack.styP01.findings (doc text)).map fun finding =>
+    (finding.severity, (finding.place.map (·.para.toString)).getD "",
+     (finding.place.map (·.span.start)).getD 0, finding.message)
+
+-- The budget permits one short sentence in a text of at most 300 words. The short paragraph
+-- is a ban, and the budget does not count it.
+#guard shortFindings "It rained for the whole day. We stayed. The roof leaked. So what?\n\nNo." =
+  [(.warn, "p01", 10, "Short sentence for effect (a sentence of 3 words). " ++
+      "This is hit 2 of 3; the budget is 1 for each 300 words."),
+   (.warn, "p01", 14, "Short sentence for effect (a sentence of 2 words). " ++
+      "This is hit 3 of 3; the budget is 1 for each 300 words."),
+   (.error, "p02", 0, "Short sentence for effect (a paragraph of one sentence with 1 word).")]
+
 /-! ## The rules -/
 
-#guard [Pack.styS02, Pack.styS03, Pack.styS04, Pack.styS05, Pack.styP03].map (fun rule =>
-    (rule.id, rule.severity, rule.needs, rule.refines)) =
+#guard [Pack.styS02, Pack.styS03, Pack.styS04, Pack.styS05, Pack.styP01, Pack.styP03].map
+    (fun rule => (rule.id, rule.severity, rule.needs, rule.refines)) =
   [("STY-S02", .ban, [.words], [.syntax]), ("STY-S03", .ban, [.words], [.syntax, .reading]),
    ("STY-S04", .ban, [.words], [.syntax]), ("STY-S05", .warn, [.words], [.syntax]),
-   ("STY-P03", .warn, [.words], [.syntax])]
+   ("STY-P01", .warn, [.words], [.syntax]), ("STY-P03", .warn, [.words], [.syntax])]
+#guard Pack.styP01.budget = some (.rate 1 300)
 
 /-! ## The kernel evaluates the detectors -/
 
@@ -166,5 +208,7 @@ example : (answered sample).map (·.span) = [⟨6, 14⟩] := by decide +kernel
 example : (repeatedOpenings sample).length = 0 := by decide +kernel
 example : (semicolonChains sample).map (·.span) = [⟨6, 12⟩] := by decide +kernel
 example : (ordinalRuns sample).map (·.span) = [⟨14, 23⟩] := by decide +kernel
+example : (shortSentences sample).map (·.span) =
+    [⟨0, 3⟩, ⟨3, 6⟩, ⟨6, 12⟩, ⟨12, 14⟩, ⟨14, 17⟩, ⟨17, 20⟩, ⟨20, 23⟩] := by decide +kernel
 
 end BarocoTest.Style.Sentences

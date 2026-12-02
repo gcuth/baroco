@@ -1,0 +1,89 @@
+{
+  "rule": "STY-P01",
+  "cases": [
+    {
+      "name": "a second short sentence",
+      "text": "It rained for the whole day. We stayed. The old roof leaked again. So what?",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            19
+          ],
+          "quote": "So what?"
+        }
+      ]
+    },
+    {
+      "name": "three short sentences",
+      "text": "We stayed. It rained. We slept. The old roof leaked again that night.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "It rained."
+        },
+        {
+          "para": "p01",
+          "span": [
+            6,
+            9
+          ],
+          "quote": "We slept."
+        }
+      ]
+    },
+    {
+      "name": "a paragraph of one short sentence",
+      "text": "It rained for the whole day, and we stayed.\n\nThen it stopped.",
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Then it stopped."
+        }
+      ]
+    },
+    {
+      "name": "a paragraph of one word",
+      "text": "No.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            2
+          ],
+          "quote": "No."
+        }
+      ]
+    },
+    {
+      "name": "one short sentence in a text",
+      "text": "It rained for the whole day. We stayed. The old roof leaked again.",
+      "hits": []
+    },
+    {
+      "name": "sentences of five words or more",
+      "text": "We all stayed inside today. It rained for the whole day.",
+      "hits": []
+    },
+    {
+      "name": "a paragraph of one sentence with nine words",
+      "text": "One two three four five six seven eight nine.",
+      "hits": []
+    },
+    {
+      "name": "a title with no end mark",
+      "text": "A Title Of Four",
+      "hits": []
+    }
+  ]
+}

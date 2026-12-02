@@ -7,6 +7,19 @@ import pytest
 from tests import oracle
 
 CASES = oracle.cases()
+STOCK = "STY-W02"
+
+
+def of_check(response: oracle.Json, *checks: str) -> list[oracle.Json]:
+    """Return the findings of some checks in a response, in the order of the response."""
+    return [item for item in response["findings"] if item["check"] in checks]
+
+
+def not_of_check(response: oracle.Json, check: str) -> list[oracle.Json]:
+    """Return the findings of a response without those of one check."""
+    return [item for item in response["findings"] if item["check"] != check]
+
+
 PARAMETERS = [pytest.param(key, id="/".join(key)) for key in sorted(CASES)]
 
 
@@ -55,19 +68,20 @@ def test_oracle_numbers_the_words_of_a_contraction() -> None:
 def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
     """A finding of the log keeps its id and its last decision; only a new finding is appended."""
     _, response = CASES["style_check", "log-keeps-ids-and-states"]
-    assert [(item["id"], item["quote"], item["status"]) for item in response["findings"]] == [
-        ("F-0001", "follow", "open"),
-        ("F-0003", "Naïve", "open"),
-        ("F-0002", "café", "waived"),
+    assert [oracle.FOLLOW, oracle.CAFE, oracle.LAST_ID] == ["F-0002", "F-0004", "F-0004"]
+    assert [(item["id"], item["quote"], item["status"]) for item in of_check(response, STOCK)] == [
+        (oracle.FOLLOW, "follow", "open"),
+        ("F-0005", "Naïve", "open"),
+        (oracle.CAFE, "café", "waived"),
     ]
-    assert [item["id"] for item in response["append"]] == ["F-0003"]
-    assert response["text"].startswith("Style: 3 findings from 24 rules; 2 open.")
+    assert [item["id"] for item in response["append"]] == ["F-0005"]
+    assert response["text"].startswith("Style: 5 findings from 25 rules; 4 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
     """A multiword member gives one finding over its words; a tagged member gives none."""
     _, response = CASES["style_check", "multiword-and-tagged-members"]
-    assert [(item["span"], item["quote"]) for item in response["findings"]] == [
+    assert [(item["span"], item["quote"]) for item in of_check(response, STOCK)] == [
         ([0, 3], "It doesn't"),
         ([0, 1], "Naïve"),
     ]
@@ -80,7 +94,7 @@ def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
 def test_oracle_drops_members_and_lists_the_drops() -> None:
     """A dropped member gives no finding, also when a later document adds it again."""
     _, checked = CASES["style_check", "dropped-members"]
-    assert [item["quote"] for item in checked["findings"]] == ["follow", "Naïve"]
+    assert [item["quote"] for item in of_check(checked, STOCK)] == ["follow", "Naïve"]
     _, response = CASES["report", "lexicon-drops-json"]
     assert response["report"]["drops"] == [
         {"cls": "stock", "member": "café"},
@@ -96,20 +110,25 @@ def test_oracle_drops_members_and_lists_the_drops() -> None:
 def test_oracle_applies_the_settings_of_the_owner() -> None:
     """A setting changes the severity and the budget of a rule, or turns the rule off."""
     _, response = CASES["style_check", "settings-of-the-owner"]
-    assert [(item["quote"], item["severity"]) for item in response["findings"]] == [
+    assert [(item["quote"], item["severity"]) for item in of_check(response, STOCK)] == [
         ("Naïve", "note"),
         ("café", "note"),
     ]
-    assert response["findings"][0]["message"].endswith(
+    assert of_check(response, STOCK)[0]["message"].endswith(
         "This is hit 2 of 3; the budget is 1 for each document."
     )
-    changed = {"STY-W02": ("note", "run"), "STY-W08": ("warn", "off"), "STY-F01": ("warn", "run")}
+    changed = {
+        "STY-W02": ("note", "run"),
+        "STY-W08": ("warn", "off"),
+        "STY-F01": ("warn", "run"),
+        "STY-P01": ("note", "run"),
+    }
     assert [(rule["id"], rule["severity"], rule["status"]) for rule in response["rules"]] == [
         (rule["id"], *changed.get(rule["id"], (rule["severity"], "run")))
         for rule in oracle.catalogue()
     ]
     assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 2 findings from 23 rules."
+    assert response["text"].splitlines()[0] == "Style: 4 findings from 24 rules."
     assert "Off: STY-W08." in response["text"].splitlines()
 
 
@@ -117,11 +136,13 @@ def test_oracle_orders_the_findings_of_several_rules() -> None:
     """Findings are in text order; at one word, by the end of the span and then by the rule."""
     _, response = CASES["style_check", "several-rules-in-text-order"]
     assert [(item["check"], item["para"], item["span"]) for item in response["findings"]] == [
+        ("STY-P01", "p01", [0, 5]),
         ("STY-W08", "p01", [1, 2]),
         ("STY-W02", "p01", [3, 4]),
         ("STY-W03", "p02", [0, 1]),
         ("STY-W07", "p02", [0, 1]),
         ("STY-W02", "p02", [0, 2]),
+        ("STY-P01", "p02", [0, 5]),
         ("STY-W03", "p02", [1, 2]),
     ]
     _, exempt = CASES["style_check", "technical-use-is-exempt"]
@@ -139,7 +160,7 @@ def test_oracle_compares_a_form_by_its_key() -> None:
     assert oracle.key("ÉCOLE") == "École"
     assert oracle.key("\u2019") == "\u2019"
     _, response = CASES["doc_open", "forms-match-by-key"]
-    assert [(item["check"], item["quote"]) for item in response["findings"]] == [
+    assert [(item["check"], item["quote"]) for item in not_of_check(response, "STY-P01")] == [
         ("STY-T01", "Here\u2019s the thing"),
         ("STY-T09", "cutting\u2011edge"),
     ]
@@ -155,12 +176,9 @@ def test_fixture_files_show_the_characters_that_look_like_others() -> None:
 def test_oracle_counts_the_hits_of_a_rule_in_text_order() -> None:
     """A budget permits the first hits of the text, not the hits of the first class of a rule."""
     _, response = CASES["style_check", "budget-counts-hits-in-text-order"]
-    assert [(item["quote"], item["evidence"]["why"]) for item in response["findings"]] == [
-        ("Naïve", "class hype")
-    ]
-    assert response["findings"][0]["message"].endswith(
-        "This is hit 2 of 2; the budget is 1 for each document."
-    )
+    hits = of_check(response, "STY-T09")
+    assert [(item["quote"], item["evidence"]["why"]) for item in hits] == [("Naïve", "class hype")]
+    assert hits[0]["message"].endswith("This is hit 2 of 2; the budget is 1 for each document.")
 
 
 def test_oracle_finds_the_patterns_of_words() -> None:
@@ -183,7 +201,7 @@ def test_oracle_finds_the_patterns_of_words() -> None:
     assert response["text"].splitlines()[-2:] == [
         (
             "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, "
-            "STY-P03, STY-T06."
+            "STY-P01, STY-P03, STY-T06."
         ),
         "Run without the layer reading: STY-S03, STY-T05.",
     ]
@@ -192,18 +210,48 @@ def test_oracle_finds_the_patterns_of_words() -> None:
 def test_oracle_finds_the_patterns_of_sentences() -> None:
     """Each rule that reads sentences gives its hit, and a long quote has its short form."""
     _, response = CASES["doc_open", "sentences"]
-    assert [(item["check"], item["para"], item["span"]) for item in response["findings"]] == [
+    others = not_of_check(response, "STY-P01")
+    assert [(item["check"], item["para"], item["span"]) for item in others] == [
         ("STY-S02", "p01", [0, 12]),
         ("STY-S03", "p01", [12, 21]),
         ("STY-S04", "p02", [0, 12]),
         ("STY-S05", "p02", [12, 21]),
         ("STY-P03", "p03", [0, 15]),
     ]
-    assert response["findings"][1]["quote"] == "Why does this matter? Because it does."
+    assert others[1]["quote"] == "Why does this matter? Because it does."
     assert (
-        'F-0005 STY-P03 warn p03 [0, 15) "First, we plan. Second ... we test.": '
+        f'{others[4]["id"]} STY-P03 warn p03 [0, 15) "First, we plan. Second ... we test.": '
         "List written as prose (3 sentences open with an ordinal)."
     ) in response["text"].splitlines()
+
+
+def test_oracle_gives_short_sentences_two_reactions() -> None:
+    """A short sentence over the budget is a warning; a short paragraph of one sentence is a ban."""
+    _, response = CASES["doc_open", "sentences"]
+    short = of_check(response, "STY-P01")
+    assert {item["severity"] for item in short} == {"warn"}
+    assert short[0]["quote"] == "Not a feature."
+    assert short[0]["message"] == (
+        "Short sentence for effect (a sentence of 3 words). "
+        "This is hit 2 of 11; the budget is 1 for each 300 words."
+    )
+    _, two = CASES["style_check", "findings"]
+    assert [
+        (item["quote"], item["severity"], item["message"]) for item in of_check(two, "STY-P01")
+    ] == [
+        (
+            "It doesn't follow.",
+            "error",
+            "Short sentence for effect (a paragraph of one sentence with 4 words).",
+        ),
+        (
+            "Naïve café — 3.14!",
+            "error",
+            "Short sentence for effect (a paragraph of one sentence with 3 words).",
+        ),
+    ]
+    _, owner = CASES["style_check", "settings-of-the-owner"]
+    assert [item["severity"] for item in of_check(owner, "STY-P01")] == ["note", "note"]
 
 
 def test_oracle_splits_sentences_and_finds_runs() -> None:

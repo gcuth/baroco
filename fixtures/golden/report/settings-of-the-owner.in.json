@@ -57,6 +57,9 @@
             "per": 500
           },
           "severity": "warn"
+        },
+        "STY-P01": {
+          "severity": "note"
         }
       }
     }

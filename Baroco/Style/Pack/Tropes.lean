@@ -99,6 +99,14 @@ def styS05 : Rule :=
 def styS06 : Rule :=
   banned "STY-S06" "Filler transition" "Start with the claim itself." (lexical "throat")
 
+/-- `STY-P01`: short sentences for effect. A short sentence is a warning, and the budget
+permits 1 for each 300 words. A short paragraph of one sentence is a ban, and the budget
+does not count it. -/
+def styP01 : Rule :=
+  onSentences { warned "STY-P01" "Short sentence for effect"
+                  "Join the sentence to the sentence before it or after it." shortSentences
+                with budget := some (.rate 1 300) }
+
 /-- `STY-P03`: list written as prose. -/
 def styP03 : Rule :=
   onSentences <| warned "STY-P03" "List written as prose"
@@ -151,7 +159,7 @@ def styC01 : Rule :=
 /-- The rules of the pack `tropes`, in the order of the specification, appendix A. -/
 def tropes : List Rule :=
   [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03, styS04,
-   styS05, styS06, styP03, styT01, styT02, styT03, styT04, styT05, styT06, styT09, styT10,
+   styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04, styT05, styT06, styT09, styT10,
    styC01]
 
 end Baroco.Style.Pack

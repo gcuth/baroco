@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "unknown-finding",
-    "message": "There is no finding \"F-0009\". The findings have the ids F-0001 to F-0002."
+    "message": "There is no finding \"F-0009\". The findings have the ids F-0001 to F-0004."
   }
 }
