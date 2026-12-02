@@ -21,6 +21,15 @@ lake lint     # run the Lean linters
 
 A build fails on each compiler warning and each linter warning.
 
+## Checks
+
+```sh
+scripts/forbidden.sh        # search the sources for forbidden constructs
+scripts/forbidden.test.sh   # test that search against fixtures/forbidden
+```
+
+The checking path is every Lean file under `Baroco/` outside `Baroco/Wire/`. It must not contain `partial` definitions, `unsafe`, `implemented_by` or `extern`. No file can contain `sorry`, `native_decide` or an `axiom` declaration. Do not write these words in comments: the search reads text, not syntax.
+
 ## Versions
 
 `lakefile.toml` holds the version. To change it, run `scripts/bump.sh <major.minor.patch>`. Each version has a Git tag `v<version>`.
