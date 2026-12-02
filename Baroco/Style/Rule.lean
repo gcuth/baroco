@@ -356,14 +356,18 @@ private def isBefore (first second : Finding) : Bool :=
   (span first).isBefore (span second) ||
   (span first == span second && first.check < second.check)
 
-/-- The findings of some rules in a document. The findings in words are first, in text order:
-by paragraph, then by the first word, then by the word after the last word, then by the
-check id. The findings about the document as a whole are last, in the order of the rules. -/
+/-- The findings in words among `found`, in text order: by paragraph, then by the first word,
+then by the word after the last word, then by the check id. Two findings with one place and
+one check keep their order. -/
+def placedInOrder (doc : Doc) (found : List Finding) : List Finding :=
+  doc.paras.flatMap fun para =>
+    sortBy isBefore (found.filter fun finding => finding.place.any (·.para == para.block.id))
+
+/-- The findings of some rules in a document. The findings in words are first, in text
+order. The findings about the document as a whole are last, in the order of the rules. -/
 def findings (rules : List Rule) (doc : Doc) : List Finding :=
   let all := rules.flatMap (·.findings doc)
-  (doc.paras.flatMap fun para =>
-    sortBy isBefore (all.filter fun finding => finding.place.any (·.para == para.block.id))) ++
-  all.filter (·.place.isNone)
+  placedInOrder doc all ++ all.filter (·.place.isNone)
 
 /-- What the owner changes for one rule. A field with no value keeps what the rule has. -/
 structure Setting where

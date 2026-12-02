@@ -429,7 +429,10 @@ def finding_tools(context: Context) -> list[Tool]:
 
         The result has the findings, each with the words that it points at,
         and the list of rules. A rule that did not run names the layer that it
-        needs. The result lists 30 findings at most and counts all of them.
+        needs. The rules read the syntax annotations of the document, where a
+        reader gave them: the result names the annotation in force for each
+        paragraph, and it has the warnings and the notes of each annotation.
+        The result lists 30 findings at most and counts all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
@@ -444,6 +447,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 **store.load_version(workspace, doc),
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
                 "packs": packs,
                 "paras": paras,
             }
@@ -510,6 +514,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 **store.load_version(workspace, doc),
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,

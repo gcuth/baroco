@@ -37,10 +37,10 @@ def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
 
 /-! ## Rules that run and rules that do not run -/
 
-#guard missingLayer Pack.styW02 = none
-#guard missingLayer needsSyntax = some .syntax
+#guard (run "a").missingLayer Pack.styW02 = none
+#guard (run "a").missingLayer needsSyntax = some .syntax
 -- The Markdown structure is a layer of each document.
-#guard missingLayer Pack.styF02 = none && presentLayers = [.words, .markdown]
+#guard (run "a").missingLayer Pack.styF02 = none && (run "a").present = [.words, .markdown]
 #guard (run "a").ran.map (·.id) = ["STY-W02"]
 
 #guard ((run "a").ruleJson "test" Pack.styW02).compress =
@@ -100,6 +100,113 @@ def settings : Settings :=
    "Not run, because the layer syntax is absent: STY-S10, STY-S11.",
    "Run without the layer syntax: STY-W04.",
    "Run without the layer reading: STY-W04, STY-T05."]
+
+/-! ## The syntax layer -/
+
+/-- A current annotation of a block by the reader `reader`: the words of the block in one
+sentence, with no tree, and with one note of the validation at the first word. -/
+def current (reader : String) (block : Block) : Current :=
+  { reader, block
+    rows := block.words.map fun word =>
+      { word := word.index, sentence := 0, form := word.form, lemma := word.form, upos := .x,
+        features := [], head := none, relation := .root }
+    remarks := [{ check := "SYN-LONG", severity := .note, message := "Long.", readers := [reader]
+                  place := some ⟨block.id, ⟨0, 1⟩⟩ }] }
+
+/-- The rules of the tests of the syntax layer: a lexical rule, a rule that reads the
+sentences, a rule that needs the layer, and a rule whose refinement is not in this build.
+The last two rules give no hit. -/
+def layered : List Rule :=
+  [Pack.styW02, Pack.styS04, needsSyntax, { refined with detect := fun _ => [] }]
+
+/-- A style check of a text of two paragraphs, `An ox. An ox. An ox.` and `Be so.`, where
+each of the readers `readers` gave an annotation of the paragraphs with their numbers. The
+layer is in the order of the names of the readers. -/
+def annotated (readers : List (String × List Nat)) : StyleRun :=
+  let blocks := segment "An ox. An ox. An ox.\n\nBe so.".toList
+  let layer := (readers.mergeSort fun first second => first.1 ≤ second.1).flatMap
+    fun (reader, paras) =>
+      (blocks.filter fun block => paras.contains block.id.number).map (current reader)
+  { packs := [{ name := "test", rules := layered }], settings := [], log := Log.empty, layer
+    doc := Doc.of blocks { classes := [("stock", ["ox"])] } (parsesOf layer) }
+
+/-- The check, the paragraph and the readers of each current finding of a style check. -/
+def found (checked : StyleRun) : List (String × Option String × List String) :=
+  checked.entries.map fun entry =>
+    (entry.finding.check, entry.finding.place.map (·.para.toString), entry.finding.readers)
+
+-- With no annotation, the rule that needs the layer does not run, and the provisional
+-- sentences give three sentences with the same first two words.
+#guard (annotated []).present = [.words, .markdown] && (annotated []).gaps.length = 2
+#guard (annotated []).stateOf needsSyntax = .notRun .syntax
+#guard (annotated []).stateOf Pack.styS04 = .ran [.syntax]
+#guard ((found (annotated [])).map (·.1)) = ["STY-S04", "STY-W02", "STY-W02", "STY-W02"]
+#guard (annotated []).inForce = []
+
+-- With an annotation of each paragraph, the layer is present for each rule that reads it.
+-- The annotation gives the first paragraph as one sentence, so the rule of the sentences has
+-- no hit. The note of each annotation is a current finding.
+#guard (annotated [("s1", [1, 2])]).present = [.words, .syntax, .markdown]
+#guard (annotated [("s1", [1, 2])]).gaps = []
+#guard (annotated [("s1", [1, 2])]).stateOf needsSyntax = .ran []
+#guard (annotated [("s1", [1, 2])]).stateOf Pack.styS04 = .ran []
+#guard (annotated [("s1", [1, 2])]).stateOf refined = .ran [.syntax, .reading]
+#guard found (annotated [("s1", [1, 2])]) =
+  [("SYN-LONG", some "p01", ["s1"]), ("STY-W02", some "p01", []), ("STY-W02", some "p01", []),
+   ("STY-W02", some "p01", []), ("SYN-LONG", some "p02", ["s1"])]
+#guard (annotated [("s1", [1, 2])]).inForce.map (fun (para, reader) => (para.toString, reader)) =
+  [("p01", "s1"), ("p02", "s1")]
+
+-- With an annotation of one paragraph of two, a rule that reads the layer ran without it for
+-- the other paragraph.
+#guard (annotated [("s1", [2])]).gaps.map (·.toString) = ["p01"]
+#guard (annotated [("s1", [2])]).stateOf needsSyntax = .ran [.syntax]
+#guard (annotated [("s1", [2])]).stateOf Pack.styS04 = .ran [.syntax]
+#guard (found (annotated [("s1", [2])])).filter (·.1 == "STY-S04") = [("STY-S04", some "p01", [])]
+
+-- The annotation in force for a paragraph is that of the first reader in the order of the
+-- names. The notes of each current annotation are findings.
+#guard (annotated [("s1", [1, 2]), ("parser", [2])]).inForce.map
+    (fun (para, reader) => (para.toString, reader)) = [("p01", "s1"), ("p02", "parser")]
+#guard (found (annotated [("parser", [2]), ("s1", [1, 2])])).filter (·.1 == "SYN-LONG") =
+  [("SYN-LONG", some "p01", ["s1"]), ("SYN-LONG", some "p02", ["parser"]),
+   ("SYN-LONG", some "p02", ["s1"])]
+
+-- The lines of text count the findings of the annotations, name the annotations in force,
+-- and say which rules ran without the layer and for which paragraphs.
+#guard (annotated [("s1", [1, 2])]).lines =
+  ["Syntax: 2 findings.",
+   "Style: 3 findings from 4 rules.",
+   "F-0001 SYN-LONG note p01 [0, 1) \"An\": Long.",
+   "F-0002 STY-W02 error p01 [1, 2) \"ox\": Stock vocabulary (class stock).",
+   "F-0003 STY-W02 error p01 [4, 5) \"ox\": Stock vocabulary (class stock).",
+   "F-0004 STY-W02 error p01 [7, 8) \"ox\": Stock vocabulary (class stock).",
+   "F-0005 SYN-LONG note p02 [0, 1) \"Be\": Long.",
+   "Syntax in force: s1 for p01, p02.",
+   "Run without the layer syntax: STY-W04.",
+   "Run without the layer reading: STY-W04."]
+#guard ((annotated [("s1", [2]), ("parser", [2])]).lines.filter fun line =>
+    line.startsWith "Syntax" || line.startsWith "Run without the layer syntax") =
+  ["Syntax: 2 findings.",
+   "Syntax in force: parser for p02.",
+   "Run without the layer syntax: STY-W04.",
+   "Run without the layer syntax for p01: STY-S04, STY-S10."]
+#guard ((annotated []).lines.filter fun line =>
+    line.startsWith "Syntax" || line.startsWith "Run without the layer syntax") =
+  ["Run without the layer syntax: STY-S04, STY-W04."]
+
+-- The lines of a report about the syntax layer.
+#guard (annotated []).syntaxLines = ["No syntax annotation is in force."]
+#guard (annotated [("s1", [1, 2])]).syntaxLines = ["Syntax in force: s1 for p01, p02."]
+#guard (annotated [("s1", [2])]).syntaxLines =
+  ["Syntax in force: s1 for p02.", "No syntax annotation is in force for p01."]
+
+-- The fields of a response name the annotation in force for each paragraph.
+#guard ((Json.mkObj (annotated [("s1", [1]), ("parser", [2])]).fields).getObjVal? "in_force").toOption.map
+    (·.compress) =
+  some "[{\"para\":\"p01\",\"reader\":\"s1\"},{\"para\":\"p02\",\"reader\":\"parser\"}]"
+#guard ((Json.mkObj (annotated []).fields).getObjVal? "in_force").toOption.map (·.compress) =
+  some "[]"
 
 /-! ## The lines of text -/
 

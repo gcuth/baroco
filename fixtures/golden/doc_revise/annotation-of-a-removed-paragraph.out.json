@@ -30,7 +30,7 @@
     }
   ],
   "stale": [],
-  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nStyle: 1 finding from 35 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 35 rules.\nF-0004 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -107,7 +107,7 @@
   },
   "findings": [
     {
-      "key": "414540f89be11600",
+      "key": "d0ad60d74bb2aab3",
       "check": "STY-P01",
       "severity": "error",
       "para": "p02",
@@ -124,15 +124,44 @@
       "repairs": [
         "Join the sentence to the sentence before it or after it."
       ],
-      "readers": [],
+      "readers": [
+        "parser"
+      ],
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0004"
     }
   ],
   "findings_total": 1,
-  "append": [],
+  "append": [
+    {
+      "key": "d0ad60d74bb2aab3",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "It doesn't follow.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [
+        "parser"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
   "packs": [
     "tropes",
     "clarity",
@@ -212,10 +241,7 @@
       "pack": "tropes",
       "title": "Countdown of denials",
       "severity": "ban",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-S03",
@@ -224,7 +250,6 @@
       "severity": "ban",
       "status": "run",
       "without": [
-        "syntax",
         "reading"
       ]
     },
@@ -233,20 +258,14 @@
       "pack": "tropes",
       "title": "Repeated openings",
       "severity": "ban",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-S05",
       "pack": "tropes",
       "title": "Triad or semicolon chain",
       "severity": "warn",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-S06",
@@ -264,20 +283,14 @@
         "limit": 1,
         "per": 300
       },
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-P03",
       "pack": "tropes",
       "title": "List written as prose",
       "severity": "warn",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-T01",
@@ -360,10 +373,7 @@
       "pack": "tropes",
       "title": "Flat rhythm",
       "severity": "note",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-F01",
@@ -425,10 +435,7 @@
       "pack": "estimative",
       "title": "Likelihood and confidence together",
       "severity": "warn",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
     },
     {
       "id": "STY-E04",
@@ -445,10 +452,13 @@
       "pack": "scholarly",
       "title": "Quotation with no locator",
       "severity": "warn",
-      "status": "run",
-      "without": [
-        "syntax"
-      ]
+      "status": "run"
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p02",
+      "reader": "parser"
     }
   ],
   "inactive_entries": 0

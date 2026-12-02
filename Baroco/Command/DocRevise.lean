@@ -22,7 +22,8 @@ request holds them in the field `syntax`, and the field `annotations` of the
 response holds each annotation of a paragraph that the new version keeps. Such
 an annotation is stale if it is not a correct annotation of the words that the
 paragraph has now. The response names the stale annotations: a reader must
-send a new annotation for each of them.
+send a new annotation for each of them. The style rules of the new version
+read the annotations that are current.
 -/
 
 namespace Baroco.Command
@@ -64,14 +65,18 @@ def docRevise : Wire.Handler := fun request => do
     parts := alignment.parts
     lastId := alignment.lastId
     changes := alignment.changes }
+  let carried := (Wire.annotationsFor blocks stored).map fun (annotation, block) =>
+    (annotation, block, annotation.current block)
+  let layer := carried.filterMap (·.2.2)
+  let stale := carried.filterMap fun (annotation, block, current) =>
+    if current.isNone then some (annotation, block) else none
   let checked := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of blocks lexicon
+    doc := Style.Doc.of blocks lexicon (Wire.parsesOf layer)
+    layer
     log := ← fields.log } source alignment.parts
   let run := checked.reopening
-  let carried := Wire.annotationsFor blocks stored
-  let stale := carried.filter fun (annotation, block) => (annotation.rows block).isNone
   let count (change : Change) : Nat := (alignment.changes.filter (·.2 == change)).length
   let summary :=
     [s!"Revised {old} to {version.handle}: {version.size}.",

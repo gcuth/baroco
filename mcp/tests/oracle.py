@@ -634,7 +634,7 @@ def drops_of(lexicon: Json) -> list[Json]:
     return drops
 
 
-def word_count(records: list[Json]) -> int:
+def word_count(records: Sequence[Json]) -> int:
     """Return the number of words of some paragraphs. A punctuation mark is not a word here."""
     return sum(1 for record in records for word in record["words"] if LEXICAL.search(word["form"]))
 
@@ -672,19 +672,30 @@ def configured(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
 
 
 def rules_of(
-    lexicon: Json, packs: tuple[str, ...] = PACKS, waivers: Sequence[Json] = ()
+    lexicon: Json,
+    packs: tuple[str, ...] = PACKS,
+    waivers: Sequence[Json] = (),
+    records: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the rules of some packs as a response lists them, with the settings applied.
 
-    This build has only the layer of words. A rule that ran names each layer
-    that refines it in the field `without`, because the layer is absent. A
-    rule names the blocks for which the source waives it in the field `waived`.
+    A rule that ran names, in the field `without`, each layer that refines it
+    and that it ran without. The layer of a reading is absent in this build.
+    A rule ran without the syntax layer if this build does not read the layer
+    for the rule, or if a paragraph of `records` with a word has no annotation
+    in force. A rule names the blocks for which the source waives it in the
+    field `waived`.
     """
     rules: list[Json] = []
     for rule in configured(lexicon, packs):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
-        if rule["status"] == "run" and "refines" in rule:
-            shown["without"] = rule["refines"]
+        without = [
+            layer
+            for layer in rule.get("refines", [])
+            if not (layer == "syntax" and reads_syntax(rule) and is_covered(records))
+        ]
+        if rule["status"] == "run" and without:
+            shown["without"] = without
         blocks = [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]]
         if blocks:
             shown["waived"] = list(dict.fromkeys(blocks))
@@ -908,7 +919,12 @@ def sentences_of(record: Json) -> list[tuple[int, int]]:
     the cases have no abbreviation, no initial and no quotation mark after an
     end mark, so the oracle needs no more of the rules of the provisional
     split.
+
+    A paragraph with a syntax annotation in force has the sentences of the
+    annotation, in the field `sentences` of its record.
     """
+    if "sentences" in record:
+        return [(first, after) for first, after in record["sentences"]]
     forms = [word["form"] for word in record["words"]]
     starters = stand_ins(record)
     spans: list[tuple[int, int]] = []
@@ -1345,9 +1361,47 @@ def no_hit(_records: list[Json], _lexicon: Json) -> list[Hit]:
 TECHNICAL = "If the word is a term of the field, register it as technical."
 
 
+SENTENCE_RULES = (
+    "STY-S02",
+    "STY-S03",
+    "STY-S04",
+    "STY-S05",
+    "STY-P01",
+    "STY-P03",
+    "STY-C07",
+    "STY-E03",
+    "STY-Q03",
+)
+"""The rules that read the sentences. For them, this build reads the syntax layer: with a
+syntax annotation in force, the sentences are those of the annotation."""
+
+
 def catalogue() -> list[Json]:
-    """Return the style rules of the executable, each with its pack, in the order of the packs."""
-    return [rule | {"pack": PACK_OF[rule["id"][4]]} for rule in rules_of_the_build()]
+    """Return the style rules of the executable, each with its pack, in the order of the packs.
+
+    The field `built` of a rule holds the refining layers that this build reads for it.
+    """
+    return [
+        rule
+        | {"pack": PACK_OF[rule["id"][4]]}
+        | ({"built": ["syntax"]} if rule["id"] in SENTENCE_RULES else {})
+        for rule in rules_of_the_build()
+    ]
+
+
+def reads_syntax(rule: Json) -> bool:
+    """Say whether a rule reads the syntax layer, where a paragraph has an annotation in force."""
+    return "syntax" in rule.get("built", [])
+
+
+def gaps_of(records: Sequence[Json]) -> list[str]:
+    """Return the paragraphs with a word and with no annotation in force, in text order."""
+    return [record["para"] for record in records if record["words"] and "reader" not in record]
+
+
+def is_covered(records: Sequence[Json]) -> bool:
+    """Say whether each paragraph with a word has a syntax annotation in force."""
+    return any("reader" in record for record in records) and not gaps_of(records)
 
 
 def rules_of_the_build() -> list[Json]:
@@ -1681,6 +1735,11 @@ def rule_findings(
     A rule can have a second detector with a severity of its own, in the field
     `strong`. The budget does not count the hits of this detector: each of
     them is a finding. A severity of the owner is the severity of each finding.
+
+    A finding of a rule that reads the syntax layer names the reader of the
+    annotation in force for its paragraph, if the paragraph has one. A finding
+    of such a rule about the document as a whole names each reader with an
+    annotation in force.
     """
     own = cast("tuple[str, Detector]", rule.get("strong", (rule["severity"], no_hit)))[0]
     first_hits, more_hits = (
@@ -1713,8 +1772,11 @@ def rule_findings(
             "span": [start, stop],
             "quote": quote_of(record, paras[para], start, stop),
         }
-        found.append(finding(rule, severity, f"{rule['title']} ({why}).{counted}", evidence, place))
+        readers = [record["reader"]] if reads_syntax(rule) and "reader" in record else []
+        message = f"{rule['title']} ({why}).{counted}"
+        found.append(finding(rule, severity, message, evidence, place, readers=readers))
     whole: Callable[[list[Json]], list[str]] = rule.get("whole", no_reason)
+    in_force = sorted({record["reader"] for record in records if "reader" in record})
     return found + [
         finding(
             rule,
@@ -1722,6 +1784,7 @@ def rule_findings(
             f"{rule['title']} ({why}).",
             {"rule": rule["title"], "why": why},
             {},
+            readers=in_force if reads_syntax(rule) else [],
         )
         for why in whole(records)
     ]
@@ -1732,21 +1795,30 @@ def no_reason(_records: list[Json]) -> list[str]:
     return []
 
 
-def finding(rule: Json, severity: str, message: str, evidence: Json, place: Json) -> Json:
+def finding(  # noqa: PLR0913 - the fields of a finding
+    rule: Json,
+    severity: str,
+    message: str,
+    evidence: Json,
+    place: Json,
+    *,
+    readers: Sequence[str] = (),
+) -> Json:
     """Return the record of a new finding of a rule.
 
     `place` holds the paragraph, the span and the quoted words. It is empty
-    for a finding about the document as a whole.
+    for a finding about the document as a whole. `readers` are the readers on
+    whose annotations the finding rests.
     """
     return {
-        "key": finding_key(rule["id"], place, evidence),
+        "key": finding_key(rule["id"], place, evidence, readers),
         "check": rule["id"],
         "severity": FINDING_SEVERITY[severity],
         **place,
         "message": message,
         "evidence": evidence,
         "repairs": [rule["repair"]],
-        "readers": [],
+        "readers": list(readers),
         "flags": [],
         "blame": "open",
         "status": "open",
@@ -1759,17 +1831,34 @@ def waiver_lines(rules: list[Json]) -> list[str]:
     return [f"Waived in the source: {', '.join(waived)}."] if waived else []
 
 
-def state_lines(rules: list[Json]) -> list[str]:
+def state_lines(rules: list[Json], records: Sequence[Json] = ()) -> list[str]:
     """Return the lines of text about the rules that are off or that ran without a layer.
 
-    One line names the rules of each state.
+    One line names the rules of each state. With an annotation in force for
+    some paragraphs of `records` and not for others, the syntax layer has two
+    lines: one for the rules that do not read the layer in this build, and
+    one, with the paragraphs that have no annotation in force, for the rules
+    that read it.
     """
     off = [rule["id"] for rule in rules if rule["status"] == "off"]
     lines = [f"Off: {', '.join(off)}."] if off else []
+    readers = {rule["id"] for rule in catalogue() if reads_syntax(rule)}
+    partly = any("reader" in record for record in records)
     for layer in LAYERS:
         without = [rule["id"] for rule in rules if layer in rule.get("without", [])]
-        if without:
-            lines.append(f"Run without the layer {layer}: {', '.join(without)}.")
+        split = layer == "syntax" and partly
+        groups = [
+            ("", [name for name in without if not (split and name in readers)]),
+            (
+                f" for {', '.join(gaps_of(records))}",
+                [name for name in without if split and name in readers],
+            ),
+        ]
+        lines += [
+            f"Run without the layer {layer}{where}: {', '.join(names)}."
+            for where, names in groups
+            if names
+        ]
     return lines
 
 
@@ -1814,32 +1903,41 @@ def style_findings(
     rule. The findings about the document as a whole are last, in the order of
     the rules.
     """
-    order = {record["para"]: number for number, record in enumerate(records)}
     found = [
         item
         for rule in configured(lexicon, packs)
         if rule["status"] == "run"
         for item in rule_findings(
             rule,
-            records,
+            list(records),
             paras,
             lexicon,
             [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]],
         )
     ]
-    in_words = [item for item in found if "para" in item]
-    in_words.sort(key=lambda item: (order[item["para"]], *item["span"], item["check"]))
-    return in_words + [item for item in found if "para" not in item]
+    return in_text_order(found, records)
 
 
-def with_source(found: list[Json], about_source: list[Json]) -> list[Json]:
-    """Return the findings of the rules and the findings about the source in one list.
+def current_findings(  # noqa: PLR0913 - the layers of a version and the choices of a request
+    records: Sequence[Json],
+    paras: list[str],
+    lexicon: Json,
+    packs: tuple[str, ...],
+    waivers: Sequence[Json],
+    *,
+    remarks: Sequence[Json],
+    about_source: Sequence[Json],
+) -> list[Json]:
+    """Return the current findings of a version, in the order of a response.
 
-    The findings in words are first, then the findings about the source, then
-    the findings of the rules about the document as a whole.
+    The findings in words are first, in text order: those of the style rules
+    and those of the current annotations (`remarks`). Then come the findings
+    about the source, and then the findings of the rules about the document as
+    a whole.
     """
-    in_words = [item for item in found if "para" in item]
-    return in_words + about_source + [item for item in found if "para" not in item]
+    found = style_findings(list(records), paras, lexicon, packs, waivers)
+    in_words = in_text_order([item for item in found if "para" in item] + list(remarks), records)
+    return in_words + list(about_source) + [item for item in found if "para" not in item]
 
 
 def inactive_lines(lexicon: Json) -> list[str]:
@@ -1896,6 +1994,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     about_source: list[Json] | None = None,
     waivers: Sequence[Json] = (),
     reopen: bool = False,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
@@ -1906,10 +2005,15 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     lists them with the findings of the rules. `waivers` are the waivers of
     the source. `reopen` is for a later version of a document, whose log is
     the log of the version before it: a finding with the decision `fixed` is
-    open again, because the text still has it.
+    open again, because the text still has it. `annotations` are the syntax
+    annotations of the version: the rules read the annotation in force for
+    each paragraph, and the result has the findings of each current annotation.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
-    every = with_source(style_findings(records, paras, lexicon, packs, waivers), about_source or [])
+    records, remarks = parsed(records, paras, annotations or {})
+    every = current_findings(
+        records, paras, lexicon, packs, waivers, remarks=remarks, about_source=about_source or []
+    )
     again: list[Json] = [
         {"finding": item["id"], "status": "open", "blame": "open", "reason": STILL_THERE}
         for item in recorded(every, log)[0]
@@ -1918,29 +2022,52 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     current, new = recorded(every, log + again)
     found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
-    rules = rules_of(lexicon, packs, waivers)
+    rules = rules_of(lexicon, packs, waivers, records)
     ran = sum(1 for rule in rules if rule["status"] == "run")
     named = [record["para"] for record in records if only is not None and record["para"] in only]
     where = "" if only is None else f" in {', '.join(named)}"
     about = sum(1 for item in found if item["check"].startswith("SRC-"))
-    counted = f"Style: {plural(len(found) - about, 'finding')}{where} from {plural(ran, 'rule')}"
+    of_layer = sum(1 for item in found if item["check"].startswith("SYN-"))
+    of_rules = len(found) - about - of_layer
+    counted = f"Style: {plural(of_rules, 'finding')}{where} from {plural(ran, 'rule')}"
     lines = [f"Source: {plural(about, 'finding')}."] if about_source else []
+    current_layer = remarks or any("reader" in record for record in records)
+    lines += [f"Syntax: {plural(of_layer, 'finding')}."] if current_layer else []
     lines.append(counted + ("." if still_open == len(found) else f"; {still_open} open."))
     places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
     lines += finding_lines(found, places)
     if again:
         names = ", ".join(record["finding"] for record in again)
         lines.append(f"Open again, because the text still has the fault: {names}.")
+    in_force = [
+        {"para": record["para"], "reader": record["reader"]}
+        for record in records
+        if "reader" in record
+    ]
     fields = {
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
         "append": again + new,
         "packs": list(packs),
         "rules": rules,
+        "in_force": in_force,
         "inactive_entries": inactive_entries(lexicon),
     }
-    more = state_lines(rules) + waiver_lines(rules) + empty_pack_lines(packs)
-    return fields, lines + more + inactive_lines(lexicon)
+    more = state_lines(rules, records) + waiver_lines(rules) + empty_pack_lines(packs)
+    return fields, lines + in_force_lines(in_force) + more + inactive_lines(lexicon)
+
+
+def in_force_lines(in_force: Sequence[Json]) -> list[str]:
+    """Return the line of text about the annotations in force, or no line.
+
+    The line names, for each reader in the order of the names, the paragraphs.
+    """
+    readers = sorted({item["reader"] for item in in_force})
+    named = [
+        f"{reader} for {', '.join(item['para'] for item in in_force if item['reader'] == reader)}"
+        for reader in readers
+    ]
+    return [f"Syntax in force: {'; '.join(named)}."] if named else []
 
 
 def described(
@@ -2102,7 +2229,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
 
     `stored` holds the layer records of the request, by their names. With no
     such value, the request has the record of the words of each paragraph.
-    `annotations` are the syntax annotations of the version.
+    `annotations` are the syntax annotations of the version. Tier T1 has the
+    findings of the validation of the annotations: no rule of this build
+    needs the syntax layer.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -2114,12 +2243,26 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     } | {record["para"]: "absent" for record in records if record["para"] not in stamps}
     readers = syntax_states(annotations or {}, records)
     waivers, faults = source_waivers(draft.source, draft.paras)
-    every = with_source(
-        style_findings(records, draft.paras, lexicon, PACKS, waivers),
-        source_findings(draft.source) + faults,
+    with_layer, remarks = parsed(records, draft.paras, annotations or {})
+    about_source = source_findings(draft.source) + faults
+    every = current_findings(
+        with_layer, draft.paras, lexicon, PACKS, waivers, remarks=remarks, about_source=about_source
     )
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
+    has_layer = any("reader" in record for record in with_layer)
+    tiers: list[Json] = [
+        {
+            "tier": tier,
+            "findings": len(of_tier),
+            "open": sum(1 for item in of_tier if item["status"] == "open"),
+        }
+        for tier, of_tier in (
+            ("T0", [item for item in found if not item["check"].startswith("SYN-")]),
+            ("T1", [item for item in found if item["check"].startswith("SYN-")]),
+        )
+        if tier == "T0" or has_layer
+    ]
     version, _ = described(draft.source, records, {})
     annotation = next_annotation(readers)
     call: str | None
@@ -2130,13 +2273,16 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     else:
         call = "report" if still_open else None
         advice = NEXT_CALLS[call]
-    counted = f", {still_open} open." if found else "."
     lines = [
         f"Status of {handle}: {size_of(version)}.",
         f"Layer words: {gaps(states)}.",
         *(f"Layer syntax of the reader {reader}: {gaps(readers[reader])}." for reader in readers),
         *([] if readers else ["Layer syntax: no annotation."]),
-        f"Tier T0: {plural(len(found), 'finding')}{counted}",
+        *(
+            f"Tier {tier['tier']}: {plural(tier['findings'], 'finding')}"
+            + (f", {tier['open']} open." if tier["findings"] else ".")
+            for tier in tiers
+        ),
         f"Next: {advice}",
     ]
     response: Json = {
@@ -2156,7 +2302,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
             }
             for block in version["paras"]
         ],
-        "tiers": [{"tier": "T0", "findings": len(found), "open": still_open}],
+        "tiers": tiers,
         "text": "\n".join(lines),
     }
     return response | ({"next": call} if call else {})
@@ -2370,12 +2516,94 @@ def align(
     return changes, [para for para, _ in free], last
 
 
+def validated(
+    record: Json, sentences: Sequence[Sequence[syntax.Row]]
+) -> tuple[list[syntax.Fault], bool]:
+    """Return the findings of the validation of an annotation of a paragraph, and its verdict."""
+    forms = [word["form"] for word in record["words"]]
+    return syntax.validate(forms, sentences, lambda form: LEXICAL.search(form) is not None)
+
+
+def annotation_findings(
+    found: Sequence[syntax.Fault], record: Json, text: str, reader: str
+) -> list[Json]:
+    """Return the records of the findings of the validation of an annotation by a reader.
+
+    `record` is the record of the words of the paragraph, and `text` is its text.
+    """
+    items: list[Json] = []
+    for fault in found:
+        start, stop = fault.span
+        place = {
+            "para": record["para"],
+            "span": [start, stop],
+            "quote": quote_of(record, text, start, stop),
+        }
+        items.append(
+            {
+                "key": finding_key(fault.check, place, fault.evidence, [reader]),
+                "check": fault.check,
+                "severity": fault.severity,
+                **place,
+                "message": fault.message,
+                "evidence": fault.evidence,
+                "repairs": [fault.repair],
+                "readers": [reader],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    return items
+
+
 def is_current(annotation: str, record: Json) -> bool:
     """Say whether a stored annotation is a correct annotation of the words of a paragraph."""
     sentences, faults = syntax.read_conllu(annotation)
-    forms = [word["form"] for word in record["words"]]
-    lexical: Callable[[str], bool] = lambda form: LEXICAL.search(form) is not None  # noqa: E731
-    return not faults and syntax.validate(forms, sentences, lexical)[1]
+    return not faults and validated(record, sentences)[1]
+
+
+def parsed(
+    records: Sequence[Json], paras: Sequence[str], annotations: Mapping[str, Mapping[str, str]]
+) -> tuple[list[Json], list[Json]]:
+    """Return the records of a version with its syntax layer, and the findings of the layer.
+
+    `annotations` holds the annotations of the version: for each reader, the
+    text for each paragraph. An annotation is current if it is a correct
+    annotation of the words of its paragraph. The annotation in force for a
+    paragraph is the current annotation of the first reader in the order of
+    the names: the record of such a paragraph gets the name of the reader in
+    the field `reader`, and the sentences of the annotation in the field
+    `sentences`. The findings are the warnings and the notes of each current
+    annotation, in the order of the readers and then of the paragraphs.
+    """
+    with_layer = [dict(record) for record in records]
+    remarks: list[Json] = []
+    for reader in sorted(annotations):
+        for record, text in zip(with_layer, paras, strict=True):
+            annotation = annotations[reader].get(record["para"])
+            if annotation is None or not record["words"] or not is_current(annotation, record):
+                continue
+            sentences, _ = syntax.read_conllu(annotation)
+            remarks += annotation_findings(validated(record, sentences)[0], record, text, reader)
+            if "reader" not in record:
+                ends = list(itertools.accumulate(len(sentence) for sentence in sentences))
+                record["reader"] = reader
+                record["sentences"] = list(zip([0, *ends], ends, strict=False))
+    return with_layer, remarks
+
+
+def in_text_order(found: Sequence[Json], records: Sequence[Json]) -> list[Json]:
+    """Return the findings in words in text order, and then the other findings.
+
+    The order is by paragraph, then by the first word, then by the word after
+    the last word, then by the id of the check. Two findings with one place and
+    one check keep their order.
+    """
+    order = {record["para"]: number for number, record in enumerate(records)}
+    in_words = [item for item in found if "para" in item]
+    in_words.sort(key=lambda item: (order[item["para"]], *item["span"], item["check"]))
+    return in_words + [item for item in found if "para" not in item]
 
 
 def carried(
@@ -2449,6 +2677,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         about_source=source_findings(source) + faults,
         waivers=waivers,
         reopen=True,
+        annotations=annotations,
     )
     document, number = before.handle.split("@v")
     revised = f"{document}@v{int(number) + 1:03d}"
@@ -2487,16 +2716,25 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
     *,
     packs: list[str] | None = None,
     only: list[str] | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
 ) -> Json:
     """Return the response of `style_check`.
 
     `packs` names the packs that run, and `only` names the paragraphs whose
-    findings the response lists.
+    findings the response lists. `annotations` are the syntax annotations of
+    the version.
     """
     _, records = layers(source, paras, splits or {})
     waivers, _ = source_waivers(source, paras)
     fields, lines = style(
-        records, paras, lexicon, log or [], chosen=packs, only=only, waivers=waivers
+        records,
+        paras,
+        lexicon,
+        log or [],
+        chosen=packs,
+        only=only,
+        waivers=waivers,
+        annotations=annotations,
     )
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
@@ -2578,7 +2816,7 @@ def waiver_line(waiver: Json) -> str:
     return f"- {place} (comment in the source, {hits} left out): {waiver['reason']}"
 
 
-def registered_words(records: list[Json], lexicon: Json) -> list[Json]:
+def registered_words(records: Sequence[Json], lexicon: Json) -> list[Json]:
     """Return the words of a document that have a register, in the order of their first places.
 
     A word has the name of the reader who decided its register, if the last
@@ -2598,14 +2836,21 @@ def registered_words(records: list[Json], lexicon: Json) -> list[Json]:
     ]
 
 
-def report_markdown(
-    handle: str, draft: Draft, found: list[Json], waivers: list[Json], lexicon: Json
+def report_markdown(  # noqa: PLR0913 - the version, its layers and what the report lists
+    handle: str,
+    draft: Draft,
+    found: list[Json],
+    waivers: list[Json],
+    lexicon: Json,
+    *,
+    records: Sequence[Json],
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
     `waivers` are the waivers of the report: by the tool and in the source.
+    `records` are the records of the words, with the syntax layer.
     """
-    blocks, records = layers(draft.source, draft.paras, draft.splits)
+    blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
         name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES
     }
@@ -2629,9 +2874,20 @@ def report_markdown(
     lines += [*(about_document or ["No finding is about the document as a whole."]), ""]
     lines += ["## Checks", ""]
     in_source = [waiver for waiver in waivers if waiver["by"] == "source"]
-    lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source)]
+    lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source, records)]
     lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon)]
-    lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
+    in_force = [
+        {"para": record["para"], "reader": record["reader"]}
+        for record in records
+        if "reader" in record
+    ]
+    without = gaps_of(records)
+    lines += [f"- {line}" for line in in_force_lines(in_force)]
+    if not in_force:
+        lines.append("- No syntax annotation is in force.")
+    elif without:
+        lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
+    lines += ["- Tiers T2 to T5: not in this build.", "", "## Waivers", ""]
     lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
     lines += ["", "## Lexicon overrides", ""]
     lines += [
@@ -2648,20 +2904,32 @@ def report_markdown(
     return "\n".join([*lines, ""])
 
 
-def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
-    """Return the response of `report` with the lowest severity `note`."""
-    blocks, records = layers(draft.source, draft.paras, draft.splits)
+def report(  # noqa: PLR0913 - the version, its layers and the form of the report
+    handle: str,
+    draft: Draft,
+    lexicon: Json,
+    log: list[Json],
+    form: str,
+    *,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
+    """Return the response of `report` with the lowest severity `note`.
+
+    `annotations` are the syntax annotations of the version.
+    """
+    blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
-    every = with_source(
-        style_findings(records, draft.paras, lexicon, PACKS, in_source),
-        source_findings(draft.source) + faults,
+    records, remarks = parsed(plain, draft.paras, annotations or {})
+    about_source = source_findings(draft.source) + faults
+    every = current_findings(
+        records, draft.paras, lexicon, PACKS, in_source, remarks=remarks, about_source=about_source
     )
     found, new = recorded(every, log)
     waivers = waivers_of(
         found, log, [(waiver, left_out(waiver, records, lexicon)) for waiver in in_source]
     )
     if form == "markdown":
-        text = report_markdown(handle, draft, found, waivers, lexicon)
+        text = report_markdown(handle, draft, found, waivers, lexicon, records=records)
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     still_open = sum(1 for item in found if item["status"] == "open")
     content = {
@@ -2687,7 +2955,12 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
         ],
         "document": [item for item in found if "para" not in item],
         "packs": list(PACKS),
-        "rules": rules_of(lexicon, PACKS, in_source),
+        "rules": rules_of(lexicon, PACKS, in_source, records),
+        "in_force": [
+            {"para": record["para"], "reader": record["reader"]}
+            for record in records
+            if "reader" in record
+        ],
         "inactive_entries": inactive_entries(lexicon),
         "waivers": waivers,
         "drops": drops_of(lexicon),
@@ -2732,29 +3005,8 @@ def syntax_put(draft: Draft, para: str, reader: str, conllu: str, log: Sequence[
     if faults:
         message = f"The annotation has a fault of the form at line {faults[0][0]}."
         raise ValueError(message)
-    forms = [word["form"] for word in record["words"]]
-    found, accepted = syntax.validate(
-        forms, sentences, lambda form: LEXICAL.search(form) is not None
-    )
-    items: list[Json] = []
-    for fault in found:
-        start, stop = fault.span
-        place = {"para": para, "span": [start, stop], "quote": quote_of(record, text, start, stop)}
-        items.append(
-            {
-                "key": finding_key(fault.check, place, fault.evidence, [reader]),
-                "check": fault.check,
-                "severity": fault.severity,
-                **place,
-                "message": fault.message,
-                "evidence": fault.evidence,
-                "repairs": [fault.repair],
-                "readers": [reader],
-                "flags": [],
-                "blame": "open",
-                "status": "open",
-            }
-        )
+    found, accepted = validated(record, sentences)
+    items = annotation_findings(found, record, text, reader)
     places = {para: (record, text)}
     rows = sum(len(sentence) for sentence in sentences)
     named = f"the annotation of {para} by the reader {reader}"
@@ -3554,6 +3806,36 @@ def revision(text: str, annotations: Json | None = None) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# An annotation of the first paragraph as one sentence, where the verb has no feature.
+JOINED = conllu(
+    [
+        row(1, "It", "PRON", 2, "nsubj"),
+        row(2, "follows", "VERB", 0, "root", lemma="follow"),
+        row(3, ".", "PUNCT", 2, "punct"),
+        row(4, "So", "ADV", 5, "advmod"),
+        row(5, "what", "PRON", 2, "parataxis"),
+        row(6, "?", "PUNCT", 2, "punct"),
+    ]
+)
+
+
+def layered(annotations: Json | None, **fields: Any) -> Json:  # noqa: ANN401
+    """Return a request about the first version of the draft of the syntax cases.
+
+    The request has the findings log of the version and the fields `fields`.
+    With annotations, it has them in the field `syntax`.
+    """
+    request: Json = {
+        "schema": SCHEMA,
+        "source": SYNTAX_DRAFT.source,
+        "blocks": SYNTAX_VERSION.record,
+        "lexicon": SYNTAX_LEXICON,
+        "log": SYNTAX_LOG,
+        **fields,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 # The annotations of two readers: `s1` gave a correct annotation of the first paragraph and
 # an annotation of other words for the second one, and `parser` gave the second paragraph.
 SYNTAX_PARTIAL = {
@@ -3655,6 +3937,69 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "lexicon": NO_CLASS,
             },
             style_check(BLOCKS_SOURCE, BLOCKS, NO_CLASS),
+        ),
+        ("style_check", "syntax-layer"): (
+            layered(SYNTAX_STORED),
+            style_check(
+                SYNTAX_DRAFT.source,
+                SYNTAX,
+                SYNTAX_LEXICON,
+                SYNTAX_DRAFT.splits,
+                SYNTAX_LOG,
+                annotations=SYNTAX_STORED,
+            ),
+        ),
+        ("style_check", "sentences-of-an-annotation"): (
+            layered({"s1": {"p01": JOINED}}),
+            style_check(
+                SYNTAX_DRAFT.source,
+                SYNTAX,
+                SYNTAX_LEXICON,
+                SYNTAX_DRAFT.splits,
+                SYNTAX_LOG,
+                annotations={"s1": {"p01": JOINED}},
+            ),
+        ),
+        ("style_check", "stale-annotation"): (
+            layered({"s1": {"p02": UNSPLIT}}),
+            style_check(
+                SYNTAX_DRAFT.source,
+                SYNTAX,
+                SYNTAX_LEXICON,
+                SYNTAX_DRAFT.splits,
+                SYNTAX_LOG,
+                annotations={"s1": {"p02": UNSPLIT}},
+            ),
+        ),
+        ("style_check", "annotation-of-an-unknown-paragraph"): (
+            layered({"s1": {"p03": ANNOTATED}}),
+            rejected(
+                "unknown-paragraph",
+                'The annotation "syntax.s1.p03" is for the paragraph "p03", and the version has '
+                "no such paragraph. The paragraphs are: p01, p02.",
+            ),
+        ),
+        ("report", "syntax-layer"): (
+            layered({"s1": {"p01": JOINED}}, doc=SYNTAX_VERSION.handle, format="markdown"),
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                "markdown",
+                annotations={"s1": {"p01": JOINED}},
+            ),
+        ),
+        ("report", "syntax-layer-json"): (
+            layered(SYNTAX_STORED, doc=SYNTAX_VERSION.handle, format="json"),
+            report(
+                SYNTAX_VERSION.handle,
+                SYNTAX_DRAFT,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                "json",
+                annotations=SYNTAX_STORED,
+            ),
         ),
         ("style_check", "record-of-another-kind"): (
             {

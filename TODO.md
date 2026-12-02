@@ -195,7 +195,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.12** (v0.52.0) `SYN-ROOT`: the head 0 and the relation `root` go together (D37).
 - [x] **M2.13** (v0.52.1) `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
 - [x] **M2.14** (v0.52.2) `Style/Rule.lean` (D39): a paragraph of a document can have the typed rows of the annotation in force and the name of its reader; the sentences of such a paragraph are those of the annotation; a finding of a rule that reads the syntax layer names the reader.
-- [ ] **M2.15** `style_check`, `report`, `doc_status` and `doc_revise` read the annotations of the version (field `syntax`): the rules read the annotation in force for each paragraph, the warnings and the notes of each current annotation are current findings of tier T1, and a result says which rules ran without the layer and for which paragraphs.
+- [x] **M2.15** (v0.53.0) `style_check`, `report`, `doc_status` and `doc_revise` read the annotations of the version (field `syntax`): the rules read the annotation in force for each paragraph, the warnings and the notes of each current annotation are current findings of tier T1, and a result says which rules ran without the layer and for which paragraphs.
 - [ ] **M2.16** `lemma/UPOS` keys of the lexicon become active.
 - [ ] **M2.17** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
 - [ ] **M2.18** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.

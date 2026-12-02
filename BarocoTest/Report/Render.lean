@@ -105,7 +105,8 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- STY-X01 (Both): run without the layers syntax and reading.\n" ++
   "- The pack two has no rule in this build.\n" ++
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
-  "- Tiers T1 to T5: not in this build.\n\n" ++
+  "- No syntax annotation is in force.\n" ++
+  "- Tiers T2 to T5: not in this build.\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n" ++
   "- STY-W02 in p01 (comment in the source, 2 hits left out): it is a term\n" ++

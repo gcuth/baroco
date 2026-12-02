@@ -1,5 +1,6 @@
 import Baroco.Report.Waiver
 import Baroco.Style.Pack
+import Baroco.Wire.Annotations
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 
@@ -9,8 +10,16 @@ import Baroco.Wire.Log
 A response that holds style findings also lists the rules, so a reader sees
 which rules ran and which did not run. A rule does not run when a layer that
 it needs is absent. A rule that ran names the layers that refine it and that
-are absent: its result is then an approximation. A rule also names the blocks
-for which the source waives it: the rule leaves out its hits in these blocks.
+it ran without: its result is then an approximation. A rule also names the
+blocks for which the source waives it: the rule leaves out its hits in these
+blocks.
+
+The syntax layer of a version is the current annotations of its readers. For
+the rules, one annotation is in force for a paragraph: that of the reader
+whose name is first in the order of the names. A rule ran without the layer
+if this build does not read the layer for the rule, or if a paragraph with a
+word has no annotation in force. The warnings and the notes of each current
+annotation are findings of the response too.
 -/
 
 namespace Baroco.Wire
@@ -27,15 +36,11 @@ def needsName : Needs → String
   | .reading => "reading"
   | .markdown => "markdown"
 
-/-- The layers that this build gives to a rule. The segmenter reads the Markdown structure of
-each document, so this layer is present with the words. -/
-def presentLayers : List Needs := [.words, .markdown]
-
-/-- The first layer that a rule needs and that is absent. -/
-def missingLayer (rule : Rule) : Option Needs := rule.needs.find? (!presentLayers.contains ·)
-
-/-- The rules that can run: the rules that need no absent layer. -/
-def runnable (rules : List Rule) : List Rule := rules.filter (missingLayer · |>.isNone)
+/-- The parse of each current annotation, by its paragraph. The annotations are in the order
+of the names of their readers, so the first parse of a paragraph is the annotation in force
+for it. -/
+def parsesOf (layer : List Current) : List (ParaId × Parse) :=
+  layer.map fun current => (current.block.id, { reader := current.reader, rows := current.rows })
 
 /-- What a style check did with a rule. -/
 inductive RuleState where
@@ -77,6 +82,9 @@ structure StyleRun where
   /-- The decisions that the style check made itself. The log `log` has them, and their
   records go to the log of the workspace with the records of the new findings. -/
   decisions : List Disposition := []
+  /-- The syntax layer: the current annotations of the version. The document `doc` has the
+  annotation in force for each paragraph (`parsesOf`). -/
+  layer : List Current := []
 
 namespace StyleRun
 
@@ -86,16 +94,51 @@ def rules (run : StyleRun) : List Rule := run.packs.flatMap (·.rules)
 /-- The rules that are not off, with the severity and the budget of their setting. -/
 def active (run : StyleRun) : List Rule := configure run.rules run.settings
 
+/-- The annotation in force for each paragraph that has one: the paragraph and the name of
+the reader, in text order. -/
+def inForce (run : StyleRun) : List (ParaId × String) :=
+  run.doc.paras.filterMap fun para => para.parse.map fun parse => (para.block.id, parse.reader)
+
+/-- The paragraphs with a word and with no annotation in force, in text order. -/
+def gaps (run : StyleRun) : List ParaId :=
+  (run.doc.paras.filter fun para => !para.words.isEmpty && para.parse.isNone).map (·.block.id)
+
+/-- The layers that the document gives to a rule. The segmenter reads the Markdown structure
+of each document, so this layer is present with the words. The syntax layer is present if a
+paragraph has an annotation in force. -/
+def present (run : StyleRun) : List Needs :=
+  [.words] ++ (if run.inForce.isEmpty then [] else [.syntax]) ++ [.markdown]
+
+/-- The first layer that a rule needs and that is absent. -/
+def missingLayer (run : StyleRun) (rule : Rule) : Option Needs :=
+  rule.needs.find? (!run.present.contains ·)
+
 /-- The rules that ran: the active rules that need no absent layer. -/
-def ran (run : StyleRun) : List Rule := runnable run.active
+def ran (run : StyleRun) : List Rule := run.active.filter (run.missingLayer · |>.isNone)
+
+/-- The layers that a rule ran without, of the layers that it needs and that refine it. A
+rule ran without a layer if the layer is absent, or if this build does not read the layer
+for the rule. A rule ran without the syntax layer too if a paragraph with a word has no
+annotation in force. -/
+def without (run : StyleRun) (rule : Rule) : List Needs :=
+  Needs.all.filter fun layer =>
+    (rule.needs.contains layer || rule.refines.contains layer) &&
+    !(run.present.contains layer && (rule.needs.contains layer || rule.built.contains layer) &&
+      (layer != .syntax || run.gaps.isEmpty))
+
+/-- The warnings and the notes of the current annotations: findings of the validation that
+do not reject an annotation. -/
+def remarks (run : StyleRun) : List Finding := run.layer.flatMap (·.remarks)
 
 /-- The current findings, each with its id and state from the log: the findings in words in
 text order, then the findings about the source, then the findings of the style rules about
-the document as a whole. -/
+the document as a whole. The findings in words are those of the style rules and those of
+the current annotations. -/
 def entries (run : StyleRun) : List Entry :=
   let style := findings run.ran run.doc
   run.log.record run.doc.blocks <|
-    style.filter (·.place.isSome) ++ run.source ++ style.filter (·.place.isNone)
+    placedInOrder run.doc (style.filter (·.place.isSome) ++ run.remarks) ++ run.source ++
+    style.filter (·.place.isNone)
 
 /-- The style check with the waivers `waivers` of the source. -/
 def waiving (run : StyleRun) (waivers : List SourceWaiver) : StyleRun :=
@@ -143,9 +186,9 @@ def listed (run : StyleRun) : List Entry :=
 /-- What the style check did with a rule. -/
 def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
   if isOff run.settings rule then .off
-  else match missingLayer rule with
+  else match run.missingLayer rule with
     | some layer => .notRun layer
-    | none => .ran (rule.refines.filter (!presentLayers.contains ·))
+    | none => .ran (run.without rule)
 
 /-- One rule in a response: its id, its pack, its title, its severity, its budget, what the
 style check did with it, and the blocks for which the source waives it. -/
@@ -165,20 +208,59 @@ def ruleJson (run : StyleRun) (pack : String) (rule : Rule) : Json :=
       | [] => []
       | blocks => [("waived", Json.arr (blocks.map fun id => (id.toString : Json)).toArray)])
 
+/-- The line of text about the annotations in force: for each reader, in the order of the
+names, the paragraphs. There is no line if no paragraph has an annotation in force. -/
+def inForceLines (run : StyleRun) : List String :=
+  match run.doc.readers with
+  | [] => []
+  | readers =>
+    let named := readers.map fun reader =>
+      let ids := (run.inForce.filter (·.2 == reader)).map (·.1.toString)
+      s!"{reader} for {", ".intercalate ids}"
+    [s!"Syntax in force: {"; ".intercalate named}."]
+
+/-- The lines of a report about the syntax layer: the annotations in force, and the
+paragraphs with a word that have none. -/
+def syntaxLines (run : StyleRun) : List String :=
+  if run.inForce.isEmpty then ["No syntax annotation is in force."]
+  else
+    run.inForceLines ++
+    (match run.gaps with
+     | [] => []
+     | gaps =>
+       [s!"No syntax annotation is in force for {", ".intercalate (gaps.map (·.toString))}."])
+
+/-- The annotation in force for each paragraph that has one, as a response has it. -/
+def inForceJson (run : StyleRun) : Json :=
+  Json.arr (run.inForce.map fun (para, reader) =>
+    Json.mkObj [("para", para.toString), ("reader", reader)]).toArray
+
 /-- The lines of text about the rules that did not run or that ran without a layer. One line
-names the rules of each state, so the text stays short when the rules are many. -/
+names the rules of each state, so the text stays short when the rules are many.
+
+With an annotation in force for some paragraphs and not for others, the syntax layer has two
+lines: one for the rules that do not read the layer in this build, and one, with the
+paragraphs that have no annotation in force, for the rules that read it. -/
 def stateLines (run : StyleRun) : List String :=
-  let line (label : String) (holds : RuleState → Bool) : List String :=
-    match (run.rules.filter fun rule => holds (run.stateOf rule)).map (·.id) with
+  let line (label : String) (holds : Rule → Bool) : List String :=
+    match (run.rules.filter holds).map (·.id) with
     | [] => []
     | ids => [s!"{label}: {", ".intercalate ids}."]
-  line "Off" (· == .off) ++
+  let ranWithout (layer : Needs) (rule : Rule) : Bool :=
+    match run.stateOf rule with
+    | .ran without => without.contains layer
+    | _ => false
+  line "Off" (run.stateOf · == .off) ++
   (Needs.all.flatMap fun layer =>
-    line s!"Not run, because the layer {needsName layer} is absent" (· == .notRun layer)) ++
+    line s!"Not run, because the layer {needsName layer} is absent"
+      (run.stateOf · == .notRun layer)) ++
   (Needs.all.flatMap fun layer =>
-    line s!"Run without the layer {needsName layer}" fun state => match state with
-      | .ran without => without.contains layer
-      | _ => false)
+    let label := s!"Run without the layer {needsName layer}"
+    if layer == .syntax && !run.inForce.isEmpty then
+      line label (fun rule => ranWithout layer rule && !rule.readsSyntax) ++
+      line s!"{label} for {", ".intercalate (run.gaps.map (·.toString))}"
+        (fun rule => ranWithout layer rule && rule.readsSyntax)
+    else line label (ranWithout layer))
 
 /-- The line of text about the waivers of the source for the rules of the packs that run, or
 no line. -/
@@ -206,6 +288,7 @@ def emptyPackLines (run : StyleRun) : List String :=
 def fields (run : StyleRun) : List (String × Json) :=
   findingsFields run.doc.blocks run.listed run.entries run.decisions ++
   [("packs", run.packsJson), ("rules", run.rulesJson),
+   ("in_force", run.inForceJson),
    ("inactive_entries", run.doc.lexicon.taggedCount)]
 
 end StyleRun
@@ -230,9 +313,12 @@ def StyleRun.lines (run : StyleRun) : List String :=
     if run.only.isNone then ""
     else s!" in {", ".intercalate (chosen.map fun id => id.toString)}"
   let aboutSource := (entries.filter fun entry => run.source.contains entry.finding).length
-  let fromRules := entries.length - aboutSource
+  let aboutSyntax := (entries.filter fun entry => run.remarks.contains entry.finding).length
+  let fromRules := entries.length - aboutSource - aboutSyntax
   (if run.source.isEmpty then []
    else [s!"Source: {aboutSource} finding{if aboutSource == 1 then "" else "s"}."]) ++
+  (if run.layer.isEmpty then []
+   else [s!"Syntax: {aboutSyntax} finding{if aboutSyntax == 1 then "" else "s"}."]) ++
   [s!"Style: {fromRules} finding{if fromRules == 1 then "" else "s"}{places} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -240,7 +326,7 @@ def StyleRun.lines (run : StyleRun) : List String :=
   (match run.decisions.map fun decision => findingId decision.finding with
    | [] => []
    | again => [s!"Open again, because the text still has the fault: {", ".intercalate again}."]) ++
-  run.stateLines ++ run.waiverLines ++
+  run.inForceLines ++ run.stateLines ++ run.waiverLines ++
   run.emptyPackLines ++
   inactiveLines run.doc.lexicon
 

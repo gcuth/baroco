@@ -23,8 +23,10 @@ A gap in a layer comes before the findings: the next call is `doc_revise` for
 a record of the words that is not current, then `syntax_put` for an annotation
 of a reader that is not current, then `report` for an open finding.
 
-This build has the layers of blocks, of words and of syntax, and the checks of
-tier T0.
+The findings are counted by tier. Tier T0 has the findings that need no
+annotation. Tier T1 has the findings of the validation of the annotations,
+and those of the rules that need the syntax layer; the response has this tier
+if the version has a current annotation.
 -/
 
 namespace Baroco.Command
@@ -93,16 +95,26 @@ private def layerLine (label : String) (states : List (ParaId × LayerState)) : 
 
 /-- The state of the layer of syntax: for each reader with an annotation, in the order of
 the names, the state of the annotation of each block that has a word. `stored` holds the
-annotations of the version. -/
-private def syntaxStates (stored : List Wire.Annotation) (blocks : List Block) :
-    List (String × List (ParaId × LayerState)) :=
+annotations of the version, and `layer` holds those of them that are current. -/
+private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Current)
+    (blocks : List Block) : List (String × List (ParaId × LayerState)) :=
+  let has {α : Type} (found : List α) (key : α → String × ParaId) (reader : String)
+      (block : Block) : Bool :=
+    found.any fun item => key item == (reader, block.id)
   ((stored.map (·.reader)).eraseDups).map fun reader =>
     (reader, (blocks.filter (!·.words.isEmpty)).map fun block =>
       (block.id,
-       match stored.find? fun annotation =>
-          annotation.reader == reader && annotation.para == block.id with
-       | none => .absent
-       | some annotation => if (annotation.rows block).isSome then .current else .stale))
+       if has layer (fun current => (current.reader, current.block.id)) reader block then .current
+       else if has stored (fun annotation => (annotation.reader, annotation.para)) reader block
+       then .stale
+       else .absent))
+
+/-- The tier of a finding. Tier T1 has the findings of the validation of an annotation and
+the findings of the rules that need the syntax layer. Each other finding of this build is of
+tier T0. -/
+private def tierOf (finding : Report.Finding) : String :=
+  let needsSyntax := (Style.rules.find? (·.id == finding.check)).any (·.needs.contains .syntax)
+  if finding.check.startsWith "SYN-" || needsSyntax then "T1" else "T0"
 
 /-- The lines of text about the layer of syntax: one line for each reader, or one line that
 says that the version has no annotation. -/
@@ -126,16 +138,21 @@ def docStatus : Wire.Handler := fun request => do
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
   let stamps ← wordStamps fields document
-  let readers := syntaxStates (← fields.annotations document) document.blocks
+  let stored ← fields.annotations document
+  let layer := Wire.currentAnnotations document.blocks stored
+  let readers := syntaxStates stored layer document.blocks
   let version : NewVersion := {
     handle, source := document.source, parts := document.parts, lastId := document.lastId }
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of document.blocks (← fields.lexicon)
+    doc := Style.Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    layer
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
-  let total := run.entries.length
+  let tiers := (["T0"] ++ (if layer.isEmpty then [] else ["T1"])).map fun tier =>
+    let found := run.entries.filter (tierOf ·.finding == tier)
+    (tier, found.length, (found.filter (·.status == .open)).length)
   let stillOpen := (run.entries.filter (·.status == .open)).length
   let next : Option String × String :=
     if states.any (·.2 != .current) then
@@ -157,9 +174,10 @@ def docStatus : Wire.Handler := fun request => do
   let text :=
     [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
     syntaxLines readers ++
-    [s!"Tier T0: {counted total "finding"}" ++
-       (if total == 0 then "." else s!", {stillOpen} open."),
-     s!"Next: {next.2}"]
+    (tiers.map fun (tier, total, unresolved) =>
+      s!"Tier {tier}: {counted total "finding"}" ++
+        (if total == 0 then "." else s!", {unresolved} open.")) ++
+    [s!"Next: {next.2}"]
   pure <| Json.mkObj <|
     [("doc", (handle.toString : Json)),
      ("paras", Json.arr (version.counts.map fun (block, count) =>
@@ -168,8 +186,8 @@ def docStatus : Wire.Handler := fun request => do
             [("words", ((wordsState stamps block).name : Json)),
              ("syntax", Json.mkObj (readers.filterMap fun (reader, found) =>
                 (found.lookup block.id).map fun state => (reader, (state.name : Json))))])]).toArray),
-     ("tiers", Json.arr #[Json.mkObj
-        [("tier", "T0"), ("findings", total), ("open", stillOpen)]]),
+     ("tiers", Json.arr (tiers.map fun (tier, total, unresolved) => Json.mkObj
+        [("tier", tier), ("findings", total), ("open", unresolved)]).toArray),
      ("text", "\n".intercalate text)] ++
     (next.1.map fun tool => ("next", (tool : Json))).toList
 

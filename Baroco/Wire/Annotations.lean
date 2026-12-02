@@ -37,11 +37,26 @@ structure Annotation where
   /-- The CoNLL-U text. -/
   text : String
 
-/-- The typed rows of an annotation, if it is a correct annotation of the words of the block
-`block`. An annotation with a warning or a note has its rows. -/
-def Annotation.rows (annotation : Annotation) (block : Block) : Option (List Row) :=
+/-- A current annotation: a stored annotation that is a correct annotation of the words of
+its block. -/
+structure Current where
+  /-- The name of the reader. -/
+  reader : String
+  /-- The block of the paragraph. -/
+  block : Block
+  /-- The typed rows. -/
+  rows : List Row
+  /-- The warnings and the notes of the validation. -/
+  remarks : List Report.Finding
+
+/-- The annotation as a current annotation of the block `block`, if it is a correct
+annotation of the words of the block. An annotation with a warning or a note is one. -/
+def Annotation.current (annotation : Annotation) (block : Block) : Option Current :=
   match readConllu annotation.text with
-  | .ok sentences => (validate block annotation.reader sentences).rows
+  | .ok sentences =>
+    let result := validate block annotation.reader sentences
+    result.rows.map fun rows =>
+      { reader := annotation.reader, block, rows, remarks := result.findings }
   | .error _ => none
 
 /-- The record of an annotation for the workspace: the MCP server writes the text to the file
@@ -61,6 +76,12 @@ def annotationsFor (blocks : List Block) (annotations : List Annotation) :
   readers.flatMap fun reader => (blocks.filter (!·.words.isEmpty)).filterMap fun block =>
     (annotations.find? fun annotation =>
       annotation.reader == reader && annotation.para == block.id).map (·, block)
+
+/-- The current annotations among the annotations of the blocks `blocks`, in the order of
+`annotationsFor`: by the name of the reader, and then by the block. -/
+def currentAnnotations (blocks : List Block) (annotations : List Annotation) : List Current :=
+  (annotationsFor blocks annotations).filterMap fun (annotation, block) =>
+    annotation.current block
 
 /-- The annotations of one reader: the object at a cursor has the text of the annotation of
 each paragraph, by the id of the paragraph. -/

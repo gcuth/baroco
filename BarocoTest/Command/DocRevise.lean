@@ -192,6 +192,14 @@ def staleLine (response : Json) : List String :=
     #[]).toList.map (fun item => (item.getObjValAs? String "conllu").toOption) =
   [some what, some follows, some what]
 
+-- The rules of the new version read the annotation in force for each paragraph: that of the
+-- first reader in the order of the names. A stale annotation is not in force.
+#guard field (carried "It follows.\n\nSo what?") "in_force" =
+  some "[{\"para\":\"p01\",\"reader\":\"s1\"},{\"para\":\"p02\",\"reader\":\"parser\"}]"
+#guard field (carried "It follows now.\n\nSo what then?") "in_force" = some "[]"
+#guard ((lines (carried "It follows.\n\nSo what?")).filter (·.startsWith "Syntax")) =
+  ["Syntax: 0 findings.", "Syntax in force: parser for p02; s1 for p01."]
+
 -- An annotation of a paragraph with other words is stale.
 #guard named (carried "It follows now.\n\nSo what?") "annotations" =
   [(some "parser", some "p02"), (some "s1", some "p01"), (some "s1", some "p02")]

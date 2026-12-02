@@ -19,15 +19,18 @@ open Baroco.Report
 /-- The subcommand `report`. `version` is the version of the executable. -/
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: Wire.documentFields)
+    ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" ::
+      Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
+  let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Style.Doc.of document.blocks (← fields.lexicon)
+    doc := Style.Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    layer
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string

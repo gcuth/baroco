@@ -91,11 +91,23 @@ def block : Option Block := document.blocks.head?
 /-- The number of typed rows of the annotation `text` of the first block, if the annotation
 is a correct annotation of the words of the block. -/
 def rows (text : String) : Option Nat :=
-  block.bind fun found => ((note "s1" 1 text).rows found).map (·.length)
+  block.bind fun found => ((note "s1" 1 text).current found).map (·.rows.length)
+
+/-- The checks of the warnings and of the notes of the annotation `text` of the first
+block. -/
+def remarks (text : String) : Option (List String) :=
+  block.bind fun found => ((note "s1" 1 text).current found).map (·.remarks.map (·.check))
 
 #guard rows first = some 3
--- A warning is no error.
+-- A warning is no error: the annotation is current, and it has the warning.
 #guard rows (first.replace "NOUN" "VERB") = some 3
+#guard remarks first = some [] && remarks (first.replace "NOUN" "VERB") = some ["SYN-FEAT"]
+
+-- The current annotations of some blocks are in the order of the readers and then of the
+-- blocks. A stale annotation is not one of them.
+#guard (currentAnnotations document.blocks
+    [note "s2" 1 first, note "s1" 2 first, note "s1" 1 first]).map
+    (fun found => (found.reader, found.block.id.toString)) = [("s1", "p01"), ("s2", "p01")]
 -- An annotation of other words, an annotation with no tree, and a text that is not CoNLL-U
 -- text have no rows.
 #guard rows (first.replace "follows" "follow") = none

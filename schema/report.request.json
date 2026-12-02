@@ -49,6 +49,10 @@
         "note",
         null
       ]
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version."
     }
   }
 }

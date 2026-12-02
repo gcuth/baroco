@@ -796,6 +796,55 @@ async def test_doc_status_follows_the_annotations_of_a_reader(tmp_path: Path) ->
     assert "Layer syntax of the reader s1: absent for p02." in block.text.splitlines()
 
 
+async def test_style_rules_read_the_annotation_of_a_reader(tmp_path: Path) -> None:
+    """With an annotation, the rules read its sentences, and its warnings are findings.
+
+    The annotation gives the two provisional sentences of the first paragraph
+    as one sentence. So the finding of the short sentence is no more, and the
+    paragraph of one short sentence is a finding that names the reader.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        before = await client.call_tool("style_check", {"doc": handle})
+        await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p01", "reader": "s1", "conllu": oracle.JOINED}
+        )
+        after = await client.call_tool("style_check", {"doc": handle})
+        status = await client.call_tool("doc_status", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle})
+
+    def in_first(result: Any) -> list[tuple[str, list[int], list[str]]]:  # noqa: ANN401
+        """Return the check, the span and the readers of each finding in the first paragraph."""
+        return [
+            (item["check"], item["span"], item["readers"])
+            for item in result.structured_content["findings"]
+            if item.get("para") == "p01"
+        ]
+
+    assert ("STY-P01", [3, 6], []) in in_first(before)
+    assert before.structured_content["in_force"] == []
+    assert in_first(after) == [
+        ("STY-P01", [0, 6], ["s1"]),
+        ("SYN-FEAT", [1, 2], ["s1"]),
+    ]
+    assert after.structured_content["in_force"] == [{"para": "p01", "reader": "s1"}]
+    (block,) = after.content
+    assert isinstance(block, TextContent)
+    assert "Syntax in force: s1 for p01." in block.text.splitlines()
+    assert any(
+        line.startswith("Run without the layer syntax for p02: ")
+        for line in block.text.splitlines()
+    )
+    tiers = {tier["tier"]: tier["findings"] for tier in status.structured_content["tiers"]}
+    assert tiers["T1"] == 1
+    (text,) = report.content
+    assert isinstance(text, TextContent)
+    assert "- Syntax in force: s1 for p01." in text.text.splitlines()
+    assert "- No syntax annotation is in force for p02." in text.text.splitlines()
+    assert "SYN-FEAT warn, words [1, 2)" in text.text
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

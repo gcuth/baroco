@@ -6,9 +6,10 @@ import Baroco.Wire.Style
 
 A report gives every current finding of a version of a document, in text
 order: for each paragraph its findings, then the findings about the document
-as a whole. The closing sections say which checks ran and which did not, and
-list the waivers, the lexicon overrides and the registers of the words, so
-that a reader sees what the report does not cover.
+as a whole. The closing sections say which checks ran and which did not, name
+the syntax annotations in force, and list the waivers, the lexicon overrides
+and the registers of the words, so that a reader sees what the report does
+not cover.
 
 The Markdown form is plain: no emphasis, one list item for each finding.
 -/
@@ -150,8 +151,9 @@ def renderMarkdown (report : Content) : String :=
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
-    (report.run.emptyPackLines ++ inactiveLines report.run.doc.lexicon).map ("- " ++ ·) ++
-    ["- Tiers T1 to T5: not in this build.",
+    (report.run.emptyPackLines ++ inactiveLines report.run.doc.lexicon ++
+      report.run.syntaxLines).map ("- " ++ ·) ++
+    ["- Tiers T2 to T5: not in this build.",
      "",
      "## Waivers",
      ""] ++ waivers ++

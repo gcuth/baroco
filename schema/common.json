@@ -380,6 +380,26 @@
         }
       }
     },
+    "inForce": {
+      "description": "The syntax annotation in force for each paragraph that has one, in text order: the style rules read the annotation of this reader for the paragraph. If two readers gave a current annotation of a paragraph, the annotation in force is that of the reader whose name is first in the order of the names.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "para",
+          "reader"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "para": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "reader": {
+            "$ref": "urn:baroco:schema:common#/$defs/reader"
+          }
+        }
+      }
+    },
     "otherBlocks": {
       "description": "The numbers of the blocks that hold no text for annotation: code blocks, HTML comments, and constructs that the segmenter does not read. Each construct of the last kind also gives the finding `SRC-UNSUPPORTED`.",
       "type": "object",

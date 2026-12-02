@@ -80,7 +80,7 @@
       }
     },
     "tiers": {
-      "description": "The tiers of checks that this build has, each with the number of its current findings and the number of them that are open.",
+      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -95,7 +95,8 @@
           "tier": {
             "description": "The name of the tier.",
             "enum": [
-              "T0"
+              "T0",
+              "T1"
             ]
           },
           "findings": {

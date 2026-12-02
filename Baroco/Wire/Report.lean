@@ -40,6 +40,7 @@ def encodeReport (report : Content) : Json :=
     ("document", Json.arr (report.aboutDocument.map finding).toArray),
     ("packs", report.run.packsJson),
     ("rules", report.run.rulesJson),
+    ("in_force", report.run.inForceJson),
     ("inactive_entries", report.run.doc.lexicon.taggedCount),
     ("waivers", Json.arr <| List.toArray <|
       (report.waivers.map fun (entry, reason) =>

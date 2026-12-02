@@ -12,7 +12,8 @@
     "text",
     "append",
     "inactive_entries",
-    "packs"
+    "packs",
+    "in_force"
   ],
   "additionalProperties": false,
   "properties": {
@@ -42,6 +43,9 @@
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packs"
+    },
+    "in_force": {
+      "$ref": "urn:baroco:schema:common#/$defs/inForce"
     }
   }
 }

@@ -70,7 +70,8 @@
             "drops",
             "inactive_entries",
             "packs",
-            "registers"
+            "registers",
+            "in_force"
           ],
           "additionalProperties": false,
           "properties": {
@@ -269,6 +270,9 @@
                   }
                 }
               }
+            },
+            "in_force": {
+              "$ref": "urn:baroco:schema:common#/$defs/inForce"
             }
           }
         },

@@ -16,7 +16,8 @@
     "append",
     "inactive_entries",
     "packs",
-    "other_blocks"
+    "other_blocks",
+    "in_force"
   ],
   "additionalProperties": false,
   "properties": {
@@ -85,6 +86,9 @@
     },
     "other_blocks": {
       "$ref": "urn:baroco:schema:common#/$defs/otherBlocks"
+    },
+    "in_force": {
+      "$ref": "urn:baroco:schema:common#/$defs/inForce"
     }
   }
 }

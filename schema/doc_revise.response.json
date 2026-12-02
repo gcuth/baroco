@@ -19,7 +19,8 @@
     "packs",
     "other_blocks",
     "annotations",
-    "stale"
+    "stale",
+    "in_force"
   ],
   "additionalProperties": false,
   "properties": {
@@ -128,6 +129,9 @@
     },
     "other_blocks": {
       "$ref": "urn:baroco:schema:common#/$defs/otherBlocks"
+    },
+    "in_force": {
+      "$ref": "urn:baroco:schema:common#/$defs/inForce"
     }
   }
 }

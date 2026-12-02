@@ -193,6 +193,26 @@ def syntaxLines (response : Json) : List String :=
 -- A gap in the layer of the words comes first.
 #guard field (annotated [("s1", [("p01", follows)])] []) "next" = some "\"doc_revise\""
 
+/-- The numbers of findings and of open findings of tier T1 of a response, if the response
+has this tier. -/
+def tierOne (response : Json) : Option (Option Nat × Option Nat) :=
+  (((response.getObjVal? "tiers" >>= (·.getArr?)).toOption.getD #[]).toList.find? fun tier =>
+    (tier.getObjValAs? String "tier").toOption == some "T1").map fun tier =>
+      ((tier.getObjValAs? Nat "findings").toOption, (tier.getObjValAs? Nat "open").toOption)
+
+-- A version with a current annotation has the tier T1: the findings of the validation of
+-- the annotations. A verb with no feature gives a warning.
+#guard tierOne (annotated [("s1", [("p01", follows), ("p02", what)])]) = some (some 0, some 0)
+#guard tierOne (annotated [("s1", [("p01", follows.replace "NOUN" "VERB")])]) =
+  some (some 1, some 1)
+#guard ((lines (annotated [("s1", [("p01", follows.replace "NOUN" "VERB")])])).filter
+    (·.startsWith "Tier T1")) = ["Tier T1: 1 finding, 1 open."]
+#guard ((lines (annotated [("s1", [("p01", follows)])])).filter (·.startsWith "Tier T1")) =
+  ["Tier T1: 0 findings."]
+-- A version with no current annotation has no tier T1.
+#guard tierOne (annotated []) = none && tierOne (annotated [("s1", [("p02", follows)])]) = none
+#guard tierOne (status text) = none
+
 -- A text that is not CoNLL-U text is a stale annotation too.
 #guard syntaxStates (annotated [("s1", [("p01", "1 It it PRON")])]) =
   [some "{\"s1\":\"stale\"}", some "{\"s1\":\"absent\"}", some "{}"]
