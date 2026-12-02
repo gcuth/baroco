@@ -6,6 +6,7 @@ with the field `error` means that the executable must reject the request.
 """
 
 import json
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
@@ -34,9 +35,12 @@ def subcommands() -> list[str]:
 
 
 def expected(subcommand: str, case: str) -> dict[str, JSON]:
-    """Return the expected response of a case."""
+    """Return the expected response of a case.
+
+    In a fixture file, the text `{{version}}` stands for the version of the executable.
+    """
     text = (GOLDEN / subcommand / f"{case}.out.json").read_text(encoding="utf-8")
-    response: dict[str, JSON] = json.loads(text)
+    response: dict[str, JSON] = json.loads(text.replace("{{version}}", version("baroco-mcp")))
     return response
 
 

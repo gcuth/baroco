@@ -1,0 +1,133 @@
+import Baroco.Wire.Style
+
+/-!
+# Reports
+
+A report gives every current finding of a version of a document, in text
+order: for each paragraph its findings, then the findings about the document
+as a whole. The closing sections say which checks ran and which did not, and
+list the waivers and the lexicon overrides, so that a reader sees what the
+report does not cover.
+
+The Markdown form is plain: no emphasis, one list item for each finding.
+-/
+
+namespace Baroco.Report
+
+open Baroco.Source
+open Baroco.Style
+open Baroco.Wire
+
+/-- The content of a report. -/
+structure Content where
+  /-- The handle of the version. -/
+  doc : String
+  /-- The version of the executable. -/
+  version : String
+  /-- The SHA-256 of the source. -/
+  sha : String
+  /-- The blocks of the version. -/
+  blocks : List Block
+  /-- Every current finding, in text order, with its id and its state. -/
+  entries : List Entry
+  /-- The lowest severity that the report shows. -/
+  floor : Severity
+  /-- The style rules of the executable. -/
+  rules : List Rule
+  /-- The findings log. -/
+  log : Log
+
+namespace Content
+
+/-- The findings that the report shows: those at the lowest severity or above. -/
+def shown (report : Content) : List Entry :=
+  report.entries.filter (·.finding.severity.rank ≥ report.floor.rank)
+
+/-- The number of findings that the report does not show. -/
+def hidden (report : Content) : Nat := report.entries.length - report.shown.length
+
+/-- The shown findings of one paragraph. -/
+def inPara (report : Content) (para : ParaId) : List Entry :=
+  report.shown.filter (·.finding.place.any (·.para == para))
+
+/-- The shown findings about the document as a whole. -/
+def aboutDocument (report : Content) : List Entry :=
+  report.shown.filter (·.finding.place.isNone)
+
+/-- The number of shown findings with a severity. -/
+def count (report : Content) (severity : Severity) : Nat :=
+  (report.shown.filter (·.finding.severity == severity)).length
+
+/-- The number of shown findings with no decision. -/
+def stillOpen (report : Content) : Nat := (report.shown.filter (·.status == .open)).length
+
+/-- The reason of the last decision about a finding. -/
+def reasonOf (report : Content) (finding : Nat) : String :=
+  ((report.log.dispositions.filter (·.finding == finding)).getLast?.map (·.reason)).getD ""
+
+/-- The findings that are waived, each with the reason. Every waived finding is listed, also
+one that the report does not show. -/
+def waivers (report : Content) : List (Entry × String) :=
+  (report.entries.filter (·.status == .waived)).map fun entry =>
+    (entry, report.reasonOf entry.id)
+
+/-- The number of words of the document. A punctuation mark is not a word here. -/
+def words (report : Content) : Nat :=
+  (report.blocks.map fun block => wordCount block.words).sum
+
+end Content
+
+/-- A number and a noun, such as `1 finding` or `3 findings`. -/
+private def counted (count : Nat) (noun : String) : String :=
+  s!"{count} {noun}{if count == 1 then "" else "s"}"
+
+/-- The list item for a finding. -/
+private def item (blocks : List Block) (entry : Entry) : String :=
+  let finding := entry.finding
+  let place := match finding.place with
+    | some place =>
+      s!", words [{place.span.start}, {place.span.stop})" ++
+      ((quote blocks place).map fun text => s!" \"{text}\"").getD ""
+    | none => ""
+  let repairs := if finding.repairs.isEmpty then "" else
+    s!" Repair: {" ".intercalate finding.repairs}"
+  let decided := if entry.status == .open then "" else s!" Status: {entry.status}."
+  s!"- {findingId entry.id} {finding.check} {finding.severity}{place}. " ++
+  s!"{finding.message}{repairs}{decided}"
+
+/-- The Markdown text of a report. -/
+def renderMarkdown (report : Content) : String :=
+  let paragraphs := report.blocks.flatMap fun block =>
+    match report.inPara block.id with
+    | [] => []
+    | entries => [s!"## {block.id}", ""] ++ entries.map (item report.blocks) ++ [""]
+  let document := match report.aboutDocument with
+    | [] => ["No finding is about the document as a whole."]
+    | entries => entries.map (item report.blocks)
+  let checks := report.rules.map fun rule =>
+    match missingLayer rule with
+    | none => s!"- {rule.id} ({rule.title}): run."
+    | some layer => s!"- {rule.id} ({rule.title}): not run. It needs the layer {needsName layer}."
+  let waivers := match report.waivers with
+    | [] => ["None."]
+    | waived => waived.map fun (entry, reason) => s!"- {findingId entry.id}: {reason}"
+  let hidden := if report.hidden == 0 then [] else
+    [s!"Not shown: {counted report.hidden "finding"} below the severity {report.floor}.", ""]
+  "\n".intercalate <|
+    [s!"# Report for {report.doc}",
+     "",
+     s!"baroco {report.version}. Source SHA-256 {report.sha}. " ++
+     s!"{counted report.blocks.length "paragraph"}, {counted report.words "word"}.",
+     "",
+     s!"Findings: {report.shown.length} ({report.count .error} error, {report.count .warn} warn, " ++
+     s!"{report.count .note} note). Open: {report.stillOpen}.",
+     ""] ++ hidden ++ paragraphs ++
+    ["## Document", ""] ++ document ++
+    ["", "## Checks", ""] ++ checks ++
+    ["- Tiers T1 to T5: not in this build.",
+     "",
+     "## Waivers",
+     ""] ++ waivers ++
+    ["", "## Lexicon overrides", "", "None.", ""]
+
+end Baroco.Report

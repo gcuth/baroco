@@ -33,7 +33,7 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open", "words", "style_check", "finding_set")
+TOOLS = ("guide", "doc_open", "words", "style_check", "finding_set", "report")
 """The tools, in the order of the tool list. The order is fixed."""
 
 STORED = frozenset({"records", "append"})
@@ -294,12 +294,46 @@ def build_server(chosen: Settings) -> MCPServer:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
+    @tool
+    async def report(
+        doc: str,
+        format: str = "markdown",  # noqa: A002 - the name of the argument in the specification
+        min_severity: str | None = None,
+    ) -> CallToolResult:
+        """Give the report of a document: every current finding, in text order.
+
+        The report lists the findings of each paragraph with their quoted
+        words, then the checks that ran and that did not run, the waivers and
+        the lexicon overrides. The other tools list 30 findings at most; the
+        report lists all of them.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            format: `markdown` gives the report as text. `json` gives it as structured content.
+            min_severity: The lowest severity that the report shows: `error`, `warn` or
+                `note`. Without this argument, the report shows every finding.
+
+        """
+        async with writing:
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "doc": doc,
+                "format": format,
+                "min_severity": min_severity,
+            }
+            response = await ask(binary, "report", request)
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
     tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
         "guide": guide,
         "doc_open": doc_open,
         "words": words,
         "style_check": style_check,
         "finding_set": finding_set,
+        "report": report,
     }
     for name in TOOLS:
         server.add_tool(tools[name])

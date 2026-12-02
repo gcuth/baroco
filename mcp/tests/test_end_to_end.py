@@ -201,6 +201,42 @@ async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path)
         assert expected in block.text
 
 
+async def test_report_gives_every_finding_with_its_decision(tmp_path: Path) -> None:
+    """The report names the version, quotes the words of each finding, and lists the waivers."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": "We delve. The result is robust."})
+        handle = opened.structured_content["doc"]
+        await client.call_tool(
+            "finding_set",
+            {"doc": handle, "finding": "F-0002", "status": "waived", "reason": "A quoted word."},
+        )
+        markdown = await client.call_tool("report", {"doc": handle})
+        structured = await client.call_tool("report", {"doc": handle, "format": "json"})
+        unknown = await client.call_tool("report", {"doc": handle, "format": "html"})
+    (block,) = markdown.content
+    assert isinstance(block, TextContent)
+    lines = block.text.splitlines()
+    assert lines[0] == f"# Report for {handle}"
+    assert lines[2].startswith(f"baroco {version('baroco-mcp')}. Source SHA-256 ")
+    assert lines[4] == "Findings: 2 (2 error, 0 warn, 0 note). Open: 1."
+    assert (
+        '- F-0001 STY-W02 error, words [1, 2) "delve". Stock vocabulary: "delve" (class stock). '
+        "Repair: Use a plain word, or remove the word."
+    ) in lines
+    assert "- F-0002: A quoted word." in lines
+    content = structured.structured_content["report"]
+    assert content["counts"] == {
+        "shown": 2,
+        "hidden": 0,
+        "error": 2,
+        "warn": 0,
+        "note": 0,
+        "open": 1,
+    }
+    assert content["waivers"] == [{"finding": "F-0002", "reason": "A quoted word."}]
+    assert unknown.is_error
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

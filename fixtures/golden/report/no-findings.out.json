@@ -1,0 +1,6 @@
+{
+  "schema": "baroco/0.1",
+  "format": "markdown",
+  "text": "# Report for doc-56f3@v001\n\nbaroco {{version}}. Source SHA-256 56f3c62cf4547c4cdca2e4d60abe69cc1e37cbdb54a7bff066d257f88e8696b7. 2 paragraphs, 7 words.\n\nFindings: 0 (0 error, 0 warn, 0 note). Open: 0.\n\n## Document\n\nNo finding is about the document as a whole.\n\n## Checks\n\n- STY-W02 (Stock vocabulary): run.\n- Tiers T1 to T5: not in this build.\n\n## Waivers\n\nNone.\n\n## Lexicon overrides\n\nNone.\n",
+  "append": []
+}

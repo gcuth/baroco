@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:report.response",
+  "title": "Response of report",
+  "description": "The report as Markdown in the field `text`, or as JSON in the field `report`.",
+  "oneOf": [
+    {
+      "title": "Markdown",
+      "type": "object",
+      "required": [
+        "schema",
+        "format",
+        "text",
+        "append"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "format": {
+          "const": "markdown"
+        },
+        "text": {
+          "description": "The report.",
+          "type": "string"
+        },
+        "append": {
+          "$ref": "urn:baroco:schema:common#/$defs/append"
+        }
+      }
+    },
+    {
+      "title": "JSON",
+      "type": "object",
+      "required": [
+        "schema",
+        "format",
+        "text",
+        "report",
+        "append"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "format": {
+          "const": "json"
+        },
+        "text": {
+          "description": "One sentence about the report.",
+          "type": "string"
+        },
+        "report": {
+          "description": "The content of a report.",
+          "type": "object",
+          "required": [
+            "doc",
+            "version",
+            "sha",
+            "paras",
+            "words",
+            "counts",
+            "min_severity",
+            "paragraphs",
+            "document",
+            "rules",
+            "waivers",
+            "drops"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "$ref": "urn:baroco:schema:common#/$defs/handle"
+            },
+            "version": {
+              "description": "The version of the executable.",
+              "type": "string"
+            },
+            "sha": {
+              "$ref": "urn:baroco:schema:common#/$defs/sha256",
+              "description": "The SHA-256 of the source."
+            },
+            "paras": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of paragraphs."
+            },
+            "words": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of words. A punctuation mark is not a word here."
+            },
+            "counts": {
+              "type": "object",
+              "required": [
+                "shown",
+                "hidden",
+                "error",
+                "warn",
+                "note",
+                "open"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "shown": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count"
+                },
+                "hidden": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count",
+                  "description": "The findings below the lowest severity, which the report does not show."
+                },
+                "error": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count"
+                },
+                "warn": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count"
+                },
+                "note": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count"
+                },
+                "open": {
+                  "$ref": "urn:baroco:schema:common#/$defs/count",
+                  "description": "The shown findings with no decision."
+                }
+              }
+            },
+            "min_severity": {
+              "enum": [
+                "error",
+                "warn",
+                "note"
+              ]
+            },
+            "paragraphs": {
+              "description": "The paragraphs that have a shown finding, in text order.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "findings"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                  },
+                  "findings": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "urn:baroco:schema:finding"
+                    }
+                  }
+                }
+              }
+            },
+            "document": {
+              "description": "The shown findings about the document as a whole.",
+              "type": "array",
+              "items": {
+                "$ref": "urn:baroco:schema:finding"
+              }
+            },
+            "rules": {
+              "$ref": "urn:baroco:schema:common#/$defs/rules"
+            },
+            "waivers": {
+              "description": "Each waived finding with the reason, also one that the report does not show.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "finding",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "finding": {
+                    "$ref": "urn:baroco:schema:common#/$defs/findingId"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "drops": {
+              "description": "The classes that a later lexicon document removed from a word.",
+              "type": "array"
+            }
+          }
+        },
+        "append": {
+          "$ref": "urn:baroco:schema:common#/$defs/append"
+        }
+      }
+    }
+  ]
+}

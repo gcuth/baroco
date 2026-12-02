@@ -1,0 +1,31 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-56f3@v001: 3 findings, 2 open.",
+  "append": [
+    {
+      "key": "207e0e2202b41ff2",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary: \"Naïve\" (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ]
+}

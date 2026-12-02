@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the first style rule, and `finding_set` records a decision about a finding. `kit/usage.md` describes the tools.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the first style rule, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools.
 
 ## Layout
 
@@ -92,6 +92,7 @@ echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Ess
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
+| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`.
 
@@ -131,7 +132,7 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
 
-Each subcommand must have a case with a result and a case with a rejection.
+Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
 `mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`.
 
@@ -176,6 +177,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 | `words.request`, `words.response` | the subcommand `words` |
 | `style_check.request`, `style_check.response` | the subcommand `style_check` |
 | `finding_set.request`, `finding_set.response` | the subcommand `finding_set` |
+| `report.request`, `report.response` | the subcommand `report` |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence |

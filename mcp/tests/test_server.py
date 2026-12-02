@@ -80,7 +80,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
     async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         tools = (await client.list_tools()).tools
     assert [tool.name for tool in tools] == list(server.TOOLS)
-    assert server.TOOLS == ("guide", "doc_open", "words", "style_check", "finding_set")
+    assert server.TOOLS == ("guide", "doc_open", "words", "style_check", "finding_set", "report")
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"
@@ -372,6 +372,25 @@ async def test_tools_send_the_log_and_append_the_new_records(stub: Stub, workspa
         "style_check",
         "finding_set",
     ]
+
+
+async def test_report_sends_the_version_the_log_and_the_format(stub: Stub, workspace: Path) -> None:
+    """The request of `report` names the version and has its layers, its log and the format."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        plain = await client.call_tool("report", {"doc": handle})
+        chosen = await client.call_tool(
+            "report", {"doc": handle, "format": "json", "min_severity": "warn"}
+        )
+    request = plain.structured_content["request"]
+    assert (request["doc"], request["format"], request["source"]) == (handle, "markdown", "A b.")
+    assert "min_severity" not in request
+    assert request["log"] == [{"id": "F-0001", "key": "0123456789abcdef"}]
+    assert chosen.structured_content["request"]["format"] == "json"
+    assert chosen.structured_content["request"]["min_severity"] == "warn"
+    assert len(store.load_log(workspace, handle)) == 3  # noqa: PLR2004
 
 
 # ---------------------------------------------------------------- settings

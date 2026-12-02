@@ -1,6 +1,7 @@
 import Baroco.Command.DocOpen
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
+import Baroco.Command.Report
 import Baroco.Command.StyleCheck
 import Baroco.Command.Words
 
@@ -15,13 +16,14 @@ namespace Baroco
 /--
 The subcommands, in the order that `--help` and the MCP server list them.
 
-`topics` are the texts that `guide` serves.
+`topics` are the texts that `guide` serves, and `version` is the version of the executable.
 -/
-def commands (topics : List Command.Topic) : List (String × Wire.Handler) :=
+def commands (topics : List Command.Topic) (version : String) : List (String × Wire.Handler) :=
   [("guide", Command.guide topics),
    ("doc_open", Command.docOpen),
    ("words", Command.words),
    ("style_check", Command.styleCheck),
-   ("finding_set", Command.findingSet)]
+   ("finding_set", Command.findingSet),
+   ("report", Command.report version)]
 
 end Baroco

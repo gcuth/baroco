@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:report.request",
+  "title": "Request of report",
+  "description": "Give every current finding of a version of a document, as Markdown or as JSON.",
+  "type": "object",
+  "required": [
+    "schema",
+    "doc",
+    "source",
+    "blocks",
+    "lexicon",
+    "format"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version. The report names it."
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "format": {
+      "enum": [
+        "markdown",
+        "json"
+      ]
+    },
+    "min_severity": {
+      "description": "The lowest severity that the report shows. Without this field: `note`. The report counts the findings that it does not show.",
+      "enum": [
+        "error",
+        "warn",
+        "note",
+        null
+      ]
+    }
+  }
+}

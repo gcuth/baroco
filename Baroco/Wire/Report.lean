@@ -1,0 +1,45 @@
+import Baroco.Report.Render
+
+/-!
+# The JSON form of a report
+
+The JSON form has the same content as the Markdown form: every shown finding
+by paragraph, the findings about the document, the checks, the waivers and the
+lexicon overrides.
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Report
+
+/-- The JSON form of a report. -/
+def encodeReport (report : Content) : Json :=
+  let finding := encodeEntry report.blocks
+  Json.mkObj [
+    ("doc", report.doc),
+    ("version", report.version),
+    ("sha", report.sha),
+    ("paras", report.blocks.length),
+    ("words", report.words),
+    ("counts", Json.mkObj [
+      ("shown", report.shown.length),
+      ("hidden", report.hidden),
+      ("error", report.count .error),
+      ("warn", report.count .warn),
+      ("note", report.count .note),
+      ("open", report.stillOpen)]),
+    ("min_severity", report.floor.toString),
+    ("paragraphs", Json.arr <| List.toArray <| report.blocks.filterMap fun block =>
+      match report.inPara block.id with
+      | [] => none
+      | entries => some <| Json.mkObj [
+          ("id", block.id.toString),
+          ("findings", Json.arr (entries.map finding).toArray)]),
+    ("document", Json.arr (report.aboutDocument.map finding).toArray),
+    ("rules", Json.arr (report.rules.map ruleJson).toArray),
+    ("waivers", Json.arr <| List.toArray <| report.waivers.map fun (entry, reason) =>
+      Json.mkObj [("finding", findingId entry.id), ("reason", reason)]),
+    ("drops", Json.arr #[])]
+
+end Baroco.Wire

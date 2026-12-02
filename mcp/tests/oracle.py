@@ -13,16 +13,32 @@ directory `mcp`.
 import hashlib
 import json
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 Json = dict[str, Any]
 Splits = dict[str, dict[int, tuple[str, ...]]]
 
+
+@dataclass(frozen=True, slots=True)
+class Draft:
+    """A source of the cases."""
+
+    source: str
+    paras: list[str]
+    """The texts of the paragraphs of the source, in order."""
+    splits: Splits
+    """For each paragraph, the words of each token that is more than one word."""
+
+
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
 TOKEN = re.compile(r"\d+(?:[.,]\d+)*|[^\W\d_]+(?:['\u2019-][^\W\d_]+)*|[^\w\s]")
 FINDING_LIMIT = 30
+SEVERITIES = ("error", "warn", "note")
+VERSION = "{{version}}"
+"""In a fixture file, this text stands for the version of the executable."""
 RULES: list[Json] = [
     {"id": "STY-W02", "title": "Stock vocabulary", "severity": "ban", "status": "run"}
 ]
@@ -240,6 +256,93 @@ def words(source: str, paras: list[str], asked: list[str], splits: Splits | None
     }
 
 
+def word_count(records: list[Json]) -> int:
+    """Return the number of words of some paragraphs. A punctuation mark is not a word here."""
+    return sum(
+        1 for record in records for word in record["words"] if re.search(r"\w", word["form"])
+    )
+
+
+def report_markdown(handle: str, draft: Draft, found: list[Json], log: list[Json]) -> str:
+    """Return the Markdown text of a report that shows every finding."""
+    blocks, records = layers(draft.source, draft.paras, draft.splits)
+    by_severity = {
+        name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES
+    }
+    still_open = sum(1 for item in found if item["status"] == "open")
+    reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
+    size = f"{plural(len(draft.paras), 'paragraph')}, {plural(word_count(records), 'word')}"
+    totals = ", ".join(f"{by_severity[name]} {name}" for name in SEVERITIES)
+    lines = [
+        f"# Report for {handle}",
+        "",
+        f"baroco {VERSION}. Source SHA-256 {sha(draft.source)}. {size}.",
+        "",
+        f"Findings: {len(found)} ({totals}). Open: {still_open}.",
+        "",
+    ]
+    for block in blocks["blocks"]:
+        here = [item for item in found if item["para"] == block["id"]]
+        if here:
+            lines += [f"## {block['id']}", ""]
+            for item in here:
+                start, stop = item["span"]
+                head = f"- {item['id']} {item['check']} {item['severity']}, words [{start}, {stop})"
+                decided = "" if item["status"] == "open" else f" Status: {item['status']}."
+                repair = " ".join(item["repairs"])
+                lines.append(
+                    f'{head} "{item["quote"]}". {item["message"]} Repair: {repair}{decided}'
+                )
+            lines.append("")
+    waived = [item for item in found if item["status"] == "waived"]
+    lines += ["## Document", "", "No finding is about the document as a whole.", ""]
+    lines += ["## Checks", "", "- STY-W02 (Stock vocabulary): run."]
+    lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
+    lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
+    lines += ["", "## Lexicon overrides", "", "None.", ""]
+    return "\n".join(lines)
+
+
+def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str) -> Json:
+    """Return the response of `report` with the lowest severity `note`."""
+    blocks, records = layers(draft.source, draft.paras, draft.splits)
+    found, new = recorded(stock_findings(records, lexicon), log)
+    if form == "markdown":
+        text = report_markdown(handle, draft, found, log)
+        return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
+    still_open = sum(1 for item in found if item["status"] == "open")
+    reasons = {record["finding"]: record["reason"] for record in log if "finding" in record}
+    content = {
+        "doc": handle,
+        "version": VERSION,
+        "sha": sha(draft.source),
+        "paras": len(draft.paras),
+        "words": word_count(records),
+        "counts": {
+            "shown": len(found),
+            "hidden": 0,
+            "open": still_open,
+            **{name: sum(1 for item in found if item["severity"] == name) for name in SEVERITIES},
+        },
+        "min_severity": "note",
+        "paragraphs": [
+            {"id": block["id"], "findings": [item for item in found if item["para"] == block["id"]]}
+            for block in blocks["blocks"]
+            if any(item["para"] == block["id"] for item in found)
+        ],
+        "document": [],
+        "rules": RULES,
+        "waivers": [
+            {"finding": item["id"], "reason": reasons[item["id"]]}
+            for item in found
+            if item["status"] == "waived"
+        ],
+        "drops": [],
+    }
+    text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
+    return {"schema": SCHEMA, "format": "json", "text": text, "report": content, "append": new}
+
+
 def rejected(code: str, message: str) -> Json:
     """Return the response to a rejected request."""
     return {"schema": SCHEMA, "error": {"code": code, "message": message}}
@@ -265,6 +368,8 @@ LOUD_LOG: list[Json] = [
     {"finding": "F-0002", "status": "waived", "blame": "text", "reason": "A French word."},
 ]
 LOUDER = lexicon_of(stock=["follow", "café", "naïve"])
+TWO_DRAFT = Draft(TWO_SOURCE, TWO, TWO_SPLITS)
+TWO_HANDLE = "doc-56f3@v001"
 
 
 def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
@@ -422,6 +527,30 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("finding_set", "finding-id"): (
             {"schema": SCHEMA, "log": LOUD_LOG, "finding": "1", "status": "fixed"},
             rejected("bad-request", 'The field "finding" must be a finding id such as "F-0001".'),
+        ),
+        ("report", "markdown"): (
+            version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="markdown"),
+            report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "markdown"),
+        ),
+        ("report", "json"): (
+            version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="json", min_severity="note"),
+            report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "json"),
+        ),
+        ("report", "no-findings"): (
+            version(QUIET, doc=TWO_HANDLE, format="markdown"),
+            report(TWO_HANDLE, TWO_DRAFT, QUIET, [], "markdown"),
+        ),
+        ("report", "unknown-format"): (
+            version(QUIET, doc=TWO_HANDLE, format="html"),
+            rejected("bad-request", 'The field "format" must be "markdown" or "json".'),
+        ),
+        ("report", "not-a-handle"): (
+            version(QUIET, doc="doc-56f3", format="json"),
+            rejected("bad-request", 'The field "doc" must be a handle such as "essay-3f9a@v001".'),
+        ),
+        ("report", "unknown-severity"): (
+            version(QUIET, doc=TWO_HANDLE, format="json", min_severity="ban"),
+            rejected("bad-request", 'The field "min_severity" must be "error", "warn" or "note".'),
         ),
         ("words", "one-paragraph"): (
             version(paras=["p02"]),

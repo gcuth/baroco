@@ -24,7 +24,7 @@ def topics : List Command.Topic :=
 
 /-- The entry point. The return value is the exit code. -/
 def main (args : List String) : IO UInt32 := do
-  let output ← match Wire.plan (commands topics) version args with
+  let output ← match Wire.plan (commands topics version) version args with
     | .print output => pure output
     | .call handler => do
       let input ← (← IO.getStdin).readBinToEnd

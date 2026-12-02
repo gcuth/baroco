@@ -13,6 +13,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 3. `words` with the handle and some paragraph ids, to see the numbers of the words. An annotation refers to a word by its number.
 4. `style_check` with the handle, to run the style rules again.
 5. `finding_set` for each finding, to record what was decided.
+6. `report` with the handle, for every finding with its decision.
 
 ## Tools
 
@@ -24,6 +25,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 
 | `style_check` | `doc` (a handle) | the findings of the style rules; the rules, each with the fact that it ran or with the layer that it needs |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
+| `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the waivers and the lexicon overrides |
 
 ## Findings
 
@@ -31,7 +33,7 @@ A finding names its check, for example `STY-W02`, and has a severity: `error`, `
 
 A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
 
-A result lists 30 findings at most and gives the number of all findings.
+A result lists 30 findings at most and gives the number of all findings. The tool `report` lists all of them.
 
 ## Decisions about findings
 
