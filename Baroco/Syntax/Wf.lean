@@ -19,6 +19,17 @@ The first two checks compare the forms of the rows with the words of the
 paragraph by an edit report. If the two are not the same, a row has no sure
 place, so the other checks do not run. An annotation with an error has no
 typed rows: no check reads it.
+
+An annotation with no error has its typed rows. Five more checks then give
+warnings and notes about them, and the rows stay:
+
+* `SYN-FEAT`: a verb or an auxiliary has the feature `VerbForm`, and a finite
+  verb has the feature `Tense` (warning).
+* `SYN-PUNCT`: a punctuation mark is the head of no word (warning).
+* `SYN-ESCAPE`: at most 2 words in 100 have the tag `X` or the relation `dep`
+  (warning).
+* `SYN-NONPROJ`: no arc crosses a different arc (note).
+* `SYN-LONG`: a sentence has at most 60 words (note).
 -/
 
 namespace Baroco.Syntax
@@ -33,10 +44,6 @@ structure Validation where
   /-- The typed rows, if the annotation has no error. -/
   rows : Option (List Row)
 
-/-- The repair for a fault of the forms of the rows. -/
-private def coverRepair : String :=
-  "Call words for the word table of the paragraph, and give one row to each word."
-
 /-- A finding of a check of the syntax layer at the words `span` of the block `block`, for
 the annotation of the reader `reader`. -/
 private def fault (block : Block) (reader check : String) (span : Span) (message : String)
@@ -46,6 +53,12 @@ private def fault (block : Block) (reader check : String) (span : Span) (message
     place := some ⟨block.id, span⟩
     repairs := [repair]
     readers := [reader] }
+
+/-! ## The forms of the rows -/
+
+/-- The repair for a fault of the forms of the rows. -/
+private def coverRepair : String :=
+  "Call words for the word table of the paragraph, and give one row to each word."
 
 /-- The rule of the check `SYN-COVER`, for the text of a finding. -/
 private def coverRule : String := "The rows cover each word of the paragraph, in order, once."
@@ -74,6 +87,8 @@ private def echoFindings (block : Block) (reader : String) (count : Nat) (edit :
       fault block reader "SYN-COVER" ⟨count - 1, count⟩
         (s!"A row with the form \"{got}\" is after the last word of the paragraph. {coverRule}")
         [("fault", .text "after"), ("got", .text got)] coverRepair
+
+/-! ## The heads -/
 
 /-- The repair for a fault of the heads. -/
 private def headRepair : String := "Correct the column HEAD of the row."
@@ -140,6 +155,8 @@ private def cycleFindings (block : Block) (reader : String) (first : Nat) (rows 
       else if alt.head == row.id then some (itself "an alternative of this word")
       else none
 
+/-! ## The labels -/
+
 /-- The words about the relations for the text of a finding. -/
 private def relationRule : String :=
   "Use a universal relation such as nsubj, obj or obl, or a subtype of English such as " ++
@@ -176,6 +193,114 @@ private def subtypeNote (block : Block) (reader : String) (row : Row) : Option F
       [("column", .text "DEPREL"), ("subtype", .text subtype)]
       "Use a subtype of the list, or the relation with no subtype." .note
 
+/-! ## The warnings and the notes -/
+
+/--
+The feature that the row of a verb must have and does not have, with the text
+of the finding, or nothing.
+
+A word with the tag `VERB` or `AUX` has the feature `VerbForm`. A finite word
+with the tag `VERB` has the feature `Tense`, but not in the imperative mood.
+The check asks no auxiliary for a tense, because a modal auxiliary such as
+"can" has none in Universal Dependencies.
+-/
+private def missingFeature (row : Row) : Option (String × String) :=
+  let lacks (word feature values : String) : Option (String × String) :=
+    some (feature, s!"The row of this {word} has no feature {feature}. The values of this " ++
+      s!"feature are {values}.")
+  if row.upos != .verb && row.upos != .aux then none
+  else match row.features.get "VerbForm" with
+    | none =>
+      lacks (if row.upos == .verb then "verb" else "auxiliary") "VerbForm" "Fin, Inf, Part and Ger"
+    | some form =>
+      if row.upos == .verb && form == "Fin" && (row.features.get "Tense").isNone &&
+          row.features.get "Mood" != some "Imp" then
+        lacks "finite verb" "Tense" "Past and Pres"
+      else none
+
+/-- The findings of `SYN-FEAT`: a warning for each verb with no feature `VerbForm` and for
+each finite verb with no feature `Tense`. -/
+private def featFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
+  rows.filterMap fun row => (missingFeature row).map fun (feature, message) =>
+    fault block reader "SYN-FEAT" ⟨row.word, row.word + 1⟩ message [("feature", .text feature)]
+      "Add the feature to the column FEATS of the row." .warn
+
+/-- The findings of `SYN-PUNCT`: a warning for each punctuation mark that is the head of a
+word. A punctuation mark can be the head of a punctuation mark. -/
+private def punctFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
+  rows.filterMap fun row =>
+    if row.upos != .punct then none
+    else (rows.find? fun other => other.head == some row.word && other.upos != .punct).map
+      fun dependent =>
+        fault block reader "SYN-PUNCT" ⟨row.word, row.word + 1⟩
+          (s!"This punctuation mark is the head of the word \"{dependent.form}\". Only a " ++
+           "punctuation mark can have a punctuation mark as its head.")
+          [("dependent", .text dependent.form)] "Give the word a different head." .warn
+
+/-- The largest number of words in each 100 words of a paragraph that can have the tag `X` or
+the relation `dep`. -/
+def escapeLimit : Nat := 2
+
+/-- The findings of `SYN-ESCAPE`: a warning if more words of the paragraph than the limit
+permits have the tag `X` or the relation `dep`. With such a label, a reader gives no analysis
+of the word. The finding is at the first of these words. -/
+private def escapeFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
+  let escaped := rows.filter fun row => row.upos == .x || row.relation == .dep
+  match escaped with
+  | [] => []
+  | first :: _ =>
+    if escaped.length * 100 > escapeLimit * rows.length then
+      [fault block reader "SYN-ESCAPE" ⟨first.word, first.word + 1⟩
+        (s!"Words of this paragraph with the tag X or the relation dep: {escaped.length} of " ++
+         s!"{rows.length}. That is more than {escapeLimit} in 100. Such a label gives no " ++
+         "analysis of its word.")
+        [("words", .count escaped.length), ("of", .count rows.length)]
+        "Give each of these words its part of speech and its relation." .warn]
+    else []
+
+/-- Is the word `above` on the way from the word `word` to the root of its sentence? `heads`
+holds the head of each word of the paragraph, in order, and the fuel is at least the number
+of the words. -/
+private def isBelow (heads : List (Option Nat)) (above : Nat) : Nat → Nat → Bool
+  | 0, _ => false
+  | fuel + 1, word =>
+    match heads[word]? with
+    | some (some head) => head == above || isBelow heads above fuel head
+    | _ => false
+
+/-- The findings of `SYN-NONPROJ`: a note for each word with a word between it and its head
+that is not below that head. The arc of such a word crosses a different arc. -/
+private def crossingFindings (block : Block) (reader : String) (rows : List Row) : List Finding :=
+  let heads := rows.map (·.head)
+  rows.filterMap fun row => row.head.bind fun head =>
+    let low := min row.word head
+    let between := (rows.drop (low + 1)).take (max row.word head - low - 1)
+    (between.find? fun other => !isBelow heads head rows.length other.word).map fun other =>
+      fault block reader "SYN-NONPROJ" ⟨row.word, row.word + 1⟩
+        (s!"The word \"{other.form}\" is between this word and its head, but it is not below " ++
+         "that head in the tree. Such a crossing arc is rare in English.")
+        [("between", .text other.form)] "Make sure that the head of this word is correct." .note
+
+/-- The largest number of words of a sentence whose annotation is reliable. -/
+def longLimit : Nat := 60
+
+/-- The findings of `SYN-LONG`: a note for each sentence with more words than the limit. The
+count is the word count of a text: a punctuation mark is no word. `sentences` holds the words
+of each sentence. -/
+private def longFindings (block : Block) (reader : String) (sentences : List Span) :
+    List Finding :=
+  sentences.filterMap fun sentence =>
+    let count := wordCount ((block.words.drop sentence.start).take (sentence.stop - sentence.start))
+    if count > longLimit then
+      some <| fault block reader "SYN-LONG" sentence
+        (s!"This sentence has {count} words. The annotation of a sentence of more than " ++
+         s!"{longLimit} words is less reliable.")
+        [("words", .count count)]
+        "Divide the sentence in the text, or examine its annotation with more care." .note
+    else none
+
+/-! ## The validation -/
+
 /-- The sentences of an annotation, each with the number of its first word in the
 paragraph. -/
 private def withFirst (first : Nat) : List RawSentence → List (Nat × RawSentence)
@@ -188,7 +313,8 @@ reader `reader`.
 
 The forms of the rows must be the words of the block. If they are, the checks
 of the heads and of the labels run, each for all rows. An annotation with no
-error has its typed rows, and a note for each subtype that is not in the list.
+error has its typed rows, a note for each subtype that is not in the list, and
+the warnings and the notes of the other checks.
 -/
 def validate (block : Block) (reader : String) (sentences : List RawSentence) : Validation :=
   let words := block.words.map (·.form)
@@ -209,7 +335,13 @@ def validate (block : Block) (reader : String) (sentences : List RawSentence) : 
       | .ok _ => none
     let rows := typed.filterMap fun (_, result) => result.toOption
     match roots ++ cycles ++ labels with
-    | [] => { findings := rows.filterMap (subtypeNote block reader), rows := some rows }
+    | [] =>
+      let spans := located.map fun (first, sentence) =>
+        (⟨first, first + sentence.rows.length⟩ : Span)
+      { findings := rows.filterMap (subtypeNote block reader) ++ featFindings block reader rows ++
+          punctFindings block reader rows ++ escapeFindings block reader rows ++
+          crossingFindings block reader rows ++ longFindings block reader spans
+        rows := some rows }
     | errors => { findings := errors, rows := none }
 
 end Baroco.Syntax
