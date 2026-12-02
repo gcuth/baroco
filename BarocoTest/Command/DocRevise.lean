@@ -258,4 +258,86 @@ def staleLine (response : Json) : List String :=
   some "bad-request"
 #guard code (respond (firstVersion first)) = some "bad-request"
 
+/-! ## The readings of the new version -/
+
+/-- A unit of a paragraph that the author asserts, as JSON. -/
+def unit (id para : String) : Json :=
+  Json.mkObj [("id", id), ("para", para), ("span", Json.arr #[0, 2]), ("force", "assert"),
+    ("holder", "author"), ("ctx", "root")]
+
+/-- The record of a reading of the two paragraphs `It follows.` and `So what?` by a reader: a
+unit of each paragraph, and an answer in the second paragraph that names the unit of the
+first one. The stamps are those of the two texts. -/
+def reading (reader : String) : Json :=
+  Json.mkObj
+    [("schema", "baroco/0.1"),
+     ("paras", Json.mkObj [("p01", Wire.sha256 "It follows."), ("p02", Wire.sha256 "So what?")]),
+     ("reader", Json.mkObj [("id", reader), ("role", "blind"), ("independence", "fresh"),
+        ("saw", Json.arr #["text"])]),
+     ("chains", Json.arr #[]),
+     ("units", Json.arr #[unit "u1" "p01", unit "u2" "p02"]),
+     ("answers", Json.mkObj [("O:p02:QUEST:0", Json.mkObj [("type", "open"), ("answer", "u1")])]),
+     ("gist", Json.mkObj [("thesis", "u2"), ("supports", Json.arr #["u1"]),
+        ("unargued", Json.arr #[])])]
+
+/-- The response to a request that revises the two paragraphs with the text `new`. The first
+version has the readings of the readers `readers`. -/
+def reread (new : String) (readers : List String := ["b1"]) : Json :=
+  respond (firstVersion "It follows.\n\nSo what?" ++
+    [("text", (new : Json)),
+     ("readings", Json.mkObj (readers.map fun reader => (reader, reading reader)))])
+
+/-- The records of the readings of a response: the reader, the ids of the units, the ids of
+the answers, and the paragraphs with a stamp. -/
+def kept (response : Json) : List (Option String × List String × List String × List String) :=
+  ((response.getObjVal? "readings" >>= (·.getArr?)).toOption.getD #[]).toList.map fun record =>
+    let ids (name : String) : List String :=
+      match (record.getObjVal? name).toOption with
+      | some (.arr items) => items.toList.filterMap fun item =>
+          (item.getObjValAs? String "id").toOption
+      | some (.obj fields) => fields.keys
+      | _ => []
+    ((record.getObjVal? "reader" >>= (·.getObjValAs? String "id")).toOption, ids "units",
+     ids "answers", ids "paras")
+
+-- The new version takes the reading of each reader. With the same paragraphs, each item
+-- stays, also when the paragraphs change their order.
+#guard kept (reread "It follows.\n\nSo what?") =
+  [(some "b1", ["u1", "u2"], ["O:p02:QUEST:0"], ["p01", "p02"])]
+#guard field (reread "It follows.\n\nSo what?") "stale_readings" = some "[]"
+#guard kept (reread "So what?\n\nIt follows.") =
+  [(some "b1", ["u1", "u2"], ["O:p02:QUEST:0"], ["p01", "p02"])]
+#guard field (reread "It follows.\n\nSo what?") "readings" =
+  some (Json.arr #[reading "b1"]).compress
+-- The items of a paragraph with another text are stale: the new version does not have
+-- them, or an item that names one of them. The response names the reader and the paragraph.
+#guard kept (reread "It follows now.\n\nSo what?") = [(some "b1", ["u2"], [], ["p02"])]
+#guard field (reread "It follows now.\n\nSo what?") "stale_readings" =
+  some "[{\"para\":\"p01\",\"reader\":\"b1\"}]"
+#guard (lines (reread "It follows now.\n\nSo what?")).filter (·.startsWith "Stale readings") =
+  ["Stale readings: b1 for p01. The items for these paragraphs are removed: send them again " ++
+   "with reading_put."]
+-- A paragraph that the new version does not have is stale too.
+#guard kept (reread "It follows.") = [(some "b1", ["u1"], [], ["p01"])]
+#guard field (reread "It follows.") "stale_readings" =
+  some "[{\"para\":\"p02\",\"reader\":\"b1\"}]"
+-- Each reader has a record, in the order of the names.
+#guard (kept (reread "It follows.\n\nSo what now?" ["b2", "a1"])).map (·.1) = [some "a1", some "b2"]
+#guard field (reread "It follows.\n\nSo what now?" ["b2", "a1"]) "stale_readings" =
+  some ("[{\"para\":\"p02\",\"reader\":\"a1\"}," ++ "{\"para\":\"p02\",\"reader\":\"b2\"}]")
+#guard (lines (reread "It follows.\n\nSo what now?" ["b2", "a1"])).filter
+    (·.startsWith "Stale readings") =
+  ["Stale readings: a1 for p02; b2 for p02. The items for these paragraphs are removed: send " ++
+   "them again with reading_put."]
+-- A version with no reading has none in its next version.
+#guard field (response "It follows." "It follows.") "readings" = some "[]"
+
+-- The name of a reading is the name of its reader.
+#guard code (respond (firstVersion "It follows.\n\nSo what?" ++
+    [("text", ("It follows." : Json)), ("readings", Json.mkObj [("b2", reading "b1")])])) =
+  some "other-reader"
+#guard code (respond (firstVersion "It follows.\n\nSo what?" ++
+    [("text", ("It follows." : Json)), ("readings", Json.mkObj [("B 1", reading "b1")])])) =
+  some "bad-request"
+
 end BarocoTest.Command.DocRevise

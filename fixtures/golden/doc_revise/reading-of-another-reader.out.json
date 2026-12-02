@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "other-reader",
+    "message": "The record at \"readings.b2\" is the reading of the reader \"a1\". The name of a reading is the name of its reader."
+  }
+}

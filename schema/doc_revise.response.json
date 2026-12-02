@@ -20,7 +20,9 @@
     "other_blocks",
     "annotations",
     "stale",
-    "in_force"
+    "in_force",
+    "readings",
+    "stale_readings"
   ],
   "additionalProperties": false,
   "properties": {
@@ -132,6 +134,33 @@
     },
     "in_force": {
       "$ref": "urn:baroco:schema:common#/$defs/inForce"
+    },
+    "readings": {
+      "description": "The record of the reading of each reader for the new version, in the order of the names of the readers. A record does not have the items of a stale paragraph, or an item that names one of them. The MCP server writes each record to the file of its reader and does not return it to the client.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:reading"
+      }
+    },
+    "stale_readings": {
+      "description": "The paragraphs that are stale for a reading of the version before: the text of the paragraph is another text in the new version, or the new version does not have the paragraph. The record of the reading for the new version does not have their items, so the reader sends them again.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reader",
+          "para"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reader": {
+            "$ref": "urn:baroco:schema:common#/$defs/reader"
+          },
+          "para": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          }
+        }
+      }
     }
   }
 }

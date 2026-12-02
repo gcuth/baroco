@@ -105,7 +105,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
 | `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words and the Markdown structure, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
-| `doc_revise` | `doc`, `source`, `blocks`, `text`, `lexicon`, `log`, `syntax` and `packs` (optional) | the handle of the next version of a document, the status of each block of text (`unchanged`, `changed` or `new`), the ids of the removed blocks, the stale annotations, the findings, and for the workspace the layer records (`records`) and the syntax annotations (`annotations`) of the new version |
+| `doc_revise` | `doc`, `source`, `blocks`, `text`, `lexicon`, `log`, `syntax`, `readings` and `packs` (optional) | the handle of the next version of a document, the status of each block of text (`unchanged`, `changed` or `new`), the ids of the removed blocks, the stale annotations, the stale paragraphs of the readings, the findings, and for the workspace the layer records (`records`), the syntax annotations (`annotations`) and the readings (`readings`) of the new version |
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log`, `records` and `syntax` (optional) | the state of the layers of each paragraph (`current`, `stale` or `absent`): the record of the words, and the syntax annotation of each reader; the number of findings of each tier with the number of open findings, and the tool to call next |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `syntax`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
@@ -142,7 +142,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations` and `reading` as structured content: these six fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading` and `readings` as structured content: these seven fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Markdown
 
@@ -561,6 +561,8 @@ A reading with no error is accepted. The response then has:
 
 The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading reads. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. The obligations of the removed answers are then open again.
 
+`doc_revise` takes the readings to the next version. A paragraph with another text, and a paragraph that the next version does not have, is stale for a reading: the record for the next version does not have its items, or an item that names one of them. The response names each reader and paragraph in the field `stale_readings`, and its text has the line `Stale readings: b1 for p02. The items for these paragraphs are removed: send them again with reading_put.` The reading of the version before stays as it is.
+
 `reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 480 units in about 0.3 seconds.
 
 ## Golden tests
@@ -607,7 +609,7 @@ A document has one line of versions. `doc_revise` takes the last version only, a
 
 A new version gets the annotations of the paragraphs that it keeps, with its other files. `syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
-`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading reads. A new version of a document does not get the readings of the version before in this build.
+`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading reads. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 

@@ -4,6 +4,7 @@ import json
 import re
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -751,3 +752,47 @@ def test_is_reader_name_reads_the_form_of_a_name() -> None:
     assert not store.is_reader_name("../b1")
     assert not store.is_reader_name(None)
     assert not store.is_reader_name(7)
+
+
+def test_load_readings_reads_the_record_of_each_reader(tmp_path: Path) -> None:
+    """The readings of a version are the files `readings/<reader>/reading.json`, by reader."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_readings(tmp_path, handle) == {}
+    other = READING | {"reader": {"id": "a1", "role": "author"}}
+    store.save_reading(tmp_path, handle, READING)
+    store.save_reading(tmp_path, handle, other)
+    directory = store.version_dir(tmp_path, handle) / "readings"
+    # A directory whose name is not the name of a reader, and a directory with no record,
+    # are not readings.
+    (directory / "Notes").mkdir()
+    (directory / "Notes" / "reading.json").write_text("{}", encoding="utf-8")
+    (directory / "b9").mkdir()
+    assert store.load_readings(tmp_path, handle) == {"a1": other, "b1": READING}
+    assert list(store.load_readings(tmp_path, handle)) == ["a1", "b1"]
+
+
+def test_save_revision_writes_the_readings_of_the_next_version(tmp_path: Path) -> None:
+    """The next version gets the record of each reader that the response holds."""
+    before, text, response = revised(tmp_path, "readings-of-the-version-before")
+    store.save_reading(tmp_path, before, READING)
+    store.save_revision(tmp_path, before, response, text)
+    records = cast("list[dict[str, dict[str, JSON]]]", response["readings"])
+    assert [record["reader"]["id"] for record in records] == ["a1", "b1"]
+    assert store.load_readings(tmp_path, str(response["doc"])) == {
+        "a1": records[0],
+        "b1": records[1],
+    }
+    # The version before keeps its own record.
+    assert store.load_readings(tmp_path, before) == {"b1": READING}
+    assert not list((tmp_path / "docs").rglob("*.tmp"))
+
+
+def test_save_revision_refuses_a_reading_with_no_safe_name(tmp_path: Path) -> None:
+    """The name of the reader of a carried reading becomes the name of a directory."""
+    before, text, response = revised(tmp_path, "readings-of-the-version-before")
+    unsafe = READING | {"reader": {"id": "../b1"}}
+    with pytest.raises(store.StoreError, match="is not the name of a reader"):
+        store.save_revision(tmp_path, before, response | {"readings": [unsafe]}, text)
+    assert not store.version_dir(tmp_path, before).with_name("v002").exists()

@@ -45,6 +45,16 @@
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packChoice"
+    },
+    "readings": {
+      "description": "The readings of the version before: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:reading"
+      }
     }
   }
 }

@@ -25,7 +25,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
 | `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
-| `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the stale syntax annotations; the findings |
+| `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the stale syntax annotations; the stale paragraphs of the readings; the findings |
 | `doc_status` | `doc` | the state of the layers of each paragraph: the record of the words, and the syntax annotation of each reader; the number of findings and of open findings; the tool to call next |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
@@ -123,6 +123,8 @@ A document has versions: `essay-3f9a@v001`, `essay-3f9a@v002`, and so on. `doc_r
 A paragraph keeps its id in the next version. The result of `doc_revise` gives each paragraph a status. `unchanged`: the text of the paragraph is the same, also when the paragraph moved. `changed`: the paragraph has other words. `new`: the paragraph gets a new id, so the ids are not always in text order. The result also names the removed paragraphs. No later version uses their ids again.
 
 The next version takes the syntax annotations of the paragraphs that it keeps. An annotation is stale if its paragraph has other words now: the result of `doc_revise` names these annotations in a line that starts with `Stale annotations`, and in the field `stale`. A stale annotation takes no part in a check. Send a new annotation of the paragraph with `syntax_put` and the new handle. A change of the markup of a paragraph, for example new emphasis, keeps its words, so its annotation is not stale.
+
+The next version also takes the reading of each reader. A paragraph with other words, and a removed paragraph, is stale for a reading: the reading of the next version does not have the items for it, or an item that names one of them. The result of `doc_revise` names each reader and paragraph in a line that starts with `Stale readings`, and in the field `stale_readings`. The obligations of such a paragraph are open again: send the items for it with `reading_put` and the new handle.
 
 A finding that is in the two versions keeps its id and its decision. A finding is in the two versions when its paragraph, its place in the paragraph and its quoted words are the same. A finding with the decision `fixed` that the text still has is open again: the result says so in a line that starts with `Open again`.
 

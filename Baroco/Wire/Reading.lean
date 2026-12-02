@@ -469,6 +469,33 @@ def Cursor.stored (cursor : Cursor) : Decoded Stored := do
       throw <| badRequest s!"The record at \"{cursor.path}\" has no section \"{name}\"."
   pure { reading := ← fields.reading, stamps := ← stamps (← fields.required "paras") }
 
+/-- The stamp of a paragraph of a document with the blocks `blocks`: the SHA-256 of its text.
+A paragraph that the document does not have has no stamp. -/
+def stampOf (blocks : List Block) (para : ParaId) : Option String :=
+  (blocks.find? (·.id == para)).map fun block => sha256Chars block.text
+
+/-- The stored readings in the field `readings` of a request: for the name of a reader, the
+record of its reading. The readings are in the order of the names. A request with no such
+field has no reading. -/
+def Fields.readings (fields : Fields) : Decoded (List Stored) :=
+  match fields.optional "readings" with
+  | none => pure []
+  | some cursor => do
+    let records ← cursor.anyObject
+    records.fields.toList.mapM fun (name, _) => do
+      unless isReaderName name do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{name}\", which is not the name of " ++
+          "a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
+          "\"b1\"."
+      let found ← records.required name
+      let stored ← found.stored
+      unless stored.reading.reader.id == name do
+        throw ⟨"other-reader",
+          s!"The record at \"{found.path}\" is the reading of the reader " ++
+          s!"\"{stored.reading.reader.id}\". The name of a reading is the name of its reader."⟩
+      pure stored
+
 /-- The record of a stored reading. -/
 def storedJson (stored : Stored) : Json :=
   Json.mkObj <|

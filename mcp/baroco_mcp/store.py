@@ -208,12 +208,20 @@ def _annotation_path(directory: Path, annotation: Mapping[str, JSON]) -> Path:
     return directory / "syntax" / reader / f"{para}.conllu"
 
 
-def _save_version(
+def _reader_of(record: Mapping[str, JSON]) -> object:
+    """Return the name of the reader in the record of a reading, if the record has one."""
+    reader = record.get("reader")
+    return reader.get("id") if isinstance(reader, Mapping) else None
+
+
+def _save_version(  # noqa: PLR0913 - the files of a version
     directory: Path,
     text: str,
     records: Mapping[str, JSON],
     log: Sequence[JSON],
+    *,
     annotations: Sequence[Mapping[str, JSON]] = (),
+    readings: Sequence[Mapping[str, JSON]] = (),
 ) -> None:
     """Write the directory of a new version in one step.
 
@@ -222,11 +230,13 @@ def _save_version(
     did not end leaves no version.
 
     Raises:
-        StoreError: An annotation has a name that is not safe as the name of a file.
+        StoreError: An annotation or a reading has a name that is not safe as
+            the name of a file.
 
     """
     temporary = directory.with_name(directory.name + ".tmp")
     paths = [_annotation_path(temporary, annotation) for annotation in annotations]
+    reading_paths = [_reading_path(temporary, _reader_of(record)) for record in readings]
     if temporary.exists():
         shutil.rmtree(temporary)
     temporary.mkdir(parents=True)
@@ -238,6 +248,8 @@ def _save_version(
     for path, annotation in zip(paths, annotations, strict=True):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(str(annotation["conllu"]).encode())
+    for path, record in zip(reading_paths, readings, strict=True):
+        _write_record(path, record)
     temporary.rename(directory)
 
 
@@ -280,12 +292,13 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
     findings log of the new version is the log of the version before, and
     then the records in the field `append` of the response. The field
     `annotations` of the response holds the syntax annotations of the new
-    version.
+    version, and the field `readings` holds the records of its readings.
 
     Raises:
         StoreError: The handle of the response is not a version of the document
-            of `before`, the version exists already, or a record or an
-            annotation has a name that is not safe as the name of a file.
+            of `before`, the version exists already, or a record, an
+            annotation or a reading has a name that is not safe as the name of
+            a file.
 
     """
     handle = str(response["doc"])
@@ -301,7 +314,10 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
         raise StoreError(message)
     log = [*load_log(root, before), *cast("Sequence[JSON]", response["append"])]
     annotations = cast("Sequence[Mapping[str, JSON]]", response["annotations"])
-    _save_version(directory, text, _records(response), log, annotations)
+    readings = cast("Sequence[Mapping[str, JSON]]", response["readings"])
+    _save_version(
+        directory, text, _records(response), log, annotations=annotations, readings=readings
+    )
 
 
 def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> None:
@@ -375,9 +391,7 @@ def save_reading(root: Path, handle: str, record: Mapping[str, JSON]) -> None:
             as the name of a directory.
 
     """
-    reader = record.get("reader")
-    name = reader.get("id") if isinstance(reader, Mapping) else None
-    _write_record(_reading_path(version_dir(root, handle), name), record)
+    _write_record(_reading_path(version_dir(root, handle), _reader_of(record)), record)
 
 
 def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None:
@@ -400,6 +414,25 @@ def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None
         message = f"The file {path} is not a JSON object. Remove it, and send the reading again."
         raise StoreError(message)
     return cast("dict[str, JSON]", record)
+
+
+def load_readings(root: Path, handle: str) -> dict[str, JSON]:
+    """Return the records of the readings of a version, by the names of their readers.
+
+    The result is for the field `readings` of a request, in the order of the
+    names. A directory under `readings` whose name is not the name of a
+    reader, or that has no record, is not read.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or a file of a reading is not a JSON object.
+
+    """
+    found: dict[str, JSON] = {}
+    for path in sorted((version_dir(root, handle) / "readings").glob("*/reading.json")):
+        if is_reader_name(path.parent.name):
+            found[path.parent.name] = load_reading(root, handle, path.parent.name)
+    return found
 
 
 def load_source(root: Path, handle: str) -> str:

@@ -3786,6 +3786,14 @@ def stale_lines(stale: list[Json]) -> list[str]:
     return [f"Stale annotations: {'; '.join(named)}. {advice}"]
 
 
+def stale_reading_lines(stale: list[Json]) -> list[str]:
+    """Return the line of text about the stale paragraphs of the readings, or no line."""
+    if not stale:
+        return []
+    advice = "The items for these paragraphs are removed: send them again with reading_put."
+    return [f"Stale readings: {by_reader(stale)}. {advice}"]
+
+
 def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fields of a request
     before: Version,
     source: str,
@@ -3796,13 +3804,15 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
     packs: list[str] | None = None,
     splits: Splits | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readings: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `doc_revise`.
 
     `before` is the version that the author revised. `source` is the new
     text, `paras` are the texts of its blocks of text, and `splits` holds the
     words of each of its tokens that is more than one word. `annotations` are
-    the syntax annotations of the version before.
+    the syntax annotations of the version before, and `readings` are the
+    records of its readings, by the names of the readers.
     """
     ids = [block["id"] for block in before.record["blocks"] if "id" in block]
     changes, removed, last = align(
@@ -3811,6 +3821,13 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
     new_ids = [para for para, _ in changes]
     blocks, records = layers(source, paras, splits or {}, new_ids, f"p{last:02d}")
     kept, stale = carried(annotations or {}, records)
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    reread: list[Json] = []
+    stale_readings: list[Json] = []
+    for reader in sorted(readings or {}):
+        current, gone = reading.current((readings or {})[reader], stamps.get)
+        reread.append(reading.stamped(current, stamps.get, SCHEMA))
+        stale_readings += [{"reader": reader, "para": para} for para in gone]
     waivers, faults = source_waivers(source, paras, new_ids)
     fields, style_lines = style(
         records,
@@ -3837,6 +3854,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         *([f"Removed: {', '.join(removed)}."] if removed else []),
         *lines[len(paras) :],
         *stale_lines(stale),
+        *stale_reading_lines(stale_readings),
     ]
     return {
         "schema": SCHEMA,
@@ -3845,6 +3863,8 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         "removed": removed,
         "annotations": kept,
         "stale": stale,
+        "readings": reread,
+        "stale_readings": stale_readings,
         "text": "\n".join(summary + style_lines),
         "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
         **fields,
@@ -6171,6 +6191,31 @@ UPTAKE_READING: Json = {
     },
     "gist": {"thesis": "c2", "supports": [], "unargued": ["c1"]},
 }
+# The first version of the draft with a trigger of each kind, and two revisions of it: one
+# with another text of the second paragraph, and one without the first paragraph.
+UPTAKE_SPLITS: Splits = {"p01": {10: ("Smith", "'s")}}
+UPTAKE_VERSION = Version(
+    f"doc-{sha(UPTAKE_DRAFT.source)[:4]}@v001",
+    layers(UPTAKE_DRAFT.source, UPTAKE, UPTAKE_SPLITS)[0],
+    UPTAKE,
+)
+UPTAKE_CHANGED = [UPTAKE[0], UPTAKE[1].replace("has critics", "has few critics")]
+UPTAKE_SHORTER = [UPTAKE[1]]
+
+
+def uptake_revision(paras: Sequence[str], readings: Json) -> Json:
+    """Return a request of `doc_revise` for the first version of that draft, with readings."""
+    return {
+        "schema": SCHEMA,
+        "doc": UPTAKE_VERSION.handle,
+        "source": UPTAKE_DRAFT.source,
+        "blocks": UPTAKE_VERSION.record,
+        "text": "\n\n".join(paras) + "\n",
+        "lexicon": STARTING,
+        "readings": readings,
+    }
+
+
 # A draft with more open obligations than a response lists.
 OPEN_MANY = " ".join(["It holds."] * 35)
 OPEN_MANY_DRAFT = Draft(OPEN_MANY + "\n", [OPEN_MANY], {})
@@ -6197,6 +6242,12 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     removing: Json = {"reader": B1, "remove": ["e1", "O:p01:REF:21", "u9"]}
     only_reader: Json = {"reader": UPTAKE_READING["reader"]}
     uptake = reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)
+    uptake_readings: Json = {
+        "b1": reading_put(UPTAKE_DRAFT, STARTING, {"reader": B1, "units": [unit_at("x1", 0, 8)]})[
+            "reading"
+        ],
+        "a1": uptake["reading"],
+    }
     uptake_stale: Json = uptake["reading"] | {
         "paras": uptake["reading"]["paras"] | {"p02": sha("another text")}
     }
@@ -7517,6 +7568,43 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "no-lexicon"): (
             without(syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED), "lexicon"),
             rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("doc_revise", "readings-of-the-version-before"): (
+            uptake_revision(UPTAKE_CHANGED, uptake_readings),
+            doc_revise(
+                UPTAKE_VERSION,
+                "\n\n".join(UPTAKE_CHANGED) + "\n",
+                UPTAKE_CHANGED,
+                STARTING,
+                splits=UPTAKE_SPLITS,
+                readings=uptake_readings,
+            ),
+        ),
+        ("doc_revise", "reading-of-a-removed-paragraph"): (
+            uptake_revision(UPTAKE_SHORTER, uptake_readings),
+            doc_revise(
+                UPTAKE_VERSION,
+                UPTAKE_SHORTER[0] + "\n",
+                UPTAKE_SHORTER,
+                STARTING,
+                readings=uptake_readings,
+            ),
+        ),
+        ("doc_revise", "reading-of-another-reader"): (
+            uptake_revision(UPTAKE_CHANGED, {"b2": uptake["reading"]}),
+            rejected(
+                "other-reader",
+                'The record at "readings.b2" is the reading of the reader "a1". The name of a '
+                "reading is the name of its reader.",
+            ),
+        ),
+        ("doc_revise", "reading-with-a-name-that-is-no-reader"): (
+            uptake_revision(UPTAKE_CHANGED, {"B 1": uptake["reading"]}),
+            rejected(
+                "bad-request",
+                'The field "readings" has the name "B 1", which is not the name of a reader: '
+                'lower-case letters, digits and hyphens, with a letter first, such as "b1".',
+            ),
         ),
         ("reading_put", "whole-reading"): (
             reading_request(WORKED_DRAFT, STARTING, WORKED_READING),

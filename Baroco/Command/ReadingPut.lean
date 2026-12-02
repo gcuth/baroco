@@ -106,8 +106,7 @@ def readingPut : Wire.Handler := fun request => do
         s!"The stored reading is the reading of the reader \"{stored.reading.reader.id}\", " ++
         s!"and the request is for the reader \"{sent.reader.id}\". Give the stored reading of " ++
         "the same reader, or no stored reading."⟩
-  let stampOf (para : ParaId) : Option String :=
-    (document.blocks.find? (·.id == para)).map fun block => Wire.sha256Chars block.text
+  let stampOf := Wire.stampOf document.blocks
   let (current, stale) := match before with
     | some stored => let (kept, gone) := stored.current stampOf; (some kept, gone)
     | none => (none, [])

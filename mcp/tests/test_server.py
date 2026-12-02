@@ -693,6 +693,8 @@ print(json.dumps({
     "append": [],
     "annotations": [{"reader": "s1", "para": "p01", "conllu": "carried"}],
     "stale": [{"reader": "s1", "para": "p01"}],
+    "readings": [{"reader": {"id": "b1"}, "units": []}],
+    "stale_readings": [{"reader": "b1", "para": "p01"}],
 }))
 """
 
@@ -708,6 +710,8 @@ async def test_doc_revise_sends_the_annotations_and_stores_those_of_the_next_ver
     async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         await client.call_tool("doc_open", {"text": "A b."})
     store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "first"})
+    before: dict[str, JSON] = {"reader": {"id": "b1"}, "units": [{"id": "u1"}]}
+    store.save_reading(workspace, handle, before)
     async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
         result = await client.call_tool("doc_revise", {"doc": handle, "text": "A c."})
     assert not result.is_error
@@ -716,6 +720,15 @@ async def test_doc_revise_sends_the_annotations_and_stores_those_of_the_next_ver
     assert "annotations" not in result.structured_content
     assert store.load_annotations(workspace, "essay-3f9a@v002") == {"s1": {"p01": "carried"}}
     assert store.load_annotations(workspace, handle) == {"s1": {"p01": "first"}}
+    # The request has the readings of the version, and the next version gets the records of
+    # the response. The result names the stale paragraphs and does not have the records.
+    assert result.structured_content["request"]["readings"] == {"b1": before}
+    assert result.structured_content["stale_readings"] == [{"reader": "b1", "para": "p01"}]
+    assert "readings" not in result.structured_content
+    assert store.load_readings(workspace, "essay-3f9a@v002") == {
+        "b1": {"reader": {"id": "b1"}, "units": []}
+    }
+    assert store.load_readings(workspace, handle) == {"b1": before}
 
 
 # ---------------------------------------------------------------- settings

@@ -57,7 +57,9 @@ TOOLS = (
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
-STORED = frozenset({"records", "append", "local", "annotation", "annotations", "reading"})
+STORED = frozenset(
+    {"records", "append", "local", "annotation", "annotations", "reading", "readings"}
+)
 """The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
@@ -280,6 +282,7 @@ def document_tools(context: Context) -> list[Tool]:
                 "doc": doc,
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
+                "readings": store.load_readings(workspace, doc),
                 "text": draft,
                 "packs": packs,
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),

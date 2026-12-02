@@ -1105,6 +1105,55 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     assert malformed.is_error
 
 
+async def test_doc_revise_takes_the_readings_to_the_next_version(tmp_path: Path) -> None:
+    """The next version has the reading of each reader, without the items of a changed paragraph.
+
+    The reading of the first version stays as it is. In the next version the
+    obligations of the changed paragraph are open again, and the reader sends
+    the items for it.
+    """
+    changed = "\n\n".join(oracle.UPTAKE_CHANGED) + "\n"
+    reading = oracle.UPTAKE_READING
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.UPTAKE_DRAFT.source})
+        first = opened.structured_content["doc"]
+        put = await client.call_tool("reading_put", {"doc": first, **reading})
+        revised = await client.call_tool("doc_revise", {"doc": first, "text": changed})
+        second = revised.structured_content["doc"]
+        again = await client.call_tool("reading_put", {"doc": second, "reader": reading["reader"]})
+        old = await client.call_tool("reading_put", {"doc": first, "reader": reading["reader"]})
+    assert put.structured_content["open_total"] == 0
+    assert revised.structured_content["stale_readings"] == [{"reader": "a1", "para": "p02"}]
+    assert "readings" not in revised.structured_content
+    (text,) = revised.content
+    assert isinstance(text, TextContent)
+    assert (
+        "Stale readings: a1 for p02. The items for these paragraphs are removed: send them "
+        "again with reading_put."
+    ) in text.text.splitlines()
+    before = store.load_reading(tmp_path, first, "a1")
+    after = store.load_reading(tmp_path, second, "a1")
+    assert before is not None
+    assert after is not None
+    units = cast("list[dict[str, Any]]", after["units"])
+    assert [unit["id"] for unit in cast("list[dict[str, Any]]", before["units"])] == [
+        "a1",
+        "a2",
+        "c1",
+        "c2",
+        "c3",
+    ]
+    assert [unit["id"] for unit in units] == ["a1", "a2"]
+    assert list(cast("dict[str, Any]", after["paras"])) == ["p01"]
+    # In the next version, the stored reading has no stale paragraph, and the obligations of
+    # the changed paragraph are open.
+    content = again.structured_content
+    assert (content["accepted"], content["changed"], content["stale"]) == (True, False, [])
+    assert {item["para"] for item in content["open"]} == {"p02"}
+    # A reading is for the last version only.
+    assert old.is_error
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

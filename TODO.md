@@ -253,7 +253,7 @@ Accept (§18): the M3 threshold; a blind reader started from the kit completes a
 - [x] **M3.10** (v0.68.5) `Oblig/Discharge.lean` (§8.3): typed answers, `na`, antecedent before anaphor unless `cataphoric`, `OBL-OPEN`, `na` rates.
 - [x] **M3.10a** (v0.68.6) A stored reading (`Read/Stored.lean`, D62): the stamp of each paragraph that the reading reads; the current part of a reading for a document, without the stale paragraphs and each item that names a removed item; the record on the wire.
 - [x] **M3.11** (v0.69.0) `reading_put` subcommand and tool; storage with stamps; the same content twice changes nothing. A test sends each example file of `fixtures/schema/reading` through the subcommand: the decoder and the schema must agree on each one.
-- [ ] **M3.11a** `doc_revise` takes the readings to the next version: the items of a changed paragraph are stale by their stamps, and the response names the readers and the paragraphs.
+- [x] **M3.11a** (v0.70.0) `doc_revise` takes the readings to the next version: the items of a changed paragraph are stale by their stamps, and the response names the readers and the paragraphs.
 - [ ] **M3.11b** `doc_status` reads the readings: the state of the reading of each reader for each paragraph, the open obligations, and the next call.
 - [ ] **M3.11c** `report` reads the readings: the findings `READ-COVER`, `OBL-OPEN` and `OBL-UNKNOWN` of each reading, the numbers of `na` answers for each kind, and the readers with their records.
 - [ ] **M3.12** `blind_packet` subcommand and tool (§9.2): new reader id; a test proves that the packet holds no intent sheet, reading, finding, earlier version or path.
