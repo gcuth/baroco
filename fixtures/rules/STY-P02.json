@@ -1,0 +1,162 @@
+{
+  "rule": "STY-P02",
+  "cases": [
+    {
+      "name": "three words with a word of significance",
+      "text": "The court agreed. This is crucial.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "This this PRON 3 nsubj",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "crucial crucial ADJ 0 root",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            8
+          ],
+          "quote": "This is crucial."
+        }
+      ]
+    },
+    {
+      "name": "two words",
+      "text": "The court agreed. Trust matters.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "Trust trust NOUN 2 nsubj",
+            "matters matter VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            7
+          ],
+          "quote": "Trust matters."
+        }
+      ]
+    },
+    {
+      "name": "six words",
+      "text": "The court agreed. The role of courts is vital.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "role role NOUN 6 nsubj",
+            "of of ADP 4 case",
+            "courts court NOUN 2 nmod",
+            "is be AUX 6 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "vital vital ADJ 0 root",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            11
+          ],
+          "quote": "The role of courts is vital."
+        }
+      ]
+    },
+    {
+      "name": "seven words",
+      "text": "The court agreed. The role of the courts is vital.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "role role NOUN 7 nsubj",
+            "of of ADP 5 case",
+            "the the DET 5 det",
+            "courts court NOUN 2 nmod",
+            "is be AUX 7 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "vital vital ADJ 0 root",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no word of significance",
+      "text": "The court agreed. The court agreed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ],
+          [
+            "The the DET 2 det",
+            "court court NOUN 3 nsubj",
+            "agreed agree VERB 0 root Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "words with no end mark",
+      "text": "A crucial point",
+      "syntax": {
+        "p01": [
+          [
+            "A a DET 3 det",
+            "crucial crucial ADJ 3 amod",
+            "point point NOUN 0 root"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The court agreed. This is crucial.",
+      "hits": []
+    }
+  ]
+}

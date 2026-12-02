@@ -135,6 +135,14 @@ def styP01 : Rule :=
                   "Join the sentence to the sentence before it or after it." shortSentences
                 with budget := some (.rate 1 300) }
 
+/-- `STY-P02`: short abstract claim. The rule needs a syntax annotation: it finds a sentence
+of at most 6 words with a word of the class `significance`. An abstract subject is a subject
+whose chain has the kind `abstract`, so a reading refines the rule. -/
+def styP02 : Rule :=
+  { banned "STY-P02" "Short abstract claim"
+      "Give the grounds of the claim, or remove the sentence." shortClaims
+    with needs := [.words, .syntax], refines := [.reading] }
+
 /-- `STY-P03`: list written as prose. -/
 def styP03 : Rule :=
   onSentences <| warned "STY-P03" "List written as prose"
@@ -199,7 +207,8 @@ def styC07 : Rule :=
 def tropes : Pack :=
   { name := "tropes"
     rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS02,
-              styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP03, styT01, styT02,
-              styT03, styT04, styT05, styT06, styT09, styT10, styC01, styC02, styC07] }
+              styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03, styT01,
+              styT02, styT03, styT04, styT05, styT06, styT09, styT10, styC01, styC02,
+              styC07] }
 
 end Baroco.Style.Pack

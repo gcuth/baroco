@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 0 findings from 0 rules.\nNot run, because the layer syntax is absent: STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16.",
+  "text": "Style: 0 findings from 0 rules.\nNot run, because the layer syntax is absent: STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.",
   "findings": [],
   "findings_total": 0,
   "append": [],
@@ -58,6 +58,22 @@
       "pack": "clarity",
       "title": "Dramatic dash or colon",
       "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
       "status": "not-run",
       "needs": "syntax"
     }

@@ -51,8 +51,20 @@ def styS16 : Rule :=
       dramaticMarks
     with severity := .ban }
 
+/-- `STY-S17`: a cleft for emphasis. -/
+def styS17 : Rule :=
+  onTree "STY-S17" "Cleft for emphasis" "State the point directly, with its subject first."
+    clefts
+
+/-- `STY-S18`: a bare relative clause. -/
+def styS18 : Rule :=
+  onTree "STY-S18" "Bare relative clause"
+    "Use a modifier before the noun in the place of the clause, or let the clause say more."
+    bareRelatives
+
 /-- The pack `clarity`. -/
 def clarity : Pack :=
-  { name := "clarity", rules := [styS10, styS11, styS13, styS14, styS15, styS16] }
+  { name := "clarity"
+    rules := [styS10, styS11, styS13, styS14, styS15, styS16, styS17, styS18] }
 
 end Baroco.Style.Pack

@@ -185,6 +185,12 @@ ASIDES = {"parataxis", "appos"}
 """The relations of a parenthetical."""
 NOUN_STACK = 3
 """The smallest number of nouns in a row that is a noun stack."""
+RELATIVE_CLAUSES = {"acl:relcl", "advcl:relcl"}
+"""The relations of a relative clause."""
+EXTENSIONS = {"obj", "iobj", "ccomp", "xcomp", "obl", "advcl", "advmod", "nmod", "csubj", "dep"}
+"""The relations of the dependents that extend a relative clause past its subject and its verb."""
+SHORT_CLAIM = 6
+"""The largest number of words of a short claim."""
 """The largest number of words between a form of `do` and `work`."""
 Hit = tuple[int, int, int, str]
 """A hit of a rule: the number of the paragraph, the span of words, and the reason."""
@@ -935,8 +941,8 @@ def doing_work(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
-RELATIVE_PRONOUNS = ("that", "which", "who")
-"""The relative pronouns that can be the subject of a relative clause."""
+RELATIVE_PRONOUNS = ("that", "which", "who", "whom")
+"""The relative pronouns: a relative clause can start with one of them."""
 
 
 def is_person(lexicon: Json, word: syntax.Word) -> bool:
@@ -1158,13 +1164,24 @@ def weak_verb(
     or a copula: the head of the clause if it is a form of `be`, or the
     dependent of the head with the relation `cop`.
     """
-    is_verb = clause.upos in {"VERB", "AUX"}
-    if is_verb and in_class(lexicon, "light", clause):
+    if clause.upos in {"VERB", "AUX"} and in_class(lexicon, "light", clause):
         return clause, "light verb"
-    if is_verb and in_class(lexicon, "be", clause):
-        return clause, "copula"
+    copula = copula_of(rows, lexicon, clause)
+    return None if copula is None else (copula, "copula")
+
+
+def copula_of(
+    rows: Sequence[syntax.Word], lexicon: Json, clause: syntax.Word
+) -> syntax.Word | None:
+    """Return the copula of a clause, if the clause has one.
+
+    The copula is the head of the clause if it is a form of `be`, or the
+    dependent of the head with the relation `cop`.
+    """
+    if clause.upos in {"VERB", "AUX"} and in_class(lexicon, "be", clause):
+        return clause
     copulas = [child for child in syntax.children(rows, clause.word) if child.relation == "cop"]
-    return (copulas[0], "copula") if copulas else None
+    return copulas[0] if copulas else None
 
 
 def hidden_actions(records: list[Json], lexicon: Json) -> list[Hit]:
@@ -1315,6 +1332,144 @@ def subject_number(rows: Sequence[syntax.Word], clause: syntax.Word) -> int | No
 def has_own_subject(rows: Sequence[syntax.Word], row: syntax.Word) -> bool:
     """Say whether a word is the head of a clause with a subject among its dependents."""
     return syntax.is_clause_head(rows, row) and subject_number(rows, row) is not None
+
+
+def first_word_below(rows: Sequence[syntax.Word], row: syntax.Word) -> syntax.Word | None:
+    """Return the first word of the subtree of a word that is no punctuation mark."""
+    words = [word for word in syntax.subtree(rows, row.word) if word.upos != "PUNCT"]
+    return words[0] if words else None
+
+
+def it_cleft(
+    rows: Sequence[syntax.Word], lexicon: Json, predicate: syntax.Word
+) -> tuple[syntax.Word, syntax.Word, syntax.Word, syntax.Word] | None:
+    """Return the parts of a cleft with `it` at a predicate, if it is one.
+
+    The parts are the word `it`, the copula, the clause and the word `that`
+    at the start of the clause. With `it` as an expletive, each clause after
+    the predicate that starts with `that` counts. With `it` as a subject, the
+    clause must be a relative clause.
+    """
+    below = syntax.children(rows, predicate.word)
+    copula = copula_of(rows, lexicon, predicate)
+    its = [
+        child
+        for child in below
+        if key(child.form) == "it" and syntax.base(child.relation) in {"expl", "nsubj"}
+    ]
+    if copula is None or not its:
+        return None
+    for child in below:
+        first = first_word_below(rows, child)
+        relative = syntax.base(its[0].relation) == "expl" or child.relation in RELATIVE_CLAUSES
+        if (
+            child.word > predicate.word
+            and syntax.is_clause_head(rows, child)
+            and first is not None
+            and key(first.form) == "that"
+            and relative
+        ):
+            return its[0], copula, child, first
+    return None
+
+
+def clefts(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of clefts for emphasis.
+
+    A cleft with `it` is a hit from `it` to `that`. A clause that starts with
+    `what` as the subject of a copula is a hit too: the subject is a clause,
+    or it has a relative clause, and the hit is the subject and the copula.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for predicate in rows:
+            if not syntax.is_clause_head(rows, predicate):
+                continue
+            parts = it_cleft(rows, lexicon, predicate)
+            if parts is not None:
+                it, copula, _, that = parts
+                span = syntax.span_of([it, copula, predicate, that])
+                hits.append((number, *span, '"it", a copula and a clause with "that"'))
+            subject = syntax.own_subject(rows, predicate)
+            verb = copula_of(rows, lexicon, predicate)
+            first = None if subject is None else first_word_below(rows, subject)
+            if subject is None or verb is None or first is None:
+                continue
+            is_clause = syntax.base(subject.relation) == "csubj" or any(
+                child.relation == "acl:relcl" for child in syntax.children(rows, subject.word)
+            )
+            if is_clause and key(first.form) == "what":
+                span = syntax.span_of([verb, *syntax.subtree(rows, subject.word)])
+                hits.append((number, *span, 'a clause with "what" as the subject of a copula'))
+    return hits
+
+
+def bare_relatives(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a restrictive relative clause with a verb and no more.
+
+    The head of the clause is a verb with the relation `acl:relcl`, and no
+    dependent of the verb extends the clause; the relative pronoun at the
+    start of the clause does not count. A clause after a comma or an opening
+    bracket, the clause of a cleft with `it`, and a clause in a sentence whose
+    root has an expletive are no hits. A hit is the clause.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for verb in rows:
+            if verb.relation != "acl:relcl" or verb.upos != "VERB" or verb.head is None:
+                continue
+            clause = syntax.subtree(rows, verb.word)
+            words = [word for word in clause if word.upos != "PUNCT"]
+            start, stop = next(
+                span for span in record["sentences"] if span[0] <= verb.word < span[1]
+            )
+            extended = any(
+                syntax.base(child.relation) in EXTENSIONS
+                for child in syntax.children(rows, verb.word)
+                if not (
+                    child.upos == "PRON"
+                    and key(child.form) in RELATIVE_PRONOUNS
+                    and child.word == words[0].word
+                )
+            )
+            set_off = clause[0].upos == "PUNCT" or (
+                clause[0].word > start and rows[clause[0].word - 1].form in {",", "("}
+            )
+            parts = it_cleft(rows, lexicon, rows[verb.head])
+            in_cleft = parts is not None and parts[2].word == verb.word
+            with_expletive = any(
+                syntax.base(child.relation) == "expl"
+                for root in rows[start:stop]
+                if root.head is None
+                for child in syntax.children(rows, root.word)
+            )
+            if not (extended or set_off or in_cleft or with_expletive):
+                why = "a relative clause whose verb has no object, complement or adverbial"
+                hits.append((number, *syntax.span_of(words), why))
+    return hits
+
+
+def short_claims(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a sentence of at most 6 words with a word of the class `significance`.
+
+    The sentence is a sentence of an annotation, and it ends in an end mark.
+    """
+    marked = of_classes("significance")(records, lexicon)
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        spans: list[tuple[int, int]] = record["sentences"] if "rows" in record else []
+        for start, stop in spans:
+            count = word_count([{"words": record["words"][start:stop]}])
+            has_mark = any(
+                para == number and start <= first and last <= stop
+                for para, first, last, _ in marked
+            )
+            if has_end(record, (start, stop)) and 0 < count <= SHORT_CLAIM and has_mark:
+                why = f"a sentence of {plural(count, 'word')} with a word of the class significance"
+                hits.append((number, start, stop, why))
+    return hits
 
 
 def adjacent(*pairs: tuple[str, str]) -> Detector:
@@ -2020,6 +2175,15 @@ def rules_of_the_build() -> list[Json]:
             "refines": ["syntax"],
         },
         {
+            "id": "STY-P02",
+            "title": "Short abstract claim",
+            "severity": "ban",
+            "repair": "Give the grounds of the claim, or remove the sentence.",
+            "find": short_claims,
+            "needs": "syntax",
+            "refines": ["reading"],
+        },
+        {
             "id": "STY-P03",
             "title": "List written as prose",
             "severity": "warn",
@@ -2161,6 +2325,25 @@ def rules_of_the_build() -> list[Json]:
             ),
             "find": dramatic_marks("dash"),
             "strong": ("warn", dramatic_marks("colon")),
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S17",
+            "title": "Cleft for emphasis",
+            "severity": "warn",
+            "repair": "State the point directly, with its subject first.",
+            "find": clefts,
+            "needs": "syntax",
+        },
+        {
+            "id": "STY-S18",
+            "title": "Bare relative clause",
+            "severity": "warn",
+            "repair": (
+                "Use a modifier before the noun in the place of the clause, or let the clause "
+                "say more."
+            ),
+            "find": bare_relatives,
             "needs": "syntax",
         },
         {
@@ -4682,6 +4865,57 @@ def clear(annotations: Json | None, lexicon: Json = CLEAR_LEXICON) -> Json:
     return request if annotations is None else request | {"syntax": annotations}
 
 
+# A paragraph of three sentences for the rules of clefts, of bare relative clauses and of
+# short claims.
+FRAMES_TEXT = "It is clear that the plan failed. The code that people write fails. This is crucial."
+FRAMES = [FRAMES_TEXT]
+FRAMES_DRAFT = Draft(FRAMES_TEXT + "\n", FRAMES, {})
+FRAMES_STORED = {
+    "s1": {
+        "p01": conllu(
+            [
+                row(1, "It", "PRON", 3, "expl"),
+                row(2, "is", "AUX", 3, "cop", lemma="be", feats=FINITE),
+                row(3, "clear", "ADJ", 0, "root"),
+                row(4, "that", "SCONJ", 7, "mark"),
+                row(5, "the", "DET", 6, "det"),
+                row(6, "plan", "NOUN", 7, "nsubj"),
+                row(7, "failed", "VERB", 3, "csubj", lemma="fail", feats=PAST),
+                row(8, ".", "PUNCT", 3, "punct"),
+            ],
+            [
+                row(1, "The", "DET", 2, "det"),
+                row(2, "code", "NOUN", 6, "nsubj"),
+                row(3, "that", "PRON", 5, "obj"),
+                row(4, "people", "NOUN", 5, "nsubj"),
+                row(5, "write", "VERB", 2, "acl:relcl", feats=FINITE),
+                row(6, "fails", "VERB", 0, "root", lemma="fail", feats=FINITE),
+                row(7, ".", "PUNCT", 6, "punct"),
+            ],
+            [
+                row(1, "This", "PRON", 3, "nsubj"),
+                row(2, "is", "AUX", 3, "cop", lemma="be", feats=FINITE),
+                row(3, "crucial", "ADJ", 0, "root"),
+                row(4, ".", "PUNCT", 3, "punct"),
+            ],
+        )
+    }
+}
+FRAMES_LEXICON = lexicon_of(significance=["crucial"], be=["is"])
+
+
+def frames(annotations: Json | None) -> Json:
+    """Return a request of `style_check` for the draft of the clefts and the short claims."""
+    record, _ = layers(FRAMES_DRAFT.source, FRAMES, {})
+    request: Json = {
+        "schema": SCHEMA,
+        "source": FRAMES_DRAFT.source,
+        "blocks": record,
+        "lexicon": FRAMES_LEXICON,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 def trees(annotations: Json | None) -> Json:
     """Return a request of `style_check` for the draft of the rules that read the tree."""
     record, _ = layers(TREES_DRAFT.source, TREES, {})
@@ -4870,6 +5104,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "budget-for-clauses"): (
             clear(CLEAR_STORED, CLEAR_SETTINGS),
             style_check(CLEAR_DRAFT.source, CLEAR, CLEAR_SETTINGS, annotations=CLEAR_STORED),
+        ),
+        ("style_check", "clefts-and-short-claims"): (
+            frames(FRAMES_STORED),
+            style_check(FRAMES_DRAFT.source, FRAMES, FRAMES_LEXICON, annotations=FRAMES_STORED),
         ),
         ("style_check", "shapes-of-sentences"): (
             shapes(SHAPES_STORED),

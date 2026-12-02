@@ -429,6 +429,136 @@ def dashed (head : Nat := 7) : List (List String) :=
     ". . PUNCT 2 punct"]]]) = []
 #guard spans dramaticMarks (doc [bare "It was clear — the plan failed"]) = []
 
+/-! ## Clefts -/
+
+/-- `It is clear that the plan failed.` -/
+def extraposed : List (List String) :=
+  [["It it PRON 3 expl", "is be AUX 3 cop", "clear clear ADJ 0 root", "that that SCONJ 7 mark",
+    "the the DET 6 det", "plan plan NOUN 7 nsubj", "failed fail VERB 3 csubj",
+    ". . PUNCT 3 punct"]]
+
+/-- `It was the plan that we made.` The word `It` has the relation `it`. -/
+def itCleft (it : String := "nsubj") : List (List String) :=
+  [[s!"It it PRON 4 {it}", "was be AUX 4 cop", "the the DET 4 det", "plan plan NOUN 0 root",
+    "that that PRON 7 obj", "we we PRON 7 nsubj", "made make VERB 4 acl:relcl",
+    ". . PUNCT 4 punct"]]
+
+-- The word `it` as an expletive, a copula, and a clause that starts with `that`: the hit is
+-- the words from `it` to `that`.
+#guard (clefts (doc [extraposed])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 4, "\"it\", a copula and a clause with \"that\"")]
+-- With `it` as a subject, the clause is a relative clause.
+#guard spans clefts (doc [itCleft]) = [("p01", 0, 5)]
+#guard spans clefts (doc [itCleft "expl"]) = [("p01", 0, 5)]
+-- `It is so simple that we can go.` The word `it` is a subject, and the clause is no
+-- relative clause.
+#guard spans clefts (doc [[["It it PRON 4 nsubj", "is be AUX 4 cop", "so so ADV 4 advmod",
+    "simple simple ADJ 0 root", "that that SCONJ 8 mark", "we we PRON 8 nsubj",
+    "can can AUX 8 aux", "go go VERB 4 advcl", ". . PUNCT 4 punct"]]]) = []
+-- A verb that is no copula, and a clause that does not start with `that`.
+#guard spans clefts (doc [[["It it PRON 2 expl", "seems seem VERB 0 root", "that that SCONJ 6 mark",
+    "the the DET 5 det", "plan plan NOUN 6 nsubj", "failed fail VERB 2 ccomp",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans clefts (doc [[["It it PRON 3 expl", "is be AUX 3 cop", "clear clear ADJ 0 root",
+    "why why ADV 7 advmod", "the the DET 6 det", "plan plan NOUN 7 nsubj",
+    "failed fail VERB 3 csubj", ". . PUNCT 3 punct"]]]) = []
+
+/-- `What we need is a plan.` The clause is the subject, or the word `What` is the subject
+and the clause is its relative clause. -/
+def whatCleft (free : Bool := false) : List (List String) :=
+  [[if free then "What what PRON 6 nsubj" else "What what PRON 3 obj", "we we PRON 3 nsubj",
+    if free then "need need VERB 1 acl:relcl" else "need need VERB 6 csubj", "is be AUX 6 cop",
+    "a a DET 6 det", "plan plan NOUN 0 root", ". . PUNCT 6 punct"]]
+
+-- A clause that starts with `what` as the subject of a copula: the hit is the subject and
+-- the copula.
+#guard (clefts (doc [whatCleft])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 4, "a clause with \"what\" as the subject of a copula")]
+#guard spans clefts (doc [whatCleft true]) = [("p01", 0, 4)]
+-- A form of `be` that is the head of its clause is a copula: `What is clear is that we go.`
+#guard spans clefts (doc [[["What what PRON 3 nsubj", "is be AUX 3 cop", "clear clear ADJ 4 csubj",
+    "is be AUX 0 root", "that that SCONJ 7 mark", "we we PRON 7 nsubj", "go go VERB 4 ccomp",
+    ". . PUNCT 4 punct"]]]) = [("p01", 0, 4)]
+-- A question with `what` as its subject has no clause as its subject.
+#guard spans clefts (doc [[["What what PRON 4 nsubj", "is be AUX 4 cop", "the the DET 4 det",
+    "plan plan NOUN 0 root", "? ? PUNCT 4 punct"]]]) = []
+#guard spans clefts (doc [bare "It is clear that the plan failed"]) = []
+
+/-! ## A relative clause with a verb only -/
+
+/-- `The code that people write fails.` -/
+def written : List (List String) :=
+  [["The the DET 2 det", "code code NOUN 6 nsubj", "that that PRON 5 obj",
+    "people people NOUN 5 nsubj", "write write VERB 2 acl:relcl", "fails fail VERB 0 root",
+    ". . PUNCT 6 punct"]]
+
+-- The verb of the relative clause has a subject and the gap only: the hit is the clause.
+#guard (bareRelatives (doc [written])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(2, 5, "a relative clause whose verb has no object, complement or adverbial")]
+-- A clause with no relative pronoun, and a clause whose relative pronoun is its subject.
+#guard spans bareRelatives (doc [[["The the DET 2 det", "papers paper NOUN 6 nsubj",
+    "people people NOUN 4 nsubj", "cite cite VERB 2 acl:relcl", "are be AUX 6 cop",
+    "old old ADJ 0 root", ". . PUNCT 6 punct"]]]) = [("p01", 2, 4)]
+#guard spans bareRelatives (doc [[["The the DET 2 det", "plan plan NOUN 6 nsubj",
+    "that that PRON 4 nsubj", "failed fail VERB 2 acl:relcl", "was be AUX 6 cop",
+    "old old ADJ 0 root", ". . PUNCT 6 punct"]]]) = [("p01", 2, 4)]
+-- An adverbial or an object extends the clause.
+#guard spans bareRelatives (doc [[["The the DET 2 det", "tools tool NOUN 8 nsubj",
+    "we we PRON 4 nsubj", "use use VERB 2 acl:relcl", "every every DET 6 det",
+    "day day NOUN 4 obl", "are be AUX 8 cop", "old old ADJ 0 root", ". . PUNCT 8 punct"]]]) = []
+#guard spans bareRelatives (doc [[["The the DET 2 det", "people people NOUN 7 nsubj",
+    "who who PRON 4 nsubj", "write write VERB 2 acl:relcl", "code code NOUN 4 obj",
+    "are be AUX 7 cop", "few few ADJ 0 root", ". . PUNCT 7 punct"]]]) = []
+-- A clause after a comma is no restrictive clause. The comma can be a word of the clause or
+-- the word before it.
+#guard spans bareRelatives (doc [[["The the DET 2 det", "code code NOUN 8 nsubj",
+    ", , PUNCT 6 punct", "which which PRON 6 obj", "people people NOUN 6 nsubj",
+    "write write VERB 2 acl:relcl", ", , PUNCT 6 punct", "fails fail VERB 0 root",
+    ". . PUNCT 8 punct"]]]) = []
+#guard spans bareRelatives (doc [[["The the DET 2 det", "code code NOUN 8 nsubj",
+    ", , PUNCT 2 punct", "which which PRON 6 obj", "people people NOUN 6 nsubj",
+    "write write VERB 2 acl:relcl", ", , PUNCT 2 punct", "fails fail VERB 0 root",
+    ". . PUNCT 8 punct"]]]) = []
+-- A relative clause whose head is no verb gives a description.
+#guard spans bareRelatives (doc [[["The the DET 2 det", "plan plan NOUN 6 nsubj",
+    "that that PRON 5 nsubj", "is be AUX 5 cop", "old old ADJ 2 acl:relcl",
+    "failed fail VERB 0 root", ". . PUNCT 6 punct"]]]) = []
+-- The clause of a cleft, and a clause in a sentence whose root has an expletive.
+#guard spans bareRelatives (doc [itCleft]) = [] && spans bareRelatives (doc [itCleft "expl"]) = []
+#guard spans bareRelatives (doc [[["There there PRON 2 expl", "are be VERB 0 root",
+    "things thing NOUN 2 nsubj", "we we PRON 5 nsubj", "know know VERB 3 acl:relcl",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans bareRelatives (doc [bare "The code that people write fails"]) = []
+
+/-! ## A short sentence with a word of significance -/
+
+/-- `The court agreed. This is crucial.` -/
+def claim : List (List String) :=
+  [["The the DET 2 det", "court court NOUN 3 nsubj", "agreed agree VERB 0 root",
+    ". . PUNCT 3 punct"],
+   ["This this PRON 3 nsubj", "is be AUX 3 cop", "crucial crucial ADJ 0 root",
+    ". . PUNCT 3 punct"]]
+
+-- A sentence of 6 words or fewer with a word of the class `significance`: the hit is the
+-- sentence.
+#guard (shortClaims (doc [claim])).map (fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(4, 8, "a sentence of 3 words with a word of the class significance")]
+/-- A sentence of `count` words that ends in `is key.` -/
+def keyed (count : Nat) : List (List String) :=
+  [["It it PRON 3 nsubj"] ++ List.replicate (count - 3) s!"very very ADV {count} advmod" ++
+   [s!"is be AUX {count} cop", s!"key key ADJ 0 root", s!". . PUNCT {count} punct"]]
+#guard (keyed 6).map (·.length) = [7] && spans shortClaims (doc [keyed 6]) = [("p01", 0, 7)]
+#guard spans shortClaims (doc [keyed 7]) = []
+-- A member of the class can match by the lemma of a word.
+#guard spans shortClaims (doc [[["The the DET 2 det", "keys key NOUN 3 nsubj",
+    "matter matter VERB 0 root", ". . PUNCT 3 punct"]]]) = [("p01", 0, 4)]
+-- A short sentence with no such word, words with no end mark, and a paragraph with no parse.
+#guard spans shortClaims (doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ". . PUNCT 2 punct"]]]) = []
+#guard spans shortClaims (doc [[["A a DET 3 det", "crucial crucial ADJ 3 amod",
+    "point point NOUN 0 root"]]]) = []
+#guard spans shortClaims (doc [bare "This is crucial ."]) = []
+
 /-! ## The rules -/
 
 -- The rule of the adverbs needs the syntax layer, and its budget counts the words of the
@@ -458,7 +588,11 @@ def dashed (head : Nat := 7) : List (List String) :=
   [(some "p02", "Agentless passive (a passive clause with no agent). This is hit 2 of 2; " ++
      "the budget is 1 for each 10 clauses.")]
 #guard Pack.clarity.rules.map (·.id) =
-  ["STY-S10", "STY-S11", "STY-S13", "STY-S14", "STY-S15", "STY-S16"]
+  ["STY-S10", "STY-S11", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17", "STY-S18"]
+-- The rule of the short claim is in the pack `tropes`. A reading refines it: the kind of
+-- the subject is the kind of a chain.
+#guard Pack.styP02.needs = [.words, .syntax] && Pack.styP02.refines = [.reading] &&
+  Pack.styP02.severity == .ban && Pack.tropes.rules.any (·.id == "STY-P02")
 -- The rule of the dash and the colon is a ban for a dash and a warning for a colon.
 #guard Pack.styS16.severity == .ban && Pack.styS14.severity == .warn &&
   Pack.styS15.severity == .warn
@@ -497,6 +631,10 @@ example : ((triads small).length, (trailingParticiples small).length,
 
 example : ((stackedAsides small).length, (nounStacks small).length,
     (dramaticMarks small).length) = (0, 0, 0) := by
+  decide +kernel
+
+example : ((clefts small).length, (bareRelatives small).length, (shortClaims small).length) =
+    (0, 0, 0) := by
   decide +kernel
 
 end BarocoTest.Style.Structural

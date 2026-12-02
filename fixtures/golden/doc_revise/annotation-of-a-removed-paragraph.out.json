@@ -30,7 +30,7 @@
     }
   ],
   "stale": [],
-  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 44 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 47 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -280,6 +280,16 @@
       "status": "run"
     },
     {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
       "id": "STY-P03",
       "pack": "tropes",
       "title": "List written as prose",
@@ -414,6 +424,20 @@
       "pack": "clarity",
       "title": "Dramatic dash or colon",
       "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
       "status": "run"
     },
     {

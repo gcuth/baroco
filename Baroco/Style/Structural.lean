@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
 import Baroco.Style.Sentences
@@ -28,8 +29,8 @@ def personClass : String := "person"
 def isPerson (lexicon : Lexicon) (row : Row) : Bool :=
   row.upos == .propn || lexicon.has personClass row.form || lexicon.has personClass row.lemma
 
-/-- The relative pronouns that can be the subject of a relative clause. -/
-def relativePronouns : List String := ["that", "which", "who"]
+/-- The relative pronouns: a relative clause can start with one of them. -/
+def relativePronouns : List String := ["that", "which", "who", "whom"]
 
 /-- The word that does the action of a clause: the subject of the clause. If the clause is a
 relative clause and its subject is a relative pronoun, this word is the noun that the clause
@@ -245,14 +246,18 @@ def lightClass : String := "light"
 /-- The name of the class of the lexicon with the forms of the verb `be`. -/
 def beClass : String := "be"
 
+/-- The copula of a clause: the head of the clause if it is a form of `be`, as in `the
+decision is that we go`, or the dependent of the head with the relation `cop`, as in `the
+decision was hard`. -/
+def copulaOf (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option Row :=
+  if clause.isVerb && inClass lexicon beClass clause then some clause
+  else (children rows clause.word).find? (·.relation == .cop)
+
 /-- The verb of a clause that says little, with its kind: the head of the clause if it is a
-verb of the class `light`, or a copula. The copula is the head of the clause if it is a form
-of `be`, as in `the decision is that we go`, or the dependent of the head with the relation
-`cop`, as in `the decision was hard`. -/
+verb of the class `light`, or the copula of the clause. -/
 def weakVerb (lexicon : Lexicon) (rows : List Row) (clause : Row) : Option (Row × String) :=
   if clause.isVerb && inClass lexicon lightClass clause then some (clause, "light verb")
-  else if clause.isVerb && inClass lexicon beClass clause then some (clause, "copula")
-  else ((children rows clause.word).find? (·.relation == .cop)).map (·, "copula")
+  else (copulaOf lexicon rows clause).map (·, "copula")
 
 /--
 The hits of hidden actions: a clause whose subject is a noun of the class
@@ -414,5 +419,143 @@ def dramaticMarks (doc : Doc) : List Hit :=
                      "then a clause with its own subject"
                    severity := if colon then some .warn else none }
           else none
+
+/-! ## Clefts -/
+
+/-- The first word of the subtree of a word that is no punctuation mark. -/
+private def firstWordBelow (rows : List Row) (row : Row) : Option Row :=
+  (subtree rows row.word).find? (·.upos != .punct)
+
+/--
+The parts of a cleft with `it` at a predicate: the word `it`, the copula and
+the clause, as in `it is the plan that failed`.
+
+The predicate has a copula, a dependent `it`, and after it a dependent clause
+that starts with `that`. With `it` as an expletive (`expl`), each such clause
+counts, as in `it is clear that the plan failed`. With `it` as a subject
+(`nsubj`), the clause must be a relative clause (`acl:relcl` or
+`advcl:relcl`): in `it is so simple that we can go`, the word `it` names a
+thing.
+-/
+def itCleft (lexicon : Lexicon) (rows : List Row) (predicate : Row) : Option (Row × Row × Row) :=
+  let below := children rows predicate.word
+  (copulaOf lexicon rows predicate).bind fun copula =>
+    (below.find? fun child =>
+      formKey child.form == "it" &&
+        (child.relation.base == .expl || child.relation.base == .nsubj)).bind fun it =>
+      (below.find? fun child =>
+        child.word > predicate.word && isClauseHead rows child &&
+        (firstWordBelow rows child).any (formKey ·.form == "that") &&
+        (it.relation.base == .expl || child.relation == .aclRelcl ||
+          child.relation == .advclRelcl)).map fun clause => (it, copula, clause)
+
+/--
+The hits of clefts for emphasis.
+
+One kind is the cleft with `it` (`itCleft`): the hit is the words from `it`
+to `that`. The other kind is a clause that starts with `what` as the subject
+of a copula, as in `what we need is a plan`: the subject is a clause
+(`csubj`), or it has a relative clause. The hit is the subject and the
+copula. A paragraph with no annotation gives no hit.
+-/
+def clefts (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      (clauseHeads rows).flatMap fun predicate =>
+        let withIt := (itCleft doc.lexicon rows predicate).bind fun (it, copula, clause) =>
+          (firstWordBelow rows clause).bind fun that =>
+            (spanOf [it, copula, predicate, that]).map fun span =>
+              ({ para := para.block.id, span
+                 why := "\"it\", a copula and a clause with \"that\"" } : Hit)
+        let withWhat := (copulaOf doc.lexicon rows predicate).bind fun copula =>
+          (ownSubject rows predicate).bind fun subject =>
+            let isClause := subject.relation.base == .csubj ||
+              (children rows subject.word).any (·.relation == .aclRelcl)
+            if isClause && (firstWordBelow rows subject).any (formKey ·.form == "what") then
+              (spanOf (copula :: subtree rows subject.word)).map fun span =>
+                ({ para := para.block.id, span
+                   why := "a clause with \"what\" as the subject of a copula" } : Hit)
+            else none
+        withIt.toList ++ withWhat.toList
+
+/-! ## A relative clause with a verb only -/
+
+/-- The relations of the dependents that extend a relative clause past its subject and its
+verb: an object, a complement, an oblique, an adverbial or a clause. -/
+def extensionRelations : List Relation :=
+  [.obj, .iobj, .ccomp, .xcomp, .obl, .advcl, .advmod, .nmod, .csubj, .dep]
+
+/--
+The hits of bare relative clauses: a restrictive relative clause whose verb
+has nothing after its subject and the gap, as in `code that people write` and
+`papers people cite`. The clause starts a description and does not give it.
+
+The head of the clause is a verb with the relation `acl:relcl`. No dependent
+of the verb has one of the relations `extensionRelations`; the relative
+pronoun at the start of the clause does not count, because it is the gap. A
+clause after a comma or after an opening bracket is not restrictive. The
+clause of a cleft with `it` is no hit, and a sentence whose root has an
+expletive, such as `there are things we know`, has none.
+
+The hit is the clause. A paragraph with no annotation gives no hit.
+-/
+def bareRelatives (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      rows.filterMap fun verb =>
+        if verb.relation != .aclRelcl || verb.upos != .verb then none else
+          let clause := subtree rows verb.word
+          let words := clause.filter (·.upos != .punct)
+          let isGap (child : Row) : Bool :=
+            child.upos == .pron && relativePronouns.contains (formKey child.form) &&
+              words.head?.any (·.word == child.word)
+          let extended := (children rows verb.word).any fun child =>
+            !isGap child && extensionRelations.contains child.relation.base
+          let setOff := clause.head?.any fun start =>
+            start.upos == .punct ||
+            (start.word > 0 && (rowAt rows (start.word - 1)).any fun before =>
+              before.sentence == verb.sentence && (before.form == "," || before.form == "("))
+          let inCleft := (headOf rows verb).any fun predicate =>
+            (itCleft doc.lexicon rows predicate).any fun (_, _, found) => found.word == verb.word
+          let withExpletive := rows.any fun root =>
+            root.sentence == verb.sentence && root.head.isNone &&
+              (children rows root.word).any (·.relation.base == .expl)
+          if extended || setOff || inCleft || withExpletive then none else
+            (spanOf words).map fun span =>
+              { para := para.block.id, span
+                why := "a relative clause whose verb has no object, complement or adverbial" }
+
+/-! ## A short sentence with a word of significance -/
+
+/-- The largest number of words of a short claim. -/
+def shortClaimLimit : Nat := 6
+
+/--
+The hits of short claims: a sentence of at most 6 words that ends in an end
+mark and has a word of the class `significance`, as in `This is crucial.`
+
+The hit is the sentence. A paragraph with no annotation gives no hit: the
+sentences are those of an annotation.
+-/
+def shortClaims (doc : Doc) : List Hit :=
+  let marked := lexical "significance" doc
+  doc.paras.flatMap fun para =>
+    if para.parse.isNone then [] else
+      para.sentenceWords.filterMap fun sentence =>
+        let hasMark := marked.any fun hit =>
+          hit.para == para.block.id && sentence.span.start ≤ hit.span.start &&
+            hit.span.stop ≤ sentence.span.stop
+        if sentence.hasEnd && 0 < sentence.length && sentence.length ≤ shortClaimLimit &&
+            hasMark then
+          some { para := para.block.id, span := sentence.span
+                 why := s!"a sentence of {counted sentence.length "word"} with a word of " ++
+                   "the class significance" }
+        else none
 
 end Baroco.Style

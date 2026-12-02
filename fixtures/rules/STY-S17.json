@@ -1,0 +1,175 @@
+{
+  "rule": "STY-S17",
+  "cases": [
+    {
+      "name": "an expletive it and a clause with that",
+      "text": "It is clear that the plan failed.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 3 expl",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "clear clear ADJ 0 root",
+            "that that SCONJ 7 mark",
+            "the the DET 6 det",
+            "plan plan NOUN 7 nsubj",
+            "failed fail VERB 3 csubj Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "It is clear that"
+        }
+      ]
+    },
+    {
+      "name": "it as a subject and a relative clause",
+      "text": "It was the plan that we made.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 4 nsubj",
+            "was be AUX 4 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 4 det",
+            "plan plan NOUN 0 root",
+            "that that PRON 7 obj",
+            "we we PRON 7 nsubj",
+            "made make VERB 4 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "It was the plan that"
+        }
+      ]
+    },
+    {
+      "name": "a clause with what as the subject",
+      "text": "What we need is a plan.",
+      "syntax": {
+        "p01": [
+          [
+            "What what PRON 3 obj",
+            "we we PRON 3 nsubj",
+            "need need VERB 6 csubj Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "is be AUX 6 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "a a DET 6 det",
+            "plan plan NOUN 0 root",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "What we need is"
+        }
+      ]
+    },
+    {
+      "name": "a form of be as the head of the clause",
+      "text": "What is clear is that we go.",
+      "syntax": {
+        "p01": [
+          [
+            "What what PRON 3 nsubj",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "clear clear ADJ 4 csubj",
+            "is be AUX 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 7 mark",
+            "we we PRON 7 nsubj",
+            "go go VERB 4 ccomp Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "What is clear is"
+        }
+      ]
+    },
+    {
+      "name": "it names a thing before a clause of result",
+      "text": "It is so simple that we can go.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "so so ADV 4 advmod",
+            "simple simple ADJ 0 root",
+            "that that SCONJ 8 mark",
+            "we we PRON 8 nsubj",
+            "can can AUX 8 aux VerbForm=Fin",
+            "go go VERB 4 advcl VerbForm=Inf",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a verb that is no copula",
+      "text": "It seems that the plan failed.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 2 expl",
+            "seems seem VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 6 mark",
+            "the the DET 5 det",
+            "plan plan NOUN 6 nsubj",
+            "failed fail VERB 2 ccomp Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a question with what",
+      "text": "What is the plan?",
+      "syntax": {
+        "p01": [
+          [
+            "What what PRON 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 4 det",
+            "plan plan NOUN 0 root",
+            "? ? PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "It is clear that the plan failed.",
+      "hits": []
+    }
+  ]
+}

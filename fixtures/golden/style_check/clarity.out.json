@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 6 findings from 44 rules.\nF-0001 STY-S10 warn p01 [9, 11) \"was written\": Agentless passive (a passive clause with no agent). This is hit 2 of 2; the budget is 1 for each 10 clauses.\nF-0002 STY-S11 warn p01 [12, 18) \"An investigation of the fire took\": Action hidden in a noun (the action noun \"investigation\" is the subject of the light verb \"took\").\nF-0003 STY-S13 warn p01 [33, 35) \"the court\": Late subject (the subject starts after 12 words).\nF-0004 STY-S16 error p02 [7, 8) \"—\": Dramatic dash or colon (a complete clause, then a dash, then a clause with its own subject).\nF-0005 STY-S15 warn p02 [9, 12) \"tax reform plan\": Noun stack (3 nouns in a row).\nF-0006 STY-S16 warn p02 [18, 19) \":\": Dramatic dash or colon (a complete clause, then a colon, then a clause with its own subject).\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 6 findings from 47 rules.\nF-0001 STY-S10 warn p01 [9, 11) \"was written\": Agentless passive (a passive clause with no agent). This is hit 2 of 2; the budget is 1 for each 10 clauses.\nF-0002 STY-S11 warn p01 [12, 18) \"An investigation of the fire took\": Action hidden in a noun (the action noun \"investigation\" is the subject of the light verb \"took\").\nF-0003 STY-S13 warn p01 [33, 35) \"the court\": Late subject (the subject starts after 12 words).\nF-0004 STY-S16 error p02 [7, 8) \"—\": Dramatic dash or colon (a complete clause, then a dash, then a clause with its own subject).\nF-0005 STY-S15 warn p02 [9, 12) \"tax reform plan\": Noun stack (3 nouns in a row).\nF-0006 STY-S16 warn p02 [18, 19) \":\": Dramatic dash or colon (a complete clause, then a colon, then a clause with its own subject).\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nRun without the layer syntax: STY-T06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "af06b9233ed7862a",
@@ -467,6 +467,16 @@
       "status": "run"
     },
     {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
       "id": "STY-P03",
       "pack": "tropes",
       "title": "List written as prose",
@@ -601,6 +611,20 @@
       "pack": "clarity",
       "title": "Dramatic dash or colon",
       "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
       "status": "run"
     },
     {

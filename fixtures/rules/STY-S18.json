@@ -1,0 +1,186 @@
+{
+  "rule": "STY-S18",
+  "cases": [
+    {
+      "name": "a subject and a verb after a relative pronoun",
+      "text": "The code that people write fails.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "code code NOUN 6 nsubj",
+            "that that PRON 5 obj",
+            "people people NOUN 5 nsubj",
+            "write write VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fails fail VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            5
+          ],
+          "quote": "that people write"
+        }
+      ]
+    },
+    {
+      "name": "a subject and a verb with no relative pronoun",
+      "text": "The papers people cite are old.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "papers paper NOUN 6 nsubj",
+            "people people NOUN 4 nsubj",
+            "cite cite VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "are be AUX 6 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "old old ADJ 0 root",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "people cite"
+        }
+      ]
+    },
+    {
+      "name": "a relative pronoun as the subject of a verb",
+      "text": "The plan that failed was old.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "plan plan NOUN 6 nsubj",
+            "that that PRON 4 nsubj",
+            "failed fail VERB 2 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            "was be AUX 6 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "old old ADJ 0 root",
+            ". . PUNCT 6 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            4
+          ],
+          "quote": "that failed"
+        }
+      ]
+    },
+    {
+      "name": "an adverbial after the verb",
+      "text": "The tools we use every day are old.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "tools tool NOUN 8 nsubj",
+            "we we PRON 4 nsubj",
+            "use use VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "every every DET 6 det",
+            "day day NOUN 4 obl",
+            "are be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "old old ADJ 0 root",
+            ". . PUNCT 8 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "an object after the verb",
+      "text": "The people who write code are few.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "people people NOUN 7 nsubj",
+            "who who PRON 4 nsubj",
+            "write write VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "code code NOUN 4 obj",
+            "are be AUX 7 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "few few ADJ 0 root",
+            ". . PUNCT 7 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a clause between commas",
+      "text": "The code, which people write, fails.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "code code NOUN 8 nsubj",
+            ", , PUNCT 6 punct",
+            "which which PRON 6 obj",
+            "people people NOUN 6 nsubj",
+            "write write VERB 2 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ", , PUNCT 6 punct",
+            "fails fail VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 8 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a sentence with an expletive",
+      "text": "There are things we know.",
+      "syntax": {
+        "p01": [
+          [
+            "There there PRON 2 expl",
+            "are be VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "things thing NOUN 2 nsubj",
+            "we we PRON 5 nsubj",
+            "know know VERB 3 acl:relcl Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "the clause of a cleft",
+      "text": "It was the plan that we made.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 4 nsubj",
+            "was be AUX 4 cop Mood=Ind|Tense=Past|VerbForm=Fin",
+            "the the DET 4 det",
+            "plan plan NOUN 0 root",
+            "that that PRON 7 obj",
+            "we we PRON 7 nsubj",
+            "made make VERB 4 acl:relcl Mood=Ind|Tense=Past|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "no annotation",
+      "text": "The code that people write fails.",
+      "hits": []
+    }
+  ]
+}

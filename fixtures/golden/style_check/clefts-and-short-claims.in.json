@@ -1,0 +1,36 @@
+{
+  "schema": "baroco/0.1",
+  "source": "It is clear that the plan failed. The code that people write fails. This is crucial.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "541433273e4215a1b9c02a4667ff62f9fad3768192613a5f61c13b6a8cfe4413",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 84,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "significance": [
+          "crucial"
+        ],
+        "be": [
+          "is"
+        ]
+      }
+    }
+  },
+  "syntax": {
+    "s1": {
+      "p01": "1\tIt\tit\tPRON\t_\t_\t3\texpl\t_\t_\n2\tis\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t3\tcop\t_\t_\n3\tclear\tclear\tADJ\t_\t_\t0\troot\t_\t_\n4\tthat\tthat\tSCONJ\t_\t_\t7\tmark\t_\t_\n5\tthe\tthe\tDET\t_\t_\t6\tdet\t_\t_\n6\tplan\tplan\tNOUN\t_\t_\t7\tnsubj\t_\t_\n7\tfailed\tfail\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t3\tcsubj\t_\t_\n8\t.\t.\tPUNCT\t_\t_\t3\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tcode\tcode\tNOUN\t_\t_\t6\tnsubj\t_\t_\n3\tthat\tthat\tPRON\t_\t_\t5\tobj\t_\t_\n4\tpeople\tpeople\tNOUN\t_\t_\t5\tnsubj\t_\t_\n5\twrite\twrite\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t2\tacl:relcl\t_\t_\n6\tfails\tfail\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n7\t.\t.\tPUNCT\t_\t_\t6\tpunct\t_\t_\n\n1\tThis\tthis\tPRON\t_\t_\t3\tnsubj\t_\t_\n2\tis\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t3\tcop\t_\t_\n3\tcrucial\tcrucial\tADJ\t_\t_\t0\troot\t_\t_\n4\t.\t.\tPUNCT\t_\t_\t3\tpunct\t_\t_\n"
+    }
+  }
+}

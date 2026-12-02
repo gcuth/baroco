@@ -250,6 +250,16 @@
         "status": "run"
       },
       {
+        "id": "STY-P02",
+        "pack": "tropes",
+        "title": "Short abstract claim",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
         "id": "STY-P03",
         "pack": "tropes",
         "title": "List written as prose",
@@ -384,6 +394,20 @@
         "pack": "clarity",
         "title": "Dramatic dash or colon",
         "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S17",
+        "pack": "clarity",
+        "title": "Cleft for emphasis",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-S18",
+        "pack": "clarity",
+        "title": "Bare relative clause",
+        "severity": "warn",
         "status": "run"
       },
       {

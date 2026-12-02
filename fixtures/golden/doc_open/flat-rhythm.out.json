@@ -18,7 +18,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-8551@v001: 2 paragraphs, 93 words.\np01: 43 words\np02: 50 words\nStyle: 1 finding from 35 rules.\nF-0001 STY-C07 note: Flat rhythm (the lengths of the sentences vary by less than 35% of their mean).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-8551@v001: 2 paragraphs, 93 words.\np01: 43 words\np02: 50 words\nStyle: 1 finding from 35 rules.\nF-0001 STY-C07 note: Flat rhythm (the lengths of the sentences vary by less than 35% of their mean).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -1425,6 +1425,14 @@
       ]
     },
     {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
       "id": "STY-P03",
       "pack": "tropes",
       "title": "List written as prose",
@@ -1570,6 +1578,22 @@
       "pack": "clarity",
       "title": "Dramatic dash or colon",
       "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
       "status": "not-run",
       "needs": "syntax"
     },
