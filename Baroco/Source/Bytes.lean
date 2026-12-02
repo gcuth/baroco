@@ -55,6 +55,20 @@ def isSymbol (c : Char) : Bool :=
 def isWordChar (c : Char) : Bool :=
   c.isAlphanum || (c.toNat ≥ 0x80 && !isSpace c && !isSymbol c)
 
+/-- The parts of some characters between the characters `separator`. `part` holds the
+characters of the current part, last character first. -/
+private def splitFrom (separator : Char) (part : List Char) : List Char → List (List Char)
+  | [] => [part.reverse]
+  | c :: rest =>
+    if c == separator then part.reverse :: splitFrom separator [] rest
+    else splitFrom separator (c :: part) rest
+
+/-- The parts of a text between the characters `separator`. A text with no such character is
+one part, and two separators with nothing between them give an empty part. The kernel
+evaluates this function; it does not evaluate `String.splitOn`. -/
+def splitAt (separator : Char) (text : List Char) : List (List Char) :=
+  splitFrom separator [] text
+
 /-- The number that some digits write in base 10. A character that is not a digit counts
 as 0. The kernel evaluates this function; it does not evaluate `String.toNat?`. -/
 def numberOf (digits : List Char) : Nat :=

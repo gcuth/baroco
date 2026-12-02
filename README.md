@@ -22,6 +22,7 @@ The next milestone is M2 (syntax and structural style). `TODO.md` has the list o
 | `Baroco/Lexicon/` | word classes as data |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
+| `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |

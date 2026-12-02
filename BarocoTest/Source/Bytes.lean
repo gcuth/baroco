@@ -93,4 +93,16 @@ example : slice ['a', 'é', '€'] 1 3 = some ['é'] := by decide
 
 example : numberOf ['4', '2'] = 42 := by decide +kernel
 
+/-! ## The parts of a text between separators -/
+
+#guard splitAt '-' "well-known".toList = ["well".toList, "known".toList]
+#guard splitAt '|' "a|b|c".toList = [['a'], ['b'], ['c']]
+-- A text with no separator is one part, and an empty text is one empty part.
+#guard splitAt '-' "plain".toList = ["plain".toList] && splitAt '-' [] = [[]]
+-- Two separators with nothing between them, and a separator at an end, give an empty part.
+#guard splitAt '-' "a--b".toList = [['a'], [], ['b']]
+#guard splitAt '-' "-a-".toList = [[], ['a'], []]
+
+example : splitAt '|' "a|bc".toList = [['a'], ['b', 'c']] := by decide +kernel
+
 end BarocoTest.Source.Bytes

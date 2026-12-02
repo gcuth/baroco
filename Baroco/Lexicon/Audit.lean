@@ -47,22 +47,14 @@ private def isVocabulary (key : String) : Bool :=
 private def isMember (lexicon : Lexicon) (key : String) : Bool :=
   lexicon.classes.any fun (_, members) => members.contains (.form key)
 
-/-- The parts of a key between its hyphens. `part` holds the characters of the current part,
-last character first. The kernel evaluates this function; it does not evaluate
-`String.splitOn`. -/
-private def hyphenParts (part : List Char) : List Char → List String
-  | [] => [String.ofList part.reverse]
-  | c :: rest =>
-    if c == '-' then String.ofList part.reverse :: hyphenParts [] rest
-    else hyphenParts (c :: part) rest
-
 /-- Did somebody classify the word with the key `key`? The word is common, it has a register,
 or it is in a class of the lexicon. A compound with hyphens is also classified if each of
 its parts is. -/
 private def isDecided (isCommon : String → Bool) (lexicon : Lexicon) (key : String) : Bool :=
   let known (part : String) : Bool :=
     isCommon part || (lexicon.register.lookup part).isSome || isMember lexicon part
-  known key || (key.toList.contains '-' && (hyphenParts [] key.toList).all known)
+  known key ||
+    (key.toList.contains '-' && (splitAt '-' key.toList).all fun part => known (String.ofList part))
 
 /-- The keys of the words of a block that the audit reads, each with the number of the word.
 The second word of a token is a part of a contraction, so the audit does not read it. -/

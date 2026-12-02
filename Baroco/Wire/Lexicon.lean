@@ -1,5 +1,6 @@
 import Std.Data.HashSet
 import Baroco.Style.Rule
+import Baroco.Syntax.UD
 import Baroco.Wire.Decode
 
 /-!
@@ -32,9 +33,7 @@ private def formRule : String :=
   "\"-\" for each hyphen in a word"
 
 /-- The parts of speech: the 17 tags of Universal Dependencies. -/
-def partsOfSpeech : List String :=
-  ["ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM", "PART", "PRON", "PROPN",
-   "PUNCT", "SCONJ", "SYM", "VERB", "X"]
+def partsOfSpeech : List String := Syntax.Upos.all.map (·.name)
 
 /-- The form at a cursor. -/
 private def form (cursor : Cursor) : Decoded String := do

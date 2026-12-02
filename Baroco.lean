@@ -40,6 +40,7 @@ import Baroco.Style.Pack.Tropes
 import Baroco.Style.Pattern
 import Baroco.Style.Rule
 import Baroco.Style.Sentences
+import Baroco.Syntax.UD
 import Baroco.Version
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli
