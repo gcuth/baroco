@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words and the Markdown structure, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words and the Markdown structure, `finding_set` records a decision about a finding, `report` gives every finding with its decision, and `doc_revise` makes the next version of a document from a revised text. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
 
 ## Layout
 
@@ -320,10 +320,13 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
       blocks.json              layer L0
       p01.words.json ...       layer L1, one file for each paragraph
       findings.jsonl           the findings log: findings and decisions; it only grows
+    v002/ ...                  the next version, with the same files
   log/calls.jsonl              one record for each tool call
 ```
 
 The executable makes each record, with its SHA-256 stamp. The server writes records, reads them and compares them. A record file is indented JSON, so the workspace suits version control.
+
+A document has one line of versions. `doc_revise` takes the last version only, and the server writes the files of a new version in one step: they go to a directory with another name, which then gets the name of the version. No later call changes the source or a layer record of a version. The findings log of a new version starts with the records of the log of the version before it.
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 

@@ -8,14 +8,20 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/blocks.json
     docs/<doc-id>/v001/p01.words.json
     docs/<doc-id>/v001/findings.jsonl
+    docs/<doc-id>/v002/...
     log/calls.jsonl
 
 The executable makes each record, with its SHA-256 stamp. This module only
 writes records, reads them and compares them.
+
+A document has one line of versions: `v001`, `v002`, and so on. A version is
+written once, in one step, and no later call changes its source or its layer
+records. Its findings log only grows.
 """
 
 import json
 import re
+import shutil
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -78,6 +84,9 @@ HANDLE = re.compile(r"(?P<doc>[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{4})@(?P<version>
 RECORD_NAME = re.compile(r"[a-z0-9]+(?:\.[a-z0-9]+)*")
 """The form of the name of a record: the name of its file without `.json`."""
 
+VERSION_NAME = re.compile(r"v[0-9]{3,}")
+"""The form of the name of the directory of a version."""
+
 
 class StoreError(Exception):
     """The workspace cannot give what a call needs. The message says how to correct the call."""
@@ -106,10 +115,32 @@ def version_dir(root: Path, handle: str) -> Path:
         raise StoreError(message)
     directory = document / version
     if not directory.is_dir():
-        versions = ", ".join(sorted(path.name for path in document.iterdir() if path.is_dir()))
+        versions = ", ".join(_versions(document))
         message = f'The document "{doc}" has no version "{version}". Its versions are: {versions}.'
         raise StoreError(message)
     return directory
+
+
+def _versions(document: Path) -> list[str]:
+    """Return the names of the versions of a document, in the order of their numbers."""
+    names = [path.name for path in document.iterdir() if VERSION_NAME.fullmatch(path.name)]
+    return sorted(names, key=lambda name: int(name[1:]))
+
+
+def require_last_version(root: Path, handle: str) -> None:
+    """Check that `handle` names the last version of its document.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such version, or the
+            document has a later version.
+
+    """
+    directory = version_dir(root, handle)
+    last = _versions(directory.parent)[-1]
+    if last != directory.name:
+        doc, _ = _handle_parts(handle)
+        message = f'"{handle}" is not the last version of the document. Revise "{doc}@{last}".'
+        raise StoreError(message)
 
 
 def _write(path: Path, data: bytes) -> None:
@@ -123,6 +154,48 @@ def _write(path: Path, data: bytes) -> None:
 def _write_record(path: Path, record: JSON) -> None:
     """Write a record as indented JSON, with each character as it is."""
     _write(path, (json.dumps(record, indent=2, ensure_ascii=False) + "\n").encode())
+
+
+def _log_lines(records: Sequence[JSON]) -> str:
+    """Return the lines of a findings log for some records: one line of JSON for each."""
+    return "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
+
+
+def _records(response: Mapping[str, JSON]) -> Mapping[str, JSON]:
+    """Return the layer records of a response that makes a version.
+
+    Raises:
+        StoreError: A record has a name that is not the name of a record.
+
+    """
+    # The schema of the response gives its form.
+    records = cast("Mapping[str, JSON]", response["records"])
+    unsafe = [name for name in records if RECORD_NAME.fullmatch(name) is None]
+    if unsafe:
+        message = f'The executable gave "{unsafe[0]}", which is not the name of a record.'
+        raise StoreError(message)
+    return records
+
+
+def _save_version(
+    directory: Path, text: str, records: Mapping[str, JSON], log: Sequence[JSON]
+) -> None:
+    """Write the directory of a new version in one step.
+
+    The files go to a directory with another name, which then gets the name of
+    the version. So a reader never sees a part of a version, and a call that
+    did not end leaves no version.
+    """
+    temporary = directory.with_name(directory.name + ".tmp")
+    if temporary.exists():
+        shutil.rmtree(temporary)
+    temporary.mkdir(parents=True)
+    (temporary / "source.md").write_bytes(text.encode())
+    for name, record in records.items():
+        _write_record(temporary / f"{name}.json", record)
+    if log:
+        (temporary / "findings.jsonl").write_text(_log_lines(log), encoding="utf-8")
+    temporary.rename(directory)
 
 
 def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
@@ -140,26 +213,49 @@ def save_document(root: Path, response: Mapping[str, JSON], text: str) -> None:
     """
     doc, version = _handle_parts(str(response["doc"]))
     document = root / "docs" / doc
-    # The schema `doc_open.response` gives the form of the response.
-    records = cast("Mapping[str, JSON]", response["records"])
-    unsafe = [name for name in records if RECORD_NAME.fullmatch(name) is None]
-    if unsafe:
-        message = f'The executable gave "{unsafe[0]}", which is not the name of a record.'
-        raise StoreError(message)
+    records = _records(response)
     existing = document / version / "blocks.json"
-    is_new = not existing.is_file()
-    if not is_new and json.loads(existing.read_bytes()) != records["blocks"]:
-        message = f'A document with the id "{doc}" exists with another text. Give another title.'
-        raise StoreError(message)
+    if existing.is_file():
+        if json.loads(existing.read_bytes()) != records["blocks"]:
+            message = (
+                f'A document with the id "{doc}" exists with another text. Give another title.'
+            )
+            raise StoreError(message)
+        return
     meta: dict[str, JSON] = {"schema": SCHEMA, "doc": doc}
     if "title" in response:
         meta["title"] = response["title"]
     _write_record(document / "meta.json", meta)
-    _write(document / version / "source.md", text.encode())
-    for name, record in records.items():
-        _write_record(document / version / f"{name}.json", record)
-    if is_new:
-        append_log(root, str(response["doc"]), cast("Sequence[JSON]", response["append"]))
+    _save_version(document / version, text, records, cast("Sequence[JSON]", response["append"]))
+
+
+def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: str) -> None:
+    """Write the next version of a document.
+
+    `before` is the handle of the version that was revised, `response` is the
+    response of `doc_revise`, and `text` is the text of the new version. The
+    findings log of the new version is the log of the version before, and
+    then the records in the field `append` of the response.
+
+    Raises:
+        StoreError: The handle of the response is not a version of the document
+            of `before`, the version exists already, or a record has a name
+            that is not the name of a record.
+
+    """
+    handle = str(response["doc"])
+    doc, version = _handle_parts(handle)
+    if doc != _handle_parts(before)[0]:
+        message = (
+            f'The executable gave "{handle}", which is not a version of the document "{before}".'
+        )
+        raise StoreError(message)
+    directory = version_dir(root, before).with_name(version)
+    if directory.exists():
+        message = f'The version "{handle}" exists already.'
+        raise StoreError(message)
+    log = [*load_log(root, before), *cast("Sequence[JSON]", response["append"])]
+    _save_version(directory, text, _records(response), log)
 
 
 def load_source(root: Path, handle: str) -> str:
@@ -248,6 +344,5 @@ def append_log(root: Path, handle: str, records: Sequence[JSON]) -> None:
 
     """
     if records:
-        lines = "".join(json.dumps(record, ensure_ascii=False) + "\n" for record in records)
         with (version_dir(root, handle) / "findings.jsonl").open("a", encoding="utf-8") as log:
-            log.write(lines)
+            log.write(_log_lines(records))

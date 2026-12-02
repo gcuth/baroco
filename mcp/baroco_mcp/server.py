@@ -33,7 +33,7 @@ from baroco_mcp import JSON, procs, store
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
 
-TOOLS = ("guide", "doc_open", "words", "style_check", "finding_set", "report")
+TOOLS = ("guide", "doc_open", "doc_revise", "words", "style_check", "finding_set", "report")
 """The tools, in the order of the tool list. The order is fixed."""
 
 STORED = frozenset({"records", "append"})
@@ -229,6 +229,47 @@ def build_server(chosen: Settings) -> MCPServer:
         return result(response)
 
     @tool
+    async def doc_revise(
+        doc: str,
+        text: str | None = None,
+        path: str | None = None,
+        packs: list[str] | None = None,
+    ) -> CallToolResult:
+        """Make the next version of a document from its revised text.
+
+        Give the handle of the last version of the document, and the whole
+        revised text or the path of its file, not both. The result has the
+        handle of the new version: use it in each later call. A paragraph of
+        the earlier version keeps its id, with the status `unchanged` or
+        `changed`. A paragraph with the status `new` gets a new id. The result
+        also names the removed paragraphs and gives the findings. A finding
+        that is in the two versions keeps its id and its decision. A finding
+        with the decision `fixed` that the text still has is open again.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            text: The revised text of the draft, in Markdown.
+            path: The path of a UTF-8 file that holds the revised text.
+            packs: The packs of style rules that run: `tropes`, `clarity`, `format`,
+                `estimative`, `scholarly`. Without this argument, each pack runs.
+
+        """
+        draft = await read_draft(text, path)
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "doc": doc,
+                "log": store.load_log(workspace, doc),
+                "text": draft,
+                "packs": packs,
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+            }
+            response = await ask(binary, "doc_revise", request)
+            store.save_revision(workspace, doc, response, draft)
+        return result(response)
+
+    @tool
     async def words(doc: str, paras: list[str]) -> CallToolResult:
         """Give the word tables of some paragraphs of a document.
 
@@ -343,6 +384,7 @@ def build_server(chosen: Settings) -> MCPServer:
     tools: dict[str, Callable[..., Awaitable[CallToolResult]]] = {
         "guide": guide,
         "doc_open": doc_open,
+        "doc_revise": doc_revise,
         "words": words,
         "style_check": style_check,
         "finding_set": finding_set,

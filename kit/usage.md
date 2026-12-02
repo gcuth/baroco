@@ -14,6 +14,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 4. `style_check` with the handle, to run the style rules again.
 5. `finding_set` for each finding, to record what was decided.
 6. `report` with the handle, for every finding with its decision.
+7. After a change of the draft, `doc_revise` with the handle and the whole revised text. The result has the handle of the next version, for example `essay-3f9a@v002`. Give this handle to each later call.
 
 ## Tools
 
@@ -21,6 +22,7 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
 | `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
+| `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the findings |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
@@ -74,7 +76,7 @@ For each finding, in this order:
 
 1. Read the words that the finding quotes.
 2. Decide whether the reading is wrong. If it is, call `finding_set` with the status `reading-error`, and correct the reading.
-3. If the reading is not wrong, the text is at fault. Revise the text and set `fixed`, or set `waived` and give the reason.
+3. If the reading is not wrong, the text is at fault. Revise the text and call `doc_revise`: a finding that the new text does not have is no more. Or set `waived` and give the reason. The status `fixed` is a note for the time before the next version.
 
 The status `open` removes an earlier decision. A decision is a new record of the findings log; no record changes. Only the owner or the drafting session sets a decision.
 
@@ -93,6 +95,14 @@ A code block that no fence closes and a comment that no `-->` closes go on to th
 The finding `SRC-NFC` is a note: the draft is not in Unicode NFC, or it is possibly not in it. For example, the letter `é` is the letter `e` and a combining accent. A word in such a form does not match its entry in the lexicon. Convert the draft to NFC.
 
 The finding `SRC-COVER` means that the server cut the source wrongly. It is a fault of the tool and not of the text: set the blame `tool` and report it.
+
+## Versions
+
+A document has versions: `essay-3f9a@v001`, `essay-3f9a@v002`, and so on. `doc_revise` makes the next version from the whole revised text, and it takes the handle of the last version only.
+
+A paragraph keeps its id in the next version. The result of `doc_revise` gives each paragraph a status. `unchanged`: the text of the paragraph is the same, also when the paragraph moved. `changed`: the paragraph has other words. `new`: the paragraph gets a new id, so the ids are not always in text order. The result also names the removed paragraphs. No later version uses their ids again.
+
+A finding that is in the two versions keeps its id and its decision. A finding is in the two versions when its paragraph, its place in the paragraph and its quoted words are the same. A finding with the decision `fixed` that the text still has is open again: the result says so in a line that starts with `Open again`.
 
 ## Words
 

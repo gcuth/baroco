@@ -80,7 +80,15 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
     async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         tools = (await client.list_tools()).tools
     assert [tool.name for tool in tools] == list(server.TOOLS)
-    assert server.TOOLS == ("guide", "doc_open", "words", "style_check", "finding_set", "report")
+    assert server.TOOLS == (
+        "guide",
+        "doc_open",
+        "doc_revise",
+        "words",
+        "style_check",
+        "finding_set",
+        "report",
+    )
     for tool in tools:
         assert tool.description
         assert tool.input_schema["type"] == "object"

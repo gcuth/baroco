@@ -340,3 +340,144 @@ def test_log_needs_a_version_that_exists(tmp_path: Path) -> None:
         store.load_log(tmp_path, "doc-56f3@v001")
     with pytest.raises(store.StoreError, match="There is no document"):
         store.append_log(tmp_path, "doc-56f3@v001", [{"finding": "F-0001"}])
+
+
+# ---------------------------------------------------------------- later versions
+
+REVISIONS = GOLDEN.parent / "doc_revise"
+
+
+def revised(tmp_path: Path, case: str) -> tuple[str, str, dict[str, JSON]]:
+    """Write the first version of a golden case of `doc_revise` to the workspace.
+
+    Return the handle of this version, the text of the next version, and the
+    response of `doc_revise`.
+    """
+    request = json.loads((REVISIONS / f"{case}.in.json").read_text(encoding="utf-8"))
+    response = json.loads((REVISIONS / f"{case}.out.json").read_text(encoding="utf-8"))
+    first = {
+        "doc": request["doc"],
+        "records": {"blocks": request["blocks"]},
+        "append": request.get("log", []),
+    }
+    store.save_document(tmp_path, first, request["source"])
+    return request["doc"], request["text"], response
+
+
+def test_save_revision_writes_the_next_version(tmp_path: Path) -> None:
+    """The next version has its source, its layer records and its findings log."""
+    before, text, response = revised(tmp_path, "second-version")
+    store.save_revision(tmp_path, before, response, text)
+    handle = str(response["doc"])
+    assert handle == before.replace("@v001", "@v002")
+    version = store.version_dir(tmp_path, handle)
+    assert sorted(path.name for path in version.iterdir()) == [
+        "blocks.json",
+        "findings.jsonl",
+        "p01.words.json",
+        "p03.words.json",
+        "p04.words.json",
+        "p05.words.json",
+        "source.md",
+    ]
+    assert store.load_source(tmp_path, handle) == text
+    assert store.load_record(tmp_path, handle, "blocks") == records_of(response)["blocks"]
+    assert not list((tmp_path / "docs").rglob("*.tmp"))
+
+
+def test_save_revision_keeps_the_version_before(tmp_path: Path) -> None:
+    """A revision changes no file of an earlier version."""
+    before, text, response = revised(tmp_path, "second-version")
+    files = {path: path.read_bytes() for path in (tmp_path / "docs").rglob("*") if path.is_file()}
+    store.save_revision(tmp_path, before, response, text)
+    assert all(path.read_bytes() == content for path, content in files.items())
+
+
+def test_next_version_takes_the_findings_log_of_the_version_before(tmp_path: Path) -> None:
+    """The log of the next version is the log of the version before, and then the new records."""
+    before, text, response = revised(tmp_path, "decisions-of-the-version-before")
+    earlier = store.load_log(tmp_path, before)
+    store.save_revision(tmp_path, before, response, text)
+    appended = response["append"]
+    assert isinstance(appended, list)
+    assert len(appended) == 1
+    assert store.load_log(tmp_path, str(response["doc"])) == [*earlier, *appended]
+    assert store.load_log(tmp_path, before) == earlier
+
+
+def test_next_version_of_a_document_with_no_finding_has_no_log(tmp_path: Path) -> None:
+    """A version with no record for the log has no log file."""
+    before, text, response = revised(tmp_path, "second-version")
+    nothing: list[JSON] = []
+    quiet: dict[str, JSON] = {**response, "append": nothing}
+    (store.version_dir(tmp_path, before) / "findings.jsonl").unlink()
+    store.save_revision(tmp_path, before, quiet, text)
+    assert not (store.version_dir(tmp_path, str(response["doc"])) / "findings.jsonl").exists()
+
+
+def test_only_the_last_version_can_be_revised(tmp_path: Path) -> None:
+    """A document has one line of versions: the error names the version to revise."""
+    before, text, response = revised(tmp_path, "second-version")
+    store.require_last_version(tmp_path, before)
+    store.save_revision(tmp_path, before, response, text)
+    store.require_last_version(tmp_path, str(response["doc"]))
+    expected = re.escape(f'is not the last version of the document. Revise "{response["doc"]}".')
+    with pytest.raises(store.StoreError, match=expected):
+        store.require_last_version(tmp_path, before)
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.require_last_version(tmp_path, "essay-0000@v001")
+
+
+def test_versions_are_in_the_order_of_their_numbers(tmp_path: Path) -> None:
+    """Version 1000 is after version 999, and a directory that is no version does not count."""
+    before, _, _ = revised(tmp_path, "second-version")
+    document = store.version_dir(tmp_path, before).parent
+    for name in ("v999", "v1000", "notes", "v1001.tmp"):
+        (document / name).mkdir()
+    last = before.replace("@v001", "@v1000")
+    store.require_last_version(tmp_path, last)
+    with pytest.raises(store.StoreError, match=re.escape(f'Revise "{last}".')):
+        store.require_last_version(tmp_path, before.replace("@v001", "@v999"))
+    expected = re.escape('has no version "v002". Its versions are: v001, v999, v1000.')
+    with pytest.raises(store.StoreError, match=expected):
+        store.load_source(tmp_path, before.replace("@v001", "@v002"))
+
+
+def test_save_revision_refuses_a_version_that_exists(tmp_path: Path) -> None:
+    """A version is written once."""
+    before, text, response = revised(tmp_path, "second-version")
+    store.save_revision(tmp_path, before, response, text)
+    with pytest.raises(store.StoreError, match="exists already"):
+        store.save_revision(tmp_path, before, response, "Another text.")
+    assert store.load_source(tmp_path, str(response["doc"])) == text
+
+
+def test_save_revision_refuses_the_handle_of_another_document(tmp_path: Path) -> None:
+    """The next version is a version of the document that was revised."""
+    before, text, response = revised(tmp_path, "second-version")
+    other = {**response, "doc": "essay-0000@v002"}
+    with pytest.raises(store.StoreError, match="is not a version of the document"):
+        store.save_revision(tmp_path, before, other, text)
+    assert not (tmp_path / "docs" / "essay-0000").exists()
+
+
+def test_save_revision_refuses_a_record_name_that_is_not_a_file_name(tmp_path: Path) -> None:
+    """A record with a name that could leave the directory of the version is not written."""
+    before, text, response = revised(tmp_path, "second-version")
+    records = records_of(response)
+    unsafe = {**response, "records": {**records, "../outside": records["blocks"]}}
+    with pytest.raises(store.StoreError, match="is not the name of a record"):
+        store.save_revision(tmp_path, before, unsafe, text)
+    assert not store.version_dir(tmp_path, before).with_name("v002").exists()
+
+
+def test_a_version_that_was_not_completed_is_written_again(tmp_path: Path) -> None:
+    """Files of a call that did not end are removed, and the version is written in one step."""
+    before, text, response = revised(tmp_path, "second-version")
+    leftover = store.version_dir(tmp_path, before).with_name("v002.tmp")
+    leftover.mkdir()
+    (leftover / "p09.words.json").write_text("{}", encoding="utf-8")
+    store.save_revision(tmp_path, before, response, text)
+    version = store.version_dir(tmp_path, str(response["doc"]))
+    assert not (version / "p09.words.json").exists()
+    assert not leftover.exists()

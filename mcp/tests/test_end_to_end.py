@@ -39,7 +39,7 @@ def built_binary() -> None:
 
 
 # Subcommands of the executable that the server does not yet offer as tools.
-PENDING_TOOLS: set[str] = {"doc_revise"}
+PENDING_TOOLS: set[str] = set()
 
 
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:
@@ -237,6 +237,98 @@ async def test_a_comment_in_the_source_waives_a_rule_for_a_block(tmp_path: Path)
     assert report.structured_content["report"]["waivers"] == [
         {"by": "source", "rule": "STY-W02", "para": "p01", "reason": reason, "hits": 2}
     ]
+
+
+SECOND_PART = "The second part of the text is robust in each of its many parts."
+"""A paragraph with one word of stock vocabulary."""
+
+
+async def test_doc_revise_makes_the_next_version(tmp_path: Path) -> None:
+    """A paragraph keeps its id in the next version, and a finding keeps its id and decision."""
+    first = f"{TWO_FINDINGS}\n\n{SECOND_PART}\n"
+    second = (
+        "A new first paragraph comes before the others in this version.\n\n"
+        f"{TWO_FINDINGS}\n\n{SECOND_PART.replace('robust', 'strong')}\n"
+    )
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": first, "title": "Essay"})
+        handle = opened.structured_content["doc"]
+        waiver = {"doc": handle, "finding": "F-0001", "status": "waived", "reason": "A term."}
+        await client.call_tool("finding_set", waiver)
+        revised = await client.call_tool("doc_revise", {"doc": handle, "text": second})
+        later = revised.structured_content["doc"]
+        checked = await client.call_tool("style_check", {"doc": later})
+        table = await client.call_tool("words", {"doc": later, "paras": ["p03"]})
+        report = await client.call_tool("report", {"doc": later, "format": "json"})
+    assert later == handle.replace("@v001", "@v002")
+    content = revised.structured_content
+    assert [(para["id"], para["status"]) for para in content["paras"]] == [
+        ("p03", "new"),
+        ("p01", "unchanged"),
+        ("p02", "changed"),
+    ]
+    assert content["removed"] == []
+    assert "records" not in content
+    assert "append" not in content
+    # The finding with the waiver keeps its id and its decision. The word `robust` of the
+    # second paragraph is no more, so its finding is no more.
+    for result in (revised, checked):
+        found = result.structured_content["findings"]
+        assert [(item["id"], item["para"], item["status"]) for item in found] == [
+            ("F-0001", "p01", "waived"),
+            ("F-0002", "p01", "open"),
+        ]
+    assert table.structured_content["paras"][0]["words"][:3] == ["A", "new", "first"]
+    assert report.structured_content["report"]["waivers"] == [
+        {"by": "tool", "finding": "F-0001", "reason": "A term."}
+    ]
+    (block,) = revised.content
+    assert isinstance(block, TextContent)
+    assert block.text.splitlines()[:5] == [
+        f"Revised {handle} to {later}: 3 paragraphs, 38 words.",
+        "Paragraphs: 1 unchanged, 1 changed, 1 new, 0 removed.",
+        "p03 (new): 11 words",
+        "p01: 13 words",
+        "p02 (changed): 14 words",
+    ]
+    version = tmp_path / "docs" / later.split("@")[0] / "v002"
+    assert (version / "source.md").read_text(encoding="utf-8") == second
+    assert sorted(path.name for path in version.glob("*.words.json")) == [
+        "p01.words.json",
+        "p02.words.json",
+        "p03.words.json",
+    ]
+
+
+async def test_doc_revise_takes_the_last_version_only(tmp_path: Path) -> None:
+    """A version that has a later version cannot be revised, and the error names the last."""
+    draft = tmp_path / "draft.md"
+    draft.write_text(f"{TWO_FINDINGS}\n\n{SECOND_PART}\n", encoding="utf-8")
+    async with Client(server.build_server(settings(BINARY, tmp_path / "work"))) as client:
+        opened = await client.call_tool("doc_open", {"text": TWO_FINDINGS})
+        handle = opened.structured_content["doc"]
+        revised = await client.call_tool("doc_revise", {"doc": handle, "path": str(draft)})
+        again = await client.call_tool("doc_revise", {"doc": handle, "text": TWO_FINDINGS})
+        both = await client.call_tool("doc_revise", {"doc": handle, "text": "a", "path": "b"})
+        unknown = await client.call_tool("doc_revise", {"doc": "essay-0000@v001", "text": "a"})
+        empty = await client.call_tool(
+            "doc_revise", {"doc": revised.structured_content["doc"], "text": "\n"}
+        )
+    later = revised.structured_content["doc"]
+    assert [para["status"] for para in revised.structured_content["paras"]] == ["unchanged", "new"]
+    for result, expected in (
+        (again, f'is not the last version of the document. Revise "{later}".'),
+        (both, "Give the text of the draft or the path of its file, not both."),
+        (unknown, 'There is no document "essay-0000". Call doc_open first.'),
+        (empty, "The text has no paragraph."),
+    ):
+        assert result.is_error
+        (problem,) = result.content
+        assert isinstance(problem, TextContent)
+        assert expected in problem.text
+    # A call with an error makes no version.
+    document = tmp_path / "work" / "docs" / later.split("@")[0]
+    assert sorted(path.name for path in document.iterdir()) == ["meta.json", "v001", "v002"]
 
 
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
