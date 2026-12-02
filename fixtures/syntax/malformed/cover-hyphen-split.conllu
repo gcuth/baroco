@@ -1,0 +1,12 @@
+# The word with a hyphen has three rows, as a treebank of English cuts it.
+# expect = SYN-COVER 1 2
+# expect = SYN-COVER 1 2
+# expect = SYN-ECHO 1 2
+# text = A first-rate cause exists.
+1	A	a	DET	_	Definite=Ind|PronType=Art	5	det	_	_
+2	first	first	ADJ	_	Degree=Pos|NumType=Ord	4	amod	_	_
+3	-	-	PUNCT	_	_	4	punct	_	_
+4	rate	rate	NOUN	_	Number=Sing	5	compound	_	_
+5	cause	cause	NOUN	_	Number=Sing	6	nsubj	_	_
+6	exists	exist	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+7	.	.	PUNCT	_	_	6	punct	_	_

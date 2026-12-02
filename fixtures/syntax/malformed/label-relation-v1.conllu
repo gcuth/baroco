@@ -1,0 +1,9 @@
+# One row has a relation of version 1 of Universal Dependencies.
+# expect = SYN-LABEL 4 5
+# text = Every event has a cause.
+1	Every	every	DET	_	_	2	det	_	_
+2	event	event	NOUN	_	Number=Sing	3	nsubj	_	_
+3	has	have	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4	a	a	DET	_	Definite=Ind|PronType=Art	5	det	_	_
+5	cause	cause	NOUN	_	Number=Sing	3	dobj	_	_
+6	.	.	PUNCT	_	_	3	punct	_	_

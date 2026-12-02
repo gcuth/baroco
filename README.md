@@ -368,6 +368,10 @@ Each subcommand must have a case with a result and a case with a rejection. In a
 
 `fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. A hit with none of the three is a finding about the document as a whole. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository. A file can hold settings of the owner in the field `settings`: the file of a rule that is off by default turns the rule on there.
 
+## Syntax fixtures
+
+`fixtures/syntax/malformed/` holds annotations with a fault: one CoNLL-U file for each, for a document of one paragraph. A comment `# text = ...` before each sentence gives the text of the sentence, as in a treebank; the paragraph is the sentences with a space between each two of them. A comment `# expect = SYN-ECHO 2 3` gives a finding that the validation must give: the check, the number of the first word, and the number of the word after the last word. `pytest` sends each file to `syntax_put` of the built executable, and the response must reject the annotation with these findings, in this order. The directory has ten files, and each check that rejects an annotation has a file.
+
 ## Workspace
 
 The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.

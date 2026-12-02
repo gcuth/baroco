@@ -185,7 +185,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.5** (v0.47.6) `Syntax/Wf.lean`, errors: `SYN-ECHO` and `SYN-COVER` from the edit report, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
 - [x] **M2.6** (v0.47.7) `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
 - [x] **M2.7** (v0.48.0) Subcommand `syntax_put` (D36): the validation of the annotation of one paragraph by one reader. An annotation with an error is rejected, and its findings have no id. The warnings and the notes of an accepted annotation are findings of the log. A fault of the form of the CoNLL-U text is a rejection that names each line.
-- [ ] **M2.8** Ten malformed files in `fixtures/syntax/malformed`, each with the expected check and word numbers: `syntax_put` rejects each.
+- [x] **M2.8** (v0.48.1) Ten malformed files in `fixtures/syntax/malformed`, each with the expected check and word numbers: `syntax_put` rejects each.
 - [ ] **M2.9** Tool `syntax_put`: storage in `syntax/<reader>/pNN.conllu` (D36), only for the last version; the same content twice changes nothing.
 - [ ] **M2.10** `doc_revise` carries the annotations of the paragraphs that the next version keeps, and names the annotations that are stale: those that are not correct annotations of the new words.
 - [ ] **M2.11** `doc_status`: the state of the annotation of each paragraph for each reader, and the call to make next.

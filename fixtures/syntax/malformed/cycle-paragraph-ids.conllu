@@ -1,0 +1,17 @@
+# The heads of the second sentence count from the start of the paragraph.
+# expect = SYN-CYCLE 6 7
+# expect = SYN-CYCLE 7 8
+# expect = SYN-CYCLE 9 10
+# text = Every event has a cause.
+1	Every	every	DET	_	_	2	det	_	_
+2	event	event	NOUN	_	Number=Sing	3	nsubj	_	_
+3	has	have	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4	a	a	DET	_	Definite=Ind|PronType=Art	5	det	_	_
+5	cause	cause	NOUN	_	Number=Sing	3	obj	_	_
+6	.	.	PUNCT	_	_	3	punct	_	_
+
+# text = So it follows.
+1	So	so	ADV	_	_	9	advmod	_	_
+2	it	it	PRON	_	_	9	nsubj	_	_
+3	follows	follow	VERB	_	Mood=Ind|Number=Sing|Person=3|Tense=Pres|VerbForm=Fin	0	root	_	_
+4	.	.	PUNCT	_	_	9	punct	_	_
