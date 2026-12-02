@@ -37,6 +37,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D17 | The words part of `STY-W04` gives no hit when a punctuation mark, a form of `not` or a second form of `do` is between the form of `do` and `work`. A hit starts at the nearest form of `do`. | In `does not work`, the word `work` is the verb. Appendix A gives only "a form of `do`, at most three words, `work`"; without this limit, a common sentence is an error. Questions such as `does it work` stay hits until the syntax layer refines the rule. |
 | D18 | The rules that read sentences count the words with a letter or a digit. A short sentence in `STY-S02` has at most 8 words, the limit that `STY-S03` gives for the answer. In `STY-S03`, the sentence after the question is not a question itself. A pattern of sentences is in one paragraph. The paragraph part of `STY-P03` gives one finding, at the ordinal of the first paragraph. The class `ordinal` also holds `finally` and `lastly`. | Appendix A leaves these points open. A finding points at words of one paragraph (§13). |
 | D19 | A hit can have a severity of its own, for a rule with two reactions in appendix A. The budget of the rule does not count such a hit. A severity of the owner is the severity of each finding of the rule. In `STY-P01`, a sentence ends in an end mark; a paragraph of one short sentence gives one hit, a ban, and it is not also a short sentence. | Appendix A gives `warn; ban` for `STY-P01` and for four later rules. A title is not a sentence for effect. One setting for one rule is the simplest reading of §12.6. |
+| D20 | A rule can give a finding about the document as a whole, with no place. `STY-C07` reads each sentence of the document that has a word, uses the standard deviation of the population, and compares squares by cross-multiplication. Its reason has no number, so the finding keeps its key when the text changes. | Appendix A gives the limit 0.35 and the number 12 only. Whole numbers keep the function total and exact for the kernel (P8). §13 has findings at the level of the document. |
 
 ## Owner actions
 
@@ -120,7 +121,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.33** (v0.21.0) `STY-P01`, short sentences for effect: a rule with two reactions (D19). A hit can have a severity of its own, and the budget of the rule does not count such a hit.
 - [x] **M1.34** (v0.21.1) A merge sort that the kernel evaluates (`Sort.lean`): structural recursion with fuel, stable, with the theorem that the sort only moves items. It replaces the insertion sort of hits and findings, and `STY-C02` needs it to compare runs of words.
 - [x] **M1.35** (v0.22.0) `STY-F03`, decorative characters: each word with a character of the class `decor`.
-- [ ] **M1.36** Hits about the document as a whole; `STY-C07`, flat rhythm, by cross-multiplication.
+- [x] **M1.36** (v0.23.0) Findings about the document as a whole (D20); `STY-C07`, flat rhythm, by cross-multiplication.
 - [ ] **M1.37** `STY-C02`, duplicated text: paragraphs that share half of their runs of 5 words; a repeated run of 12 words or more.
 - [ ] **M1.38** Estimative rules: `STY-E01` and `STY-E04` (words part), `STY-E02`, `STY-E03`.
 - [ ] **M1.39** Packs (`Style/Pack/*.lean`, §12.6): `tropes`, `clarity`, `format`, `estimative`, `scholarly`; the `packs` argument.

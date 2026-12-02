@@ -7,7 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 26 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-c060@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 5 findings from 27 rules.\nF-0001 STY-T05 warn p01 [0, 1) \"Clearly\": Asserted obviousness (class obvious).\nF-0002 STY-W04 error p01 [4, 9) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0003 STY-W06 error p01 [11, 13) \"serves as\": Copula substitute (class copula-substitute).\nF-0004 STY-T06 error p01 [14, 16) \"key factor\": Inflated stakes (class significance before class vague).\nF-0005 STY-T06 error p01 [18, 20) \"broader trend\": Inflated stakes (class scope before class trend).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -410,7 +410,6 @@
         0,
         1
       ],
-      "quote": "Clearly",
       "message": "Asserted obviousness (class obvious).",
       "evidence": {
         "rule": "Asserted obviousness",
@@ -423,6 +422,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Clearly",
       "id": "F-0001"
     },
     {
@@ -434,7 +434,6 @@
         4,
         9
       ],
-      "quote": "does a lot of work",
       "message": "Doing work (a form of \"do\" before \"work\").",
       "evidence": {
         "rule": "Doing work",
@@ -447,6 +446,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "does a lot of work",
       "id": "F-0002"
     },
     {
@@ -458,7 +458,6 @@
         11,
         13
       ],
-      "quote": "serves as",
       "message": "Copula substitute (class copula-substitute).",
       "evidence": {
         "rule": "Copula substitute",
@@ -471,6 +470,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "serves as",
       "id": "F-0003"
     },
     {
@@ -482,7 +482,6 @@
         14,
         16
       ],
-      "quote": "key factor",
       "message": "Inflated stakes (class significance before class vague).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -495,6 +494,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "key factor",
       "id": "F-0004"
     },
     {
@@ -506,7 +506,6 @@
         18,
         20
       ],
-      "quote": "broader trend",
       "message": "Inflated stakes (class scope before class trend).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -519,6 +518,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "broader trend",
       "id": "F-0005"
     }
   ],
@@ -533,7 +533,6 @@
         0,
         1
       ],
-      "quote": "Clearly",
       "message": "Asserted obviousness (class obvious).",
       "evidence": {
         "rule": "Asserted obviousness",
@@ -546,6 +545,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Clearly",
       "id": "F-0001"
     },
     {
@@ -557,7 +557,6 @@
         4,
         9
       ],
-      "quote": "does a lot of work",
       "message": "Doing work (a form of \"do\" before \"work\").",
       "evidence": {
         "rule": "Doing work",
@@ -570,6 +569,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "does a lot of work",
       "id": "F-0002"
     },
     {
@@ -581,7 +581,6 @@
         11,
         13
       ],
-      "quote": "serves as",
       "message": "Copula substitute (class copula-substitute).",
       "evidence": {
         "rule": "Copula substitute",
@@ -594,6 +593,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "serves as",
       "id": "F-0003"
     },
     {
@@ -605,7 +605,6 @@
         14,
         16
       ],
-      "quote": "key factor",
       "message": "Inflated stakes (class significance before class vague).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -618,6 +617,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "key factor",
       "id": "F-0004"
     },
     {
@@ -629,7 +629,6 @@
         18,
         20
       ],
-      "quote": "broader trend",
       "message": "Inflated stakes (class scope before class trend).",
       "evidence": {
         "rule": "Inflated stakes",
@@ -642,6 +641,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "broader trend",
       "id": "F-0005"
     }
   ],
@@ -828,6 +828,15 @@
       "title": "Announced conclusion",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-F01",

@@ -217,7 +217,7 @@ def test_oracle_finds_the_patterns_of_words() -> None:
 def test_oracle_finds_the_patterns_of_sentences() -> None:
     """Each rule that reads sentences gives its hit, and a long quote has its short form."""
     _, response = CASES["doc_open", "sentences"]
-    others = not_of_check(response, "STY-P01")
+    others = of_check(response, "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-P03")
     assert [(item["check"], item["para"], item["span"]) for item in others] == [
         ("STY-S02", "p01", [0, 12]),
         ("STY-S03", "p01", [12, 21]),
@@ -284,3 +284,36 @@ def test_oracle_finds_decorative_characters() -> None:
         ([8, 9], "\u2022"),
     ]
     assert not_of_check(response, "STY-F03") == []
+
+
+def test_oracle_gives_a_finding_about_the_document() -> None:
+    """Flat rhythm is a finding with no place, after the findings in words."""
+    _, response = CASES["doc_open", "flat-rhythm"]
+    (finding,) = response["findings"]
+    assert (finding["check"], finding["severity"]) == ("STY-C07", "note")
+    assert not {"para", "span", "quote"} & set(finding)
+    assert response["text"].splitlines()[4] == (
+        "F-0001 STY-C07 note: Flat rhythm "
+        "(the lengths of the sentences vary by less than 35% of their mean)."
+    )
+    _, report = CASES["report", "finding-about-the-document"]
+    lines = report["text"].splitlines()
+    assert lines[lines.index("## Document") + 2] == (
+        "- F-0001 STY-C07 note. Flat rhythm (the lengths of the sentences vary by less than "
+        "35% of their mean). Repair: Vary the length of the sentences."
+    )
+    _, structured = CASES["report", "finding-about-the-document-json"]
+    assert [item["check"] for item in structured["report"]["document"]] == ["STY-C07"]
+    assert structured["report"]["paragraphs"] == []
+
+
+def test_oracle_judges_the_rhythm_with_exact_numbers() -> None:
+    """The coefficient of variation 0.35 is not under 0.35."""
+
+    def record(lengths: list[int]) -> oracle.Json:
+        text = " ".join(" ".join(["Word"] * length) + "." for length in lengths)
+        return oracle.words_record("p01", text, {})
+
+    assert oracle.flat_rhythm([record([14] * 6 + [26] * 6)]) != []
+    assert oracle.flat_rhythm([record([13] * 6 + [27] * 6)]) == []
+    assert oracle.flat_rhythm([record([10] * 11)]) == []

@@ -1,0 +1,41 @@
+{
+  "rule": "STY-C07",
+  "cases": [
+    {
+      "name": "twelve sentences of nearly one length",
+      "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid.\n\nA critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all. So the two questions stay apart in the end.",
+      "hits": [
+        {}
+      ]
+    },
+    {
+      "name": "twelve sentences in one paragraph",
+      "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid. A critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all. So the two questions stay apart in the end.",
+      "hits": [
+        {}
+      ]
+    },
+    {
+      "name": "one short sentence among the others",
+      "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid.\n\nA critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all. It ends there.",
+      "hits": [
+        {}
+      ]
+    },
+    {
+      "name": "eleven sentences",
+      "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid.\n\nA critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all.",
+      "hits": []
+    },
+    {
+      "name": "lengths that vary",
+      "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. When the critic asks for a reason, the writer must give one that does not assume the claim which the critic doubts in the first place.\n\nThe form of the argument is valid. A critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. A reply that only repeats the premise in other words adds nothing, because the critic already knows the premise and still has the doubt. So the writer needs a second argument, with premises of its own, whose conclusion is the general claim that the first argument took as given.",
+      "hits": []
+    },
+    {
+      "name": "a short text",
+      "text": "It rained for the whole day, and we stayed inside.",
+      "hits": []
+    }
+  ]
+}

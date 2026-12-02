@@ -7,7 +7,7 @@
       "words": 31
     }
   ],
-  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 26 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0004 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [29, 30) \"delve\": Stock vocabulary (class stock).\n... and 1 more finding. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 31 findings from 27 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0004 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [29, 30) \"delve\": Stock vocabulary (class stock).\n... and 1 more finding. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -383,7 +383,6 @@
         0,
         1
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -396,6 +395,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0001"
     },
     {
@@ -407,7 +407,6 @@
         1,
         2
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -420,6 +419,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0002"
     },
     {
@@ -431,7 +431,6 @@
         2,
         3
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -444,6 +443,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0003"
     },
     {
@@ -455,7 +455,6 @@
         3,
         4
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -468,6 +467,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0004"
     },
     {
@@ -479,7 +479,6 @@
         4,
         5
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -492,6 +491,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0005"
     },
     {
@@ -503,7 +503,6 @@
         5,
         6
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -516,6 +515,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0006"
     },
     {
@@ -527,7 +527,6 @@
         6,
         7
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -540,6 +539,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0007"
     },
     {
@@ -551,7 +551,6 @@
         7,
         8
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -564,6 +563,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0008"
     },
     {
@@ -575,7 +575,6 @@
         8,
         9
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -588,6 +587,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0009"
     },
     {
@@ -599,7 +599,6 @@
         9,
         10
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -612,6 +611,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0010"
     },
     {
@@ -623,7 +623,6 @@
         10,
         11
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -636,6 +635,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0011"
     },
     {
@@ -647,7 +647,6 @@
         11,
         12
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -660,6 +659,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0012"
     },
     {
@@ -671,7 +671,6 @@
         12,
         13
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -684,6 +683,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0013"
     },
     {
@@ -695,7 +695,6 @@
         13,
         14
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -708,6 +707,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0014"
     },
     {
@@ -719,7 +719,6 @@
         14,
         15
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -732,6 +731,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0015"
     },
     {
@@ -743,7 +743,6 @@
         15,
         16
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -756,6 +755,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0016"
     },
     {
@@ -767,7 +767,6 @@
         16,
         17
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -780,6 +779,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0017"
     },
     {
@@ -791,7 +791,6 @@
         17,
         18
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -804,6 +803,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0018"
     },
     {
@@ -815,7 +815,6 @@
         18,
         19
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -828,6 +827,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0019"
     },
     {
@@ -839,7 +839,6 @@
         19,
         20
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -852,6 +851,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0020"
     },
     {
@@ -863,7 +863,6 @@
         20,
         21
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -876,6 +875,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0021"
     },
     {
@@ -887,7 +887,6 @@
         21,
         22
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -900,6 +899,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0022"
     },
     {
@@ -911,7 +911,6 @@
         22,
         23
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -924,6 +923,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0023"
     },
     {
@@ -935,7 +935,6 @@
         23,
         24
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -948,6 +947,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0024"
     },
     {
@@ -959,7 +959,6 @@
         24,
         25
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -972,6 +971,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0025"
     },
     {
@@ -983,7 +983,6 @@
         25,
         26
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -996,6 +995,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0026"
     },
     {
@@ -1007,7 +1007,6 @@
         26,
         27
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1020,6 +1019,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0027"
     },
     {
@@ -1031,7 +1031,6 @@
         27,
         28
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1044,6 +1043,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0028"
     },
     {
@@ -1055,7 +1055,6 @@
         28,
         29
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1068,6 +1067,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0029"
     },
     {
@@ -1079,7 +1079,6 @@
         29,
         30
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1092,6 +1091,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0030"
     }
   ],
@@ -1106,7 +1106,6 @@
         0,
         1
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1119,6 +1118,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0001"
     },
     {
@@ -1130,7 +1130,6 @@
         1,
         2
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1143,6 +1142,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0002"
     },
     {
@@ -1154,7 +1154,6 @@
         2,
         3
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1167,6 +1166,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0003"
     },
     {
@@ -1178,7 +1178,6 @@
         3,
         4
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1191,6 +1190,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0004"
     },
     {
@@ -1202,7 +1202,6 @@
         4,
         5
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1215,6 +1214,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0005"
     },
     {
@@ -1226,7 +1226,6 @@
         5,
         6
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1239,6 +1238,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0006"
     },
     {
@@ -1250,7 +1250,6 @@
         6,
         7
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1263,6 +1262,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0007"
     },
     {
@@ -1274,7 +1274,6 @@
         7,
         8
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1287,6 +1286,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0008"
     },
     {
@@ -1298,7 +1298,6 @@
         8,
         9
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1311,6 +1310,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0009"
     },
     {
@@ -1322,7 +1322,6 @@
         9,
         10
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1335,6 +1334,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0010"
     },
     {
@@ -1346,7 +1346,6 @@
         10,
         11
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1359,6 +1358,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0011"
     },
     {
@@ -1370,7 +1370,6 @@
         11,
         12
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1383,6 +1382,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0012"
     },
     {
@@ -1394,7 +1394,6 @@
         12,
         13
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1407,6 +1406,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0013"
     },
     {
@@ -1418,7 +1418,6 @@
         13,
         14
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1431,6 +1430,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0014"
     },
     {
@@ -1442,7 +1442,6 @@
         14,
         15
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1455,6 +1454,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0015"
     },
     {
@@ -1466,7 +1466,6 @@
         15,
         16
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1479,6 +1478,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0016"
     },
     {
@@ -1490,7 +1490,6 @@
         16,
         17
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1503,6 +1502,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0017"
     },
     {
@@ -1514,7 +1514,6 @@
         17,
         18
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1527,6 +1526,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0018"
     },
     {
@@ -1538,7 +1538,6 @@
         18,
         19
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1551,6 +1550,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0019"
     },
     {
@@ -1562,7 +1562,6 @@
         19,
         20
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1575,6 +1574,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0020"
     },
     {
@@ -1586,7 +1586,6 @@
         20,
         21
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1599,6 +1598,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0021"
     },
     {
@@ -1610,7 +1610,6 @@
         21,
         22
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1623,6 +1622,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0022"
     },
     {
@@ -1634,7 +1634,6 @@
         22,
         23
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1647,6 +1646,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0023"
     },
     {
@@ -1658,7 +1658,6 @@
         23,
         24
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1671,6 +1670,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0024"
     },
     {
@@ -1682,7 +1682,6 @@
         24,
         25
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1695,6 +1694,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0025"
     },
     {
@@ -1706,7 +1706,6 @@
         25,
         26
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1719,6 +1718,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0026"
     },
     {
@@ -1730,7 +1730,6 @@
         26,
         27
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1743,6 +1742,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0027"
     },
     {
@@ -1754,7 +1754,6 @@
         27,
         28
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1767,6 +1766,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0028"
     },
     {
@@ -1778,7 +1778,6 @@
         28,
         29
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1791,6 +1790,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0029"
     },
     {
@@ -1802,7 +1802,6 @@
         29,
         30
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1815,6 +1814,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0030"
     },
     {
@@ -1826,7 +1826,6 @@
         30,
         31
       ],
-      "quote": "delve",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -1839,6 +1838,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "delve",
       "id": "F-0031"
     }
   ],
@@ -2025,6 +2025,15 @@
       "title": "Announced conclusion",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-F01",

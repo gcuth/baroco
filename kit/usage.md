@@ -38,6 +38,8 @@ F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).
 
 A quote of more than 12 words shows its first 6 words and its last 3 words, with `...` between them. The structured content and the report have every word.
 
+A finding can be about the document as a whole, for example `STY-C07` (sentences of nearly one length). Such a finding has no place and no quoted words.
+
 A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
 
 A result lists 30 findings at most and gives the number of all findings. The tool `report` lists all of them.

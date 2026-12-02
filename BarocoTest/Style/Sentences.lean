@@ -186,6 +186,54 @@ def shortFindings (text : String) : List (Report.Severity × String × Nat × St
       "This is hit 3 of 3; the budget is 1 for each 300 words."),
    (.error, "p02", 0, "Short sentence for effect (a paragraph of one sentence with 1 word).")]
 
+/-! ## STY-C07: sentences of nearly one length -/
+
+-- The coefficient of variation is the standard deviation divided by the mean. Lengths of 14
+-- and 26 have the mean 20 and the deviation 6: the coefficient is 0.30.
+#guard isFlat (List.replicate 6 14 ++ List.replicate 6 26)
+#guard isFlat (List.replicate 12 10)
+#guard isFlat [7, 7, 7, 7, 8, 7, 8, 9, 8, 8, 8, 9]
+-- Lengths of 13 and 27 have the deviation 7: the coefficient is 0.35, which is not under 0.35.
+#guard !isFlat (List.replicate 6 13 ++ List.replicate 6 27)
+#guard !isFlat (List.replicate 6 5 ++ List.replicate 6 15)
+#guard !isFlat [3, 30, 3, 30, 12, 12, 12, 12, 12, 12, 12, 12]
+
+/-- A paragraph of `count` sentences that are each `sentence`. -/
+def repeated (count : Nat) (sentence : String) : String :=
+  " ".intercalate (List.replicate count sentence)
+
+/-- A text of `count` sentences of 5 words, in paragraphs of 4 sentences. -/
+def even (count : Nat) : String :=
+  "\n\n".intercalate <| List.replicate (count / 4) (repeated 4 "One two three four five.") ++
+    (if count % 4 == 0 then [] else [repeated (count % 4) "One two three four five."])
+
+/-- A text of 8 sentences of 5 words and 4 sentences of 20 words. -/
+def uneven : String :=
+  even 8 ++ "\n\n" ++ repeated 4 ("One two three four five six seven eight nine ten eleven " ++
+    "twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty.")
+
+#guard flatRhythm (doc (even 12)) =
+  ["the lengths of the sentences vary by less than 35% of their mean"]
+#guard (flatRhythm (doc (even 30))).length = 1
+-- No reason: fewer than 12 sentences; lengths that vary.
+#guard flatRhythm (doc (even 11)) = []
+#guard flatRhythm (doc uneven) = []
+#guard flatRhythm (doc "") = []
+-- One short sentence among eleven sentences of one length does not change the rhythm.
+#guard (flatRhythm (doc (even 11 ++ " So."))).length = 1
+
+-- The finding is about the document as a whole: it has no place.
+#guard (Pack.styC07.findings (doc (even 12))) =
+  [{ check := "STY-C07", severity := .note, place := none,
+     message := "Flat rhythm (the lengths of the sentences vary by less than 35% of their mean).",
+     evidence := [("rule", .text "Flat rhythm"),
+                  ("why", .text "the lengths of the sentences vary by less than 35% of their mean")],
+     repairs := ["Vary the length of the sentences."] }]
+-- In the findings of a document, a finding about the document is after the findings in words.
+#guard ((findings [Pack.styC07, Pack.styS04] (doc (even 12))).map fun finding =>
+    (finding.check, finding.place.map (·.para.toString))) =
+  [("STY-S04", some "p01"), ("STY-S04", some "p02"), ("STY-S04", some "p03"), ("STY-C07", none)]
+
 /-! ## The rules -/
 
 #guard [Pack.styS02, Pack.styS03, Pack.styS04, Pack.styS05, Pack.styP01, Pack.styP03].map
@@ -194,6 +242,8 @@ def shortFindings (text : String) : List (Report.Severity × String × Nat × St
    ("STY-S04", .ban, [.words], [.syntax]), ("STY-S05", .warn, [.words], [.syntax]),
    ("STY-P01", .warn, [.words], [.syntax]), ("STY-P03", .warn, [.words], [.syntax])]
 #guard Pack.styP01.budget = some (.rate 1 300)
+#guard (Pack.styC07.id, Pack.styC07.severity, Pack.styC07.needs, Pack.styC07.refines) =
+  ("STY-C07", .note, [.words], [.syntax])
 
 /-! ## The kernel evaluates the detectors -/
 
@@ -208,6 +258,8 @@ example : (answered sample).map (·.span) = [⟨6, 14⟩] := by decide +kernel
 example : (repeatedOpenings sample).length = 0 := by decide +kernel
 example : (semicolonChains sample).map (·.span) = [⟨6, 12⟩] := by decide +kernel
 example : (ordinalRuns sample).map (·.span) = [⟨14, 23⟩] := by decide +kernel
+example : isFlat [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6] = true := by decide +kernel
+example : flatRhythm sample = [] := by decide +kernel
 example : (shortSentences sample).map (·.span) =
     [⟨0, 3⟩, ⟨3, 6⟩, ⟨6, 12⟩, ⟨12, 14⟩, ⟨14, 17⟩, ⟨17, 20⟩, ⟨20, 23⟩] := by decide +kernel
 

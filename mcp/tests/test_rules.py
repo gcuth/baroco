@@ -2,7 +2,8 @@
 
 `fixtures/rules/<rule-id>.json` holds the cases of one rule. A case has a
 name, a text and the expected hits of the rule: for each hit, the paragraph,
-the span of words and the quoted words. The texts are checked with the base
+the span of words and the quoted words. A hit with none of the three is a
+finding about the document as a whole. The texts are checked with the base
 lexicon of the repository.
 """
 
@@ -26,6 +27,8 @@ CASES = [
     for case in fixture["cases"]
 ]
 MINIMUM = 3
+PLACE = ("para", "span", "quote")
+"""The fields of a finding that a hit of a case holds."""
 
 
 async def opened(text: str) -> dict[str, Any]:
@@ -59,7 +62,7 @@ async def test_rule_gives_the_expected_hits(rule: str, case: dict[str, Any]) -> 
     response = await opened(case["text"])
     assert response["findings_total"] == len(response["findings"]), "a case has few findings"
     hits = [
-        {"para": finding["para"], "span": finding["span"], "quote": finding["quote"]}
+        {name: finding[name] for name in PLACE if name in finding}
         for finding in response["findings"]
         if finding["check"] == rule
     ]

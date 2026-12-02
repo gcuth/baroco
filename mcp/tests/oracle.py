@@ -16,6 +16,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
@@ -61,6 +62,10 @@ END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
 EFFECT_WORDS = 4
+RHYTHM_SENTENCES = 12
+"""The smallest number of sentences for a judgement of the rhythm of a document."""
+FLAT_RHYTHM = Fraction(35, 100)
+"""The rhythm is flat when the coefficient of variation of the sentence lengths is under this."""
 """The largest number of words of a sentence that is short for effect."""
 """The largest number of words of a short sentence."""
 REPEATS = 3
@@ -136,9 +141,13 @@ def layers(source: str, paras: list[str], splits: Splits) -> tuple[Json, list[Js
     return {"schema": SCHEMA, "sha": sha(source), "blocks": blocks}, records
 
 
-def finding_key(check: str, para: str, span: list[int], evidence: Json) -> str:
-    """Return the key of a finding: the start of the SHA-256 of the fields that identify it."""
-    identity = {"check": check, "readers": [], "evidence": evidence, "para": para, "span": span}
+def finding_key(check: str, place: Json, evidence: Json) -> str:
+    """Return the key of a finding: the start of the SHA-256 of the fields that identify it.
+
+    `place` holds the paragraph and the span of a finding in words. It is
+    empty for a finding about the document as a whole.
+    """
+    identity: Json = {"check": check, "readers": [], "evidence": evidence, **place}
     return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
 
 
@@ -572,6 +581,27 @@ def short_paragraphs(records: list[Json], _lexicon: Json) -> list[Hit]:
     return hits
 
 
+def flat_rhythm(records: list[Json]) -> list[str]:
+    """Return the reason for a finding of flat rhythm, or no reason.
+
+    The document has 12 sentences or more with a word, and the coefficient of
+    variation of their lengths, which is the standard deviation divided by
+    the mean, is under 0.35.
+    """
+    lengths = [
+        len(sentence_keys(record, span))
+        for record in records
+        for span in sentences_of(record)
+        if sentence_keys(record, span)
+    ]
+    if len(lengths) < RHYTHM_SENTENCES:
+        return []
+    mean = Fraction(sum(lengths), len(lengths))
+    variance = Fraction(sum(length * length for length in lengths), len(lengths)) - mean * mean
+    flat = variance < (FLAT_RHYTHM * mean) ** 2
+    return ["the lengths of the sentences vary by less than 35% of their mean"] if flat else []
+
+
 def ordinal_runs(records: list[Json], lexicon: Json) -> list[Hit]:
     """Return the hits of a list that is written as prose.
 
@@ -616,10 +646,11 @@ TECHNICAL = "If the word is a term of the field, register it as technical."
 def catalogue() -> list[Json]:
     """Return the style rules of the executable, in the order of the catalogue.
 
-    The fields `repair`, `find`, `strong` and `refines` describe a rule for
-    this module; a response does not have them. `find` is the detector of the
-    rule, and `refines` names the layers that refine the rule. `strong` is a
-    second detector with a severity of its own.
+    The fields `repair`, `find`, `strong`, `whole` and `refines` describe a
+    rule for this module; a response does not have them. `find` is the
+    detector of the rule, and `refines` names the layers that refine the rule.
+    `strong` is a second detector with a severity of its own. `whole` gives
+    the reasons for a finding about the document as a whole.
     """
     return [
         {
@@ -804,6 +835,15 @@ def catalogue() -> list[Json]:
             "find": of_classes("conclusion"),
         },
         {
+            "id": "STY-C07",
+            "title": "Flat rhythm",
+            "severity": "note",
+            "repair": "Vary the length of the sentences.",
+            "find": no_hit,
+            "whole": flat_rhythm,
+            "refines": ["syntax"],
+        },
+        {
             "id": "STY-F01",
             "title": "Em dashes",
             "severity": "ban",
@@ -854,24 +894,48 @@ def rule_findings(rule: Json, records: list[Json], paras: list[str], lexicon: Js
                 f" This is hit {numbers[hit]} of {len(plain)}; the budget is {budget_text(budget)}."
             )
         record = records[para]
+        place = {"para": record["para"], "span": [start, stop]}
         found.append(
-            {
-                "key": finding_key(rule["id"], record["para"], [start, stop], evidence),
-                "check": rule["id"],
-                "severity": FINDING_SEVERITY[severity],
-                "para": record["para"],
-                "span": [start, stop],
-                "quote": quote_of(record, paras[para], start, stop),
-                "message": f"{rule['title']} ({why}).{counted}",
-                "evidence": evidence,
-                "repairs": [rule["repair"]],
-                "readers": [],
-                "flags": [],
-                "blame": "open",
-                "status": "open",
-            }
+            finding(rule, severity, f"{rule['title']} ({why}).{counted}", evidence, place)
+            | {"quote": quote_of(record, paras[para], start, stop)}
         )
-    return found
+    whole: Callable[[list[Json]], list[str]] = rule.get("whole", no_reason)
+    return found + [
+        finding(
+            rule,
+            rule["severity"],
+            f"{rule['title']} ({why}).",
+            {"rule": rule["title"], "why": why},
+            {},
+        )
+        for why in whole(records)
+    ]
+
+
+def no_reason(_records: list[Json]) -> list[str]:
+    """Return no reason: a rule with no finding about the document as a whole."""
+    return []
+
+
+def finding(rule: Json, severity: str, message: str, evidence: Json, place: Json) -> Json:
+    """Return the record of a new finding of a rule, without its quote.
+
+    `place` holds the paragraph and the span. It is empty for a finding about
+    the document as a whole, which has no quote.
+    """
+    return {
+        "key": finding_key(rule["id"], place, evidence),
+        "check": rule["id"],
+        "severity": FINDING_SEVERITY[severity],
+        **place,
+        "message": message,
+        "evidence": evidence,
+        "repairs": [rule["repair"]],
+        "readers": [],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+    }
 
 
 def state_lines(rules: list[Json]) -> list[str]:
@@ -901,10 +965,12 @@ def check_line(rule: Json) -> str:
 
 
 def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
-    """Return the findings of the rules that are not off, in text order.
+    """Return the findings of the rules that are not off.
 
-    The order is by paragraph, then by the first word, then by the word after
-    the last word, then by the id of the rule.
+    The findings in words are first, in text order: by paragraph, then by the
+    first word, then by the word after the last word, then by the id of the
+    rule. The findings about the document as a whole are last, in the order of
+    the rules.
     """
     order = {record["para"]: number for number, record in enumerate(records)}
     found = [
@@ -913,7 +979,9 @@ def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list
         if rule["status"] == "run"
         for item in rule_findings(rule, records, paras, lexicon)
     ]
-    return sorted(found, key=lambda item: (order[item["para"]], *item["span"], item["check"]))
+    in_words = [item for item in found if "para" in item]
+    in_words.sort(key=lambda item: (order[item["para"]], *item["span"], item["check"]))
+    return in_words + [item for item in found if "para" not in item]
 
 
 def inactive_lines(lexicon: Json) -> list[str]:
@@ -938,11 +1006,14 @@ def style(
     lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
     places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
     for item in found[:FINDING_LIMIT]:
-        start, stop = item["span"]
-        quote = short_quote(*places[item["para"]], start, stop)
+        place = ""
+        if "para" in item:
+            start, stop = item["span"]
+            quote = short_quote(*places[item["para"]], start, stop)
+            place = f' {item["para"]} [{start}, {stop}) "{quote}"'
         decided = "" if item["status"] == "open" else f" [{item['status']}]"
-        head = f"{item['id']} {item['check']} {item['severity']} {item['para']} [{start}, {stop})"
-        lines.append(f'{head} "{quote}": {item["message"]}{decided}')
+        head = f"{item['id']} {item['check']} {item['severity']}{place}"
+        lines.append(f"{head}: {item['message']}{decided}")
     rest = len(found) - FINDING_LIMIT
     if rest > 0:
         noun = "finding" if rest == 1 else "findings"
@@ -1024,6 +1095,17 @@ def words(source: str, paras: list[str], asked: list[str], splits: Splits | None
     }
 
 
+def report_item(item: Json) -> str:
+    """Return the list item of a report for a finding."""
+    place = ""
+    if "para" in item:
+        start, stop = item["span"]
+        place = f', words [{start}, {stop}) "{item["quote"]}"'
+    decided = "" if item["status"] == "open" else f" Status: {item['status']}."
+    head = f"- {item['id']} {item['check']} {item['severity']}{place}"
+    return f"{head}. {item['message']} Repair: {' '.join(item['repairs'])}{decided}"
+
+
 def report_markdown(
     handle: str, draft: Draft, found: list[Json], log: list[Json], lexicon: Json
 ) -> str:
@@ -1045,20 +1127,13 @@ def report_markdown(
         "",
     ]
     for block in blocks["blocks"]:
-        here = [item for item in found if item["para"] == block["id"]]
+        here = [item for item in found if item.get("para") == block["id"]]
         if here:
-            lines += [f"## {block['id']}", ""]
-            for item in here:
-                start, stop = item["span"]
-                head = f"- {item['id']} {item['check']} {item['severity']}, words [{start}, {stop})"
-                decided = "" if item["status"] == "open" else f" Status: {item['status']}."
-                repair = " ".join(item["repairs"])
-                lines.append(
-                    f'{head} "{item["quote"]}". {item["message"]} Repair: {repair}{decided}'
-                )
-            lines.append("")
+            lines += [f"## {block['id']}", "", *[report_item(item) for item in here], ""]
     waived = [item for item in found if item["status"] == "waived"]
-    lines += ["## Document", "", "No finding is about the document as a whole.", ""]
+    about_document = [report_item(item) for item in found if "para" not in item]
+    lines += ["## Document", ""]
+    lines += [*(about_document or ["No finding is about the document as a whole."]), ""]
     lines += ["## Checks", ""]
     lines += [check_line(rule) for rule in rules_of(lexicon)]
     lines += [f"- {line}" for line in inactive_lines(lexicon)]
@@ -1096,11 +1171,14 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
         },
         "min_severity": "note",
         "paragraphs": [
-            {"id": block["id"], "findings": [item for item in found if item["para"] == block["id"]]}
+            {
+                "id": block["id"],
+                "findings": [item for item in found if item.get("para") == block["id"]],
+            }
             for block in blocks["blocks"]
-            if any(item["para"] == block["id"] for item in found)
+            if any(item.get("para") == block["id"] for item in found)
         ],
-        "document": [],
+        "document": [item for item in found if "para" not in item],
         "rules": rules_of(lexicon),
         "inactive_entries": inactive_entries(lexicon),
         "waivers": [
@@ -1232,6 +1310,22 @@ PATTERNS_LEXICON: Json = {
 DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
 DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
 DECOR_LEXICON = lexicon_of(decor=["\u2192", "\u201c", "\u201d", "\u2019", "\u2022"])
+# Two paragraphs with 12 sentences of 7 to 9 words: the rhythm is flat.
+FLAT = [
+    (
+        "The first premise states a general claim. The second premise names a single case. "
+        "The conclusion joins the two with care. Each step keeps the terms as given. "
+        "No term changes its sense on the way. The form of the argument is valid."
+    ),
+    (
+        "A critic can still doubt the first premise. Such a doubt needs a reason of its own. "
+        "The reply must then defend the general claim. That defence is a separate piece of work. "
+        "It does not touch the form at all. So the two questions stay apart in the end."
+    ),
+]
+FLAT_SOURCE = "\n\n".join(FLAT) + "\n"
+FLAT_HANDLE = f"doc-{sha(FLAT_SOURCE)[:4]}@v001"
+NO_CLASS = lexicon_of()
 # Three paragraphs with a hit of each rule that reads sentences.
 SENTENCES = [
     "Not a bug. Not a feature. A design flaw. Why does this matter? Because it does.",
@@ -1316,6 +1410,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "decorative-characters"): (
             {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},
             doc_open(DECOR + "\n", None, [DECOR], DECOR_LEXICON, DECOR_SPLITS),
+        ),
+        ("doc_open", "flat-rhythm"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": FLAT_SOURCE},
+            doc_open(FLAT_SOURCE, None, FLAT, NO_CLASS),
         ),
         ("doc_open", "sentences"): (
             {"schema": SCHEMA, "lexicon": SENTENCES_LEXICON, "text": SENTENCES_SOURCE},
@@ -1529,6 +1627,28 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("report", "settings-of-the-owner"): (
             version(SETTINGS, doc=TWO_HANDLE, format="markdown"),
             report(TWO_HANDLE, TWO_DRAFT, SETTINGS, [], "markdown"),
+        ),
+        ("report", "finding-about-the-document"): (
+            {
+                "schema": SCHEMA,
+                "source": FLAT_SOURCE,
+                "blocks": layers(FLAT_SOURCE, FLAT, {})[0],
+                "lexicon": NO_CLASS,
+                "doc": FLAT_HANDLE,
+                "format": "markdown",
+            },
+            report(FLAT_HANDLE, Draft(FLAT_SOURCE, FLAT, {}), NO_CLASS, [], "markdown"),
+        ),
+        ("report", "finding-about-the-document-json"): (
+            {
+                "schema": SCHEMA,
+                "source": FLAT_SOURCE,
+                "blocks": layers(FLAT_SOURCE, FLAT, {})[0],
+                "lexicon": NO_CLASS,
+                "doc": FLAT_HANDLE,
+                "format": "json",
+            },
+            report(FLAT_HANDLE, Draft(FLAT_SOURCE, FLAT, {}), NO_CLASS, [], "json"),
         ),
         ("report", "unknown-format"): (
             version(QUIET, doc=TWO_HANDLE, format="html"),

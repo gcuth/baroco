@@ -171,6 +171,7 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-T09` | Hype or filler | `tropes` | words | none | ban | none | classes `hype` and `filler` |
 | `STY-T10` | Staged candour | `tropes` | words | none | warn | none | class `candour` |
 | `STY-C01` | Announced conclusion | `tropes` | words | none | ban | none | class `conclusion` |
+| `STY-C07` | Flat rhythm | `tropes` | words | syntax | note | none | the document has 12 sentences or more, and the coefficient of variation of their lengths is under 0.35 |
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
 | `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
 
@@ -180,7 +181,9 @@ Some rules read sentences. With no syntax annotation, these are the provisional 
 
 A rule can have a second reaction for the hits of one kind. `STY-P01` gives a warning for a short sentence, and a ban for a paragraph of one short sentence. The budget of a rule does not count the hits of the second kind: each of them is a finding. For `STY-P01`, a sentence ends in an end mark, so a title is not a sentence.
 
-The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule.
+A rule can give a finding about the document as a whole. Such a finding has no paragraph, no span and no quote, and the report lists it under "Document". `STY-C07` is such a rule. The coefficient of variation is the standard deviation of the sentence lengths divided by their mean. The rule compares squares by cross-multiplication, so it uses whole numbers only.
+
+The findings of a document are in text order: by paragraph, then by the first word of the span, then by the word after its last word, then by the id of the rule. The findings about the document as a whole are last.
 
 The owner changes a rule in `lexicon/house.json` or in the local lexicon, in the field `rules`:
 
@@ -204,7 +207,7 @@ Each subcommand must have a case with a result and a case with a rejection. In a
 
 ## Rule fixtures
 
-`fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository.
+`fixtures/rules/<rule-id>.json` holds the cases of one style rule: a name, a text, and the expected hits with paragraph, span and quote. A hit with none of the three is a finding about the document as a whole. Each rule of the executable must have a fixture file with three cases or more that give a hit and three cases or more that give no hit. The cases run with the base lexicon of the repository.
 
 ## Workspace
 

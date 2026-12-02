@@ -140,6 +140,19 @@ def lineOf (count : Nat) : String :=
 -- A place with no words has no quote.
 #guard lineOf 20 = "F-0001 STY-S04 error p01 [0, 20): Text. [fixed]"
 
+/-! ## A finding about the document as a whole -/
+
+/-- A rule that gives one finding about each document. -/
+def whole : Rule :=
+  { id := "STY-C07", title := "Flat rhythm", needs := [.words], severity := .note, repairs := []
+    detect := fun _ => [], detectWhole := fun _ => ["a reason"] }
+
+-- The line of the finding has no place and no quote, and it is after the findings in words.
+#guard (run "a x" (rules := [whole, Pack.styW02])).lines =
+  ["Style: 2 findings from 2 rules.",
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
+   "F-0002 STY-C07 note: Flat rhythm (a reason)."]
+
 /-! ## At most 30 findings in a response -/
 
 /-- The number in the field `findings_total` and the length of the field `findings`. -/

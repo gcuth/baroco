@@ -196,6 +196,33 @@ in an end mark here: a title is not a sentence.
 -/
 def shortSentences (doc : Doc) : List Hit := doc.paras.flatMap shortIn
 
+/-! ## Sentences of nearly one length -/
+
+/-- The smallest number of sentences for a judgement of the rhythm of a document. -/
+def rhythmSentences : Nat := 12
+
+/--
+Is the coefficient of variation of the lengths under 0.35?
+
+The coefficient is the standard deviation of the lengths divided by their
+mean. Its square is `(count × squares − sum²) / sum²`, where `squares` is the
+sum of the squares of the lengths. The test compares this square with
+`0.35² = 49/400` by cross-multiplication, so it uses whole numbers only.
+-/
+def isFlat (lengths : List Nat) : Bool :=
+  let sum := lengths.sum
+  let squares := (lengths.map fun length => length * length).sum
+  400 * (lengths.length * squares - sum * sum) < 49 * (sum * sum)
+
+/-- The reason for a finding of flat rhythm, or no reason: the document has 12 sentences or
+more, and the coefficient of variation of their lengths is under 0.35. A sentence with no
+word does not count. -/
+def flatRhythm (doc : Doc) : List String :=
+  let lengths := ((doc.paras.flatMap (·.sentenceWords)).map (·.length)).filter (0 < ·)
+  if lengths.length ≥ rhythmSentences && isFlat lengths then
+    ["the lengths of the sentences vary by less than 35% of their mean"]
+  else []
+
 /-! ## Sentences or paragraphs that open with ordinals -/
 
 /-- The hits in one paragraph: three sentences or more in a row that open with a word of the

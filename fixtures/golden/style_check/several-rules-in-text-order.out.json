@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 8 findings from 26 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0003 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0004 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0005 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0006 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nF-0007 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0008 STY-W03 error p02 [1, 2) \"café\": Grand noun (class grand-noun).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Style: 8 findings from 27 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0003 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0004 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0005 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0006 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nF-0007 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0008 STY-W03 error p02 [1, 2) \"café\": Grand noun (class grand-noun).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "findings": [
     {
       "key": "01379defeba49448",
@@ -11,7 +11,6 @@
         0,
         5
       ],
-      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -24,6 +23,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
@@ -35,7 +35,6 @@
         1,
         2
       ],
-      "quote": "does",
       "message": "Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
       "evidence": {
         "rule": "Intensifiers",
@@ -49,6 +48,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "does",
       "id": "F-0002"
     },
     {
@@ -60,7 +60,6 @@
         3,
         4
       ],
-      "quote": "follow",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -73,6 +72,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "follow",
       "id": "F-0003"
     },
     {
@@ -84,7 +84,6 @@
         0,
         1
       ],
-      "quote": "Naïve",
       "message": "Grand noun (class grand-noun).",
       "evidence": {
         "rule": "Grand noun",
@@ -97,6 +96,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve",
       "id": "F-0004"
     },
     {
@@ -108,7 +108,6 @@
         0,
         1
       ],
-      "quote": "Naïve",
       "message": "Sincerity marker (class sincerity).",
       "evidence": {
         "rule": "Sincerity marker",
@@ -121,6 +120,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve",
       "id": "F-0005"
     },
     {
@@ -132,7 +132,6 @@
         0,
         2
       ],
-      "quote": "Naïve café",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -145,6 +144,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve café",
       "id": "F-0006"
     },
     {
@@ -156,7 +156,6 @@
         0,
         5
       ],
-      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -169,6 +168,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve café — 3.14!",
       "id": "F-0007"
     },
     {
@@ -180,7 +180,6 @@
         1,
         2
       ],
-      "quote": "café",
       "message": "Grand noun (class grand-noun).",
       "evidence": {
         "rule": "Grand noun",
@@ -193,6 +192,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "café",
       "id": "F-0008"
     }
   ],
@@ -207,7 +207,6 @@
         0,
         5
       ],
-      "quote": "It doesn't follow.",
       "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -220,6 +219,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "It doesn't follow.",
       "id": "F-0001"
     },
     {
@@ -231,7 +231,6 @@
         1,
         2
       ],
-      "quote": "does",
       "message": "Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
       "evidence": {
         "rule": "Intensifiers",
@@ -245,6 +244,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "does",
       "id": "F-0002"
     },
     {
@@ -256,7 +256,6 @@
         3,
         4
       ],
-      "quote": "follow",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -269,6 +268,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "follow",
       "id": "F-0003"
     },
     {
@@ -280,7 +280,6 @@
         0,
         1
       ],
-      "quote": "Naïve",
       "message": "Grand noun (class grand-noun).",
       "evidence": {
         "rule": "Grand noun",
@@ -293,6 +292,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve",
       "id": "F-0004"
     },
     {
@@ -304,7 +304,6 @@
         0,
         1
       ],
-      "quote": "Naïve",
       "message": "Sincerity marker (class sincerity).",
       "evidence": {
         "rule": "Sincerity marker",
@@ -317,6 +316,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve",
       "id": "F-0005"
     },
     {
@@ -328,7 +328,6 @@
         0,
         2
       ],
-      "quote": "Naïve café",
       "message": "Stock vocabulary (class stock).",
       "evidence": {
         "rule": "Stock vocabulary",
@@ -341,6 +340,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve café",
       "id": "F-0006"
     },
     {
@@ -352,7 +352,6 @@
         0,
         5
       ],
-      "quote": "Naïve café — 3.14!",
       "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
       "evidence": {
         "rule": "Short sentence for effect",
@@ -365,6 +364,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "Naïve café — 3.14!",
       "id": "F-0007"
     },
     {
@@ -376,7 +376,6 @@
         1,
         2
       ],
-      "quote": "café",
       "message": "Grand noun (class grand-noun).",
       "evidence": {
         "rule": "Grand noun",
@@ -389,6 +388,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "quote": "café",
       "id": "F-0008"
     }
   ],
@@ -575,6 +575,15 @@
       "title": "Announced conclusion",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
     },
     {
       "id": "STY-F01",

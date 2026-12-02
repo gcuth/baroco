@@ -151,6 +151,10 @@ structure Rule where
   budget : Option Budget := none
   /-- The hits of the rule in a document, in any order. -/
   detect : Doc → List Hit
+  /-- The reasons for a finding about the document as a whole. Such a finding has no place.
+  A reason does not change when the text changes in a way that keeps the fault, so the
+  finding keeps its key. -/
+  detectWhole : Doc → List String := fun _ => []
 
 /-- The hits of a rule in a document, in text order. -/
 def Rule.hits (rule : Rule) (doc : Doc) : List Hit := inTextOrder doc (rule.detect doc)
@@ -192,8 +196,18 @@ private def overBudget (rule : Rule) (budget : Budget) (allowed total : Nat) :
       (if number > allowed then [rule.finding (some (number, total, budget)) hit] else []) ++
         overBudget rule budget allowed total number rest
 
+/-- The finding of a rule about the document as a whole, for the reason `why`. -/
+def Rule.wholeFinding (rule : Rule) (why : String) : Finding :=
+  { check := rule.id
+    severity := rule.severity.toReport
+    place := none
+    message := s!"{rule.title} ({why})."
+    evidence := [("rule", .text rule.title), ("why", .text why)]
+    repairs := rule.repairs }
+
 /--
-The findings of one rule in a document.
+The findings of one rule in a document: the findings in words, in text order,
+and then the findings about the document as a whole.
 
 A rule with a budget gives a finding for each hit over the budget: the hits
 after the first hits of the text that the budget permits. The budget counts
@@ -202,11 +216,12 @@ is always a finding.
 -/
 def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
   let hits := rule.hits doc
-  match rule.budget with
-  | none => hits.map (rule.finding none)
-  | some budget =>
-    overBudget rule budget (budget.allowed doc.wordCount)
-      (hits.filter (·.severity.isNone)).length 0 hits
+  let inWords := match rule.budget with
+    | none => hits.map (rule.finding none)
+    | some budget =>
+      overBudget rule budget (budget.allowed doc.wordCount)
+        (hits.filter (·.severity.isNone)).length 0 hits
+  inWords ++ (rule.detectWhole doc).map rule.wholeFinding
 
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/
@@ -215,12 +230,14 @@ private def isBefore (first second : Finding) : Bool :=
   (span first).isBefore (span second) ||
   (span first == span second && first.check < second.check)
 
-/-- The findings of some rules in a document, in text order: by paragraph, then by the first
-word, then by the word after the last word, then by the check id. -/
+/-- The findings of some rules in a document. The findings in words are first, in text order:
+by paragraph, then by the first word, then by the word after the last word, then by the
+check id. The findings about the document as a whole are last, in the order of the rules. -/
 def findings (rules : List Rule) (doc : Doc) : List Finding :=
   let all := rules.flatMap (·.findings doc)
-  doc.paras.flatMap fun para =>
-    sortBy isBefore (all.filter fun finding => finding.place.any (·.para == para.block.id))
+  (doc.paras.flatMap fun para =>
+    sortBy isBefore (all.filter fun finding => finding.place.any (·.para == para.block.id))) ++
+  all.filter (·.place.isNone)
 
 /-- What the owner changes for one rule. A field with no value keeps what the rule has. -/
 structure Setting where

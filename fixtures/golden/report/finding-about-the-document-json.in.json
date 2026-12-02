@@ -1,0 +1,32 @@
+{
+  "schema": "baroco/0.1",
+  "source": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid.\n\nA critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all. So the two questions stay apart in the end.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "855169d03309da018f352089826cd931e8f2ee65f0b7933f78194ee4804bc126",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 230,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 232,
+        "end": 482,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "doc": "doc-8551@v001",
+  "format": "json"
+}

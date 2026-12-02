@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    }
+  },
+  "text": "The first premise states a general claim. The second premise names a single case. The conclusion joins the two with care. Each step keeps the terms as given. No term changes its sense on the way. The form of the argument is valid.\n\nA critic can still doubt the first premise. Such a doubt needs a reason of its own. The reply must then defend the general claim. That defence is a separate piece of work. It does not touch the form at all. So the two questions stay apart in the end.\n"
+}
