@@ -40,4 +40,18 @@ def named (list : String) : Except (String × String) (List String) :=
 #guard named "[\"p01\", \"p09\"]" =
   .error ("unknown-paragraph", "There is no paragraph \"p09\". The paragraphs are: p01, p02, p03.")
 
+/-- The id of the paragraph that the JSON value `value` names, or the code and the message of
+its rejection. -/
+def one (value : String) : Except (String × String) String :=
+  let decoded : Decoded Block :=
+    Cursor.paragraph { path := "para", value := (Json.parse value).toOption.getD .null } document
+  (decoded.map fun block => block.id.toString).mapError fun rejection =>
+    (rejection.code, rejection.message)
+
+#guard one "\"p02\"" = .ok "p02"
+#guard one "\"2\"" =
+  .error ("bad-request", "The field \"para\" must be a paragraph id such as \"p01\".")
+#guard one "\"p09\"" =
+  .error ("unknown-paragraph", "There is no paragraph \"p09\". The paragraphs are: p01, p02, p03.")
+
 end BarocoTest.Wire.Document

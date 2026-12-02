@@ -1,0 +1,164 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": false,
+  "sentences": 2,
+  "rows": 6,
+  "findings": [
+    {
+      "key": "dbf8d43c1700acf3",
+      "check": "SYN-ROOT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "It follows.",
+      "message": "This sentence has no root. One row of a sentence has the head 0.",
+      "evidence": {
+        "fault": "none"
+      },
+      "repairs": [
+        "Correct the column HEAD of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "15f3a21262d207d4",
+      "check": "SYN-CYCLE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "It",
+      "message": "This word is in a cycle of heads: \"It\", \"follows\". The heads of a sentence make a tree with one root.",
+      "evidence": {
+        "fault": "cycle",
+        "words": [
+          "\"It\"",
+          "\"follows\""
+        ]
+      },
+      "repairs": [
+        "Correct the column HEAD of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "bc6fa0f9230e8339",
+      "check": "SYN-CYCLE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "So",
+      "message": "The head of this word is the id 5, and its sentence has the ids 1 to 3.",
+      "evidence": {
+        "fault": "outside",
+        "head": 5
+      },
+      "repairs": [
+        "Correct the column HEAD of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e7b8c2e31ed7dcfd",
+      "check": "SYN-CYCLE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "what",
+      "message": "The head of an alternative of this word is the word itself.",
+      "evidence": {
+        "fault": "self"
+      },
+      "repairs": [
+        "Correct the column HEAD of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "86520a218eec19ff",
+      "check": "SYN-LABEL",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "So",
+      "message": "The part of speech \"RB\" is not one of the 17 tags of Universal Dependencies: ADJ, ADP, ADV, AUX, CCONJ, DET, INTJ, NOUN, NUM, PART, PRON, PROPN, PUNCT, SCONJ, SYM, VERB, X.",
+      "evidence": {
+        "column": "UPOS",
+        "label": "RB"
+      },
+      "repairs": [
+        "Correct the label of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4b511f270087d289",
+      "check": "SYN-LABEL",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "?",
+      "message": "The relation \"dobj\" is not a relation of Universal Dependencies. Use a universal relation such as nsubj, obj or obl, or a subtype of English such as nsubj:pass.",
+      "evidence": {
+        "column": "DEPREL",
+        "label": "dobj"
+      },
+      "repairs": [
+        "Correct the label of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 6,
+  "append": [],
+  "text": "Rejected the annotation of p01 by the reader s1: 6 errors. Correct the rows and send the annotation again.\nSYN-ROOT error p01 [0, 3) \"It follows.\": This sentence has no root. One row of a sentence has the head 0.\nSYN-CYCLE error p01 [0, 1) \"It\": This word is in a cycle of heads: \"It\", \"follows\". The heads of a sentence make a tree with one root.\nSYN-CYCLE error p01 [3, 4) \"So\": The head of this word is the id 5, and its sentence has the ids 1 to 3.\nSYN-CYCLE error p01 [4, 5) \"what\": The head of an alternative of this word is the word itself.\nSYN-LABEL error p01 [3, 4) \"So\": The part of speech \"RB\" is not one of the 17 tags of Universal Dependencies: ADJ, ADP, ADV, AUX, CCONJ, DET, INTJ, NOUN, NUM, PART, PRON, PROPN, PUNCT, SCONJ, SYM, VERB, X.\nSYN-LABEL error p01 [5, 6) \"?\": The relation \"dobj\" is not a relation of Universal Dependencies. Use a universal relation such as nsubj, obj or obl, or a subtype of English such as nsubj:pass."
+}

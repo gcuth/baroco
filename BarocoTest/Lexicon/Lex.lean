@@ -278,7 +278,5 @@ def withDecided (decided : String) : String :=
           "letters, digits and hyphens, with a letter first, such as \"b1\".")
 #guard (decode (request (document "") "null" (withDecided "{\"hume\": 1}"))).isOk = false
 #guard (decode (request (document "") "null" (withDecided "[]"))).isOk = false
-#guard ["b1", "owner", "reader-2", "a"].all isReaderName
-#guard !["", "1b", "B1", "b 1", "b_1", "-b", "b\u00e9"].any isReaderName
 
 end BarocoTest.Lexicon.Lex

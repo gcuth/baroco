@@ -21,6 +21,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
+from tests import oracle_syntax as syntax
+
 Json = dict[str, Any]
 Splits = dict[str, dict[int, tuple[str, ...]]]
 
@@ -125,6 +127,8 @@ FORM_RULE = (
 MEMBER_RULE = f'{FORM_RULE}, or a lemma and a part of speech such as "leverage/VERB"'
 PACK_NAMES = '"tropes", "clarity", "format", "estimative" or "scholarly"'
 FINDING_LIMIT = 30
+LINE_FAULT_LIMIT = 10
+"""The number of lines with a fault of the form that a rejection of `syntax_put` names."""
 SEVERITIES = ("error", "warn", "note")
 VERSION = "{{version}}"
 """In a fixture file, this text stands for the version of the executable."""
@@ -562,13 +566,14 @@ def source_waivers(
     return waivers, found
 
 
-def finding_key(check: str, place: Json, evidence: Json) -> str:
+def finding_key(check: str, place: Json, evidence: Json, readers: Sequence[str] = ()) -> str:
     """Return the key of a finding: the start of the SHA-256 of the fields that identify it.
 
     `place` holds the paragraph, the span of a finding in words and the quoted
-    words. It is empty for a finding about the document as a whole.
+    words. It is empty for a finding about the document as a whole. `readers`
+    are the readers on whose layers the finding rests.
     """
-    identity: Json = {"check": check, "readers": [], "evidence": evidence, **place}
+    identity: Json = {"check": check, "readers": list(readers), "evidence": evidence, **place}
     return sha(json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=False))[:16]
 
 
@@ -1847,6 +1852,39 @@ def inactive_lines(lexicon: Json) -> list[str]:
     return [f"{subject} with a part of speech did not apply: {pronoun} the layer syntax."]
 
 
+def finding_text(item: Json, places: Mapping[str, tuple[Json, str]]) -> str:
+    """Return the text of a finding for a line: its check, its severity, its place, its message.
+
+    `places` holds the record of the words and the text of each paragraph. A
+    long quote has its short form.
+    """
+    place = ""
+    if "para" in item:
+        start, stop = item["span"]
+        quote = short_quote(*places[item["para"]], start, stop)
+        place = f' {item["para"]} [{start}, {stop}) "{quote}"'
+    return f"{item['check']} {item['severity']}{place}: {item['message']}"
+
+
+def finding_lines(found: Sequence[Json], places: Mapping[str, tuple[Json, str]]) -> list[str]:
+    """Return the lines of text for some findings of the log.
+
+    A line has the id of the finding, its text, and its status if a decision
+    was made. The lines are those of the first 30 findings, and a line that
+    counts the rest.
+    """
+    lines = [
+        f"{item['id']} {finding_text(item, places)}"
+        + ("" if item["status"] == "open" else f" [{item['status']}]")
+        for item in found[:FINDING_LIMIT]
+    ]
+    rest = len(found) - FINDING_LIMIT
+    if rest > 0:
+        noun = "finding" if rest == 1 else "findings"
+        lines.append(f"... and {rest} more {noun}. Call report for all findings.")
+    return lines
+
+
 def style(  # noqa: PLR0913 - the layers of a document and the choices of a request
     records: list[Json],
     paras: list[str],
@@ -1889,19 +1927,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     lines = [f"Source: {plural(about, 'finding')}."] if about_source else []
     lines.append(counted + ("." if still_open == len(found) else f"; {still_open} open."))
     places = {record["para"]: (record, text) for record, text in zip(records, paras, strict=True)}
-    for item in found[:FINDING_LIMIT]:
-        place = ""
-        if "para" in item:
-            start, stop = item["span"]
-            quote = short_quote(*places[item["para"]], start, stop)
-            place = f' {item["para"]} [{start}, {stop}) "{quote}"'
-        decided = "" if item["status"] == "open" else f" [{item['status']}]"
-        head = f"{item['id']} {item['check']} {item['severity']}{place}"
-        lines.append(f"{head}: {item['message']}{decided}")
-    rest = len(found) - FINDING_LIMIT
-    if rest > 0:
-        noun = "finding" if rest == 1 else "findings"
-        lines.append(f"... and {rest} more {noun}. Call report for all findings.")
+    lines += finding_lines(found, places)
     if again:
         names = ", ".join(record["finding"] for record in again)
         lines.append(f"Open again, because the text still has the fault: {names}.")
@@ -2541,6 +2567,114 @@ def rejected(code: str, message: str) -> Json:
     return {"schema": SCHEMA, "error": {"code": code, "message": message}}
 
 
+def syntax_request(
+    draft: Draft, para: str, reader: str, conllu: str, log: Sequence[Json] | None = None
+) -> Json:
+    """Return a request of `syntax_put` for a paragraph of the first version of a draft."""
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {
+        "schema": SCHEMA,
+        "para": para,
+        "reader": reader,
+        "conllu": conllu,
+        "source": draft.source,
+        "blocks": record,
+    }
+    return request if log is None else request | {"log": list(log)}
+
+
+def syntax_put(draft: Draft, para: str, reader: str, conllu: str, log: Sequence[Json] = ()) -> Json:
+    """Return the response of `syntax_put` for an annotation that is CoNLL-U text.
+
+    An annotation with an error is rejected: its findings have no id, and the
+    log gets no record. The warnings and the notes of an accepted annotation
+    have their ids and their states from the log.
+    """
+    _, records = layers(draft.source, draft.paras, draft.splits)
+    index = [record["para"] for record in records].index(para)
+    record, text = records[index], draft.paras[index]
+    sentences, faults = syntax.read_conllu(conllu)
+    if faults:
+        message = f"The annotation has a fault of the form at line {faults[0][0]}."
+        raise ValueError(message)
+    forms = [word["form"] for word in record["words"]]
+    found, accepted = syntax.validate(
+        forms, sentences, lambda form: LEXICAL.search(form) is not None
+    )
+    items: list[Json] = []
+    for fault in found:
+        start, stop = fault.span
+        place = {"para": para, "span": [start, stop], "quote": quote_of(record, text, start, stop)}
+        items.append(
+            {
+                "key": finding_key(fault.check, place, fault.evidence, [reader]),
+                "check": fault.check,
+                "severity": fault.severity,
+                **place,
+                "message": fault.message,
+                "evidence": fault.evidence,
+                "repairs": [fault.repair],
+                "readers": [reader],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    places = {para: (record, text)}
+    rows = sum(len(sentence) for sentence in sentences)
+    named = f"the annotation of {para} by the reader {reader}"
+    response: Json = {
+        "schema": SCHEMA,
+        "para": para,
+        "reader": reader,
+        "accepted": accepted,
+        "sentences": len(sentences),
+        "rows": rows,
+    }
+    if not accepted:
+        lines = [
+            (
+                f"Rejected {named}: {plural(len(items), 'error')}. Correct the rows and send "
+                "the annotation again."
+            ),
+            *(finding_text(item, places) for item in items[:FINDING_LIMIT]),
+        ]
+        if len(items) > FINDING_LIMIT:
+            lines.append(f"... and {plural(len(items) - FINDING_LIMIT, 'more error')}.")
+        return response | {
+            "findings": items[:FINDING_LIMIT],
+            "findings_total": len(items),
+            "append": [],
+            "text": "\n".join(lines),
+        }
+    current, new = recorded(items, list(log))
+    still_open = sum(1 for item in current if item["status"] == "open")
+    counted = f"Syntax: {plural(len(current), 'finding')}"
+    lines = [
+        f"Accepted {named}: {plural(len(sentences), 'sentence')}, {plural(rows, 'row')}.",
+        counted + ("." if still_open == len(current) else f"; {still_open} open."),
+        *finding_lines(current, places),
+    ]
+    return response | {
+        "annotation": {"reader": reader, "para": para, "conllu": syntax.conllu_file(conllu)},
+        "findings": current[:FINDING_LIMIT],
+        "findings_total": len(current),
+        "append": new,
+        "text": "\n".join(lines),
+    }
+
+
+def bad_conllu(conllu: str) -> Json:
+    """Return the response of `syntax_put` to a text that is not correct CoNLL-U text."""
+    _, faults = syntax.read_conllu(conllu)
+    lines = [f'The field "conllu" is not correct CoNLL-U text. Lines with a fault: {len(faults)}.']
+    lines += [f"Line {line}: {message}" for line, message in faults[:LINE_FAULT_LIMIT]]
+    if len(faults) > LINE_FAULT_LIMIT:
+        rest = plural(len(faults) - LINE_FAULT_LIMIT, "more line")
+        lines.append(f"... and {rest} with a fault.")
+    return rejected("bad-conllu", "\n".join(lines))
+
+
 # ---------------------------------------------------------------- the cases
 
 WORKED_EXAMPLE = (
@@ -3126,6 +3260,141 @@ KEYED_LEXICON: Json = {
     }
 }
 TWO_HANDLE = "doc-56f3@v001"
+
+# A draft for the annotations of the syntax layer. The second paragraph has a token of two
+# words.
+SYNTAX = ["It follows. So what?", "It doesn't follow."]
+SYNTAX_DRAFT = Draft("\n\n".join(SYNTAX) + "\n", SYNTAX, {"p02": {1: ("does", "n't")}})
+SYNTAX_LEXICON = lexicon_of(stock=["follows"])
+SYNTAX_LOG: list[Json] = doc_open(
+    SYNTAX_DRAFT.source, None, SYNTAX, SYNTAX_LEXICON, SYNTAX_DRAFT.splits
+)["append"]
+FINITE = "Mood=Ind|Tense=Pres|VerbForm=Fin"
+MANY_DRAFT = Draft(MANY, [MANY], {})
+# The second block of text is one code span: it has no word.
+NO_WORDS = ["It follows.", "`x`"]
+NO_WORDS_DRAFT = Draft("\n\n".join(NO_WORDS) + "\n", NO_WORDS, {})
+with_markdown(
+    NO_WORDS_DRAFT.source,
+    NO_WORDS,
+    Shape(kinds={}, levels={}, spans={"p02": [inline("code", 0, 3)]}, others=[]),
+)
+
+
+def row(  # noqa: PLR0913 - the columns of a row
+    number: int,
+    form: str,
+    upos: str,
+    head: int,
+    deprel: str,
+    *,
+    lemma: str | None = None,
+    feats: str = "_",
+    misc: str = "_",
+) -> str:
+    """Return a row of a CoNLL-U text: the columns with a tab between each two of them.
+
+    With no lemma, the lemma is the form in lower case.
+    """
+    columns = [str(number), form, lemma or form.lower(), upos, "_", feats, str(head), deprel]
+    return "\t".join([*columns, "_", misc])
+
+
+def conllu(*sentences: Sequence[str]) -> str:
+    """Return a CoNLL-U text: the lines of each sentence, and a blank line between two sentences."""
+    return "\n".join("".join(line + "\n" for line in sentence) for sentence in sentences)
+
+
+FIRST_SENTENCE = [
+    row(1, "It", "PRON", 2, "nsubj"),
+    row(2, "follows", "VERB", 0, "root", lemma="follow", feats=FINITE),
+    row(3, ".", "PUNCT", 2, "punct"),
+]
+SECOND_SENTENCE = [
+    row(1, "So", "ADV", 2, "advmod"),
+    row(2, "what", "PRON", 0, "root"),
+    row(3, "?", "PUNCT", 2, "punct"),
+]
+ANNOTATED = conllu(FIRST_SENTENCE, SECOND_SENTENCE)
+# The annotation of the second paragraph as a tool on another system writes it: with a
+# comment, with a range line for the token of two words, with a carriage return before each
+# line feed, and with blank lines at the end.
+RANGED = (
+    conllu(
+        [
+            "# text = It doesn't follow.",
+            row(1, "It", "PRON", 4, "nsubj"),
+            "2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_",
+            row(2, "does", "AUX", 4, "aux", lemma="do", feats=FINITE),
+            row(3, "n't", "PART", 4, "advmod", lemma="not"),
+            row(4, "follow", "VERB", 0, "root", feats="VerbForm=Inf"),
+            row(5, ".", "PUNCT", 4, "punct"),
+        ]
+    ).replace("\n", "\r\n")
+    + "\r\n\r\n"
+)
+# A verb with no feature, a word with the tag X, and a subtype that is not in the list.
+REMARKED = conllu(
+    [
+        row(1, "It", "PRON", 2, "nsubj"),
+        row(2, "follows", "VERB", 0, "root", lemma="follow"),
+        row(3, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "So", "X", 2, "advmod"),
+        row(2, "what", "PRON", 0, "root"),
+        row(3, "?", "PUNCT", 2, "punct:end"),
+    ],
+)
+REMARKED_FOUND: list[Json] = syntax_put(SYNTAX_DRAFT, "p01", "s1", REMARKED, SYNTAX_LOG)["append"]
+REMARKED_LOG: list[Json] = [
+    *SYNTAX_LOG,
+    *REMARKED_FOUND,
+    {
+        "finding": next(item["id"] for item in REMARKED_FOUND if item["check"] == "SYN-FEAT"),
+        "status": "waived",
+        "blame": "text",
+        "reason": "The features of this verb are not necessary.",
+    },
+]
+# The token of two words has one row.
+UNSPLIT = conllu(
+    [
+        row(1, "It", "PRON", 3, "nsubj"),
+        row(2, "doesn't", "AUX", 3, "aux", lemma="do", feats=FINITE),
+        row(3, "follow", "VERB", 0, "root", feats="VerbForm=Inf"),
+        row(4, ".", "PUNCT", 3, "punct"),
+    ]
+)
+# The first sentence has no root. In the second sentence, a head is no row, a tag is of the
+# Penn Treebank, and a relation is of version 1 of Universal Dependencies. An alternative has
+# the word itself as its head.
+NO_TREE = conllu(
+    [
+        row(1, "It", "PRON", 2, "nsubj"),
+        row(2, "follows", "VERB", 1, "dep", lemma="follow", feats=FINITE),
+        row(3, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "So", "RB", 5, "advmod"),
+        row(2, "what", "PRON", 0, "root", misc="Alt=2:obj:remote"),
+        row(3, "?", "PUNCT", 2, "dobj"),
+    ],
+)
+# Spaces in the place of tabs, a head that is no number, an id that is no number, a range
+# with no row for its last id, and features with no value.
+NOT_CONLLU = conllu(
+    [
+        "1 It it PRON _ _ 2 nsubj _ _",
+        "2\tfollows\tfollow\tVERB\t_\t_\troot\t0\t_\t_",
+        "x\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_",
+    ],
+    [
+        "1-2\tSo what\t_\t_\t_\t_\t_\t_\t_\t_",
+        "1\tSo\tso\tADV\t_\tDegree\t0\troot\t_\t_",
+    ],
+)
+SPACED = "\n".join(["1 It it PRON _ _ 0 root _ _"] * 12)
 
 
 def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN401
@@ -3886,6 +4155,72 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("words", "no-source"): (
             without(version(paras=["p01"]), "source"),
             rejected("bad-request", 'The request has no field "source".'),
+        ),
+        ("syntax_put", "accepted"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
+            syntax_put(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
+        ),
+        ("syntax_put", "range-line-and-comment"): (
+            syntax_request(SYNTAX_DRAFT, "p02", "parser", RANGED, SYNTAX_LOG),
+            syntax_put(SYNTAX_DRAFT, "p02", "parser", RANGED, SYNTAX_LOG),
+        ),
+        ("syntax_put", "warnings-and-notes"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", REMARKED, SYNTAX_LOG),
+            syntax_put(SYNTAX_DRAFT, "p01", "s1", REMARKED, SYNTAX_LOG),
+        ),
+        ("syntax_put", "the-same-annotation-again"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", REMARKED, REMARKED_LOG),
+            syntax_put(SYNTAX_DRAFT, "p01", "s1", REMARKED, REMARKED_LOG),
+        ),
+        ("syntax_put", "another-reader"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s2", REMARKED, REMARKED_LOG),
+            syntax_put(SYNTAX_DRAFT, "p01", "s2", REMARKED, REMARKED_LOG),
+        ),
+        ("syntax_put", "forms-are-not-the-words"): (
+            syntax_request(SYNTAX_DRAFT, "p02", "s1", UNSPLIT, SYNTAX_LOG),
+            syntax_put(SYNTAX_DRAFT, "p02", "s1", UNSPLIT, SYNTAX_LOG),
+        ),
+        ("syntax_put", "no-tree-and-unknown-labels"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", NO_TREE),
+            syntax_put(SYNTAX_DRAFT, "p01", "s1", NO_TREE),
+        ),
+        ("syntax_put", "more-errors-than-the-limit"): (
+            syntax_request(MANY_DRAFT, "p01", "s1", ""),
+            syntax_put(MANY_DRAFT, "p01", "s1", ""),
+        ),
+        ("syntax_put", "not-conllu"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", NOT_CONLLU),
+            bad_conllu(NOT_CONLLU),
+        ),
+        ("syntax_put", "more-lines-with-a-fault-than-the-limit"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "s1", SPACED),
+            bad_conllu(SPACED),
+        ),
+        ("syntax_put", "unknown-paragraph"): (
+            syntax_request(SYNTAX_DRAFT, "p09", "s1", ANNOTATED),
+            rejected("unknown-paragraph", no_paragraph),
+        ),
+        ("syntax_put", "paragraph-with-no-word"): (
+            syntax_request(NO_WORDS_DRAFT, "p02", "s1", ""),
+            rejected(
+                "no-words", 'The paragraph "p02" has no word, so it has no syntax annotation.'
+            ),
+        ),
+        ("syntax_put", "reader-name"): (
+            syntax_request(SYNTAX_DRAFT, "p01", "Reader 1", ANNOTATED),
+            rejected(
+                "bad-request",
+                'The field "reader" must be the name of a reader: lower-case letters, digits '
+                'and hyphens, with a letter first, such as "b1".',
+            ),
+        ),
+        ("syntax_put", "no-annotation"): (
+            without(syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED), "conllu"),
+            rejected("bad-request", 'The request has no field "conllu".'),
+        ),
+        ("syntax_put", "paragraph-id"): (
+            syntax_request(SYNTAX_DRAFT, "first", "s1", ANNOTATED),
+            rejected("bad-request", 'The field "para" must be a paragraph id such as "p01".'),
         ),
     }
 

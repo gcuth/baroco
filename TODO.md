@@ -53,6 +53,7 @@ These decisions interpret the specification where it leaves a choice. The owner 
 | D33 | The next version of a document takes the findings log of the version before it, so a finding of the two versions keeps its id and its decision. The quoted words of a finding are in its key. A finding with the decision `fixed` that is still in the new text is open again: `doc_revise` appends this decision to the log. `doc_revise` also gives the findings of the rules that need only the words and the Markdown structure, as `doc_open` does. | §6.5 puts `findings.jsonl` in the directory of a version, and §13 says that a disposition is an appended record. With a log for each version and nothing more, each revision loses each waiver. A decision `fixed` about a finding that the text still has is wrong, and a wrong decision must not hide a finding. |
 | D34 | The closed list of relation subtypes is the 16 subtypes that the documentation of Universal Dependencies has for English (version 2, read on 2026-12-03): `acl:relcl`, `advcl:relcl`, `aux:pass`, `cc:preconj`, `compound:prt`, `csubj:outer`, `csubj:pass`, `det:predet`, `flat:foreign`, `nmod:desc`, `nmod:poss`, `nmod:unmarked`, `nsubj:outer`, `nsubj:pass`, `obl:agent`, `obl:unmarked`. An earlier name such as `obl:tmod` is a subtype that is not in the list: it is read as its universal relation, with a note. The features of a word are pairs of a name and a value, with no closed list. | §7.3 names six subtypes "and the rest of the closed list", and says that an unknown subtype maps to its base relation with a note. The list of features of Universal Dependencies grows with each version, and the checks read a few features by name. |
 | D35 | The checks of an annotation that give warnings and notes read the conditions of §7.3 in this way. `SYN-FEAT`: a word with the tag `VERB` or `AUX` has the feature `VerbForm`; a finite word with the tag `VERB` has the feature `Tense`, but not in the imperative mood; no auxiliary must have a tense. `SYN-PUNCT`: a punctuation mark can be the head of a punctuation mark, and of no other word. `SYN-ESCAPE`: the share of 2 in 100 is that of the words of one paragraph, and the finding is at the first word with the tag `X` or the relation `dep`. `SYN-NONPROJ`: a word has a crossing arc if a word between it and its head is not below that head. `SYN-LONG`: the count is the word count of a text, where a punctuation mark is no word. | In Universal Dependencies for English, an imperative and a modal auxiliary such as "can" have no tense, so the literal condition gives a warning about a correct row. A rule such as `STY-S09` asks if a sentence has a finite verb, and the finite verb is frequently an auxiliary. The validator of Universal Dependencies permits a punctuation mark below a punctuation mark, and a sentence of marks only can have no other tree. The annotation of one paragraph is the unit of `syntax_put`, so a check of the validation cannot count the words of the document. The definition of a crossing arc is the usual one. The word counts of the tool leave out the punctuation marks. |
+| D36 | `syntax_put` takes the annotation of one paragraph by one reader. A fault of the form of the CoNLL-U text is a rejection with the code `bad-conllu`, which names each line. An annotation with an error of a check `SYN-*` is not stored: the result has `accepted: false`, and its findings have no id, because they are not findings about a layer of the document. The warnings and the notes of an accepted annotation are findings of the log. The stored file `syntax/<reader>/pNN.conllu` is the text of the annotation, with line ends as line feeds, and it has no stamp. A stored annotation is `current` if it is a correct annotation of the words of its paragraph, and `stale` if it is not. Each call that reads an annotation validates it again. A new version of a document takes the annotations of the paragraphs that it keeps. Only the last version of a document takes a new annotation. A paragraph with no word has no annotation: a request for it is rejected with the code `no-words`. | §6.5 says that each layer file records the SHA-256 of the text of its paragraph. An annotation repeats each word of its paragraph (P1), so the comparison of its forms with the words says exactly what a stamp says, and a file that a person can edit needs no trust. A change of the markup of a paragraph that keeps its words then keeps the annotation, and an annotation is the most expensive layer to make (§19, risk 1). The findings log only grows, so the errors of each attempt of a reader would stay in it. An annotation of a version that is not the last one would not go to the next version, so the work would be lost without a message. |
 
 ## Owner actions
 
@@ -183,19 +184,23 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.4** (v0.47.5) `Syntax/Edit.lean`: the edit report for the forms of the rows against the words of the paragraph (port of the token diff, total and structural).
 - [x] **M2.5** (v0.47.6) `Syntax/Wf.lean`, errors: `SYN-ECHO` and `SYN-COVER` from the edit report, `SYN-ROOT`, `SYN-CYCLE`, `SYN-LABEL`.
 - [x] **M2.6** (v0.47.7) `Syntax/Wf.lean`, warnings and notes: `SYN-FEAT`, `SYN-PUNCT`, `SYN-ESCAPE`, `SYN-NONPROJ`, `SYN-LONG`.
-- [ ] **M2.7** Ten malformed files, each with the expected check and word id.
-- [ ] **M2.8** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
-- [ ] **M2.9** `syntax_put` subcommand and tool; storage in `syntax/<reader>/pNN.conllu` with stamps; the same content twice changes nothing. `doc_revise` carries the annotation of each unchanged paragraph to the next version, and `doc_status` gives the state of the annotation of each paragraph for each reader.
-- [ ] **M2.10** Sentences from L2 replace the provisional split; `lemma/UPOS` keys become active.
-- [ ] **M2.11** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
-- [ ] **M2.12** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.
-- [ ] **M2.13** Rules: `STY-S10`, `STY-S11`, `STY-S13`.
-- [ ] **M2.14** Rules: `STY-S14`, `STY-S15`, `STY-S16`.
-- [ ] **M2.15** Rules: `STY-S17`, `STY-S18`, `STY-P02`.
-- [ ] **M2.16** Rules: `STY-T06` (syntax part), `STY-T07`.
-- [ ] **M2.17** Hits that depend on an `Alt` analysis carry `analysis-dependent` (§12.1).
-- [ ] **M2.18** Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
-- [ ] **M2.19** `doc_status`, `report` and the documents cover L2.
+- [x] **M2.7** (v0.48.0) Subcommand `syntax_put` (D36): the validation of the annotation of one paragraph by one reader. An annotation with an error is rejected, and its findings have no id. The warnings and the notes of an accepted annotation are findings of the log. A fault of the form of the CoNLL-U text is a rejection that names each line.
+- [ ] **M2.8** Ten malformed files in `fixtures/syntax/malformed`, each with the expected check and word numbers: `syntax_put` rejects each.
+- [ ] **M2.9** Tool `syntax_put`: storage in `syntax/<reader>/pNN.conllu` (D36), only for the last version; the same content twice changes nothing.
+- [ ] **M2.10** `doc_revise` carries the annotations of the paragraphs that the next version keeps, and names the annotations that are stale: those that are not correct annotations of the new words.
+- [ ] **M2.11** `doc_status`: the state of the annotation of each paragraph for each reader, and the call to make next.
+- [ ] **M2.12** `Syntax/View.lean`: children, yield, clause heads, subject of a clause, noun-phrase spans, passive clauses.
+- [ ] **M2.13** The style rules read the syntax layer: the sentences of an annotation replace the provisional split; a finding names the reader on whose annotation it rests; the warnings and the notes of the annotations are current findings of tier T1.
+- [ ] **M2.14** `lemma/UPOS` keys of the lexicon become active.
+- [ ] **M2.15** Rules: `STY-W04` (subject is not a person), `STY-W06` (`mark`, `represent` with a predicate noun phrase), `STY-W09`.
+- [ ] **M2.16** Rules: `STY-S05` (triads), `STY-S07`, `STY-S09`.
+- [ ] **M2.17** Rules: `STY-S10`, `STY-S11`, `STY-S13`.
+- [ ] **M2.18** Rules: `STY-S14`, `STY-S15`, `STY-S16`.
+- [ ] **M2.19** Rules: `STY-S17`, `STY-S18`, `STY-P02`.
+- [ ] **M2.20** Rules: `STY-T06` (syntax part), `STY-T07`.
+- [ ] **M2.21** Hits that depend on an `Alt` analysis carry `analysis-dependent` (§12.1).
+- [ ] **M2.22** Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
+- [ ] **M2.23** `report` and the documents cover L2; the acceptance test of the milestone.
 
 ## M3 Uptake (T2)
 

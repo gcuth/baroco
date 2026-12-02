@@ -1,0 +1,28 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "Reader 1",
+  "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tADV\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct\t_\t_\n",
+  "source": "It follows. So what?\n\nIt doesn't follow.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c88b44a9cdb9fcdd888148aa95d1c3e6e191ca175dbdc22105251afe2084fcad",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 20,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 22,
+        "end": 40,
+        "spans": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:syntax_put.response",
+  "title": "Response of syntax_put",
+  "description": "The result of the validation of a syntax annotation. An annotation with no error is accepted. An annotation with an error is rejected, and the workspace does not store it.",
+  "oneOf": [
+    {
+      "title": "accepted",
+      "description": "The annotation has no error. Its warnings and its notes are findings of the document: each has its id and its state from the findings log.",
+      "type": "object",
+      "required": [
+        "schema",
+        "para",
+        "reader",
+        "accepted",
+        "sentences",
+        "rows",
+        "findings",
+        "findings_total",
+        "append",
+        "text",
+        "annotation"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId",
+          "description": "The paragraph of the annotation."
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader",
+          "description": "The reader who made the annotation."
+        },
+        "sentences": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of sentences of the annotation."
+        },
+        "rows": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of rows of the annotation."
+        },
+        "findings_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all findings."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        },
+        "accepted": {
+          "const": true
+        },
+        "findings": {
+          "$ref": "urn:baroco:schema:common#/$defs/findings"
+        },
+        "append": {
+          "$ref": "urn:baroco:schema:common#/$defs/append"
+        },
+        "annotation": {
+          "description": "The annotation for the workspace. The MCP server writes the text to the file `syntax/<reader>/<para>.conllu` of the version and does not return it to the client.",
+          "type": "object",
+          "required": [
+            "reader",
+            "para",
+            "conllu"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reader": {
+              "$ref": "urn:baroco:schema:common#/$defs/reader"
+            },
+            "para": {
+              "$ref": "urn:baroco:schema:common#/$defs/paraId"
+            },
+            "conllu": {
+              "description": "The text of the annotation: each line ends with a line feed, and the text has no blank line at its end.",
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "rejected",
+      "description": "The annotation has an error of a check. The findings say which rows to correct. They have no id, and the findings log gets no record.",
+      "type": "object",
+      "required": [
+        "schema",
+        "para",
+        "reader",
+        "accepted",
+        "sentences",
+        "rows",
+        "findings",
+        "findings_total",
+        "append",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId",
+          "description": "The paragraph of the annotation."
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader",
+          "description": "The reader who made the annotation."
+        },
+        "sentences": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of sentences of the annotation."
+        },
+        "rows": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of rows of the annotation."
+        },
+        "findings_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all findings."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        },
+        "accepted": {
+          "const": false
+        },
+        "findings": {
+          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "urn:baroco:schema:finding"
+              }
+            ],
+            "not": {
+              "required": [
+                "id"
+              ]
+            },
+            "properties": {
+              "severity": {
+                "const": "error"
+              }
+            }
+          }
+        },
+        "append": {
+          "description": "No record: the findings log does not change.",
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    }
+  ]
+}

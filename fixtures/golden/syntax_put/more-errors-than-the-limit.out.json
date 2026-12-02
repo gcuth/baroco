@@ -1,0 +1,733 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": false,
+  "sentences": 0,
+  "rows": 0,
+  "findings": [
+    {
+      "key": "b9763397963a31a8",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5bd21e7916a4f5a7",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "de78619dbfb71e7e",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ab4382f2d4f69f1d",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "09f57a88b181791c",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "deb9e8d77bee8a8a",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "06fa04a78b0ee986",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "75ac0a694f301e4a",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5e6b12807f374cb6",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5f75d10b7ea667ce",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "2dbad7a70e181bd8",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0d08f1fcb15b4dbd",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4acdba7a6e467b89",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f47686b77f3ce7fd",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fc306b4cf166b19f",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "88fd502826e3ee6f",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b56824d3a8eac231",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7a483a46704f53eb",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fc8087fb31625a85",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4036d633603bf7ec",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3feeb075a072faf5",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "507fe4f916efe9ce",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "2c3a3084c1cffeed",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "950c6b3a01452b43",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        23,
+        24
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0286d2cb81a10f76",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b293faf1860955d2",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        25,
+        26
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d145f70573c5887b",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7a7e13d4620ed952",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "215dfd52b21d5795",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0682efa24dc66e6e",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "quote": "delve",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 31,
+  "append": [],
+  "text": "Rejected the annotation of p01 by the reader s1: 31 errors. Correct the rows and send the annotation again.\nSYN-COVER error p01 [0, 1) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [1, 2) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [2, 3) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [3, 4) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [4, 5) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [5, 6) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [6, 7) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [7, 8) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [8, 9) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [9, 10) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [10, 11) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [11, 12) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [12, 13) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [13, 14) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [14, 15) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [15, 16) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [16, 17) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [17, 18) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [18, 19) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [19, 20) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [20, 21) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [21, 22) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [22, 23) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [23, 24) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [24, 25) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [25, 26) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [26, 27) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [27, 28) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [28, 29) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-COVER error p01 [29, 30) \"delve\": This word has no row. The rows cover each word of the paragraph, in order, once.\n... and 1 more error."
+}

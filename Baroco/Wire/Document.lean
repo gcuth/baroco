@@ -33,6 +33,19 @@ def Fields.document (fields : Fields) : Decoded Document := do
   let (parts, lastId) ← decodeBlocks source (← fields.required "blocks")
   pure { source, parts, lastId }
 
+/-- The block of the paragraph with the id `id`, which must be a paragraph of the
+document. -/
+def Document.block (document : Document) (id : ParaId) : Decoded Block :=
+  match document.blocks.find? (·.id == id) with
+  | some block => pure block
+  | none => throw ⟨"unknown-paragraph",
+      s!"There is no paragraph \"{id}\". The paragraphs are: " ++
+      s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
+
+/-- The block of the paragraph that the id at a cursor names. -/
+def Cursor.paragraph (cursor : Cursor) (document : Document) : Decoded Block := do
+  document.block (← cursor.paraId)
+
 /--
 The blocks of the paragraphs that the list at a cursor names, in the order of
 the list: one paragraph at least, each only once, and each a paragraph of the
@@ -47,11 +60,6 @@ def Cursor.paragraphs (cursor : Cursor) (document : Document) : Decoded (List Bl
     if let some id := ids[index]? then
       if (ids.take index).contains id then
         throw <| badRequest s!"The field \"{path}\" repeats the paragraph \"{id}\"."
-  ids.mapM fun id =>
-    match document.blocks.find? (·.id == id) with
-    | some block => pure block
-    | none => throw ⟨"unknown-paragraph",
-        s!"There is no paragraph \"{id}\". The paragraphs are: " ++
-        s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
+  ids.mapM document.block
 
 end Baroco.Wire

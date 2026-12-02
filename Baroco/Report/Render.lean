@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.Wire.Style
 
 /-!
@@ -92,10 +93,6 @@ def words (report : Content) : Nat :=
   (report.blocks.map fun block => wordCount block.words).sum
 
 end Content
-
-/-- A number and a noun, such as `1 finding` or `3 findings`. -/
-private def counted (count : Nat) (noun : String) : String :=
-  s!"{count} {noun}{if count == 1 then "" else "s"}"
 
 /-- The list item for a finding. -/
 private def item (blocks : List Block) (entry : Entry) : String :=

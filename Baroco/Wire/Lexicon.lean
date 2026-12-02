@@ -1,7 +1,7 @@
 import Std.Data.HashSet
 import Baroco.Style.Rule
 import Baroco.Syntax.UD
-import Baroco.Wire.Decode
+import Baroco.Wire.Reader
 
 /-!
 # Lexicon documents in a request
@@ -85,21 +85,6 @@ def Cursor.registers (cursor : Cursor) : Decoded (List (String × Register)) :=
         | place.mustBe "\"technical\", \"proper\", \"rare\" or \"plain\""
       pure (word, register)
   | _ => cursor.mustBe "an object"
-
-/-- Is `name` the name of a reader: lower-case ASCII letters, digits and hyphens, with a
-letter first? -/
-def isReaderName (name : String) : Bool :=
-  match name.toList with
-  | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
-  | [] => false
-
-/-- The name of a reader at a cursor. -/
-def Cursor.reader (cursor : Cursor) : Decoded String := do
-  let name ← cursor.string
-  unless isReaderName name do
-    cursor.mustBe <| "the name of a reader: lower-case letters, digits and hyphens, with a " ++
-      "letter first, such as \"b1\""
-  pure name
 
 /-- The readers who decided registers, in the object at a cursor: for each word, the name of
 the reader. `registered` holds the words that have a register in the same document. -/

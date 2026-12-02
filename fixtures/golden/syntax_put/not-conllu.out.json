@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-conllu",
+    "message": "The field \"conllu\" is not correct CoNLL-U text. Lines with a fault: 5.\nLine 1: The row has 1 column. A row has 10 columns with a tab between each two of them, and no spaces in their place.\nLine 2: The head \"root\" must be the id of a row of the sentence, or 0 for the root.\nLine 3: The id \"x\" must be a number such as 3, or a range such as 3-4 for a token of two words.\nLine 5: The range 1-2 ends at the id 2, and the sentence has 0 rows.\nLine 6: The column FEATS \"Degree\" must be \"_\" or features with \"|\" between them, such as Tense=Past|VerbForm=Fin, each feature once."
+  }
+}

@@ -19,7 +19,7 @@ from mcp.types import (
 )
 
 from baroco_mcp import procs, server, store
-from tests.helpers import settings
+from tests.helpers import PENDING_TOOLS, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -36,10 +36,6 @@ def built_binary() -> None:
 
 
 # ---------------------------------------------------------------- one process
-
-
-# Subcommands of the executable that the server does not yet offer as tools.
-PENDING_TOOLS: set[str] = set()
 
 
 async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:

@@ -1,0 +1,17 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "parser",
+  "accepted": true,
+  "sentences": 1,
+  "rows": 5,
+  "annotation": {
+    "reader": "parser",
+    "para": "p02",
+    "conllu": "# text = It doesn't follow.\n1\tIt\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\n2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_\n2\tdoes\tdo\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\taux\t_\t_\n3\tn't\tnot\tPART\t_\t_\t4\tadvmod\t_\t_\n4\tfollow\tfollow\tVERB\t_\tVerbForm=Inf\t0\troot\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the annotation of p02 by the reader parser: 1 sentence, 5 rows.\nSyntax: 0 findings."
+}

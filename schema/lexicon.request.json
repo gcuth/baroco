@@ -132,7 +132,7 @@
           }
         },
         "reader": {
-          "$ref": "urn:baroco:schema:lexicon#/$defs/reader",
+          "$ref": "urn:baroco:schema:common#/$defs/reader",
           "description": "The name of the reader who decided."
         }
       }

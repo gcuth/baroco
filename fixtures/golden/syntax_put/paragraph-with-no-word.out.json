@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "no-words",
+    "message": "The paragraph \"p02\" has no word, so it has no syntax annotation."
+  }
+}

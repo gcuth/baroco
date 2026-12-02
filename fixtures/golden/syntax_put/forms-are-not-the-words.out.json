@@ -1,0 +1,61 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "s1",
+  "accepted": false,
+  "sentences": 1,
+  "rows": 4,
+  "findings": [
+    {
+      "key": "41d96fb8ab40d005",
+      "check": "SYN-COVER",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "does",
+      "message": "This word has no row. The rows cover each word of the paragraph, in order, once.",
+      "evidence": {
+        "fault": "missing"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "87f9d30e43aeeb3e",
+      "check": "SYN-ECHO",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "n't",
+      "message": "The row of this word has the form \"doesn't\", and the word is \"n't\". A row has the form of its word, character for character.",
+      "evidence": {
+        "got": "doesn't"
+      },
+      "repairs": [
+        "Call words for the word table of the paragraph, and give one row to each word."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the annotation of p02 by the reader s1: 2 errors. Correct the rows and send the annotation again.\nSYN-COVER error p02 [1, 2) \"does\": This word has no row. The rows cover each word of the paragraph, in order, once.\nSYN-ECHO error p02 [2, 3) \"n't\": The row of this word has the form \"doesn't\", and the word is \"n't\". A row has the form of its word, character for character."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": true,
+  "sentences": 2,
+  "rows": 6,
+  "annotation": {
+    "reader": "s1",
+    "para": "p01",
+    "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tADV\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.\nSyntax: 0 findings."
+}

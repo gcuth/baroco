@@ -287,6 +287,48 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "drop-without-class",
         lambda r: r["report"].update(drops=["café"]),
     ),
+    (
+        "syntax_put",
+        expected("syntax_put", "warnings-and-notes"),
+        "accepted-with-no-text-for-the-file",
+        lambda r: r.pop("annotation"),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "warnings-and-notes"),
+        "accepted-finding-with-no-id",
+        lambda r: r["findings"][0].pop("id"),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "warnings-and-notes"),
+        "reader-that-is-no-name",
+        lambda r: r["annotation"].update(reader="../s1"),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "forms-are-not-the-words"),
+        "rejected-finding-with-an-id",
+        lambda r: r["findings"][0].update(id="F-0001"),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "forms-are-not-the-words"),
+        "rejected-with-a-record-for-the-log",
+        lambda r: r["append"].append(r["findings"][0] | {"id": "F-0001"}),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "forms-are-not-the-words"),
+        "rejected-with-a-text-for-the-file",
+        lambda r: r.update(annotation={"reader": "s1", "para": "p02", "conllu": ""}),
+    ),
+    (
+        "syntax_put",
+        expected("syntax_put", "forms-are-not-the-words"),
+        "rejected-with-no-finding",
+        lambda r: r["findings"].clear(),
+    ),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""

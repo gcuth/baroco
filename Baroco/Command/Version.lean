@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.Source.Align
 import Baroco.Wire.Blocks
 import Baroco.Wire.Handle
@@ -20,10 +21,6 @@ namespace Baroco.Command
 
 open Lean (Json)
 open Baroco.Source
-
-/-- A number and a noun, such as `1 word` or `3 words`. -/
-def counted (count : Nat) (noun : String) : String :=
-  s!"{count} {noun}{if count == 1 then "" else "s"}"
 
 /-- The line of text about the blocks that hold no text for annotation, or no line. -/
 private def otherLine (others : List Other) : List String :=

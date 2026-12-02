@@ -7,8 +7,10 @@ import Baroco.Command.Guide
 import Baroco.Command.Lexicon
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
+import Baroco.Command.SyntaxPut
 import Baroco.Command.Version
 import Baroco.Command.Words
+import Baroco.Counted
 import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
 import Baroco.Report.Finding
@@ -55,6 +57,7 @@ import Baroco.Wire.Finding
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
+import Baroco.Wire.Reader
 import Baroco.Wire.Report
 import Baroco.Wire.Sha256
 import Baroco.Wire.Style

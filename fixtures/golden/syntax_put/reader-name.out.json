@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"reader\" must be the name of a reader: lower-case letters, digits and hyphens, with a letter first, such as \"b1\"."
+  }
+}

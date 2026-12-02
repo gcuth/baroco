@@ -6,6 +6,7 @@ import Baroco.Command.Guide
 import Baroco.Command.Lexicon
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
+import Baroco.Command.SyntaxPut
 import Baroco.Command.Words
 
 /-!
@@ -30,6 +31,7 @@ def commands (topics : List Command.Topic) (version : String) : List (String × 
    ("style_check", Command.styleCheck),
    ("lexicon", Command.lexicon),
    ("finding_set", Command.findingSet),
-   ("report", Command.report version)]
+   ("report", Command.report version),
+   ("syntax_put", Command.syntaxPut)]
 
 end Baroco

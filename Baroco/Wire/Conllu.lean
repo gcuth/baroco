@@ -174,15 +174,27 @@ private def State.step (state : State) (number : Nat) (text : String) : State :=
       fault s!"The range {range.first}-{range.last} must end after its first id."
     else { state with ranges := range :: state.ranges }
 
+/-- The lines of a text. A line ends with a line feed, or with a carriage return and a line
+feed. -/
+private def linesOf (text : String) : List String :=
+  (text.splitOn "\n").map fun line =>
+    if line.endsWith "\r" then (line.dropEnd 1).toString else line
+
 /-- Read a CoNLL-U text into its sentences. If the text has a fault of the form, the result
 is each line with a fault, in the order of the lines. -/
 def readConllu (text : String) : Except (List ConlluFault) (List RawSentence) :=
-  let lines := (text.splitOn "\n").map fun line =>
-    if line.endsWith "\r" then (line.dropEnd 1).toString else line
   let start : State := {}
   let final : State :=
-    (lines.zipIdx.foldl (fun state (line, index) => state.step (index + 1) line) start).close
+    ((linesOf text).zipIdx.foldl (fun state (line, index) => state.step (index + 1) line)
+      start).close
   if final.faults.isEmpty then .ok final.done.reverse
   else .error (final.faults.reverse.mergeSort fun first second => first.line ≤ second.line)
+
+/-- The text of an annotation for a file: each line of `text` with a line feed after it, and
+no blank line at the end. The file of an annotation with no row is empty. The rows, the
+comments and the blank lines between the sentences do not change. -/
+def conlluFile (text : String) : String :=
+  let lines := ((linesOf text).reverse.dropWhile (·.trimAscii.isEmpty)).reverse
+  String.join (lines.map (· ++ "\n"))
 
 end Baroco.Wire

@@ -18,6 +18,11 @@
       "type": "string",
       "pattern": "^p[0-9]{2,}$"
     },
+    "reader": {
+      "description": "The name of a reader: lower-case letters, digits and hyphens, with a letter first. A reader is a named producer of layers: a model session, a parser or a person.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
     "offset": {
       "description": "A byte offset.",
       "type": "integer",
@@ -90,7 +95,7 @@
       "type": "array",
       "maxItems": 30,
       "items": {
-        "$ref": "urn:baroco:schema:finding"
+        "$ref": "urn:baroco:schema:common#/$defs/recorded"
       }
     },
     "rules": {
@@ -219,13 +224,24 @@
       "type": "string",
       "pattern": "^F-[0-9]{4,}$"
     },
+    "recorded": {
+      "description": "A finding of the findings log: a finding with its id.",
+      "allOf": [
+        {
+          "$ref": "urn:baroco:schema:finding"
+        }
+      ],
+      "required": [
+        "id"
+      ]
+    },
     "log": {
       "description": "The findings log of a version: the records of `findings.jsonl`, in the order of the file. A record is a finding or a decision about a finding.",
       "type": "array",
       "items": {
         "oneOf": [
           {
-            "$ref": "urn:baroco:schema:finding"
+            "$ref": "urn:baroco:schema:common#/$defs/recorded"
           },
           {
             "$ref": "urn:baroco:schema:disposition"
@@ -239,7 +255,7 @@
       "items": {
         "oneOf": [
           {
-            "$ref": "urn:baroco:schema:finding"
+            "$ref": "urn:baroco:schema:common#/$defs/recorded"
           },
           {
             "$ref": "urn:baroco:schema:disposition"

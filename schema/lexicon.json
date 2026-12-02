@@ -45,7 +45,7 @@
         "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
       },
       "additionalProperties": {
-        "$ref": "#/$defs/reader"
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
       }
     },
     "drop": {
@@ -139,11 +139,6 @@
           }
         }
       ]
-    },
-    "reader": {
-      "description": "The name of a reader: lower-case letters, digits and hyphens, with a letter first.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
     }
   }
 }

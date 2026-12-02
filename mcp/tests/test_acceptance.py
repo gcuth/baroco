@@ -17,7 +17,7 @@ from mcp.types import TextContent
 
 from baroco_mcp import procs, server
 from tests import oracle
-from tests.helpers import BINARY, REPO, settings
+from tests.helpers import BINARY, PENDING_TOOLS, REPO, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -132,9 +132,15 @@ async def test_a_draft_of_5000_words_opens_in_less_than_two_seconds(tmp_path: Pa
 
 @pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
 async def test_the_documents_describe_each_tool(document: str) -> None:
-    """The table of tools of each document has one row for each subcommand of the executable."""
+    """The table of tools of each document has one row for each subcommand of the executable.
+
+    The usage text of the kit describes the tools of the server. So it has no
+    row for a subcommand whose tool is not yet written.
+    """
     usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
     subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
     text = (REPO / document).read_text(encoding="utf-8")
     rows = re.findall(r"^\| `([a-z_]+)` \|", text, flags=re.MULTILINE)
-    assert [name for name in subcommands if name not in rows] == []
+    pending: frozenset[str] = PENDING_TOOLS if document == "kit/usage.md" else frozenset()
+    assert [name for name in subcommands if name not in rows and name not in pending] == []
+    assert [name for name in rows if name in pending] == []

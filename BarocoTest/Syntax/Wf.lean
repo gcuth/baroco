@@ -55,6 +55,9 @@ def good : String :=
         (5, 1, some 4)]
 -- A block with no word has an annotation with no row.
 #guard (check "`code`" "").findings = [] && (check "`code`" "").rows = some []
+-- A row for a block with no word is a row of no word. The finding has no word to point at:
+-- its span is empty.
+#guard places (check "`code`" (file [line "1" "x" "X" "0" "root"])) = [("SYN-COVER", some (0, 0))]
 
 /-! ## SYN-ECHO and SYN-COVER: the rows are the words of the paragraph -/
 

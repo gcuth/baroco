@@ -8,7 +8,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 Milestones M0 (skeleton) and M1 (words and lexical style) are complete. This build has tier T0, which needs no annotation by a model: `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
 
-The next milestone is M2 (syntax and structural style). `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+The work on milestone M2 (syntax and structural style) is in progress. The executable has the subcommand `syntax_put`, which validates the syntax annotation of a paragraph; the MCP server has no tool for it yet, and no style rule reads an annotation yet. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about half a second; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of the milestone.
 
@@ -22,7 +22,7 @@ The next milestone is M2 (syntax and structural style). `TODO.md` has the list o
 | `Baroco/Lexicon/` | word classes as data |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
-| `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies |
+| `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, and the validation of an annotation |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
@@ -105,6 +105,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common`; for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers, the lexicon overrides and the registers of the words of the document |
+| `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu` and `log` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
 
@@ -318,13 +319,50 @@ One rule is off by default: `STY-F05`, which finds each heading. It is for a tex
 
 Each response lists every rule with its severity and budget after these settings, and with its status: `run`, `not-run` (a layer that the rule needs is absent) or `off` (by a setting, or by default).
 
+## Syntax annotations
+
+A syntax annotation is the work of a reader: a model session, a parser or a person. It gives each word of a paragraph its lemma, its part of speech, its features, its head and its relation, in the scheme of Universal Dependencies. `syntax_put` takes the annotation of one paragraph by one reader as CoNLL-U text, and validates it against the words of the paragraph.
+
+The text has one row for each word: ten columns with a tab between each two of them (ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD, DEPREL, DEPS, MISC). A blank line ends a sentence, and the ids start again at 1 in each sentence. The head 0 is the root. A line that starts with `#` is a comment. A range line, such as `2-3`, gives the form of a token of two words. The column MISC can give a second analysis of a word: `Alt=<head>:<relation>:<live|remote>`. The validation does not read the columns XPOS and DEPS, and it does not compare the form of a range line with the token.
+
+```
+# text = It doesn't follow.
+1	It	it	PRON	_	_	4	nsubj	_	_
+2-3	doesn't	_	_	_	_	_	_	_	_
+2	does	do	AUX	_	Mood=Ind|Tense=Pres|VerbForm=Fin	4	aux	_	_
+3	n't	not	PART	_	_	4	advmod	_	_
+4	follow	follow	VERB	_	VerbForm=Inf	0	root	_	_
+5	.	.	PUNCT	_	_	4	punct	_	_
+```
+
+A text with a fault of this form is rejected with the code `bad-conllu`. The message names each line with a fault, 10 lines at most. A paragraph with no word, such as a paragraph that is one code span, has no annotation: a request for it is rejected with the code `no-words`.
+
+The checks run in this order. Each finding points at words of the paragraph and names the reader.
+
+| Check | Severity | Condition |
+|---|---|---|
+| `SYN-ECHO` | error | each row has the form of its word, character for character |
+| `SYN-COVER` | error | the rows cover each word of the paragraph, in order, once |
+| `SYN-ROOT` | error | each sentence has one root |
+| `SYN-CYCLE` | error | the heads of a sentence make a tree: a head is a row of the sentence and not the row itself, also in an alternative, and no heads make a cycle |
+| `SYN-LABEL` | error | each part of speech is one of the 17 tags, and each relation is one of the 37 universal relations or one of the 16 subtypes for English; a subtype that is not in the list gives a note, and the checks read its universal relation |
+| `SYN-FEAT` | warn | a word with the tag `VERB` or `AUX` has the feature `VerbForm`; a finite word with the tag `VERB` has the feature `Tense`, but not in the imperative mood |
+| `SYN-PUNCT` | warn | a punctuation mark is the head of no word; it can be the head of a punctuation mark |
+| `SYN-ESCAPE` | warn | 2 words in 100 of the paragraph, at most, have the tag `X` or the relation `dep` |
+| `SYN-NONPROJ` | note | each word between a word and its head is below that head in the tree: no arc crosses a different arc |
+| `SYN-LONG` | note | a sentence has 60 words at most; a punctuation mark is no word in this count |
+
+`SYN-ECHO` and `SYN-COVER` come from an edit report: a shortest list of the words with no row, the rows of no word and the rows with a form that is not the form of their word. If the forms of the rows are not the words of the paragraph, a row has no sure place, so the other checks do not run. `Baroco/Syntax/Edit.lean` follows the token diff of StoryLangLib.
+
+An annotation with an error is rejected: the response has `accepted: false`, and its findings say which rows to correct. These findings have no id, and the findings log gets no record. An annotation with no error is accepted. Its warnings and its notes are findings of the document, with ids and decisions as the findings of the style rules have them. The field `annotation` of the response holds the text for the workspace: the text of the request with a line feed after each line and with no blank line at its end.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
 
 Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
-`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`.
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. The tests of this model and the Lean tests of the library state the same cases.
 
 ## Rule fixtures
 
@@ -372,13 +410,17 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `blocks` | layer L0: the blocks of a source and their typed spans |
 | `words` | layer L1: the tokens and words of one paragraph |
 | `doc_open.request`, `doc_open.response` | the subcommand `doc_open` |
+| `doc_revise.request`, `doc_revise.response` | the subcommand `doc_revise` |
+| `doc_status.request`, `doc_status.response` | the subcommand `doc_status` |
 | `words.request`, `words.response` | the subcommand `words` |
 | `style_check.request`, `style_check.response` | the subcommand `style_check` |
 | `finding_set.request`, `finding_set.response` | the subcommand `finding_set` |
 | `report.request`, `report.response` | the subcommand `report` |
+| `lexicon.request`, `lexicon.response` | the subcommand `lexicon` |
+| `syntax_put.request`, `syntax_put.response` | the subcommand `syntax_put` |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
-| `finding` | one finding: its check, its place, its quote, its evidence |
+| `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
 

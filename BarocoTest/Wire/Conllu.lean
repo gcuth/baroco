@@ -159,4 +159,17 @@ def alts (misc : String) : Option (List (Nat × String × Bool)) :=
 #guard (faults ("1 a\n" ++ word "1" "One" "x" "root" ++ "\n\n" ++ word "5" "Two" "0" "root")).map
     (·.1) = [1, 2, 4]
 
+/-! ## The text of an annotation for a file -/
+
+-- Each line ends with a line feed, and the text has no blank line at its end.
+#guard conlluFile "a\tb\nc" = "a\tb\nc\n"
+#guard conlluFile "a\r\nb\r\n" = "a\nb\n"
+#guard conlluFile "# a comment\na\n\nb\n\n \n\n" = "# a comment\na\n\nb\n"
+-- A blank line at the start or between two sentences stays.
+#guard conlluFile "\na\n\n\nb" = "\na\n\n\nb\n"
+-- An annotation with no row is an empty file.
+#guard conlluFile "" = "" && conlluFile "\n \n" = ""
+-- The text of a file is its own text for a file.
+#guard conlluFile (conlluFile "a\r\n\r\nb\n\n") = conlluFile "a\r\n\r\nb\n\n"
+
 end BarocoTest.Wire.Conllu

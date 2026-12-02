@@ -2,10 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:finding",
   "title": "A finding",
-  "description": "One reported problem. A finding names its check. It points at the words of a span of a paragraph, where the problem is in words.",
+  "description": "One reported problem. A finding names its check. It points at the words of a span of a paragraph, where the problem is in words. A finding of the findings log has an id. A finding of an annotation that `syntax_put` rejected has none: it is not a finding about a layer of the document.",
   "type": "object",
   "required": [
-    "id",
     "key",
     "check",
     "severity",
@@ -21,7 +20,7 @@
   "properties": {
     "id": {
       "$ref": "urn:baroco:schema:common#/$defs/findingId",
-      "description": "The id of the finding in its document. A finding keeps its id when a check gives it again."
+      "description": "The id of the finding in the findings log of its document. A finding keeps its id when a check gives it again."
     },
     "key": {
       "description": "A key that is the same when the same check gives the same finding again: the first 16 hexadecimal digits of the SHA-256 of the compact JSON, with sorted keys, of the fields `check`, `evidence`, `para`, `quote`, `readers` and `span`. The quoted words are in the key, so a finding at the same place of a later version of the paragraph, with other words, is another finding.",

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:syntax_put.request",
+  "title": "Request of syntax_put",
+  "description": "Validate the syntax annotation of one paragraph of a version of a document by one reader. The paragraph must have a word.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "para",
+    "reader",
+    "conllu"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId",
+      "description": "The paragraph of the annotation."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The reader who made the annotation."
+    },
+    "conllu": {
+      "description": "The annotation as CoNLL-U text: one row of ten columns for each word of the paragraph, with a tab between each two columns; a blank line after each sentence; ids that start at 1 in each sentence; the head 0 for the root. A line that starts with `#` is a comment. A range line such as `2-3` gives the form of a token of two words. The column MISC can give a second analysis: `Alt=<head>:<relation>:<live|remote>`.",
+      "type": "string"
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    }
+  }
+}

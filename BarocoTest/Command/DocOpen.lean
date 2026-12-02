@@ -100,8 +100,4 @@ def markdown : String :=
     (response.getObjVal? "error" >>= (·.getObjValAs? String "message")).toOption) =
   some "The request has no field \"lexicon\"."
 
-#guard Command.counted 0 "word" = "0 words"
-#guard Command.counted 1 "word" = "1 word"
-#guard Command.counted 2 "paragraph" = "2 paragraphs"
-
 end BarocoTest.Command.DocOpen

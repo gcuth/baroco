@@ -1,0 +1,173 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s2",
+  "accepted": true,
+  "sentences": 2,
+  "rows": 6,
+  "annotation": {
+    "reader": "s2",
+    "para": "p01",
+    "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\t_\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tX\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct:end\t_\t_\n"
+  },
+  "findings": [
+    {
+      "key": "1da9809fb016c15f",
+      "check": "SYN-LABEL",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "?",
+      "message": "The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".",
+      "evidence": {
+        "column": "DEPREL",
+        "subtype": "end"
+      },
+      "repairs": [
+        "Use a subtype of the list, or the relation with no subtype."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "f0405c9373e51ae3",
+      "check": "SYN-FEAT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.",
+      "evidence": {
+        "feature": "VerbForm"
+      },
+      "repairs": [
+        "Add the feature to the column FEATS of the row."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "2977dd68d894d750",
+      "check": "SYN-ESCAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "So",
+      "message": "Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word.",
+      "evidence": {
+        "words": 1,
+        "of": 6
+      },
+      "repairs": [
+        "Give each of these words its part of speech and its relation."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "1da9809fb016c15f",
+      "check": "SYN-LABEL",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "?",
+      "message": "The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".",
+      "evidence": {
+        "column": "DEPREL",
+        "subtype": "end"
+      },
+      "repairs": [
+        "Use a subtype of the list, or the relation with no subtype."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "f0405c9373e51ae3",
+      "check": "SYN-FEAT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.",
+      "evidence": {
+        "feature": "VerbForm"
+      },
+      "repairs": [
+        "Add the feature to the column FEATS of the row."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "2977dd68d894d750",
+      "check": "SYN-ESCAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "So",
+      "message": "Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word.",
+      "evidence": {
+        "words": 1,
+        "of": 6
+      },
+      "repairs": [
+        "Give each of these words its part of speech and its relation."
+      ],
+      "readers": [
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s2: 2 sentences, 6 rows.\nSyntax: 3 findings.\nF-0007 SYN-LABEL note p01 [5, 6) \"?\": The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".\nF-0008 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.\nF-0009 SYN-ESCAPE warn p01 [3, 4) \"So\": Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word."
+}

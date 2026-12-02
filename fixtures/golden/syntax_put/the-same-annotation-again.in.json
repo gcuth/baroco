@@ -1,0 +1,186 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\t_\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tX\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct:end\t_\t_\n",
+  "source": "It follows. So what?\n\nIt doesn't follow.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c88b44a9cdb9fcdd888148aa95d1c3e6e191ca175dbdc22105251afe2084fcad",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 20,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 22,
+        "end": 40,
+        "spans": []
+      }
+    ]
+  },
+  "log": [
+    {
+      "key": "82bcf2903275e80c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "79fbf6c73fe9e45b",
+      "check": "STY-P01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        6
+      ],
+      "quote": "So what?",
+      "message": "Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a sentence of 2 words",
+        "budget": "1 for each 300 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "414540f89be11600",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "It doesn't follow.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c4826fafef5c2be1",
+      "check": "SYN-LABEL",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "?",
+      "message": "The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".",
+      "evidence": {
+        "column": "DEPREL",
+        "subtype": "end"
+      },
+      "repairs": [
+        "Use a subtype of the list, or the relation with no subtype."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "330e1d4f1eb5d516",
+      "check": "SYN-FEAT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.",
+      "evidence": {
+        "feature": "VerbForm"
+      },
+      "repairs": [
+        "Add the feature to the column FEATS of the row."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "b28edb750d3cc72c",
+      "check": "SYN-ESCAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "So",
+      "message": "Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word.",
+      "evidence": {
+        "words": 1,
+        "of": 6
+      },
+      "repairs": [
+        "Give each of these words its part of speech and its relation."
+      ],
+      "readers": [
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "finding": "F-0005",
+      "status": "waived",
+      "blame": "text",
+      "reason": "The features of this verb are not necessary."
+    }
+  ]
+}
