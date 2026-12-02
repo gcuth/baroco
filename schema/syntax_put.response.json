@@ -6,7 +6,7 @@
   "oneOf": [
     {
       "title": "accepted",
-      "description": "The annotation has no error. Its warnings and its notes are findings of the document: each has its id and its state from the findings log.",
+      "description": "The annotation has no error. Its warnings and its notes are findings of the document: each has its id and its state from the findings log. The response has the obligations that the annotation adds to the paragraph.",
       "type": "object",
       "required": [
         "schema",
@@ -19,7 +19,9 @@
         "findings_total",
         "append",
         "text",
-        "annotation"
+        "annotation",
+        "in_force",
+        "obligations"
       ],
       "additionalProperties": false,
       "properties": {
@@ -61,6 +63,19 @@
         },
         "annotation": {
           "$ref": "urn:baroco:schema:common#/$defs/annotation"
+        },
+        "in_force": {
+          "$ref": "urn:baroco:schema:common#/$defs/inForce",
+          "description": "The annotation in force for the paragraph after the call: the annotation of the first reader, in the order of the names, who has a correct annotation of its words.",
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "obligations": {
+          "description": "The obligations that the annotation adds: those that the paragraph has with this annotation and does not have, by id, with no annotation. They are the units of the clauses and the obligations of the narrow triggers. The list is empty if the annotation of another reader is in force for the paragraph.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:obligation"
+          }
         }
       }
     },

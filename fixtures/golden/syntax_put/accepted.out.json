@@ -13,5 +13,25 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.\nSyntax: 0 findings."
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"follows\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 1 (UNIT 1).\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"follows\" say, with what force, and who says it?"
 }

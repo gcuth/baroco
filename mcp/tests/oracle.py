@@ -4183,10 +4183,21 @@ def rejected(code: str, message: str) -> Json:
     return {"schema": SCHEMA, "error": {"code": code, "message": message}}
 
 
-def syntax_request(
-    draft: Draft, para: str, reader: str, conllu: str, log: Sequence[Json] | None = None
+def syntax_request(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    para: str,
+    reader: str,
+    conllu: str,
+    log: Sequence[Json] | None = None,
+    *,
+    lexicon: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
 ) -> Json:
-    """Return a request of `syntax_put` for a paragraph of the first version of a draft."""
+    """Return a request of `syntax_put` for a paragraph of the first version of a draft.
+
+    With no lexicon, the request has the lexicon of the syntax cases, which
+    has no trigger. `annotations` are the annotations that the workspace has.
+    """
     record, _ = layers(draft.source, draft.paras, draft.splits)
     request: Json = {
         "schema": SCHEMA,
@@ -4195,16 +4206,73 @@ def syntax_request(
         "conllu": conllu,
         "source": draft.source,
         "blocks": record,
+        "lexicon": lexicon or SYNTAX_LEXICON,
     }
+    if annotations is not None:
+        request["syntax"] = annotations
     return request if log is None else request | {"log": list(log)}
 
 
-def syntax_put(draft: Draft, para: str, reader: str, conllu: str, log: Sequence[Json] = ()) -> Json:
+def added_obligations(
+    place: tuple[Json, str],
+    reader: str,
+    conllu: str,
+    lexicon: Json,
+    annotations: Mapping[str, Mapping[str, str]],
+) -> tuple[Json, list[str]]:
+    """Return the fields and the lines for the obligations that an accepted annotation adds.
+
+    `place` is the record of the words of the paragraph and its text. The
+    annotation in force for the paragraph is that of the first reader in the
+    order of the names. If it is this annotation, the new obligations are
+    those that the paragraph has with it and does not have, by id, with no
+    annotation. If it is the annotation of another reader, this annotation
+    adds none.
+    """
+    record, text = place
+    para = record["para"]
+    earlier = sorted(
+        name
+        for name, stored in annotations.items()
+        if name < reader and para in stored and is_current(stored[para], record)
+    )
+    in_force = earlier[0] if earlier else reader
+    added: list[Json] = []
+    if in_force == reader:
+        with_layer, _ = parsed([record], [text], {reader: {para: conllu}})
+        before = {item["id"] for item in obligations_of([record], [text], lexicon)[0]}
+        raised, _ = obligations_of(with_layer, [text], lexicon)
+        added = [item for item in raised if item["id"] not in before]
+    if in_force != reader:
+        other = f"The annotation of the reader {in_force} is in force for {para}"
+        lines = [f"{other}, so this annotation adds no obligation."]
+    elif added:
+        lines = [
+            f"Obligations that the annotation adds: {len(added)} ({oblig.kinds_text(added)}).",
+            *(oblig.line(item) for item in added),
+        ]
+    else:
+        lines = ["The annotation adds no obligation."]
+    return {"in_force": [{"para": para, "reader": in_force}], "obligations": added}, lines
+
+
+def syntax_put(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    para: str,
+    reader: str,
+    conllu: str,
+    log: Sequence[Json] = (),
+    *,
+    lexicon: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
     """Return the response of `syntax_put` for an annotation that is CoNLL-U text.
 
     An annotation with an error is rejected: its findings have no id, and the
     log gets no record. The warnings and the notes of an accepted annotation
-    have their ids and their states from the log.
+    have their ids and their states from the log, and the response has the
+    obligations that the annotation adds. With no lexicon, the request has
+    the lexicon of the syntax cases.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     index = [record["para"] for record in records].index(para)
@@ -4245,16 +4313,21 @@ def syntax_put(draft: Draft, para: str, reader: str, conllu: str, log: Sequence[
     current, new = recorded(items, list(log))
     still_open = sum(1 for item in current if item["status"] == "open")
     counted = f"Syntax: {plural(len(current), 'finding')}"
+    added, added_lines = added_obligations(
+        (record, text), reader, conllu, lexicon or SYNTAX_LEXICON, annotations or {}
+    )
     lines = [
         f"Accepted {named}: {plural(len(sentences), 'sentence')}, {plural(rows, 'row')}.",
         counted + ("." if still_open == len(current) else f"; {still_open} open."),
         *finding_lines(current, places),
+        *added_lines,
     ]
     return response | {
         "annotation": {"reader": reader, "para": para, "conllu": syntax.conllu_file(conllu)},
         "findings": current[:FINDING_LIMIT],
         "findings_total": len(current),
         "append": new,
+        **added,
         "text": "\n".join(lines),
     }
 
@@ -7011,6 +7084,50 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "paragraph-id"): (
             syntax_request(SYNTAX_DRAFT, "first", "s1", ANNOTATED),
             rejected("bad-request", 'The field "para" must be a paragraph id such as "p01".'),
+        ),
+        ("syntax_put", "obligations-of-the-annotation"): (
+            syntax_request(CLAUSES_DRAFT, "p01", "s1", clause_rows("PRON"), lexicon=STARTING),
+            syntax_put(CLAUSES_DRAFT, "p01", "s1", clause_rows("PRON"), lexicon=STARTING),
+        ),
+        ("syntax_put", "annotation-that-is-not-in-force"): (
+            syntax_request(
+                CLAUSES_DRAFT,
+                "p01",
+                "s1",
+                clause_rows("PRON"),
+                lexicon=STARTING,
+                annotations={"parser": {"p01": clause_rows("SCONJ")}, "t1": {"p01": ""}},
+            ),
+            syntax_put(
+                CLAUSES_DRAFT,
+                "p01",
+                "s1",
+                clause_rows("PRON"),
+                lexicon=STARTING,
+                annotations={"parser": {"p01": clause_rows("SCONJ")}, "t1": {"p01": ""}},
+            ),
+        ),
+        ("syntax_put", "annotation-of-an-earlier-reader-that-is-stale"): (
+            syntax_request(
+                CLAUSES_DRAFT,
+                "p01",
+                "s1",
+                clause_rows("SCONJ"),
+                lexicon=STARTING,
+                annotations={"parser": {"p01": ANNOTATED}, "s1": {"p01": clause_rows("PRON")}},
+            ),
+            syntax_put(
+                CLAUSES_DRAFT,
+                "p01",
+                "s1",
+                clause_rows("SCONJ"),
+                lexicon=STARTING,
+                annotations={"parser": {"p01": ANNOTATED}, "s1": {"p01": clause_rows("PRON")}},
+            ),
+        ),
+        ("syntax_put", "no-lexicon"): (
+            without(syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED), "lexicon"),
+            rejected("bad-request", 'The request has no field "lexicon".'),
         ),
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),

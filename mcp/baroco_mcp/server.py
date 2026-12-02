@@ -586,7 +586,10 @@ def reader_tools(context: Context) -> list[Tool]:
         stored: correct the rows that the findings name, and send the whole
         annotation again. An accepted annotation replaces the earlier
         annotation of the paragraph by the same reader. Its warnings and its
-        notes are findings of the document.
+        notes are findings of the document. The result also has the obligations
+        that the annotation adds: a unit for the head of each clause, and the
+        question of a narrow form, such as `that`, to which the annotation
+        gives a listed part of speech.
 
         Args:
             doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
@@ -605,7 +608,9 @@ def reader_tools(context: Context) -> list[Tool]:
             store.require_last_version(workspace, doc)
             request = {
                 **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
                 "para": para,
                 "reader": reader,
                 "conllu": conllu,

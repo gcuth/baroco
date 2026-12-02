@@ -478,6 +478,7 @@ async def test_syntax_put_stores_the_annotation_and_the_new_findings(
     handle = "essay-3f9a@v001"
     async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "parser", "para": "p01", "conllu": "x"})
     arguments = {"doc": handle, "para": "p01", "reader": "s1", "conllu": "1\tA\n"}
     async with Client(server.build_server(settings(stub(ACCEPT), workspace))) as client:
         result = await client.call_tool("syntax_put", arguments)
@@ -489,6 +490,10 @@ async def test_syntax_put_stores_the_annotation_and_the_new_findings(
         "A b.",
         [{"id": "F-0001", "key": "0123456789abcdef"}],
     )
+    # The triggers of the lexicon and the annotations of the other readers decide which
+    # obligations the annotation adds.
+    assert request["lexicon"] == store.load_lexicon(LEXICON, workspace)
+    assert request["syntax"] == {"parser": {"p01": "x"}}
     assert "doc" not in request
     # The fields for the workspace are not in the result.
     assert "annotation" not in result.structured_content

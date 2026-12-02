@@ -25,6 +25,16 @@
       }
     ]
   },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follows"
+        ]
+      }
+    }
+  },
   "log": [
     {
       "key": "82bcf2903275e80c",

@@ -142,6 +142,14 @@ def gen (doc : Doc) : Raised :=
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }
 
+/-- The obligations that the syntax annotations of a document add: the document without its
+annotations raises no obligation with their ids. They are the units of the clauses and the
+obligations of the narrow triggers. The unit of a sentence and the question of a sentence are
+also new if the annotation moves the start of the sentence. -/
+def addedBySyntax (doc : Doc) : List Obligation :=
+  let before := (gen doc.plain).obligations.map (·.id)
+  (gen doc).obligations.filter fun obligation => !before.contains obligation.id
+
 /-- The obligations and the silent places of the kinds `kinds`. -/
 def Raised.ofKinds (raised : Raised) (kinds : List Kind) : Raised :=
   { obligations := raised.obligations.filter fun obligation => kinds.contains obligation.kind

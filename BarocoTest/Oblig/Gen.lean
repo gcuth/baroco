@@ -305,6 +305,22 @@ def annotated : List Doc :=
   [(Kind.ref, "that", 2), (Kind.ref, "one", 2), (Kind.conn, "before", 1)]
 #guard (gen (doc "It follows.")).silentCounts = []
 
+/-! ## The obligations that an annotation adds -/
+
+-- The obligations that rest on the annotations of a document: the document without its
+-- annotations raises no obligation with their ids. They are the units of the clauses, and
+-- the narrow forms with a listed part of speech.
+#guard (addedBySyntax conditional).map (·.id) = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
+#guard (addedBySyntax (tagged "We know that one holds." [.pron, .verb, .pron, .num, .verb, .punct])).map
+    (·.id) = ["O:p01:UNIT:1", "O:p01:REF:2"]
+-- The unit of a clause at the first word of a sentence has the id of the unit of the
+-- sentence, so it is not new.
+#guard (addedBySyntax recalled).map (·.id) = ["O:p01:UNIT:3"]
+-- An annotation that joins two sentences moves the question of the second one.
+#guard (addedBySyntax joined).map (·.id) = ["O:p01:QUEST:0", "O:p01:UNIT:1"]
+-- A sentence with no clause adds nothing, and so does a document with no annotation.
+#guard addedBySyntax fragment = [] && addedBySyntax (doc worked) = []
+
 /-! ## The kinds of a result -/
 
 -- A result can keep the obligations and the silent places of some kinds only.

@@ -169,5 +169,25 @@
       "id": "F-0006"
     }
   ],
-  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.\nSyntax: 3 findings.\nF-0004 SYN-LABEL note p01 [5, 6) \"?\": The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.\nF-0006 SYN-ESCAPE warn p01 [3, 4) \"So\": Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word."
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"follows\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.\nSyntax: 3 findings.\nF-0004 SYN-LABEL note p01 [5, 6) \"?\": The subtype \"end\" of the relation \"punct\" is not in the list of subtypes. The checks read the relation as \"punct\".\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger.\nF-0006 SYN-ESCAPE warn p01 [3, 4) \"So\": Words of this paragraph with the tag X or the relation dep: 1 of 6. That is more than 2 in 100. Such a label gives no analysis of its word.\nObligations that the annotation adds: 1 (UNIT 1).\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"follows\" say, with what force, and who says it?"
 }

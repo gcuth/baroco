@@ -61,6 +61,7 @@ async def validated(paragraph: str, annotation: str) -> dict[str, JSON]:
         "para": "p01",
         "reader": "s1",
         "conllu": annotation,
+        "lexicon": {"base": base},
         "source": source,
         "blocks": records["blocks"],
     }

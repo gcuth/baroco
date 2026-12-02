@@ -23,5 +23,15 @@
         "spans": []
       }
     ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follows"
+        ]
+      }
+    }
   }
 }

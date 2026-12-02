@@ -33,14 +33,26 @@ def first (feats : String := fin) : String :=
      line "1" "So" "ADV" "2" "advmod", line "2" "what" "PRON" "0" "root",
      line "3" "?" "PUNCT" "2" "punct", ""]
 
+/-- The lexicon of the tests: a base document with three triggers, of which `that` is
+narrow. -/
+def lexicon : Json :=
+  (Json.parse <|
+    "{\"base\": {\"schema\": \"baroco/0.1\", \"cls\": {}, \"trigger\": {" ++
+    "\"REF\": {\"it\": {}, \"that\": {\"narrow\": [\"PRON\", \"DET\"]}}, " ++
+    "\"CONN\": {\"so\": {\"types\": [\"inference\"]}}}}}").toOption.getD .null
+
 /-- The response to the request for the annotation `conllu` of the paragraph `para` of the
-text `text` by the reader `reader`, with the findings log `log`. -/
-def put (para reader conllu : String) (log : List Json := []) (text : String := essay) : Json :=
+text `text` by the reader `reader`, with the findings log `log`. `stored` are the annotations
+that the workspace has: the name of a reader, a paragraph and a text. -/
+def put (para reader conllu : String) (log : List Json := []) (text : String := essay)
+    (stored : List (String × String × String) := []) : Json :=
   let parts := layout text.toList
   let request := Json.mkObj
     [("schema", "baroco/0.1"), ("para", para), ("reader", reader), ("conllu", conllu),
      ("source", text), ("blocks", Wire.encodeBlocks text.toList parts (Wire.lastId parts)),
-     ("log", Json.arr log.toArray)]
+     ("log", Json.arr log.toArray), ("lexicon", lexicon),
+     ("syntax", Json.mkObj <| stored.map fun (name, place, rows) =>
+        (name, Json.mkObj [(place, (rows : Json))]))]
   (Json.parse (Wire.respond Command.syntaxPut request.compress).stdout).toOption.getD .null
 
 /-- A field of a response, as compact JSON. -/
@@ -79,7 +91,10 @@ def rejection (response : Json) : Option (String × String) :=
 #guard field (put "p01" "s1" (first)) "findings_total" = some "0"
 #guard field (put "p01" "s1" (first)) "append" = some "[]"
 #guard lines (put "p01" "s1" (first)) =
-  ["Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.", "Syntax: 0 findings."]
+  ["Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.", "Syntax: 0 findings.",
+   "Obligations that the annotation adds: 1 (UNIT 1).",
+   "O:p01:UNIT:1 [1, 2) What does the clause with the head \"follows\" say, with what " ++
+   "force, and who says it?"]
 
 -- The response has the text of the annotation for the file of the workspace: each line ends
 -- with a line feed, and the text has no blank line at its end.
@@ -94,7 +109,10 @@ def rejection (response : Json) : Option (String × String) :=
      line "3" "not" "PART" "4" "advmod", line "4" "follow" "VERB" "0" "root" "VerbForm=Inf",
      line "5" "." "PUNCT" "4" "punct"])) =
   ["Accepted the annotation of p02 by the reader parser: 1 sentence, 5 rows.",
-   "Syntax: 0 findings."]
+   "Syntax: 0 findings.",
+   "Obligations that the annotation adds: 1 (UNIT 1).",
+   "O:p02:UNIT:3 [3, 4) What does the clause with the head \"follow\" say, with what " ++
+   "force, and who says it?"]
 
 /-! ## The warnings and the notes of an accepted annotation -/
 
@@ -108,7 +126,7 @@ def warned (log : List Json := []) : Json := put "p01" "s1" (first "_") log
 #guard (items (warned) "append").map (·.compress) = (items (warned) "findings").map (·.compress)
 #guard ((items (warned) "findings").map fun item => (item.getObjVal? "readers").toOption.map
     (·.compress)) = [some "[\"s1\"]"]
-#guard lines (warned) =
+#guard (lines (warned)).take 3 =
   ["Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.", "Syntax: 1 finding.",
    "F-0001 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature " ++
    "VerbForm. The values of this feature are Fin, Inf, Part and Ger."]
@@ -125,7 +143,7 @@ def waived : Json :=
 -- A finding has the status of its last decision.
 #guard found (warned (items (warned) "append" ++ [waived])) =
   [(some "F-0001", some "SYN-FEAT", some "waived")]
-#guard (lines (warned (items (warned) "append" ++ [waived]))).drop 1 =
+#guard ((lines (warned (items (warned) "append" ++ [waived]))).drop 1).take 2 =
   ["Syntax: 1 finding; 0 open.",
    "F-0001 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature " ++
    "VerbForm. The values of this feature are Fin, Inf, Part and Ger. [waived]"]
@@ -136,6 +154,67 @@ def waived : Json :=
 
 -- The annotation of another reader gives another finding.
 #guard (found (put "p01" "s2" (first "_") (items (warned) "append"))).map (·.1) = [some "F-0002"]
+
+/-! ## The obligations that an accepted annotation adds -/
+
+/-- The ids of the obligations of a response. -/
+def added (response : Json) : List String :=
+  (items response "obligations").filterMap fun item => (item.getObjValAs? String "id").toOption
+
+-- The head of a clause raises a unit. The response has the record of each obligation that
+-- the paragraph has with the annotation and does not have with no annotation.
+#guard added (put "p01" "s1" (first)) = ["O:p01:UNIT:1"]
+#guard field (put "p01" "s1" (first)) "in_force" = some "[{\"para\":\"p01\",\"reader\":\"s1\"}]"
+#guard ((items (put "p01" "s1" (first)) "obligations").map (·.compress)) =
+  ["{\"answer_type\":\"units\",\"id\":\"O:p01:UNIT:1\",\"kind\":\"UNIT\",\"para\":\"p01\"," ++
+   "\"question\":\"What does the clause with the head \\\"follows\\\" say, with what force, " ++
+   "and who says it?\",\"source\":\"clause\",\"span\":[1,2]}"]
+
+/-- The annotation of `We know that it holds.` where `that` has the part of speech `upos`. -/
+def known (upos : String) : String :=
+  "\n".intercalate
+    [line "1" "We" "PRON" "2" "nsubj", line "2" "know" "VERB" "0" "root" fin,
+     line "3" "that" upos "5" "mark", line "4" "it" "PRON" "5" "nsubj",
+     line "5" "holds" "VERB" "2" "ccomp" fin, line "6" "." "PUNCT" "2" "punct", ""]
+
+-- A narrow form raises an obligation with one of its parts of speech.
+#guard added (put "p01" "s1" (known "SCONJ") [] "We know that it holds.") =
+  ["O:p01:UNIT:1", "O:p01:UNIT:4"]
+#guard added (put "p01" "s1" (known "PRON") [] "We know that it holds.") =
+  ["O:p01:UNIT:1", "O:p01:REF:2", "O:p01:UNIT:4"]
+#guard (lines (put "p01" "s1" (known "PRON") [] "We know that it holds.")).drop 2 =
+  ["Obligations that the annotation adds: 3 (UNIT 2, REF 1).",
+   "O:p01:UNIT:1 [1, 2) What does the clause with the head \"know\" say, with what force, " ++
+   "and who says it?",
+   "O:p01:REF:2 [2, 3) What does \"that\" refer to?",
+   "O:p01:UNIT:4 [4, 5) What does the clause with the head \"holds\" say, with what force, " ++
+   "and who says it?"]
+
+-- A sentence with no clause adds no obligation.
+#guard (fun response : Json => (added response, (lines response).drop 2))
+    (put "p01" "s1" ("\n".intercalate
+      [line "1" "A" "DET" "3" "det", line "2" "fine" "ADJ" "3" "amod",
+       line "3" "point" "NOUN" "0" "root", line "4" "." "PUNCT" "3" "punct", ""])
+      [] "A fine point.") =
+  ([], ["The annotation adds no obligation."])
+
+-- The annotation in force for a paragraph is that of the first reader in the order of the
+-- names. An annotation that is not in force adds no obligation.
+#guard (fun response : Json => (field response "in_force", added response, (lines response).drop 2))
+    (put "p01" "s1" (first) [] essay [("parser", "p01", first)]) =
+  (some "[{\"para\":\"p01\",\"reader\":\"parser\"}]", [],
+   ["The annotation of the reader parser is in force for p01, so this annotation adds no " ++
+    "obligation."])
+-- The annotation of a reader with a later name, a stale annotation, an annotation of another
+-- paragraph and the earlier annotation of the same reader do not change this.
+#guard [[("t1", "p01", first)], [("parser", "p01", known "SCONJ")], [("parser", "p02", first)],
+        [("s1", "p01", first "_")]].map (fun stored =>
+      added (put "p01" "s1" (first) [] essay stored)) =
+  List.replicate 4 ["O:p01:UNIT:1"]
+
+-- A rejected annotation has no obligations.
+#guard field (put "p01" "s1" ((first).replace "0\troot" "1\tdep")) "obligations" = none
+#guard field (put "p01" "s1" ((first).replace "0\troot" "1\tdep")) "in_force" = none
 
 /-! ## A rejected annotation -/
 
@@ -238,6 +317,14 @@ def respond (fields : List (String × Json)) : Json :=
     (·.1) = some "bad-request"
 #guard rejection (respond [("schema", "baroco/0.1"), ("doc", "essay-0a1b@v001")]) =
   some ("bad-request", "The request has the unknown field \"doc\". The fields of this " ++
-    "subcommand are: \"para\", \"reader\", \"conllu\", \"log\", \"source\", \"blocks\".")
+    "subcommand are: \"para\", \"reader\", \"conllu\", \"log\", \"lexicon\", \"syntax\", " ++
+    "\"source\", \"blocks\".")
+-- The request must have the lexicon: its triggers raise the obligations.
+#guard (fun response : Json => rejection response)
+    (respond [("schema", "baroco/0.1"), ("para", "p01"), ("reader", "s1"), ("conllu", first),
+              ("source", essay),
+              ("blocks", Wire.encodeBlocks essay.toList (layout essay.toList)
+                (Wire.lastId (layout essay.toList)))]) =
+  some ("bad-request", "The request has no field \"lexicon\".")
 
 end BarocoTest.Command.SyntaxPut

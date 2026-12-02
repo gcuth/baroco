@@ -10,7 +10,8 @@
     "blocks",
     "para",
     "reader",
-    "conllu"
+    "conllu",
+    "lexicon"
   ],
   "additionalProperties": false,
   "properties": {
@@ -39,6 +40,13 @@
     },
     "log": {
       "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations that the workspace has for the version. The annotation in force for a paragraph is that of the first reader in the order of the names, so an annotation of another reader can stay in force after this call."
     }
   }
 }

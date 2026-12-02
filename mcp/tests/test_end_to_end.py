@@ -1005,6 +1005,14 @@ async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:
     assert put.structured_content["accepted"] is True
     assert before.structured_content["in_force"] == []
     assert after.structured_content["in_force"] == [{"para": "p01", "reader": "s1"}]
+    # `syntax_put` gives the obligations that the annotation adds.
+    assert put.structured_content["in_force"] == [{"para": "p01", "reader": "s1"}]
+    assert sorted(item["id"] for item in put.structured_content["obligations"]) == sorted(
+        set(ids(after)) - set(ids(before))
+    )
+    (put_text,) = put.content
+    assert isinstance(put_text, TextContent)
+    assert "Obligations that the annotation adds: 6 (UNIT 4, REF 1, CONN 1)." in put_text.text
     # The annotation adds the units of the five clauses, `one` as a pronoun and `before` as a
     # conjunction. It removes no question of a trigger.
     assert sorted(set(ids(after)) - set(ids(before))) == sorted(

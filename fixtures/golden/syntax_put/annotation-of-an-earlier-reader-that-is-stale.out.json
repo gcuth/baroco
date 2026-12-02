@@ -1,0 +1,99 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": true,
+  "sentences": 2,
+  "rows": 14,
+  "annotation": {
+    "reader": "s1",
+    "para": "p01",
+    "conllu": "1\tWe\twe\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tknow\tknow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\tthat\tthat\tSCONJ\t_\t_\t5\tmark\t_\t_\n4\tit\tit\tPRON\t_\t_\t5\tnsubj\t_\t_\n5\tholds\thold\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t2\tccomp\t_\t_\n6\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tRecall\trecall\tVERB\t_\tMood=Imp|VerbForm=Fin\t0\troot\t_\t_\n2\tthat\tthat\tSCONJ\t_\t_\t4\tmark\t_\t_\n3\tone\tone\tPRON\t_\t_\t4\tnsubj\t_\t_\n4\tfails\tfail\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t1\tccomp\t_\t_\n5\tbefore\tbefore\tSCONJ\t_\t_\t7\tmark\t_\t_\n6\tit\tit\tPRON\t_\t_\t7\tnsubj\t_\t_\n7\tends\tend\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tadvcl\t_\t_\n8\t.\t.\tPUNCT\t_\t_\t1\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"know\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "What does the clause with the head \"holds\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:REF:8",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "question": "What does \"one\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "one"
+    },
+    {
+      "id": "O:p01:UNIT:9",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "question": "What does the clause with the head \"fails\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:CONN:10",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "question": "Which relation does \"before\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "before"
+    },
+    {
+      "id": "O:p01:UNIT:12",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "What does the clause with the head \"ends\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 14 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 6 (UNIT 4, REF 1, CONN 1).\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"know\" say, with what force, and who says it?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"holds\" say, with what force, and who says it?\nO:p01:REF:8 [8, 9) What does \"one\" refer to?\nO:p01:UNIT:9 [9, 10) What does the clause with the head \"fails\" say, with what force, and who says it?\nO:p01:CONN:10 [10, 11) Which relation does \"before\" signal, and between which units?\nO:p01:UNIT:12 [12, 13) What does the clause with the head \"ends\" say, with what force, and who says it?"
+}

@@ -202,11 +202,15 @@ def silent_counts(silent: Sequence[tuple[str, str]]) -> list[Json]:
     ]
 
 
+def kinds_text(found: Sequence[Json]) -> str:
+    """Return the numbers of some obligations by kind, for each kind that has one."""
+    numbers = [(kind, sum(1 for item in found if item["kind"] == kind)) for kind in KINDS]
+    return ", ".join(f"{kind} {number}" for kind, number in numbers if number)
+
+
 def count_line(found: Sequence[Json]) -> str:
     """Return the line that counts some obligations, in all and for each kind that has one."""
-    numbers = [(kind, sum(1 for item in found if item["kind"] == kind)) for kind in KINDS]
-    named = ", ".join(f"{kind} {number}" for kind, number in numbers if number)
-    return f"Obligations: {len(found)} ({named})." if found else "Obligations: 0."
+    return f"Obligations: {len(found)} ({kinds_text(found)})." if found else "Obligations: 0."
 
 
 def line(item: Json) -> str:

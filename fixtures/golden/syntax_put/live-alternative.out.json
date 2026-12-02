@@ -13,5 +13,37 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the annotation of p01 by the reader s1: 1 sentence, 8 rows.\nSyntax: 0 findings."
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "What does the clause with the head \"write\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:6",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does the clause with the head \"fails\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s1: 1 sentence, 8 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 2 (UNIT 2).\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"write\" say, with what force, and who says it?\nO:p01:UNIT:6 [6, 7) What does the clause with the head \"fails\" say, with what force, and who says it?"
 }

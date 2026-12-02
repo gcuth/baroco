@@ -32,7 +32,7 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, or the members of one class. `audit`: the words of a document that are not common and have no register; with syntax annotations, also the verbs and the nouns that need a decision on a class. `put`: the record of the decisions |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
-| `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation |
+| `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation; the obligations that an accepted annotation adds |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
@@ -176,6 +176,8 @@ An accepted annotation can have warnings and notes. They are findings of the doc
 | `SYN-ESCAPE` | warn | more than 2 words in 100 of the paragraph have the tag `X` or the relation `dep` |
 | `SYN-NONPROJ` | note | a word between a word and its head is not below that head: an arc crosses a different arc |
 | `SYN-LONG` | note | a sentence has more than 60 words: its annotation is less reliable |
+
+The result for an accepted annotation lists the obligations that the annotation adds: a `UNIT` for the head of each clause, and the question of each narrow form to which the annotation gives a listed part of speech. If another reader, whose name is first in the order of the names, has a correct annotation of the paragraph, that annotation stays in force, and the result says so.
 
 An accepted annotation replaces the earlier annotation of the paragraph by the same reader. `syntax_put` takes the handle of the last version only. A paragraph with no word, such as a paragraph that is one code span, has no annotation.
 
