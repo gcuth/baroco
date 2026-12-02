@@ -1,0 +1,10 @@
+{
+  "schema": "baroco/0.1",
+  "topic": "usage",
+  "topics": [],
+  "first_call": {
+    "tool": "guide",
+    "arguments": {}
+  },
+  "text": ""
+}

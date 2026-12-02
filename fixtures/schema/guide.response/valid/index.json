@@ -1,0 +1,16 @@
+{
+  "schema": "baroco/0.1",
+  "topics": [
+    {
+      "name": "usage",
+      "title": "Usage of baroco"
+    }
+  ],
+  "first_call": {
+    "tool": "guide",
+    "arguments": {
+      "topic": "usage"
+    }
+  },
+  "text": "Topics:\n- usage: Usage of baroco\n\nFirst call: guide with the topic \"usage\"."
+}

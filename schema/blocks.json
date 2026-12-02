@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:blocks",
+  "title": "L0: the blocks of a source",
+  "description": "The segmentation of one version of a source into blocks. Byte offsets of a block count from the start of the source.",
+  "type": "object",
+  "required": [
+    "schema",
+    "sha",
+    "blocks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "sha": {
+      "$ref": "urn:baroco:schema:common#/$defs/sha256",
+      "description": "The SHA-256 of the source bytes."
+    },
+    "blocks": {
+      "description": "The blocks, in source order. They do not overlap. A byte outside every block is whitespace.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": [
+        "kind",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "`para`, `heading`, `item` (list item), `quote` (paragraph of a block quotation) and `footnote` (footnote definition) hold text. `code` is a code block. `comment` is an HTML comment. `unsupported` is a construct that the segmenter does not read.",
+          "enum": [
+            "para",
+            "heading",
+            "item",
+            "quote",
+            "footnote",
+            "code",
+            "comment",
+            "unsupported"
+          ]
+        },
+        "start": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset",
+          "description": "The first byte of the block."
+        },
+        "end": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset",
+          "description": "The byte after the last byte of the block. The line end is not in the block."
+        },
+        "id": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId",
+          "description": "Only for a block that holds text."
+        },
+        "level": {
+          "description": "Only for a heading: 1 to 6.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "spans": {
+          "description": "Only for a block that holds text: the typed spans, in order of `start`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/span"
+          }
+        },
+        "what": {
+          "description": "Only for an unsupported block: the name of the construct.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "para",
+                  "heading",
+                  "item",
+                  "quote",
+                  "footnote"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "spans"
+            ]
+          },
+          "else": {
+            "properties": {
+              "id": false,
+              "spans": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "heading"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "level"
+            ]
+          },
+          "else": {
+            "properties": {
+              "level": false
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "unsupported"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "what"
+            ]
+          },
+          "else": {
+            "properties": {
+              "what": false
+            }
+          }
+        }
+      ]
+    },
+    "span": {
+      "description": "A typed span of a text block. Byte offsets count from the start of the block. `marker` is block markup, such as a heading mark or a list marker. `emph`, `strong` and `link` hold text between their delimiters. `code`, `cite` (citation), `note` (footnote reference), `math` and `comment` are opaque.",
+      "type": "object",
+      "required": [
+        "type",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "marker",
+            "emph",
+            "strong",
+            "link",
+            "code",
+            "cite",
+            "note",
+            "math",
+            "comment"
+          ]
+        },
+        "start": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset"
+        },
+        "end": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset"
+        },
+        "text_end": {
+          "$ref": "urn:baroco:schema:common#/$defs/offset",
+          "description": "Only for a link: the offset of the `]` that ends the link text."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "link"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "text_end"
+            ]
+          },
+          "else": {
+            "properties": {
+              "text_end": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

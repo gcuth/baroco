@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-topic",
+    "message": "There is no topic \"style\". The topics are: usage."
+  }
+}

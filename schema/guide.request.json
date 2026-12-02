@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:guide.request",
+  "title": "Request of guide",
+  "description": "With no topic, guide lists the topics. With a topic, guide gives the text of that topic.",
+  "type": "object",
+  "required": [
+    "schema"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "topic": {
+      "description": "The name of a topic. `null` is the same as no topic.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

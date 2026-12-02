@@ -1,0 +1,75 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "sha": "9b9f6aa0ad46a9c212055eb1bcbd25ddaf50833d5edb44ff8404943a2e1f2bed",
+  "tokens": [
+    {
+      "i": 0,
+      "form": "Every",
+      "start": 0,
+      "end": 5
+    },
+    {
+      "i": 1,
+      "form": "event",
+      "start": 6,
+      "end": 11
+    },
+    {
+      "i": 2,
+      "form": "has",
+      "start": 12,
+      "end": 15
+    },
+    {
+      "i": 3,
+      "form": "a",
+      "start": 16,
+      "end": 17
+    },
+    {
+      "i": 4,
+      "form": "cause",
+      "start": 18,
+      "end": 23
+    },
+    {
+      "i": 5,
+      "form": ".",
+      "start": 23,
+      "end": 24
+    }
+  ],
+  "words": [
+    {
+      "w": 0,
+      "tok": 0,
+      "form": "Every"
+    },
+    {
+      "w": 1,
+      "tok": 1,
+      "form": "event"
+    },
+    {
+      "w": 2,
+      "tok": 2,
+      "form": "has"
+    },
+    {
+      "w": 3,
+      "tok": 3,
+      "form": "a"
+    },
+    {
+      "w": 4,
+      "tok": 4,
+      "form": "cause"
+    },
+    {
+      "w": 5,
+      "tok": 5,
+      "form": "."
+    }
+  ]
+}

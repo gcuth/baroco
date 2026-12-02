@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:words",
+  "title": "L1: the tokens and words of a paragraph",
+  "description": "The tokenizer output for one paragraph. Byte offsets count from the start of the block.",
+  "type": "object",
+  "required": [
+    "schema",
+    "para",
+    "sha",
+    "tokens",
+    "words"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId"
+    },
+    "sha": {
+      "$ref": "urn:baroco:schema:common#/$defs/sha256",
+      "description": "The SHA-256 of the block text."
+    },
+    "tokens": {
+      "description": "The tokens, in text order. `i` counts from 0.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "i",
+          "form",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "i": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          },
+          "form": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "$ref": "urn:baroco:schema:common#/$defs/offset"
+          },
+          "end": {
+            "$ref": "urn:baroco:schema:common#/$defs/offset",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "words": {
+      "description": "The words, in text order. `w` counts from 0. A token is one word, or two words for a listed contraction.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "w",
+          "tok",
+          "form"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "w": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          },
+          "tok": {
+            "$ref": "urn:baroco:schema:common#/$defs/count",
+            "description": "The index of the token that holds the word."
+          },
+          "form": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

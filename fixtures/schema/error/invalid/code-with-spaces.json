@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "Bad JSON",
+    "message": "Send one JSON object."
+  }
+}

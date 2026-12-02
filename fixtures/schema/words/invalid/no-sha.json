@@ -1,0 +1,19 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "tokens": [
+    {
+      "i": 0,
+      "form": "So",
+      "start": 0,
+      "end": 2
+    }
+  ],
+  "words": [
+    {
+      "w": 0,
+      "tok": 0,
+      "form": "So"
+    }
+  ]
+}

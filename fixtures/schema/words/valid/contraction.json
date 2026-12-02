@@ -1,0 +1,58 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p12",
+  "sha": "d5ba7390ece12434c7a64c003a40704aba4a2dc524236cdfc0d5fbc9feaa08c4",
+  "tokens": [
+    {
+      "i": 0,
+      "form": "It",
+      "start": 0,
+      "end": 2
+    },
+    {
+      "i": 1,
+      "form": "doesn't",
+      "start": 3,
+      "end": 10
+    },
+    {
+      "i": 2,
+      "form": "follow",
+      "start": 11,
+      "end": 17
+    },
+    {
+      "i": 3,
+      "form": ".",
+      "start": 17,
+      "end": 18
+    }
+  ],
+  "words": [
+    {
+      "w": 0,
+      "tok": 0,
+      "form": "It"
+    },
+    {
+      "w": 1,
+      "tok": 1,
+      "form": "does"
+    },
+    {
+      "w": 2,
+      "tok": 1,
+      "form": "n't"
+    },
+    {
+      "w": 3,
+      "tok": 2,
+      "form": "follow"
+    },
+    {
+      "w": 4,
+      "tok": 3,
+      "form": "."
+    }
+  ]
+}

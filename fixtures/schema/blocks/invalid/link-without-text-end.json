@@ -1,0 +1,19 @@
+{
+  "schema": "baroco/0.1",
+  "sha": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+  "blocks": [
+    {
+      "kind": "para",
+      "id": "p01",
+      "start": 0,
+      "end": 9,
+      "spans": [
+        {
+          "type": "link",
+          "start": 0,
+          "end": 9
+        }
+      ]
+    }
+  ]
+}

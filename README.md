@@ -54,6 +54,18 @@ echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage 
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
+## Wire formats
+
+`schema/` holds one JSON Schema file for each wire format. `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid` hold examples; a test checks that each schema accepts the first set and rejects the second.
+
+| Schema | Format |
+|---|---|
+| `common` | definitions that the other files use |
+| `error` | the response to a rejected request |
+| `guide.request`, `guide.response` | the subcommand `guide` |
+| `blocks` | layer L0: the blocks of a source and their typed spans |
+| `words` | layer L1: the tokens and words of one paragraph |
+
 ## Checks
 
 ```sh

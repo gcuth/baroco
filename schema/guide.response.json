@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:guide.response",
+  "title": "Response of guide",
+  "description": "The list of topics, or the text of one topic.",
+  "oneOf": [
+    {
+      "title": "The list of topics",
+      "type": "object",
+      "required": [
+        "schema",
+        "topics",
+        "first_call",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "description": "The name that a request uses.",
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "description": "The first line of the text of the topic.",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "first_call": {
+          "description": "The call that a session makes first.",
+          "type": "object",
+          "required": [
+            "tool",
+            "arguments"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "minLength": 1
+            },
+            "arguments": {
+              "type": "object"
+            }
+          }
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "The text of one topic",
+      "type": "object",
+      "required": [
+        "schema",
+        "topic",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "description": "The text of the topic, in Markdown.",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "baroco/0.1",
+  "sha": "027dac0632b6a8ee3872c3e0e2091c695cef630df486471bb91f2ef2bba6db5e",
+  "blocks": [
+    {
+      "kind": "heading",
+      "id": "p01",
+      "start": 0,
+      "end": 11,
+      "level": 1,
+      "spans": [
+        {
+          "type": "marker",
+          "start": 0,
+          "end": 2
+        }
+      ]
+    },
+    {
+      "kind": "para",
+      "id": "p02",
+      "start": 13,
+      "end": 58,
+      "spans": [
+        {
+          "type": "emph",
+          "start": 6,
+          "end": 13
+        },
+        {
+          "type": "cite",
+          "start": 26,
+          "end": 44
+        }
+      ]
+    },
+    {
+      "kind": "code",
+      "start": 60,
+      "end": 72
+    },
+    {
+      "kind": "unsupported",
+      "start": 74,
+      "end": 83,
+      "what": "table"
+    }
+  ]
+}

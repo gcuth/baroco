@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "bad-json",
+    "message": "Send one JSON object."
+  }
+}
