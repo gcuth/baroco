@@ -90,7 +90,7 @@ def worked : String :=
    (27, 28, "Which relation does \"Therefore\" signal, and between which units?")]
 
 -- Each kind has its question. The question of a trigger quotes the words of the text.
-#guard Kind.all.map (question · "so") =
+#guard Kind.all.map (question · (.trigger "so") "so") =
   ["What does this sentence say, with what force, and who says it?",
    "What does \"so\" refer to?",
    "Which relation does \"so\" signal, and between which units?",
@@ -100,6 +100,10 @@ def worked : String :=
    "Is this a real question, and where does the text answer it?",
    "What does \"so\" promise, and where does the text deliver it?",
    "What does \"so\" point at?"]
+-- The question of a unit is for a sentence, or for a clause with the head that it quotes.
+#guard [Origin.sentence, .clause].map (question .unit · "caused") =
+  ["What does this sentence say, with what force, and who says it?",
+   "What does the clause with the head \"caused\" say, with what force, and who says it?"]
 
 /-! ## Sentences -/
 
@@ -168,15 +172,22 @@ def worked : String :=
 
 /-! ## Narrow triggers and the syntax annotation -/
 
-/-- The document of a text of one sentence where the reader `s1` gave the words the parts of
-speech `tags`. The second word is the root. -/
-def tagged (text : String) (tags : List Upos) : Doc :=
+/-- The document of a text of one paragraph where the reader `s1` gave each word a part of
+speech, a head and a relation. The words are one sentence. -/
+def parsed (text : String) (rows : List (Upos × Option Nat × Relation)) : Doc :=
   let blocks := segment text.toList
   Doc.of blocks lexicon <| blocks.map fun block =>
-    (block.id, { reader := "s1", rows := (block.words.zip tags).map fun (word, upos) =>
+    let typed : List Row := (block.words.zip rows).map fun (word, upos, head, relation) =>
       { word := word.index, sentence := 0, form := word.form, lemma := word.form, upos
-        features := [], head := if word.index == 1 then none else some 1
-        relation := if word.index == 1 then .root else .dep } })
+        features := [], head, relation }
+    (block.id, { reader := "s1", rows := typed })
+
+/-- The document of a text of one sentence where the reader `s1` gave the words the parts of
+speech `tags`. The second word is the root, and each other word is its dependent with the
+relation `dep`. So the second word is the one head of a clause, if it is a verb. -/
+def tagged (text : String) (tags : List Upos) : Doc :=
+  parsed text <| tags.zipIdx.map fun (upos, word) =>
+    (upos, if word == 1 then none else some 1, if word == 1 then .root else .dep)
 
 /-- The ids of the obligations of a document, and the triggers of its silent places. -/
 def both (document : Doc) : List String × List String :=
@@ -185,16 +196,107 @@ def both (document : Doc) : List String × List String :=
 -- A narrow trigger raises an obligation where the row of its word has one of its parts of
 -- speech. Each other place of the form is in the list of the silent places.
 #guard both (tagged "We know that one holds." [.pron, .verb, .sconj, .pron, .verb, .punct]) =
-  (["O:p01:UNIT:0", "O:p01:REF:3"], ["that"])
+  (["O:p01:UNIT:0", "O:p01:UNIT:1", "O:p01:REF:3"], ["that"])
 #guard both (tagged "We know that one holds." [.pron, .verb, .pron, .num, .verb, .punct]) =
-  (["O:p01:UNIT:0", "O:p01:REF:2"], ["one"])
+  (["O:p01:UNIT:0", "O:p01:UNIT:1", "O:p01:REF:2"], ["one"])
 #guard both (doc "We know that one holds.") = (["O:p01:UNIT:0"], ["that", "one"])
 -- The connective `before` is narrow: it raises a relation as a conjunction, and nothing as
 -- a preposition.
 #guard both (tagged "We left before it ended." [.pron, .verb, .sconj, .pron, .verb, .punct]) =
-  (["O:p01:UNIT:0", "O:p01:CONN:2", "O:p01:REF:3"], [])
+  (["O:p01:UNIT:0", "O:p01:UNIT:1", "O:p01:CONN:2", "O:p01:REF:3"], [])
 #guard both (tagged "We left before it." [.pron, .verb, .adp, .pron, .punct]) =
-  (["O:p01:UNIT:0", "O:p01:REF:3"], ["before"])
+  (["O:p01:UNIT:0", "O:p01:UNIT:1", "O:p01:REF:3"], ["before"])
+
+/-! ## Clauses -/
+
+/-- The units of a document: the first word, the word after the last word, and what raised
+each. -/
+def units (document : Doc) : List (Nat × Nat × String) :=
+  ((gen document).obligations.filter (·.kind == .unit)).map fun obligation =>
+    (obligation.span.start, obligation.span.stop, obligation.origin.name)
+
+/-- The third sentence of the worked example, with its tree: the clause of `caused` is an
+adverbial clause of the clause of `existed`, and `before` is a preposition. -/
+def conditional : Doc :=
+  parsed "If something caused every event, it existed before anything else."
+    [(.sconj, some 2, .mark), (.pron, some 2, .nsubj), (.verb, some 7, .advcl),
+     (.det, some 4, .det), (.noun, some 2, .obj), (.punct, some 2, .punct),
+     (.pron, some 7, .nsubj), (.verb, none, .root), (.adp, some 9, Relation.case),
+     (.pron, some 7, .obl), (.adv, some 9, .advmod), (.punct, some 7, .punct)]
+
+-- With a syntax annotation in force, the head of each clause raises a unit at its word. The
+-- sentence raises its unit as before.
+#guard ids conditional =
+  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:UNIT:2", "O:p01:REF:6", "O:p01:UNIT:7"]
+#guard units conditional = [(0, 12, "sentence"), (2, 3, "clause"), (7, 8, "clause")]
+#guard silent conditional = [("CONN", 8, "before")]
+#guard (ofKind .unit conditional).map (·.2.2) =
+  ["What does this sentence say, with what force, and who says it?",
+   "What does the clause with the head \"caused\" say, with what force, and who says it?",
+   "What does the clause with the head \"existed\" say, with what force, and who says it?"]
+
+/-- A sentence whose first word is the head of a clause. -/
+def recalled : Doc :=
+  parsed "Recall that it holds."
+    [(.verb, none, .root), (.sconj, some 3, .mark), (.pron, some 3, .nsubj),
+     (.verb, some 0, .ccomp), (.punct, some 0, .punct)]
+
+-- The first word of a sentence can be the head of a clause. The word then has one unit: the
+-- unit of the clause, which asks more than the unit of the sentence.
+#guard ids recalled = ["O:p01:UNIT:0", "O:p01:REF:2", "O:p01:UNIT:3"]
+#guard units recalled = [(0, 1, "clause"), (3, 4, "clause")]
+#guard units recalled.plain = [(0, 5, "sentence")]
+
+/-- A sentence with no verb and no copula. -/
+def fragment : Doc :=
+  parsed "A fine point."
+    [(.det, some 2, .det), (.adj, some 2, .amod), (.noun, none, .root), (.punct, some 2, .punct)]
+
+/-- A sentence whose predicate is an adjective with a copula. -/
+def copular : Doc :=
+  parsed "The point is clear."
+    [(.det, some 1, .det), (.noun, some 3, .nsubj), (.aux, some 3, .cop), (.adj, none, .root),
+     (.punct, some 3, .punct)]
+
+-- A sentence with no clause has the unit of the sentence only. A word with a copula is the
+-- head of a clause, and the copula is not.
+#guard units fragment = [(0, 4, "sentence")]
+#guard units copular = [(0, 5, "sentence"), (3, 4, "clause")]
+
+/-- Two provisional sentences that the annotation gives as one sentence. -/
+def joined : Doc :=
+  parsed "It follows. So what?"
+    [(.pron, some 1, .nsubj), (.verb, none, .root), (.punct, some 1, .punct),
+     (.adv, some 4, .advmod), (.pron, some 1, .parataxis), (.punct, some 1, .punct)]
+
+-- The sentences of a paragraph with a syntax annotation in force are those of the
+-- annotation: the unit and the question of a sentence are at its first word.
+#guard ids joined =
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:QUEST:0", "O:p01:UNIT:1", "O:p01:CONN:3"]
+#guard ids joined.plain =
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3"]
+
+/-! ## An annotation removes no question of a trigger (principle P2) -/
+
+/-- The documents with a syntax annotation of these tests. -/
+def annotated : List Doc :=
+  [conditional, recalled, fragment, copular, joined,
+   tagged "We know that one holds." [.pron, .verb, .sconj, .pron, .verb, .punct],
+   tagged "We left before it." [.pron, .verb, .adp, .pron, .punct]]
+
+-- Each obligation that a trigger raises without the annotation is there with the annotation.
+#guard annotated.all fun document =>
+  ((gen document.plain).obligations.filter (·.origin.triggerText.isSome)).all
+    ((gen document).obligations.contains ·)
+-- An annotation makes no silent place: each silent place is there without the annotation.
+#guard annotated.all fun document =>
+  (gen document).silent.all ((gen document.plain).silent.contains ·)
+-- An annotation that keeps the sentences keeps the id of each obligation.
+#guard (annotated.filter fun document =>
+    document.paras.map (·.sentences) == document.plain.paras.map (·.sentences)).length = 6
+#guard (annotated.filter fun document =>
+    document.paras.map (·.sentences) == document.plain.paras.map (·.sentences)).all
+  fun document => (ids document.plain).all ((ids document).contains ·)
 
 /-! ## The number of silent places -/
 
@@ -207,6 +309,10 @@ def both (document : Doc) : List String × List String :=
 
 example : ids (doc "It follows. So what?") =
     ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3"] := by
+  decide +kernel
+
+example : (ids recalled, silent recalled) =
+    (["O:p01:UNIT:0", "O:p01:REF:2", "O:p01:UNIT:3"], [("REF", 1, "that")]) := by
   decide +kernel
 
 end BarocoTest.Oblig.Gen

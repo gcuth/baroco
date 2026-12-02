@@ -12,6 +12,13 @@ in a question mark raises one of the kind `QUEST` too. The sentences of a
 paragraph with a syntax annotation in force are those of the annotation. Each
 other paragraph has its provisional sentences.
 
+In a paragraph with a syntax annotation in force, the head of each clause
+raises an obligation of the kind `UNIT` at its word. A reading answers it
+with a unit that has the word: the unit of the clause, or the unit of a clause
+that the clause is a part of. The unit of a sentence is at the first word of
+the sentence. If this word is the head of a clause, the word has one unit,
+that of the clause: a unit with the head is a unit of the sentence too.
+
 A trigger of the lexicon raises an obligation of its kind at each place where
 its forms match the words. At a word, the trigger with the most forms wins,
 and no trigger of the kind starts inside the words of a match. The kinds do
@@ -53,11 +60,16 @@ structure Raised where
   deriving DecidableEq, Repr
 
 /-- The question of an obligation of a kind, as text for a reader (the specification,
-section 8.2). A sentence raises the kinds `UNIT` and `QUEST`. A trigger raises each other
-kind, and `quote` is the words of the text that the trigger matches. -/
-def question (kind : Kind) (quote : String) : String :=
+section 8.2). `quote` is the words of the text that raise the obligation. A sentence raises
+the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
+raises the kind `UNIT` too. A trigger raises each other kind. -/
+def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
-  | .unit => "What does this sentence say, with what force, and who says it?"
+  | .unit =>
+    match origin with
+    | .clause =>
+      s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
+    | .sentence | .trigger _ => "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
   | .conn => s!"Which relation does \"{quote}\" signal, and between which units?"
@@ -68,16 +80,25 @@ def question (kind : Kind) (quote : String) : String :=
   | .prom => s!"What does \"{quote}\" promise, and where does the text deliver it?"
   | .back => s!"What does \"{quote}\" point at?"
 
-/-- The obligations that the sentences of a paragraph raise: a unit for each sentence with a
-word, and a question for each such sentence that ends in a question mark. -/
+/-- The obligation of a kind at some words of a paragraph, with its question. -/
+private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
+  let quote := ((para.block.quote span).map String.ofList).getD ""
+  { kind, para := para.block.id, span, origin, question := question kind origin quote }
+
+/-- The obligations that the sentences and the clauses of a paragraph raise. A sentence with
+a word raises a unit, and a question if it ends in a question mark. In a paragraph with a
+syntax annotation in force, the head of each clause raises a unit at its word. The sentence
+then raises no unit if its first word is such a head. -/
 private def ofSentences (para : Para) : List Obligation :=
-  para.sentenceWords.flatMap fun sentence =>
+  let heads := ((para.parse.map fun parse => Syntax.clauseHeads parse.rows).getD []).map (·.word)
+  let ofSentence (sentence : Sentence) : List Obligation :=
     if sentence.length == 0 then []
     else
-      let raised (kind : Kind) : Obligation :=
-        { kind, para := para.block.id, span := sentence.span, question := question kind ""
-          origin := .sentence }
-      raised .unit :: (if sentence.isQuestion then [raised .quest] else [])
+      (if heads.contains sentence.span.start then []
+       else [raise para .unit .sentence sentence.span]) ++
+      (if sentence.isQuestion then [raise para .quest .sentence sentence.span] else [])
+  para.sentenceWords.flatMap ofSentence ++
+    heads.map fun head => raise para .unit .clause ⟨head, head + 1⟩
 
 /-- The matches of the triggers of the kind `kind` in some words of a paragraph: each match
 has its trigger and its words. `skip` is the number of words at the start that are inside
@@ -98,10 +119,8 @@ paragraph. -/
 private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : Raised :=
   (occurrences triggers kind 0 para.words).foldl (init := {}) fun raised (trigger, span) =>
     if trigger.raises (para.rowOf span.start) then
-      let quote := ((para.block.quote span).map String.ofList).getD trigger.text
       { raised with obligations := raised.obligations ++
-          [{ kind, para := para.block.id, span, question := question kind quote
-             origin := .trigger trigger.text }] }
+          [raise para kind (.trigger trigger.text) span] }
     else
       { raised with silent := raised.silent ++
           [{ kind, para := para.block.id, span, trigger := trigger.text }] }
