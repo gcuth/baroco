@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build cuts a draft into paragraphs and words, and checks the first style rules. Each result of `style_check` lists the rules. The other checks are not available yet.
+This build has the checks that need no annotation: it cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Each result of `style_check` lists the rules. The checks that need a syntax annotation or a reading are not available yet.
 
 ## Order of calls
 

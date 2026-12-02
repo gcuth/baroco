@@ -6,8 +6,8 @@ import Baroco.Wire.Style
 A report gives every current finding of a version of a document, in text
 order: for each paragraph its findings, then the findings about the document
 as a whole. The closing sections say which checks ran and which did not, and
-list the waivers and the lexicon overrides, so that a reader sees what the
-report does not cover.
+list the waivers, the lexicon overrides and the registers of the words, so
+that a reader sees what the report does not cover.
 
 The Markdown form is plain: no emphasis, one list item for each finding.
 -/

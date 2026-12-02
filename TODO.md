@@ -169,7 +169,7 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 - [x] **M1.62** (v0.45.0) `lexicon`, operation `audit`: the words of a document that are not in the list of common words and have no register (§10.1, §12.3).
 - [x] **M1.63** (v0.46.0) `lexicon`, operation `put`: decisions about words in `.baroco/lexicon/local.json`, with the reader that decided (§10.1).
 - [x] **M1.64** (v0.47.0) The report names the words of the document with a register, and who decided each one (§10.1).
-- [ ] **M1.65** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [x] **M1.65** (v0.47.1) Performance and acceptance (`mcp/tests/test_acceptance.py`): `doc_open` at T0 on 5,000 words in under 2 seconds (measured: 0.45 seconds through the tool); the worked example gives a report; one session uses each M1 tool; `README.md` and `kit/usage.md` describe every M1 tool. The reports of three drafts of the owner and the precision of the lexical rules are owner actions.
 
 ## M2 Syntax and structural style (T1)
 

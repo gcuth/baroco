@@ -5,8 +5,8 @@ import Baroco.Wire.Lexicon
 # The JSON form of a report
 
 The JSON form has the same content as the Markdown form: every shown finding
-by paragraph, the findings about the document, the checks, the waivers and the
-lexicon overrides.
+by paragraph, the findings about the document, the checks, the waivers, the
+lexicon overrides and the registers of the words.
 -/
 
 namespace Baroco.Wire

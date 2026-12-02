@@ -6,7 +6,11 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words and the Markdown structure, `finding_set` records a decision about a finding, `report` gives every finding with its decision, and `doc_revise` makes the next version of a document from a revised text. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
+Milestones M0 (skeleton) and M1 (words and lexical style) are complete. This build has tier T0, which needs no annotation by a model: `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
+
+The next milestone is M2 (syntax and structural style). `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+
+`doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about half a second; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of the milestone.
 
 ## Layout
 
