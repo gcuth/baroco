@@ -465,6 +465,14 @@ structure Place where
   span : Span
   deriving DecidableEq, Repr
 
+/-- Does the place `first` start before the place `second` in the order of the text? `order`
+has the paragraphs of the document in the order of the text. A place of no paragraph of the
+document starts before nothing. -/
+def Place.startsBefore (order : List ParaId) (first second : Place) : Bool :=
+  match order.idxOf? first.para, order.idxOf? second.para with
+  | some a, some b => a < b || (a == b && first.span.start < second.span.start)
+  | _, _ => false
+
 /-- Is the span `first` before the span `second` in text order: by the first word, then by
 the word after the last word? -/
 def Span.isBefore (first second : Span) : Bool :=

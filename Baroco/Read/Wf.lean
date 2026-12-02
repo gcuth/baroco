@@ -148,14 +148,6 @@ private def spanFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Li
 
 /-! ## Contexts -/
 
-/-- Does the place `first` start before the place `second` in the order of the text? `order`
-has the paragraphs of the document in the order of the text. A place of no paragraph of the
-document starts before nothing. -/
-private def startsBefore (order : List ParaId) (first second : Place) : Bool :=
-  match order.idxOf? first.para, order.idxOf? second.para with
-  | some a, some b => a < b || (a == b && first.span.start < second.span.start)
-  | _, _ => false
-
 /-- The findings of `READ-WF-CTX`: a unit whose context is a unit that is no supposition, or
 a supposition that does not start before the unit. A supposition opens a context for the
 units after it, so the contexts are a tree. -/
@@ -173,7 +165,7 @@ private def ctxFindings (blocks : List Block) (sizes : List (ParaId × Nat)) (re
           if opener.force != .suppose then
             some (s!"has the force \"{opener.force.name}\". Only a unit with the force " ++
                   s!"\"{Force.suppose.name}\" opens a context.")
-          else if startsBefore order opener.place unit.place then none
+          else if opener.place.startsBefore order unit.place then none
           else
             some ("does not start before it. A supposition opens a context for the units " ++
                   "after it.")

@@ -16,6 +16,7 @@ import Baroco.Doc
 import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
 import Baroco.Lexicon.Trigger
+import Baroco.Oblig.Discharge
 import Baroco.Oblig.Gen
 import Baroco.Oblig.Kind
 import Baroco.Read.Answer
