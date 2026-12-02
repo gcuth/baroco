@@ -3,7 +3,6 @@
   "at": "2026-12-02T10:33:07.123Z",
   "tool": "guide",
   "seconds": 0.012,
-  "outcome": "rejected",
-  "code": "unknown-topic",
-  "message": "The topics are: usage."
+  "outcome": "error",
+  "message": "There is no topic \"style\". The topics are: usage."
 }

@@ -18,8 +18,8 @@ HOME_VARIABLE = "BAROCO_HOME"
 DIRECTORY = ".baroco"
 """The name of the workspace directory when `BAROCO_HOME` is not set."""
 
-Outcome: TypeAlias = Literal["result", "rejected", "failed"]
-"""How a tool call ended: with a result, with a rejected input, or with a fault of the tool."""
+Outcome: TypeAlias = Literal["result", "error"]
+"""How a tool call ended."""
 
 
 def workspace_root(environ: Mapping[str, str], start: Path) -> Path:
@@ -32,20 +32,13 @@ def workspace_root(environ: Mapping[str, str], start: Path) -> Path:
     return start / home if home else start / DIRECTORY
 
 
-def call_record(  # noqa: PLR0913 - one argument for each field of the record
-    *,
-    tool: str,
-    at: datetime,
-    seconds: float,
-    outcome: Outcome,
-    code: str | None = None,
-    message: str | None = None,
+def call_record(
+    *, tool: str, at: datetime, seconds: float, outcome: Outcome, message: str | None = None
 ) -> dict[str, JSON]:
     """Return the record of one tool call for the call log.
 
     `at` is the time at which the call ended; it must have a time zone.
-    `seconds` is the duration. A rejected call has a `code` and a `message`;
-    a failed call has a `message`.
+    `seconds` is the duration. An error has a `message`: the text of the error.
     """
     stamp = at.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     record: dict[str, JSON] = {
@@ -55,8 +48,6 @@ def call_record(  # noqa: PLR0913 - one argument for each field of the record
         "seconds": round(seconds, 3),
         "outcome": outcome,
     }
-    if code is not None:
-        record["code"] = code
     if message is not None:
         record["message"] = message
     return record

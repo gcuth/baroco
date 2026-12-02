@@ -60,7 +60,7 @@ Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 - [x] **M0.8** (v0.3.2) JSON Schema files in `schema/`: common definitions, error, `guide`, L0 blocks, L1 words (§7.1, §7.2). A test validates each schema file and its valid and invalid examples.
 - [x] **M0.9** (v0.3.3) `procs.py`. Run a child in its own process group with a timeout; kill the group on timeout or cancellation (§6.6). Tests use stub binaries.
 - [x] **M0.10** (v0.3.4) `store.py`, first part. Workspace root (`.baroco/` or `BAROCO_HOME`), `log/calls.jsonl` with duration (§14).
-- [ ] **M0.11** `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
+- [x] **M0.11** (v0.4.0) `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
 - [ ] **M0.12** Golden test runner. `pytest` runs each `fixtures/golden/<subcommand>/<case>` through the binary and validates requests and responses against `schema/`.
 - [ ] **M0.13** CI and documents. `.github/workflows/ci.yml` calls `scripts/ci.sh`; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
 

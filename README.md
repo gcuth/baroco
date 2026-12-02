@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-The project is at milestone M0 (skeleton). The executable has one subcommand, `guide`. No check is available yet.
+The project is at milestone M0 (skeleton). The executable and the MCP server have one tool, `guide`. No check is available yet.
 
 ## Layout
 
@@ -17,7 +17,7 @@ The project is at milestone M0 (skeleton). The executable has one subcommand, `g
 | `Baroco/Wire/` | the JSON and text formats, and the command line |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
-| `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `procs.py` runs child processes, `store.py` keeps the workspace |
+| `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves |
 | `schema/` | a JSON Schema file for each wire format |
@@ -70,11 +70,31 @@ echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage 
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
+## MCP server
+
+`baroco-mcp` is an MCP server on standard input and standard output (protocol revision 2026-07-28). Each tool is one subcommand of `baroco` with the same name. The server starts the executable `.lake/build/bin/baroco` of this repository once for each call, so run `lake build` first.
+
+To register the server with a client, give the client this command and, if necessary, the workspace directory:
+
+```json
+{
+  "mcpServers": {
+    "baroco": {
+      "command": "uv",
+      "args": ["run", "--project", "/path/to/baroco/mcp", "baroco-mcp"],
+      "env": {"BAROCO_HOME": "/path/to/workspace"}
+    }
+  }
+}
+```
+
+A tool result has a text for the reader and the whole response of the subcommand as structured content. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+
 ## Workspace
 
 The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.
 
-`log/calls.jsonl` in the workspace gets one record for each tool call: the time, the tool, the duration and the outcome.
+`log/calls.jsonl` in the workspace gets one record for each tool call: the time, the tool, the duration, the outcome and, for an error, the text of the error.
 
 ## Wire formats
 

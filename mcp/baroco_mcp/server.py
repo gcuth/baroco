@@ -1,0 +1,136 @@
+"""The MCP server of baroco.
+
+Each tool is one subcommand of the `baroco` executable, with the same name.
+The server sends one request to the subcommand and returns its response: the
+field `text` for the reader, and the whole response as structured content.
+An error of the tool carries the text that says how to correct the input.
+"""
+
+import os
+import time
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any
+
+from mcp.server import MCPServer
+from mcp.server.context import CallNext, HandlerResult, ServerMiddleware, ServerRequestContext
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import CallToolResult, TextContent
+
+from baroco_mcp import JSON, procs, store
+
+REPO = Path(__file__).resolve().parents[2]
+"""The root of the repository. The executable and the Lean library are in it."""
+
+TOOLS = ("guide",)
+"""The tools, in the order of the tool list. The order is fixed."""
+
+CALL_SECONDS = 60.0
+"""The time limit for one call of the executable."""
+
+INSTRUCTIONS = (
+    "baroco checks a draft of argumentative prose and reports findings that point at exact "
+    "words. Call the tool `guide` first: it lists the topics and the recommended first call."
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    """Where the server finds the executable and keeps its files."""
+
+    binary: Path
+    """The `baroco` executable."""
+    workspace: Path
+    """The workspace directory."""
+
+
+def settings(environ: Mapping[str, str], start: Path) -> Settings:
+    """Return the settings for a server that starts in the directory `start`."""
+    return Settings(
+        binary=REPO / ".lake" / "build" / "bin" / "baroco",
+        workspace=store.workspace_root(environ, start),
+    )
+
+
+async def ask(binary: Path, subcommand: str, arguments: Mapping[str, JSON]) -> CallToolResult:
+    """Send the arguments that are not `None` to a subcommand and return its response.
+
+    Raises:
+        ToolError: The subcommand rejected the request, or the executable has a fault.
+
+    """
+    request = {name: value for name, value in arguments.items() if value is not None}
+    try:
+        response = await procs.call(binary, subcommand, request, timeout=CALL_SECONDS)
+    except (procs.Rejected, procs.Failed) as error:
+        raise ToolError(str(error)) from error
+    text = TextContent(type="text", text=str(response.get("text", "")))
+    return CallToolResult(content=[text], structured_content=response)
+
+
+def error_text(result: HandlerResult) -> str | None:
+    """Return the text of a tool result that is an error, and `None` for each other result."""
+    wire: Mapping[str, Any] = result if isinstance(result, Mapping) else {}
+    if not wire.get("isError"):
+        return None
+    return "\n".join(str(block.get("text", "")) for block in wire.get("content", []))
+
+
+def call_logger(workspace: Path) -> ServerMiddleware[Any]:
+    """Return a middleware that appends each tool call to the call log of `workspace`."""
+
+    async def log_tool_call(
+        ctx: ServerRequestContext[Any, Any], call_next: CallNext
+    ) -> HandlerResult:
+        if ctx.method != "tools/call":
+            return await call_next(ctx)
+        started = time.monotonic()
+        result = await call_next(ctx)
+        message = error_text(result)
+        record = store.call_record(
+            tool=str((ctx.params or {}).get("name")),
+            at=datetime.now(UTC),
+            seconds=time.monotonic() - started,
+            outcome="result" if message is None else "error",
+            message=message,
+        )
+        store.log_call(workspace, record)
+        return result
+
+    return log_tool_call
+
+
+def build_server(binary: Path, workspace: Path) -> MCPServer:
+    """Return the server for the executable `binary` and the workspace directory `workspace`."""
+    server = MCPServer(
+        name="baroco",
+        version=version("baroco-mcp"),
+        instructions=INSTRUCTIONS,
+        middleware=[call_logger(workspace)],
+    )
+
+    async def guide(topic: str | None = None) -> CallToolResult:
+        """Give the usage text and the protocol texts of baroco.
+
+        With no topic, the result lists the topics and the recommended first
+        call. With a topic, the result is the text of that topic.
+
+        Args:
+            topic: The name of a topic, for example `usage`.
+
+        """
+        return await ask(binary, "guide", {"topic": topic})
+
+    tools = {"guide": guide}
+    for name in TOOLS:
+        server.add_tool(tools[name])
+    return server
+
+
+def main() -> None:
+    """Run the server on standard input and standard output."""
+    chosen = settings(os.environ, Path.cwd())
+    build_server(chosen.binary, chosen.workspace).run("stdio")

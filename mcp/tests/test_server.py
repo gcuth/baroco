@@ -1,0 +1,185 @@
+"""The MCP server: its tools, its results, its errors and its call log."""
+
+import json
+import stat
+import sys
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+from mcp import Client
+from mcp.types import CallToolResult, TextContent
+
+from baroco_mcp import JSON, server, store
+from tests.schemas import faults, load_schemas
+
+pytestmark = pytest.mark.anyio
+
+REPO = Path(__file__).resolve().parents[2]
+SCHEMAS = load_schemas(REPO / "schema")
+
+Stub = Callable[[str], Path]
+
+# A stand-in for `baroco` that gives its subcommand and its request back.
+ECHO = """
+import json, sys
+request = json.load(sys.stdin)
+text = f"{sys.argv[1]}: {json.dumps(request, sort_keys=True)}"
+print(json.dumps({"schema": "baroco/0.1", "text": text, "request": request}))
+"""
+
+# A stand-in for `baroco` that rejects each request.
+REJECT = """
+import json
+error = {"code": "unknown-topic", "message": "The topics are: usage."}
+print(json.dumps({"schema": "baroco/0.1", "error": error}))
+raise SystemExit(2)
+"""
+
+
+@pytest.fixture
+def stub(tmp_path: Path) -> Stub:
+    """Return a function that writes an executable Python script and returns its path."""
+
+    def make(code: str) -> Path:
+        path = tmp_path / "baroco-stub"
+        path.write_text(f"#!{sys.executable}\n{code}", encoding="utf-8")
+        path.chmod(path.stat().st_mode | stat.S_IXUSR)
+        return path
+
+    return make
+
+
+@pytest.fixture
+def workspace(tmp_path: Path) -> Path:
+    """Return the workspace directory of a test."""
+    return tmp_path / ".baroco"
+
+
+def text_of(result: CallToolResult) -> str:
+    """Return the text of a tool result that has one text block."""
+    (block,) = result.content
+    assert isinstance(block, TextContent)
+    return block.text
+
+
+def call_log(workspace: Path) -> list[dict[str, JSON]]:
+    """Return the records of the call log."""
+    lines = (workspace / "log" / "calls.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines]
+
+
+# ---------------------------------------------------------------- tools
+
+
+async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Path) -> None:
+    """The tool list is the list of `server.TOOLS`, and each tool says what it does."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        tools = (await client.list_tools()).tools
+    assert [tool.name for tool in tools] == list(server.TOOLS) == ["guide"]
+    for tool in tools:
+        assert tool.description
+        assert tool.input_schema["type"] == "object"
+
+
+async def test_guide_takes_an_optional_topic(stub: Stub, workspace: Path) -> None:
+    """The input of `guide` is one optional string."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        (guide,) = (await client.list_tools()).tools
+    assert list(guide.input_schema["properties"]) == ["topic"]
+    assert "required" not in guide.input_schema
+
+
+async def test_tool_result_has_the_text_and_the_response(stub: Stub, workspace: Path) -> None:
+    """A result has the text for the reader and the whole response as structured content."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        result = await client.call_tool("guide", {"topic": "usage"})
+    request = {"schema": "baroco/0.1", "topic": "usage"}
+    assert not result.is_error
+    assert text_of(result) == f"guide: {json.dumps(request, sort_keys=True)}"
+    assert result.structured_content == {
+        "schema": "baroco/0.1",
+        "text": text_of(result),
+        "request": request,
+    }
+
+
+async def test_an_argument_that_is_not_given_is_not_sent(stub: Stub, workspace: Path) -> None:
+    """A request has no field for an optional argument that the caller left out."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        result = await client.call_tool("guide", {})
+    assert result.structured_content["request"] == {"schema": "baroco/0.1"}
+
+
+# ---------------------------------------------------------------- errors
+
+
+async def test_a_rejected_request_is_a_tool_error_with_the_correction(
+    stub: Stub, workspace: Path
+) -> None:
+    """The error text of the tool is the correction that `baroco` gave."""
+    async with Client(server.build_server(stub(REJECT), workspace)) as client:
+        result = await client.call_tool("guide", {"topic": "style"})
+    assert result.is_error
+    assert text_of(result).endswith("The topics are: usage.")
+
+
+async def test_a_fault_of_the_executable_is_a_tool_error(tmp_path: Path, workspace: Path) -> None:
+    """A missing executable gives an error that says what to do."""
+    async with Client(server.build_server(tmp_path / "missing", workspace)) as client:
+        result = await client.call_tool("guide", {})
+    assert result.is_error
+    assert "lake build" in text_of(result)
+
+
+async def test_an_argument_of_the_wrong_type_is_a_tool_error(stub: Stub, workspace: Path) -> None:
+    """The server rejects an argument that does not fit the input schema."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        result = await client.call_tool("guide", {"topic": ["usage"]})
+    assert result.is_error
+    assert "topic" in text_of(result)
+
+
+# ---------------------------------------------------------------- call log
+
+
+async def test_each_call_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
+    """A result and an error each give one record with the tool and the duration."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        await client.call_tool("guide", {})
+        await client.call_tool("guide", {"topic": ["usage"]})
+        await client.list_tools()
+    first, second = call_log(workspace)
+    assert (first["tool"], first["outcome"]) == ("guide", "result")
+    assert (second["tool"], second["outcome"]) == ("guide", "error")
+    assert "topic" in str(second["message"])
+    for record in (first, second):
+        assert faults(SCHEMAS, "call", record) == []
+
+
+async def test_a_rejected_request_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
+    """The record of an error has the text that the caller saw."""
+    async with Client(server.build_server(stub(REJECT), workspace)) as client:
+        result = await client.call_tool("guide", {"topic": "style"})
+    (record,) = call_log(workspace)
+    assert record["outcome"] == "error"
+    assert record["message"] == text_of(result)
+
+
+async def test_a_call_of_an_unknown_tool_is_in_the_call_log(stub: Stub, workspace: Path) -> None:
+    """A call of a tool that does not exist is an error, and the log names the tool."""
+    async with Client(server.build_server(stub(ECHO), workspace)) as client:
+        result = await client.call_tool("no_such_tool", {})
+    assert result.is_error
+    (record,) = call_log(workspace)
+    assert (record["tool"], record["outcome"]) == ("no_such_tool", "error")
+
+
+# ---------------------------------------------------------------- settings
+
+
+def test_settings_come_from_the_environment_and_the_start_directory(tmp_path: Path) -> None:
+    """The executable is in the repository; the workspace follows `store.workspace_root`."""
+    settings = server.settings({"BAROCO_HOME": "work"}, tmp_path)
+    assert settings.binary == REPO / ".lake" / "build" / "bin" / "baroco"
+    assert settings.workspace == store.workspace_root({"BAROCO_HOME": "work"}, tmp_path)

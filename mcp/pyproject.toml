@@ -1,6 +1,6 @@
 [project]
 name = "baroco-mcp"
-version = "0.3.4"
+version = "0.4.0"
 description = "MCP server for baroco, a local checker for argumentative prose."
 license = "MIT"
 authors = [{ name = "Galen Cuthbertson" }]
@@ -8,6 +8,9 @@ requires-python = ">=3.11"
 dependencies = [
     "mcp>=2.3,<3",
 ]
+
+[project.scripts]
+baroco-mcp = "baroco_mcp.server:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]
@@ -56,6 +59,12 @@ typeCheckingMode = "strict"
 pythonVersion = "3.11"
 include = ["baroco_mcp", "tests"]
 
+[tool.coverage.run]
+branch = true
+source = ["baroco_mcp"]
+# A test starts the server as a child process; its lines count too.
+patch = ["subprocess"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 xfail_strict = true
@@ -64,8 +73,7 @@ addopts = [
     "--strict-config",
     "--strict-markers",
     "-ra",
-    "--cov=baroco_mcp",
-    "--cov-branch",
+    "--cov",
     "--cov-report=term-missing:skip-covered",
     "--cov-fail-under=100",
 ]

@@ -60,25 +60,17 @@ def test_call_record_gives_the_time_in_utc() -> None:
     assert record["at"] == "2026-12-02T12:00:00.123Z"
 
 
-def test_call_record_keeps_the_code_and_the_message() -> None:
-    """A rejected call has a code and a message; a failed call has a message."""
-    rejected = store.call_record(
-        tool="guide", at=NOON, seconds=1, outcome="rejected", code="unknown-topic", message="No."
-    )
-    failed = store.call_record(tool="guide", at=NOON, seconds=1, outcome="failed", message="Boom.")
-    assert (rejected["code"], rejected["message"]) == ("unknown-topic", "No.")
-    assert failed["message"] == "Boom."
-    assert "code" not in failed
+def test_call_record_keeps_the_message_of_an_error() -> None:
+    """An error has the text of the error."""
+    record = store.call_record(tool="guide", at=NOON, seconds=1, outcome="error", message="No.")
+    assert (record["outcome"], record["message"]) == ("error", "No.")
 
 
 @pytest.mark.parametrize(
     "record",
     [
         store.call_record(tool="guide", at=NOON, seconds=0.5, outcome="result"),
-        store.call_record(
-            tool="guide", at=NOON, seconds=2, outcome="rejected", code="bad-request", message="No."
-        ),
-        store.call_record(tool="guide", at=NOON, seconds=60, outcome="failed", message="Boom."),
+        store.call_record(tool="guide", at=NOON, seconds=60, outcome="error", message="Boom."),
     ],
 )
 def test_call_record_has_the_format_of_the_schema(record: dict[str, JSON]) -> None:
@@ -90,7 +82,7 @@ def test_log_call_creates_the_log_and_appends(tmp_path: Path) -> None:
     """The first call creates the directories; each call adds one line of JSON."""
     root = tmp_path / "new" / ".baroco"
     first = store.call_record(tool="guide", at=NOON, seconds=0.5, outcome="result")
-    second = store.call_record(tool="guide", at=NOON, seconds=2, outcome="failed", message="é")
+    second = store.call_record(tool="guide", at=NOON, seconds=2, outcome="error", message="é")
     store.log_call(root, first)
     store.log_call(root, second)
     lines = log_lines(root)

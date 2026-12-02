@@ -1,0 +1,148 @@
+"""The server and the real executable together, in one process and over stdio."""
+
+import json
+import sys
+from importlib.metadata import version
+from pathlib import Path
+from subprocess import PIPE
+from typing import Any
+
+import anyio
+import pytest
+from anyio.streams.buffered import BufferedByteReceiveStream
+from mcp import Client, StdioServerParameters
+from mcp.types import (
+    CLIENT_CAPABILITIES_META_KEY,
+    CLIENT_INFO_META_KEY,
+    PROTOCOL_VERSION_META_KEY,
+    TextContent,
+)
+
+from baroco_mcp import procs, server
+
+pytestmark = pytest.mark.anyio
+
+REPO = Path(__file__).resolve().parents[2]
+BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
+SERVER = Path(sys.executable).parent / "baroco-mcp"
+PROTOCOL = "2026-07-28"
+
+
+@pytest.fixture(autouse=True)
+def built_binary() -> None:
+    """Fail with a clear message when the executable is not built."""
+    assert BINARY.is_file(), f"{BINARY} does not exist; run `lake build` before these tests"
+
+
+# ---------------------------------------------------------------- one process
+
+
+async def test_tools_are_the_subcommands_of_the_executable(tmp_path: Path) -> None:
+    """The tool list and `baroco --help` name the same subcommands in the same order."""
+    usage = (await procs.run([str(BINARY), "--help"], stdin="")).stdout
+    subcommands = [line.strip() for line in usage.split("subcommands:\n")[1].splitlines()]
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        tools = (await client.list_tools()).tools
+    assert [tool.name for tool in tools] == subcommands
+
+
+async def test_guide_lists_the_topics(tmp_path: Path) -> None:
+    """With no topic, `guide` gives the topics and the first call."""
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        result = await client.call_tool("guide", {})
+    assert not result.is_error
+    assert result.structured_content["first_call"]["tool"] == "guide"
+    assert {"name": "usage", "title": "Usage of baroco"} in result.structured_content["topics"]
+
+
+async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
+    """The topic `usage` is the text of `kit/usage.md`."""
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        result = await client.call_tool("guide", {"topic": "usage"})
+    (block,) = result.content
+    assert isinstance(block, TextContent)
+    assert block.text == (REPO / "kit" / "usage.md").read_text(encoding="utf-8")
+
+
+async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path) -> None:
+    """The error text says which topics exist."""
+    async with Client(server.build_server(BINARY, tmp_path)) as client:
+        result = await client.call_tool("guide", {"topic": "style"})
+    (block,) = result.content
+    assert result.is_error
+    assert isinstance(block, TextContent)
+    assert block.text.endswith('There is no topic "style". The topics are: usage.')
+
+
+async def test_executable_has_the_version_of_the_package() -> None:
+    """`baroco --version` prints the version of the Python package."""
+    result = await procs.run([str(BINARY), "--version"], stdin="")
+    assert result.stdout == f"baroco {version('baroco-mcp')}\n"
+
+
+# ---------------------------------------------------------------- stdio
+
+
+async def test_a_client_lists_the_tools_over_stdio(tmp_path: Path) -> None:
+    """Acceptance of milestone M0: a client starts the server and lists the tools."""
+    parameters = StdioServerParameters(
+        command=str(SERVER), env={"BAROCO_HOME": str(tmp_path / "workspace")}, cwd=str(tmp_path)
+    )
+    async with Client(parameters) as client:
+        tools = (await client.list_tools()).tools
+        result = await client.call_tool("guide", {})
+    assert [tool.name for tool in tools] == list(server.TOOLS)
+    assert not result.is_error
+    assert (tmp_path / "workspace" / "log" / "calls.jsonl").is_file()
+
+
+def request(number: int, method: str, params: dict[str, Any]) -> bytes:
+    """Return one JSON-RPC request of the protocol revision, as a line of bytes."""
+    meta = {
+        PROTOCOL_VERSION_META_KEY: PROTOCOL,
+        CLIENT_INFO_META_KEY: {"name": "baroco-test", "version": "0"},
+        CLIENT_CAPABILITIES_META_KEY: {},
+    }
+    message = {
+        "jsonrpc": "2.0",
+        "id": number,
+        "method": method,
+        "params": {**params, "_meta": meta},
+    }
+    return json.dumps(message).encode() + b"\n"
+
+
+async def test_results_on_the_wire_have_the_fields_of_the_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Each result has `resultType`; a list result has `ttlMs` and `cacheScope` (section 6.3)."""
+    monkeypatch.setenv("BAROCO_HOME", str(tmp_path / "workspace"))
+    exchanges: list[tuple[str, dict[str, Any]]] = [
+        ("server/discover", {}),
+        ("tools/list", {}),
+        ("tools/call", {"name": "guide", "arguments": {"topic": "usage"}}),
+    ]
+    results: list[dict[str, Any]] = []
+    with anyio.fail_after(60):
+        async with await anyio.open_process(
+            [str(SERVER)], stdin=PIPE, stdout=PIPE, stderr=None, cwd=tmp_path
+        ) as process:
+            assert process.stdin is not None
+            assert process.stdout is not None
+            lines = BufferedByteReceiveStream(process.stdout)
+            for number, (method, params) in enumerate(exchanges):
+                await process.stdin.send(request(number, method, params))
+                response = json.loads(await lines.receive_until(b"\n", 1_000_000))
+                assert response["id"] == number
+                results.append(response["result"])
+            await process.stdin.aclose()
+            assert await process.wait() == 0
+    discover, listing, call = results
+    assert PROTOCOL in discover["supportedVersions"]
+    assert "tools" in discover["capabilities"]
+    assert discover["instructions"] == server.INSTRUCTIONS
+    assert [tool["name"] for tool in listing["tools"]] == list(server.TOOLS)
+    assert (listing["ttlMs"], listing["cacheScope"]) == (0, "private")
+    assert {discover["resultType"], listing["resultType"], call["resultType"]} == {"complete"}
+    assert call["structuredContent"]["topic"] == "usage"
+    assert call["content"][0]["text"] == call["structuredContent"]["text"]

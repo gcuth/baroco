@@ -32,20 +32,14 @@
       "minimum": 0
     },
     "outcome": {
-      "description": "`result`: the tool gave a result. `rejected`: the input was not valid. `failed`: a fault of the tool.",
+      "description": "`result`: the tool gave a result. `error`: the tool gave an error, because the input was not valid or because the tool has a fault.",
       "enum": [
         "result",
-        "rejected",
-        "failed"
+        "error"
       ]
     },
-    "code": {
-      "description": "Only for a rejected call: the code of the rejection.",
-      "type": "string",
-      "minLength": 1
-    },
     "message": {
-      "description": "Only for a rejected or failed call: the text of the error.",
+      "description": "Only for an error: the text of the error.",
       "type": "string",
       "minLength": 1
     }
@@ -55,46 +49,18 @@
       "if": {
         "properties": {
           "outcome": {
-            "const": "result"
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "code": false,
-          "message": false
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "outcome": {
-            "const": "rejected"
+            "const": "error"
           }
         }
       },
       "then": {
         "required": [
-          "code",
           "message"
         ]
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "outcome": {
-            "const": "failed"
-          }
-        }
       },
-      "then": {
-        "required": [
-          "message"
-        ],
+      "else": {
         "properties": {
-          "code": false
+          "message": false
         }
       }
     }
