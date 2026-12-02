@@ -8,7 +8,7 @@ from typing import Any, TypeAlias
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from baroco_mcp.procs import JSON
+from baroco_mcp import JSON
 
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 ID_PREFIX = "urn:baroco:schema:"

@@ -1,0 +1,8 @@
+{
+  "schema": "baroco/0.1",
+  "at": "2026-12-02T10:33:07.123Z",
+  "tool": "guide",
+  "seconds": 0.012,
+  "outcome": "failed",
+  "message": "baroco guide did not end in 60 seconds."
+}

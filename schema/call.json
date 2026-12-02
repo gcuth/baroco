@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:call",
+  "title": "One record of the call log",
+  "description": "The server appends one record to `log/calls.jsonl` for each tool call.",
+  "type": "object",
+  "required": [
+    "schema",
+    "at",
+    "tool",
+    "seconds",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "at": {
+      "description": "The time at which the call ended, in UTC.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "tool": {
+      "description": "The name of the tool.",
+      "type": "string",
+      "minLength": 1
+    },
+    "seconds": {
+      "description": "The duration of the call.",
+      "type": "number",
+      "minimum": 0
+    },
+    "outcome": {
+      "description": "`result`: the tool gave a result. `rejected`: the input was not valid. `failed`: a fault of the tool.",
+      "enum": [
+        "result",
+        "rejected",
+        "failed"
+      ]
+    },
+    "code": {
+      "description": "Only for a rejected call: the code of the rejection.",
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "description": "Only for a rejected or failed call: the text of the error.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "result"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "code": false,
+          "message": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "rejected"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "code",
+          "message"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "code": false
+        }
+      }
+    }
+  ]
+}

@@ -18,15 +18,12 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from subprocess import PIPE
-from typing import TypeAlias, cast
+from typing import cast
 
 import anyio
 from anyio.abc import ByteReceiveStream, ByteSendStream
 
-JSON: TypeAlias = "str | int | float | bool | Mapping[str, JSON] | Sequence[JSON] | None"
-
-SCHEMA = "baroco/0.1"
-"""The id of the wire schema. The executable rejects each other id."""
+from baroco_mcp import JSON, SCHEMA
 
 EXIT_RESULT = 0
 EXIT_REJECTED = 2

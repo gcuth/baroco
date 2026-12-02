@@ -17,7 +17,7 @@ The project is at milestone M0 (skeleton). The executable has one subcommand, `g
 | `Baroco/Wire/` | the JSON and text formats, and the command line |
 | `Main.lean` | the executable `baroco` |
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
-| `mcp/baroco_mcp/` | the Python package `baroco-mcp`; `procs.py` runs child processes |
+| `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `procs.py` runs child processes, `store.py` keeps the workspace |
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves |
 | `schema/` | a JSON Schema file for each wire format |
@@ -70,6 +70,12 @@ echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage 
 
 The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
 
+## Workspace
+
+The server keeps its files in the workspace: the directory `.baroco/` under the directory where the server starts, or the directory in the environment variable `BAROCO_HOME`. A relative `BAROCO_HOME` is relative to the start directory.
+
+`log/calls.jsonl` in the workspace gets one record for each tool call: the time, the tool, the duration and the outcome.
+
 ## Wire formats
 
 `schema/` holds one JSON Schema file for each wire format. `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid` hold examples; a test checks that each schema accepts the first set and rejects the second.
@@ -81,6 +87,7 @@ The texts that `guide` serves are in `kit/`. They are compiled into the executab
 | `guide.request`, `guide.response` | the subcommand `guide` |
 | `blocks` | layer L0: the blocks of a source and their typed spans |
 | `words` | layer L1: the tokens and words of one paragraph |
+| `call` | one record of the call log |
 
 ## Checks
 
