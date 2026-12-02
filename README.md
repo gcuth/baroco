@@ -24,6 +24,7 @@ A build fails on each compiler warning and each linter warning.
 ## Checks
 
 ```sh
+scripts/ci.sh               # run every check; CI runs the same script
 scripts/forbidden.sh        # search the sources for forbidden constructs
 scripts/forbidden.test.sh   # test that search against fixtures/forbidden
 ```

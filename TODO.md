@@ -7,7 +7,7 @@ This list is the build plan for `docs/SPEC.md` (version 0.1). Section numbers su
 - One task is one commit, one version and one tag.
 - Do the tasks in order. Each task leaves a product that builds, passes its tests and works end to end.
 - Write the tests and fixtures of a task before its code (§6.7, §17.1).
-- When a task is complete: set its box to `[x]`, add its version, change the version with `scripts/bump.sh`, commit, tag.
+- When a task is complete: set its box to `[x]`, add its version, change the version with `scripts/bump.sh`, run `scripts/ci.sh`, commit, tag.
 - If a task shows that the plan is wrong, correct this list in the same commit.
 
 Version rule. A task that adds or changes behaviour that a user can see increases the minor number. Each other task (tests, documents, tooling, corrections) increases the patch number. The major number stays 0 until the owner accepts milestone M6.
@@ -52,16 +52,17 @@ Accept (§18): `lake build` and `lake test` pass; a client lists the tools.
 
 - [x] **M0.1** (v0.1.0) Lean package. `lean-toolchain` (4.36.0), `lakefile.toml` with the options of D11, library `Baroco`, executable `baroco`, test library `BarocoTest` as the test driver, `Baroco/Version.lean` (version read from `lakefile.toml`), `baroco --version`, `scripts/bump.sh`. Accept: `lake build`, `lake test` and `lake lint` pass with no warning.
 - [x] **M0.2** (v0.1.1) Forbidden search. `scripts/forbidden.sh` rejects `sorry`, `axiom`, `native_decide`, `partial def`, `unsafe`, `implemented_by`, `extern` under `Baroco/` outside `Wire/`, and in no case `sorry`. Fixtures show three rejected files and three accepted files.
-- [ ] **M0.3** Environment audit. `BarocoTest/Audit.lean` reads the compiled environment and fails when a declaration of `Baroco` outside `Baroco.Wire` uses an axiom outside `propext`, `Classical.choice`, `Quot.sound`, or is partial, unsafe or opaque.
-- [ ] **M0.4** CLI protocol. `Baroco/Wire/Envelope.lean`: schema id, request and response envelope, error codes. `Main.lean`: subcommand table, standard input to standard output, exit codes of D2, `--help`. Unit tests on the pure dispatch function.
-- [ ] **M0.5** `guide` subcommand. Topic texts in `kit/`, compiled in (D12). No topic: the topic list and the recommended first call. Unknown topic: an error that lists the topics.
-- [ ] **M0.6** JSON Schema files in `schema/`: envelope, error, `guide`, L0 blocks, L1 words (§7.1, §7.2).
-- [ ] **M0.7** Python project. `mcp/pyproject.toml` with `uv`, MCP SDK 2.x, the tools of D11, `baroco_mcp` package, version agreement test (D10), `uv.lock`.
-- [ ] **M0.8** `procs.py`. Run a child in its own process group with a timeout; kill the group on timeout or cancellation (§6.6). Tests use stub binaries.
-- [ ] **M0.9** `store.py`, first part. Workspace root (`.baroco/` or `BAROCO_HOME`), `log/calls.jsonl` with duration (§14).
-- [ ] **M0.10** `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
-- [ ] **M0.11** Golden test runner. `pytest` runs each `fixtures/golden/<subcommand>/<case>` through the binary and validates requests and responses against `schema/`.
-- [ ] **M0.12** CI and documents. `scripts/ci.sh` runs every check; `.github/workflows/ci.yml` calls it; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
+- [x] **M0.3** (v0.1.2) Check script. `scripts/ci.sh` runs every check that exists: the forbidden search, the build, the tests, the linters. Each later task adds its checks to this script.
+- [ ] **M0.4** Environment audit. `BarocoTest/Audit.lean` reads the compiled environment and fails when a declaration of `Baroco` outside `Baroco.Wire` uses an axiom outside `propext`, `Classical.choice`, `Quot.sound`, or is partial, unsafe or opaque.
+- [ ] **M0.5** CLI protocol. `Baroco/Wire/Envelope.lean`: schema id, request and response envelope, error codes. `Main.lean`: subcommand table, standard input to standard output, exit codes of D2, `--help`. Unit tests on the pure dispatch function.
+- [ ] **M0.6** `guide` subcommand. Topic texts in `kit/`, compiled in (D12). No topic: the topic list and the recommended first call. Unknown topic: an error that lists the topics.
+- [ ] **M0.7** JSON Schema files in `schema/`: envelope, error, `guide`, L0 blocks, L1 words (§7.1, §7.2).
+- [ ] **M0.8** Python project. `mcp/pyproject.toml` with `uv`, MCP SDK 2.x, the tools of D11, `baroco_mcp` package, version agreement test (D10), `uv.lock`.
+- [ ] **M0.9** `procs.py`. Run a child in its own process group with a timeout; kill the group on timeout or cancellation (§6.6). Tests use stub binaries.
+- [ ] **M0.10** `store.py`, first part. Workspace root (`.baroco/` or `BAROCO_HOME`), `log/calls.jsonl` with duration (§14).
+- [ ] **M0.11** `server.py`. MCP server on stdio with the `guide` tool, fixed tool order, structured content and text summary, tool errors with corrections, `server/discover`. A test confirms `resultType`, `ttlMs` and `cacheScope` (§6.3).
+- [ ] **M0.12** Golden test runner. `pytest` runs each `fixtures/golden/<subcommand>/<case>` through the binary and validates requests and responses against `schema/`.
+- [ ] **M0.13** CI and documents. `.github/workflows/ci.yml` calls `scripts/ci.sh`; `README.md` explains build, test and MCP registration; `LICENSES/` holds the StoryLangLib MIT notice.
 
 ## M1 Words and lexical style (T0)
 
