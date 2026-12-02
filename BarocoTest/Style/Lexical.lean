@@ -1,4 +1,4 @@
-import Baroco.Style.Pack.Tropes
+import Baroco.Style.Pack
 
 /-!
 # Tests for the rule model, the lexical detector and the first rules
@@ -84,6 +84,30 @@ def keyedHits (text : String) : List (Nat × Nat) :=
 #guard keyedHits "HERE’S THE THING." = [(0, 4)]
 #guard keyedHits ("A cutting" ++ String.singleton (Char.ofNat 0x2011) ++ "edge idea.") = [(1, 2)]
 #guard keyedHits "Here is the thing." = []
+
+/-! ## STY-F03: the characters of a class -/
+
+/-- The spans of the hits of the characters of the class `decor` in a text. -/
+def decorHits (text : String) : List (Nat × Nat) :=
+  let lexicon : Lexicon := { classes := [("decor", ["→", "“", "”", "’", "•"])] }
+  (characters "decor" (Doc.of (segment text.toList) lexicon)).map fun hit =>
+    (hit.span.start, hit.span.stop)
+
+-- Hits: a word that is a character of the class.
+#guard decorHits "The premise → the conclusion." = [(2, 3)]
+#guard decorHits "She said “no” twice." = [(2, 3), (4, 5)]
+#guard decorHits "• One point.\n\n• Two." = [(0, 1), (0, 1)]
+-- Hits: a word that has a character of the class.
+#guard decorHits "It doesn’t follow." = [(2, 3)]
+#guard decorHits "O’Brien left." = [(0, 1)]
+#guard (characters "decor" (Doc.of (segment "A → B".toList)
+    { classes := [("decor", ["→"])] })).map (·.why) = ["class decor"]
+
+-- No hit: the plain characters.
+#guard decorHits "She said \"no\" twice." = []
+#guard decorHits "It doesn't follow." = []
+#guard decorHits "The premise -> the conclusion — at last." = []
+#guard decorHits "" = []
 
 /-! ## The exemption of a technical use -/
 
@@ -193,5 +217,8 @@ example : (Pack.styW02.detect (Doc.of (segment ['w', 'e', ' ', 'D', 'e', 'l', 'v
 
 example : (findings [Pack.styW02] (Doc.of (segment ['n', 'o', ' ', 'h', 'i', 't'])
     { classes := [("stock", ["delve"])] })) = [] := by decide +kernel
+
+example : (Pack.styF03.detect (Doc.of (segment ['a', ' ', '→', ' ', 'b'])
+    { classes := [("decor", ["→"])] })).map (·.span) = [⟨1, 2⟩] := by decide +kernel
 
 end BarocoTest.Style.Lexical

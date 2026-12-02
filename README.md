@@ -172,6 +172,7 @@ A style rule is a function from a document to hits, with an id, a severity and, 
 | `STY-T10` | Staged candour | `tropes` | words | none | warn | none | class `candour` |
 | `STY-C01` | Announced conclusion | `tropes` | words | none | ban | none | class `conclusion` |
 | `STY-F01` | Em dashes | `format` | words | none | ban | 2 for each document | class `em-dash` |
+| `STY-F03` | Decorative character | `format` | words | none | ban | none | each word that is a member of the class `decor`, or that has a character of the class: `doesn’t` has the right single quotation mark |
 
 Some rules of the specification list more than one layer. Such a rule runs when the layers that it needs are present, and each other layer refines its result: the column "Refined by" names it. This build has only the layer of words, so such a rule gives an approximation. For example, `STY-W04` cannot see that the subject of `do` is a person. Each response names the absent layers in the field `without` of the rule, the text of a result has a line such as `Run without the layer syntax: STY-W04, STY-W06, STY-T06.`, and the report says `run without the layer syntax`.
 

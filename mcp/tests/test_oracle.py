@@ -8,6 +8,14 @@ from tests import oracle
 
 CASES = oracle.cases()
 STOCK = "STY-W02"
+RULES = len(oracle.catalogue())
+"""The number of the style rules of the executable."""
+
+
+def refined_line(response: oracle.Json, layer: str) -> str:
+    """Return the line of a result about the rules that ran without a layer."""
+    rules = [rule["id"] for rule in response["rules"] if layer in rule.get("without", [])]
+    return f"Run without the layer {layer}: {', '.join(rules)}."
 
 
 def of_check(response: oracle.Json, *checks: str) -> list[oracle.Json]:
@@ -75,7 +83,7 @@ def test_oracle_keeps_the_ids_and_the_states_of_the_log() -> None:
         (oracle.CAFE, "café", "waived"),
     ]
     assert [item["id"] for item in response["append"]] == ["F-0005"]
-    assert response["text"].startswith("Style: 5 findings from 25 rules; 4 open.")
+    assert response["text"].startswith(f"Style: 5 findings from {RULES} rules; 4 open.")
 
 
 def test_oracle_matches_multiword_members_and_counts_tagged_members() -> None:
@@ -127,8 +135,9 @@ def test_oracle_applies_the_settings_of_the_owner() -> None:
         (rule["id"], *changed.get(rule["id"], (rule["severity"], "run")))
         for rule in oracle.catalogue()
     ]
-    assert response["rules"][-1]["budget"] == {"limit": 1, "per": 500}
-    assert response["text"].splitlines()[0] == "Style: 4 findings from 24 rules."
+    (dashes,) = [rule for rule in response["rules"] if rule["id"] == "STY-F01"]
+    assert dashes["budget"] == {"limit": 1, "per": 500}
+    assert response["text"].splitlines()[0] == f"Style: 4 findings from {RULES - 1} rules."
     assert "Off: STY-W08." in response["text"].splitlines()
 
 
@@ -199,12 +208,10 @@ def test_oracle_finds_the_patterns_of_words() -> None:
         "STY-T06": ["syntax"],
     }
     assert response["text"].splitlines()[-2:] == [
-        (
-            "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, "
-            "STY-P01, STY-P03, STY-T06."
-        ),
-        "Run without the layer reading: STY-S03, STY-T05.",
+        refined_line(response, "syntax"),
+        refined_line(response, "reading"),
     ]
+    assert refined_line(response, "reading") == "Run without the layer reading: STY-S03, STY-T05."
 
 
 def test_oracle_finds_the_patterns_of_sentences() -> None:
@@ -264,3 +271,16 @@ def test_oracle_splits_sentences_and_finds_runs() -> None:
     assert not oracle.is_question(asked, (3, 5))
     assert oracle.runs([1, 1, 2, 1, 1, 1]) == [(0, 2), (2, 3), (3, 6)]
     assert oracle.runs([]) == []
+
+
+def test_oracle_finds_decorative_characters() -> None:
+    """A character of the class `decor` is a hit alone and inside a word."""
+    _, response = CASES["doc_open", "decorative-characters"]
+    assert [(item["span"], item["quote"]) for item in of_check(response, "STY-F03")] == [
+        ([0, 1], "\u201c"),
+        ([2, 3], "\u201d"),
+        ([3, 4], "\u2192"),
+        ([7, 8], "n\u2019t"),
+        ([8, 9], "\u2022"),
+    ]
+    assert not_of_check(response, "STY-F03") == []

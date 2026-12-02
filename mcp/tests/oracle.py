@@ -363,6 +363,26 @@ def of_classes(*names: str, exempt_technical: bool = False) -> Detector:
     return find
 
 
+def characters(name: str) -> Detector:
+    """Return the detector of the characters of a class.
+
+    A word gives a hit if its form is a member of the class, or if it has a
+    character that is a member of the class.
+    """
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        members = forms_of(lexicon, name)
+        marks = {member for member in members if len(member) == 1}
+        return [
+            (number, word["w"], word["w"] + 1, f"class {name}")
+            for number, record in enumerate(records)
+            for word in record["words"]
+            if key(word["form"]) in members or marks & set(word["form"])
+        ]
+
+    return find
+
+
 def doing_work(records: list[Json], lexicon: Json) -> list[Hit]:
     """Return the hits of "doing work": a form of `do`, at most three words, `work`.
 
@@ -791,6 +811,13 @@ def catalogue() -> list[Json]:
             "repair": "Use a comma, a colon or two sentences.",
             "find": of_classes("em-dash"),
         },
+        {
+            "id": "STY-F03",
+            "title": "Decorative character",
+            "severity": "ban",
+            "repair": "Use a plain character: a straight quotation mark, or a word for an arrow.",
+            "find": characters("decor"),
+        },
     ]
 
 
@@ -1201,6 +1228,10 @@ PATTERNS_LEXICON: Json = {
         },
     }
 }
+# A text of more than 8 words with decorative characters, alone and inside a word.
+DECOR = "\u201cYes\u201d \u2192 the reply doesn\u2019t \u2022 follow from the premise, at last."
+DECOR_SPLITS: Splits = {"p01": {6: ("does", "n\u2019t")}}
+DECOR_LEXICON = lexicon_of(decor=["\u2192", "\u201c", "\u201d", "\u2019", "\u2022"])
 # Three paragraphs with a hit of each rule that reads sentences.
 SENTENCES = [
     "Not a bug. Not a feature. A design flaw. Why does this matter? Because it does.",
@@ -1281,6 +1312,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_open", "patterns-of-words"): (
             {"schema": SCHEMA, "lexicon": PATTERNS_LEXICON, "text": PATTERNS + "\n"},
             doc_open(PATTERNS + "\n", None, [PATTERNS], PATTERNS_LEXICON, PATTERNS_SPLITS),
+        ),
+        ("doc_open", "decorative-characters"): (
+            {"schema": SCHEMA, "lexicon": DECOR_LEXICON, "text": DECOR + "\n"},
+            doc_open(DECOR + "\n", None, [DECOR], DECOR_LEXICON, DECOR_SPLITS),
         ),
         ("doc_open", "sentences"): (
             {"schema": SCHEMA, "lexicon": SENTENCES_LEXICON, "text": SENTENCES_SOURCE},

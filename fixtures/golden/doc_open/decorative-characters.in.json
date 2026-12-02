@@ -1,0 +1,18 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "decor": [
+          "→",
+          "“",
+          "”",
+          "’",
+          "•"
+        ]
+      }
+    }
+  },
+  "text": "“Yes” → the reply doesn’t • follow from the premise, at last.\n"
+}

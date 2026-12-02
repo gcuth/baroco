@@ -7,7 +7,7 @@
       "words": 29
     }
   ],
-  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 25 rules.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
+  "text": "Opened worked-example-bd0d@v001: 1 paragraph, 29 words.\np01: 29 words\nStyle: 0 findings from 26 rules.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -600,6 +600,12 @@
       "budget": {
         "limit": 2
       },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "title": "Decorative character",
+      "severity": "ban",
       "status": "run"
     }
   ],

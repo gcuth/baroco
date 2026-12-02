@@ -161,16 +161,20 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     )
     (block,) = checked.content
     assert isinstance(block, TextContent)
+    rules = checked.structured_content["rules"]
+    refined = {
+        layer: ", ".join(rule["id"] for rule in rules if layer in rule.get("without", []))
+        for layer in ("syntax", "reading")
+    }
     assert block.text.splitlines() == [
-        "Style: 1 finding from 25 rules.",
+        f"Style: 1 finding from {len(rules)} rules.",
         'F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).',
-        (
-            "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, "
-            "STY-P01, STY-P03, STY-T06."
-        ),
-        "Run without the layer reading: STY-S03, STY-T05.",
+        f"Run without the layer syntax: {refined['syntax']}.",
+        f"Run without the layer reading: {refined['reading']}.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
+    assert "STY-W04" in refined["syntax"]
+    assert "STY-T05" in refined["reading"]
 
 
 async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path) -> None:

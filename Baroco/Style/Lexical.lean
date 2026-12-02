@@ -48,4 +48,24 @@ workspace. -/
 def lexicalNonTechnical (name : String) (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para => lexicalFrom doc.lexicon name true para.block.id para.words
 
+/--
+The hits of the characters of the class `name`: each word whose form is a member
+of the class, and each word that has a character of the class. A member of one
+character is a character of the class.
+
+Thus the right single quotation mark gives a hit where it stands alone, and
+also inside a word such as `doesn’t`.
+-/
+def characters (name : String) (doc : Doc) : List Hit :=
+  let marks : List Char := (doc.lexicon.members name).filterMap fun member =>
+    match member.toList with
+    | [mark] => some mark
+    | _ => none
+  doc.paras.flatMap fun para =>
+    para.words.filterMap fun word =>
+      if doc.lexicon.has name word.form || word.form.toList.any marks.contains then
+        some { para := para.block.id, span := ⟨word.index, word.index + 1⟩
+               why := s!"class {name}" }
+      else none
+
 end Baroco.Style

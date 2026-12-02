@@ -1,0 +1,89 @@
+{
+  "rule": "STY-F03",
+  "cases": [
+    {
+      "name": "an arrow",
+      "text": "The premise → the conclusion.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "→"
+        }
+      ]
+    },
+    {
+      "name": "curly quotation marks",
+      "text": "She said “no” twice.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "“"
+        },
+        {
+          "para": "p01",
+          "span": [
+            4,
+            5
+          ],
+          "quote": "”"
+        }
+      ]
+    },
+    {
+      "name": "a typographic apostrophe in a word",
+      "text": "It doesn’t follow.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            3
+          ],
+          "quote": "n’t"
+        }
+      ]
+    },
+    {
+      "name": "a bullet",
+      "text": "• One point.",
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            1
+          ],
+          "quote": "•"
+        }
+      ]
+    },
+    {
+      "name": "straight quotation marks",
+      "text": "She said \"no\" twice.",
+      "hits": []
+    },
+    {
+      "name": "a typewriter apostrophe",
+      "text": "It doesn't follow.",
+      "hits": []
+    },
+    {
+      "name": "an arrow of two characters",
+      "text": "The premise -> the conclusion.",
+      "hits": []
+    },
+    {
+      "name": "an em dash",
+      "text": "One — two.",
+      "hits": []
+    }
+  ]
+}
