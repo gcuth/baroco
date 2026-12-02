@@ -35,6 +35,8 @@
   "removed": [
     "p02"
   ],
+  "annotations": [],
+  "stale": [],
   "text": "Revised doc-4f62@v001 to doc-4f62@v002: 4 paragraphs, 51 words.\nParagraphs: 2 unchanged, 1 changed, 1 new, 1 removed.\np03: 14 words\np01: 13 words\np05 (new): 13 words\np04 (changed): 11 words\nRemoved: p02.\nStyle: 2 findings from 35 rules.\nF-0002 STY-W02 error p03 [4, 5) \"robust\": Stock vocabulary (class stock).\nF-0001 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
   "records": {
     "blocks": {

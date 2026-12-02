@@ -720,6 +720,46 @@ async def test_syntax_put_refuses_what_it_cannot_validate(tmp_path: Path) -> Non
     assert annotations(tmp_path, later) == {"s1/p01.conllu": oracle.ANNOTATED}
 
 
+async def test_doc_revise_takes_the_annotations_to_the_next_version(tmp_path: Path) -> None:
+    """The next version has the annotations of the paragraphs that it keeps.
+
+    An annotation of a paragraph with other words is stale. An annotation of a
+    paragraph with new markup and the same words is not.
+    """
+    second = oracle.SYNTAX_SECOND_SOURCE
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.SYNTAX_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        for para, reader, text in (
+            ("p01", "s1", oracle.ANNOTATED),
+            ("p02", "s1", oracle.RANGED),
+            ("p02", "parser", oracle.RANGED),
+        ):
+            put = await client.call_tool(
+                "syntax_put", {"doc": handle, "para": para, "reader": reader, "conllu": text}
+            )
+            assert put.structured_content["accepted"] is True
+        before = annotations(tmp_path, handle)
+        revised = await client.call_tool("doc_revise", {"doc": handle, "text": second})
+    content = revised.structured_content
+    later = content["doc"]
+    assert [(para["id"], para["status"]) for para in content["paras"]] == [
+        ("p01", "changed"),
+        ("p02", "changed"),
+        ("p03", "new"),
+    ]
+    assert content["stale"] == [
+        {"reader": "parser", "para": "p02"},
+        {"reader": "s1", "para": "p02"},
+    ]
+    assert "annotations" not in content
+    (block,) = revised.content
+    assert isinstance(block, TextContent)
+    assert "Stale annotations: parser for p02; s1 for p02." in block.text
+    assert annotations(tmp_path, later) == before
+    assert annotations(tmp_path, handle) == before
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

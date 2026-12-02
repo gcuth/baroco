@@ -4,9 +4,10 @@ Each tool is one subcommand of the `baroco` executable, with the same name.
 A tool reads from the workspace what the subcommand needs, sends one request,
 and stores in the workspace what the response has for it: the layer records
 in the field `records`, the new records of the findings log in the field
-`append`, the local lexicon in the field `local`, and the syntax annotation
-of a paragraph in the field `annotation`. The result of the tool is the field
-`text` for the reader, and the response without these four fields as
+`append`, the local lexicon in the field `local`, the syntax annotation of a
+paragraph in the field `annotation`, and the syntax annotations of a new
+version in the field `annotations`. The result of the tool is the field
+`text` for the reader, and the response without these five fields as
 structured content. An error of the tool carries the text that says how to
 correct the input.
 
@@ -54,7 +55,7 @@ TOOLS = (
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
-STORED = frozenset({"records", "append", "local", "annotation"})
+STORED = frozenset({"records", "append", "local", "annotation", "annotations"})
 """The fields of a response that are for the workspace and not for the client."""
 
 CALL_SECONDS = 60.0
@@ -256,7 +257,10 @@ def document_tools(context: Context) -> list[Tool]:
         `changed`. A paragraph with the status `new` gets a new id. The result
         also names the removed paragraphs and gives the findings. A finding
         that is in the two versions keeps its id and its decision. A finding
-        with the decision `fixed` that the text still has is open again.
+        with the decision `fixed` that the text still has is open again. The
+        new version takes the syntax annotations of the paragraphs that it
+        keeps. The result names the annotations that are stale: a paragraph
+        with other words needs a new annotation.
 
         Args:
             doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
@@ -273,6 +277,7 @@ def document_tools(context: Context) -> list[Tool]:
                 **store.load_version(workspace, doc),
                 "doc": doc,
                 "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
                 "text": draft,
                 "packs": packs,
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),

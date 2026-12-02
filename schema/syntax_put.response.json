@@ -60,26 +60,7 @@
           "$ref": "urn:baroco:schema:common#/$defs/append"
         },
         "annotation": {
-          "description": "The annotation for the workspace. The MCP server writes the text to the file `syntax/<reader>/<para>.conllu` of the version and does not return it to the client.",
-          "type": "object",
-          "required": [
-            "reader",
-            "para",
-            "conllu"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "reader": {
-              "$ref": "urn:baroco:schema:common#/$defs/reader"
-            },
-            "para": {
-              "$ref": "urn:baroco:schema:common#/$defs/paraId"
-            },
-            "conllu": {
-              "description": "The text of the annotation: each line ends with a line feed, and the text has no blank line at its end.",
-              "type": "string"
-            }
-          }
+          "$ref": "urn:baroco:schema:common#/$defs/annotation"
         }
       }
     },

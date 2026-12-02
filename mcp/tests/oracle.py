@@ -2287,6 +2287,50 @@ def align(
     return changes, [para for para, _ in free], last
 
 
+def is_current(annotation: str, record: Json) -> bool:
+    """Say whether a stored annotation is a correct annotation of the words of a paragraph."""
+    sentences, faults = syntax.read_conllu(annotation)
+    forms = [word["form"] for word in record["words"]]
+    lexical: Callable[[str], bool] = lambda form: LEXICAL.search(form) is not None  # noqa: E731
+    return not faults and syntax.validate(forms, sentences, lexical)[1]
+
+
+def carried(
+    annotations: Mapping[str, Mapping[str, str]], records: list[Json]
+) -> tuple[list[Json], list[Json]]:
+    """Return the annotations that a version takes, and those of them that are stale.
+
+    `annotations` holds the annotations of the version before it: for each
+    reader, the text for each paragraph. `records` are the records of the
+    words of the new version. The annotations are in the order of the names
+    of the readers, and then in the order of the paragraphs.
+    """
+    kept: list[Json] = []
+    stale: list[Json] = []
+    for reader in sorted(annotations):
+        for record in records:
+            para = record["para"]
+            if para in annotations[reader]:
+                text = annotations[reader][para]
+                kept.append({"reader": reader, "para": para, "conllu": text})
+                if not is_current(text, record):
+                    stale.append({"reader": reader, "para": para})
+    return kept, stale
+
+
+def stale_lines(stale: list[Json]) -> list[str]:
+    """Return the line of text about the stale annotations, or no line."""
+    readers = list(dict.fromkeys(item["reader"] for item in stale))
+    named = [
+        f"{reader} for {', '.join(item['para'] for item in stale if item['reader'] == reader)}"
+        for reader in readers
+    ]
+    if not named:
+        return []
+    advice = "Send a new annotation of each of these paragraphs with syntax_put."
+    return [f"Stale annotations: {'; '.join(named)}. {advice}"]
+
+
 def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fields of a request
     before: Version,
     source: str,
@@ -2295,18 +2339,23 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
     log: list[Json] | None = None,
     *,
     packs: list[str] | None = None,
+    splits: Splits | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
 ) -> Json:
     """Return the response of `doc_revise`.
 
     `before` is the version that the author revised. `source` is the new
-    text, and `paras` are the texts of its blocks of text.
+    text, `paras` are the texts of its blocks of text, and `splits` holds the
+    words of each of its tokens that is more than one word. `annotations` are
+    the syntax annotations of the version before.
     """
     ids = [block["id"] for block in before.record["blocks"] if "id" in block]
     changes, removed, last = align(
         list(zip(ids, before.paras, strict=True)), int(before.record["last_id"][1:]), paras
     )
     new_ids = [para for para, _ in changes]
-    blocks, records = layers(source, paras, {}, new_ids, f"p{last:02d}")
+    blocks, records = layers(source, paras, splits or {}, new_ids, f"p{last:02d}")
+    kept, stale = carried(annotations or {}, records)
     waivers, faults = source_waivers(source, paras, new_ids)
     fields, style_lines = style(
         records,
@@ -2331,12 +2380,15 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         *lines[: len(paras)],
         *([f"Removed: {', '.join(removed)}."] if removed else []),
         *lines[len(paras) :],
+        *stale_lines(stale),
     ]
     return {
         "schema": SCHEMA,
         "doc": revised,
         **version,
         "removed": removed,
+        "annotations": kept,
+        "stale": stale,
         "text": "\n".join(summary + style_lines),
         "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
         **fields,
@@ -3381,6 +3433,44 @@ NO_TREE = conllu(
         row(3, "?", "PUNCT", 2, "dobj"),
     ],
 )
+# The first version of the draft, with its annotations: the two paragraphs by the reader
+# `s1`, and the second paragraph by the reader `parser`.
+SYNTAX_VERSION = Version(
+    f"doc-{sha(SYNTAX_DRAFT.source)[:4]}@v001",
+    layers(SYNTAX_DRAFT.source, SYNTAX, SYNTAX_DRAFT.splits)[0],
+    SYNTAX,
+)
+SYNTAX_STORED = {
+    "s1": {"p01": ANNOTATED, "p02": syntax.conllu_file(RANGED)},
+    "parser": {"p02": syntax.conllu_file(RANGED)},
+}
+# The next version: the first paragraph has new markup and the same words, the second
+# paragraph has two more words, and a third paragraph is new.
+SYNTAX_SECOND = ["It *follows*. So what?", "It doesn't follow at all.", "One more paragraph here."]
+SYNTAX_SECOND_SOURCE = "\n\n".join(SYNTAX_SECOND) + "\n"
+with_markdown(
+    SYNTAX_SECOND_SOURCE,
+    SYNTAX_SECOND,
+    Shape(kinds={}, levels={}, spans={"p01": [inline("emph", 3, 12)]}, others=[]),
+)
+# The next version with the second paragraph only.
+SYNTAX_SHORTER_SOURCE = SYNTAX[1] + "\n"
+
+
+def revision(text: str, annotations: Json | None = None) -> Json:
+    """Return a request of `doc_revise` for the first version of the draft of the syntax cases."""
+    request: Json = {
+        "schema": SCHEMA,
+        "doc": SYNTAX_VERSION.handle,
+        "source": SYNTAX_DRAFT.source,
+        "blocks": SYNTAX_VERSION.record,
+        "log": SYNTAX_LOG,
+        "text": text,
+        "lexicon": SYNTAX_LEXICON,
+    }
+    return request if annotations is None else request | {"syntax": annotations}
+
+
 # Spaces in the place of tabs, a head that is no number, an id that is no number, a range
 # with no row for its last id, and features with no value.
 NOT_CONLLU = conllu(
@@ -3684,6 +3774,46 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "lexicon": REVISED_LEXICON,
             },
             doc_revise(FIRST_VERSION, SECOND_SOURCE, SECOND, REVISED_LEXICON, DECIDED_LOG),
+        ),
+        ("doc_revise", "annotations-of-the-version-before"): (
+            revision(SYNTAX_SECOND_SOURCE, SYNTAX_STORED),
+            doc_revise(
+                SYNTAX_VERSION,
+                SYNTAX_SECOND_SOURCE,
+                SYNTAX_SECOND,
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                splits={"p02": {1: ("does", "n't")}},
+                annotations=SYNTAX_STORED,
+            ),
+        ),
+        ("doc_revise", "annotation-of-a-removed-paragraph"): (
+            revision(SYNTAX_SHORTER_SOURCE, SYNTAX_STORED),
+            doc_revise(
+                SYNTAX_VERSION,
+                SYNTAX_SHORTER_SOURCE,
+                [SYNTAX[1]],
+                SYNTAX_LEXICON,
+                SYNTAX_LOG,
+                splits={"p01": {1: ("does", "n't")}},
+                annotations=SYNTAX_STORED,
+            ),
+        ),
+        ("doc_revise", "annotation-of-an-unknown-paragraph"): (
+            revision(SYNTAX_SHORTER_SOURCE, {"s1": {"p03": ANNOTATED}}),
+            rejected(
+                "unknown-paragraph",
+                'The annotation "syntax.s1.p03" is for the paragraph "p03", and the version has '
+                "no such paragraph. The paragraphs are: p01, p02.",
+            ),
+        ),
+        ("doc_revise", "annotation-of-no-reader"): (
+            revision(SYNTAX_SHORTER_SOURCE, {"Reader 1": {"p01": ANNOTATED}}),
+            rejected(
+                "bad-request",
+                'The field "syntax" has the name "Reader 1", which is not the name of a reader: '
+                'lower-case letters, digits and hyphens, with a letter first, such as "b1".',
+            ),
         ),
         ("doc_revise", "no-paragraph"): (
             {

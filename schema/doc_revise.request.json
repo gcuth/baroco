@@ -32,6 +32,10 @@
     "log": {
       "$ref": "urn:baroco:schema:common#/$defs/log"
     },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version that is revised."
+    },
     "text": {
       "description": "The text of the new version, in Markdown.",
       "type": "string"

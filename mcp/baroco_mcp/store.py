@@ -190,16 +190,43 @@ def _records(response: Mapping[str, JSON]) -> Mapping[str, JSON]:
     return records
 
 
+def _annotation_path(directory: Path, annotation: Mapping[str, JSON]) -> Path:
+    """Return the path of the file of an annotation in the directory of a version.
+
+    Raises:
+        StoreError: The name of the reader or the id of the paragraph is not
+            safe as the name of a file.
+
+    """
+    reader, para = str(annotation["reader"]), str(annotation["para"])
+    if READER_NAME.fullmatch(reader) is None or PARA_ID.fullmatch(para) is None:
+        message = (
+            f'The executable gave the reader "{reader}" and the paragraph "{para}", which are '
+            "not the names of an annotation."
+        )
+        raise StoreError(message)
+    return directory / "syntax" / reader / f"{para}.conllu"
+
+
 def _save_version(
-    directory: Path, text: str, records: Mapping[str, JSON], log: Sequence[JSON]
+    directory: Path,
+    text: str,
+    records: Mapping[str, JSON],
+    log: Sequence[JSON],
+    annotations: Sequence[Mapping[str, JSON]] = (),
 ) -> None:
     """Write the directory of a new version in one step.
 
     The files go to a directory with another name, which then gets the name of
     the version. So a reader never sees a part of a version, and a call that
     did not end leaves no version.
+
+    Raises:
+        StoreError: An annotation has a name that is not safe as the name of a file.
+
     """
     temporary = directory.with_name(directory.name + ".tmp")
+    paths = [_annotation_path(temporary, annotation) for annotation in annotations]
     if temporary.exists():
         shutil.rmtree(temporary)
     temporary.mkdir(parents=True)
@@ -208,6 +235,9 @@ def _save_version(
         _write_record(temporary / f"{name}.json", record)
     if log:
         (temporary / "findings.jsonl").write_text(_log_lines(log), encoding="utf-8")
+    for path, annotation in zip(paths, annotations, strict=True):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(str(annotation["conllu"]).encode())
     temporary.rename(directory)
 
 
@@ -248,12 +278,14 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
     `before` is the handle of the version that was revised, `response` is the
     response of `doc_revise`, and `text` is the text of the new version. The
     findings log of the new version is the log of the version before, and
-    then the records in the field `append` of the response.
+    then the records in the field `append` of the response. The field
+    `annotations` of the response holds the syntax annotations of the new
+    version.
 
     Raises:
         StoreError: The handle of the response is not a version of the document
-            of `before`, the version exists already, or a record has a name
-            that is not the name of a record.
+            of `before`, the version exists already, or a record or an
+            annotation has a name that is not safe as the name of a file.
 
     """
     handle = str(response["doc"])
@@ -268,7 +300,8 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
         message = f'The version "{handle}" exists already.'
         raise StoreError(message)
     log = [*load_log(root, before), *cast("Sequence[JSON]", response["append"])]
-    _save_version(directory, text, _records(response), log)
+    annotations = cast("Sequence[Mapping[str, JSON]]", response["annotations"])
+    _save_version(directory, text, _records(response), log, annotations)
 
 
 def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> None:
@@ -286,15 +319,28 @@ def save_annotation(root: Path, handle: str, annotation: Mapping[str, JSON]) -> 
             not safe as the name of a file.
 
     """
-    reader, para = str(annotation["reader"]), str(annotation["para"])
-    directory = version_dir(root, handle)
-    if READER_NAME.fullmatch(reader) is None or PARA_ID.fullmatch(para) is None:
-        message = (
-            f'The executable gave the reader "{reader}" and the paragraph "{para}", which are '
-            "not the names of an annotation."
-        )
-        raise StoreError(message)
-    _write(directory / "syntax" / reader / f"{para}.conllu", str(annotation["conllu"]).encode())
+    path = _annotation_path(version_dir(root, handle), annotation)
+    _write(path, str(annotation["conllu"]).encode())
+
+
+def load_annotations(root: Path, handle: str) -> dict[str, JSON]:
+    """Return the syntax annotations of a version, for the field `syntax` of a request.
+
+    The result has, for each reader, the text of the annotation of each
+    paragraph. A file under `syntax` whose name is not the name of an
+    annotation is not read. Bytes that are not UTF-8 become replacement
+    characters: such a text is not a correct annotation, so it is stale.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    found: dict[str, dict[str, JSON]] = {}
+    for path in sorted((version_dir(root, handle) / "syntax").glob("*/*.conllu")):
+        reader, para = path.parent.name, path.stem
+        if READER_NAME.fullmatch(reader) and PARA_ID.fullmatch(para):
+            found.setdefault(reader, {})[para] = path.read_bytes().decode(errors="replace")
+    return dict(found)
 
 
 def load_source(root: Path, handle: str) -> str:

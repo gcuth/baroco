@@ -1,9 +1,7 @@
 import Baroco.Counted
 import Baroco.Syntax.Wf
-import Baroco.Wire.Conllu
-import Baroco.Wire.Document
+import Baroco.Wire.Annotations
 import Baroco.Wire.Log
-import Baroco.Wire.Reader
 
 /-!
 # The subcommand `syntax_put`
@@ -86,8 +84,8 @@ def syntaxPut : Wire.Handler := fun request => do
     let entries := log.record document.blocks result.findings
     let stillOpen := (entries.filter (·.status == .open)).length
     pure <| finish
-      (("annotation", Json.mkObj [("reader", reader), ("para", block.id.toString),
-          ("conllu", Wire.conlluFile annotation)]) ::
+      (("annotation",
+          Wire.Annotation.toJson { reader, para := block.id, text := Wire.conlluFile annotation }) ::
         Wire.findingsFields document.blocks entries entries)
       ([s!"Accepted {named}: {counted sentences.length "sentence"}, {counted rows "row"}.",
         s!"Syntax: {counted entries.length "finding"}" ++

@@ -342,6 +342,44 @@
         }
       }
     },
+    "annotation": {
+      "description": "The syntax annotation of a paragraph by a reader, for the workspace. The MCP server writes the text to the file `syntax/<reader>/<para>.conllu` of the version and does not return it to the client.",
+      "type": "object",
+      "required": [
+        "reader",
+        "para",
+        "conllu"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+        },
+        "conllu": {
+          "description": "The text of the annotation: each line ends with a line feed, and the text has no blank line at its end.",
+          "type": "string"
+        }
+      }
+    },
+    "syntax": {
+      "description": "The syntax annotations of a version: for each reader, by name, the CoNLL-U text of the annotation of each paragraph, by paragraph id. The MCP server reads the files `syntax/<reader>/<para>.conllu` of the version.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
     "otherBlocks": {
       "description": "The numbers of the blocks that hold no text for annotation: code blocks, HTML comments, and constructs that the segmenter does not read. Each construct of the last kind also gives the finding `SRC-UNSUPPORTED`.",
       "type": "object",

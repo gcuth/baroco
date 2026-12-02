@@ -1,0 +1,782 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c88b@v002",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 4,
+      "status": "changed"
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 6,
+      "status": "changed"
+    },
+    {
+      "id": "p03",
+      "kind": "para",
+      "words": 4,
+      "status": "new"
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "removed": [],
+  "annotations": [
+    {
+      "reader": "parser",
+      "para": "p02",
+      "conllu": "# text = It doesn't follow.\n1\tIt\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\n2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_\n2\tdoes\tdo\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\taux\t_\t_\n3\tn't\tnot\tPART\t_\t_\t4\tadvmod\t_\t_\n4\tfollow\tfollow\tVERB\t_\tVerbForm=Inf\t0\troot\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n"
+    },
+    {
+      "reader": "s1",
+      "para": "p01",
+      "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tADV\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct\t_\t_\n"
+    },
+    {
+      "reader": "s1",
+      "para": "p02",
+      "conllu": "# text = It doesn't follow.\n1\tIt\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\n2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_\n2\tdoes\tdo\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\taux\t_\t_\n3\tn't\tnot\tPART\t_\t_\t4\tadvmod\t_\t_\n4\tfollow\tfollow\tVERB\t_\tVerbForm=Inf\t0\troot\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n"
+    }
+  ],
+  "stale": [
+    {
+      "reader": "parser",
+      "para": "p02"
+    },
+    {
+      "reader": "s1",
+      "para": "p02"
+    }
+  ],
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 3 paragraphs, 14 words.\nParagraphs: 0 unchanged, 2 changed, 1 new, 0 removed.\np01 (changed): 4 words\np02 (changed): 6 words\np03 (new): 4 words\nStale annotations: parser for p02; s1 for p02. Send a new annotation of each of these paragraphs with syntax_put.\nStyle: 4 findings from 35 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0004 STY-P01 error p02 [0, 7) \"It doesn't follow at all.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0005 STY-P01 error p03 [0, 5) \"One more paragraph here.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nOff: STY-F05.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe pack clarity has no rule in this build.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "fb7d870f5481b83f41565d31e1e18ac8306eecc134a81e253ee64e3477ee3272",
+      "last_id": "p03",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 22,
+          "spans": [
+            {
+              "type": "emph",
+              "start": 3,
+              "end": 12
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 24,
+          "end": 49,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 51,
+          "end": 75,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "4370092922772bb595e30f9ecca04fb321345e482161a38d7ac03d151634a71d",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "It",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "follows",
+          "start": 4,
+          "end": 11
+        },
+        {
+          "i": 2,
+          "form": ".",
+          "start": 12,
+          "end": 13
+        },
+        {
+          "i": 3,
+          "form": "So",
+          "start": 14,
+          "end": 16
+        },
+        {
+          "i": 4,
+          "form": "what",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 5,
+          "form": "?",
+          "start": 21,
+          "end": 22
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "It"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "follows"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "."
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "So"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "what"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "?"
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "d5e978e4859cca021bfc09d3abef5f9ccdafb6c9e6fc8a43ab0e50def057bace",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "It",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "doesn't",
+          "start": 3,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "follow",
+          "start": 11,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "at",
+          "start": 18,
+          "end": 20
+        },
+        {
+          "i": 4,
+          "form": "all",
+          "start": 21,
+          "end": 24
+        },
+        {
+          "i": 5,
+          "form": ".",
+          "start": 24,
+          "end": 25
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "It"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "does"
+        },
+        {
+          "w": 2,
+          "tok": 1,
+          "form": "n't"
+        },
+        {
+          "w": 3,
+          "tok": 2,
+          "form": "follow"
+        },
+        {
+          "w": 4,
+          "tok": 3,
+          "form": "at"
+        },
+        {
+          "w": 5,
+          "tok": 4,
+          "form": "all"
+        },
+        {
+          "w": 6,
+          "tok": 5,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "5bb53e10241886501e8c1a7cd713e8c4e3336c6255eed0586926dab0ec503e9c",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "One",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "i": 1,
+          "form": "more",
+          "start": 4,
+          "end": 8
+        },
+        {
+          "i": 2,
+          "form": "paragraph",
+          "start": 9,
+          "end": 18
+        },
+        {
+          "i": 3,
+          "form": "here",
+          "start": 19,
+          "end": 23
+        },
+        {
+          "i": 4,
+          "form": ".",
+          "start": 23,
+          "end": 24
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "One"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "more"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "paragraph"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "here"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "82bcf2903275e80c",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "follows",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "79fbf6c73fe9e45b",
+      "check": "STY-P01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        6
+      ],
+      "quote": "So what?",
+      "message": "Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a sentence of 2 words",
+        "budget": "1 for each 300 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "7cc46db7b9eebbf7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        7
+      ],
+      "quote": "It doesn't follow at all.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 6 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 6 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "1dbdcc9be6f5e984",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "One more paragraph here.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "7cc46db7b9eebbf7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        7
+      ],
+      "quote": "It doesn't follow at all.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 6 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 6 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "1dbdcc9be6f5e984",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "One more paragraph here.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "inactive_entries": 0
+}

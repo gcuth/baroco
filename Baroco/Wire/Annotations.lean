@@ -1,0 +1,96 @@
+import Baroco.Syntax.Wf
+import Baroco.Wire.Conllu
+import Baroco.Wire.Document
+import Baroco.Wire.Reader
+
+/-!
+# The syntax annotations of a version
+
+The workspace keeps the annotation of a paragraph by a reader as a file of
+CoNLL-U text. A subcommand that reads the annotations of a version gets them
+in the field `syntax` of the request: for each reader, the text of the
+annotation of each paragraph. The MCP server reads the files from the
+workspace.
+
+A file has no stamp. An annotation repeats each word of its paragraph, so the
+validation says whether a stored annotation is a correct annotation of the
+words that the paragraph has now. If it is, the annotation is current, and
+its rows can take part in a check. If it is not, the annotation is stale: it
+is the annotation of other words, or a person changed the file.
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Source
+open Baroco.Syntax
+
+/-- The annotation of a paragraph by a reader, as the workspace keeps it. -/
+structure Annotation where
+  /-- The name of the reader. -/
+  reader : String
+  /-- The paragraph. -/
+  para : ParaId
+  /-- The CoNLL-U text. -/
+  text : String
+
+/-- The typed rows of an annotation, if it is a correct annotation of the words of the block
+`block`. An annotation with a warning or a note has its rows. -/
+def Annotation.rows (annotation : Annotation) (block : Block) : Option (List Row) :=
+  match readConllu annotation.text with
+  | .ok sentences => (validate block annotation.reader sentences).rows
+  | .error _ => none
+
+/-- The record of an annotation for the workspace: the MCP server writes the text to the file
+of the reader and the paragraph. -/
+def Annotation.toJson (annotation : Annotation) : Json :=
+  Json.mkObj [("reader", annotation.reader), ("para", annotation.para.toString),
+    ("conllu", annotation.text)]
+
+/-- The annotations of the blocks `blocks`, each with its block: for each reader in the
+order of the names, the annotation of each block in the order of the blocks. An annotation
+of a paragraph that is not one of the blocks is not in the result. -/
+def annotationsFor (blocks : List Block) (annotations : List Annotation) :
+    List (Annotation × Block) :=
+  let readers := ((annotations.map (·.reader)).eraseDups).mergeSort fun first second =>
+    first ≤ second
+  readers.flatMap fun reader => blocks.filterMap fun block =>
+    (annotations.find? fun annotation =>
+      annotation.reader == reader && annotation.para == block.id).map (·, block)
+
+/-- The annotations of one reader: the object at a cursor has the text of the annotation of
+each paragraph, by the id of the paragraph. -/
+private def readerAnnotations (document : Document) (reader : String) (cursor : Cursor) :
+    Decoded (List Annotation) := do
+  let texts ← cursor.anyObject
+  texts.fields.toList.mapM fun (name, _) => do
+    let text ← texts.required name
+    let some para := ParaId.parse name
+      | throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{name}\", which is not a paragraph " ++
+          "id such as \"p01\"."
+    unless document.blocks.any (·.id == para) do
+      throw ⟨"unknown-paragraph",
+        s!"The annotation \"{text.path}\" is for the paragraph \"{para}\", and the version " ++
+        s!"has no such paragraph. The paragraphs are: " ++
+        s!"{", ".intercalate (document.blocks.map (·.id.toString))}."⟩
+    pure { reader, para, text := ← text.string }
+
+/-- The annotations in the field `syntax` of a request, in the order of `annotationsFor` for
+the blocks of the document. A request with no such field has no annotation. Each annotation
+must be for a paragraph of the document. -/
+def Fields.annotations (fields : Fields) (document : Document) : Decoded (List Annotation) :=
+  match fields.optional "syntax" with
+  | none => pure []
+  | some cursor => do
+    let readers ← cursor.anyObject
+    let found ← readers.fields.toList.mapM fun (reader, _) => do
+      unless isReaderName reader do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{reader}\", which is not the name " ++
+          "of a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
+          "\"b1\"."
+      readerAnnotations document reader (← readers.required reader)
+    pure ((annotationsFor document.blocks found.flatten).map (·.1))
+
+end Baroco.Wire

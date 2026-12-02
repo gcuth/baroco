@@ -470,6 +470,45 @@ async def test_syntax_put_stores_nothing_for_a_rejected_annotation(
     assert len(store.load_log(workspace, handle)) == 1
 
 
+# A stand-in for `baroco` that makes the second version of the document of `OPEN`.
+REVISE = """
+import json, sys
+request = json.load(sys.stdin)
+blocks = {"schema": "baroco/0.1", "sha": "1" * 64, "blocks": []}
+print(json.dumps({
+    "schema": "baroco/0.1",
+    "doc": "essay-3f9a@v002",
+    "text": "Revised.",
+    "request": request,
+    "records": {"blocks": blocks},
+    "append": [],
+    "annotations": [{"reader": "s1", "para": "p01", "conllu": "carried"}],
+    "stale": [{"reader": "s1", "para": "p01"}],
+}))
+"""
+
+
+async def test_doc_revise_sends_the_annotations_and_stores_those_of_the_next_version(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the annotations of the version, and the next version gets new ones.
+
+    The annotations of the next version are those in the response.
+    """
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "first"})
+    async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
+        result = await client.call_tool("doc_revise", {"doc": handle, "text": "A c."})
+    assert not result.is_error
+    assert result.structured_content["request"]["syntax"] == {"s1": {"p01": "first"}}
+    assert result.structured_content["stale"] == [{"reader": "s1", "para": "p01"}]
+    assert "annotations" not in result.structured_content
+    assert store.load_annotations(workspace, "essay-3f9a@v002") == {"s1": {"p01": "carried"}}
+    assert store.load_annotations(workspace, handle) == {"s1": {"p01": "first"}}
+
+
 # ---------------------------------------------------------------- settings
 
 

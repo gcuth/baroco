@@ -589,3 +589,68 @@ def test_save_annotation_needs_a_version_that_exists(tmp_path: Path) -> None:
         store.save_annotation(
             tmp_path, "essay-0000@v001", {"reader": "s1", "para": "p01", "conllu": ANNOTATION}
         )
+
+
+def test_load_annotations_reads_the_files_by_reader_and_paragraph(tmp_path: Path) -> None:
+    """The annotations of a version are the texts of its files, for each reader and paragraph."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_annotations(tmp_path, handle) == {}
+    for reader, para in (("s1", "p01"), ("s1", "p02"), ("parser", "p02")):
+        content = f"{reader} {para}\n"
+        store.save_annotation(tmp_path, handle, {"reader": reader, "para": para, "conllu": content})
+    assert store.load_annotations(tmp_path, handle) == {
+        "parser": {"p02": "parser p02\n"},
+        "s1": {"p01": "s1 p01\n", "p02": "s1 p02\n"},
+    }
+
+
+def test_load_annotations_reads_only_the_files_of_annotations(tmp_path: Path) -> None:
+    """A file with another name is not an annotation.
+
+    Bytes that are not UTF-8 do not stop a call.
+    """
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    directory = store.version_dir(tmp_path, handle) / "syntax"
+    for name in ("s1/p01.conllu", "s1/notes.conllu", "s1/p02.txt", "Reader 1/p01.conllu"):
+        (directory / name).parent.mkdir(parents=True, exist_ok=True)
+        (directory / name).write_bytes(b"a\xffb\n")
+    (directory / "p01.conllu").write_bytes(b"x")
+    assert store.load_annotations(tmp_path, handle) == {
+        "s1": {"p01": "a\N{REPLACEMENT CHARACTER}b\n"}
+    }
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_annotations(tmp_path, "essay-0000@v001")
+
+
+def test_save_revision_writes_the_annotations_of_the_next_version(tmp_path: Path) -> None:
+    """The next version gets the annotations of the response, with the other files in one step."""
+    before, text, response = revised(tmp_path, "annotations-of-the-version-before")
+    store.save_revision(tmp_path, before, response, text)
+    handle = str(response["doc"])
+    annotations = json.loads(
+        (REVISIONS / "annotations-of-the-version-before.out.json").read_text(encoding="utf-8")
+    )["annotations"]
+    assert [(item["reader"], item["para"]) for item in annotations] == [
+        ("parser", "p02"),
+        ("s1", "p01"),
+        ("s1", "p02"),
+    ]
+    assert store.load_annotations(tmp_path, handle) == {
+        "parser": {"p02": annotations[0]["conllu"]},
+        "s1": {"p01": annotations[1]["conllu"], "p02": annotations[2]["conllu"]},
+    }
+    assert store.load_annotations(tmp_path, before) == {}
+    assert not list((tmp_path / "docs").rglob("*.tmp"))
+
+
+def test_save_revision_refuses_an_annotation_name_that_is_not_safe(tmp_path: Path) -> None:
+    """The name of a reader in a response becomes the name of a directory."""
+    before, text, response = revised(tmp_path, "annotations-of-the-version-before")
+    unsafe = {"reader": "../s1", "para": "p01", "conllu": ""}
+    with pytest.raises(store.StoreError, match="not the names of an annotation"):
+        store.save_revision(tmp_path, before, response | {"annotations": [unsafe]}, text)
+    assert not store.version_dir(tmp_path, before).with_name("v002").exists()

@@ -1,5 +1,5 @@
 import Baroco.Command.Version
-import Baroco.Wire.Document
+import Baroco.Wire.Annotations
 import Baroco.Wire.Lexicon
 
 /-!
@@ -16,6 +16,13 @@ the log, and the field `append` of the response holds the new records. So a
 finding that is in the two versions keeps its id and its decision. The
 decision `fixed` is the exception: if the finding is still in the new text,
 the fault was not corrected, and the finding is open again.
+
+The new version also takes the syntax annotations of the old version: the
+request holds them in the field `syntax`, and the field `annotations` of the
+response holds each annotation of a paragraph that the new version keeps. Such
+an annotation is stale if it is not a correct annotation of the words that the
+paragraph has now. The response names the stale annotations: a reader must
+send a new annotation for each of them.
 -/
 
 namespace Baroco.Command
@@ -23,14 +30,27 @@ namespace Baroco.Command
 open Lean (Json)
 open Baroco.Source
 
+/-- The line of text about the stale annotations: for each reader, the paragraphs. There is
+no line if no annotation is stale. -/
+private def staleLines (stale : List (Wire.Annotation × Block)) : List String :=
+  match (stale.map (·.1.reader)).eraseDups with
+  | [] => []
+  | readers =>
+    let named := readers.map fun reader =>
+      let ids := (stale.filter (·.1.reader == reader)).map (·.2.id.toString)
+      s!"{reader} for {", ".intercalate ids}"
+    [s!"Stale annotations: {"; ".intercalate named}. Send a new annotation of each of these " ++
+     "paragraphs with syntax_put."]
+
 /-- The subcommand `doc_revise`. -/
 def docRevise : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    (["doc", "text", "packs", "lexicon", "log"] ++ Wire.documentFields)
+    (["doc", "text", "packs", "lexicon", "log", "syntax"] ++ Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some old := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
+  let stored ← fields.annotations document
   let text ← (← fields.required "text").string
   let lexicon ← fields.lexicon
   let source := text.toList
@@ -50,6 +70,8 @@ def docRevise : Wire.Handler := fun request => do
     doc := Style.Doc.of blocks lexicon
     log := ← fields.log } source alignment.parts
   let run := checked.reopening
+  let carried := Wire.annotationsFor blocks stored
+  let stale := carried.filter fun (annotation, block) => (annotation.rows block).isNone
   let count (change : Change) : Nat := (alignment.changes.filter (·.2 == change)).length
   let summary :=
     [s!"Revised {old} to {version.handle}: {version.size}.",
@@ -58,10 +80,13 @@ def docRevise : Wire.Handler := fun request => do
     version.blockLines ++
     (if alignment.removed.isEmpty then []
      else [s!"Removed: {", ".intercalate (alignment.removed.map (·.toString))}."]) ++
-    version.otherLines ++ run.lines
+    version.otherLines ++ staleLines stale ++ run.lines
   pure <| Json.mkObj <|
     version.fields summary ++
-    [("removed", Json.arr (alignment.removed.map fun id => (id.toString : Json)).toArray)] ++
+    [("removed", Json.arr (alignment.removed.map fun id => (id.toString : Json)).toArray),
+     ("annotations", Json.arr (carried.map (·.1.toJson)).toArray),
+     ("stale", Json.arr (stale.map fun (annotation, _) => Json.mkObj
+        [("reader", annotation.reader), ("para", annotation.para.toString)]).toArray)] ++
     run.fields
 
 end Baroco.Command

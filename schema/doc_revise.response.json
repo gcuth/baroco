@@ -17,7 +17,9 @@
     "append",
     "inactive_entries",
     "packs",
-    "other_blocks"
+    "other_blocks",
+    "annotations",
+    "stale"
   ],
   "additionalProperties": false,
   "properties": {
@@ -68,6 +70,33 @@
       "uniqueItems": true,
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
+    },
+    "annotations": {
+      "description": "The annotations of the new version: each annotation of the version before whose paragraph the new version keeps, for each reader in the order of the names and for each paragraph in the order of the new version.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/annotation"
+      }
+    },
+    "stale": {
+      "description": "The annotations of the new version that are stale: each is not a correct annotation of the words that its paragraph has now, so it takes no part in a check. A reader must send a new annotation.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reader",
+          "para"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reader": {
+            "$ref": "urn:baroco:schema:common#/$defs/reader"
+          },
+          "para": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          }
+        }
       }
     },
     "text": {

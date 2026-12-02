@@ -47,6 +47,7 @@ import Baroco.Syntax.Row
 import Baroco.Syntax.UD
 import Baroco.Syntax.Wf
 import Baroco.Version
+import Baroco.Wire.Annotations
 import Baroco.Wire.Blocks
 import Baroco.Wire.Cli
 import Baroco.Wire.Conllu

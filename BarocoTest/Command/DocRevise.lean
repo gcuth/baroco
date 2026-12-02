@@ -142,6 +142,92 @@ def statuses (response : Json) : List (Option String × Option String) :=
 #guard statuses (respond (firstVersion first ++ [("text", (first : Json))])) =
   [(some "F-0001", some "open")]
 
+/-! ## The syntax annotations of the new version -/
+
+/-- A row of a file with the columns ID, FORM, UPOS, HEAD and DEPREL. -/
+def line (id form upos head deprel : String) : String :=
+  "\t".intercalate [id, form, form, upos, "_", "_", head, deprel, "_", "_"]
+
+/-- The annotation of `It follows.` -/
+def follows : String :=
+  "\n".intercalate [line "1" "It" "PRON" "2" "nsubj", line "2" "follows" "NOUN" "0" "root",
+    line "3" "." "PUNCT" "2" "punct", ""]
+
+/-- The annotation of `So what?` -/
+def what : String :=
+  "\n".intercalate [line "1" "So" "ADV" "2" "advmod", line "2" "what" "PRON" "0" "root",
+    line "3" "?" "PUNCT" "2" "punct", ""]
+
+/-- The annotations of the first version: the two paragraphs by the reader `s1`, and the
+second paragraph by the reader `parser`. -/
+def stored : Json :=
+  Json.mkObj [("s1", Json.mkObj [("p01", follows), ("p02", what)]),
+    ("parser", Json.mkObj [("p02", what)])]
+
+/-- The response to a request that revises the text `It follows.` and `So what?` with the
+text `new`. The first version has the annotations `annotations`. -/
+def carried (new : String) (annotations : Json := stored) : Json :=
+  respond (firstVersion "It follows.\n\nSo what?" ++
+    [("text", (new : Json)), ("syntax", annotations)])
+
+/-- The reader and the paragraph of each item of a field of a response. -/
+def named (response : Json) (name : String) : List (Option String × Option String) :=
+  ((response.getObjVal? name >>= (·.getArr?)).toOption.getD #[]).toList.map fun item =>
+    ((item.getObjValAs? String "reader").toOption, (item.getObjValAs? String "para").toOption)
+
+/-- The line of the text of a response about the stale annotations. -/
+def staleLine (response : Json) : List String :=
+  (lines response).filter (·.startsWith "Stale annotations")
+
+-- The new version takes each annotation of a paragraph that it keeps, in the order of the
+-- readers and then of its paragraphs. An annotation of the same words is not stale.
+#guard named (carried "It follows.\n\nSo what?") "annotations" =
+  [(some "parser", some "p02"), (some "s1", some "p01"), (some "s1", some "p02")]
+#guard field (carried "It follows.\n\nSo what?") "stale" = some "[]"
+#guard staleLine (carried "It follows.\n\nSo what?") = []
+#guard named (carried "So what?\n\nIt follows.") "annotations" =
+  [(some "parser", some "p02"), (some "s1", some "p02"), (some "s1", some "p01")]
+-- The text of an annotation does not change.
+#guard (((carried "It follows.\n\nSo what?").getObjVal? "annotations" >>= (·.getArr?)).toOption.getD
+    #[]).toList.map (fun item => (item.getObjValAs? String "conllu").toOption) =
+  [some what, some follows, some what]
+
+-- An annotation of a paragraph with other words is stale.
+#guard named (carried "It follows now.\n\nSo what?") "annotations" =
+  [(some "parser", some "p02"), (some "s1", some "p01"), (some "s1", some "p02")]
+#guard named (carried "It follows now.\n\nSo what?") "stale" = [(some "s1", some "p01")]
+#guard staleLine (carried "It follows now.\n\nSo what?") =
+  ["Stale annotations: s1 for p01. Send a new annotation of each of these paragraphs with " ++
+   "syntax_put."]
+#guard staleLine (carried "It follows now.\n\nSo what then?") =
+  ["Stale annotations: parser for p02; s1 for p01, p02. Send a new annotation of each of " ++
+   "these paragraphs with syntax_put."]
+-- The line is after the lines of the blocks and before the lines of the findings.
+#guard ((lines (carried "It follows now.\n\nSo what?")).drop 4).take 1 =
+  staleLine (carried "It follows now.\n\nSo what?")
+
+-- A change of the markup keeps the words, so the annotation is not stale.
+#guard field (carried "It *follows*.\n\nSo what?") "paras" =
+  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"status\":\"changed\",\"words\":2}," ++
+        "{\"id\":\"p02\",\"kind\":\"para\",\"status\":\"unchanged\",\"words\":2}]")
+#guard field (carried "It *follows*.\n\nSo what?") "stale" = some "[]"
+
+-- The annotation of a removed paragraph does not go to the new version.
+#guard field (carried "It follows.") "removed" = some "[\"p02\"]"
+#guard named (carried "It follows.") "annotations" = [(some "s1", some "p01")]
+#guard field (carried "It follows.") "stale" = some "[]"
+
+-- A version with no annotation.
+#guard field (response s!"{first}\n\n{second}" s!"{first}\n\n{second}") "annotations" = some "[]"
+#guard field (response s!"{first}\n\n{second}" s!"{first}\n\n{second}") "stale" = some "[]"
+#guard field (carried "It follows.\n\nSo what?" (Json.mkObj [])) "annotations" = some "[]"
+
+-- An annotation must be for a paragraph of the version before.
+#guard code (carried "It follows." (Json.mkObj [("s1", Json.mkObj [("p05", follows)])])) =
+  some "unknown-paragraph"
+#guard code (carried "It follows." (Json.mkObj [("S1", Json.mkObj [("p01", follows)])])) =
+  some "bad-request"
+
 /-! ## Rejections -/
 
 #guard code (response first "") = some "empty-document"
