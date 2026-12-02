@@ -150,10 +150,11 @@ def docStatus : Wire.Handler := fun request => do
     layer
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
+  let entries := run.entries
   let tiers := (["T0"] ++ (if layer.isEmpty then [] else ["T1"])).map fun tier =>
-    let found := run.entries.filter (tierOf ·.finding == tier)
+    let found := entries.filter (tierOf ·.finding == tier)
     (tier, found.length, (found.filter (·.status == .open)).length)
-  let stillOpen := (run.entries.filter (·.status == .open)).length
+  let stillOpen := (entries.filter (·.status == .open)).length
   let next : Option String × String :=
     if states.any (·.2 != .current) then
       (some "doc_revise", "call doc_revise with the text of the draft. The next version has " ++

@@ -37,7 +37,7 @@ def styleCheck : Wire.Handler := fun request => do
     doc := Style.Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
     layer
     log := ← fields.log }
-  let text : Json := "\n".intercalate run.lines
-  pure <| Json.mkObj (("text", text) :: run.fields)
+  let (lines, result) := run.response run.current
+  pure <| Json.mkObj (("text", ("\n".intercalate lines : Json)) :: result)
 
 end Baroco.Command

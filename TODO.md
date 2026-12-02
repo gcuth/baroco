@@ -218,7 +218,7 @@ Accept (§18): fixtures pass; `SYN-*` checks reject ten malformed files with the
 - [x] **M2.24** (v0.62.0) Lexicon audit with lemmas: verbs with no decision on `animate`; nouns that look like nominalisations with no decision on `nominal` (§12.3).
 - [x] **M2.25** (v0.63.0) `lexicon` with the operation `put` records the members that a reader adds to a class, such as `animate` and `nominal`, with the name of the reader (D48).
 - [x] **M2.26** (v0.64.0) `report` and the documents cover L2: the report has the lists of the audit that the packs need (§12.3), and it names the members that readers added to classes; the acceptance test of the milestone.
-- [ ] **M2.27** A subcommand runs the style rules once: `doc_open`, `doc_revise` and `style_check` compute the current findings one time for the text and for the fields of a response.
+- [x] **M2.27** (v0.64.1) A subcommand runs the style rules once: `doc_open`, `doc_revise` and `style_check` compute the current findings one time for the text and for the fields of a response.
 
 ## M3 Uptake (T2)
 

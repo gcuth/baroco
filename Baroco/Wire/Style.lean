@@ -130,15 +130,23 @@ def without (run : StyleRun) (rule : Rule) : List Needs :=
 do not reject an annotation. -/
 def remarks (run : StyleRun) : List Finding := run.layer.flatMap (·.remarks)
 
-/-- The current findings, each with its id and state from the log: the findings in words in
-text order, then the findings about the source, then the findings of the style rules about
-the document as a whole. The findings in words are those of the style rules and those of
-the current annotations. -/
-def entries (run : StyleRun) : List Entry :=
+/-- The current findings: the findings in words in text order, then the findings about the
+source, then the findings of the style rules about the document as a whole. The findings in
+words are those of the style rules and those of the current annotations.
+
+The style rules run here. A subcommand computes the current findings one time, and gives
+them to the functions that make its response (`entriesOf`, `response`). -/
+def current (run : StyleRun) : List Finding :=
   let style := findings run.ran run.doc
-  run.log.record run.doc.blocks <|
-    placedInOrder run.doc (style.filter (·.place.isSome) ++ run.remarks) ++ run.source ++
+  placedInOrder run.doc (style.filter (·.place.isSome) ++ run.remarks) ++ run.source ++
     style.filter (·.place.isNone)
+
+/-- The current findings `found`, each with its id and state from the log. -/
+def entriesOf (run : StyleRun) (found : List Finding) : List Entry :=
+  run.log.record run.doc.blocks found
+
+/-- The current findings, each with its id and state from the log. -/
+def entries (run : StyleRun) : List Entry := run.entriesOf run.current
 
 /-- The style check with the waivers `waivers` of the source. -/
 def waiving (run : StyleRun) (waivers : List SourceWaiver) : StyleRun :=
@@ -165,23 +173,28 @@ def waivedFor (run : StyleRun) (rule : String) : List ParaId :=
 /-- The reason of the decision that opens a finding again. -/
 def stillThere : String := "The next version of the text still has the finding."
 
-/-- The style check of the next version of a document. The log is the log of the version
-before it. A finding with the decision `fixed` that is still a finding was not corrected, so
-it is open again: the style check makes this decision. -/
-def reopening (run : StyleRun) : StyleRun :=
-  let again : List Disposition := (run.entries.filter (·.status == .fixed)).map fun entry =>
-    { finding := entry.id, status := .open, blame := .open, reason := stillThere }
+/-- The style check of the next version of a document, whose current findings are `found`.
+The log is the log of the version before it. A finding with the decision `fixed` that is
+still a finding was not corrected, so it is open again: the style check makes this
+decision. -/
+def reopening (run : StyleRun) (found : List Finding) : StyleRun :=
+  let again : List Disposition :=
+    ((run.entriesOf found).filter (·.status == .fixed)).map fun entry =>
+      { finding := entry.id, status := .open, blame := .open, reason := stillThere }
   { run with
     log := { run.log with dispositions := run.log.dispositions ++ again }
     decisions := again }
 
-/-- The findings that the response lists: each current finding, or the findings in the
-paragraphs that the caller chose. A finding about the document as a whole is in no
-paragraph. -/
-def listed (run : StyleRun) : List Entry :=
+/-- The findings that the response lists among the current findings `entries`: each of them,
+or the findings in the paragraphs that the caller chose. A finding about the document as a
+whole is in no paragraph. -/
+def listedOf (run : StyleRun) (entries : List Entry) : List Entry :=
   match run.only with
-  | none => run.entries
-  | some ids => run.entries.filter fun entry => entry.finding.place.any (ids.contains ·.para)
+  | none => entries
+  | some ids => entries.filter fun entry => entry.finding.place.any (ids.contains ·.para)
+
+/-- The findings that the response lists. -/
+def listed (run : StyleRun) : List Entry := run.listedOf run.entries
 
 /-- What the style check did with a rule. -/
 def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
@@ -284,18 +297,20 @@ def rulesJson (run : StyleRun) : Json :=
 /-- The names of the packs that run. -/
 def packsJson (run : StyleRun) : Json := Json.arr (run.packs.map fun pack => (pack.name : Json)).toArray
 
-/-- The fields of a response that hold the result of the style rules on a document. -/
-def fields (run : StyleRun) : List (String × Json) :=
-  findingsFields run.doc.blocks run.listed run.entries run.decisions ++
+/-- The fields of a response that hold the result of the style rules on a document, whose
+current findings are `entries`. -/
+def fieldsOf (run : StyleRun) (entries : List Entry) : List (String × Json) :=
+  findingsFields run.doc.blocks (run.listedOf entries) entries run.decisions ++
   [("packs", run.packsJson), ("rules", run.rulesJson),
    ("in_force", run.inForceJson),
    ("inactive_entries", run.inactiveEntries)]
 
 end StyleRun
 
-/-- The lines of text for the result of the style rules on a document. -/
-def StyleRun.lines (run : StyleRun) : List String :=
-  let entries := run.listed
+/-- The lines of text for the result of the style rules on a document, whose current
+findings are `all`. -/
+def StyleRun.linesOf (run : StyleRun) (all : List Entry) : List String :=
+  let entries := run.listedOf all
   let stillOpen := (entries.filter (·.status == .open)).length
   let chosen : List ParaId := match run.only with
     | none => []
@@ -318,6 +333,19 @@ def StyleRun.lines (run : StyleRun) : List String :=
    | [] => []
    | again => [s!"Open again, because the text still has the fault: {", ".intercalate again}."]) ++
   run.inForceLines ++ run.stateLines ++ run.waiverLines ++ run.inactiveLines
+
+/-- The lines of text and the fields of a response for the result of the style rules on a
+document, whose current findings are `found` (`StyleRun.current`). -/
+def StyleRun.response (run : StyleRun) (found : List Finding) :
+    List String × List (String × Json) :=
+  let entries := run.entriesOf found
+  (run.linesOf entries, run.fieldsOf entries)
+
+/-- The lines of text for the result of the style rules on a document. -/
+def StyleRun.lines (run : StyleRun) : List String := (run.response run.current).1
+
+/-- The fields of a response that hold the result of the style rules on a document. -/
+def StyleRun.fields (run : StyleRun) : List (String × Json) := (run.response run.current).2
 
 /-- A list of names for a message: `"a", "b" or "c"`. -/
 private def alternatives (names : List String) : String :=

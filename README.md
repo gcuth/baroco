@@ -14,7 +14,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 
 `kit/usage.md` describes the tools, the section "Style rules" lists the rules, and the section "Syntax annotations" describes the layer. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
-`doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about half a second; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 1.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2.
+`doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
 ## Layout
 

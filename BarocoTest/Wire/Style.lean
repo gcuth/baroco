@@ -288,6 +288,17 @@ def whole : Rule :=
    "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
    "F-0002 STY-C07 note: Flat rhythm (a reason)."]
 
+/-! ## One computation of the current findings -/
+
+-- A subcommand computes the current findings one time. The text and the fields of its
+-- response for these findings are the text and the fields of the style check.
+#guard (fun (check : StyleRun) =>
+    let found := check.current
+    (check.response found).1 == check.lines &&
+    (Json.mkObj (check.response found).2).compress == (Json.mkObj check.fields).compress &&
+    (check.entriesOf found).map (·.id) == check.entries.map (·.id) &&
+    found.length == 2) (run "a x" (rules := [whole, Pack.styW02]))
+
 /-! ## Packs -/
 
 /-- A style check of the text `a x` with the packs `packs`. -/

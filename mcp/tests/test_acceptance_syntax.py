@@ -23,8 +23,8 @@ from tests.helpers import BINARY, REPO, WORDS, long_draft, settings
 
 pytestmark = pytest.mark.anyio
 
-SECONDS = 6.0
-"""The time limit of the performance condition."""
+SECONDS = 2.0
+"""The time limit of the performance condition: the limit of milestone M1 for `doc_open`."""
 
 MALFORMED = {
     path.stem: path.read_text(encoding="utf-8")

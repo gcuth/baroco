@@ -37,11 +37,12 @@ def docOpen : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of blocks lexicon
     log := Wire.Log.empty } source parts
+  let (lines, result) := run.response run.current
   let summary :=
     s!"Opened {version.handle}: {version.size}." ::
-    version.blockLines ++ version.otherLines ++ run.lines
+    version.blockLines ++ version.otherLines ++ lines
   pure <| Json.mkObj <|
-    version.fields summary ++ run.fields ++
+    version.fields summary ++ result ++
     (title.map fun title => ("title", (title : Json))).toList
 
 end Baroco.Command

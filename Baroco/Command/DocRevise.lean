@@ -76,7 +76,8 @@ def docRevise : Wire.Handler := fun request => do
     doc := Style.Doc.of blocks lexicon (Wire.parsesOf layer)
     layer
     log := ← fields.log } source alignment.parts
-  let run := checked.reopening
+  let found := checked.current
+  let (lines, result) := (checked.reopening found).response found
   let count (change : Change) : Nat := (alignment.changes.filter (·.2 == change)).length
   let summary :=
     [s!"Revised {old} to {version.handle}: {version.size}.",
@@ -85,13 +86,13 @@ def docRevise : Wire.Handler := fun request => do
     version.blockLines ++
     (if alignment.removed.isEmpty then []
      else [s!"Removed: {", ".intercalate (alignment.removed.map (·.toString))}."]) ++
-    version.otherLines ++ staleLines stale ++ run.lines
+    version.otherLines ++ staleLines stale ++ lines
   pure <| Json.mkObj <|
     version.fields summary ++
     [("removed", Json.arr (alignment.removed.map fun id => (id.toString : Json)).toArray),
      ("annotations", Json.arr (carried.map (·.1.toJson)).toArray),
      ("stale", Json.arr (stale.map fun (annotation, _) => Json.mkObj
         [("reader", annotation.reader), ("para", annotation.para.toString)]).toArray)] ++
-    run.fields
+    result
 
 end Baroco.Command
