@@ -133,21 +133,22 @@ Accept (§18): the tokenizer round-trip theorem is proved; the worked example pr
 ### Markdown
 
 - [x] **M1.41** (v0.27.1) Lines of Markdown (`Source/Line.lean`): what each line is or starts, by its first characters: a heading, a list item, a block quotation, a footnote definition, a code fence, an HTML comment, or a construct that the segmenter does not read. The kernel evaluates the function.
-- [ ] **M1.42** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
-- [ ] **M1.43** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
-- [ ] **M1.44** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
-- [ ] **M1.45** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
-- [ ] **M1.46** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
-- [ ] **M1.47** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
-- [ ] **M1.48** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
+- [x] **M1.42** (v0.27.2) Audit, helpers of private types: the environment audit takes the helpers that Lean generates for a private inductive type and for its constructors as generated, and still reads each private declaration of an author.
+- [ ] **M1.43** Blocks, second part: headings, list items, block quotations, footnote definitions, code blocks, HTML comments; `SRC-UNSUPPORTED` with a byte range for each other construct (§7.1).
+- [ ] **M1.44** Inline spans: emphasis, strong emphasis, code, link, citation, footnote reference, inline mathematics, HTML comment (D7).
+- [ ] **M1.45** `Cover.check` (`Source/Cover.lean`): the partition of each text block and the shape of each typed span. A wrong segmentation gives a failed check.
+- [ ] **M1.46** Exemptions (§12.4): rules skip code, mathematics and quotations unless the rule says otherwise.
+- [ ] **M1.47** Waivers in the source (§12.5): `<!-- baroco: allow <rule-id> because <reason> -->`; every report lists the waivers.
+- [ ] **M1.48** Markdown rules: `STY-F02`, `STY-F04`, `STY-F05` (off by default), `STY-Q03`.
+- [ ] **M1.49** `SRC-NFC` (D13): quick-check tables made by a script from the Unicode data of Python; three-valued result.
 
 ### Versions and the lexicon tool
 
-- [ ] **M1.49** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
-- [ ] **M1.50** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
-- [ ] **M1.51** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
-- [ ] **M1.52** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
-- [ ] **M1.53** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
+- [ ] **M1.50** `doc_revise` (D6): alignment of paragraphs, statuses `unchanged`, `changed`, `new`, `removed`, stale layers; unchanged paragraphs keep their layers.
+- [ ] **M1.51** `doc_status`: layers for each paragraph and reader, stale layers, open findings by tier, suggested next call.
+- [ ] **M1.52** `lexicon/common-words.txt`: a list under an open licence, with the licence recorded.
+- [ ] **M1.53** `lexicon` subcommand and tool: `get`, `audit` (forms outside the common list with no register), `put` (decisions in `.baroco/lexicon/local.json`, with the reader that decided) (§10.1, §12.3).
+- [ ] **M1.54** Performance and acceptance: `doc_open` at T0 on 5,000 words in under 2 seconds; the worked example gives a report; `README.md` and `kit/usage.md` describe every M1 tool.
 
 ## M2 Syntax and structural style (T1)
 

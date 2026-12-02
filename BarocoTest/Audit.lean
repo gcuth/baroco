@@ -62,10 +62,22 @@ def faultsOf (checkingPath : Bool) (declName : Name) : CoreM (List String) := do
   let axioms ← collectAxioms declName
   return axiomFaults info axioms ++ (if checkingPath then pathFaults env declName info else [])
 
-/-- Did Lean generate the declaration? The name of a private declaration is read without its
-private prefix, so a private declaration of an author is not taken as generated. -/
-def isGenerated (declName : Name) : CoreM Bool :=
-  isAutoDeclOrPrivate_Internal (privateToUserName declName)
+/--
+Did Lean generate the declaration?
+
+The test of Lean takes each private name as generated, so the name of a private
+declaration is read without its private prefix: a private declaration of an
+author is not taken as generated. But then the test does not find a private
+type or a private constructor under its public name. For a helper of one of
+them, the question is put for the same helper of a public type or constructor.
+-/
+def isGenerated (declName : Name) : CoreM Bool := do
+  if ← isAutoDeclOrPrivate_Internal (privateToUserName declName) then return true
+  let .str parent helper := declName | return false
+  match (← getEnv).find? parent with
+  | some (.inductInfo _) => isAutoDeclOrPrivate_Internal (.str ``Bool helper)
+  | some (.ctorInfo _) => isAutoDeclOrPrivate_Internal (.str ``Bool.true helper)
+  | _ => return false
 
 /-- The declarations of the library, each with the flag "on the checking path", in name order. -/
 def libraryDecls (env : Environment) : Array (Name × Bool) :=
@@ -106,6 +118,19 @@ inductive Colour where
 
 /-- A private function that is not total. -/
 private partial def hidden (n : Nat) : Nat := hidden (n + 1)
+
+/-- A private inductive type: Lean generates helpers for it under its private name. -/
+private inductive Secret where
+  /-- The first value. -/
+  | one
+  /-- A value with a field: Lean generates helpers for the constructor. -/
+  | two (n : Nat)
+
+/-- A private function on the private type. -/
+private def Secret.twice (_ : Secret) (n : Nat) : Nat := n + n
+
+/-- A private function on the private type, with different compiled code. -/
+@[implemented_by Secret.twice] private def Secret.size (_ : Secret) (n : Nat) : Nat := n
 
 /-- A theorem that the kernel proves by evaluation. -/
 theorem double_two : double 2 = 4 := by decide
@@ -169,6 +194,20 @@ run_cmd Elab.Command.liftCoreM do
       ``Fixture.hidden, ``Fixture.assumed] do
     if ← isGenerated declName then throwError "{declName} is not generated"
   expectFaults ``Fixture.hidden ["is opaque"]
+
+-- The helpers of a private type and of its constructors are generated. The private type, its
+-- constructors and a private function in its namespace are not.
+run_cmd Elab.Command.liftCoreM do
+  let env ← getEnv
+  let secret := ``Fixture.Secret
+  for helper in ["ctorIdx", "casesOn", "recOn", "noConfusion"] do
+    unless env.contains (secret.str helper) do throwError "{secret}.{helper} does not exist"
+    unless ← isGenerated (secret.str helper) do throwError "{secret}.{helper} is generated"
+  unless ← isGenerated ((``Fixture.Secret.two).str "injEq") do
+    throwError "the helper injEq of a private constructor is generated"
+  for declName in [secret, ``Fixture.Secret.one, ``Fixture.Secret.two, ``Fixture.Secret.size] do
+    if ← isGenerated declName then throwError "{declName} is not generated"
+  expectFaults ``Fixture.Secret.size ["has implemented_by"]
 
 -- A theorem by `native_decide` uses at least one axiom outside the permitted set.
 run_cmd Elab.Command.liftCoreM do
