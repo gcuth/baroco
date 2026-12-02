@@ -127,7 +127,8 @@ def renderMarkdown (report : Content) : String :=
      s!"{report.count .note} note). Open: {report.stillOpen}.",
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
-    ["", "## Checks", ""] ++ checks ++ (inactiveLines report.run.doc.lexicon).map ("- " ++ ·) ++
+    ["", "## Checks", ""] ++ checks ++
+    (report.run.emptyPackLines ++ inactiveLines report.run.doc.lexicon).map ("- " ++ ·) ++
     ["- Tiers T1 to T5: not in this build.",
      "",
      "## Waivers",

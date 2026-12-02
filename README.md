@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the first style rule, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools.
+Milestone M0 (skeleton) is complete. Milestone M1 (words and lexical style) is in progress: the tool `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace, `style_check` reports the findings of the style rules that need only the words, `finding_set` records a decision about a finding, and `report` gives every finding with its decision. `kit/usage.md` describes the tools, and the section "Style rules" lists the rules.
 
 ## Layout
 
@@ -83,15 +83,18 @@ Each response has the field `text`: text for a reader. The other fields hold the
 ```sh
 echo '{"schema": "baroco/0.1"}' | baroco guide                      # the topics and the first call
 echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage text
-echo '{"schema": "baroco/0.1", "text": "Every event has a cause.", "title": "Essay"}' | baroco doc_open
+
+# open a draft with the base lexicon; `jq` builds the request
+jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
+  '{schema: "baroco/0.1", text: $text, lexicon: {base: $base[0]}}' | baroco doc_open
 ```
 
 | Subcommand | Request | Response |
 |---|---|---|
 | `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
-| `doc_open` | `text`, `lexicon`, `title` (optional) | the handle of the first version of a document, the word count of each paragraph, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
+| `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the word count of each paragraph, the findings of the style rules that need only the words, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
-| `style_check` | `source`, `blocks`, `lexicon`, `log` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run |
+| `style_check` | `source`, `blocks`, `lexicon`, `log` and `packs` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -144,6 +147,8 @@ A request carries the three documents in the field `lexicon`, with the names `ba
 ## Style rules
 
 A style rule is a function from a document to hits, with an id, a severity and, for some rules, a budget. A rule with a budget gives a finding only for each hit over the budget: the budget permits the first hits of the text. The budget `{"limit": 2}` permits 2 hits in a document. The budget `{"limit": 1, "per": 200}` permits 1 hit for each 200 words, rounded up.
+
+The rules are in the five packs of the specification: `tropes`, `clarity`, `format`, `estimative` and `scholarly`. A request to `doc_open` or to `style_check` can name the packs that run, in the field `packs`. With no field `packs`, each pack runs. The report always runs each pack. A response names the packs that ran, and each rule in its list names its pack. The packs `clarity` and `scholarly` have no rule in this build, because their rules need a syntax annotation, a reading or the Markdown structure; a response says so.
 
 | Rule | Title | Pack | Needs | Refined by | Severity | Budget | Detection on words |
 |---|---|---|---|---|---|---|---|

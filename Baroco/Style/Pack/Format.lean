@@ -27,7 +27,7 @@ def styF03 : Rule :=
     repairs := ["Use a plain character: a straight quotation mark, or a word for an arrow."]
     detect := characters "decor" }
 
-/-- The rules of the pack `format`, in the order of the specification, appendix A. -/
-def format : List Rule := [styF01, styF03]
+/-- The pack `format`. -/
+def format : Pack := { name := "format", rules := [styF01, styF03] }
 
 end Baroco.Style.Pack

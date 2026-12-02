@@ -89,7 +89,7 @@ def spans (detect : Doc → List Hit) (text : String) : List (String × Nat × N
 
 /-! ## The rules -/
 
-#guard Pack.estimative.map (fun rule => (rule.id, rule.severity, rule.needs, rule.refines)) =
+#guard Pack.estimative.rules.map (fun rule => (rule.id, rule.severity, rule.needs, rule.refines)) =
   [("STY-E01", .warn, [.words], [.reading]), ("STY-E02", .warn, [.words], []),
    ("STY-E03", .warn, [.words], [.syntax]), ("STY-E04", .warn, [.words], [.reading])]
 #guard ((Pack.styE01.detect (doc "It may rain, and it might snow in May.")).map fun hit =>

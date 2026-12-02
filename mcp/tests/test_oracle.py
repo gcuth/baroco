@@ -211,9 +211,10 @@ def test_oracle_finds_the_patterns_of_words() -> None:
         "STY-T05": ["reading"],
         "STY-T06": ["syntax"],
     }
-    assert response["text"].splitlines()[-2:] == [
+    assert response["text"].splitlines()[-3:] == [
         refined_line(response, "syntax"),
         refined_line(response, "reading"),
+        "The packs clarity and scholarly have no rule in this build.",
     ]
     assert refined_line(response, "reading") == (
         "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04."
@@ -358,3 +359,23 @@ def test_oracle_finds_estimative_language() -> None:
     # The word `certain` in `almost certain`, at the words 28 and 29, is a part of a term of
     # the scale: the hit is the last word `certain` of the paragraph.
     assert response["findings"][3]["span"] == [39, 40]
+
+
+def test_oracle_runs_the_packs_that_a_request_names() -> None:
+    """With the field `packs`, the rules and the findings are those of the named packs."""
+    _, response = CASES["style_check", "two-packs"]
+    assert response["packs"] == ["tropes", "format"]
+    assert {rule["pack"] for rule in response["rules"]} == {"tropes", "format"}
+    assert "The packs" not in response["text"]
+    _, every = CASES["style_check", "several-rules-in-text-order"]
+    assert every["packs"] == list(oracle.PACKS)
+    assert response["findings"] == every["findings"]
+    _, one = CASES["doc_open", "one-pack"]
+    assert {item["check"][:5] for item in one["findings"]} == {"STY-E"}
+    assert one["text"].splitlines()[2] == "Style: 4 findings from 4 rules."
+    _, empty = CASES["style_check", "pack-with-no-rule"]
+    assert (empty["rules"], empty["findings"]) == ([], [])
+    assert empty["text"].splitlines() == [
+        "Style: 0 findings from 0 rules.",
+        "The pack clarity has no rule in this build.",
+    ]

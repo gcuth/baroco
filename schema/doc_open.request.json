@@ -27,6 +27,9 @@
     },
     "lexicon": {
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "packs": {
+      "$ref": "urn:baroco:schema:common#/$defs/packChoice"
     }
   }
 }

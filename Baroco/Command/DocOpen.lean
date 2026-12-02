@@ -9,7 +9,8 @@ import Baroco.Wire.Words
 
 `doc_open` makes the first version of a document from its text: the handle,
 the blocks (layer L0) and the words of each paragraph (layer L1). It also runs
-the style rules that need only these layers. The findings log of a new
+the style rules that need only these layers; the request can name the packs
+that run. The findings log of a new
 document is empty, so each finding is new and its record is in the field
 `append`.
 
@@ -28,7 +29,7 @@ def counted (count : Nat) (noun : String) : String :=
 
 /-- The subcommand `doc_open`. -/
 def docOpen : Wire.Handler := fun request => do
-  let fields ← (Wire.Cursor.top request).object ["text", "title", "lexicon"]
+  let fields ← (Wire.Cursor.top request).object ["text", "title", "packs", "lexicon"]
   let text ← (← fields.required "text").string
   let title ← (fields.optional "title").mapM (·.string)
   let lexicon ← fields.lexicon
@@ -41,7 +42,7 @@ def docOpen : Wire.Handler := fun request => do
   let counts := blocks.map fun block => (block.id, wordCount block.words)
   let total := (counts.map (·.2)).sum
   let run : Wire.StyleRun := {
-    rules := Style.rules
+    packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of blocks lexicon
     log := Wire.Log.empty }

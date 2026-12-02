@@ -159,6 +159,13 @@ structure Rule where
 /-- The hits of a rule in a document, in text order. -/
 def Rule.hits (rule : Rule) (doc : Doc) : List Hit := inTextOrder doc (rule.detect doc)
 
+/-- A pack: a list of rules with a name. A caller can choose the packs that run. -/
+structure Pack where
+  /-- The name of the pack, such as `tropes`. -/
+  name : String
+  /-- The rules of the pack, in the order of the specification, appendix A. -/
+  rules : List Rule
+
 /--
 The finding for a hit of a rule.
 

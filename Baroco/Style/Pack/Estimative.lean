@@ -39,7 +39,7 @@ def styE04 : Rule :=
   { estimate "STY-E04" "Certainty word" "Give the grounds, or use a term of the estimative scale."
       certaintyWords with refines := [.reading] }
 
-/-- The rules of the pack `estimative`, in the order of the specification, appendix A. -/
-def estimative : List Rule := [styE01, styE02, styE03, styE04]
+/-- The pack `estimative`. -/
+def estimative : Pack := { name := "estimative", rules := [styE01, styE02, styE03, styE04] }
 
 end Baroco.Style.Pack

@@ -20,9 +20,9 @@ This build cuts a draft into paragraphs and words, and checks the first style ru
 | Tool | Input | Output |
 |---|---|---|
 | `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
-| `doc_open` | `text` or `path`; `title` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words |
+| `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words |
 | `words` | `doc` (a handle); `paras` (paragraph ids) | the word tables of those paragraphs: for each word, a line with its number, a tab and the word |
-| `style_check` | `doc` (a handle) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
+| `style_check` | `doc` (a handle); `packs` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the waivers and the lexicon overrides |
 
@@ -39,6 +39,8 @@ F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).
 A quote of more than 12 words shows its first 6 words and its last 3 words, with `...` between them. The structured content and the report have every word.
 
 A finding can be about the document as a whole, for example `STY-C07` (sentences of nearly one length). Such a finding has no place and no quoted words.
+
+The style rules are in five packs: `tropes`, `clarity`, `format`, `estimative` and `scholarly`. With no argument `packs`, each pack runs. The pack `estimative` is for texts that give estimates of likelihood: in other texts, name the other packs. The report always runs each pack.
 
 A finding has an id, for example `F-0012`. The finding keeps its id when a later call gives the same finding again.
 

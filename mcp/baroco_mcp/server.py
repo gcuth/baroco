@@ -199,7 +199,10 @@ def build_server(chosen: Settings) -> MCPServer:
 
     @tool
     async def doc_open(
-        text: str | None = None, path: str | None = None, title: str | None = None
+        text: str | None = None,
+        path: str | None = None,
+        title: str | None = None,
+        packs: list[str] | None = None,
     ) -> CallToolResult:
         """Open a draft and get the handle of its first version.
 
@@ -213,11 +216,13 @@ def build_server(chosen: Settings) -> MCPServer:
             text: The text of the draft, in Markdown.
             path: The path of a UTF-8 file that holds the text of the draft.
             title: A title. The id of the document takes its name from the title.
+            packs: The packs of style rules that run: `tropes`, `clarity`, `format`,
+                `estimative`, `scholarly`. Without this argument, each pack runs.
 
         """
         draft = await read_draft(text, path)
         lexicon = store.load_lexicon(chosen.lexicon, workspace)
-        request = {"text": draft, "title": title, "lexicon": lexicon}
+        request = {"text": draft, "title": title, "packs": packs, "lexicon": lexicon}
         async with writing:
             response = await ask(binary, "doc_open", request)
             store.save_document(workspace, response, draft)
@@ -240,7 +245,7 @@ def build_server(chosen: Settings) -> MCPServer:
         return result(await ask(binary, "words", request))
 
     @tool
-    async def style_check(doc: str) -> CallToolResult:
+    async def style_check(doc: str, packs: list[str] | None = None) -> CallToolResult:
         """Run the style rules on a document.
 
         The result has the findings, each with the words that it points at,
@@ -249,6 +254,8 @@ def build_server(chosen: Settings) -> MCPServer:
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            packs: The packs of style rules that run: `tropes`, `clarity`, `format`,
+                `estimative`, `scholarly`. Without this argument, each pack runs.
 
         """
         async with writing:
@@ -256,6 +263,7 @@ def build_server(chosen: Settings) -> MCPServer:
                 **store.load_version(workspace, doc),
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
+                "packs": packs,
             }
             response = await ask(binary, "style_check", request)
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))

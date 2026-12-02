@@ -168,10 +168,11 @@ def styC07 : Rule :=
                 repairs := ["Vary the length of the sentences."]
                 detect := fun _ => [], detectWhole := flatRhythm }
 
-/-- The rules of the pack `tropes`, in the order of the specification, appendix A. -/
-def tropes : List Rule :=
-  [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03, styS04,
-   styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04, styT05, styT06, styT09, styT10,
-   styC01, styC02, styC07]
+/-- The pack `tropes`. -/
+def tropes : Pack :=
+  { name := "tropes"
+    rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styS02, styS03,
+              styS04, styS05, styS06, styP01, styP03, styT01, styT02, styT03, styT04, styT05,
+              styT06, styT09, styT10, styC01, styC02, styC07] }
 
 end Baroco.Style.Pack

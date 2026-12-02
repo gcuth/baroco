@@ -14,7 +14,8 @@
     "findings_total",
     "rules",
     "append",
-    "inactive_entries"
+    "inactive_entries",
+    "packs"
   ],
   "additionalProperties": false,
   "properties": {
@@ -90,6 +91,9 @@
     "inactive_entries": {
       "$ref": "urn:baroco:schema:common#/$defs/count",
       "description": "The number of lexicon members with a part of speech. They do not apply without a syntax annotation."
+    },
+    "packs": {
+      "$ref": "urn:baroco:schema:common#/$defs/packs"
     }
   }
 }

@@ -48,12 +48,12 @@ def layersText : List Needs → String
   | layers => s!"layers {" and ".intercalate (layers.map needsName)}"
 
 /--
-A style check: the rules of the executable, the settings of the owner, the
-document, and the findings log.
+A style check: the packs that the caller chose, the settings of the owner,
+the document, and the findings log.
 -/
 structure StyleRun where
-  /-- The rules of the executable. -/
-  rules : List Rule
+  /-- The packs that run. -/
+  packs : List Pack
   /-- The settings of the owner. -/
   settings : Settings
   /-- The document. -/
@@ -62,6 +62,9 @@ structure StyleRun where
   log : Log
 
 namespace StyleRun
+
+/-- The rules of the packs that run. -/
+def rules (run : StyleRun) : List Rule := run.packs.flatMap (·.rules)
 
 /-- The rules that are not off, with the severity and the budget of their setting. -/
 def active (run : StyleRun) : List Rule := configure run.rules run.settings
@@ -79,9 +82,9 @@ def stateOf (run : StyleRun) (rule : Rule) : RuleState :=
     | some layer => .notRun layer
     | none => .ran (rule.refines.filter (!presentLayers.contains ·))
 
-/-- One rule in a response: its id, its title, its severity, its budget, and what the style
-check did with it. -/
-def ruleJson (run : StyleRun) (rule : Rule) : Json :=
+/-- One rule in a response: its id, its pack, its title, its severity, its budget, and what
+the style check did with it. -/
+def ruleJson (run : StyleRun) (pack : String) (rule : Rule) : Json :=
   let shown := ((configure [rule] run.settings).head?).getD rule
   let state : List (String × Json) := match run.stateOf rule with
     | .off => [("status", "off")]
@@ -90,7 +93,8 @@ def ruleJson (run : StyleRun) (rule : Rule) : Json :=
     | .ran without =>
       [("status", "run"), ("without", Json.arr (without.map (Json.str ∘ needsName)).toArray)]
   Json.mkObj <|
-    [("id", (rule.id : Json)), ("title", rule.title), ("severity", severityName shown.severity)] ++
+    [("id", (rule.id : Json)), ("pack", pack), ("title", rule.title),
+     ("severity", severityName shown.severity)] ++
     (shown.budget.map fun budget => ("budget", budgetJson budget)).toList ++ state
 
 /-- The lines of text about the rules that did not run or that ran without a layer. One line
@@ -108,10 +112,24 @@ def stateLines (run : StyleRun) : List String :=
       | .ran without => without.contains layer
       | _ => false)
 
+/-- The rules of the packs that run, each as `ruleJson` gives it. -/
+def rulesJson (run : StyleRun) : Json :=
+  Json.arr (run.packs.flatMap fun pack => pack.rules.map (run.ruleJson pack.name)).toArray
+
+/-- The names of the packs that run. -/
+def packsJson (run : StyleRun) : Json := Json.arr (run.packs.map fun pack => (pack.name : Json)).toArray
+
+/-- The line of text about the packs that run and have no rule in this build, or no line. -/
+def emptyPackLines (run : StyleRun) : List String :=
+  match (run.packs.filter (·.rules.isEmpty)).map (·.name) with
+  | [] => []
+  | [name] => [s!"The pack {name} has no rule in this build."]
+  | names => [s!"The packs {" and ".intercalate names} have no rule in this build."]
+
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def fields (run : StyleRun) : List (String × Json) :=
   findingsFields run.doc.blocks run.entries ++
-  [("rules", Json.arr (run.rules.map run.ruleJson).toArray),
+  [("packs", run.packsJson), ("rules", run.rulesJson),
    ("inactive_entries", run.doc.lexicon.taggedCount)]
 
 end StyleRun
@@ -132,6 +150,35 @@ def StyleRun.lines (run : StyleRun) : List String :=
   [s!"Style: {entries.length} finding{if entries.length == 1 then "" else "s"} from " ++
    s!"{run.ran.length} rule{if run.ran.length == 1 then "" else "s"}" ++
    (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
-  findingsLines run.doc.blocks entries ++ run.stateLines ++ inactiveLines run.doc.lexicon
+  findingsLines run.doc.blocks entries ++ run.stateLines ++ run.emptyPackLines ++
+  inactiveLines run.doc.lexicon
+
+/-- A list of names for a message: `"a", "b" or "c"`. -/
+private def alternatives (names : List String) : String :=
+  let quoted := names.map fun name => s!"\"{name}\""
+  match quoted.reverse with
+  | [] => ""
+  | [only] => only
+  | last :: before => s!"{", ".intercalate before.reverse} or {last}"
+
+/-- The packs in the field `packs` of a request, in the order of the catalogue. A request
+with no field `packs` names each pack. -/
+def Fields.packs (fields : Fields) : Decoded (List Pack) :=
+  match fields.optional "packs" with
+  | none => pure Style.packs
+  | some cursor => do
+    let items ← cursor.array
+    let names ← items.mapM fun item => do
+      let name ← item.string
+      unless Style.packs.any (·.name == name) do
+        item.mustBe (alternatives (Style.packs.map (·.name)))
+      pure name
+    if names.isEmpty then
+      throw <| badRequest s!"The field \"{cursor.path}\" must name one pack at least."
+    for (item, index) in items.zipIdx do
+      let name := names.getD index ""
+      if (names.take index).contains name then
+        throw <| badRequest s!"The field \"{item.path}\" repeats the pack \"{name}\"."
+    pure (Style.packs.filter fun pack => names.contains pack.name)
 
 end Baroco.Wire

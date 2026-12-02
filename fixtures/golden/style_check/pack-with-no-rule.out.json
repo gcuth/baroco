@@ -1,0 +1,12 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 0 findings from 0 rules.\nThe pack clarity has no rule in this build.",
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "packs": [
+    "clarity"
+  ],
+  "rules": [],
+  "inactive_entries": 0
+}

@@ -108,6 +108,15 @@ def settings : Settings :=
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 
+/-! ## The packs -/
+
+#guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
+#guard Style.packs.map (·.rules.length) = [26, 0, 2, 4, 0]
+#guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
+-- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
+#guard Pack.format.rules.all (·.id.startsWith "STY-F")
+#guard Pack.estimative.rules.all (·.id.startsWith "STY-E")
+
 /-! ## A hit with a severity of its own -/
 
 /-- A rule that warns for each `x`, and that bans the first `x` of a text. The budget

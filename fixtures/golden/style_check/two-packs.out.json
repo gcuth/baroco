@@ -1,0 +1,643 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 8 findings from 28 rules.\nF-0001 STY-P01 error p01 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0002 STY-W08 warn p01 [1, 2) \"does\": Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.\nF-0003 STY-W02 error p01 [3, 4) \"follow\": Stock vocabulary (class stock).\nF-0004 STY-W03 error p02 [0, 1) \"Naïve\": Grand noun (class grand-noun).\nF-0005 STY-W07 error p02 [0, 1) \"Naïve\": Sincerity marker (class sincerity).\nF-0006 STY-W02 error p02 [0, 2) \"Naïve café\": Stock vocabulary (class stock).\nF-0007 STY-P01 error p02 [0, 5) \"Naïve café — 3.14!\": Short sentence for effect (a paragraph of one sentence with 3 words).\nF-0008 STY-W03 error p02 [1, 2) \"café\": Grand noun (class grand-noun).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
+  "findings": [
+    {
+      "key": "01379defeba49448",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "It doesn't follow.",
+      "id": "F-0001"
+    },
+    {
+      "key": "bb44c71aac73054f",
+      "check": "STY-W08",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
+      "evidence": {
+        "rule": "Intensifiers",
+        "why": "class intensifier",
+        "budget": "1 for each 200 words"
+      },
+      "repairs": [
+        "Remove the intensifier, or state the degree with a fact."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "does",
+      "id": "F-0002"
+    },
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "follow",
+      "id": "F-0003"
+    },
+    {
+      "key": "f8800a2514509568",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "message": "Grand noun (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve",
+      "id": "F-0004"
+    },
+    {
+      "key": "a123e8dab99e3d6c",
+      "check": "STY-W07",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "message": "Sincerity marker (class sincerity).",
+      "evidence": {
+        "rule": "Sincerity marker",
+        "why": "class sincerity"
+      },
+      "repairs": [
+        "Remove the marker."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve",
+      "id": "F-0005"
+    },
+    {
+      "key": "1caef01641af37c6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve café",
+      "id": "F-0006"
+    },
+    {
+      "key": "0c34f785bb0ebbe7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 3 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve café — 3.14!",
+      "id": "F-0007"
+    },
+    {
+      "key": "9cbcf855c3a61968",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Grand noun (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "café",
+      "id": "F-0008"
+    }
+  ],
+  "findings_total": 8,
+  "append": [
+    {
+      "key": "01379defeba49448",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "message": "Short sentence for effect (a paragraph of one sentence with 4 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 4 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "It doesn't follow.",
+      "id": "F-0001"
+    },
+    {
+      "key": "bb44c71aac73054f",
+      "check": "STY-W08",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Intensifiers (class intensifier). This is hit 2 of 2; the budget is 1 for each 200 words.",
+      "evidence": {
+        "rule": "Intensifiers",
+        "why": "class intensifier",
+        "budget": "1 for each 200 words"
+      },
+      "repairs": [
+        "Remove the intensifier, or state the degree with a fact."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "does",
+      "id": "F-0002"
+    },
+    {
+      "key": "e69db2143b3ea275",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "follow",
+      "id": "F-0003"
+    },
+    {
+      "key": "f8800a2514509568",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "message": "Grand noun (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve",
+      "id": "F-0004"
+    },
+    {
+      "key": "a123e8dab99e3d6c",
+      "check": "STY-W07",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "message": "Sincerity marker (class sincerity).",
+      "evidence": {
+        "rule": "Sincerity marker",
+        "why": "class sincerity"
+      },
+      "repairs": [
+        "Remove the marker."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve",
+      "id": "F-0005"
+    },
+    {
+      "key": "1caef01641af37c6",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve café",
+      "id": "F-0006"
+    },
+    {
+      "key": "0c34f785bb0ebbe7",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "message": "Short sentence for effect (a paragraph of one sentence with 3 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 3 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "Naïve café — 3.14!",
+      "id": "F-0007"
+    },
+    {
+      "key": "9cbcf855c3a61968",
+      "check": "STY-W03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "message": "Grand noun (class grand-noun).",
+      "evidence": {
+        "rule": "Grand noun",
+        "why": "class grand-noun"
+      },
+      "repairs": [
+        "Name the thing itself. If the word is a term of the field, register it as technical."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "quote": "café",
+      "id": "F-0008"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "format"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    }
+  ],
+  "inactive_entries": 0
+}

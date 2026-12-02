@@ -7,7 +7,7 @@ import Baroco.Wire.Report
 # The subcommand `report`
 
 `report` gives every current finding of a version of a document, as Markdown
-or as JSON. The other subcommands list 30 findings at most; `report` lists all
+or as JSON. Each pack runs. The other subcommands list 30 findings at most; `report` lists all
 of them.
 -/
 
@@ -25,7 +25,7 @@ def report (version : String) : Wire.Handler := fun request => do
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
   let run : Wire.StyleRun := {
-    rules := Style.rules
+    packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Style.Doc.of document.blocks (← fields.lexicon)
     log := ← fields.log }

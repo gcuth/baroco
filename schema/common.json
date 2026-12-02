@@ -94,12 +94,13 @@
       }
     },
     "rules": {
-      "description": "The style rules of the executable, each with its severity and budget after the settings of the owner, and with what the style check did with it: the rule ran, did not run, or is off.",
+      "description": "The style rules of the packs that ran, each with its pack, with its severity and budget after the settings of the owner, and with what the style check did with it: the rule ran, did not run, or is off.",
       "type": "array",
       "items": {
         "type": "object",
         "required": [
           "id",
+          "pack",
           "title",
           "severity",
           "status"
@@ -109,6 +110,16 @@
           "id": {
             "type": "string",
             "pattern": "^STY-[A-Z][0-9]{2}$"
+          },
+          "pack": {
+            "description": "The pack of the rule.",
+            "enum": [
+              "tropes",
+              "clarity",
+              "format",
+              "estimative",
+              "scholarly"
+            ]
           },
           "title": {
             "type": "string",
@@ -242,6 +253,38 @@
           "type": "integer",
           "minimum": 1
         }
+      }
+    },
+    "packChoice": {
+      "description": "The packs that run: one pack or more, each named once. Without this field, or with `null`, each pack runs.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "tropes",
+          "clarity",
+          "format",
+          "estimative",
+          "scholarly"
+        ]
+      }
+    },
+    "packs": {
+      "description": "The packs that ran, in the order of the catalogue. A pack with no rule in this build is in the list and runs nothing.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "tropes",
+          "clarity",
+          "format",
+          "estimative",
+          "scholarly"
+        ]
       }
     }
   }

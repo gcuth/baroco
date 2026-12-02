@@ -46,7 +46,14 @@ def code (fields : String) : Option String :=
         "Style: 0 findings from 32 rules.\n" ++
         "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, " ++
         "STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\n" ++
-        "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.")
+        "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\n" ++
+        "The packs clarity and scholarly have no rule in this build.")
+-- With the field `packs`, only the rules of these packs run.
+#guard field "\"text\": \"One\", \"packs\": [\"format\"]" "text" =
+  some "Opened doc-8b12@v001: 1 paragraph, 1 word.\np01: 1 word\nStyle: 0 findings from 2 rules."
+#guard ((response "\"text\": \"We delve\", \"packs\": [\"format\"]").getObjValAs? Nat
+    "findings_total").toOption = some 0
+#guard code "\"text\": \"One\", \"packs\": [\"style\"]" = some "bad-request"
 #guard ((response "\"text\": \"We delve\"").getObjValAs? Nat "findings_total").toOption = some 1
 #guard ((response "\"text\": \"We dig\"").getObjValAs? Nat "findings_total").toOption = some 0
 -- A paragraph of one short sentence is a finding of its own.

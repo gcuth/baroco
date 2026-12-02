@@ -1,0 +1,50 @@
+{
+  "schema": "baroco/0.1",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "estimative-first": [
+          "likely",
+          [
+            "very",
+            "likely"
+          ],
+          [
+            "almost",
+            "certain"
+          ]
+        ],
+        "estimative-second": [
+          "probable",
+          [
+            "nearly",
+            "certain"
+          ]
+        ],
+        "confidence": [
+          [
+            "high",
+            "confidence"
+          ],
+          [
+            "low",
+            "confidence"
+          ]
+        ],
+        "certainty": [
+          "certain",
+          "definitely"
+        ],
+        "likelihood-vague": [
+          "may",
+          "might"
+        ]
+      }
+    }
+  },
+  "text": "Rain is likely tomorrow, and we judge this with high confidence. Snow is probable in the north, and it may fall early. It is almost certain that the roads close, but nothing here is certain.\n",
+  "packs": [
+    "estimative"
+  ]
+}

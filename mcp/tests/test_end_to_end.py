@@ -171,10 +171,35 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
         'F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).',
         f"Run without the layer syntax: {refined['syntax']}.",
         f"Run without the layer reading: {refined['reading']}.",
+        "The packs clarity and scholarly have no rule in this build.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
     ]
     assert "STY-W04" in refined["syntax"]
     assert "STY-T05" in refined["reading"]
+
+
+async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
+    """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
+    text = "We delve into the question \u2192 and the result of the work is robust."
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": text, "packs": ["format"]})
+        handle = opened.structured_content["doc"]
+        tropes = await client.call_tool("style_check", {"doc": handle, "packs": ["tropes"]})
+        every = await client.call_tool("style_check", {"doc": handle})
+        unknown = await client.call_tool("style_check", {"doc": handle, "packs": ["style"]})
+    assert [item["check"] for item in opened.structured_content["findings"]] == ["STY-F03"]
+    assert opened.structured_content["packs"] == ["format"]
+    assert [item["check"] for item in tropes.structured_content["findings"]] == ["STY-W02"] * 2
+    # A finding keeps the id that it got in the first call that gave it.
+    assert [(item["check"], item["id"]) for item in every.structured_content["findings"]] == [
+        ("STY-W02", "F-0002"),
+        ("STY-F03", "F-0001"),
+        ("STY-W02", "F-0003"),
+    ]
+    (block,) = unknown.content
+    assert unknown.is_error
+    assert isinstance(block, TextContent)
+    assert 'The field "packs[0]" must be "tropes", "clarity", "format"' in block.text
 
 
 async def test_a_decision_about_a_finding_stays_with_the_finding(tmp_path: Path) -> None:

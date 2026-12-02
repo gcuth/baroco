@@ -28,6 +28,9 @@
     },
     "log": {
       "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "packs": {
+      "$ref": "urn:baroco:schema:common#/$defs/packChoice"
     }
   }
 }

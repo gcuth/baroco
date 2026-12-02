@@ -7,7 +7,7 @@
       "words": 31
     }
   ],
-  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 32 findings from 32 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-C02 error p01 [1, 31) \"delve delve delve delve delve delve ... delve delve delve\": Duplicated text (a run of 30 words repeats words of p01).\nF-0004 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\n... and 2 more findings. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-baf1@v001: 1 paragraph, 31 words.\np01: 31 words\nStyle: 32 findings from 32 rules.\nF-0001 STY-W02 error p01 [0, 1) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nF-0003 STY-C02 error p01 [1, 31) \"delve delve delve delve delve delve ... delve delve delve\": Duplicated text (a run of 30 words repeats words of p01).\nF-0004 STY-W02 error p01 [2, 3) \"delve\": Stock vocabulary (class stock).\nF-0005 STY-W02 error p01 [3, 4) \"delve\": Stock vocabulary (class stock).\nF-0006 STY-W02 error p01 [4, 5) \"delve\": Stock vocabulary (class stock).\nF-0007 STY-W02 error p01 [5, 6) \"delve\": Stock vocabulary (class stock).\nF-0008 STY-W02 error p01 [6, 7) \"delve\": Stock vocabulary (class stock).\nF-0009 STY-W02 error p01 [7, 8) \"delve\": Stock vocabulary (class stock).\nF-0010 STY-W02 error p01 [8, 9) \"delve\": Stock vocabulary (class stock).\nF-0011 STY-W02 error p01 [9, 10) \"delve\": Stock vocabulary (class stock).\nF-0012 STY-W02 error p01 [10, 11) \"delve\": Stock vocabulary (class stock).\nF-0013 STY-W02 error p01 [11, 12) \"delve\": Stock vocabulary (class stock).\nF-0014 STY-W02 error p01 [12, 13) \"delve\": Stock vocabulary (class stock).\nF-0015 STY-W02 error p01 [13, 14) \"delve\": Stock vocabulary (class stock).\nF-0016 STY-W02 error p01 [14, 15) \"delve\": Stock vocabulary (class stock).\nF-0017 STY-W02 error p01 [15, 16) \"delve\": Stock vocabulary (class stock).\nF-0018 STY-W02 error p01 [16, 17) \"delve\": Stock vocabulary (class stock).\nF-0019 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0020 STY-W02 error p01 [18, 19) \"delve\": Stock vocabulary (class stock).\nF-0021 STY-W02 error p01 [19, 20) \"delve\": Stock vocabulary (class stock).\nF-0022 STY-W02 error p01 [20, 21) \"delve\": Stock vocabulary (class stock).\nF-0023 STY-W02 error p01 [21, 22) \"delve\": Stock vocabulary (class stock).\nF-0024 STY-W02 error p01 [22, 23) \"delve\": Stock vocabulary (class stock).\nF-0025 STY-W02 error p01 [23, 24) \"delve\": Stock vocabulary (class stock).\nF-0026 STY-W02 error p01 [24, 25) \"delve\": Stock vocabulary (class stock).\nF-0027 STY-W02 error p01 [25, 26) \"delve\": Stock vocabulary (class stock).\nF-0028 STY-W02 error p01 [26, 27) \"delve\": Stock vocabulary (class stock).\nF-0029 STY-W02 error p01 [27, 28) \"delve\": Stock vocabulary (class stock).\nF-0030 STY-W02 error p01 [28, 29) \"delve\": Stock vocabulary (class stock).\n... and 2 more findings. Call report for all findings.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -1866,27 +1866,38 @@
       "id": "F-0032"
     }
   ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
   "rules": [
     {
       "id": "STY-W01",
+      "pack": "tropes",
       "title": "Emphasis adverb",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W02",
+      "pack": "tropes",
       "title": "Stock vocabulary",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W03",
+      "pack": "tropes",
       "title": "Grand noun",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W04",
+      "pack": "tropes",
       "title": "Doing work",
       "severity": "ban",
       "status": "run",
@@ -1896,12 +1907,14 @@
     },
     {
       "id": "STY-W05",
+      "pack": "tropes",
       "title": "Force word",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W06",
+      "pack": "tropes",
       "title": "Copula substitute",
       "severity": "ban",
       "status": "run",
@@ -1911,12 +1924,14 @@
     },
     {
       "id": "STY-W07",
+      "pack": "tropes",
       "title": "Sincerity marker",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W08",
+      "pack": "tropes",
       "title": "Intensifiers",
       "severity": "warn",
       "budget": {
@@ -1927,6 +1942,7 @@
     },
     {
       "id": "STY-S02",
+      "pack": "tropes",
       "title": "Countdown of denials",
       "severity": "ban",
       "status": "run",
@@ -1936,6 +1952,7 @@
     },
     {
       "id": "STY-S03",
+      "pack": "tropes",
       "title": "Question answered at once",
       "severity": "ban",
       "status": "run",
@@ -1946,6 +1963,7 @@
     },
     {
       "id": "STY-S04",
+      "pack": "tropes",
       "title": "Repeated openings",
       "severity": "ban",
       "status": "run",
@@ -1955,6 +1973,7 @@
     },
     {
       "id": "STY-S05",
+      "pack": "tropes",
       "title": "Triad or semicolon chain",
       "severity": "warn",
       "status": "run",
@@ -1964,12 +1983,14 @@
     },
     {
       "id": "STY-S06",
+      "pack": "tropes",
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-P01",
+      "pack": "tropes",
       "title": "Short sentence for effect",
       "severity": "warn",
       "budget": {
@@ -1983,6 +2004,7 @@
     },
     {
       "id": "STY-P03",
+      "pack": "tropes",
       "title": "List written as prose",
       "severity": "warn",
       "status": "run",
@@ -1992,30 +2014,35 @@
     },
     {
       "id": "STY-T01",
+      "pack": "tropes",
       "title": "False suspense",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T02",
+      "pack": "tropes",
       "title": "Classroom frame",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T03",
+      "pack": "tropes",
       "title": "Analogy frame",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-T04",
+      "pack": "tropes",
       "title": "Invitation to imagine",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T05",
+      "pack": "tropes",
       "title": "Asserted obviousness",
       "severity": "warn",
       "status": "run",
@@ -2025,6 +2052,7 @@
     },
     {
       "id": "STY-T06",
+      "pack": "tropes",
       "title": "Inflated stakes",
       "severity": "ban",
       "status": "run",
@@ -2034,30 +2062,35 @@
     },
     {
       "id": "STY-T09",
+      "pack": "tropes",
       "title": "Hype or filler",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T10",
+      "pack": "tropes",
       "title": "Staged candour",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-C01",
+      "pack": "tropes",
       "title": "Announced conclusion",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-C02",
+      "pack": "tropes",
       "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-C07",
+      "pack": "tropes",
       "title": "Flat rhythm",
       "severity": "note",
       "status": "run",
@@ -2067,6 +2100,7 @@
     },
     {
       "id": "STY-F01",
+      "pack": "format",
       "title": "Em dashes",
       "severity": "ban",
       "budget": {
@@ -2076,12 +2110,14 @@
     },
     {
       "id": "STY-F03",
+      "pack": "format",
       "title": "Decorative character",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-E01",
+      "pack": "estimative",
       "title": "Vague likelihood word",
       "severity": "warn",
       "status": "run",
@@ -2091,12 +2127,14 @@
     },
     {
       "id": "STY-E02",
+      "pack": "estimative",
       "title": "Mixed scale terms",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-E03",
+      "pack": "estimative",
       "title": "Likelihood and confidence together",
       "severity": "warn",
       "status": "run",
@@ -2106,6 +2144,7 @@
     },
     {
       "id": "STY-E04",
+      "pack": "estimative",
       "title": "Certainty word",
       "severity": "warn",
       "status": "run",

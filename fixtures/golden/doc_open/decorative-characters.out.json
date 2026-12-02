@@ -7,7 +7,7 @@
       "words": 11
     }
   ],
-  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 32 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 32 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.\nThe packs clarity and scholarly have no rule in this build.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -458,27 +458,38 @@
       "id": "F-0005"
     }
   ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
   "rules": [
     {
       "id": "STY-W01",
+      "pack": "tropes",
       "title": "Emphasis adverb",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W02",
+      "pack": "tropes",
       "title": "Stock vocabulary",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W03",
+      "pack": "tropes",
       "title": "Grand noun",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W04",
+      "pack": "tropes",
       "title": "Doing work",
       "severity": "ban",
       "status": "run",
@@ -488,12 +499,14 @@
     },
     {
       "id": "STY-W05",
+      "pack": "tropes",
       "title": "Force word",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W06",
+      "pack": "tropes",
       "title": "Copula substitute",
       "severity": "ban",
       "status": "run",
@@ -503,12 +516,14 @@
     },
     {
       "id": "STY-W07",
+      "pack": "tropes",
       "title": "Sincerity marker",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-W08",
+      "pack": "tropes",
       "title": "Intensifiers",
       "severity": "warn",
       "budget": {
@@ -519,6 +534,7 @@
     },
     {
       "id": "STY-S02",
+      "pack": "tropes",
       "title": "Countdown of denials",
       "severity": "ban",
       "status": "run",
@@ -528,6 +544,7 @@
     },
     {
       "id": "STY-S03",
+      "pack": "tropes",
       "title": "Question answered at once",
       "severity": "ban",
       "status": "run",
@@ -538,6 +555,7 @@
     },
     {
       "id": "STY-S04",
+      "pack": "tropes",
       "title": "Repeated openings",
       "severity": "ban",
       "status": "run",
@@ -547,6 +565,7 @@
     },
     {
       "id": "STY-S05",
+      "pack": "tropes",
       "title": "Triad or semicolon chain",
       "severity": "warn",
       "status": "run",
@@ -556,12 +575,14 @@
     },
     {
       "id": "STY-S06",
+      "pack": "tropes",
       "title": "Filler transition",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-P01",
+      "pack": "tropes",
       "title": "Short sentence for effect",
       "severity": "warn",
       "budget": {
@@ -575,6 +596,7 @@
     },
     {
       "id": "STY-P03",
+      "pack": "tropes",
       "title": "List written as prose",
       "severity": "warn",
       "status": "run",
@@ -584,30 +606,35 @@
     },
     {
       "id": "STY-T01",
+      "pack": "tropes",
       "title": "False suspense",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T02",
+      "pack": "tropes",
       "title": "Classroom frame",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T03",
+      "pack": "tropes",
       "title": "Analogy frame",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-T04",
+      "pack": "tropes",
       "title": "Invitation to imagine",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T05",
+      "pack": "tropes",
       "title": "Asserted obviousness",
       "severity": "warn",
       "status": "run",
@@ -617,6 +644,7 @@
     },
     {
       "id": "STY-T06",
+      "pack": "tropes",
       "title": "Inflated stakes",
       "severity": "ban",
       "status": "run",
@@ -626,30 +654,35 @@
     },
     {
       "id": "STY-T09",
+      "pack": "tropes",
       "title": "Hype or filler",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-T10",
+      "pack": "tropes",
       "title": "Staged candour",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-C01",
+      "pack": "tropes",
       "title": "Announced conclusion",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-C02",
+      "pack": "tropes",
       "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-C07",
+      "pack": "tropes",
       "title": "Flat rhythm",
       "severity": "note",
       "status": "run",
@@ -659,6 +692,7 @@
     },
     {
       "id": "STY-F01",
+      "pack": "format",
       "title": "Em dashes",
       "severity": "ban",
       "budget": {
@@ -668,12 +702,14 @@
     },
     {
       "id": "STY-F03",
+      "pack": "format",
       "title": "Decorative character",
       "severity": "ban",
       "status": "run"
     },
     {
       "id": "STY-E01",
+      "pack": "estimative",
       "title": "Vague likelihood word",
       "severity": "warn",
       "status": "run",
@@ -683,12 +719,14 @@
     },
     {
       "id": "STY-E02",
+      "pack": "estimative",
       "title": "Mixed scale terms",
       "severity": "warn",
       "status": "run"
     },
     {
       "id": "STY-E03",
+      "pack": "estimative",
       "title": "Likelihood and confidence together",
       "severity": "warn",
       "status": "run",
@@ -698,6 +736,7 @@
     },
     {
       "id": "STY-E04",
+      "pack": "estimative",
       "title": "Certainty word",
       "severity": "warn",
       "status": "run",

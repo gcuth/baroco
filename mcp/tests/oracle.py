@@ -51,13 +51,21 @@ FORM_RULE = (
     '"-" for each hyphen in a word'
 )
 MEMBER_RULE = f'{FORM_RULE}, or a lemma and a part of speech such as "leverage/VERB"'
+PACK_NAMES = '"tropes", "clarity", "format", "estimative" or "scholarly"'
 FINDING_LIMIT = 30
 SEVERITIES = ("error", "warn", "note")
 VERSION = "{{version}}"
 """In a fixture file, this text stands for the version of the executable."""
-SHOWN = ("id", "title", "severity", "budget")
+SHOWN = ("id", "pack", "title", "severity", "budget")
 """The fields of a rule of the catalogue that a response has."""
 LAYERS = ("words", "syntax", "reading", "markdown")
+PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
+"""The packs, in the order of the specification."""
+PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
+    "F": "format",
+    "E": "estimative",
+}
+"""The pack of a rule of this build, by the letter of its id."""
 END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
@@ -228,15 +236,15 @@ def settings_of(lexicon: Json) -> Json:
     return settings
 
 
-def configured(lexicon: Json) -> list[Json]:
-    """Return the rules of the catalogue with the settings of the owner applied.
+def configured(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
+    """Return the rules of some packs with the settings of the owner applied.
 
     The field `uniform` says that the owner gave a severity: then each finding
     of the rule has this severity.
     """
     settings = settings_of(lexicon)
     rules: list[Json] = []
-    for rule in catalogue():
+    for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
         shown = rule | {name: change[name] for name in ("severity", "budget") if name in change}
         state = {"status": "off" if change.get("off") else "run", "uniform": "severity" in change}
@@ -244,14 +252,14 @@ def configured(lexicon: Json) -> list[Json]:
     return rules
 
 
-def rules_of(lexicon: Json) -> list[Json]:
-    """Return the rules as a response lists them, with the settings of the owner applied.
+def rules_of(lexicon: Json, packs: tuple[str, ...] = PACKS) -> list[Json]:
+    """Return the rules of some packs as a response lists them, with the settings applied.
 
     This build has only the layer of words. A rule that ran names each layer
     that refines it in the field `without`, because the layer is absent.
     """
     rules: list[Json] = []
-    for rule in configured(lexicon):
+    for rule in configured(lexicon, packs):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
         if rule["status"] == "run" and "refines" in rule:
             shown["without"] = rule["refines"]
@@ -765,6 +773,11 @@ TECHNICAL = "If the word is a term of the field, register it as technical."
 
 
 def catalogue() -> list[Json]:
+    """Return the style rules of the executable, each with its pack, in the order of the packs."""
+    return [rule | {"pack": PACK_OF[rule["id"][4]]} for rule in rules_of_the_build()]
+
+
+def rules_of_the_build() -> list[Json]:
     """Return the style rules of the executable, in the order of the catalogue.
 
     The fields `repair`, `find`, `strong`, `whole` and `refines` describe a
@@ -1111,6 +1124,18 @@ def state_lines(rules: list[Json]) -> list[str]:
     return lines
 
 
+def empty_pack_lines(packs: tuple[str, ...]) -> list[str]:
+    """Return the line of text about the packs that have no rule in this build, or no line."""
+    full = {rule["pack"] for rule in catalogue()}
+    empty = [pack for pack in packs if pack not in full]
+    if not empty:
+        return []
+    subject = (
+        f"The pack {empty[0]} has" if len(empty) == 1 else f"The packs {' and '.join(empty)} have"
+    )
+    return [f"{subject} no rule in this build."]
+
+
 def check_line(rule: Json) -> str:
     """Return the line of a report for a rule: what the style check did with the rule."""
     layers = rule.get("without", [])
@@ -1123,8 +1148,10 @@ def check_line(rule: Json) -> str:
     return f"- {rule['id']} ({rule['title']}): {state}."
 
 
-def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list[Json]:
-    """Return the findings of the rules that are not off.
+def style_findings(
+    records: list[Json], paras: list[str], lexicon: Json, packs: tuple[str, ...] = PACKS
+) -> list[Json]:
+    """Return the findings of the rules of some packs that are not off.
 
     The findings in words are first, in text order: by paragraph, then by the
     first word, then by the word after the last word, then by the id of the
@@ -1134,7 +1161,7 @@ def style_findings(records: list[Json], paras: list[str], lexicon: Json) -> list
     order = {record["para"]: number for number, record in enumerate(records)}
     found = [
         item
-        for rule in configured(lexicon)
+        for rule in configured(lexicon, packs)
         if rule["status"] == "run"
         for item in rule_findings(rule, records, paras, lexicon)
     ]
@@ -1154,12 +1181,20 @@ def inactive_lines(lexicon: Json) -> list[str]:
 
 
 def style(
-    records: list[Json], paras: list[str], lexicon: Json, log: list[Json]
+    records: list[Json],
+    paras: list[str],
+    lexicon: Json,
+    log: list[Json],
+    chosen: list[str] | None = None,
 ) -> tuple[Json, list[str]]:
-    """Return the fields and the lines of text that hold the result of the style rules."""
-    found, new = recorded(style_findings(records, paras, lexicon), log)
+    """Return the fields and the lines of text that hold the result of the style rules.
+
+    `chosen` names the packs that run, in any order. With no choice, each pack runs.
+    """
+    packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
+    found, new = recorded(style_findings(records, paras, lexicon, packs), log)
     still_open = sum(1 for item in found if item["status"] == "open")
-    rules = rules_of(lexicon)
+    rules = rules_of(lexicon, packs)
     ran = sum(1 for rule in rules if rule["status"] == "run")
     counted = f"Style: {plural(len(found), 'finding')} from {plural(ran, 'rule')}"
     lines = [counted + ("." if still_open == len(found) else f"; {still_open} open.")]
@@ -1181,23 +1216,31 @@ def style(
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
         "append": new,
+        "packs": list(packs),
         "rules": rules,
         "inactive_entries": inactive_entries(lexicon),
     }
-    return fields, lines + state_lines(rules) + inactive_lines(lexicon)
+    more = state_lines(rules) + empty_pack_lines(packs) + inactive_lines(lexicon)
+    return fields, lines + more
 
 
-def doc_open(
-    source: str, title: str | None, paras: list[str], lexicon: Json, splits: Splits | None = None
+def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made splits of a draft
+    source: str,
+    title: str | None,
+    paras: list[str],
+    lexicon: Json,
+    splits: Splits | None = None,
+    *,
+    packs: list[str] | None = None,
 ) -> Json:
-    """Return the response of `doc_open`."""
+    """Return the response of `doc_open`. `packs` names the packs that run."""
     blocks, records = layers(source, paras, splits or {})
     counts = [
         sum(1 for word in record["words"] if LEXICAL.search(word["form"])) for record in records
     ]
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
-    fields, style_lines = style(records, paras, lexicon, [])
+    fields, style_lines = style(records, paras, lexicon, [], packs)
     lines = [f"Opened {handle}: {plural(len(paras), 'paragraph')}, {plural(sum(counts), 'word')}."]
     lines += [
         f"{record['para']}: {plural(count, 'word')}"
@@ -1219,16 +1262,18 @@ def doc_open(
     return response
 
 
-def style_check(
+def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made splits of a draft
     source: str,
     paras: list[str],
     lexicon: Json,
     splits: Splits | None = None,
     log: list[Json] | None = None,
+    *,
+    packs: list[str] | None = None,
 ) -> Json:
-    """Return the response of `style_check`."""
+    """Return the response of `style_check`. `packs` names the packs that run."""
     _, records = layers(source, paras, splits or {})
-    fields, lines = style(records, paras, lexicon, log or [])
+    fields, lines = style(records, paras, lexicon, log or [], packs)
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
 
@@ -1295,7 +1340,7 @@ def report_markdown(
     lines += [*(about_document or ["No finding is about the document as a whole."]), ""]
     lines += ["## Checks", ""]
     lines += [check_line(rule) for rule in rules_of(lexicon)]
-    lines += [f"- {line}" for line in inactive_lines(lexicon)]
+    lines += [f"- {line}" for line in empty_pack_lines(PACKS) + inactive_lines(lexicon)]
     lines += ["- Tiers T1 to T5: not in this build.", "", "## Waivers", ""]
     lines += [f"- {item['id']}: {reasons[item['id']]}" for item in waived] or ["None."]
     lines += ["", "## Lexicon overrides", ""]
@@ -1338,6 +1383,7 @@ def report(handle: str, draft: Draft, lexicon: Json, log: list[Json], form: str)
             if any(item.get("para") == block["id"] for item in found)
         ],
         "document": [item for item in found if "para" not in item],
+        "packs": list(PACKS),
         "rules": rules_of(lexicon),
         "inactive_entries": inactive_entries(lexicon),
         "waivers": [
@@ -1613,6 +1659,19 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             {"schema": SCHEMA, "lexicon": ESTIMATES_LEXICON, "text": ESTIMATES + "\n"},
             doc_open(ESTIMATES + "\n", None, [ESTIMATES], ESTIMATES_LEXICON),
         ),
+        ("doc_open", "one-pack"): (
+            {
+                "schema": SCHEMA,
+                "lexicon": ESTIMATES_LEXICON,
+                "text": ESTIMATES + "\n",
+                "packs": ["estimative"],
+            },
+            doc_open(ESTIMATES + "\n", None, [ESTIMATES], ESTIMATES_LEXICON, packs=["estimative"]),
+        ),
+        ("doc_open", "packs-not-a-list"): (
+            open_base | {"text": "A b.", "packs": "tropes"},
+            rejected("bad-request", 'The field "packs" must be a list.'),
+        ),
         ("doc_open", "flat-rhythm"): (
             {"schema": SCHEMA, "lexicon": NO_CLASS, "text": FLAT_SOURCE},
             doc_open(FLAT_SOURCE, None, FLAT, NO_CLASS),
@@ -1683,6 +1742,26 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("style_check", "budget-counts-hits-in-text-order"): (
             version(ORDERED),
             style_check(TWO_SOURCE, TWO, ORDERED, TWO_SPLITS),
+        ),
+        ("style_check", "two-packs"): (
+            version(SEVERAL, packs=["format", "tropes"]),
+            style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS, packs=["format", "tropes"]),
+        ),
+        ("style_check", "pack-with-no-rule"): (
+            version(SEVERAL, packs=["clarity"]),
+            style_check(TWO_SOURCE, TWO, SEVERAL, TWO_SPLITS, packs=["clarity"]),
+        ),
+        ("style_check", "unknown-pack"): (
+            version(SEVERAL, packs=["tropes", "style"]),
+            rejected("bad-request", f'The field "packs[1]" must be {PACK_NAMES}.'),
+        ),
+        ("style_check", "repeated-pack"): (
+            version(SEVERAL, packs=["format", "tropes", "format"]),
+            rejected("bad-request", 'The field "packs[2]" repeats the pack "format".'),
+        ),
+        ("style_check", "no-pack"): (
+            version(SEVERAL, packs=[]),
+            rejected("bad-request", 'The field "packs" must name one pack at least.'),
         ),
         ("style_check", "unknown-rule"): (
             version(

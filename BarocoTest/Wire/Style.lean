@@ -25,10 +25,11 @@ def refined : Rule :=
 /-- The rules of the tests: one that runs and one that does not. -/
 def rules : List Rule := [Pack.styW02, needsSyntax]
 
-/-- A style check of a text where each word `x` is in the class `stock`. -/
+/-- A style check of a text where each word `x` is in the class `stock`. The rules are the
+rules of one pack with the name `test`. -/
 def run (text : String) (log : Log := Log.empty) (settings : Settings := [])
     (rules : List Rule := rules) : StyleRun :=
-  { rules, settings, log
+  { packs := [{ name := "test", rules }], settings, log
     doc := Doc.of (segment text.toList) { classes := [("stock", ["x"])] } }
 
 /-- A text with `count` words `x`. -/
@@ -40,22 +41,23 @@ def xs (count : Nat) : String := " ".intercalate (List.replicate count "x")
 #guard missingLayer needsSyntax = some .syntax
 #guard (run "a").ran.map (·.id) = ["STY-W02"]
 
-#guard ((run "a").ruleJson Pack.styW02).compress =
-  "{\"id\":\"STY-W02\",\"severity\":\"ban\",\"status\":\"run\",\"title\":\"Stock vocabulary\"}"
-#guard ((run "a").ruleJson needsSyntax).compress =
-  "{\"id\":\"STY-S10\",\"needs\":\"syntax\",\"severity\":\"warn\",\"status\":\"not-run\"," ++
-  "\"title\":\"Agentless passives\"}"
+#guard ((run "a").ruleJson "test" Pack.styW02).compress =
+  "{\"id\":\"STY-W02\",\"pack\":\"test\",\"severity\":\"ban\",\"status\":\"run\"," ++
+  "\"title\":\"Stock vocabulary\"}"
+#guard ((run "a").ruleJson "test" needsSyntax).compress =
+  "{\"id\":\"STY-S10\",\"needs\":\"syntax\",\"pack\":\"test\",\"severity\":\"warn\"," ++
+  "\"status\":\"not-run\",\"title\":\"Agentless passives\"}"
 -- A rule that ran names the layers that refine it and that are absent.
-#guard ((run "a").ruleJson refined).compress =
-  "{\"id\":\"STY-W04\",\"severity\":\"ban\",\"status\":\"run\",\"title\":\"Doing work\"," ++
-  "\"without\":[\"syntax\",\"reading\"]}"
+#guard ((run "a").ruleJson "test" refined).compress =
+  "{\"id\":\"STY-W04\",\"pack\":\"test\",\"severity\":\"ban\",\"status\":\"run\"," ++
+  "\"title\":\"Doing work\",\"without\":[\"syntax\",\"reading\"]}"
 #guard (run "a").stateOf Pack.styW02 = .ran [] && (run "a").stateOf needsSyntax = .notRun .syntax
 #guard (run "a").stateOf refined = .ran [.syntax, .reading]
 #guard (run "a" (settings := [("STY-W04", { off := some true })])).stateOf refined = .off
 -- A rule with a budget shows its budget.
-#guard ((run "a").ruleJson Pack.styW08).compress =
-  "{\"budget\":{\"limit\":1,\"per\":200},\"id\":\"STY-W08\",\"severity\":\"warn\"," ++
-  "\"status\":\"run\",\"title\":\"Intensifiers\"}"
+#guard ((run "a").ruleJson "test" Pack.styW08).compress =
+  "{\"budget\":{\"limit\":1,\"per\":200},\"id\":\"STY-W08\",\"pack\":\"test\"," ++
+  "\"severity\":\"warn\",\"status\":\"run\",\"title\":\"Intensifiers\"}"
 
 /-! ## Settings of the owner -/
 
@@ -64,11 +66,12 @@ def settings : Settings :=
   [("STY-W02", { severity := some .note, budget := some (.count 1) }),
    ("STY-S10", { off := some true })]
 
-#guard ((run "a" (settings := settings)).ruleJson Pack.styW02).compress =
-  "{\"budget\":{\"limit\":1},\"id\":\"STY-W02\",\"severity\":\"note\",\"status\":\"run\"," ++
-  "\"title\":\"Stock vocabulary\"}"
-#guard ((run "a" (settings := settings)).ruleJson needsSyntax).compress =
-  "{\"id\":\"STY-S10\",\"severity\":\"warn\",\"status\":\"off\",\"title\":\"Agentless passives\"}"
+#guard ((run "a" (settings := settings)).ruleJson "test" Pack.styW02).compress =
+  "{\"budget\":{\"limit\":1},\"id\":\"STY-W02\",\"pack\":\"test\",\"severity\":\"note\"," ++
+  "\"status\":\"run\",\"title\":\"Stock vocabulary\"}"
+#guard ((run "a" (settings := settings)).ruleJson "test" needsSyntax).compress =
+  "{\"id\":\"STY-S10\",\"pack\":\"test\",\"severity\":\"warn\",\"status\":\"off\"," ++
+  "\"title\":\"Agentless passives\"}"
 -- The setting changes the findings: one hit is in the budget, and the other is a note.
 #guard (run "x a x" (settings := settings)).lines =
   ["Style: 1 finding from 1 rule.",
@@ -115,7 +118,7 @@ def waived : Log :=
 #guard inactiveLines { classes := [] } = []
 #guard inactiveLines { classes := [("stock", [.tagged "leverage" "VERB"])] } =
   ["1 lexicon entry with a part of speech did not apply: it needs the layer syntax."]
-#guard ({ rules := [Pack.styW02], settings := [], log := Log.empty,
+#guard ({ packs := [{ name := "test", rules := [Pack.styW02] }], settings := [], log := Log.empty,
           doc := Doc.of (segment "a b".toList)
             { classes := [("stock", [.tagged "leverage" "VERB", .tagged "harness" "VERB"])] }
         } : StyleRun).lines.getLast? =
@@ -152,6 +155,60 @@ def whole : Rule :=
   ["Style: 2 findings from 2 rules.",
    "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
    "F-0002 STY-C07 note: Flat rhythm (a reason)."]
+
+/-! ## Packs -/
+
+/-- A style check of the text `a x` with the packs `packs`. -/
+def chosen (packs : List Pack) : StyleRun :=
+  { packs, settings := [], log := Log.empty
+    doc := Doc.of (segment "a x".toList) { classes := [("stock", ["x"])] } }
+
+/-- A pack with stock vocabulary, a pack with the rule that needs syntax, and a pack with no
+rule. -/
+def three : List Pack :=
+  [{ name := "one", rules := [Pack.styW02] }, { name := "two", rules := [needsSyntax] },
+   { name := "three", rules := [] }]
+
+#guard (chosen three).rules.map (·.id) = ["STY-W02", "STY-S10"]
+-- The response names the packs, and each rule has the name of its pack.
+#guard ((Json.mkObj (chosen three).fields).getObjVal? "packs").toOption.map (·.compress) =
+  some "[\"one\",\"two\",\"three\"]"
+#guard ((Json.mkObj (chosen three).fields).getObjVal? "rules" >>= (·.getArr?)).toOption.map
+    (·.toList.map fun rule => (rule.getObjValAs? String "pack").toOption) =
+  some [some "one", some "two"]
+-- The text says which packs have no rule.
+#guard (chosen three).lines =
+  ["Style: 1 finding from 1 rule.",
+   "F-0001 STY-W02 error p01 [1, 2) \"x\": Stock vocabulary (class stock).",
+   "Not run, because the layer syntax is absent: STY-S10.",
+   "The pack three has no rule in this build."]
+#guard (chosen [{ name := "a", rules := [] }, { name := "b", rules := [] }]).lines =
+  ["Style: 0 findings from 0 rules.", "The packs a and b have no rule in this build."]
+
+deriving instance DecidableEq for Except
+
+/-- The packs that a request with the fields `fields` names, or the message of its rejection. -/
+def packsOf (fields : String) : Except String (List String) :=
+  let decoded : Decoded (List Pack) := do
+    (← (Cursor.top ((Json.parse ("{" ++ fields ++ "}")).toOption.getD .null)).object ["packs"]).packs
+  (decoded.map fun packs => packs.map (·.name)).mapError (·.message)
+
+/-- The names of the packs, for the text of a rejection. -/
+def packNames : String :=
+  "\"tropes\", \"clarity\", \"format\", \"estimative\" or \"scholarly\""
+
+-- A request with no field `packs` names each pack.
+#guard packsOf "" = .ok ["tropes", "clarity", "format", "estimative", "scholarly"]
+#guard packsOf "\"packs\": null" = packsOf ""
+-- The packs are in the order of the catalogue, not in the order of the request.
+#guard packsOf "\"packs\": [\"format\", \"tropes\"]" = .ok ["tropes", "format"]
+#guard packsOf "\"packs\": [\"scholarly\"]" = .ok ["scholarly"]
+#guard packsOf "\"packs\": [\"style\"]" = .error ("The field \"packs[0]\" must be " ++ packNames ++ ".")
+#guard packsOf "\"packs\": [\"format\", \"tropes\", \"format\"]" =
+  .error "The field \"packs[2]\" repeats the pack \"format\"."
+#guard packsOf "\"packs\": []" = .error "The field \"packs\" must name one pack at least."
+#guard packsOf "\"packs\": \"format\"" = .error "The field \"packs\" must be a list."
+#guard packsOf "\"packs\": [7]" = .error "The field \"packs[0]\" must be a string."
 
 /-! ## At most 30 findings in a response -/
 
