@@ -217,7 +217,7 @@ A lexicon document writes a form as its key: ASCII letters in lower case, the ap
 
 A later document removes a member from a class only with `drop`: `{"drop": {"stock": ["robust"]}}`. Each report lists the drops under "Lexicon overrides", so an override cannot be silent.
 
-`register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives.
+`register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives. The field `decided` names the reader who decided a register of the document, and the field `added` names the reader who added a member to a class of the document.
 
 A request carries the three documents in the field `lexicon`, with the names `base`, `house` and `local`.
 
@@ -240,7 +240,10 @@ The lists `verbs` and `nouns` need the syntax layer, because they ask for the pa
 
 The MCP server reads the list from `lexicon/common-words.txt` and gives it to the subcommand in the field `common`, and it gives the annotations of the workspace in the field `syntax`.
 
-`lexicon` with the operation `put` records the registers that a reader decided: `{"op": "put", "entries": {"register": {"supervenience": "technical"}}, "reader": "b1"}`. The response has the new local document in the field `local`: the local document of the request with each register, and with the name of the reader in the field `decided`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay. A register that the owner wrote in a file has no name in `decided`. A later decision about a word replaces the register and the reader.
+`lexicon` with the operation `put` records the decisions of a reader: `{"op": "put", "entries": {"register": {"supervenience": "technical"}, "cls": {"animate": ["argue"]}}, "reader": "b1"}`. A decision is the register of a word, in the field `register`, or a member of a class, in the field `cls`. The response has the new local document in the field `local`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay.
+
+- A register goes into the field `register` of the local document, with the name of the reader in the field `decided`. A register that the owner wrote in a file has no name in `decided`. A later decision about a word replaces the register and the reader.
+- A member goes into its class in the field `cls`, with the name of the reader in the field `added`: `{"added": {"animate": {"argue": "b1"}}}`. A member of a request is a form, or a lemma and a part of speech such as `lead/VERB`; the owner writes a member of more than one word in a lexicon file. A member that the class has in the lexicon is no new member: the local document does not change for it, and the decision has the field `before`. A member that a lexicon document drops from the class stays out of it: such a request is rejected with the code `dropped-member`.
 
 Each report has the section "Registers": the words of the document that have a register, in the order of their first places, each with its register and with the reader who decided it. A register with no name of a reader is "in a lexicon file". So a reader of the report sees which words were classified, and by whom.
 

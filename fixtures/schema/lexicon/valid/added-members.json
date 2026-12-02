@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {
+    "animate": [
+      "argue",
+      "lead/VERB"
+    ],
+    "nominal": [
+      "payment"
+    ]
+  },
+  "added": {
+    "animate": {
+      "argue": "b1",
+      "lead/VERB": "b2"
+    },
+    "nominal": {
+      "payment": "owner"
+    }
+  }
+}

@@ -248,7 +248,8 @@ def withoutLocal (fields : List (String × Json)) : Json :=
 -- of a reader.
 #guard code (respond (decisions [])) = some "bad-request"
 #guard ((respond (decisions [])).getObjVal? "error" >>= (·.getObjValAs? String "message")).toOption =
-  some "The field \"entries.register\" must give a register to one word at least."
+  some ("The field \"entries\" must give one decision at least: a register for a word in " ++
+        "\"register\", or a member for a class in \"cls\".")
 #guard code (respond (decisions [("Hume", "proper")])) = some "bad-request"
 #guard code (respond (decisions [("hume", "name")])) = some "bad-request"
 #guard code (respond (decisions [("hume", "proper")] "Reader 1")) = some "bad-request"
@@ -260,6 +261,67 @@ def withoutLocal (fields : List (String × Json)) : Json :=
   some "bad-request"
 #guard code (respond ((decisions [("hume", "proper")]).filter (·.1 != "entries") ++
     [("entries", Json.mkObj [("cls", Json.mkObj [])])])) = some "bad-request"
+
+/-! ## The operation `put` for the members of a class -/
+
+/-- The fields of a request that adds members to classes for the reader `reader`. -/
+def additions (classes : List (String × List Json)) (reader : String := "b1") :
+    List (String × Json) :=
+  [("op", "put"), ("reader", reader),
+   ("entries", Json.mkObj [("cls", Json.mkObj (classes.map fun (name, members) =>
+      (name, Json.arr members.toArray)))])]
+
+/-- A field of the new local document of a response, as compact JSON. -/
+def localField (response : Json) (name : String) : Option String :=
+  (response.getObjVal? "local" >>= (·.getObjVal? name)).toOption.map (·.compress)
+
+-- The new local document has each member in its class, after the members that the class had,
+-- and the name of the reader for each member.
+#guard (fun response => (localField response "cls", localField response "added"))
+    (respond (additions [("animate", ["argue", "lead/VERB"]), ("term", ["qualia"])])) =
+  (some "{\"animate\":[\"argue\",\"lead/VERB\"],\"term\":[\"supervenience\",\"qualia\"]}",
+   some "{\"animate\":{\"argue\":\"b1\",\"lead/VERB\":\"b1\"},\"term\":{\"qualia\":\"b1\"}}")
+#guard field (respond (additions [("animate", ["argue", "lead/VERB"]), ("term", ["qualia"])]))
+    "decisions" =
+  some ("[{\"cls\":\"animate\",\"member\":\"argue\",\"reader\":\"b1\"}," ++
+        "{\"cls\":\"animate\",\"member\":\"lead/VERB\",\"reader\":\"b1\"}," ++
+        "{\"cls\":\"term\",\"member\":\"qualia\",\"reader\":\"b1\"}]")
+#guard lines (respond (additions [("animate", ["argue", "lead/VERB"]), ("term", ["qualia"])])) =
+  ["Recorded 3 decisions of the reader b1 in the local lexicon.",
+   "argue: class animate", "lead/VERB: class animate", "qualia: class term"]
+-- The other fields of the local document stay.
+#guard localField (respond (additions [("animate", ["argue"])])) "register" =
+  some "{\"kant\":\"plain\",\"supervenience\":\"technical\"}"
+-- A member that the class has in the lexicon is no new member: the document does not change
+-- for it, and the decision says so.
+#guard (fun response => (localField response "cls", localField response "added",
+      field response "decisions", lines response))
+    (respond (additions [("stock", ["delve"]), ("term", ["supervenience"])])) =
+  (some "{\"term\":[\"supervenience\"]}", none,
+   some ("[{\"before\":true,\"cls\":\"stock\",\"member\":\"delve\",\"reader\":\"b1\"}," ++
+         "{\"before\":true,\"cls\":\"term\",\"member\":\"supervenience\",\"reader\":\"b1\"}]"),
+   ["Recorded 2 decisions of the reader b1 in the local lexicon.",
+    "delve: class stock (a member before)", "supervenience: class term (a member before)"])
+-- A request can give registers and members.
+#guard lines (respond [("op", "put"), ("reader", "b2"), ("entries", Json.mkObj [
+    ("register", Json.mkObj [("rise", "plain")]),
+    ("cls", Json.mkObj [("nominal", Json.arr #["payment"])])])]) =
+  ["Recorded 2 decisions of the reader b2 in the local lexicon.", "rise: plain",
+   "payment: class nominal"]
+-- A member that a lexicon document drops stays out of its class: the request is rejected.
+#guard code (respond (additions [("stock", ["robust"])])) = some "dropped-member"
+#guard ((respond (additions [("stock", ["robust"])])).getObjVal? "error" >>=
+    (·.getObjValAs? String "message")).toOption =
+  some ("The field \"entries.cls.stock\" has the member \"robust\", and a lexicon document " ++
+        "drops this member from the class. Only the owner can remove a drop from a lexicon " ++
+        "file.")
+-- A member of a request is a form, or a lemma with a part of speech.
+#guard ((respond (additions [("stock", [Json.arr #["it", "is"]])])).getObjVal? "error" >>=
+    (·.getObjValAs? String "message")).toOption =
+  some ("The field \"entries.cls.stock[0]\" must be a form or a lemma with a part of speech: " ++
+        "the owner writes a member of more than one word in a lexicon file.")
+#guard code (respond (additions [("Stock", ["delve"])])) = some "bad-request"
+#guard code (respond (additions [("stock", ["Delve"])])) = some "bad-request"
 
 /-! ## Rejections -/
 

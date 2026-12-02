@@ -1,0 +1,13 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {
+    "animate": [
+      "argue"
+    ]
+  },
+  "added": {
+    "animate": {
+      "argue": "Reader 1"
+    }
+  }
+}

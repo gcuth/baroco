@@ -23,6 +23,22 @@
         "$ref": "#/$defs/members"
       }
     },
+    "added": {
+      "description": "Who added a member to a class: for a class of this document, for a member that a reader added, the name of the reader. A member is written as in the class: a form, or a lemma and a part of speech. A member with no name here was written in the file by its owner.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]+(-[a-z]+)*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})(/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X))?$"
+        },
+        "additionalProperties": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        }
+      }
+    },
     "register": {
       "description": "The register of a word, which is the key of a form: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives to a word.",
       "type": "object",

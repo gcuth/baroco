@@ -117,6 +117,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "lexicon",
+        expected("lexicon", "put-members"),
+        "member-with-a-register",
+        lambda r: r["decisions"][0].update(register="plain"),
+    ),
+    (
+        "lexicon",
+        expected("lexicon", "put-members"),
+        "reader-of-a-multiword-member",
+        lambda r: r["local"]["added"]["animate"].update({"it is": "b1"}),
+    ),
+    (
+        "lexicon",
         expected("lexicon", "audit"),
         "word-with-no-place",
         lambda r: r["undecided"][0].pop("para"),

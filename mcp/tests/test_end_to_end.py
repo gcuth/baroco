@@ -472,6 +472,43 @@ async def test_lexicon_put_records_the_decisions_of_a_reader(tmp_path: Path) -> 
     assert problem.text.endswith('The request has no field "reader".')
 
 
+async def test_lexicon_put_adds_members_to_classes(tmp_path: Path) -> None:
+    """A member that a reader adds is in the local lexicon, and the audit then has its decision."""
+    stored = oracle.LEMMAS_AUDITED_STORED["s1"]["p01"]
+    entries = {
+        "cls": {"animate": ["read"], "nominal": ["payment"]},
+        "register": {"leverage": "plain"},
+    }
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.LEMMAS_AUDITED_SOURCE})
+        handle = opened.structured_content["doc"]
+        await client.call_tool(
+            "syntax_put", {"doc": handle, "para": "p01", "reader": "s1", "conllu": stored}
+        )
+        put = await client.call_tool("lexicon", {"op": "put", "entries": entries, "reader": "b1"})
+        audit = await client.call_tool("lexicon", {"op": "audit", "doc": handle})
+        multiword = await client.call_tool(
+            "lexicon", {"op": "put", "entries": {"cls": {"stock": [["it", "is"]]}}, "reader": "b1"}
+        )
+    assert put.structured_content["decisions"] == [
+        {"word": "leverage", "register": "plain", "reader": "b1"},
+        {"cls": "animate", "member": "read", "reader": "b1"},
+        {"cls": "nominal", "member": "payment", "reader": "b1"},
+    ]
+    local = json.loads((tmp_path / "lexicon" / "local.json").read_text(encoding="utf-8"))
+    assert local == {
+        "schema": "baroco/0.1",
+        "cls": {"animate": ["read"], "nominal": ["payment"]},
+        "added": {"animate": {"read": "b1"}, "nominal": {"payment": "b1"}},
+        "register": {"leverage": "plain"},
+        "decided": {"leverage": "b1"},
+    }
+    # Each verb has a decision now, and the noun `government` only has none.
+    assert audit.structured_content["verbs"] == []
+    assert [word["word"] for word in audit.structured_content["nouns"]] == ["government"]
+    assert multiword.is_error
+
+
 async def test_a_call_can_name_the_packs_that_run(tmp_path: Path) -> None:
     """With `packs`, `doc_open` and `style_check` run the rules of the named packs only."""
     text = "We delve into the question \u2192 and the result of the work is robust."

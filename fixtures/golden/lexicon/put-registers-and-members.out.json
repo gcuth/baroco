@@ -1,0 +1,36 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "local": {
+    "schema": "baroco/0.1",
+    "cls": {
+      "nominal": [
+        "payment"
+      ]
+    },
+    "register": {
+      "rise": "plain"
+    },
+    "decided": {
+      "rise": "owner"
+    },
+    "added": {
+      "nominal": {
+        "payment": "owner"
+      }
+    }
+  },
+  "decisions": [
+    {
+      "word": "rise",
+      "register": "plain",
+      "reader": "owner"
+    },
+    {
+      "cls": "nominal",
+      "member": "payment",
+      "reader": "owner"
+    }
+  ],
+  "text": "Recorded 2 decisions of the reader owner in the local lexicon.\nrise: plain\npayment: class nominal"
+}

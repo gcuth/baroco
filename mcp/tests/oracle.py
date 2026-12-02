@@ -3241,33 +3241,61 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
     }
 
 
-def lexicon_put(lexicon: Json, registers: Mapping[str, str], reader: str) -> Json:
+def lexicon_put(
+    lexicon: Json,
+    registers: Mapping[str, str],
+    reader: str,
+    classes: Mapping[str, Sequence[str]] | None = None,
+) -> Json:
     """Return the response of `lexicon` for the operation `put`.
 
     `registers` gives the register that the reader `reader` decided for each
-    word. The new local document is the local document of the lexicon with
-    these registers and with the name of the reader for each of them.
+    word, and `classes` gives the members that the reader adds to classes. The
+    new local document is the local document of the lexicon with these
+    registers, with each member that its class does not have in the lexicon,
+    and with the name of the reader for each of them.
     """
     before = registers_of(lexicon)
     local: Json = lexicon.get("local") or {"schema": SCHEMA, "cls": {}}
     words = sorted(registers)
+    chosen: Mapping[str, Sequence[str]] = classes or {}
+    members = [(name, member) for name in sorted(chosen) for member in dict.fromkeys(chosen[name])]
+    fresh = [(name, member) for name, member in members if member not in members_of(lexicon, name)]
     decisions = [
         {"word": word, "register": registers[word], "reader": reader}
         | ({"before": before[word]} if word in before else {})
         for word in words
     ]
-    lines = [
-        f"Recorded {plural(len(words), 'decision')} of the reader {reader} in the local lexicon."
+    decisions += [
+        {"cls": name, "member": member, "reader": reader}
+        | ({} if (name, member) in fresh else {"before": True})
+        for name, member in members
     ]
+    count = plural(len(decisions), "decision")
+    lines = [f"Recorded {count} of the reader {reader} in the local lexicon."]
     lines += [
         f"{item['word']}: {item['register']}"
         + (f" (before: {item['before']})" if "before" in item else "")
-        for item in decisions
+        for item in decisions[: len(words)]
     ]
-    document = local | {
-        "register": local.get("register", {}) | dict(registers),
-        "decided": local.get("decided", {}) | dict.fromkeys(words, reader),
-    }
+    lines += [
+        f"{item['member']}: class {item['cls']}"
+        + (" (a member before)" if "before" in item else "")
+        for item in decisions[len(words) :]
+    ]
+    document = dict(local)
+    if words:
+        document |= {
+            "register": local.get("register", {}) | dict(registers),
+            "decided": local.get("decided", {}) | dict.fromkeys(words, reader),
+        }
+    if fresh:
+        cls = {name: list(had) for name, had in local.get("cls", {}).items()}
+        added = {name: dict(readers) for name, readers in local.get("added", {}).items()}
+        for name, member in fresh:
+            cls.setdefault(name, []).append(member)
+            added.setdefault(name, {})[member] = reader
+        document |= {"cls": cls, "added": added}
     return {
         "schema": SCHEMA,
         "op": "put",
@@ -5768,6 +5796,62 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             },
             lexicon_put(MIXED, {"o'brien": "proper"}, "owner"),
         ),
+        ("lexicon", "put-members"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": DROPPING,
+                "entries": {
+                    "cls": {"animate": ["argue", "lead/VERB", "argue"], "stock": ["follow"]}
+                },
+                "reader": "b1",
+            },
+            lexicon_put(
+                DROPPING,
+                {},
+                "b1",
+                {"animate": ["argue", "lead/VERB", "argue"], "stock": ["follow"]},
+            ),
+        ),
+        ("lexicon", "put-registers-and-members"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": MIXED,
+                "entries": {"register": {"rise": "plain"}, "cls": {"nominal": ["payment"]}},
+                "reader": "owner",
+            },
+            lexicon_put(MIXED, {"rise": "plain"}, "owner", {"nominal": ["payment"]}),
+        ),
+        ("lexicon", "put-a-dropped-member"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": DROPPING,
+                "entries": {"cls": {"stock": ["caf\u00e9"]}},
+                "reader": "b1",
+            },
+            rejected(
+                "dropped-member",
+                'The field "entries.cls.stock" has the member "caf\u00e9", and a lexicon document '
+                "drops this member from the class. Only the owner can remove a drop from a "
+                "lexicon file.",
+            ),
+        ),
+        ("lexicon", "put-a-multiword-member"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": MIXED,
+                "entries": {"cls": {"stock": [["it", "is"]]}},
+                "reader": "b1",
+            },
+            rejected(
+                "bad-request",
+                'The field "entries.cls.stock[0]" must be a form or a lemma with a part of '
+                "speech: the owner writes a member of more than one word in a lexicon file.",
+            ),
+        ),
         ("lexicon", "put-with-no-decision"): (
             {
                 "schema": SCHEMA,
@@ -5778,7 +5862,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             },
             rejected(
                 "bad-request",
-                'The field "entries.register" must give a register to one word at least.',
+                'The field "entries" must give one decision at least: a register for a word in '
+                '"register", or a member for a class in "cls".',
             ),
         ),
         ("lexicon", "put-with-no-reader"): (

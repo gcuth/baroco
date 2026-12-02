@@ -1,0 +1,54 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follow",
+          "café",
+          [
+            "it",
+            "does"
+          ],
+          "naïve"
+        ]
+      }
+    },
+    "house": null,
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "café"
+        ]
+      },
+      "register": {
+        "café": "plain"
+      },
+      "drop": {
+        "stock": [
+          "café",
+          [
+            "it",
+            "does"
+          ]
+        ]
+      }
+    }
+  },
+  "entries": {
+    "cls": {
+      "animate": [
+        "argue",
+        "lead/VERB",
+        "argue"
+      ],
+      "stock": [
+        "follow"
+      ]
+    }
+  },
+  "reader": "b1"
+}

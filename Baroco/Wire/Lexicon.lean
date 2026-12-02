@@ -62,7 +62,7 @@ where
     cursor.mustBe s!"{formRule}, or a lemma and a part of speech such as \"leverage/VERB\""
 
 /-- The classes in the object at a cursor. -/
-private def classes (cursor : Cursor) : Decoded (List (String × List Member)) :=
+def Cursor.classes (cursor : Cursor) : Decoded (List (String × List Member)) :=
   match cursor.value with
   | .obj fields => fields.toList.mapM fun (name, value) => do
       unless isClassName name do
@@ -99,6 +99,28 @@ private def deciders (registered : List String) (cursor : Cursor) :
       pure (word, ← Cursor.reader { path := s!"{cursor.path}.{word}", value })
   | _ => cursor.mustBe "an object"
 
+/-- The readers who added members to classes, in the object at a cursor: for each class, for
+each member, the name of the reader. `classes` holds the classes of the same document: a
+member with a reader is a member of its class there. -/
+private def adders (classes : List (String × List Member)) (cursor : Cursor) :
+    Decoded (List (String × Member × String)) :=
+  match cursor.value with
+  | .obj fields => do
+    let found ← fields.toList.mapM fun (name, value) => do
+      let place : Cursor := { path := s!"{cursor.path}.{name}", value }
+      match value with
+      | .obj members => members.toList.mapM fun (text, reader) => do
+          let item : Cursor := { path := s!"{place.path}.{text}", value := reader }
+          let member ← entry { item with value := Lean.Json.str text }
+          unless ((classes.lookup name).getD []).contains member do
+            throw <| badRequest <|
+              s!"The field \"{place.path}\" has the member \"{text}\", and the document does " ++
+              s!"not have this member in the class \"{name}\"."
+          pure (name, member, ← item.reader)
+      | _ => place.mustBe "an object"
+    pure found.flatten
+  | _ => cursor.mustBe "an object"
+
 /-- The JSON form of a member of a class. -/
 def memberJson : Member → Lean.Json
   | .form form => form
@@ -107,18 +129,22 @@ def memberJson : Member → Lean.Json
 
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
-  let fields ← cursor.object ["schema", "cls", "register", "decided", "drop", "rules"]
+  let fields ← cursor.object ["schema", "cls", "added", "register", "decided", "drop", "rules"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
   let dropped ← match fields.optional "drop" with
-    | some drop => classes drop
+    | some drop => drop.classes
     | none => pure []
+  let classes ← (← fields.required "cls").classes
   let register ← match fields.optional "register" with
     | some register => register.registers
     | none => pure []
   pure {
-    classes := ← classes (← fields.required "cls")
+    classes
+    added := ← match fields.optional "added" with
+      | some added => adders classes added
+      | none => pure []
     register
     decided := ← match fields.optional "decided" with
       | some decided => deciders (register.map (·.1)) decided

@@ -84,6 +84,9 @@ structure Lexicon where
   /-- Who decided the register of a word: the name of a reader, for each word whose decision
   has a name. -/
   decided : List (String × String) := []
+  /-- Who added a member to a class: the class, the member and the name of the reader, for
+  each member that a reader added. -/
+  added : List (String × Member × String) := []
   deriving DecidableEq, Repr
 
 namespace Lexicon
@@ -161,7 +164,8 @@ The lexicon with the content of both.
 The later lexicon `addition` adds classes and members, replaces the register
 of a word, and adds drops. A dropped member is in no class of the result, also
 when the later lexicon adds it again. With the register of a word, the later
-lexicon also replaces who decided it.
+lexicon also replaces who decided it. The readers who added members are those
+of both, with those of the later lexicon first.
 -/
 def merge (lexicon addition : Lexicon) : Lexicon :=
   let drops := lexicon.drops ++ addition.drops.filter (!lexicon.drops.contains ·)
@@ -172,7 +176,8 @@ def merge (lexicon addition : Lexicon) : Lexicon :=
       lexicon.register.filter fun (form, _) => !addition.register.any (·.1 == form)
     drops
     decided := addition.decided ++
-      lexicon.decided.filter fun (form, _) => !addition.register.any (·.1 == form) }
+      lexicon.decided.filter fun (form, _) => !addition.register.any (·.1 == form)
+    added := addition.added ++ lexicon.added }
 
 end Lexicon
 

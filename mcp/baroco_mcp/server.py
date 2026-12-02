@@ -361,7 +361,7 @@ def lexicon_tools(context: Context) -> list[Tool]:
         op: str,
         cls: str | None = None,
         doc: str | None = None,
-        entries: dict[str, dict[str, str]] | None = None,
+        entries: dict[str, dict[str, str | list[str]]] | None = None,
         reader: str | None = None,
     ) -> CallToolResult:
         """Show the lexicon, list the words that nobody classified, or record decisions.
@@ -378,8 +378,8 @@ def lexicon_tools(context: Context) -> list[Tool]:
                 and have no register: each of them needs a register. With syntax
                 annotations, it also lists the verbs with no decision on the class
                 `animate` and the nouns that look like nominalisations with no decision
-                on the class `nominal`. `put` records the registers that a reader
-                decided, in the local lexicon of the workspace.
+                on the class `nominal`. `put` records the decisions of a reader in the
+                local lexicon of the workspace: registers, and members of classes.
             cls: With `get`: the name of one class, for example `stock`. The result then
                 has this class only, and its text lists the members.
             doc: With `audit`: the handle of a version of a document, for example
@@ -388,7 +388,9 @@ def lexicon_tools(context: Context) -> list[Tool]:
                 `{"register": {"supervenience": "technical", "hume": "proper"}}`. A word
                 is in lower case, and a register is `technical` (a term of a field),
                 `proper` (a proper name), `rare` (an uncommon word that is no term) or
-                `plain`.
+                `plain`. The field `cls` adds members to classes, for example
+                `{"cls": {"animate": ["argue"], "nominal": ["payment"]}}`: a member is a
+                word in lower case, or a lemma and a part of speech such as `lead/VERB`.
             reader: With `put`: the name of the reader who decided, for example `b1` or
                 `owner`.
 

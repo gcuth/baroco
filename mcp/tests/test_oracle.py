@@ -918,6 +918,17 @@ def test_oracle_records_the_decisions_of_a_reader() -> None:
         "caf\u00e9: rare (before: plain)",
         "supervenience: technical",
     ]
+    _, members = CASES["lexicon", "put-members"]
+    # The class `stock` has `follow` in the base document: the local document does not change
+    # for it. A member that the request names two times is one decision.
+    assert members["local"]["cls"] == {"stock": ["caf\u00e9"], "animate": ["argue", "lead/VERB"]}
+    assert members["local"]["added"] == {"animate": {"argue": "b1", "lead/VERB": "b1"}}
+    assert members["decisions"] == [
+        {"cls": "animate", "member": "argue", "reader": "b1"},
+        {"cls": "animate", "member": "lead/VERB", "reader": "b1"},
+        {"cls": "stock", "member": "follow", "reader": "b1", "before": True},
+    ]
+    assert "decided" not in members["local"]
     _, first = CASES["lexicon", "put-the-first-decision"]
     assert first["local"] == {
         "schema": "baroco/0.1",

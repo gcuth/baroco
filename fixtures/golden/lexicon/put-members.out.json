@@ -1,0 +1,53 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "local": {
+    "schema": "baroco/0.1",
+    "cls": {
+      "stock": [
+        "café"
+      ],
+      "animate": [
+        "argue",
+        "lead/VERB"
+      ]
+    },
+    "register": {
+      "café": "plain"
+    },
+    "drop": {
+      "stock": [
+        "café",
+        [
+          "it",
+          "does"
+        ]
+      ]
+    },
+    "added": {
+      "animate": {
+        "argue": "b1",
+        "lead/VERB": "b1"
+      }
+    }
+  },
+  "decisions": [
+    {
+      "cls": "animate",
+      "member": "argue",
+      "reader": "b1"
+    },
+    {
+      "cls": "animate",
+      "member": "lead/VERB",
+      "reader": "b1"
+    },
+    {
+      "cls": "stock",
+      "member": "follow",
+      "reader": "b1",
+      "before": true
+    }
+  ],
+  "text": "Recorded 3 decisions of the reader b1 in the local lexicon.\nargue: class animate\nlead/VERB: class animate\nfollow: class stock (a member before)"
+}

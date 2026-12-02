@@ -1,0 +1,16 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {
+    "weasel": [
+      [
+        "experts",
+        "say"
+      ]
+    ]
+  },
+  "added": {
+    "weasel": {
+      "experts say": "b1"
+    }
+  }
+}

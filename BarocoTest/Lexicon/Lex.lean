@@ -215,7 +215,8 @@ def memberRule (path : String) : String :=
   .error "The field \"lexicon.house.cls.hype[0]\" must be a string."
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
-          "Its fields are: \"schema\", \"cls\", \"register\", \"decided\", \"drop\", \"rules\".")
+          "Its fields are: \"schema\", \"cls\", \"added\", \"register\", \"decided\", " ++
+          "\"drop\", \"rules\".")
 
 /-! ## Settings of the owner for style rules -/
 
@@ -303,5 +304,37 @@ def withDecided (decided : String) : String :=
           "letters, digits and hyphens, with a letter first, such as \"b1\".")
 #guard (decode (request (document "") "null" (withDecided "{\"hume\": 1}"))).isOk = false
 #guard (decode (request (document "") "null" (withDecided "[]"))).isOk = false
+
+/-! ## Who added a member to a class -/
+
+/-- A lexicon document with two members of the class `animate`, and with the field `added`
+that has the JSON text `added`. -/
+def withAdded (added : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"cls\": {\"animate\": [\"argue\", \"lead/VERB\"]}, " ++
+  "\"added\": " ++ added ++ "}"
+
+#guard (decode (request (document "") "null"
+    (withAdded "{\"animate\": {\"argue\": \"b1\", \"lead/VERB\": \"b2\"}}"))).map (·.added) =
+  .ok [("animate", .form "argue", "b1"), ("animate", .tagged "lead" "VERB", "b2")]
+#guard (decode (request (document "") "null" (withAdded "{}"))).map (·.added) = .ok []
+-- The field names a member of a class of the same document.
+#guard decode (request (document "") "null" (withAdded "{\"animate\": {\"rise\": \"b1\"}}")) =
+  .error ("The field \"lexicon.local.added.animate\" has the member \"rise\", and the document " ++
+          "does not have this member in the class \"animate\".")
+#guard decode (request (document "") "null" (withAdded "{\"nominal\": {\"argue\": \"b1\"}}")) =
+  .error ("The field \"lexicon.local.added.nominal\" has the member \"argue\", and the " ++
+          "document does not have this member in the class \"nominal\".")
+-- A member is a form, or a lemma with a part of speech. The name of a reader has its form.
+#guard (decode (request (document "") "null"
+    (withAdded "{\"animate\": {\"Argue\": \"b1\"}}"))).isOk = false
+#guard decode (request (document "") "null" (withAdded "{\"animate\": {\"argue\": \"B 1\"}}")) =
+  .error ("The field \"lexicon.local.added.animate.argue\" must be the name of a reader: " ++
+          "lower-case letters, digits and hyphens, with a letter first, such as \"b1\".")
+#guard (decode (request (document "") "null" (withAdded "[]"))).isOk = false
+-- The merged lexicon has the readers of each document, those of the later document first.
+#guard (({ classes := [("animate", ["argue"])], added := [("animate", .form "argue", "b1")] }
+    : Lexicon).merge { classes := [("animate", ["lead"])],
+                       added := [("animate", .form "lead", "b2")] }).added =
+  [("animate", .form "lead", "b2"), ("animate", .form "argue", "b1")]
 
 end BarocoTest.Lexicon.Lex

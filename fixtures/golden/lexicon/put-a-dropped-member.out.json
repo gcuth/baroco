@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "dropped-member",
+    "message": "The field \"entries.cls.stock\" has the member \"café\", and a lexicon document drops this member from the class. Only the owner can remove a drop from a lexicon file."
+  }
+}

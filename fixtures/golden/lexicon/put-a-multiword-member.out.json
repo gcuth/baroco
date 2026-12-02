@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"entries.cls.stock[0]\" must be a form or a lemma with a part of speech: the owner writes a member of more than one word in a lexicon file."
+  }
+}
