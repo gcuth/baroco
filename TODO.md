@@ -143,7 +143,7 @@ The builder cannot do these. They do not block the build.
 - [ ] Edit `lexicon/house.json`: severities, budgets, additions (§20 item 6). The forms of attitude verbs for the kind `SCOPE` are such an addition (D83).
 - [ ] M1: run three drafts through `doc_open` and `report`; measure the precision of lexical rules (§18).
 - [ ] M2: mark style hits on 10 documents (§17.3): the threshold is at most 1 hit in 10 marked wrong. Each document needs a syntax annotation of each paragraph by a reader, and decisions for the words that the lexicon audit lists.
-- [ ] M3, M4, M5: run the evaluation sets E3, E4 and E2 with model readers and record the rates (§17.2). For E3, `eval/README.md` has the procedure: `prepare`, two blind readers for each of the 90 documents, `measure`.
+- [ ] M3, M4, M5: run the evaluation sets E3, E4 and E2 with model readers and record the rates (§17.2). For E3, `eval/README.md` has the procedure: `prepare`, two blind readers for each of the 210 documents, `measure`. The measures give the rates for the threshold of M3 (reference and attribution) and for that of M4 (definition, promise and supposition).
 - [ ] Check the names on Reservoir and PyPI before publication (§20 item 10).
 
 ## M0 Skeleton
@@ -367,7 +367,7 @@ Accept (§18): the M4 threshold; the background probe lists the technical terms 
 - [x] **M4.20a** (v0.115.0) Rules that need a reading: `STY-C03` to `STY-C06`. The four rules read the units of a reading: their forces, their propositions and the steps of the map.
 - [x] **M4.21** (v0.116.0) Rules that a reading refines: `STY-E01` and `STY-E04` for the units that the author asserts. The rule `STY-Q01` reads the answer to an obligation of the kind `QUOTE`, which is a kind of milestone M7: it is in the task M7.3 (D114).
 - [x] **M4.21a** (v0.117.0) Evaluation set E3 (D79): variants for the deleted definition, the definition after its first use, the supposition that the text does not discharge, and the promise that the text does not keep, with the checks of each type in `eval/e3.py`. The places of a defect are where these checks give their findings.
-- [ ] **M4.22** Performance: `check` at T3 on 5,000 words in under 3 seconds; documents cover T3.
+- [x] **M4.22** (v0.118.0) Performance and acceptance (`mcp/tests/test_acceptance_coherence.py`): `check` at T3 on 5,000 words in under 3 seconds (measured: 0.4 seconds through the tool, for a reading with 345 propositions and 69 steps); `reader_state`, `doc_status` and `report` in the same time. `README.md` has the state of the milestone and the measured times of the tools.
 
 ## M5 Validity (T4)
 

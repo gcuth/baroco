@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has four tiers, and the fourth one (T3) has its first checks. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style), M3 (uptake) and M4 (coherence) are complete. This build has four tiers of checks, T0 to T3. Two conditions are open, and only the owner can meet them: the measures of the evaluation set E3 with model readers, for the threshold of M3 and for the threshold of M4 (see "Evaluation"). Milestone M4 gave these parts to the build: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, the style rules that need a reading run, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile. The checks of the logic (tier T4) and the certificates (tier T5) are the work of milestones M5 and M6.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -18,7 +18,9 @@ Tier T2 shows what the text says to a reader who does not know what the author w
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
-For such a draft with the complete readings of two readers, `obligations` and `reading_put` take about 0.1 seconds each, and `diff`, `doc_status` and `report` take less than 0.5 seconds each. `mcp/tests/test_acceptance_uptake.py` holds this condition and the second condition of milestone M3: a blind reader with the handle of a document of 1,000 words and the five tools of its protocol reads the document to its end. The reader of the test is a program that reads the text of each result only. It shows that the tools and their texts are enough to complete a reading, and not that a reading is correct: the evaluation set E3 is for that.
+For such a draft with the complete readings of two readers, `obligations` and `reading_put` take less than 0.1 seconds each, `diff` takes about 0.2 seconds, and `doc_status` and `report` take about 0.7 seconds each. `mcp/tests/test_acceptance_uptake.py` holds this condition and the second condition of milestone M3: a blind reader with the handle of a document of 1,000 words and the five tools of its protocol reads the document to its end. The reader of the test is a program that reads the text of each result only. It shows that the tools and their texts are enough to complete a reading, and not that a reading is correct: the evaluation set E3 is for that.
+
+With an argument map in each of the two readings (a proposition for each unit and a step for each paragraph), `check` at tier T3 takes about 0.4 seconds for such a draft, `reader_state` takes about 0.2 seconds, and `doc_status` and `report` take about 1 second and 1.2 seconds. The specification asks for less than 3 seconds for `check`. `mcp/tests/test_acceptance_coherence.py` holds this condition and the second condition of milestone M4: the background probe lists the technical terms of a fixture exactly.
 
 ## Layout
 
@@ -620,7 +622,7 @@ O:p01:SCOPE:27 [27, 34) Which takes scope over which: "something" (28), "anythin
 Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 ```
 
-`obligations` reads a draft of 5,000 words in about 0.3 seconds.
+`obligations` reads a draft of 5,000 words in less than 0.1 seconds.
 
 ## Readings
 
@@ -799,7 +801,7 @@ The report has a line for the readings in its section "Checks" (`Tier T2: the re
 
 `doc_revise` takes the readings to the next version. A paragraph with another text, and a paragraph that the next version does not have, is stale for a reading: the record for the next version does not have its items, or an item that names one of them. The response names each reader and paragraph in the field `stale_readings`, and its text has the line `Stale readings: b1 for p02. The items for these paragraphs are removed: send them again with reading_put.` The reading of the version before stays as it is.
 
-`reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 480 units in about 0.3 seconds.
+`reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 345 units in less than 0.1 seconds.
 
 ## Profiles
 
