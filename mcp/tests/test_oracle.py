@@ -448,7 +448,7 @@ def test_oracle_runs_the_packs_that_a_request_names() -> None:
     assert {rule["status"] for rule in clarity["rules"]} == {"not-run"}
     assert clarity["findings"] == []
     absent = ", ".join(rule["id"] for rule in clarity["rules"])
-    assert absent.startswith("STY-S10, STY-S11, STY-S13")
+    assert absent.startswith("STY-S10, STY-S11, STY-S12, STY-S13")
     assert clarity["text"].splitlines() == [
         "Style: 0 findings from 0 rules.",
         f"Not run, because the layer syntax is absent: {absent}.",

@@ -44,6 +44,8 @@ inductive ChainKind where
   | group
   /-- A thing that a person can see or touch. -/
   | object
+  /-- A place. -/
+  | place
   /-- Something that happens. -/
   | event
   /-- An abstract thing: a property, a number, an idea. -/
@@ -59,13 +61,15 @@ inductive ChainKind where
 namespace ChainKind
 
 /-- Each kind. -/
-def all : List ChainKind := [.person, .group, .object, .event, .abstract, .claim, .text, .other]
+def all : List ChainKind :=
+  [.person, .group, .object, .place, .event, .abstract, .claim, .text, .other]
 
 /-- The name of a kind on the wire. -/
 def name : ChainKind → String
   | .person => "person"
   | .group => "group"
   | .object => "object"
+  | .place => "place"
   | .event => "event"
   | .abstract => "abstract"
   | .claim => "claim"

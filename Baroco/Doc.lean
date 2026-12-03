@@ -128,6 +128,17 @@ reading has no answer or gives a reason for no answer. -/
 def Doc.answerTo (doc : Doc) (key : Oblig.Key) : Option Read.Body :=
   doc.reading.bind fun reading => (reading.answers.lookup key).bind (·.body)
 
+/-- The chain of a word in the view of a reader: the chain of the reading with a mention that
+has the word or, if there is none, the chain that the answer of the reading to the obligation
+of the kind `REF` at the word names. A view with no reading has no chain. -/
+def Doc.chainAt (doc : Doc) (para : ParaId) (word : Nat) : Option Read.Chain :=
+  doc.reading.bind fun reading =>
+    (reading.chains.find? fun chain => chain.mentions.any fun mention =>
+      mention.para == para && mention.span.start ≤ word && word < mention.span.stop) <|>
+    (match doc.answerTo ⟨para, .ref, word⟩ with
+     | some (.reference (.chain id) _) => reading.chains.find? (·.id == id)
+     | _ => none)
+
 /-- The row of the word with the number `word` in the syntax annotation in force for the
 paragraph, if the paragraph has one. -/
 def Para.rowOf (para : Para) (word : Nat) : Option Syntax.Row :=

@@ -19,7 +19,7 @@ open Baroco.Source
 #guard Force.all.all fun force => Force.parse force.name == some force
 #guard Force.parse "claim" = none
 #guard ChainKind.all.map (·.name) =
-  ["person", "group", "object", "event", "abstract", "claim", "text", "other"]
+  ["person", "group", "object", "place", "event", "abstract", "claim", "text", "other"]
 #guard ChainKind.all.all fun kind => ChainKind.parse kind.name == some kind
 -- A context is the root, or the supposition that opened it.
 #guard [Ctx.root, .within "u3"].map (·.name) = ["root", "u3"]

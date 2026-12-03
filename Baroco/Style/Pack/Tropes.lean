@@ -146,12 +146,12 @@ def styP01 : Rule :=
                 with budget := some (.rate 1 300) }
 
 /-- `STY-P02`: short abstract claim. The rule needs a syntax annotation: it finds a sentence
-of at most 6 words with a word of the class `significance`. An abstract subject is a subject
-whose chain has the kind `abstract`, so a reading refines the rule. -/
+of at most 6 words with a word of the class `significance`. A reading adds the sentences
+with an abstract subject: a subject of a chain that the reader gives the kind `abstract`. -/
 def styP02 : Rule :=
   { banned "STY-P02" "Short abstract claim"
       "Give the grounds of the claim, or remove the sentence." shortClaims
-    with needs := [.words, .syntax], refines := [.reading] }
+    with needs := [.words, .syntax], refines := [.reading], built := [.reading] }
 
 /-- `STY-P03`: list written as prose. -/
 def styP03 : Rule :=

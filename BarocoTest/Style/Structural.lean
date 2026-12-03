@@ -27,7 +27,7 @@ def lexicon : Lexicon :=
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
                 ("copula-substitute", [.phrase ["serves", "as"]]),
-                ("plain-ly", ["only", "early"])]
+                ("plain-ly", ["only", "early"]), ("animate", ["assume", "believe"])]
     register := [("supervenience", .technical), ("base", .plain)] }
 
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
@@ -306,6 +306,68 @@ def passives : List (List String) :=
     "ended end VERB 0 root", ". . PUNCT 3 punct"]]]) = []
 #guard spans hiddenActions (doc [bare "The decision was hard"]) = []
 
+/-! ## A thing that does what only a person does -/
+
+/-- A sentence where a method assumes something. -/
+def assuming : List (List String) :=
+  [["The the DET 2 det", "method method NOUN 3 nsubj", "assumes assume VERB 0 root",
+    "that that SCONJ 8 mark", "the the DET 6 det", "list list NOUN 8 nsubj", "is be AUX 8 cop",
+    "complete complete ADJ 3 ccomp", ". . PUNCT 3 punct"]]
+
+/-- A reading with the chain `e1` of a kind at the words of the subject of the sentence. -/
+def actor (kind : Read.ChainKind) (answers : List (Oblig.Key × Read.Answer) := []) :
+    Read.Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    chains := [{ id := "e1", label := "the method", kind, mentions := [⟨⟨1⟩, ⟨0, 2⟩⟩] }]
+    answers }
+
+-- The subject of a verb of the class `animate` is of a chain that is about no actor: the hit
+-- is the words from the subject to the verb.
+#guard ((inanimateActors ((doc [assuming]).readBy (actor .abstract))).map
+    fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(1, 3, "\"the method\", a chain of the kind abstract, is the subject of the verb " ++
+          "\"assumes\"")]
+#guard spans inanimateActors ((doc [assuming]).readBy (actor .object)) = [("p01", 1, 3)]
+#guard spans inanimateActors ((doc [assuming]).readBy (actor .place)) = [("p01", 1, 3)]
+-- A person and a group do such an action, and the rule does not read each other kind.
+#guard [Read.ChainKind.person, .group, .event, .claim, .text, .other].all fun kind =>
+  inanimateActors ((doc [assuming]).readBy (actor kind)) == []
+-- A document with no reading, a subject with no chain, and a paragraph with no parse.
+#guard inanimateActors (doc [assuming]) = []
+#guard inanimateActors ((doc [assuming]).readBy { actor .abstract with chains := [] }) = []
+#guard inanimateActors ((doc [bare "The method assumes it ."]).readBy (actor .abstract)) = []
+-- A verb of no such class.
+#guard inanimateActors ((doc [[["The the DET 2 det", "method method NOUN 3 nsubj",
+    "works work VERB 0 root", ". . PUNCT 3 punct"]]]).readBy (actor .abstract)) = []
+-- The subject of a passive clause does not do the action.
+#guard inanimateActors ((doc [[["The the DET 2 det", "method method NOUN 4 nsubj:pass",
+    "is be AUX 4 aux:pass", "believed believe VERB 0 root", ". . PUNCT 4 punct"]]]).readBy
+    (actor .abstract)) = []
+-- A pronoun whose answer names the chain is of the chain.
+#guard spans inanimateActors ((doc [[["It it PRON 2 nsubj", "assumes assume VERB 0 root",
+    "much much ADV 2 advmod", ". . PUNCT 2 punct"]]]).readBy
+    { actor .abstract [(⟨⟨1⟩, .ref, 0⟩, .given (.reference (.chain "e1")))] with
+      chains := [{ id := "e1", label := "the method", kind := .abstract, mentions := [] }] }) =
+  [("p01", 0, 2)]
+-- A second verb has the subject of the first one, and the actor of a relative clause is the
+-- noun that the clause is about.
+#guard spans inanimateActors ((doc [[["The the DET 2 det", "method method NOUN 3 nsubj",
+    "works work VERB 0 root", "and and CCONJ 5 cc", "assumes assume VERB 3 conj",
+    "much much ADV 5 advmod", ". . PUNCT 3 punct"]]]).readBy (actor .abstract)) =
+  [("p01", 1, 5)]
+#guard spans inanimateActors ((doc [[["We we PRON 2 nsubj", "use use VERB 0 root",
+    "a a DET 4 det", "method method NOUN 2 obj", "that that PRON 6 nsubj",
+    "assumes assume VERB 4 acl:relcl", "much much ADV 6 advmod", ". . PUNCT 2 punct"]]]).readBy
+    { actor .abstract with
+      chains := [{ id := "e1", label := "the method", kind := .abstract
+                   mentions := [⟨⟨1⟩, ⟨2, 4⟩⟩] }] }) =
+  [("p01", 3, 6)]
+-- A finding of the rule rests on the reading and on the annotation.
+#guard ((Style.findings [Pack.styS12] (doc [assuming]) [actor .abstract]).map
+    fun finding => (finding.check, finding.readers)) = [("STY-S12", ["b1", "s1"])]
+#guard Style.findings [Pack.styS12] (doc [assuming]) = []
+#guard Pack.styS12.needs = [.words, .syntax, .reading] && Pack.styP02.reads .reading
+
 /-! ## A subject that starts late -/
 
 /-- A sentence with `count` words before its subject: `In w w ... w, the court agreed.` -/
@@ -567,6 +629,40 @@ def keyed (count : Nat) : List (List String) :=
     "point point NOUN 0 root"]]]) = []
 #guard spans shortClaims (doc [bare "This is crucial ."]) = []
 
+/-- A reading of the reader `b1` with one chain `e1` of a kind, with a mention at some words
+of the first paragraph, and with some answers. -/
+def reading (kind : Read.ChainKind) (start stop : Nat)
+    (answers : List (Oblig.Key × Read.Answer) := []) : Read.Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    chains := [{ id := "e1", label := "trust", kind, mentions := [⟨⟨1⟩, ⟨start, stop⟩⟩] }]
+    answers }
+
+/-- A short sentence with no word of the class `significance`. -/
+def fragile : List (List String) :=
+  [["Trust trust NOUN 3 nsubj", "is be AUX 3 cop", "fragile fragile ADJ 0 root",
+    ". . PUNCT 3 punct"]]
+
+-- In the view of a reader, a short sentence with an abstract subject is a hit too: the
+-- subject of its root is of a chain of the kind `abstract`.
+#guard spans shortClaims (doc [fragile]) = []
+#guard ((shortClaims ((doc [fragile]).readBy (reading .abstract 0 1))).map
+    fun hit => (hit.span.start, hit.span.stop, hit.why)) =
+  [(0, 4, "a sentence of 3 words with an abstract subject")]
+-- A subject of another kind, a subject with no chain, and a chain at another word.
+#guard shortClaims ((doc [fragile]).readBy (reading .object 0 1)) = []
+#guard shortClaims ((doc [fragile]).readBy { reading .abstract 0 1 with chains := [] }) = []
+#guard shortClaims ((doc [fragile]).readBy (reading .abstract 2 3)) = []
+-- A pronoun whose answer names the chain is of the chain.
+#guard spans shortClaims ((doc [[["It it PRON 2 nsubj", "ended end VERB 0 root",
+    ". . PUNCT 2 punct"]]]).readBy (reading .abstract 9 10
+      [(⟨⟨1⟩, .ref, 0⟩, .given (.reference (.chain "e1")))])) = [("p01", 0, 3)]
+-- A sentence with a word of the class keeps the reason of the words: the finding is that of
+-- the document alone.
+#guard ((shortClaims ((doc [claim]).readBy (reading .abstract 4 5))).map (·.why)) =
+  ["a sentence of 3 words with a word of the class significance"]
+-- A long sentence with an abstract subject is no hit.
+#guard shortClaims ((doc [keyed 7]).readBy (reading .abstract 0 1)) = []
+
 /-! ## A modifier of one class on a noun of another class -/
 
 /-- The pairs of classes of the rule of inflated stakes. -/
@@ -725,7 +821,8 @@ def daily (alt : String := "Alt=5:advmod:live") : List (List String) :=
   [(some "p02", "Agentless passive (a passive clause with no agent). This is hit 2 of 2; " ++
      "the budget is 1 for each 10 clauses.")]
 #guard Pack.clarity.rules.map (·.id) =
-  ["STY-S10", "STY-S11", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17", "STY-S18"]
+  ["STY-S10", "STY-S11", "STY-S12", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17",
+   "STY-S18"]
 -- The rule of inflated stakes reads the tree in this build, and the rule of vague
 -- attribution needs the syntax layer and the Markdown structure.
 #guard Pack.styT06.readsSyntax && Pack.styT06.needs = [.words]

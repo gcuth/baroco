@@ -185,6 +185,7 @@
             "person",
             "group",
             "object",
+            "place",
             "event",
             "abstract",
             "claim",

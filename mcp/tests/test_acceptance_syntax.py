@@ -114,10 +114,11 @@ async def test_a_session_uses_the_syntax_layer(tmp_path: Path) -> None:
     }
     # Without the annotations, the rules that need the syntax layer do not run.
     before = {rule["id"]: rule.get("needs") for rule in opened.structured_content["rules"]}
-    after = {rule["id"]: rule["status"] for rule in checked.structured_content["rules"]}
+    after = {rule["id"]: rule.get("needs") for rule in checked.structured_content["rules"]}
     needing = {rule for rule, layer in before.items() if layer == "syntax"}
     assert {"STY-S07", "STY-S10", "STY-S18", "STY-T07"} <= needing
-    assert all(after[rule] == "run" for rule in needing)
+    # With the annotations, each of them runs. One rule needs a reading too.
+    assert {rule: after[rule] for rule in needing if after[rule]} == {"STY-S12": "reading"}
     assert checked.structured_content["in_force"] == [
         {"para": "p01", "reader": "s1"},
         {"para": "p02", "reader": "s1"},

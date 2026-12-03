@@ -381,6 +381,14 @@
         "status": "run"
       },
       {
+        "id": "STY-S12",
+        "pack": "clarity",
+        "title": "Inanimate actor",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
         "id": "STY-S13",
         "pack": "clarity",
         "title": "Late subject",

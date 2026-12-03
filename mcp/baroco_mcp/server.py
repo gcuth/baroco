@@ -910,8 +910,8 @@ def reader_tools(context: Context) -> list[Tool]:
                 `independence` (`fresh`, `shared` or `tool`) and `saw` (a list of
                 `text`, `words`, `syntax`, `intent`, `readings`, `findings`,
                 `versions`, `files`).
-            chains: Chains: `id`, `label`, `kind` (`person`, `group`, `object`, `event`,
-                `abstract`, `claim`, `text` or `other`) and `mentions`, each
+            chains: Chains: `id`, `label`, `kind` (`person`, `group`, `object`, `place`,
+                `event`, `abstract`, `claim`, `text` or `other`) and `mentions`, each
                 `{"para": "p01", "span": [16, 17]}`.
             units: Units: `id`, `para`, `span`, `force` (for example `assert`,
                 `suppose`, `question`, `report`), `holder` (`author`, `reader`,

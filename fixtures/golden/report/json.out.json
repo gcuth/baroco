@@ -460,6 +460,14 @@
         "needs": "syntax"
       },
       {
+        "id": "STY-S12",
+        "pack": "clarity",
+        "title": "Inanimate actor",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
         "id": "STY-S13",
         "pack": "clarity",
         "title": "Late subject",

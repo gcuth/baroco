@@ -4,8 +4,7 @@ import Baroco.Style.Structural
 # The pack `clarity`
 
 The rules of the pack `clarity` of the specification, appendix A. Each of
-them needs a syntax annotation or a reading. This build has the rules that
-need the syntax layer and no reading.
+them needs a syntax annotation, and some of them need a reading too.
 -/
 
 namespace Baroco.Style.Pack
@@ -27,6 +26,14 @@ def styS10 : Rule :=
 def styS11 : Rule :=
   onTree "STY-S11" "Action hidden in a noun" "Use a verb for the action: say who does what."
     hiddenActions
+
+/-- `STY-S12`: an inanimate actor. The rule needs a reading too: the reader says what the
+subject of a verb is about. -/
+def styS12 : Rule :=
+  { onTree "STY-S12" "Inanimate actor"
+      "Name the person who does the action, or use a verb for what the thing does."
+      inanimateActors
+    with needs := [.words, .syntax, .reading] }
 
 /-- `STY-S13`: a late subject. -/
 def styS13 : Rule :=
@@ -65,6 +72,6 @@ def styS18 : Rule :=
 /-- The pack `clarity`. -/
 def clarity : Pack :=
   { name := "clarity"
-    rules := [styS10, styS11, styS13, styS14, styS15, styS16, styS17, styS18] }
+    rules := [styS10, styS11, styS12, styS13, styS14, styS15, styS16, styS17, styS18] }
 
 end Baroco.Style.Pack

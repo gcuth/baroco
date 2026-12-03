@@ -157,6 +157,97 @@
       "name": "no annotation",
       "text": "The court agreed. This is crucial.",
       "hits": []
+    },
+    {
+      "name": "an abstract subject for a reader",
+      "text": "Trust is fragile.",
+      "syntax": {
+        "p01": [
+          [
+            "Trust trust NOUN 3 nsubj",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fragile fragile ADJ 0 root",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "trust",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "quote": "Trust is fragile.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a subject that is a thing for a reader",
+      "text": "Glass is fragile.",
+      "syntax": {
+        "p01": [
+          [
+            "Glass glass NOUN 3 nsubj",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fragile fragile ADJ 0 root",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "glass",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "an abstract subject and no reading",
+      "text": "Trust is fragile.",
+      "syntax": {
+        "p01": [
+          [
+            "Trust trust NOUN 3 nsubj",
+            "is be AUX 3 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "fragile fragile ADJ 0 root",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
     }
   ]
 }

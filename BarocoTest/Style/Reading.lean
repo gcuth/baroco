@@ -192,13 +192,14 @@ def denier (answers : List (Key × Answer)) (id : String := "b1") : Reading :=
 
 /-! ## The rules of the build that read a reading -/
 
-#guard (Style.rules.filter (·.readsReading)).map (·.id) = ["STY-S01", "STY-S03", "STY-T05"]
+#guard (Style.rules.filter (·.readsReading)).map (·.id) =
+  ["STY-S01", "STY-S03", "STY-P02", "STY-T05", "STY-S12"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
-  ["STY-S01"]
+  ["STY-S01", "STY-S12"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
-  ["STY-S03", "STY-T05"]
+  ["STY-S03", "STY-P02", "STY-T05"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
 #guard !Pack.styW02.readsReading && !Pack.styW02.reads .reading
 

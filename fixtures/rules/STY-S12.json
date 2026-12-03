@@ -1,0 +1,395 @@
+{
+  "rule": "STY-S12",
+  "cases": [
+    {
+      "name": "an abstract thing that assumes",
+      "text": "The method assumes that the list is complete.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "method method NOUN 3 nsubj",
+            "assumes assume VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "list list NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "complete complete ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the method",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "method assumes",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a thing that believes",
+      "text": "The server believes that the key is valid.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "server server NOUN 3 nsubj",
+            "believes believe VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "key key NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "valid valid ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the server",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "server believes",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a pronoun for an abstract thing",
+      "text": "The model is small. It argues that the data are wrong.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "model model NOUN 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "small small ADJ 0 root",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "It it PRON 2 nsubj",
+            "argues argue VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 7 mark",
+            "the the DET 5 det",
+            "data data NOUN 7 nsubj",
+            "are be AUX 7 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "wrong wrong ADJ 2 ccomp",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the model",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "chain",
+            "chain": "e1"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            7
+          ],
+          "quote": "It argues",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a place that argues",
+      "text": "The city argues that the plan is wrong.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "city city NOUN 3 nsubj",
+            "argues argue VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "plan plan NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "wrong wrong ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the city",
+            "kind": "place",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            1,
+            3
+          ],
+          "quote": "city argues",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a person who assumes",
+      "text": "The author assumes that the list is complete.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "author author NOUN 3 nsubj",
+            "assumes assume VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "list list NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "complete complete ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the author",
+            "kind": "person",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "an annotation and no reading",
+      "text": "The method assumes that the list is complete.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "method method NOUN 3 nsubj",
+            "assumes assume VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "list list NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "complete complete ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a reading and no annotation",
+      "text": "The method assumes that the list is complete.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the method",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a subject of no chain",
+      "text": "The method assumes that the list is complete.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "method method NOUN 3 nsubj",
+            "assumes assume VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "that that SCONJ 8 mark",
+            "the the DET 6 det",
+            "list list NOUN 8 nsubj",
+            "is be AUX 8 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "complete complete ADJ 3 ccomp",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the list",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  4,
+                  6
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a verb that a thing can do",
+      "text": "The method works.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "method method NOUN 3 nsubj",
+            "works work VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 3 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the method",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a passive clause",
+      "text": "The method is believed.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 2 det",
+            "method method NOUN 4 nsubj:pass",
+            "is be AUX 4 aux:pass Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "believed believe VERB 0 root Tense=Past|VerbForm=Part|Voice=Pass",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the method",
+            "kind": "abstract",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "hits": []
+    }
+  ]
+}

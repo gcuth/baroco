@@ -283,6 +283,48 @@ def hiddenActions (doc : Doc) : List Hit :=
                     s!"the {kind} \"{formKey verb.form}\"" }
           else none
 
+/-! ## A thing that does what only a person does -/
+
+/-- The name of the class of the lexicon with the verbs that only a person does, such as
+`argue` and `believe`. -/
+def animateClass : String := "animate"
+
+/-- The kinds of a chain that is about no actor: a thing, a place and an abstract thing. -/
+def inanimateKinds : List Read.ChainKind := [.object, .abstract, .place]
+
+/--
+The hits of inanimate actors, in the view of a reader: an active clause whose
+verb is in the class `animate`, where the word that does the action is of a
+chain of the kind `object`, `abstract` or `place`, as in `the method assumes
+that the list is complete`. The reader says what the chain is about: its
+kind.
+
+The word that does the action is the subject of the clause. A clause with no
+subject of its own can share one, and the actor of a relative clause is the
+noun that the clause is about (`actorOf`). The subject of a passive clause
+does not do the action, so such a clause is no hit.
+
+The hit is the words from the actor to the verb. A paragraph with no
+annotation gives no hit, and so does a view with no reading.
+-/
+def inanimateActors (doc : Doc) : List Hit :=
+  doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      let rows := parse.rows
+      (clauseHeads rows).filterMap fun clause =>
+        if !clause.isVerb || !rowInClass doc.lexicon animateClass clause ||
+            isPassive rows clause then none
+        else
+          (actorOf rows clause).bind fun actor =>
+            (doc.chainAt para.block.id actor.word).bind fun chain =>
+              if !inanimateKinds.contains chain.kind then none else
+                (spanOf [actor, clause]).map fun span =>
+                  { para := para.block.id, span
+                    why := s!"\"{chain.label}\", a chain of the kind {chain.kind.name}, is " ++
+                      s!"the subject of the verb \"{formKey clause.form}\"" }
+
 /-! ## A subject that starts late -/
 
 /-- The smallest number of words before the subject of a sentence that makes the subject
@@ -539,22 +581,35 @@ def shortClaimLimit : Nat := 6
 The hits of short claims: a sentence of at most 6 words that ends in an end
 mark and has a word of the class `significance`, as in `This is crucial.`
 
+In the view of a reader, such a sentence with no word of the class is a hit
+too if it has an abstract subject, as in `Trust is fragile.`: the subject of
+the root of the sentence is of a chain of the kind `abstract`.
+
 The hit is the sentence. A paragraph with no annotation gives no hit: the
 sentences are those of an annotation.
 -/
 def shortClaims (doc : Doc) : List Hit :=
   let marked := lexical "significance" doc
   doc.paras.flatMap fun para =>
-    if para.parse.isNone then [] else
+    match para.parse with
+    | none => []
+    | some parse =>
       para.sentenceWords.filterMap fun sentence =>
+        let isIn (word : Nat) : Bool := sentence.span.start ≤ word && word < sentence.span.stop
         let hasMark := marked.any fun hit =>
           hit.para == para.block.id && sentence.span.start ≤ hit.span.start &&
             hit.span.stop ≤ sentence.span.stop
-        if sentence.hasEnd && 0 < sentence.length && sentence.length ≤ shortClaimLimit &&
-            hasMark then
-          some { para := para.block.id, span := sentence.span
-                 why := s!"a sentence of {counted sentence.length "word"} with a word of " ++
-                   "the class significance" }
+        let isAbstract := (parse.rows.filter fun row => row.head.isNone && isIn row.word).any
+          fun root => (subjectOf parse.rows root).any fun subject =>
+            (doc.chainAt para.block.id subject.word).any (·.kind == .abstract)
+        let reason :=
+          if hasMark then some "a word of the class significance"
+          else if isAbstract then some "an abstract subject"
+          else none
+        if sentence.hasEnd && 0 < sentence.length && sentence.length ≤ shortClaimLimit then
+          reason.map fun found =>
+            { para := para.block.id, span := sentence.span
+              why := s!"a sentence of {counted sentence.length "word"} with {found}" }
         else none
 
 /-! ## A modifier of one class on a noun of another class -/

@@ -1375,6 +1375,57 @@ def hidden_actions(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+INANIMATE = ("object", "abstract", "place")
+"""The kinds of a chain that is about no actor."""
+
+
+def chain_at(record: Json, word: int) -> Json | None:
+    """Return the chain of a word of a paragraph, in the view of a reader.
+
+    It is the first chain of the reading with a mention that has the word. If
+    there is none, it is the chain that the answer of the reader to the
+    obligation `REF` at the word names. A view with no reading has no chain.
+    """
+    chains: list[Json] = record.get("chains", [])
+    for chain in chains:
+        for mention in chain["mentions"]:
+            if (
+                mention["para"] == record["para"]
+                and mention["span"][0] <= word < mention["span"][1]
+            ):
+                return chain
+    answer = answer_of(record, "REF", word)
+    named = [chain for chain in chains if chain["id"] == answer.get("chain")]
+    return named[0] if answer.get("type") == "chain" and named else None
+
+
+def inanimate_actors(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a thing that does what only a person does, in the view of a reader.
+
+    The verb of an active clause is in the class `animate`, and the word that
+    does the action is of a chain of the kind `object`, `abstract` or `place`.
+    A hit is the words from this word to the verb.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
+        for row in rows:
+            if not (syntax.is_clause_head(rows, row) and row.upos in {"VERB", "AUX"}):
+                continue
+            passive = {child.relation for child in syntax.children(rows, row.word)} & PASSIVE
+            actor = actor_of(rows, row)
+            if passive or actor is None or not in_class(lexicon, "animate", row):
+                continue
+            chain = chain_at(record, actor.word)
+            if chain is not None and chain["kind"] in INANIMATE:
+                why = (
+                    f'"{chain["label"]}", a chain of the kind {chain["kind"]}, is the subject '
+                    f'of the verb "{key(row.form)}"'
+                )
+                hits.append((number, *syntax.span_of([actor, row]), why))
+    return hits
+
+
 def late_subjects(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of a sentence where 12 words or more come before the subject of its root.
 
@@ -1619,23 +1670,45 @@ def bare_relatives(records: list[Json], lexicon: Json) -> list[Hit]:
 
 
 def short_claims(records: list[Json], lexicon: Json) -> list[Hit]:
-    """Return the hits of a sentence of at most 6 words with a word of the class `significance`.
+    """Return the hits of a short claim: a sentence of at most 6 words.
 
     The sentence is a sentence of an annotation, and it ends in an end mark.
+    It has a word of the class `significance` or, in the view of a reader, an
+    abstract subject: the subject of its root is of a chain of the kind
+    `abstract`.
     """
     marked = of_classes("significance")(records, lexicon)
     hits: list[Hit] = []
     for number, record in enumerate(records):
+        rows: Sequence[syntax.Word] = record.get("rows", [])
         spans: list[tuple[int, int]] = record["sentences"] if "rows" in record else []
         for start, stop in spans:
             count = word_count([{"words": record["words"][start:stop]}])
+            if not (has_end(record, (start, stop)) and 0 < count <= SHORT_CLAIM):
+                continue
             has_mark = any(
                 para == number and start <= first and last <= stop
                 for para, first, last, _ in marked
             )
-            if has_end(record, (start, stop)) and 0 < count <= SHORT_CLAIM and has_mark:
-                why = f"a sentence of {plural(count, 'word')} with a word of the class significance"
-                hits.append((number, start, stop, why))
+            subjects = [
+                syntax.subject_of(rows, row) for row in rows[start:stop] if row.head is None
+            ]
+            kinds = [
+                (chain_at(record, subject.word) or {}).get("kind")
+                for subject in subjects
+                if subject is not None
+            ]
+            reason = (
+                "a word of the class significance"
+                if has_mark
+                else "an abstract subject"
+                if "abstract" in kinds
+                else None
+            )
+            if reason is not None:
+                hits.append(
+                    (number, start, stop, f"a sentence of {plural(count, 'word')} with {reason}")
+                )
     return hits
 
 
@@ -2335,7 +2408,8 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
     """Return the records of a version as the reader of a reading reads the version.
 
     Each record gets, in the field `answers`, the answers of the reading
-    `source` to the obligations of its paragraph.
+    `source` to the obligations of its paragraph, and in the field `chains`
+    the chains of the reading.
     """
     return [
         record
@@ -2344,7 +2418,8 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
                 name: answer
                 for name, answer in source["answers"].items()
                 if reading.key_parts(name)[0] == record["para"]
-            }
+            },
+            "chains": source["chains"],
         }
         for record in records
     ]
@@ -2538,6 +2613,7 @@ def rules_of_the_build() -> list[Json]:
             "find": short_claims,
             "needs": "syntax",
             "refines": ["reading"],
+            "built": ["reading"],
         },
         {
             "id": "STY-P03",
@@ -2655,6 +2731,14 @@ def rules_of_the_build() -> list[Json]:
             "repair": "Use a verb for the action: say who does what.",
             "find": hidden_actions,
             "needs": "syntax",
+        },
+        {
+            "id": "STY-S12",
+            "title": "Inanimate actor",
+            "severity": "warn",
+            "repair": "Name the person who does the action, or use a verb for what the thing does.",
+            "find": inanimate_actors,
+            "needs": ("syntax", "reading"),
         },
         {
             "id": "STY-S13",
@@ -10158,6 +10242,89 @@ def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft for the rules that read the kinds of the chains of a reading: a method assumes
+# something, the word `It` is the subject of a verb that only a person does, and a short
+# sentence has the subject `Trust`.
+ACTORS = ["The method assumes that the list is complete. It argues well. Trust is fragile."]
+ACTORS_DRAFT = Draft(ACTORS[0] + "\n", ACTORS, {})
+ACTORS_ROWS = conllu(
+    [
+        row(1, "The", "DET", 2, "det"),
+        row(2, "method", "NOUN", 3, "nsubj"),
+        row(3, "assumes", "VERB", 0, "root", lemma="assume", feats=FINITE),
+        row(4, "that", "SCONJ", 8, "mark"),
+        row(5, "the", "DET", 6, "det"),
+        row(6, "list", "NOUN", 8, "nsubj"),
+        row(7, "is", "AUX", 8, "cop", lemma="be", feats=FINITE),
+        row(8, "complete", "ADJ", 3, "ccomp"),
+        row(9, ".", "PUNCT", 3, "punct"),
+    ],
+    [
+        row(1, "It", "PRON", 2, "nsubj"),
+        row(2, "argues", "VERB", 0, "root", lemma="argue", feats=FINITE),
+        row(3, "well", "ADV", 2, "advmod"),
+        row(4, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "Trust", "NOUN", 3, "nsubj"),
+        row(2, "is", "AUX", 3, "cop", lemma="be", feats=FINITE),
+        row(3, "fragile", "ADJ", 0, "root"),
+        row(4, ".", "PUNCT", 3, "punct"),
+    ],
+)
+
+
+def actor_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rules `STY-S12` and `STY-P02` with the chains of a reading.
+
+    For the reader `b1`, the method and trust are abstract things, and the
+    word `It` refers to the method. For the reader `b2`, the method is an
+    object, and trust has no chain.
+    """
+    annotations = {"s1": {"p01": ACTORS_ROWS}}
+    lexicon: Json = STARTING | {"base": lexicon_of(animate=["assume", "argue"])["base"]}
+    method: Json = {"id": "e1", "label": "the method", "mentions": [place_at(0, 2)]}
+    trust: Json = {"id": "e2", "label": "trust", "kind": "abstract", "mentions": [place_at(13, 14)]}
+    sections: Json = {
+        "reader": B1,
+        "chains": [method | {"kind": "abstract"}, trust],
+        "units": [unit_at("u1", 0, 9), unit_at("u2", 9, 13), unit_at("u3", 13, 17)],
+        "answers": {"O:p01:REF:9": {"type": "chain", "chain": "e1"}},
+    }
+    other = sections | {"reader": B1 | {"id": "b2"}, "chains": [method | {"kind": "object"}]}
+
+    def stored(sent: Json, *, annotated: bool) -> Json:
+        layer = annotations if annotated else None
+        record: Json = reading_put(ACTORS_DRAFT, lexicon, sent, annotations=layer)["reading"]
+        return record
+
+    def checked_with(readings: Json | None, *, annotated: bool) -> tuple[Json, Json]:
+        fields: Json = ({"syntax": annotations} if annotated else {}) | (
+            {} if readings is None else {"readings": readings}
+        )
+        return obligations_request(ACTORS_DRAFT, lexicon, **fields), style_check(
+            ACTORS_DRAFT.source,
+            ACTORS,
+            lexicon,
+            annotations=annotations if annotated else None,
+            readings=readings,
+        )
+
+    return {
+        ("style_check", "actors-for-a-reader"): checked_with(
+            {"b1": stored(sections, annotated=True)}, annotated=True
+        ),
+        ("style_check", "actors-for-two-readers"): checked_with(
+            {"b1": stored(sections, annotated=True), "b2": stored(other, annotated=True)},
+            annotated=True,
+        ),
+        ("style_check", "actors-with-no-annotation"): checked_with(
+            {"b1": stored(sections, annotated=False)}, annotated=False
+        ),
+        ("style_check", "actors-with-no-reading"): checked_with(None, annotated=True),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12316,6 +12483,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
         ),
         **denial_cases(),
+        **actor_cases(),
         ("reading_put", "order-that-names-no-item"): (
             reading_request(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
             reading_put(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),

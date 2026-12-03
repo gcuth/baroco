@@ -317,7 +317,7 @@ def argMap : Arg.ArgMap :=
 #guard decode ("{\"reader\": " ++ b1 ++ ", \"chains\": [{\"id\": \"e1\", \"label\": \"x\", " ++
     "\"kind\": \"idea\", \"mentions\": []}]}") ==
   .error ("bad-request: The field \"chains[0].kind\" must be \"person\", \"group\", " ++
-          "\"object\", \"event\", \"abstract\", \"claim\", \"text\" or \"other\".")
+          "\"object\", \"place\", \"event\", \"abstract\", \"claim\", \"text\" or \"other\".")
 -- A reader who can name no thesis says so with `null`.
 #guard (decode ("{\"reader\": " ++ b1 ++ ", \"gist\": {\"thesis\": null, \"supports\": [], " ++
     "\"unargued\": [\"u2\"]}}")).map (·.gist) ==
