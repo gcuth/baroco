@@ -727,7 +727,8 @@ def finding_tools(context: Context) -> list[Tool]:
         draws no conclusion, and a proposition that the author asserts
         outside its supposition. It has the checks of the dialectic: an
         objection with no reply, a reported view with no clear side of the
-        author, and a proposition that the author asserts and denies. An
+        author, and a proposition that the author asserts and denies. A note
+        lists the background terms of the profile that the text needs. An
         obligation with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with

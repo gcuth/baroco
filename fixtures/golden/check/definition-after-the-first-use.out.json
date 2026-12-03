@@ -24,7 +24,8 @@
     "READ-SUPP-LEAK",
     "READ-OBJ-OPEN",
     "READ-ATTR-UNCLEAR",
-    "READ-COMMIT-CLASH"
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND"
   ],
   "scope": [
     "p01",
@@ -194,5 +195,5 @@
       "id": "F-0003"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 3 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0003 READ-CLAIM-BARE warn p02 [31, 35) \"Nobody made the mind\": The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s4. Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND.\nFound: 3 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0003 READ-CLAIM-BARE warn p02 [31, 35) \"Nobody made the mind\": The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s4. Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given."
 }

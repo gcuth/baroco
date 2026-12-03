@@ -6,6 +6,7 @@ import Baroco.State.Claims
 import Baroco.State.Dialectic
 import Baroco.State.Inferences
 import Baroco.State.Pointers
+import Baroco.State.Probe
 import Baroco.State.Suppositions
 import Baroco.State.Terms
 
@@ -64,10 +65,15 @@ def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId 
     let count := (unanswered.filter (·.para == block.id)).length
     if count == 0 then none else some (block.id, count)
 
-/-- The findings of each check of tier T3 for a walk. -/
-def walkFindings (walk : Walk) : List Finding :=
+/-- The findings of the checks that give a fault of the text, for a walk. -/
+def faultFindings (walk : Walk) : List Finding :=
   termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk ++
     suppositionFindings walk ++ dialecticFindings walk
+
+/-- The findings of each check of tier T3 for a walk: the faults, and the background terms
+that the text needs. -/
+def walkFindings (walk : Walk) : List Finding :=
+  faultFindings walk ++ backgroundFindings faultFindings walk
 
 /-- What tier T3 knows of a well-formed reading of a document, for a profile. `found` has
 the obligations of the document. -/

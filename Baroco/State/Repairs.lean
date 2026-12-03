@@ -63,7 +63,10 @@ def repairs : List (String × List String) :=
      "Mark where the view of the other holder ends."]),
    ("READ-COMMIT-CLASH",
     ["Remove one of the two claims.",
-     "If the two claims use a word in two senses, name the senses."])]
+     "If the two claims use a word in two senses, name the senses."]),
+   ("READ-BACKGROUND",
+    ["Make sure that the readers of the text know each of these terms, or define the term " ++
+       "before its first use."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

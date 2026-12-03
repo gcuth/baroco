@@ -95,8 +95,12 @@ def code (response : Json) : Option String :=
 -- A reader of the profile who knows a term needs no definition of it.
 #guard found (ask true [("profile", profile ["machine"])]) = [("READ-TERM-UNDEF", "p02")]
 #guard found (ask true [("profile", profile ["machine", "device"])]) = []
-#guard (lines (ask true [("profile", profile ["machine", "device"])])).getLast? =
-  some "Found: 0 findings."
+-- The response then has the note of the background probe: the terms that the text needs.
+#guard ((lines (ask true [("profile", profile ["machine", "device"])])).drop 3).take 2 =
+  ["Found: 1 finding.",
+   "F-0001 READ-BACKGROUND note: The text needs these background terms of the profile " ++
+     "sceptic: \"machine\" and \"device\". A reader who does not know such a term has a " ++
+     "finding at its first use. Readers: b1."]
 
 /-! ## A paragraph with an open obligation -/
 

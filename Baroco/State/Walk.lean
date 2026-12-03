@@ -80,4 +80,11 @@ def fault (walk : Walk) (check : String) (severity : Severity) (place : Option P
 
 end Walk
 
+/-- Some terms in a message: `"a" and "b"`, or `"a", "b" and "c"`. -/
+def quoted (terms : List String) : String :=
+  match (terms.map fun term => s!"\"{term}\"").reverse with
+  | [] => ""
+  | [only] => only
+  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
+
 end Baroco.State

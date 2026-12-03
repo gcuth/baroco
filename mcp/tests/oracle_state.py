@@ -13,7 +13,7 @@ not kept yet, and the objections with no reply of the author yet.
 """
 
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from tests import oracle_diff as compare
@@ -513,6 +513,12 @@ REPAIRS: dict[str, tuple[str, ...]] = {
     "READ-COMMIT-CLASH": (
         "Remove one of the two claims.",
         "If the two claims use a word in two senses, name the senses.",
+    ),
+    "READ-BACKGROUND": (
+        (
+            "Make sure that the readers of the text know each of these terms, or define the "
+            "term before its first use."
+        ),
     ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
@@ -1185,8 +1191,8 @@ def dialectic_faults(walk: Walk) -> list[reading.Fault]:
     return [*found, *clash_faults(walk)]
 
 
-def walk_faults(walk: Walk) -> list[reading.Fault]:
-    """Return the findings of each check of tier T3."""
+def text_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the checks that give a fault of the text."""
     return [
         *use_faults(walk),
         *circle_faults(walk),
@@ -1198,6 +1204,42 @@ def walk_faults(walk: Walk) -> list[reading.Fault]:
         *supposition_faults(walk),
         *dialectic_faults(walk),
     ]
+
+
+def background_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the note about the background terms of the profile that the text needs.
+
+    The text needs a background term if the checks give a finding more for a
+    reader who does not know the term. Only a term that the document uses can
+    be such a term. The terms are in the order of their first uses.
+    """
+    base = text_faults(walk)
+    background: list[str] = walk.profile["background"]
+    used = reading.unique(
+        [
+            item["term"]
+            for item in walk.obligations
+            if item["kind"] == "TERM" and item["term"] in background
+        ]
+    )
+    needed: list[str] = []
+    for term in used:
+        fewer = walk.profile | {"background": [name for name in background if name != term]}
+        if any(found not in base for found in text_faults(replace(walk, profile=fewer))):
+            needed.append(term)
+    if not needed:
+        return []
+    terms = "this background term" if len(needed) == 1 else "these background terms"
+    message = (
+        f"The text needs {terms} of the profile {walk.profile['name']}: {named(needed)}. A "
+        "reader who does not know such a term has a finding at its first use."
+    )
+    return [fault("READ-BACKGROUND", "note", None, message, {"terms": needed})]
+
+
+def walk_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of each check of tier T3: the faults, and the background probe."""
+    return [*text_faults(walk), *background_faults(walk)]
 
 
 def blocked(text: reading.Text, obligations: Sequence[Json], subject: Json) -> list[Json]:

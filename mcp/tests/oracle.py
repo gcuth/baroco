@@ -9593,6 +9593,32 @@ def second_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+def probe_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the background probe.
+
+    The draft with the circle uses four technical terms. It defines the term
+    `cause` in the sentence of its first use, it defines the term `effect`
+    after its first use, and it gives no definition of the term `faculty`.
+    """
+    readings: Json = {"b1": reading_put(CIRCLE_DRAFT, CIRCLE_LEXICON, CIRCLE_READING)["reading"]}
+
+    def probed(*background: str) -> tuple[Json, Json]:
+        """Return the case of the checks for a specialist with the background `background`."""
+        profile: Json = SPECIALIST | {"background": list(background)}
+        return (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **ASKED | {"profile": profile}),
+            check(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, "b1", profile),
+        )
+
+    return {
+        ("check", "background-terms-that-the-text-needs"): probed(
+            "faculty", "qualia", "effect", "cause", "motive"
+        ),
+        ("check", "background-term-that-the-text-needs"): probed("faculty"),
+        ("check", "background-term-that-the-text-defines"): probed("cause", "qualia"),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12366,6 +12392,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **supposition_cases(),
         **dialectic_cases(),
         **second_cases(),
+        **probe_cases(),
     } | map_cases(whole)
 
 

@@ -126,13 +126,6 @@ private def reach (uses : List (String × List String)) : Nat → List String �
       (!found.contains ·)).eraseDups
     if next.isEmpty then found else reach uses fuel (found ++ next)
 
-/-- Some terms in a message: `"a" and "b"`, or `"a", "b" and "c"`. -/
-private def named (terms : List String) : String :=
-  match (terms.map fun term => s!"\"{term}\"").reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
-
 /-- The findings of `READ-TERM-CIRC`: one for each set of terms whose definitions lead to
 each other, at the first of these definitions. -/
 def circleFindings (walk : Walk) : List Finding :=
@@ -147,7 +140,7 @@ def circleFindings (walk : Walk) : List Finding :=
       if circle.head? != some term then none else
         let units := circle.flatMap walk.definitions
         some <| walk.fault "READ-TERM-CIRC" .error (some unit.place)
-          (s!"The definitions of the terms {named circle} form a circle: the definition of " ++
+          (s!"The definitions of the terms {quoted circle} form a circle: the definition of " ++
            "each term uses another term of the circle.")
           [("terms", .texts circle)]
           (walk.definers circle units ++

@@ -61,6 +61,7 @@ import Baroco.State.Claims
 import Baroco.State.Dialectic
 import Baroco.State.Inferences
 import Baroco.State.Pointers
+import Baroco.State.Probe
 import Baroco.State.Profile
 import Baroco.State.RState
 import Baroco.State.Render

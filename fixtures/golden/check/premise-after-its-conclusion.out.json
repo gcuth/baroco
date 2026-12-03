@@ -24,7 +24,8 @@
     "READ-SUPP-LEAK",
     "READ-OBJ-OPEN",
     "READ-ATTR-UNCLEAR",
-    "READ-COMMIT-CLASH"
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND"
   ],
   "scope": [
     "p01"
@@ -89,5 +90,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 1 finding.\nF-0001 READ-PREM-LATE note p01 [15, 26) \"If something caused every event, it existed before anything else\": The premise P2 \"The thing that caused each event was before each other thing.\" of the step s1 is first in the text here, after the unit u2 that draws the conclusion of the step: p01 [7, 14) \"there is something that caused every event\". Readers: b1.\nRepairs:\n- READ-PREM-LATE: State the premise before the conclusion. Say at the conclusion that a reason comes later."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND.\nFound: 1 finding.\nF-0001 READ-PREM-LATE note p01 [15, 26) \"If something caused every event, it existed before anything else\": The premise P2 \"The thing that caused each event was before each other thing.\" of the step s1 is first in the text here, after the unit u2 that draws the conclusion of the step: p01 [7, 14) \"there is something that caused every event\". Readers: b1.\nRepairs:\n- READ-PREM-LATE: State the premise before the conclusion. Say at the conclusion that a reason comes later."
 }
