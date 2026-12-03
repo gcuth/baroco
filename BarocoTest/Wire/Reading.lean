@@ -227,6 +227,12 @@ def forms : List (String × String × Answer) :=
     .given (.quantity .kind "dinosaurs")),
    ("O:p01:NEGC:3", "{\"claim\": \"u2\"}", .given (.denial (some "u2"))),
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
+   ("O:p01:TERM:3", "{\"type\": \"defined\", \"unit\": \"u2\"}", .given (.defined "u2")),
+   ("O:p01:TERM:3", "{\"type\": \"background\"}", .given .background),
+   ("O:p01:TERM:3",
+    "{\"type\": \"background\", \"alts\": [{\"type\": \"defined\", \"unit\": \"u2\", " ++
+      "\"status\": \"live\"}]}",
+    .given .background [{ body := .defined "u2", status := .live }]),
    ("O:p01:REF:3", "{\"na\": \"other-sense\"}", .na .otherSense),
    ("O:p01:CONN:3", "{\"na\": \"quoted\"}", .na .quoted),
    ("O:p01:REF:3",
@@ -328,6 +334,16 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": \"nobody else\"}").toOption.isNone
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": 2}").toOption.isNone
 #guard answerTo "O:p01:NEGC:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
+-- The answer to a term has a type: the unit that defines the term, or `background`.
+#guard answerTo "O:p01:TERM:3" "{\"type\": \"common\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:TERM:3.type\" must be \"defined\" or " ++
+          "\"background\".")
+#guard answerTo "O:p01:TERM:3" "{\"type\": \"defined\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:TERM:3\" has no field \"unit\"."
+#guard (answerTo "O:p01:TERM:3" "{\"type\": \"background\", \"unit\": \"u2\"}").toOption.isNone
+#guard (answerTo "O:p01:TERM:3" "{\"type\": \"defined\", \"unit\": null}").toOption.isNone
+#guard answerTo "O:p01:TERM:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
 
 -- A field that can be `null` must be there.
 #guard answerTo "O:p01:BACK:3" "{}" ==

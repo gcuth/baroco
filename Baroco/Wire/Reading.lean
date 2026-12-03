@@ -226,6 +226,9 @@ def questionTypes : List String := ["open", "rhetorical"]
 /-- The names on the wire of the ways in which a word refers. -/
 def referentTypes : List String := ["chain", "bound", "expletive", "discourse", "generic"]
 
+/-- The names on the wire of the ways in which a technical term has its sense. -/
+def senseTypes : List String := ["defined", "background"]
+
 /-- The name on the wire of a delivery outside the text. -/
 def outsideName : String := "outside"
 
@@ -333,6 +336,14 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .negc => do
     let fields ← cursor.object ("claim" :: more)
     pure (.denial (← optionalId (← fields.required "claim")))
+  | .term => do
+    let (field, type) ← typeOf cursor
+    match type with
+    | "defined" =>
+      let fields ← cursor.object (["type", "unit"] ++ more)
+      pure (.defined (← (← fields.required "unit").id))
+    | "background" => do let _ ← cursor.object ("type" :: more); pure .background
+    | _ => field.mustBe (alternatives senseTypes)
 
 /-- The fields of the JSON form of the body of an answer. -/
 private def bodyFields : Body → List (String × Json)
@@ -368,6 +379,8 @@ private def bodyFields : Body → List (String × Json)
   | .modality which => [("modality", (which.name : Json))]
   | .quantity force domain => [("force", (force.name : Json)), ("domain", domain)]
   | .denial claim => [("claim", optionalIdJson claim)]
+  | .defined unit => [("type", ("defined" : Json)), ("unit", unit)]
+  | .background => [("type", ("background" : Json))]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
 with its alternatives. -/

@@ -48,6 +48,13 @@ of the negation, or it is the first word of the next sentence, and no other
 form of the kind is between the two. The obligation is at the words from the
 negation to the correction form.
 
+A word with the register `technical` in the lexicon is a use of a technical
+term. The first use of each term in the document raises an obligation of the
+kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
+annotation in force and the lemma has the register, so two forms of one lemma
+are one term. If not, it is the form of the word. This kind is the one kind
+whose obligations depend on the paragraphs before them.
+
 A narrow trigger raises an obligation only where the row of its first word
 has one of its parts of speech. Each other place of a narrow trigger is a
 silent place: the result lists these places, so that a report can count them
@@ -94,7 +101,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
     match origin with
     | .clause =>
       s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
-    | .sentence | .subject | .trigger _ =>
+    | .sentence | .subject | .trigger _ | .term _ =>
       "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
@@ -110,8 +117,10 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .quant =>
     match origin with
     | .subject => s!"How many \"{quote}\" does the clause speak of?"
-    | .sentence | .clause | .trigger _ => s!"How many does \"{quote}\" say, and of which things?"
+    | .sentence | .clause | .trigger _ | .term _ =>
+      s!"How many does \"{quote}\" say, and of which things?"
   | .negc => s!"Was the claim that the text denies with {quote} put forward, and where?"
+  | .term => s!"In which sense does the text use the term \"{quote}\"?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
@@ -219,6 +228,25 @@ private def ofDenials (triggers : List Trigger) (para : Para) : Raised :=
     silent := quiet.map fun (form, span) =>
       { kind := .negc, para := para.block.id, span, trigger := form.text } }
 
+/-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
+row of the word comes first, and then the form of the word. -/
+private def termOf (lexicon : Lexicon) (para : Para) (word : Word) : Option String :=
+  match ((para.rowOf word.index).map (·.lemma)).filter lexicon.isTerm with
+  | some lemma => some (formKey lemma)
+  | none => if lexicon.isTerm word.form then some word.key else none
+
+/-- The obligations of the kind `TERM` of a paragraph: the first use of each technical term
+that is not among the terms `known`, which the paragraphs before this one use. The result
+has the terms that the document uses to the end of this paragraph. -/
+private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
+    List Obligation × List String :=
+  para.words.foldl (init := ([], known)) fun (found, seen) word =>
+    match termOf lexicon para word with
+    | some key =>
+      if seen.contains key then (found, seen)
+      else (found ++ [raise para .term (.term key) ⟨word.index, word.index + 1⟩], seen ++ [key])
+    | none => (found, seen)
+
 /-- The obligations and the silent places that the triggers of a kind raise in a
 paragraph. -/
 private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : Raised :=
@@ -232,25 +260,26 @@ private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : R
 
 /-- The obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
-  doc.paras.foldl (init := {}) fun raised para =>
+  Prod.fst <| doc.paras.foldl (init := ({}, [])) fun (raised, known) para =>
     let byTrigger := (Kind.all.filter (·.raisesAtTrigger)).map fun kind =>
       ofTriggers doc.lexicon.triggers kind para
     let scopes := ofScopes doc.lexicon.triggers para
     let denials := ofDenials doc.lexicon.triggers para
     let triggered := byTrigger.flatMap (·.obligations)
     let quantified := (triggered.filter (·.kind == .quant)).map (·.span.start)
+    let (terms, seen) := ofTerms doc.lexicon para known
     let found := ofSentences para ++ triggered ++ ofSubjects para quantified ++
-      scopes.obligations ++ denials.obligations
+      scopes.obligations ++ denials.obligations ++ terms
     let isBefore (start other : Nat) (kind otherKind : Kind) : Bool :=
       start < other || (start == other && kind.rank < otherKind.rank)
-    { obligations := raised.obligations ++ sortBy
-        (fun first second =>
-          isBefore first.span.start second.span.start first.kind second.kind)
-        found
-      silent := raised.silent ++ sortBy
-        (fun first second =>
-          isBefore first.span.start second.span.start first.kind second.kind)
-        (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent) }
+    ({ obligations := raised.obligations ++ sortBy
+         (fun first second =>
+           isBefore first.span.start second.span.start first.kind second.kind)
+         found
+       silent := raised.silent ++ sortBy
+         (fun first second =>
+           isBefore first.span.start second.span.start first.kind second.kind)
+         (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent) }, seen)
 
 /-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where
@@ -277,11 +306,19 @@ def asked (doc : Doc) : Asked :=
     bySyntax := (raised.obligations.filter fun obligation =>
       !before.contains obligation.id).map (·.id) }
 
-/-- The obligations that the syntax annotations of a document add: the document without its
-annotations raises no obligation with their ids. -/
-def addedBySyntax (doc : Doc) : List Obligation :=
-  let found := asked doc
-  found.obligations.filter fun obligation => found.bySyntax.contains obligation.id
+/-- The obligations of the paragraph `para` that its syntax annotation adds: the document
+with no annotation of this paragraph raises no obligation with their ids. -/
+def addedBySyntax (doc : Doc) (para : ParaId) : List Obligation :=
+  let before := (gen (doc.plainAt para)).obligations.map (·.id)
+  (gen doc).obligations.filter fun obligation =>
+    obligation.para == para && !before.contains obligation.id
+
+/-- The obligations and the silent places of the paragraphs `paras`, in the order of these
+paragraphs. The first use of a technical term is a fact about the document, so a caller
+computes the obligations of the document and then takes those of some paragraphs. -/
+def Raised.ofParas (raised : Raised) (paras : List ParaId) : Raised :=
+  { obligations := paras.flatMap fun para => raised.obligations.filter (·.para == para)
+    silent := paras.flatMap fun para => raised.silent.filter (·.para == para) }
 
 /-- The obligations and the silent places of the kinds `kinds`. -/
 def Raised.ofKinds (raised : Raised) (kinds : List Kind) : Raised :=

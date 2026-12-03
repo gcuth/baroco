@@ -150,8 +150,8 @@ LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
-    '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT" '
-    'or "NEGC"'
+    '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
+    '"NEGC" or "TERM"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -4743,24 +4743,26 @@ def syntax_request(  # noqa: PLR0913 - the fields of a request
     return request if log is None else request | {"log": list(log)}
 
 
-def added_obligations(
-    place: tuple[Json, str],
+def added_obligations(  # noqa: PLR0913 - the document, the annotation and the layers
+    draft: Draft,
+    para: str,
     reader: str,
     conllu: str,
+    *,
     lexicon: Json,
     annotations: Mapping[str, Mapping[str, str]],
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines for the obligations that an accepted annotation adds.
 
-    `place` is the record of the words of the paragraph and its text. The
-    annotation in force for the paragraph is that of the first reader in the
-    order of the names. If it is this annotation, the new obligations are
+    The annotation in force for the paragraph is that of the first reader in
+    the order of the names. If it is this annotation, the new obligations are
     those that the paragraph has with it and does not have, by id, with no
-    annotation. If it is the annotation of another reader, this annotation
-    adds none.
+    annotation of this paragraph. The other paragraphs keep their annotations:
+    the first use of a technical term is a fact about the document. If the
+    annotation in force is that of another reader, this annotation adds none.
     """
-    record, text = place
-    para = record["para"]
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    record = next(item for item in bare if item["para"] == para)
     earlier = sorted(
         name
         for name, stored in annotations.items()
@@ -4769,9 +4771,16 @@ def added_obligations(
     in_force = earlier[0] if earlier else reader
     added: list[Json] = []
     if in_force == reader:
-        with_layer, _ = parsed([record], [text], {reader: {para: conllu}})
-        before = {item["id"] for item in obligations_of([record], [text], lexicon)[0]}
-        raised, _ = obligations_of(with_layer, [text], lexicon)
+        others = {
+            name: {other: text for other, text in stored.items() if other != para}
+            for name, stored in annotations.items()
+        }
+        without, _ = parsed(bare, draft.paras, others)
+        with_layer, _ = parsed(
+            bare, draft.paras, others | {reader: others.get(reader, {}) | {para: conllu}}
+        )
+        before = {item["id"] for item in obligations_of(without, draft.paras, lexicon)[0]}
+        raised, _ = obligations_of(with_layer, draft.paras, lexicon, [para])
         added = [item for item in raised if item["id"] not in before]
     if in_force != reader:
         other = f"The annotation of the reader {in_force} is in force for {para}"
@@ -4844,7 +4853,12 @@ def syntax_put(  # noqa: PLR0913 - the fields of a request
     still_open = sum(1 for item in current if item["status"] == "open")
     counted = f"Syntax: {plural(len(current), 'finding')}"
     added, added_lines = added_obligations(
-        (record, text), reader, conllu, lexicon or SYNTAX_LEXICON, annotations or {}
+        draft,
+        para,
+        reader,
+        conllu,
+        lexicon=lexicon or SYNTAX_LEXICON,
+        annotations=annotations or {},
     )
     lines = [
         f"Accepted {named}: {plural(len(sentences), 'sentence')}, {plural(rows, 'row')}.",
@@ -4878,25 +4892,36 @@ def view_of(record: Json, text: str) -> oblig.Para:
         sentences,
         lambda start, stop: quote_of(record, text, start, stop),
         record.get("rows"),
+        [key(row.lemma) for row in record["rows"]] if "rows" in record else None,
     )
 
 
 def obligations_of(
-    records: Sequence[Json], texts: Sequence[str], lexicon: Json
+    records: Sequence[Json], texts: Sequence[str], lexicon: Json, paras: Sequence[str] | None = None
 ) -> tuple[list[Json], list[tuple[str, str]]]:
-    """Return the obligations of some paragraphs, in their order, and their silent places.
+    """Return the obligations of a document, in text order, and their silent places.
 
-    `records` are the records of the words of the paragraphs, with the syntax
-    layer, and `texts` are their texts.
+    `records` are the records of the words of each paragraph of the document,
+    with the syntax layer, and `texts` are their texts. The first use of a
+    technical term is a fact about the document, so the model reads each
+    paragraph. With `paras`, the result has the obligations and the silent
+    places of these paragraphs only, in the order of `paras`.
     """
     triggers = trigger_lists(lexicon)
-    found: list[Json] = []
-    silent: list[tuple[str, str]] = []
+    technical = {
+        word for word, register in registers_of(lexicon).items() if register == "technical"
+    }
+    parts: dict[str, tuple[list[Json], list[tuple[str, str]]]] = {}
+    known: list[str] = []
     for record, text in zip(records, texts, strict=True):
-        raised, quiet = oblig.raised(view_of(record, text), triggers)
-        found += raised
-        silent += quiet
-    return found, silent
+        view = view_of(record, text)
+        terms, known = oblig.of_terms(view, technical, known)
+        parts[record["para"]] = oblig.raised(view, triggers, terms)
+    chosen = [parts[para] for para in (list(parts) if paras is None else paras)]
+    return (
+        [item for found, _ in chosen for item in found],
+        [item for _, silent in chosen for item in silent],
+    )
 
 
 def obligations_request(draft: Draft, lexicon: Json | None, **fields: Any) -> Json:  # noqa: ANN401
@@ -4929,7 +4954,7 @@ def obligations(
     }
     chosen = [places[para] for para in paras or list(places)]
     raised, quiet = obligations_of(
-        [record for record, _ in chosen], [text for _, text in chosen], lexicon
+        records, draft.paras, lexicon, [record["para"] for record, _ in chosen]
     )
     found = [item for item in raised if kinds is None or item["kind"] in kinds]
     counts = oblig.silent_counts([item for item in quiet if kinds is None or item[0] in kinds])
@@ -5136,7 +5161,7 @@ def blind_packet(  # noqa: PLR0913 - the fields of a request
         "next": first_paras(rest),
     }
     who = packet_reader(level, given, readers or {}, reader, records)
-    found, _ = obligations_of(read, [texts[record["para"]] for record in read], lexicon)
+    found, _ = obligations_of(records, draft.paras, lexicon)
     parts = [packet_head(who, level, ids), [READ_BLIND.strip(syntax.SPACE)], ["# Paragraphs"]]
     for record in shown:
         para = record["para"]
@@ -7212,6 +7237,52 @@ DENIALS_READING: Json = {
 }
 
 
+# A draft with two technical terms. The term `supervenience` is in the first paragraph and in
+# the third one. The term `premise` is in the second paragraph as the form `premises`, which
+# is no word of the lexicon: only the lemma of a syntax annotation names the term there. The
+# reader `b1` finds the definition of the first term in the first sentence, and takes the
+# second term as background or, as a live alternative, as defined in the second paragraph.
+TERMS = [
+    "Supervenience is a relation.",
+    "The premises are two.",
+    "So supervenience holds, and each premise is true.",
+]
+TERMS_DRAFT = Draft("\n\n".join(TERMS) + "\n", TERMS, {})
+TERMS_HANDLE = f"doc-{sha(TERMS_DRAFT.source)[:4]}@v001"
+TERMS_LEXICON: Json = STARTING | {
+    "local": {
+        "schema": SCHEMA,
+        "cls": {},
+        "register": {"supervenience": "technical", "premise": "technical", "smith": "proper"},
+    }
+}
+TERMS_ROWS = conllu(
+    [
+        row(1, "The", "DET", 2, "det", lemma="the"),
+        row(2, "premises", "NOUN", 4, "nsubj", lemma="premise", feats="Number=Plur"),
+        row(3, "are", "AUX", 4, "cop", lemma="be", feats=FINITE),
+        row(4, "two", "NUM", 0, "root"),
+        row(5, ".", "PUNCT", 4, "punct"),
+    ]
+)
+TERMS_READING: Json = {
+    "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+    "units": [
+        unit_at("u1", 0, 4, force="define"),
+        unit_at("u2", 0, 4, "p02"),
+        unit_at("u3", 1, 3, "p03"),
+        unit_at("u4", 5, 9, "p03"),
+    ],
+    "answers": {
+        "O:p01:TERM:0": {"type": "defined", "unit": "u1"},
+        "O:p03:TERM:6": {
+            "type": "background",
+            "alts": [{"type": "defined", "unit": "u2", "status": "live"}],
+        },
+    },
+}
+
+
 # A draft with plural subjects. The first one is bare, the second one has a determiner, and
 # the third one has a quantifier.
 PLURALS = ["Critics doubt this. The critics are wrong, and few readers agree."]
@@ -8973,6 +9044,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
             syntax_put(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
         ),
+        ("syntax_put", "term-by-its-lemma"): (
+            syntax_request(TERMS_DRAFT, "p02", "s1", TERMS_ROWS, lexicon=TERMS_LEXICON),
+            syntax_put(TERMS_DRAFT, "p02", "s1", TERMS_ROWS, lexicon=TERMS_LEXICON),
+        ),
         ("syntax_put", "bare-plural-subject"): (
             syntax_request(PLURALS_DRAFT, "p01", "s1", PLURALS_ROWS, lexicon=STARTING),
             syntax_put(PLURALS_DRAFT, "p01", "s1", PLURALS_ROWS, lexicon=STARTING),
@@ -9551,6 +9626,50 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'or "kind".',
             ),
         ),
+        ("reading_put", "technical-terms"): (
+            reading_request(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING),
+            reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING),
+        ),
+        ("reading_put", "term-defined-by-no-unit"): (
+            reading_request(
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                TERMS_READING | {"answers": {"O:p01:TERM:0": {"type": "defined", "unit": "u9"}}},
+            ),
+            reading_put(
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                TERMS_READING | {"answers": {"O:p01:TERM:0": {"type": "defined", "unit": "u9"}}},
+            ),
+        ),
+        ("reading_put", "term-with-a-type-of-no-list"): (
+            reading_request(
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                {"reader": B1, "answers": {"O:p01:TERM:0": {"type": "common"}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:TERM:0.type" must be "defined" or "background".',
+            ),
+        ),
+        ("report", "technical-terms"): (
+            obligations_request(
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                doc=TERMS_HANDLE,
+                format="markdown",
+                readings={"b1": reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING)["reading"]},
+            ),
+            report(
+                TERMS_HANDLE,
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                [],
+                "markdown",
+                readings={"b1": reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING)["reading"]},
+            ),
+        ),
         ("reading_put", "denials"): (
             reading_request(DENIALS_DRAFT, STARTING, DENIALS_READING),
             reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING),
@@ -9708,6 +9827,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 readers=PACKET_READERS,
                 reader="b1",
                 paras=["p04"],
+            ),
+        ),
+        ("blind_packet", "terms-of-a-later-paragraph"): (
+            packet_request(
+                TERMS_DRAFT, TERMS_LEXICON, readers=PACKET_READERS, reader="b1", paras=["p03"]
+            ),
+            blind_packet(
+                TERMS_DRAFT, TERMS_LEXICON, readers=PACKET_READERS, reader="b1", paras=["p03"]
             ),
         ),
         ("blind_packet", "one-more-packet-with-a-gap"): (
@@ -10026,7 +10153,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
-                '"UNIT", "THESIS", "STANCE", "PROM", "BACK", "QUANT" or "NEGC".',
+                '"UNIT", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC" or "TERM".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -10071,6 +10198,22 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 CLAUSES_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
             ),
             obligations(CLAUSES_DRAFT, STARTING, annotations={"s1": {"p01": clause_rows("SCONJ")}}),
+        ),
+        ("obligations", "technical-terms"): (
+            obligations_request(TERMS_DRAFT, TERMS_LEXICON),
+            obligations(TERMS_DRAFT, TERMS_LEXICON),
+        ),
+        ("obligations", "technical-terms-of-a-later-paragraph"): (
+            obligations_request(TERMS_DRAFT, TERMS_LEXICON, paras=["p03", "p02"]),
+            obligations(TERMS_DRAFT, TERMS_LEXICON, paras=["p03", "p02"]),
+        ),
+        ("obligations", "term-by-its-lemma"): (
+            obligations_request(TERMS_DRAFT, TERMS_LEXICON, syntax={"s1": {"p02": TERMS_ROWS}}),
+            obligations(TERMS_DRAFT, TERMS_LEXICON, annotations={"s1": {"p02": TERMS_ROWS}}),
+        ),
+        ("obligations", "terms-only"): (
+            obligations_request(TERMS_DRAFT, TERMS_LEXICON, kinds=["TERM"], paras=["p03"]),
+            obligations(TERMS_DRAFT, TERMS_LEXICON, kinds=["TERM"], paras=["p03"]),
         ),
         ("obligations", "denials"): (
             obligations_request(DENIALS_DRAFT, STARTING),

@@ -410,6 +410,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "reading_put",
+        expected("reading_put", "technical-terms"),
+        "record-with-a-term-defined-by-no-unit",
+        lambda r: r["reading"]["answers"]["O:p01:TERM:0"].pop("unit"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "technical-terms"),
+        "record-with-a-background-term-and-a-unit",
+        lambda r: r["reading"]["answers"]["O:p03:TERM:6"].update(unit="u2"),
+    ),
+    (
+        "reading_put",
         expected("reading_put", "denials"),
         "record-with-a-denial-of-no-claim",
         lambda r: r["reading"]["answers"]["O:p01:NEGC:11"].pop("claim"),
@@ -527,6 +539,26 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").update(
             source="trigger", trigger="every"
         ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "technical-terms"),
+        "term-with-no-key",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "TERM").pop("term"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "technical-terms"),
+        "term-of-a-trigger",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "TERM").update(
+            source="trigger", trigger="premise"
+        ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "technical-terms"),
+        "unit-with-a-term",
+        lambda r: r["obligations"][0].update(term="supervenience"),
     ),
     (
         "obligations",

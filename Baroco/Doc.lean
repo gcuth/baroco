@@ -111,6 +111,14 @@ def Doc.plain (doc : Doc) : Doc :=
   { doc with paras := doc.paras.map fun para =>
       { para with parse := none, sentences := provisional doc.lexicon para.block para.words } }
 
+/-- The document with no syntax annotation of the paragraph `id`: this paragraph has its
+provisional sentences. -/
+def Doc.plainAt (doc : Doc) (id : ParaId) : Doc :=
+  { doc with paras := doc.paras.map fun para =>
+      if para.block.id == id then
+        { para with parse := none, sentences := provisional doc.lexicon para.block para.words }
+      else para }
+
 /-- The document as a reader reads it: the view with the reading `reading`. -/
 def Doc.readBy (doc : Doc) (reading : Read.Reading) : Doc := { doc with reading := some reading }
 

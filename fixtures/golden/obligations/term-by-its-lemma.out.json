@@ -1,0 +1,126 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:TERM:0",
+      "kind": "TERM",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "In which sense does the text use the term \"Supervenience\"?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "supervenience"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:TERM:1",
+      "kind": "TERM",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "question": "In which sense does the text use the term \"premises\"?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "premise"
+    },
+    {
+      "id": "O:p02:UNIT:3",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does the clause with the head \"two\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p03:UNIT:0",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        0,
+        10
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:CONN:0",
+      "kind": "CONN",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p03:ATTR:2",
+      "kind": "ATTR",
+      "para": "p03",
+      "span": [
+        2,
+        3
+      ],
+      "question": "Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "holds"
+    },
+    {
+      "id": "O:p03:QUANT:5",
+      "kind": "QUANT",
+      "para": "p03",
+      "span": [
+        5,
+        6
+      ],
+      "question": "How many does \"each\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "each"
+    }
+  ],
+  "silent": [],
+  "in_force": [
+    {
+      "para": "p02",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 9 (UNIT 4, CONN 1, ATTR 1, QUANT 1, TERM 2).\nO:p01:UNIT:0 [0, 5) What does this sentence say, with what force, and who says it?\nO:p01:TERM:0 [0, 1) In which sense does the text use the term \"Supervenience\"?\nO:p02:UNIT:0 [0, 5) What does this sentence say, with what force, and who says it?\nO:p02:TERM:1 [1, 2) In which sense does the text use the term \"premises\"?\nO:p02:UNIT:3 [3, 4) What does the clause with the head \"two\" say, with what force, and who says it?\nO:p03:UNIT:0 [0, 10) What does this sentence say, with what force, and who says it?\nO:p03:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nO:p03:ATTR:2 [2, 3) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p03:QUANT:5 [5, 6) How many does \"each\" say, and of which things?\nSyntax in force: s1 for p02."
+}

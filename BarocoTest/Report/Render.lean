@@ -90,9 +90,11 @@ def content (floor : Baroco.Report.Severity) : Content :=
 
 /-! ## The obligations -/
 
--- The report has the obligations of the document: the sentence raises a unit and the word
--- `two` is a connective here. The narrow form `one` raises nothing with no annotation.
-#guard (content .note).raised.obligations.map (·.id) = ["O:p01:UNIT:0", "O:p01:CONN:1"]
+-- The report has the obligations of the document: the sentence raises a unit, the word `two`
+-- is a connective here, and the word `three` is a technical term. The narrow form `one`
+-- raises nothing with no annotation.
+#guard (content .note).raised.obligations.map (·.id) =
+  ["O:p01:UNIT:0", "O:p01:CONN:1", "O:p01:TERM:2"]
 #guard (content .note).raised.silentCounts = [(Baroco.Oblig.Kind.ref, "one", 1)]
 
 /-! ## The Markdown text -/
@@ -118,7 +120,7 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- Intent sheet: none.\n" ++
   "- Tiers T3 to T5: not in this build.\n\n" ++
   "## Obligations\n\n" ++
-  "- Obligations: 2 (UNIT 1, CONN 1).\n" ++
+  "- Obligations: 3 (UNIT 1, CONN 1, TERM 1).\n" ++
   "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
   "## Readers\n\n" ++
   "None.\n\n" ++

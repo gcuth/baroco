@@ -222,6 +222,8 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .denial claim =>
     "a denial of a claim that " ++
     ((claim.map fun id => s!"the unit {id} puts forward").getD "nobody puts forward")
+  | .defined unit => s!"the sense that the unit {unit} defines"
+  | .background => "a background term"
 
 /-- An answer to an obligation as text. -/
 def Answer.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :

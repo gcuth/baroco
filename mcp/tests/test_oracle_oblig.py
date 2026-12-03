@@ -241,6 +241,7 @@ def test_the_lines_of_a_result() -> None:
         "MODAL": 0,
         "QUANT": 0,
         "NEGC": 0,
+        "TERM": 0,
     }
 
 
@@ -414,3 +415,66 @@ def test_a_narrow_negation_needs_its_part_of_speech() -> None:
     assert oblig.raised(view(words), DENYING)[1] == [("NEGC", "hardly")]
     assert denials(view(words, rows)) == [[1, 5]]
     assert oblig.raised(view(words, rows), DENYING)[1] == []
+
+
+TECHNICAL = {"supervenience", "premise"}
+"""The words with the register `technical` in the tests of the kind `TERM`."""
+
+
+def lemmatized(words: str, lemmas: str) -> oblig.Para:
+    """Return the view of a paragraph with rows, where each word has a lemma.
+
+    The rows are one sentence with no verb.
+    """
+    forms = words.split(" ")
+    rows = [
+        syntax.Word(number, form, lemma, "X", {}, None if number == 0 else 0, "dep", None)
+        for number, (form, lemma) in enumerate(zip(forms, lemmas.split(" "), strict=True))
+    ]
+    plain = view(words, rows)
+    return oblig.Para(
+        plain.id, plain.keys, plain.lexical, plain.sentences, plain.quote, rows, lemmas.split(" ")
+    )
+
+
+def test_the_first_use_of_a_technical_term_raises_a_question() -> None:
+    """A later use raises nothing, and the terms of earlier paragraphs are known."""
+    para = view("Supervenience is a relation . Smith says that supervenience holds .")
+    found, seen = oblig.of_terms(para, TECHNICAL, [])
+    assert found == [
+        {
+            "id": "O:p01:TERM:0",
+            "kind": "TERM",
+            "para": "p01",
+            "span": [0, 1],
+            "question": 'In which sense does the text use the term "Supervenience"?',
+            "answer_type": "sense",
+            "source": "term",
+            "term": "supervenience",
+        }
+    ]
+    assert seen == ["supervenience"]
+    later = view("So supervenience and the premise hold .")
+    assert [item["id"] for item in oblig.of_terms(later, TECHNICAL, seen)[0]] == ["O:p01:TERM:4"]
+    assert oblig.of_terms(later, TECHNICAL, seen)[1] == ["supervenience", "premise"]
+    assert oblig.of_terms(later, TECHNICAL, ["supervenience", "premise"])[0] == []
+
+
+def test_the_lemma_of_a_word_names_its_term() -> None:
+    """With rows, two forms of one lemma are one term; with no rows, a term is a form."""
+    words = "The premises hold . A premise holds ."
+    assert [item["id"] for item in oblig.of_terms(view(words), TECHNICAL, [])[0]] == [
+        "O:p01:TERM:5"
+    ]
+    para = lemmatized(words, "the premise hold . a premise hold .")
+    found, seen = oblig.of_terms(para, TECHNICAL, [])
+    assert [(item["id"], item["term"]) for item in found] == [("O:p01:TERM:1", "premise")]
+    assert seen == ["premise"]
+
+
+def test_the_terms_of_a_paragraph_are_in_the_order_of_its_obligations() -> None:
+    """The caller gives the obligations of the terms, and the model puts them in text order."""
+    para = view("So supervenience holds .")
+    terms, _ = oblig.of_terms(para, TECHNICAL, [])
+    found, _ = oblig.raised(para, TRIGGERS, terms)
+    assert [item["id"] for item in found] == ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:TERM:1"]

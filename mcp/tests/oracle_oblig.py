@@ -22,9 +22,13 @@ A negation with a correction form after it raises a `NEGC`. The two are forms
 of the kind `NEGC`, and no other form of the kind is between them. The
 correction form is in the sentence of the negation, or it is the first word
 of the next sentence.
+
+The first use of a technical term in a document raises a `TERM`. The term of
+a word is the key of its lemma, if the paragraph has rows and the lexicon
+gives this key the register `technical`. If not, it is the key of the word.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from typing import Any
@@ -49,6 +53,7 @@ KINDS = (
     "MODAL",
     "QUANT",
     "NEGC",
+    "TERM",
 )
 """The kinds of this build, in the order of the specification."""
 
@@ -85,6 +90,7 @@ ANSWER_TYPES = {
     "MODAL": "modality",
     "QUANT": "quantity",
     "NEGC": "denial",
+    "TERM": "sense",
 }
 
 SENTENCE_QUESTIONS = {
@@ -114,6 +120,9 @@ SCOPE_QUESTION = "Which takes scope over which: {}?"
 
 NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and where?"
 """The question of a denial, with the names of its negation and of its correction form."""
+
+TERM_QUESTION = 'In which sense does the text use the term "{}"?'
+"""The question of the first use of a technical term, with its word."""
 
 ANY_WORD = "*"
 """The form of a trigger that is any one word with a letter or a digit."""
@@ -148,6 +157,8 @@ class Para:
     """The text of the words from one number up to another, cut from the source."""
     rows: Sequence[syntax.Word] | None = None
     """The typed rows of the syntax annotation in force, if the paragraph has one."""
+    lemmas: Sequence[str] | None = None
+    """The key of the lemma of each word, if the paragraph has rows."""
 
 
 def fields(para: Para, kind: str, span: tuple[int, int], source: str, question: str) -> Json:
@@ -370,17 +381,45 @@ def of_denials(
     return found, silent
 
 
+def of_terms(
+    para: Para, technical: Collection[str], known: Sequence[str]
+) -> tuple[list[Json], list[str]]:
+    """Return the obligations of the kind `TERM` of a paragraph, and the terms used so far.
+
+    `technical` has the words with the register `technical`, and `known` has
+    the terms that the paragraphs before this one use. The first use of each
+    other term raises an obligation. The result has the terms that the
+    document uses to the end of this paragraph.
+    """
+    found: list[Json] = []
+    seen = list(known)
+    for number, form in enumerate(para.keys):
+        lemma = para.lemmas[number] if para.lemmas is not None else None
+        term = lemma if lemma in technical else form if form in technical else None
+        if term is None or term in seen:
+            continue
+        seen.append(term)
+        span = (number, number + 1)
+        question = TERM_QUESTION.format(para.quote(*span))
+        found.append(fields(para, "TERM", span, "term", question) | {"term": term})
+    return found, seen
+
+
 def raised(
-    para: Para, triggers: Mapping[str, Sequence[Trigger]]
+    para: Para, triggers: Mapping[str, Sequence[Trigger]], terms: Sequence[Json] = ()
 ) -> tuple[list[Json], list[tuple[str, str]]]:
     """Return the obligations of a paragraph, and its silent places.
+
+    `terms` are the obligations of the kind `TERM` of the paragraph: the
+    first use of a term is a fact about the document, so the caller gives
+    them (`of_terms`).
 
     The obligations are in the order of their first words, and at one word in
     the order of the kinds. A silent place is the kind and the text of a
     narrow trigger that raised nothing; the places are in the order of the
     words too.
     """
-    found = of_sentences(para)
+    found = [*of_sentences(para), *terms]
     silent: list[tuple[int, str, str]] = []
     for kind in TRIGGER_KINDS:
         for start, stop, (text, properties) in places(para, triggers.get(kind, [])):

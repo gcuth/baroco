@@ -14,9 +14,11 @@ open Baroco.Oblig
 /-- The lexicon of the tests: some triggers of each kind. The references `that` and `one`,
 the connective `before` and the scope-bearing form `never` are narrow. The scope-bearing
 forms `a` and `some` are weak. The kind `NEGC` has the negations `not`, `n't` and `no`, the
-narrow negation `hardly`, and five correction forms. -/
+narrow negation `hardly`, and five correction forms. The words `supervenience` and `premise`
+are technical terms. -/
 def lexicon : Lexicon :=
   { classes := []
+    register := [("supervenience", .technical), ("premise", .technical), ("smith", .proper)]
     triggers :=
       [{ kind := .ref, forms := ["it"] }, { kind := .ref, forms := ["this"] },
        { kind := .ref, forms := ["the", "former"] },
@@ -128,7 +130,8 @@ def worked : String :=
    "Which takes scope over which: so?",
    "Which kind of modality does \"so\" have?",
    "How many does \"so\" say, and of which things?",
-   "Was the claim that the text denies with so put forward, and where?"]
+   "Was the claim that the text denies with so put forward, and where?",
+   "In which sense does the text use the term \"so\"?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
   ["What does this sentence say, with what force, and who says it?",
@@ -340,16 +343,17 @@ def annotated : List Doc :=
 -- The obligations that rest on the annotations of a document: the document without its
 -- annotations raises no obligation with their ids. They are the units of the clauses, and
 -- the narrow forms with a listed part of speech.
-#guard (addedBySyntax conditional).map (·.id) = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
-#guard (addedBySyntax (tagged "We know that one holds." [.pron, .verb, .pron, .num, .verb, .punct])).map
+#guard (addedBySyntax conditional ⟨1⟩).map (·.id) = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
+#guard (addedBySyntax (tagged "We know that one holds." [.pron, .verb, .pron, .num, .verb, .punct])
+    ⟨1⟩).map
     (·.id) = ["O:p01:UNIT:1", "O:p01:REF:2"]
 -- The unit of a clause at the first word of a sentence has the id of the unit of the
 -- sentence, so it is not new.
-#guard (addedBySyntax recalled).map (·.id) = ["O:p01:UNIT:3"]
+#guard (addedBySyntax recalled ⟨1⟩).map (·.id) = ["O:p01:UNIT:3"]
 -- An annotation that joins two sentences moves the question of the second one.
-#guard (addedBySyntax joined).map (·.id) = ["O:p01:QUEST:0", "O:p01:UNIT:1"]
+#guard (addedBySyntax joined ⟨1⟩).map (·.id) = ["O:p01:QUEST:0", "O:p01:UNIT:1"]
 -- A sentence with no clause adds nothing, and so does a document with no annotation.
-#guard addedBySyntax fragment = [] && addedBySyntax (doc worked) = []
+#guard addedBySyntax fragment ⟨1⟩ = [] && addedBySyntax (doc worked) ⟨1⟩ = []
 -- The obligations of a document for the checks of its readings: each obligation, and the
 -- ids of those that rest on a syntax annotation.
 #guard (asked conditional).obligations = (gen conditional).obligations
@@ -504,6 +508,66 @@ def denials (document : Doc) : List (Nat × Nat) :=
     [.pron, .adv, .verb, .punct, .cconj, .pron, .verb, .punct]) = [(1, 5)]
 -- A correction form raises no obligation of its own, and no silent place.
 #guard ids (doc "But it works.") = ["O:p01:UNIT:0", "O:p01:REF:1"]
+
+/-! ## Technical terms -/
+
+/-- The id and the term of each obligation of the kind `TERM` of a document. -/
+def terms (document : Doc) : List (String × Option String) :=
+  ((gen document).obligations.filter (·.kind == .term)).map fun obligation =>
+    (obligation.id, obligation.origin.termKey)
+
+/-- The document of a text where the reader `s1` gave each word of each paragraph a lemma.
+The rows of a paragraph are one sentence with no verb. -/
+def lemmatized (text : String) (lemmas : List (List String)) : Doc :=
+  let blocks := segment text.toList
+  Doc.of blocks lexicon <| (blocks.zip lemmas).map fun (block, own) =>
+    let typed : List Row := (block.words.zip own).map fun (word, lemma) =>
+      { word := word.index, sentence := 0, form := word.form, lemma, upos := .x, features := []
+        head := if word.index == 0 then none else some 0
+        relation := if word.index == 0 then .root else .dep }
+    (block.id, { reader := "s1", rows := typed })
+
+-- A word with the register `technical` raises a question at its first use in the document.
+-- A later use raises nothing, and a word with another register raises nothing.
+#guard ofKind .term (doc "Supervenience is a relation. Smith says that supervenience holds.") =
+  [(0, 1, "In which sense does the text use the term \"Supervenience\"?")]
+#guard terms (doc "It holds.\n\nThe premise holds.\n\nSo supervenience and the premise hold.") =
+  [("O:p02:TERM:1", some "premise"), ("O:p03:TERM:1", some "supervenience")]
+-- The lexicon raises the obligation: it has no trigger, and its source is the term.
+#guard ((gen (doc "Supervenience holds.")).obligations.filter (·.kind == .term)).map
+    (fun obligation => (obligation.origin.name, obligation.origin.triggerText, obligation.span))
+  = [("term", none, ⟨0, 1⟩)]
+-- With no syntax annotation, a term is a form: the form `premises` is no word of the lexicon.
+#guard terms (doc "The premises hold. A premise holds.") = [("O:p01:TERM:5", some "premise")]
+-- With a syntax annotation, the lemma of a word names its term, so two forms of one lemma
+-- are one term. The first of these obligations rests on the annotation.
+#guard terms (lemmatized "The premises hold. A premise holds."
+    [["the", "premise", "hold", ".", "a", "premise", "hold", "."]]) =
+  [("O:p01:TERM:1", some "premise")]
+#guard (asked (lemmatized "The premises hold. A premise holds."
+    [["the", "premise", "hold", ".", "a", "premise", "hold", "."]])).bySyntax.contains
+  "O:p01:TERM:1"
+-- The first use is the first one in the document: an annotation of an earlier paragraph can
+-- take the question from a later paragraph.
+#guard terms (lemmatized "The premises hold.\n\nA premise holds."
+    [["the", "premise", "hold", "."], ["a", "premise", "hold", "."]]) =
+  [("O:p01:TERM:1", some "premise")]
+#guard terms (doc "The premises hold.\n\nA premise holds.") = [("O:p02:TERM:1", some "premise")]
+-- An annotation adds the obligations of its paragraph that the document does not raise
+-- without it: here the term of the lemma `premise`.
+#guard (addedBySyntax (lemmatized "The premises hold.\n\nA premise holds."
+    [["the", "premise", "hold", "."], ["a", "premise", "hold", "."]]) ⟨1⟩).map (·.id) =
+  ["O:p01:TERM:1"]
+#guard addedBySyntax (lemmatized "The premises hold.\n\nA premise holds."
+    [["the", "premise", "hold", "."], ["a", "premise", "hold", "."]]) ⟨2⟩ = []
+-- The obligations of some paragraphs are those of the document in these paragraphs.
+#guard ((gen (doc "The premise holds.\n\nThe premise and supervenience hold.")).ofParas
+    [⟨2⟩]).obligations.map (·.id) =
+  ["O:p02:UNIT:0", "O:p02:TERM:3"]
+-- They are in the order of the paragraphs that the caller names.
+#guard ((gen (doc "The premise holds.\n\nThe premise and supervenience hold.")).ofParas
+    [⟨2⟩, ⟨1⟩]).obligations.map (·.id) =
+  ["O:p02:UNIT:0", "O:p02:TERM:3", "O:p01:UNIT:0", "O:p01:TERM:1"]
 
 /-! ## Modal words and quantifiers -/
 

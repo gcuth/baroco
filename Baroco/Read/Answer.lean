@@ -31,6 +31,8 @@ kind. This module has the forms.
 * `QUANT`: how many things the word speaks of, and of which domain.
 * `NEGC`: the unit that puts forward the claim that the text denies, if a
   unit of the text does.
+* `TERM`: the unit that defines the term; or the term is background, which
+  means that the text takes it as known.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -290,6 +292,10 @@ inductive Body where
   /-- `NEGC`: the unit that puts forward the claim that the text denies. With no unit, nobody
   puts the claim forward in the text. -/
   | denial (claim : Option String)
+  /-- `TERM`: the unit that defines the term in the sense of this use. -/
+  | defined (unit : String)
+  /-- `TERM`: the text takes the term as known, and no unit of the text defines it. -/
+  | background
   deriving DecidableEq, Repr
 
 /-- The kind of obligation that a body answers. -/
@@ -305,6 +311,7 @@ def Body.kind : Body → Kind
   | .modality _ => .modal
   | .quantity .. => .quant
   | .denial _ => .negc
+  | .defined _ | .background => .term
 
 /-- The units that a side of a relation names. -/
 private def unitOf : Target → List String
@@ -328,8 +335,9 @@ def units : Body → List String
   | .promise _ (.unit id) => [id]
   | .pointer (some target) => unitOf target
   | .denial claim => claim.toList
+  | .defined unit => [unit]
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
-  | .modality _ | .quantity .. => []
+  | .modality _ | .quantity .. | .background => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -344,7 +352,8 @@ def places : Body → List Place
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
-  | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _ => []
+  | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
+  | .defined _ | .background => []
 
 end Body
 

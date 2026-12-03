@@ -14,8 +14,10 @@ obligation where its word has one of its parts of speech.
 
 The request can name paragraphs and kinds. The response then has the
 obligations of these kinds in these paragraphs, in the order of the
-paragraphs of the request. An obligation is a function of the words of its
-paragraph, so its id is the same in a response for the whole document.
+paragraphs of the request. The subcommand computes the obligations of the
+document and then takes those of the request, because the first use of a
+technical term is a fact about the document. So an obligation has the same id
+in a response for some paragraphs and in a response for the whole document.
 
 The response has each obligation: a reader answers each one, so the list has
 no limit. It also has the number of places where each narrow trigger raised
@@ -36,7 +38,8 @@ def obligations : Wire.Handler := fun request => do
     | some cursor => cursor.paragraphs document
     | none => pure document.blocks
   let kinds ← fields.kinds
-  let raised := (Oblig.gen (Doc.of blocks (← fields.lexicon) (Wire.parsesOf layer))).ofKinds kinds
+  let whole := Oblig.gen (Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer))
+  let raised := (whole.ofParas (blocks.map (·.id))).ofKinds kinds
   let found := raised.obligations
   let silent := raised.silentCounts
   let inForce := Wire.inForce blocks layer

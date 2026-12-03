@@ -1098,6 +1098,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "MODAL": 0,
             "QUANT": 3,
             "NEGC": 0,
+            "TERM": 0,
         },
         "silent": whole.structured_content["silent"],
     }
@@ -1151,6 +1152,42 @@ async def test_a_denial_asks_who_put_the_denied_claim_forward(tmp_path: Path) ->
         in line
         for line in text.text.splitlines()
     )
+
+
+async def test_the_first_use_of_a_technical_term_asks_for_its_sense(tmp_path: Path) -> None:
+    """A word that a reader registers as technical raises a question at its first use.
+
+    The first use is a fact about the document: the obligations of a later
+    paragraph have no question for a term of an earlier paragraph.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.TERMS_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        before = await client.call_tool("obligations", {"doc": handle, "kinds": ["TERM"]})
+        registered = await client.call_tool(
+            "lexicon",
+            {
+                "op": "put",
+                "reader": "b1",
+                "entries": {"register": {"supervenience": "technical", "premise": "technical"}},
+            },
+        )
+        whole = await client.call_tool("obligations", {"doc": handle, "kinds": ["TERM"]})
+        later = await client.call_tool(
+            "obligations", {"doc": handle, "kinds": ["TERM"], "paras": ["p03"]}
+        )
+        put = await client.call_tool("reading_put", {"doc": handle, **oracle.TERMS_READING})
+    assert before.structured_content["obligations"] == []
+    assert not registered.is_error
+    found = whole.structured_content["obligations"]
+    assert [(item["id"], item["source"], item["term"]) for item in found] == [
+        ("O:p01:TERM:0", "term", "supervenience"),
+        ("O:p03:TERM:6", "term", "premise"),
+    ]
+    assert [item["id"] for item in later.structured_content["obligations"]] == ["O:p03:TERM:6"]
+    assert put.structured_content["accepted"] is True
+    tallies = {item["kind"]: item for item in put.structured_content["obligations"]}
+    assert tallies["TERM"] == {"kind": "TERM", "total": 2, "na": 0, "open": 0}
 
 
 async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:

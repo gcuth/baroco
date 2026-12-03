@@ -104,7 +104,11 @@ def syntaxPut : Wire.Handler := fun request => do
       current.reader < reader
     let inForce := (earlier.map (·.reader)).getD reader
     let added := if inForce == reader then
-        Oblig.addedBySyntax (Doc.of [block] lexicon [(block.id, { reader, rows := typed })])
+        let others := (Wire.parsesOf (Wire.currentAnnotations document.blocks stored)).filter
+          (·.1 != block.id)
+        Oblig.addedBySyntax
+          (Doc.of document.blocks lexicon ((block.id, { reader, rows := typed }) :: others))
+          block.id
       else []
     let (obligations, obligationLines) := addedObligations block reader inForce added
     pure <| finish

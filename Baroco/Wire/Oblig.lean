@@ -10,7 +10,8 @@ the specification, section 8.1. The words of an obligation are in the field
 the obligation: a sentence, a clause of a syntax annotation, the subject of
 such a clause, or a trigger of the lexicon. For a trigger, the field `trigger`
 has its text. An obligation of the kind `SCOPE` has the words of each of its
-scope-bearing items in the field `items`.
+scope-bearing items in the field `items`. An obligation of the kind `TERM` has
+the source `term`, and the key of its term in the field `term`.
 
 A response does not list the places where a narrow trigger raised nothing: a
 long text has many of them. It gives their number for each trigger.
@@ -35,7 +36,7 @@ def obligationJson (obligation : Obligation) : Json :=
     else []
   Json.mkObj <|
     fields ++ (obligation.origin.triggerText.map fun text => ("trigger", (text : Json))).toList ++
-      items
+      (obligation.origin.termKey.map fun key => ("term", (key : Json))).toList ++ items
 
 /-- One line of text for an obligation: its id, its words and its question. -/
 def obligationLine (obligation : Obligation) : String :=

@@ -1317,6 +1317,97 @@
         }
       ]
     },
+    "TERMBody": {
+      "description": "The body of an answer to an obligation of the kind `TERM`: the sense in which the text uses the technical term.",
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "A unit of the text defines the term in this sense.",
+          "required": [
+            "type",
+            "unit"
+          ],
+          "properties": {
+            "type": {
+              "const": "defined"
+            },
+            "unit": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "description": "The text takes the term as known: no unit of the text defines it.",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "background"
+            },
+            "unit": false
+          }
+        }
+      ]
+    },
+    "TERM": {
+      "description": "The answer to an obligation of the kind `TERM`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/TERMBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/TERMBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
     "answers": {
       "description": "The answers: the id of an obligation, and the answer of the form of its kind. The units of the reading answer an obligation of the kind `UNIT`, so it has no answer here.",
       "type": "object",
@@ -1354,6 +1445,9 @@
         },
         "^O:p(0[0-9]|[1-9][0-9]+):NEGC:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/NEGC"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):TERM:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/TERM"
         }
       }
     }

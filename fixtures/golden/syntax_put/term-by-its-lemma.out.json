@@ -1,0 +1,50 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "s1",
+  "accepted": true,
+  "sentences": 1,
+  "rows": 5,
+  "annotation": {
+    "reader": "s1",
+    "para": "p02",
+    "conllu": "1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tpremises\tpremise\tNOUN\t_\tNumber=Plur\t4\tnsubj\t_\t_\n3\tare\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tcop\t_\t_\n4\ttwo\ttwo\tNUM\t_\t_\t0\troot\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "in_force": [
+    {
+      "para": "p02",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p02:TERM:1",
+      "kind": "TERM",
+      "para": "p02",
+      "span": [
+        1,
+        2
+      ],
+      "question": "In which sense does the text use the term \"premises\"?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "premise"
+    },
+    {
+      "id": "O:p02:UNIT:3",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "What does the clause with the head \"two\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p02 by the reader s1: 1 sentence, 5 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 2 (UNIT 1, TERM 1).\nO:p02:TERM:1 [1, 2) In which sense does the text use the term \"premises\"?\nO:p02:UNIT:3 [3, 4) What does the clause with the head \"two\" say, with what force, and who says it?"
+}

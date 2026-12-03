@@ -113,7 +113,8 @@
           "PROM",
           "BACK",
           "QUANT",
-          "NEGC"
+          "NEGC",
+          "TERM"
         ]
       }
     }

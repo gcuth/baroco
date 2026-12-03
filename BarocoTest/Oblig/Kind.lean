@@ -14,12 +14,13 @@ open Baroco.Source
 -- The kinds of this build, in the order of the specification, with their names in an id.
 #guard Kind.all.map (·.name) =
   ["UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT",
-   "NEGC"]
+   "NEGC", "TERM"]
 #guard Kind.all.all fun kind => Kind.parse kind.name == some kind
 -- A name is in upper case, and a kind of a later milestone is no kind of this build.
 #guard Kind.parse "CONN" = some .conn && Kind.parse "conn" = none && Kind.parse "DEF" = none
-#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
--- A sentence raises the kinds `UNIT` and `QUEST`: they have no trigger forms.
+#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+-- A sentence raises the kinds `UNIT` and `QUEST`: they have no trigger forms. A register of
+-- the lexicon raises the kind `TERM`.
 #guard (Kind.all.filter (·.hasTriggers)).map (·.name) =
   ["REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", "NEGC"]
 -- A sentence raises the kind `SCOPE` too: its forms are the scope-bearing words that a
@@ -43,7 +44,7 @@ open Baroco.Source
 -- Each kind has one form of answer, with a name for the reader.
 #guard Kind.all.map (·.answerType) =
   ["units", "reference", "relation", "attribution", "support", "question", "promise", "pointer",
-   "order", "modality", "quantity", "denial"]
+   "order", "modality", "quantity", "denial", "sense"]
 -- A reader can say that the question of a kind does not apply, with a reason of the closed
 -- list of the kind. Each sentence has a unit, so the kind `UNIT` has no such reason. A
 -- connective with another sense has the relation `none`, which is an answer.
@@ -51,7 +52,7 @@ open Baroco.Source
   [[], ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"],
    ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
    ["other-sense", "quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
-   ["other-sense", "quoted"]]
+   ["other-sense", "quoted"], ["other-sense", "quoted"]]
 #guard NaReason.all.all fun reason => NaReason.parse reason.name == some reason
 #guard NaReason.parse "na" = none
 
@@ -85,8 +86,9 @@ def at_ (kind : Kind) (start stop : Nat) (origin : Origin := .sentence) : Obliga
 #guard (at_ .back 120 122).id = "O:p02:BACK:120"
 -- What raised an obligation: a sentence, a clause of a syntax annotation, the subject of
 -- such a clause, or a trigger.
-#guard [Origin.sentence, .clause, .subject, .trigger "so"].map (·.name) =
-  ["sentence", "clause", "subject", "trigger"]
+#guard [Origin.sentence, .clause, .subject, .trigger "so", .term "premise"].map (·.name) =
+  ["sentence", "clause", "subject", "trigger", "term"]
+#guard (Origin.term "premise").termKey = some "premise" && (Origin.trigger "so").termKey = none
 -- Only an obligation of the kind `SCOPE` has items.
 #guard (at_ .conn 6 7).items = []
 #guard (Origin.trigger "it follows that").triggerText = some "it follows that" &&

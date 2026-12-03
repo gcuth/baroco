@@ -27,7 +27,7 @@
     },
     "span": {
       "$ref": "urn:baroco:schema:common#/$defs/span",
-      "description": "The words that raise the question: the words of a sentence, the head of a clause, the words that a trigger matches, or the words from a negation to its correction form. The specification names this field `at`."
+      "description": "The words that raise the question: the words of a sentence, the head of a clause, the words that a trigger matches, the words from a negation to its correction form, or the word that is the first use of a technical term. The specification names this field `at`."
     },
     "question": {
       "description": "The question, as text for a reader. The question of a trigger and of a clause quotes the words of the text, and the question of the kind `SCOPE` names each item of the sentence with the number of its first word.",
@@ -48,16 +48,18 @@
         "order",
         "modality",
         "quantity",
-        "denial"
+        "denial",
+        "sense"
       ]
     },
     "source": {
-      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, or a trigger of the lexicon.",
+      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
       "enum": [
         "sentence",
         "clause",
         "subject",
-        "trigger"
+        "trigger",
+        "term"
       ]
     },
     "trigger": {
@@ -72,6 +74,11 @@
       "items": {
         "$ref": "urn:baroco:schema:common#/$defs/span"
       }
+    },
+    "term": {
+      "description": "For the kind `TERM`: the key of the technical term, which is the word of the lexicon that has the register. It is the lemma of the word, if the syntax annotation in force gives the word a lemma with the register.",
+      "type": "string",
+      "minLength": 1
     }
   },
   "oneOf": [
@@ -93,7 +100,8 @@
           ]
         },
         "trigger": false,
-        "items": false
+        "items": false,
+        "term": false
       }
     },
     {
@@ -110,7 +118,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -130,7 +139,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -150,7 +160,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -170,7 +181,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -191,7 +203,8 @@
           "const": "sentence"
         },
         "trigger": false,
-        "items": false
+        "items": false,
+        "term": false
       }
     },
     {
@@ -208,7 +221,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -228,7 +242,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -248,7 +263,8 @@
         "source": {
           "const": "sentence"
         },
-        "trigger": false
+        "trigger": false,
+        "term": false
       },
       "required": [
         "items"
@@ -268,7 +284,8 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
@@ -291,7 +308,8 @@
             "subject"
           ]
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "if": {
         "properties": {
@@ -325,10 +343,32 @@
         "source": {
           "const": "trigger"
         },
-        "items": false
+        "items": false,
+        "term": false
       },
       "required": [
         "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "TERM"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:TERM:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "sense"
+        },
+        "source": {
+          "const": "term"
+        },
+        "trigger": false,
+        "items": false
+      },
+      "required": [
+        "term"
       ]
     }
   ]

@@ -395,7 +395,8 @@
                     "SCOPE",
                     "MODAL",
                     "QUANT",
-                    "NEGC"
+                    "NEGC",
+                    "TERM"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -433,6 +434,9 @@
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "NEGC": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "TERM": {
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     }
                   }

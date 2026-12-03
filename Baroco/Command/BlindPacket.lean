@@ -113,8 +113,9 @@ def blindPacket (protocol : String) : Wire.Handler := fun request => do
     | none => Reader.blind (newBlindId (records.map (·.id) ++ annotations.map (·.reader))) level
   let packet := Packet.of document.blocks asked known.isNone
   let layer := Wire.currentAnnotations packet.asked annotations
+  let whole := Wire.currentAnnotations document.blocks annotations
   let obligations :=
-    (Oblig.gen (Doc.of packet.asked lexicon (Wire.parsesOf layer))).obligations
+    (Oblig.gen (Doc.of document.blocks lexicon (Wire.parsesOf whole))).obligations
   let parts :=
     [headLines reader level packet, [protocol.trimAscii.toString], ["# Paragraphs"]] ++
     packet.blocks.flatMap (blockParts level layer obligations)

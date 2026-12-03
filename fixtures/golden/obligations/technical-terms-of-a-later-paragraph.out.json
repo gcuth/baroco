@@ -1,0 +1,84 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p03:UNIT:0",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        0,
+        10
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:CONN:0",
+      "kind": "CONN",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p03:ATTR:2",
+      "kind": "ATTR",
+      "para": "p03",
+      "span": [
+        2,
+        3
+      ],
+      "question": "Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "holds"
+    },
+    {
+      "id": "O:p03:QUANT:5",
+      "kind": "QUANT",
+      "para": "p03",
+      "span": [
+        5,
+        6
+      ],
+      "question": "How many does \"each\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "each"
+    },
+    {
+      "id": "O:p03:TERM:6",
+      "kind": "TERM",
+      "para": "p03",
+      "span": [
+        6,
+        7
+      ],
+      "question": "In which sense does the text use the term \"premise\"?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "premise"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        5
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 6 (UNIT 2, CONN 1, ATTR 1, QUANT 1, TERM 1).\nO:p03:UNIT:0 [0, 10) What does this sentence say, with what force, and who says it?\nO:p03:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nO:p03:ATTR:2 [2, 3) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p03:QUANT:5 [5, 6) How many does \"each\" say, and of which things?\nO:p03:TERM:6 [6, 7) In which sense does the text use the term \"premise\"?\nO:p02:UNIT:0 [0, 5) What does this sentence say, with what force, and who says it?"
+}

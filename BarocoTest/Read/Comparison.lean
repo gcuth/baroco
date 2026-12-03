@@ -340,6 +340,14 @@ def ordering (id : String) (answer : Answer) : Reading :=
 #guard (Answer.given (.denial none)).summary blocks first (obligation .negc 4 8) =
   "a denial of a claim that nobody puts forward"
 
+/-! ## A technical term -/
+
+-- The text of the answer to a term says which unit defines it, or that it is background.
+#guard (Answer.given (.defined "u1")).summary blocks first (obligation .term 4 5) =
+  "the sense that the unit u1 defines"
+#guard (Answer.given .background).summary blocks first (obligation .term 4 5) =
+  "a background term"
+
 /-! ## The live alternatives of a reading -/
 
 -- An answer with a live alternative is a finding of its reading alone: the reader says that

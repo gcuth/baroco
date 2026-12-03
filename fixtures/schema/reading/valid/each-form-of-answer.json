@@ -211,6 +211,22 @@
     },
     "O:p120:NEGC:2": {
       "na": "other-sense"
+    },
+    "O:p01:TERM:2": {
+      "type": "defined",
+      "unit": "u1",
+      "alts": [
+        {
+          "type": "background",
+          "status": "remote"
+        }
+      ]
+    },
+    "O:p02:TERM:5": {
+      "type": "background"
+    },
+    "O:p120:TERM:7": {
+      "na": "other-sense"
     }
   },
   "gist": {
