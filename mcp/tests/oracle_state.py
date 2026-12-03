@@ -16,6 +16,7 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from tests import oracle_diff as compare
 from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
 
@@ -472,6 +473,15 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Say what the claim supports, or what supports it.",
         "If the argument does not need the claim, remove it.",
     ),
+    "READ-INFER-UNMARKED": ('Signal the inference with a connective, such as "so" or "because".',),
+    "READ-MARK-NOINFER": (
+        "State the premises of the inference.",
+        "If the word signals no inference here, use another word.",
+    ),
+    "READ-PREM-LATE": (
+        "State the premise before the conclusion.",
+        "Say at the conclusion that a reason comes later.",
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -898,6 +908,98 @@ def claim_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def stating(walk: Walk, prop: str) -> list[Json]:
+    """Return the units that express a proposition, in the order of the text."""
+    return [unit for unit, _ in walk.steps if prop in props_of(unit)]
+
+
+def drawn_at(walk: Walk, step: Json) -> Json | None:
+    """Return the unit at which a step draws its conclusion.
+
+    For a step with a marker, it is the conclusion unit of the answer to the
+    marker. For a step with no marker, it is the last unit that expresses the
+    conclusion. A marker that is no obligation of the document signals
+    nothing.
+    """
+    units = {unit["id"]: unit for unit in walk.subject["units"]}
+    known = [item["id"] for item in walk.obligations]
+    body = body_of(walk.subject, step["marker"]) if step["marker"] in known else {}
+    if body.get("type") == "inference" and body["to"] in units:
+        found: Json = units[body["to"]]
+        return found
+    said = stating(walk, step["concl"])
+    return said[-1] if said else None
+
+
+def is_after_sentence(walk: Walk, unit: Json, drawn: Json) -> bool:
+    """Say whether a unit starts after the sentence of the unit `drawn`.
+
+    A unit in no sentence of its paragraph is its own sentence.
+    """
+    order = list(walk.text.order)
+    word = drawn["span"][0]
+    stops = [
+        sentence.stop
+        for sentence in walk.views[drawn["para"]].sentences
+        if sentence.start <= word < sentence.stop
+    ]
+    end = (order.index(drawn["para"]), stops[0] if stops else drawn["span"][1])
+    return (order.index(unit["para"]), unit["span"][0]) >= end
+
+
+def inference_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the inferences.
+
+    A step with a premise and no marker is a note at the unit that draws its
+    conclusion, or at the first unit of one of its premises, or about the
+    document as a whole. A connective that the reader takes as the sign of an
+    inference with no premise is a warning. A premise whose first unit starts
+    after the sentence that draws the conclusion of its step is a note.
+    """
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+    found: list[reading.Fault] = []
+    for step in steps:
+        if step["marker"] is not None or not step["prems"]:
+            continue
+        said = [unit for unit, _ in walk.steps if set(step["prems"]) & set(props_of(unit))]
+        unit = drawn_at(walk, step) or (said[0] if said else None)
+        message = (
+            f"The text does not signal {compare.step_summary(walk.subject, step)}: the step "
+            "has no marker."
+        )
+        place = reading.place_of(unit) if unit else None
+        found.append(fault("READ-INFER-UNMARKED", "note", place, message, {"step": step["id"]}))
+    for item in walk.obligations:
+        body = body_of(walk.subject, item["id"])
+        if item["kind"] != "CONN" or body.get("type") != "inference" or body["from"]:
+            continue
+        message = (
+            f"The connective signals an inference to the unit {body['to']}, and the reader "
+            "found no premise of it in the text."
+        )
+        own = [walk.by_syntax[item["id"]]] if item["id"] in walk.by_syntax else []
+        place = reading.place_of(item)
+        evidence = {"obligation": item["id"]}
+        found.append(fault("READ-MARK-NOINFER", "warn", place, message, evidence, annotators=own))
+    for step in steps:
+        drawn = drawn_at(walk, step)
+        marker = step["marker"]
+        own = [walk.by_syntax[marker]] if marker in walk.by_syntax else []
+        for prop in reading.unique(step["prems"]):
+            said = stating(walk, prop)
+            if drawn is None or not said or not is_after_sentence(walk, said[0], drawn):
+                continue
+            message = (
+                f"The premise {prop_text(walk.subject, prop)} of the step {step['id']} is first "
+                f"in the text here, after the unit {drawn['id']} that draws the conclusion of "
+                f"the step: {walk.place_text(reading.place_of(drawn))}."
+            )
+            place = reading.place_of(said[0])
+            evidence = {"step": step["id"], "prop": prop}
+            found.append(fault("READ-PREM-LATE", "note", place, message, evidence, annotators=own))
+    return found
+
+
 def walk_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of each check of tier T3."""
     return [
@@ -907,6 +1009,7 @@ def walk_faults(walk: Walk) -> list[reading.Fault]:
         *reference_faults(walk),
         *open_faults(walk),
         *claim_faults(walk),
+        *inference_faults(walk),
     ]
 
 

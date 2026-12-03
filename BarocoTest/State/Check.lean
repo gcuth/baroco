@@ -49,7 +49,8 @@ def places (result : Coherence) : List (String × Option ParaId) :=
 #guard checks =
   ["READ-TERM-UNDEF", "READ-TERM-LATE", "READ-TERM-CIRC", "READ-TERM-REDEF", "READ-REF-NONE",
    "READ-PROM-UNPAID", "READ-BACK-MISSING", "READ-QUEST-OPEN", "READ-CLAIM-BARE",
-   "READ-THESIS-NONE", "READ-ORPHAN"]
+   "READ-THESIS-NONE", "READ-ORPHAN", "READ-INFER-UNMARKED", "READ-MARK-NOINFER",
+   "READ-PREM-LATE"]
 
 /-! ## A paragraph with an open obligation -/
 

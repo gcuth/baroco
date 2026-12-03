@@ -1,0 +1,189 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "d3a3d1c3099263b1",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here: the same argument.",
+      "evidence": {
+        "obligation": "O:p02:PROM:11"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "c54a79d1736bb95d",
+      "check": "READ-QUEST-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The text asks a question here, and no unit answers it.",
+      "evidence": {
+        "obligation": "O:p02:QUEST:21"
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, say so, or remove the question."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "71b7e680a84dc508",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "message": "The text does not signal the step s2 from S2 \"Thought is computation.\" to T1 \"The critics are right.\": the step has no marker.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "d3a3d1c3099263b1",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here: the same argument.",
+      "evidence": {
+        "obligation": "O:p02:PROM:11"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "c54a79d1736bb95d",
+      "check": "READ-QUEST-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The text asks a question here, and no unit answers it.",
+      "evidence": {
+        "obligation": "O:p02:QUEST:21"
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, say so, or remove the question."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "71b7e680a84dc508",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "message": "The text does not signal the step s2 from S2 \"Thought is computation.\" to T1 \"The critics are right.\": the step has no marker.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of a1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE.\nFound: 3 findings.\nF-0001 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0002 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent.\nF-0003 READ-INFER-UNMARKED note: The text does not signal the step s2 from S2 \"Thought is computation.\" to T1 \"The critics are right.\": the step has no marker. Readers: a1. Flags: not-independent."
+}

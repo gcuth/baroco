@@ -720,7 +720,9 @@ def finding_tools(context: Context) -> list[Tool]:
         that points at nothing, and a question with no answer. It has the
         checks of the claims: a claim of the author with no ground, for a
         profile that does not accept the word of the author; a claim with no
-        role in the argument map; and a reading that names no thesis. An
+        role in the argument map; and a reading that names no thesis. It has
+        the checks of the inferences: a step that no connective signals, a
+        connective with no premise, and a premise after its conclusion. An
         obligation with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with

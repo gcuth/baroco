@@ -39,7 +39,15 @@ def repairs : List (String × List String) :=
     ["State the thesis of the text in one sentence."]),
    ("READ-ORPHAN",
     ["Say what the claim supports, or what supports it.",
-     "If the argument does not need the claim, remove it."])]
+     "If the argument does not need the claim, remove it."]),
+   ("READ-INFER-UNMARKED",
+    ["Signal the inference with a connective, such as \"so\" or \"because\"."]),
+   ("READ-MARK-NOINFER",
+    ["State the premises of the inference.",
+     "If the word signals no inference here, use another word."]),
+   ("READ-PREM-LATE",
+    ["State the premise before the conclusion.",
+     "Say at the conclusion that a reason comes later."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

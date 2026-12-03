@@ -16,7 +16,10 @@
     "READ-QUEST-OPEN",
     "READ-CLAIM-BARE",
     "READ-THESIS-NONE",
-    "READ-ORPHAN"
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE"
   ],
   "scope": [
     "p01",
@@ -80,5 +83,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN.\nFound: 1 finding.\nF-0001 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE.\nFound: 1 finding.\nF-0001 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1."
 }

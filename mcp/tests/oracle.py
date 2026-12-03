@@ -9090,7 +9090,77 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             },
         )["reading"]
     }
+    # Readings of the worked example for the checks of the inferences: a step that the text
+    # does not signal, a connective with no premise, and a premise after its conclusion.
+    unsignalled_map = WORKED_MAP | {
+        "props": WORKED_MAP["props"] | WORKED_MAP_MORE["props"],
+        "steps": [*WORKED_MAP["steps"], *WORKED_MAP_MORE["steps"]],
+        "attacks": WORKED_MAP_MORE["attacks"],
+    }
+    unsignalled: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": unsignalled_map},
+        )["reading"]
+    }
+    no_premise: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "units": WORKED_MAP_UNITS,
+                "map": WORKED_MAP,
+                "answers": WORKED_ANSWERS
+                | {
+                    "O:p01:CONN:6": {
+                        "type": "inference",
+                        "from": [],
+                        "to": "u2",
+                        "mode": "deductive",
+                    }
+                },
+            },
+        )["reading"]
+    }
+    late_steps = [
+        step | {"prems": ["P1", "P2"]} if step["id"] == "s1" else step
+        for step in WORKED_MAP["steps"]
+    ]
+    late_premise: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP | {"steps": late_steps}},
+        )["reading"]
+    }
+    # The reading of the draft with a trigger of each kind with a map: its units express no
+    # proposition, so the step with no marker has no unit.
+    mapped: Json = {
+        "a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING | {"map": UPTAKE_MAP})["reading"]
+    }
     return {
+        ("check", "step-with-no-marker"): (
+            readers_request(WORKED_DRAFT, STARTING, unsignalled, **asked | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, unsignalled, "b1", SPECIALIST),
+        ),
+        ("check", "connective-with-no-premise"): (
+            readers_request(WORKED_DRAFT, STARTING, no_premise, **asked | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, no_premise, "b1", SPECIALIST),
+        ),
+        ("check", "premise-after-its-conclusion"): (
+            readers_request(
+                WORKED_DRAFT, STARTING, late_premise, **asked | {"profile": SPECIALIST}
+            ),
+            check(WORKED_DRAFT, STARTING, late_premise, "b1", SPECIALIST),
+        ),
+        ("check", "step-with-no-unit"): (
+            readers_request(
+                UPTAKE_DRAFT, STARTING, mapped, **asked | {"reader": "a1", "profile": SPECIALIST}
+            ),
+            check(UPTAKE_DRAFT, STARTING, mapped, "a1", SPECIALIST),
+        ),
         ("check", "worked-example"): (
             readers_request(WORKED_DRAFT, STARTING, worked, **asked),
             check(WORKED_DRAFT, STARTING, worked, "b1", SCEPTIC),

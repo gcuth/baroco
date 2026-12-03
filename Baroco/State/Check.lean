@@ -3,6 +3,7 @@ import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
 import Baroco.Read.Wf
 import Baroco.State.Claims
+import Baroco.State.Inferences
 import Baroco.State.Pointers
 import Baroco.State.Terms
 
@@ -63,7 +64,7 @@ def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId 
 
 /-- The findings of each check of tier T3 for a walk. -/
 def walkFindings (walk : Walk) : List Finding :=
-  termFindings walk ++ pointerFindings walk ++ claimFindings walk
+  termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk
 
 /-- What tier T3 knows of a well-formed reading of a document, for a profile. `found` has
 the obligations of the document. -/
