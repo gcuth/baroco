@@ -22,6 +22,8 @@ The findings:
   the word, and the answer does not say that the reference is cataphoric.
 * `OBL-ORDER`, an error: the order of an answer of the kind `SCOPE` names a
   word that is not the first word of a scope-bearing item of the obligation.
+* `OBL-SENSE`, an error: an answer of the kind `TERM` names a sense that the
+  lexicon does not give to the term of the obligation.
 
 An open obligation that only the syntax annotation of its paragraph raises
 rests on that annotation too.
@@ -170,13 +172,38 @@ def orderFindings (reading : Reading) (obligations : List Obligation) : List Fin
              ("items", .texts (items.map toString))]
             "Give an order of the first words of two items or more."
 
+/-- The id of the sense that a body gives. -/
+private def senseOf : Body → Option String
+  | .sense id => some id
+  | _ => none
+
+/-- The findings of `OBL-SENSE`: an answer to an obligation of the kind `TERM`, or an
+alternative of it, that names a sense which the lexicon does not give to the term of the
+obligation. `obligations` are the obligations of the document. -/
+def senseFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
+  (obligations.filter (·.kind == .term)).flatMap fun obligation =>
+    let senses := obligation.origin.senses
+    let term := obligation.origin.termKey.getD ""
+    match reading.answers.lookup obligation.key with
+    | none => []
+    | some answer =>
+      ((answer.bodies.filterMap senseOf).eraseDups.filter fun id => !senses.contains id).map
+        fun id =>
+          fault "OBL-SENSE" .error [reading.reader.id] (some ⟨obligation.para, obligation.span⟩)
+            (s!"The sense \"{id}\" of this answer is no sense of the term \"{term}\". " ++
+             (if senses.isEmpty then "The lexicon gives no senses to this term."
+              else s!"The senses of the term are: {", ".intercalate senses}."))
+            [("obligation", .text obligation.id), ("sense", .text id), ("senses", .texts senses)]
+            "Give a sense of the term, or an answer of the type defined or background."
+
 /-- The findings of the discharge of the obligations of a document by a reading: the
 obligations with no answer, the antecedents that are not before their words, the orders that
-name no item, and the answers to no obligation. -/
+name no item, the senses that a term does not have, and the answers to no obligation. -/
 def dischargeFindings (doc : Doc) (reading : Reading) : List Finding :=
   let found := asked doc
   openFindings doc reading found ++ anteFindings doc reading found.obligations ++
-    orderFindings reading found.obligations ++ unknownFindings doc reading found.obligations
+    orderFindings reading found.obligations ++ senseFindings reading found.obligations ++
+    unknownFindings doc reading found.obligations
 
 /-- The numbers of a reading for one kind of obligation. -/
 structure Tally where

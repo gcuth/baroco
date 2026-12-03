@@ -38,7 +38,7 @@ def readingFindings (doc : Doc) (found : Asked) (reading : Reading) : List Findi
   | [] =>
     overlapFindings reading ++ gapFindings doc reading ++ openFindings doc reading found ++
       anteFindings doc reading found.obligations ++ orderFindings reading found.obligations ++
-      unknownFindings doc reading found.obligations
+      senseFindings reading found.obligations ++ unknownFindings doc reading found.obligations
   | faults => faults
 
 /-- What tier T2 knows of a version. -/

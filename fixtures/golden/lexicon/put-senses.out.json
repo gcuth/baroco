@@ -1,0 +1,57 @@
+{
+  "schema": "baroco/0.1",
+  "op": "put",
+  "local": {
+    "schema": "baroco/0.1",
+    "cls": {},
+    "register": {
+      "supervenience": "technical",
+      "premise": "technical",
+      "smith": "proper",
+      "cause": "technical"
+    },
+    "sense": {
+      "supervenience": [
+        "global",
+        "local",
+        "strong"
+      ],
+      "cause": [
+        "efficient",
+        "final"
+      ]
+    },
+    "decided": {
+      "cause": "b1"
+    }
+  },
+  "decisions": [
+    {
+      "word": "cause",
+      "register": "technical",
+      "reader": "b1"
+    },
+    {
+      "word": "cause",
+      "senses": [
+        "efficient",
+        "final"
+      ],
+      "reader": "b1"
+    },
+    {
+      "word": "supervenience",
+      "senses": [
+        "global",
+        "local",
+        "strong"
+      ],
+      "reader": "b1",
+      "before": [
+        "strong",
+        "weak"
+      ]
+    }
+  ],
+  "text": "Recorded 3 decisions of the reader b1 in the local lexicon.\ncause: technical\ncause: senses efficient, final\nsupervenience: senses global, local, strong (before: strong, weak)"
+}

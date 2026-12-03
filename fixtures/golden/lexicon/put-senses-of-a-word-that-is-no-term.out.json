@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "not-a-term",
+    "message": "The field \"entries.sense\" has the word \"smith\", and this word does not have the register \"technical\". Only a technical term has senses: give the register in the field \"register\" of the same request."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"entries.sense.premise\" must name two senses or more, each one time: a word with one sense has no senses in the lexicon."
+  }
+}

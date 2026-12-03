@@ -560,6 +560,22 @@ def lemmatized (text : String) (lemmas : List (List String)) : Doc :=
   ["O:p01:TERM:1"]
 #guard addedBySyntax (lemmatized "The premises hold.\n\nA premise holds."
     [["the", "premise", "hold", "."], ["a", "premise", "hold", "."]]) ⟨2⟩ = []
+-- If the lexicon gives senses to a term, the text uses the term in more than one sense:
+-- each use of the term raises a question, and the question names the senses.
+#guard ofKind .term (Doc.of
+    (segment "The premise holds. So the premise fails.\n\nSupervenience and a premise.".toList)
+    { lexicon with senses := [("premise", ["given", "assumed", "shown"])] }) =
+  [(1, 2, "In which sense does the text use the term \"premise\": given, assumed or shown?"),
+   (6, 7, "In which sense does the text use the term \"premise\": given, assumed or shown?"),
+   (0, 1, "In which sense does the text use the term \"Supervenience\"?"),
+   (3, 4, "In which sense does the text use the term \"premise\": given, assumed or shown?")]
+#guard ((gen (Doc.of (segment "The premise holds.".toList)
+    { lexicon with senses := [("premise", ["given", "shown"])] })).obligations.filter
+    (·.kind == .term)).map (fun obligation => (obligation.question, obligation.origin.senses)) =
+  [("In which sense does the text use the term \"premise\": given or shown?", ["given", "shown"])]
+-- A word with senses that is no technical term raises nothing.
+#guard terms (Doc.of (segment "Smith holds it. Smith holds it.".toList)
+    { lexicon with senses := [("smith", ["one", "two"])] }) = []
 -- The obligations of some paragraphs are those of the document in these paragraphs.
 #guard ((gen (doc "The premise holds.\n\nThe premise and supervenience hold.")).ofParas
     [⟨2⟩]).obligations.map (·.id) =

@@ -3,6 +3,7 @@
   "op": "get",
   "classes": {},
   "register": {},
+  "sense": {},
   "drops": [],
   "triggers": {
     "SCOPE": {

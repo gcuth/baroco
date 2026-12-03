@@ -478,3 +478,28 @@ def test_the_terms_of_a_paragraph_are_in_the_order_of_its_obligations() -> None:
     terms, _ = oblig.of_terms(para, TECHNICAL, [])
     found, _ = oblig.raised(para, TRIGGERS, terms)
     assert [item["id"] for item in found] == ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:TERM:1"]
+
+
+def test_a_term_with_senses_raises_a_question_at_each_use() -> None:
+    """The question names the senses, and the record has their ids."""
+    senses = {"premise": ["given", "assumed", "shown"], "smith": ["one", "two"]}
+    para = view("The premise holds . So the premise fails , and supervenience too .")
+    found, seen = oblig.of_terms(para, TECHNICAL, [], senses)
+    assert [(item["id"], item.get("senses")) for item in found] == [
+        ("O:p01:TERM:1", ["given", "assumed", "shown"]),
+        ("O:p01:TERM:6", ["given", "assumed", "shown"]),
+        ("O:p01:TERM:10", None),
+    ]
+    assert found[0]["question"] == (
+        'In which sense does the text use the term "premise": given, assumed or shown?'
+    )
+    assert seen == ["premise", "supervenience"]
+    # A term that an earlier paragraph uses has a question here too, if it has senses.
+    later, _ = oblig.of_terms(view("A premise and supervenience ."), TECHNICAL, seen, senses)
+    assert [item["id"] for item in later] == ["O:p01:TERM:1"]
+    two, _ = oblig.of_terms(view("A premise ."), TECHNICAL, [], {"premise": ["given", "shown"]})
+    assert two[0]["question"] == (
+        'In which sense does the text use the term "premise": given or shown?'
+    )
+    # A word with senses that is no technical term raises nothing.
+    assert oblig.of_terms(view("Smith holds it ."), TECHNICAL, [], senses)[0] == []

@@ -1,0 +1,55 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:TERM:0",
+      "kind": "TERM",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "In which sense does the text use the term \"Supervenience\": strong or weak?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "supervenience",
+      "senses": [
+        "strong",
+        "weak"
+      ]
+    },
+    {
+      "id": "O:p03:TERM:1",
+      "kind": "TERM",
+      "para": "p03",
+      "span": [
+        1,
+        2
+      ],
+      "question": "In which sense does the text use the term \"supervenience\": strong or weak?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "supervenience",
+      "senses": [
+        "strong",
+        "weak"
+      ]
+    },
+    {
+      "id": "O:p03:TERM:6",
+      "kind": "TERM",
+      "para": "p03",
+      "span": [
+        6,
+        7
+      ],
+      "question": "In which sense does the text use the term \"premise\"?",
+      "answer_type": "sense",
+      "source": "term",
+      "term": "premise"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 3 (TERM 3).\nO:p01:TERM:0 [0, 1) In which sense does the text use the term \"Supervenience\": strong or weak?\nO:p03:TERM:1 [1, 2) In which sense does the text use the term \"supervenience\": strong or weak?\nO:p03:TERM:6 [6, 7) In which sense does the text use the term \"premise\"?"
+}

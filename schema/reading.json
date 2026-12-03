@@ -1333,7 +1333,8 @@
             },
             "unit": {
               "$ref": "#/$defs/id"
-            }
+            },
+            "sense": false
           }
         },
         {
@@ -1344,6 +1345,24 @@
           "properties": {
             "type": {
               "const": "background"
+            },
+            "unit": false,
+            "sense": false
+          }
+        },
+        {
+          "description": "One of the senses that the lexicon gives to the term.",
+          "required": [
+            "type",
+            "sense"
+          ],
+          "properties": {
+            "type": {
+              "const": "sense"
+            },
+            "sense": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
             },
             "unit": false
           }

@@ -21,6 +21,9 @@ relations of a connective (`types`), the parts of speech of a narrow trigger
 (`narrow`), the mark of a weak form of the kind `SCOPE` (`weak`), and the
 mark of a correction form of the kind `NEGC` (`correction`).
 
+A document can hold the senses of words, in the field `sense`: for a word
+that the text uses in more than one sense, the ids of its senses.
+
 A document can also hold the settings of the owner for style rules, in the
 field `rules`: the severity, the budget, and the switch `off`.
 -/
@@ -94,6 +97,29 @@ def Cursor.registers (cursor : Cursor) : Decoded (List (String × Register)) :=
         | place.mustBe "\"technical\", \"proper\", \"rare\" or \"plain\""
       pure (word, register)
   | _ => cursor.mustBe "an object"
+
+/-- The senses in the object at a cursor: for each word, the ids of its senses. A word with
+senses has two senses or more, each one time. -/
+def Cursor.senses (cursor : Cursor) : Decoded (List (String × List String)) :=
+  match cursor.value with
+  | .obj fields => fields.toList.mapM fun (word, value) => do
+      let place : Cursor := { path := s!"{cursor.path}.{word}", value }
+      unless isForm word do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the word \"{word}\". A word must be {formRule}."
+      let ids ← (← place.array).mapM (·.senseId)
+      if ids.length < 2 || ids.eraseDups != ids then
+        throw <| badRequest <|
+          s!"The field \"{place.path}\" must name two senses or more, each one time: a word " ++
+          "with one sense has no senses in the lexicon."
+      pure (word, ids)
+  | _ => cursor.mustBe "an object"
+
+/-- The JSON form of the senses of some words: for each word, the ids of its senses. The
+words are in the order of their keys. -/
+def sensesJson (senses : List (String × List String)) : Lean.Json :=
+  Lean.Json.mkObj <| senses.map fun (word, ids) =>
+    (word, Lean.Json.arr (ids.map Lean.Json.str).toArray)
 
 /-- The readers who decided registers, in the object at a cursor: for each word, the name of
 the reader. `registered` holds the words that have a register in the same document. -/
@@ -234,7 +260,7 @@ def undecidedJson (words : List Undecided) : Lean.Json :=
 /-- The lexicon in the document at a cursor. -/
 def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
   let fields ← cursor.object
-    ["schema", "cls", "added", "register", "decided", "drop", "rules", "trigger"]
+    ["schema", "cls", "added", "register", "decided", "sense", "drop", "rules", "trigger"]
   let schema ← fields.required "schema"
   unless (← schema.string) == schemaId do
     schema.mustBe s!"\"{schemaId}\""
@@ -253,6 +279,9 @@ def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
     register
     decided := ← match fields.optional "decided" with
       | some decided => deciders (register.map (·.1)) decided
+      | none => pure []
+    senses := ← match fields.optional "sense" with
+      | some found => found.senses
       | none => pure []
     drops := dropped.flatMap fun (name, members) => members.map (name, ·)
     triggers := ← match fields.optional "trigger" with

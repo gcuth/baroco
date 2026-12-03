@@ -164,6 +164,13 @@ def side_text(place_text: PlaceText, side: Any) -> str:  # noqa: ANN401 - an id 
     return f"the unit {side}" if isinstance(side, str) else place_text(reading.place_of(side))
 
 
+def term_summary(body: Json) -> str:
+    """Return the body of an answer to an obligation of the kind `TERM` as text."""
+    if body["type"] == "defined":
+        return f"the sense that the unit {body['unit']} defines"
+    return f"the sense {body['sense']}" if body["type"] == "sense" else "a background term"
+
+
 def plain_summary(kind: str, body: Json) -> str | None:
     """Return the body of an answer as text, for a kind whose answer names no words.
 
@@ -196,10 +203,8 @@ def plain_summary(kind: str, body: Json) -> str | None:
         claim = body["claim"]
         who = f"the unit {claim} puts forward" if claim else "nobody puts forward"
         found = f"a denial of a claim that {who}"
-    elif kind == "TERM" and body["type"] == "defined":
-        found = f"the sense that the unit {body['unit']} defines"
     elif kind == "TERM":
-        found = "a background term"
+        found = term_summary(body)
     return found
 
 

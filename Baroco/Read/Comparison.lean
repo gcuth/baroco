@@ -224,6 +224,7 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
     ((claim.map fun id => s!"the unit {id} puts forward").getD "nobody puts forward")
   | .defined unit => s!"the sense that the unit {unit} defines"
   | .background => "a background term"
+  | .sense id => s!"the sense {id}"
 
 /-- An answer to an obligation as text. -/
 def Answer.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :

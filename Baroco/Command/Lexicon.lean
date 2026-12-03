@@ -12,8 +12,9 @@ import Baroco.Wire.Log
 field `op` names the operation.
 
 `get` gives the merged lexicon: the members of each class, the register of
-each word that has one, the drops, and the triggers. With the name of a class
-in the field `cls`, it gives this class only.
+each word that has one, the senses of each term that has them, the drops, and
+the triggers. With the name of a class in the field `cls`, it gives this
+class only.
 
 `audit` lists the words of a version of a document that nobody classified: a
 word that is not in the list of common words, has no register and is in no
@@ -23,10 +24,11 @@ lemmas, and it also lists the verbs with no decision on the class `animate`
 and the nouns that look like nominalisations with no decision on the class
 `nominal`. `Baroco/Lexicon/Audit.lean` describes the audit.
 
-`put` records decisions of a reader about words: the register of a word, or a
-member of a class. The response has the new local document in the field
-`local`, with each decision and the name of the reader. The MCP server stores
-this document as the local lexicon of the workspace.
+`put` records decisions of a reader about words: the register of a word, a
+member of a class, or the senses of a technical term. The response has the
+new local document in the field `local`, with each decision and the name of
+the reader. The MCP server stores this document as the local lexicon of the
+workspace.
 -/
 
 namespace Baroco.Command
@@ -47,6 +49,7 @@ private def classesJson (lexicon : Lexicon) (names : List String) : Json :=
 private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List (String × Json)) := do
   let names := classNames lexicon
   let registers := sortBy (fun first second => first.1 < second.1) lexicon.register
+  let senses := sortBy (fun first second => first.1 < second.1) lexicon.senses
   let chosen ← (fields.optional "cls").mapM fun cursor => do
     let name ← cursor.string
     unless names.contains name do
@@ -65,6 +68,9 @@ private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
       (if registers.isEmpty then [] else
         [s!"Registers: {", ".intercalate (registers.map fun (word, register) =>
           s!"{word} ({register.toString})")}."]) ++
+      (if senses.isEmpty then [] else
+        [s!"Senses: {"; ".intercalate (senses.map fun (word, ids) =>
+          s!"{word} ({", ".intercalate ids})")}."]) ++
       (if lexicon.drops.isEmpty then [] else
         [s!"Drops: {", ".intercalate (lexicon.drops.map fun (name, member) =>
           s!"{member.text} from {name}")}."]) ++
@@ -77,6 +83,7 @@ private def get (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
   pure [
     ("classes", classesJson lexicon shown),
     ("register", Json.mkObj (registers.map fun (word, register) => (word, register.toString))),
+    ("sense", Wire.sensesJson senses),
     ("drops", Json.arr (lexicon.drops.map fun (name, member) =>
       Json.mkObj [("cls", name), ("member", Wire.memberJson member)]).toArray),
     ("triggers", Wire.triggersJson lexicon.triggers),
@@ -175,15 +182,18 @@ private def additions (lexicon : Lexicon) (cursor : Wire.Cursor) :
 The operation `put`: the decisions of a reader, in the local document.
 
 A decision is the register of a word, in the field `register` of the entries,
-or a member of a class, in the field `cls`. The new local document has each
-register, and each member that its class does not have in the lexicon, with
-the name of the reader. A member that the class has is no new member: the
-document does not change for it.
+a member of a class, in the field `cls`, or the senses of a technical term, in
+the field `sense`. The new local document has each register, and each member
+that its class does not have in the lexicon, with the name of the reader. A
+member that the class has is no new member: the document does not change for
+it. The document has the senses of each term of the request. Only a technical
+term has senses: a request with senses for another word is rejected with the
+code `not-a-term`.
 -/
 private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List (String × Json)) := do
   let reader ← (← fields.required "reader").reader
   let entriesCursor ← fields.required "entries"
-  let entries ← entriesCursor.object ["register", "cls"]
+  let entries ← entriesCursor.object ["register", "cls", "sense"]
   let decided ← match entries.optional "register" with
     | some cursor => cursor.registers
     | none => pure []
@@ -191,10 +201,20 @@ private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
     | some cursor => additions lexicon cursor
     | none => pure []
   let members := added.flatMap fun (name, members) => members.map (name, ·)
-  if decided.isEmpty && members.isEmpty then
+  let sensed ← match entries.optional "sense" with
+    | some cursor => cursor.senses
+    | none => pure []
+  if decided.isEmpty && members.isEmpty && sensed.isEmpty then
     throw <| Wire.badRequest <|
       s!"The field \"{entriesCursor.path}\" must give one decision at least: a register for " ++
-      "a word in \"register\", or a member for a class in \"cls\"."
+      "a word in \"register\", a member for a class in \"cls\", or the senses of a term in " ++
+      "\"sense\"."
+  sensed.forM fun (word, _) => do
+    unless ((decided.lookup word) <|> lexicon.registerOf word) == some .technical do
+      throw ⟨"not-a-term",
+        s!"The field \"{entriesCursor.path}.sense\" has the word \"{word}\", and this word " ++
+        "does not have the register \"technical\". Only a technical term has senses: give " ++
+        "the register in the field \"register\" of the same request."⟩
   let isNew (name : String) (member : Member) : Bool := !(lexicon.entries name).contains member
   let fresh := members.filter fun (name, member) => isNew name member
   let documents ← (← fields.required "lexicon").anyObject
@@ -212,17 +232,27 @@ private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
   let withRegisters :=
     if decided.isEmpty then before
     else (before.setObjVal! "register" registers).setObjVal! "decided" deciders
-  let «local» :=
+  let withMembers :=
     if fresh.isEmpty then withRegisters
     else (withRegisters.setObjVal! "cls" classes).setObjVal! "added" adders
-  let total := decided.length + members.length
+  let «local» :=
+    if sensed.isEmpty then withMembers
+    else withMembers.setObjVal! "sense" <|
+      sensed.foldl (init := objectAt before "sense") fun all (word, ids) =>
+        all.setObjVal! word (Json.arr (ids.map Json.str).toArray)
+  let total := decided.length + members.length + sensed.length
   let text :=
     s!"Recorded {counted total "decision"} of the reader {reader} in the local lexicon." ::
     (decided.map fun (word, register) =>
       s!"{word}: {register.toString}" ++
       ((lexicon.registerOf word).map fun earlier => s!" (before: {earlier.toString})").getD "") ++
-    members.map fun (name, member) =>
-      s!"{member.text}: class {name}" ++ (if isNew name member then "" else " (a member before)")
+    (members.map fun (name, member) =>
+      s!"{member.text}: class {name}" ++ (if isNew name member then "" else " (a member before)")) ++
+    sensed.map fun (word, ids) =>
+      s!"{word}: senses {", ".intercalate ids}" ++
+      (match lexicon.sensesOf word with
+       | [] => ""
+       | earlier => s!" (before: {", ".intercalate earlier})")
   pure [
     ("local", «local»),
     ("decisions", Json.arr <| List.toArray <|
@@ -230,9 +260,15 @@ private def put (fields : Wire.Fields) (lexicon : Lexicon) : Wire.Decoded (List 
         [("word", (word : Json)), ("register", register.toString), ("reader", reader)] ++
         ((lexicon.registerOf word).map fun earlier =>
           ("before", (earlier.toString : Json))).toList) ++
-      members.map fun (name, member) => Json.mkObj <|
+      (members.map fun (name, member) => Json.mkObj <|
         [("cls", (name : Json)), ("member", member.text), ("reader", reader)] ++
-        (if isNew name member then [] else [("before", (true : Json))])),
+        (if isNew name member then [] else [("before", (true : Json))])) ++
+      sensed.map fun (word, ids) => Json.mkObj <|
+        [("word", (word : Json)), ("senses", Json.arr (ids.map Json.str).toArray),
+         ("reader", reader)] ++
+        (match lexicon.sensesOf word with
+         | [] => []
+         | earlier => [("before", Json.arr (earlier.map Json.str).toArray)])),
     ("text", "\n".intercalate text)]
 
 /-- The subcommand `lexicon`. -/

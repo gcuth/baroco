@@ -13,6 +13,7 @@
         "op",
         "classes",
         "register",
+        "sense",
         "drops",
         "triggers",
         "text"
@@ -49,6 +50,22 @@
               "rare",
               "plain"
             ]
+          }
+        },
+        "sense": {
+          "description": "The senses of each word that has them, in the order of the words.",
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
           }
         },
         "drops": {
@@ -143,7 +160,7 @@
           "description": "The new local lexicon document: the document of the request with the decisions. The MCP server stores it in `lexicon/local.json` of the workspace and does not return it to the client."
         },
         "decisions": {
-          "description": "The decisions: the registers in the order of the words, and then the members in the order of the classes.",
+          "description": "The decisions: the registers in the order of the words, then the members in the order of the classes, and then the senses in the order of the words.",
           "type": "array",
           "minItems": 1,
           "items": {
@@ -209,6 +226,43 @@
                   "before": {
                     "description": "`true` if the class had the member in the lexicon before this decision: the local document does not change for it.",
                     "const": true
+                  }
+                }
+              },
+              {
+                "description": "The senses of a technical term.",
+                "type": "object",
+                "required": [
+                  "word",
+                  "senses",
+                  "reader"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "word": {
+                    "type": "string"
+                  },
+                  "senses": {
+                    "type": "array",
+                    "minItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    }
+                  },
+                  "reader": {
+                    "$ref": "urn:baroco:schema:common#/$defs/reader"
+                  },
+                  "before": {
+                    "type": "array",
+                    "minItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "description": "The senses that the lexicon gave to the word before this decision, if it gave some."
                   }
                 }
               }

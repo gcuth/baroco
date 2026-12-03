@@ -1,0 +1,156 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "185cedb3722cef01d5da7f5356f47fe4c6544d1623b0ddbfc1be2f642622e0e6",
+      "p03": "55e488a1575f23835a38f7c54dac1ef03705e14e877665fa744d4b7e3b2c1051"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          4
+        ],
+        "force": "define",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p03",
+        "span": [
+          1,
+          3
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:TERM:0": {
+        "type": "sense",
+        "sense": "strong",
+        "alts": [
+          {
+            "type": "defined",
+            "unit": "u1",
+            "status": "remote"
+          }
+        ]
+      },
+      "O:p03:TERM:1": {
+        "type": "sense",
+        "sense": "weak"
+      },
+      "O:p03:TERM:6": {
+        "type": "background"
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01",
+    "p03"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 2,
+    "answers": 3,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CONN",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "ATTR",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "QUANT",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "TERM",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p03:CONN:0",
+      "kind": "CONN",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p03:ATTR:2",
+      "kind": "ATTR",
+      "para": "p03",
+      "span": [
+        2,
+        3
+      ],
+      "question": "Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?",
+      "answer_type": "attribution",
+      "source": "trigger",
+      "trigger": "holds"
+    },
+    {
+      "id": "O:p03:QUANT:5",
+      "kind": "QUANT",
+      "para": "p03",
+      "span": [
+        5,
+        6
+      ],
+      "question": "How many does \"each\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "each"
+    }
+  ],
+  "open_total": 3,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 2 units, 3 answers.\nThe reading has units or answers for 2 of 3 paragraphs: p01, p03.\nObligations: 8 (UNIT 2, CONN 1, ATTR 1, QUANT 1, TERM 3). Open: 3 (CONN 1, ATTR 1, QUANT 1).\nO:p03:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nO:p03:ATTR:2 [2, 3) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p03:QUANT:5 [5, 6) How many does \"each\" say, and of which things?\nReading: 0 findings."
+}

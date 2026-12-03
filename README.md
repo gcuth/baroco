@@ -126,7 +126,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log`, `records`, `syntax`, `readings` and `intent` (optional) | the state of the layers of each paragraph: the record of the words, the syntax annotation of each reader and the reading of each reader; the number of open obligations of each reading; the state of the intent sheet; the number of findings of each tier with the number of open findings, and the tool to call next |
 | `words` | `source`, `blocks`, `paras` | the words of the paragraphs that the request names, as lists and as compact text |
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `syntax`, `readings`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
-| `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` and `syntax` (optional); for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified, and with syntax annotations the verbs and the nouns that need a decision on a class. `put`: the decisions of a reader, and in `local` the new local lexicon document |
+| `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` and `syntax` (optional); for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, the senses of each term that has them, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified, and with syntax annotations the verbs and the nouns that need a decision on a class. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax`, `readings`, `intent` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the numbers of each reading, the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
@@ -291,6 +291,8 @@ A later document removes a member from a class only with `drop`: `{"drop": {"sto
 
 `register` gives a register to a word: `technical` (a term of a field), `proper` (a proper name), `rare` (an uncommon word that is not a term) or `plain`. A later document replaces the register that an earlier document gives. The field `decided` names the reader who decided a register of the document, and the field `added` names the reader who added a member to a class of the document.
 
+`sense` gives senses to a word that the text uses in more than one sense: `{"sense": {"cause": ["efficient", "final"]}}`. A word has two senses or more, and the id of a sense has lower-case letters, digits and hyphens, with a letter first. Only a word with the register `technical` raises a question for its senses (see "Obligations"). A later document replaces the senses that an earlier document gives to a word.
+
 A request carries the four documents in the field `lexicon`, with the names `base`, `triggers`, `house` and `local`. Only the base document is necessary.
 
 A trigger is a form, or forms that follow each other, that raise an obligation: a question that the server puts to the reader of a text, such as "what does `it` refer to?". A lexicon document holds triggers in the field `trigger`, by the kind of obligation:
@@ -333,10 +335,11 @@ The lists `verbs` and `nouns` need the syntax layer, because they ask for the pa
 
 The MCP server reads the list from `lexicon/common-words.txt` and gives it to the subcommand in the field `common`, and it gives the annotations of the workspace in the field `syntax`.
 
-`lexicon` with the operation `put` records the decisions of a reader: `{"op": "put", "entries": {"register": {"supervenience": "technical"}, "cls": {"animate": ["argue"]}}, "reader": "b1"}`. A decision is the register of a word, in the field `register`, or a member of a class, in the field `cls`. The response has the new local document in the field `local`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay.
+`lexicon` with the operation `put` records the decisions of a reader: `{"op": "put", "entries": {"register": {"supervenience": "technical"}, "cls": {"animate": ["argue"]}}, "reader": "b1"}`. A decision is the register of a word, in the field `register`, a member of a class, in the field `cls`, or the senses of a technical term, in the field `sense`. The response has the new local document in the field `local`. The MCP server stores it as the local lexicon of the workspace, the file `lexicon/local.json`. The other fields of the local document stay.
 
 - A register goes into the field `register` of the local document, with the name of the reader in the field `decided`. A register that the owner wrote in a file has no name in `decided`. A later decision about a word replaces the register and the reader.
 - A member goes into its class in the field `cls`, with the name of the reader in the field `added`: `{"added": {"animate": {"argue": "b1"}}}`. A member of a request is a form, or a lemma and a part of speech such as `lead/VERB`; the owner writes a member of more than one word in a lexicon file. A member that the class has in the lexicon is no new member: the local document does not change for it, and the decision has the field `before`. A member that a lexicon document drops from the class stays out of it: such a request is rejected with the code `dropped-member`.
+- The senses of a term go into the field `sense` of the local document, in place of the senses that the document had for the word: `{"sense": {"cause": ["efficient", "final"]}}`. Only a technical term has senses. The word has the register `technical` in the lexicon or in the same request; if not, the request is rejected with the code `not-a-term`.
 
 Each report has the section "Lexicon overrides": the members that a lexicon document drops from a class, and the members that readers added to classes, each with the name of its reader.
 
@@ -547,7 +550,7 @@ The record of an obligation (`schema/obligation.json`) has these fields:
 - `kind`, `para`, and `span`: the words that raise the question. The specification names the last field `at`; it is `span` here, as in a finding.
 - `question`: the question as text. The question of a trigger and of a clause quotes the words of the text: `Which relation does "So" signal, and between which units?`
 - `answer_type`: the name of the form of answer of the kind, from the table.
-- `source`: `sentence`, `clause`, `subject`, `trigger` or `term`. For a trigger, the field `trigger` has its text, for example `on * 's account`. The source `subject` is a bare plural subject of a clause of the syntax annotation in force. For the kind `NEGC`, the trigger is the negation. For the source `term`, the field `term` has the key of the technical term: the word of the lexicon that has the register.
+- `source`: `sentence`, `clause`, `subject`, `trigger` or `term`. For a trigger, the field `trigger` has its text, for example `on * 's account`. The source `subject` is a bare plural subject of a clause of the syntax annotation in force. For the kind `NEGC`, the trigger is the negation. For the source `term`, the field `term` has the key of the technical term: the word of the lexicon that has the register. The field `senses` has the ids of the senses of the term, if the lexicon gives it senses.
 - `items`, for the kind `SCOPE` only: the words of each scope-bearing item of the sentence, in the order of the text, for example `[[0, 1], [3, 4]]`.
 
 The rules:
@@ -557,7 +560,7 @@ The rules:
 - Quoted words raise obligations too. A reading can say that the question is for the author of the quoted words.
 - A sentence with two scope-bearing items or more raises a `SCOPE` at its words. An item is a place where a form of the kinds `SCOPE`, `MODAL` or `QUANT` matches the words. The forms of the three kinds match as one list, and the longest match wins: `a few` is one item, and so is `no one`. The forms `a`, `an` and `some` are weak: a sentence whose items are all weak raises nothing. The question names each item with the number of its first word: `Which takes scope over which: "Every" (0), "a" (3)?`
 - A negation with a correction form after it raises a `NEGC`. The negations are `not`, `n't`, `never` and `no`. The correction forms are `but`, `rather`, `instead`, a dash and a semicolon. The correction form is in the sentence of the negation, or it is the first word of the next sentence, and no other negation or correction form is between the two. The obligation has the words from the negation to the correction form: `Was the claim that the text denies with "not", before "but", put forward, and where?`
-- A word with the register `technical` in the lexicon is a use of a technical term, and the first use of each term in the document raises a `TERM`. In a paragraph with a syntax annotation, the lemma of a word names its term, so `premises` is a use of the term `premise`. This is the one kind whose obligations depend on the paragraphs before them: a paragraph has no `TERM` for a term that an earlier paragraph uses. The record has the term in the field `term`.
+- A word with the register `technical` in the lexicon is a use of a technical term, and the first use of each term in the document raises a `TERM`. In a paragraph with a syntax annotation, the lemma of a word names its term, so `premises` is a use of the term `premise`. This is the one kind whose obligations depend on the paragraphs before them: a paragraph has no `TERM` for a term that an earlier paragraph uses. The record has the term in the field `term`. A text can use a term in more than one sense. The lexicon then has the senses of the word (`lexicon` with the operation `put`, in the field `sense`): each use of such a term raises a `TERM`, the question names the senses, and the record has their ids in the field `senses`.
 - A match of the scope-bearing forms is an item if one of its forms raises an obligation there: a narrow form counts only where the syntax annotation gives its word a listed part of speech. An item is weak only if each such form is weak. So the order of the forms in the lexicon changes nothing.
 - A narrow trigger raises an obligation only where the syntax annotation in force gives its first word one of the parts of speech of the trigger: `that` as a pronoun or a determiner, `before` as a conjunction. Each other place of a narrow trigger is a silent place. The response gives the number of silent places of each trigger in the field `silent`, and its text has the line `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
 - In a paragraph with a syntax annotation, a plural noun with no determiner that is the subject of a clause in the present tense raises a `QUANT` at its word: `dogs bark` does not say how many dogs. The noun has the feature `Number=Plur`. A subject with a numeral, with a possessor or with a quantifier such as `few` raises no second question.
@@ -590,7 +593,7 @@ O:p01:SCOPE:27 [27, 34) Which takes scope over which: "something" (28), "anythin
 Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 ```
 
-The specification also asks for a `TERM` at each use of a term after the text distinguishes senses of it: this comes later in milestone M4. `obligations` reads a draft of 5,000 words in about 0.3 seconds.
+`obligations` reads a draft of 5,000 words in about 0.3 seconds.
 
 ## Readings
 
@@ -629,7 +632,7 @@ An answer has the form of the kind of its obligation, or it is a reason for no a
 | `MODAL` | `{"modality": "deontic"}`, with `epistemic` (what is so, for all that the speaker knows), `deontic` (what a rule or a duty requires or permits), `alethic` (what is necessary or possible in itself), `ability` (what somebody or something is able to do) or `other` |
 | `QUANT` | `{"force": "all", "domain": "events"}`, with the force `all`, `most`, `typical` (the normal things of the domain, with exceptions), `some` (one thing at least) or `kind` (the kind as a whole, and not its members); the domain is the things that the word speaks of, in your words |
 | `NEGC` | `{"claim": <unit id or null>}`: the unit that puts forward the claim that the text denies. The value `null` says that no unit of the text does: nobody puts the claim forward |
-| `TERM` | `{"type": "defined", "unit": <unit id>}` for a term that a unit of the text defines; `{"type": "background"}` for a term that the text takes as known, with no definition |
+| `TERM` | `{"type": "defined", "unit": <unit id>}` for a term that a unit of the text defines; `{"type": "background"}` for a term that the text takes as known, with no definition; `{"type": "sense", "sense": <sense id>}` for one of the senses that the lexicon gives to the term |
 
 The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
 
@@ -647,8 +650,9 @@ A reading with an error is rejected: the response has `accepted: false`, its fin
 | `READ-COVER` | two units share words only if one of them is inside the other |
 | `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
 | `OBL-ORDER` | each word of an order of scope, and of each alternative of it, is the first word of a scope-bearing item of the obligation |
+| `OBL-SENSE` | each sense that an answer to a `TERM` names, and each sense of an alternative of it, is a sense that the lexicon gives to the term of the obligation |
 
-The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the three other checks.
+The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the four other checks.
 
 A reading with no error is accepted. The response then has:
 

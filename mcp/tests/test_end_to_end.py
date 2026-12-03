@@ -1190,6 +1190,56 @@ async def test_the_first_use_of_a_technical_term_asks_for_its_sense(tmp_path: Pa
     assert tallies["TERM"] == {"kind": "TERM", "total": 2, "na": 0, "open": 0}
 
 
+async def test_a_term_with_senses_asks_for_its_sense_at_each_use(tmp_path: Path) -> None:
+    """A reader records the senses of a term, and each use of the term then has a question.
+
+    An answer names one of the senses. A sense that the lexicon does not give
+    to the term rejects the reading.
+    """
+    senses = {"supervenience": ["strong", "weak"]}
+    registers = {"supervenience": "technical", "premise": "technical"}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.TERMS_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        no_term = await client.call_tool(
+            "lexicon", {"op": "put", "reader": "b1", "entries": {"sense": senses}}
+        )
+        recorded = await client.call_tool(
+            "lexicon",
+            {"op": "put", "reader": "b1", "entries": {"register": registers, "sense": senses}},
+        )
+        shown = await client.call_tool("lexicon", {"op": "get"})
+        asked = await client.call_tool("obligations", {"doc": handle, "kinds": ["TERM"]})
+        put = await client.call_tool("reading_put", {"doc": handle, **oracle.SENSES_READING})
+        wrong = await client.call_tool(
+            "reading_put",
+            {
+                "doc": handle,
+                "reader": oracle.SENSES_READING["reader"],
+                "answers": {"O:p03:TERM:1": {"type": "sense", "sense": "global"}},
+            },
+        )
+    # Only a technical term has senses: the first call names the fault, and stores nothing.
+    assert no_term.is_error
+    (block,) = no_term.content
+    assert isinstance(block, TextContent)
+    assert 'does not have the register "technical"' in block.text
+    assert not recorded.is_error
+    assert shown.structured_content["sense"] == senses
+    found = asked.structured_content["obligations"]
+    assert [(item["id"], item.get("senses")) for item in found] == [
+        ("O:p01:TERM:0", ["strong", "weak"]),
+        ("O:p03:TERM:1", ["strong", "weak"]),
+        ("O:p03:TERM:6", None),
+    ]
+    assert found[1]["question"] == (
+        'In which sense does the text use the term "supervenience": strong or weak?'
+    )
+    assert put.structured_content["accepted"] is True
+    assert wrong.structured_content["accepted"] is False
+    assert [item["check"] for item in wrong.structured_content["findings"]] == ["OBL-SENSE"]
+
+
 async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:
     """With an annotation, each clause has a unit and a narrow form reads its part of speech."""
     rows = oracle.clause_rows("SCONJ")

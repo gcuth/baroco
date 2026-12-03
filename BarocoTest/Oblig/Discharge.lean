@@ -237,6 +237,53 @@ def orders (answers : List (Key × Answer)) :
     { reading with answers := [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 3]))] }).map
     (·.check)).contains "OBL-ORDER"
 
+/-! ## The sense of an answer of the kind `TERM` -/
+
+/-- The document of the tests with the technical term `event`. With `senses`, the lexicon
+gives these senses to the term. -/
+def termed (senses : List String) : Doc :=
+  Doc.of (segment text.toList)
+    { lexicon with
+      register := [("event", .technical)]
+      senses := if senses.isEmpty then [] else [("event", senses)] }
+
+/-- The messages of the findings of the senses of a reading with the answers `answers`, for
+the document with the senses `senses` of the term. -/
+def senseFaults (senses : List String) (answers : List (Key × Answer)) : List String :=
+  (senseFindings { reading with answers } (gen (termed senses)).obligations).map (·.message)
+
+-- A term with senses raises a question at each use, and a term with no senses at its first
+-- use only.
+#guard ((gen (termed ["happening", "outcome"])).obligations.filter (·.kind == .term)).map (·.id) =
+  ["O:p01:TERM:1", "O:p01:TERM:13", "O:p01:TERM:19"]
+#guard ((gen (termed [])).obligations.filter (·.kind == .term)).map (·.id) = ["O:p01:TERM:1"]
+-- An answer can name a sense that the lexicon gives to the term. Each other form of answer
+-- names no sense.
+#guard senseFaults ["happening", "outcome"]
+    [(⟨⟨1⟩, .term, 1⟩, .given (.sense "happening")),
+     (⟨⟨1⟩, .term, 13⟩, .given (.sense "outcome") [{ body := .sense "happening", status := .live }]),
+     (⟨⟨1⟩, .term, 19⟩, .given .background)] = []
+-- A sense that the term does not have is a fault of the answer, also in an alternative.
+#guard senseFaults ["happening", "outcome"] [(⟨⟨1⟩, .term, 1⟩, .given (.sense "result"))] =
+  ["The sense \"result\" of this answer is no sense of the term \"event\". The senses of the " ++
+   "term are: happening, outcome."]
+#guard (senseFaults ["happening", "outcome"]
+    [(⟨⟨1⟩, .term, 1⟩, .given .background [{ body := .sense "result", status := .remote }])]).length
+  = 1
+-- A term with no senses in the lexicon has no sense to name.
+#guard senseFaults [] [(⟨⟨1⟩, .term, 1⟩, .given (.sense "happening"))] =
+  ["The sense \"happening\" of this answer is no sense of the term \"event\". The lexicon " ++
+   "gives no senses to this term."]
+-- The finding is an error at the word of the obligation, and it is a finding of the discharge.
+#guard (senseFindings { reading with answers := [(⟨⟨1⟩, .term, 1⟩, .given (.sense "result"))] }
+    (gen (termed ["happening", "outcome"])).obligations).map
+    (fun finding => (finding.check, toString finding.severity, finding.readers,
+      finding.place.map (·.span))) =
+  [("OBL-SENSE", "error", ["b1"], some ⟨1, 2⟩)]
+#guard ((dischargeFindings (termed ["happening", "outcome"])
+    { reading with answers := [(⟨⟨1⟩, .term, 1⟩, .given (.sense "result"))] }).map
+    (·.check)).contains "OBL-SENSE"
+
 /-! ## The numbers of a reading -/
 
 -- For each kind with an obligation: the number of obligations, of reasons for no answer, and

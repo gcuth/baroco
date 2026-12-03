@@ -216,7 +216,7 @@ def memberRule (path : String) : String :=
 #guard decode (request "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"classes\": {}}" "null" "null") =
   .error ("The value at \"lexicon.base\" has the unknown field \"classes\". " ++
           "Its fields are: \"schema\", \"cls\", \"added\", \"register\", \"decided\", " ++
-          "\"drop\", \"rules\", \"trigger\".")
+          "\"sense\", \"drop\", \"rules\", \"trigger\".")
 
 /-! ## Settings of the owner for style rules -/
 
@@ -282,6 +282,41 @@ def withRules (rules : String) : String :=
 #guard settings (request (withRules "{\"STY-W02\": {\"on\": true}}") "null" "null") =
   .error ("The value at \"lexicon.base.rules.STY-W02\" has the unknown field \"on\". " ++
           "Its fields are: \"severity\", \"budget\", \"off\".")
+
+/-! ## The senses of a term -/
+
+/-- A lexicon where the text uses one word in two senses. -/
+def sensed : Lexicon :=
+  { classes := [], register := [("cause", .technical)]
+    senses := [("cause", ["efficient", "final"])] }
+
+-- The senses of a word are compared by its key, and a word with one sense has none.
+#guard sensed.sensesOf "Cause" = ["efficient", "final"] && sensed.sensesOf "effect" = []
+-- A later lexicon replaces the senses of a word, and adds the senses of other words.
+#guard (sensed.merge { classes := [], senses := [("cause", ["first", "second", "third"]),
+                                                 ("law", ["rule", "statute"])] }).senses =
+  [("cause", ["first", "second", "third"]), ("law", ["rule", "statute"])]
+#guard (sensed.merge { classes := [("stock", ["delve"])] }).senses = sensed.senses
+-- A document gives the senses of a word in the field `sense`: two ids or more, each one time.
+#guard (decode (request (document "" ++ "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": {\"cause\": [\"efficient\", \"final\"]}}")).map
+    (·.senses) = .ok [("cause", ["efficient", "final"])]
+#guard decode (request (document "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": {\"cause\": [\"efficient\"]}}") =
+  .error ("The field \"lexicon.local.sense.cause\" must name two senses or more, each one " ++
+          "time: a word with one sense has no senses in the lexicon.")
+#guard (decode (request (document "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": {\"cause\": [\"a\", \"a\"]}}")).isOk
+  = false
+#guard decode (request (document "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": {\"cause\": [\"a\", \"Final\"]}}") =
+  .error ("The field \"lexicon.local.sense.cause[1]\" must be the id of a sense: lower-case " ++
+          "letters, digits and hyphens, with a letter first, such as \"sense-1\".")
+#guard (decode (request (document "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": {\"Cause\": [\"a\", \"b\"]}}")).isOk
+  = false
+#guard (decode (request (document "") "null"
+    "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"sense\": []}")).isOk = false
 
 /-! ## Who decided a register -/
 

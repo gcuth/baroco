@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"answers.O:p01:TERM:0.type\" must be \"defined\" or \"background\"."
+    "message": "The field \"answers.O:p01:TERM:0.type\" must be \"defined\", \"background\" or \"sense\"."
   }
 }

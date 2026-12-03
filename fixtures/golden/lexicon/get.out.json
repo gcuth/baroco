@@ -10,6 +10,7 @@
   "register": {
     "café": "plain"
   },
+  "sense": {},
   "drops": [
     {
       "cls": "stock",

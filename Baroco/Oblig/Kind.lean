@@ -61,7 +61,8 @@ inductive Kind where
   /-- Was the denied claim put forward, and where? A negation with a correction after it
   raises it: `not ..., but ...`. -/
   | negc
-  /-- Which sense? The first use of a word with the register `technical` raises it. -/
+  /-- Which sense? The first use of a word with the register `technical` raises it, and each
+  use of such a word that has senses in the lexicon. -/
   | term
   deriving DecidableEq, Repr
 
@@ -231,8 +232,9 @@ inductive Origin where
   /-- A trigger of the lexicon, with its text. -/
   | trigger (text : String)
   /-- A word with the register `technical` in the lexicon, with the key of the term: the
-  word of the lexicon that has the register. -/
-  | term (key : String)
+  word of the lexicon that has the register. `senses` has the ids of the senses that the
+  lexicon gives to the term, if the text uses it in more than one sense. -/
+  | term (key : String) (senses : List String := [])
   deriving DecidableEq, Repr
 
 namespace Origin
@@ -243,7 +245,7 @@ def name : Origin → String
   | .clause => "clause"
   | .subject => "subject"
   | .trigger _ => "trigger"
-  | .term _ => "term"
+  | .term .. => "term"
 
 /-- The text of the trigger, if a trigger raised the obligation. -/
 def triggerText : Origin → Option String
@@ -252,8 +254,14 @@ def triggerText : Origin → Option String
 
 /-- The key of the term, if a technical term raised the obligation. -/
 def termKey : Origin → Option String
-  | .term key => some key
+  | .term key _ => some key
   | _ => none
+
+/-- The ids of the senses of the term, if a technical term with senses raised the
+obligation. -/
+def senses : Origin → List String
+  | .term _ found => found
+  | _ => []
 
 end Origin
 

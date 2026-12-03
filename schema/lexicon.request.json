@@ -95,7 +95,7 @@
     },
     {
       "title": "put",
-      "description": "Record the registers that a reader decided for some words.",
+      "description": "Record the decisions of a reader about some words.",
       "type": "object",
       "required": [
         "schema",
@@ -116,7 +116,7 @@
           "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
         },
         "entries": {
-          "description": "The decisions: the register of a word, or a member of a class. The request gives one decision at least.",
+          "description": "The decisions: the register of a word, a member of a class, or the senses of a technical term. The request gives one decision at least.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -149,6 +149,23 @@
                 "items": {
                   "type": "string",
                   "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})(/(ADJ|ADP|ADV|AUX|CCONJ|DET|INTJ|NOUN|NUM|PART|PRON|PROPN|PUNCT|SCONJ|SYM|VERB|X))?$"
+                }
+              }
+            },
+            "sense": {
+              "description": "The senses of each technical term that the text uses in more than one sense: the ids of the senses. The term has the register `technical` in the lexicon or in this request.",
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
                 }
               }
             }

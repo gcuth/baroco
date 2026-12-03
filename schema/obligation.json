@@ -79,6 +79,16 @@
       "description": "For the kind `TERM`: the key of the technical term, which is the word of the lexicon that has the register. It is the lemma of the word, if the syntax annotation in force gives the word a lemma with the register.",
       "type": "string",
       "minLength": 1
+    },
+    "senses": {
+      "description": "For the kind `TERM`: the ids of the senses that the lexicon gives to the term, if the text uses the term in more than one sense. An answer can name one of them.",
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      }
     }
   },
   "oneOf": [
@@ -101,7 +111,8 @@
         },
         "trigger": false,
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       }
     },
     {
@@ -119,7 +130,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -140,7 +152,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -161,7 +174,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -182,7 +196,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -204,7 +219,8 @@
         },
         "trigger": false,
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       }
     },
     {
@@ -222,7 +238,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -243,7 +260,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -264,7 +282,8 @@
           "const": "sentence"
         },
         "trigger": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "items"
@@ -285,7 +304,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"
@@ -309,7 +329,8 @@
           ]
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "if": {
         "properties": {
@@ -344,7 +365,8 @@
           "const": "trigger"
         },
         "items": false,
-        "term": false
+        "term": false,
+        "senses": false
       },
       "required": [
         "trigger"

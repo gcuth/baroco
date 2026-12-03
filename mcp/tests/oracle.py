@@ -817,6 +817,14 @@ def registers_of(lexicon: Json) -> Json:
     return registers
 
 
+def senses_of(lexicon: Json) -> Json:
+    """Return the senses of each word: a later document replaces an earlier one."""
+    senses: Json = {}
+    for document in documents_of(lexicon):
+        senses |= document.get("sense", {})
+    return senses
+
+
 def budget_text(budget: Json) -> str:
     """Return a budget in words."""
     if "per" in budget:
@@ -3608,6 +3616,7 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
     """
     names = sorted({name for document in documents_of(lexicon) for name in document["cls"]})
     registers = dict(sorted(registers_of(lexicon).items()))
+    senses = dict(sorted(senses_of(lexicon).items()))
     drops = drops_of(lexicon)
     if cls is None:
         counts = (
@@ -3620,6 +3629,9 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
         if registers:
             listed = ", ".join(f"{word} ({register})" for word, register in registers.items())
             lines.append(f"Registers: {listed}.")
+        if senses:
+            listed = "; ".join(f"{word} ({', '.join(ids)})" for word, ids in senses.items())
+            lines.append(f"Senses: {listed}.")
         if drops:
             listed = ", ".join(
                 f"{member_text(drop['member'])} from {drop['cls']}" for drop in drops
@@ -3639,6 +3651,7 @@ def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
         "op": "get",
         "classes": {name: members_of(lexicon, name) for name in ([cls] if cls else names)},
         "register": registers,
+        "sense": senses,
         "drops": drops,
         "triggers": triggers_of(lexicon),
         "text": "\n".join(lines),
@@ -3650,14 +3663,16 @@ def lexicon_put(
     registers: Mapping[str, str],
     reader: str,
     classes: Mapping[str, Sequence[str]] | None = None,
+    senses: Mapping[str, Sequence[str]] | None = None,
 ) -> Json:
     """Return the response of `lexicon` for the operation `put`.
 
     `registers` gives the register that the reader `reader` decided for each
-    word, and `classes` gives the members that the reader adds to classes. The
-    new local document is the local document of the lexicon with these
-    registers, with each member that its class does not have in the lexicon,
-    and with the name of the reader for each of them.
+    word, `classes` gives the members that the reader adds to classes, and
+    `senses` gives the senses of technical terms. The new local document is
+    the local document of the lexicon with these registers, with each member
+    that its class does not have in the lexicon, with the name of the reader
+    for each of them, and with these senses.
     """
     before = registers_of(lexicon)
     local: Json = lexicon.get("local") or {"schema": SCHEMA, "cls": {}}
@@ -3675,7 +3690,14 @@ def lexicon_put(
         | ({} if (name, member) in fresh else {"before": True})
         for name, member in members
     ]
-    count = plural(len(decisions), "decision")
+    given: Mapping[str, Sequence[str]] = senses or {}
+    earlier = senses_of(lexicon)
+    sensed = [
+        {"word": word, "senses": list(given[word]), "reader": reader}
+        | ({"before": earlier[word]} if word in earlier else {})
+        for word in sorted(given)
+    ]
+    count = plural(len(decisions) + len(sensed), "decision")
     lines = [f"Recorded {count} of the reader {reader} in the local lexicon."]
     lines += [
         f"{item['word']}: {item['register']}"
@@ -3686,6 +3708,11 @@ def lexicon_put(
         f"{item['member']}: class {item['cls']}"
         + (" (a member before)" if "before" in item else "")
         for item in decisions[len(words) :]
+    ]
+    lines += [
+        f"{item['word']}: senses {', '.join(item['senses'])}"
+        + (f" (before: {', '.join(item['before'])})" if "before" in item else "")
+        for item in sensed
     ]
     document = dict(local)
     if words:
@@ -3700,11 +3727,15 @@ def lexicon_put(
             cls.setdefault(name, []).append(member)
             added.setdefault(name, {})[member] = reader
         document |= {"cls": cls, "added": added}
+    if sensed:
+        document |= {
+            "sense": local.get("sense", {}) | {word: list(ids) for word, ids in given.items()}
+        }
     return {
         "schema": SCHEMA,
         "op": "put",
         "local": document,
-        "decisions": decisions,
+        "decisions": decisions + sensed,
         "text": "\n".join(lines),
     }
 
@@ -4913,9 +4944,10 @@ def obligations_of(
     }
     parts: dict[str, tuple[list[Json], list[tuple[str, str]]]] = {}
     known: list[str] = []
+    senses = senses_of(lexicon)
     for record, text in zip(records, texts, strict=True):
         view = view_of(record, text)
-        terms, known = oblig.of_terms(view, technical, known)
+        terms, known = oblig.of_terms(view, technical, known, senses)
         parts[record["para"]] = oblig.raised(view, triggers, terms)
     chosen = [parts[para] for para in (list(parts) if paras is None else paras)]
     return (
@@ -5608,6 +5640,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
         reading.overlap_faults(merged)
         + reading.ante_faults(shape, obligations, merged)
         + reading.order_faults(obligations, merged)
+        + reading.sense_faults(obligations, merged)
     )
     if faults:
         items = fault_findings(faults, places, reader)
@@ -7265,6 +7298,24 @@ TERMS_ROWS = conllu(
         row(5, ".", "PUNCT", 4, "punct"),
     ]
 )
+# The lexicon of that draft with two senses of the term `supervenience`: each use of the
+# term then raises a question. The reader `b1` gives a sense to each use.
+SENSES_LEXICON: Json = TERMS_LEXICON | {
+    "local": TERMS_LEXICON["local"] | {"sense": {"supervenience": ["strong", "weak"]}}
+}
+SENSES_READING: Json = {
+    "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+    "units": [unit_at("u1", 0, 4, force="define"), unit_at("u3", 1, 3, "p03")],
+    "answers": {
+        "O:p01:TERM:0": {
+            "type": "sense",
+            "sense": "strong",
+            "alts": [{"type": "defined", "unit": "u1", "status": "remote"}],
+        },
+        "O:p03:TERM:1": {"type": "sense", "sense": "weak"},
+        "O:p03:TERM:6": {"type": "background"},
+    },
+}
 TERMS_READING: Json = {
     "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
     "units": [
@@ -8308,6 +8359,63 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             },
             lexicon_put(DROPPING, {"supervenience": "technical", "caf\u00e9": "rare"}, "b1"),
         ),
+        ("lexicon", "put-senses"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": SENSES_LEXICON,
+                "entries": {
+                    "register": {"cause": "technical"},
+                    "sense": {
+                        "cause": ["efficient", "final"],
+                        "supervenience": ["global", "local", "strong"],
+                    },
+                },
+                "reader": "b1",
+            },
+            lexicon_put(
+                SENSES_LEXICON,
+                {"cause": "technical"},
+                "b1",
+                senses={
+                    "cause": ["efficient", "final"],
+                    "supervenience": ["global", "local", "strong"],
+                },
+            ),
+        ),
+        ("lexicon", "put-senses-of-a-word-that-is-no-term"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": SENSES_LEXICON,
+                "entries": {"sense": {"smith": ["early", "late"]}},
+                "reader": "b1",
+            },
+            rejected(
+                "not-a-term",
+                'The field "entries.sense" has the word "smith", and this word does not have the '
+                'register "technical". Only a technical term has senses: give the register in '
+                'the field "register" of the same request.',
+            ),
+        ),
+        ("lexicon", "put-one-sense"): (
+            {
+                "schema": SCHEMA,
+                "op": "put",
+                "lexicon": SENSES_LEXICON,
+                "entries": {"sense": {"premise": ["given"]}},
+                "reader": "b1",
+            },
+            rejected(
+                "bad-request",
+                'The field "entries.sense.premise" must name two senses or more, each one time: '
+                "a word with one sense has no senses in the lexicon.",
+            ),
+        ),
+        ("lexicon", "get-senses"): (
+            {"schema": SCHEMA, "op": "get", "lexicon": SENSES_LEXICON},
+            lexicon_get(SENSES_LEXICON),
+        ),
         ("lexicon", "put-the-first-decision"): (
             {
                 "schema": SCHEMA,
@@ -8385,7 +8493,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "entries" must give one decision at least: a register for a word in '
-                '"register", or a member for a class in "cls".',
+                '"register", a member for a class in "cls", or the senses of a term in "sense".',
             ),
         ),
         ("lexicon", "put-with-no-reader"): (
@@ -9626,6 +9734,54 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'or "kind".',
             ),
         ),
+        ("reading_put", "senses-of-a-term"): (
+            reading_request(TERMS_DRAFT, SENSES_LEXICON, SENSES_READING),
+            reading_put(TERMS_DRAFT, SENSES_LEXICON, SENSES_READING),
+        ),
+        ("reading_put", "sense-that-the-term-does-not-have"): (
+            reading_request(
+                TERMS_DRAFT,
+                SENSES_LEXICON,
+                SENSES_READING
+                | {
+                    "answers": {
+                        "O:p01:TERM:0": {
+                            "type": "sense",
+                            "sense": "global",
+                            "alts": [{"type": "sense", "sense": "local", "status": "live"}],
+                        },
+                        "O:p03:TERM:6": {"type": "sense", "sense": "strong"},
+                    }
+                },
+            ),
+            reading_put(
+                TERMS_DRAFT,
+                SENSES_LEXICON,
+                SENSES_READING
+                | {
+                    "answers": {
+                        "O:p01:TERM:0": {
+                            "type": "sense",
+                            "sense": "global",
+                            "alts": [{"type": "sense", "sense": "local", "status": "live"}],
+                        },
+                        "O:p03:TERM:6": {"type": "sense", "sense": "strong"},
+                    }
+                },
+            ),
+        ),
+        ("reading_put", "sense-that-is-no-id"): (
+            reading_request(
+                TERMS_DRAFT,
+                SENSES_LEXICON,
+                {"reader": B1, "answers": {"O:p01:TERM:0": {"type": "sense", "sense": "Strong"}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:TERM:0.sense" must be the id of a sense: lower-case '
+                'letters, digits and hyphens, with a letter first, such as "sense-1".',
+            ),
+        ),
         ("reading_put", "technical-terms"): (
             reading_request(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING),
             reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING),
@@ -9650,7 +9806,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
             rejected(
                 "bad-request",
-                'The field "answers.O:p01:TERM:0.type" must be "defined" or "background".',
+                'The field "answers.O:p01:TERM:0.type" must be "defined", "background" or "sense".',
             ),
         ),
         ("report", "technical-terms"): (
@@ -10214,6 +10370,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("obligations", "terms-only"): (
             obligations_request(TERMS_DRAFT, TERMS_LEXICON, kinds=["TERM"], paras=["p03"]),
             obligations(TERMS_DRAFT, TERMS_LEXICON, kinds=["TERM"], paras=["p03"]),
+        ),
+        ("obligations", "senses-of-a-term"): (
+            obligations_request(TERMS_DRAFT, SENSES_LEXICON, kinds=["TERM"]),
+            obligations(TERMS_DRAFT, SENSES_LEXICON, kinds=["TERM"]),
         ),
         ("obligations", "denials"): (
             obligations_request(DENIALS_DRAFT, STARTING),

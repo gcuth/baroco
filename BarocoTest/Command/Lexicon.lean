@@ -65,6 +65,8 @@ def code (response : Json) : Option String :=
 #guard field (respond [("op", "get")]) "drops" =
   some "[{\"cls\":\"stock\",\"member\":\"robust\"}]"
 #guard field (respond [("op", "get")]) "op" = some "\"get\""
+-- The lexicon of the tests gives no senses to a word.
+#guard field (respond [("op", "get")]) "sense" = some "{}"
 -- The triggers of the lexicon, by kind and by form.
 #guard field (respond [("op", "get")]) "triggers" =
   some ("{\"CONN\":{\"only if\":{\"types\":[\"condition\"]}}," ++
@@ -258,7 +260,7 @@ def withoutLocal (fields : List (String × Json)) : Json :=
 #guard code (respond (decisions [])) = some "bad-request"
 #guard ((respond (decisions [])).getObjVal? "error" >>= (·.getObjValAs? String "message")).toOption =
   some ("The field \"entries\" must give one decision at least: a register for a word in " ++
-        "\"register\", or a member for a class in \"cls\".")
+        "\"register\", a member for a class in \"cls\", or the senses of a term in \"sense\".")
 #guard code (respond (decisions [("Hume", "proper")])) = some "bad-request"
 #guard code (respond (decisions [("hume", "name")])) = some "bad-request"
 #guard code (respond (decisions [("hume", "proper")] "Reader 1")) = some "bad-request"
@@ -353,5 +355,54 @@ def localField (response : Json) (name : String) : Option String :=
     [("common", Json.arr #[1])])) = some "bad-request"
 #guard code (respond ((audited "We read Zeno." common).filter (·.1 != "source") ++
     [("source", ("Another text." : Json))])) = some "bad-blocks"
+
+/-! ## The senses of a term -/
+
+/-- The fields of a request that records the senses `senses` of words for the reader `b1`,
+with the registers `registers`. -/
+def sensing (senses : List (String × List String)) (registers : List (String × String) := []) :
+    List (String × Json) :=
+  let entries : List (String × Json) :=
+    [("sense", Json.mkObj (senses.map fun (word, ids) =>
+       (word, Json.arr (ids.map Json.str).toArray)))] ++
+    (if registers.isEmpty then [] else
+      [("register", Json.mkObj (registers.map fun (word, register) => (word, (register : Json))))])
+  [("op", "put"), ("reader", "b1"), ("entries", Json.mkObj entries)]
+
+-- A reader gives the senses of a technical term: the new local document has them.
+#guard localField (respond (sensing [("supervenience", ["strong", "weak"])])) "sense" =
+  some "{\"supervenience\":[\"strong\",\"weak\"]}"
+#guard field (respond (sensing [("supervenience", ["strong", "weak"])])) "decisions" =
+  some "[{\"reader\":\"b1\",\"senses\":[\"strong\",\"weak\"],\"word\":\"supervenience\"}]"
+#guard lines (respond (sensing [("supervenience", ["strong", "weak"])])) =
+  ["Recorded 1 decision of the reader b1 in the local lexicon.",
+   "supervenience: senses strong, weak"]
+-- A request can give the register and the senses of a word.
+#guard localField (respond (sensing [("cause", ["efficient", "final"])] [("cause", "technical")]))
+    "sense" = some "{\"cause\":[\"efficient\",\"final\"]}"
+#guard lines (respond (sensing [("cause", ["efficient", "final"])] [("cause", "technical")])) =
+  ["Recorded 2 decisions of the reader b1 in the local lexicon.",
+   "cause: technical",
+   "cause: senses efficient, final"]
+-- Only a technical term has senses.
+#guard code (respond (sensing [("kant", ["early", "late"])])) = some "not-a-term"
+#guard ((respond (sensing [("cause", ["efficient", "final"])])).getObjVal? "error" >>=
+    (·.getObjValAs? String "message")).toOption =
+  some ("The field \"entries.sense\" has the word \"cause\", and this word does not have the " ++
+        "register \"technical\". Only a technical term has senses: give the register in the " ++
+        "field \"register\" of the same request.")
+#guard code (respond (sensing [("supervenience", ["strong"])])) = some "bad-request"
+-- The merged lexicon of a request with senses shows them.
+#guard lines (respond [("op", "get"), ("lexicon", lexicon.setObjVal! "local"
+    (((lexicon.getObjVal? "local").toOption.getD .null).setObjVal! "sense"
+      (Json.mkObj [("supervenience", Json.arr #["strong", "weak"])])))]) =
+  ["The lexicon has 3 classes, 2 registers and 1 drop.",
+   "hype: 1 member",
+   "stock: 3 members",
+   "term: 1 member",
+   "Registers: kant (plain), supervenience (technical).",
+   "Senses: supervenience (strong, weak).",
+   "Drops: robust from stock.",
+   "Triggers: REF 2, CONN 1."]
 
 end BarocoTest.Command.Lexicon

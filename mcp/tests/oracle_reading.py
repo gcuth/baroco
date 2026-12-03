@@ -9,9 +9,10 @@ about tokens, sentences or triggers.
 The rules: the merge of the sections of a call into a stored reading by id;
 the checks of the form of a reading (`READ-WF-*`); units that overlap
 (`READ-COVER`); the discharge of the obligations (`OBL-ANTE`, `OBL-ORDER`,
-`OBL-UNKNOWN`, and the state of each obligation); and the part of a stored reading that is
-current for a text; and the findings of a stored reading for a report (tier T2),
-which ask for the paragraphs that the reading reads only.
+`OBL-SENSE`, `OBL-UNKNOWN`, and the state of each obligation); and the part
+of a stored reading that is current for a text; and the findings of a stored
+reading for a report (tier T2), which ask for the paragraphs that the reading
+reads only.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -530,6 +531,40 @@ def order_faults(obligations: Sequence[Json], reading: Json) -> list[Fault]:
     return found
 
 
+def sense_faults(obligations: Sequence[Json], reading: Json) -> list[Fault]:
+    """Return the faults of `OBL-SENSE`: a sense that the term of the obligation does not have.
+
+    An answer to an obligation of the kind `TERM`, and each alternative of
+    it, can name a sense that the lexicon gives to the term.
+    """
+    found: list[Fault] = []
+    for item in obligations:
+        answer = reading["answers"].get(item["id"])
+        if answer is None or item["kind"] != "TERM":
+            continue
+        senses: list[str] = item.get("senses", [])
+        named = unique([body["sense"] for body in bodies(answer) if body["type"] == "sense"])
+        listed = (
+            f"The senses of the term are: {', '.join(senses)}."
+            if senses
+            else "The lexicon gives no senses to this term."
+        )
+        found += [
+            Fault(
+                "OBL-SENSE",
+                "error",
+                (item["para"], item["span"][0], item["span"][1]),
+                f'The sense "{sense}" of this answer is no sense of the term "{item["term"]}". '
+                + listed,
+                {"obligation": item["id"], "sense": sense, "senses": senses},
+                "Give a sense of the term, or an answer of the type defined or background.",
+            )
+            for sense in named
+            if sense not in senses
+        ]
+    return found
+
+
 def unknown_faults(text: Text, obligations: Sequence[Json], reading: Json) -> list[Fault]:
     """Return the faults of `OBL-UNKNOWN`: an answer to no obligation of the document."""
     known = {item["id"] for item in obligations if item["kind"] != "UNIT"}
@@ -705,8 +740,8 @@ def reading_faults(
 
     A reading that is not well-formed has the faults of its form only. A
     well-formed reading has those of the units that overlap, of the gaps, of
-    the open obligations, of the antecedents, of the orders and of the answers
-    to no obligation.
+    the open obligations, of the antecedents, of the orders, of the senses and
+    of the answers to no obligation.
     """
     form = form_faults(text, reading)
     if form:
@@ -717,6 +752,7 @@ def reading_faults(
         + open_faults(obligations, by_syntax, reading)
         + ante_faults(text, obligations, reading)
         + order_faults(obligations, reading)
+        + sense_faults(obligations, reading)
         + unknown_faults(text, obligations, reading)
     )
 

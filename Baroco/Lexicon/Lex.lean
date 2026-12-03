@@ -27,6 +27,10 @@ lists the drops.
 The lexicon also gives a register to a word: `technical`, `proper`, `rare` or
 `plain`. A document can name the reader who decided a register.
 
+A text can use a technical term in more than one sense. The lexicon then
+names the senses of the word, each with an id: a decision about one document,
+as a register is.
+
 The lexicon holds the triggers too: the forms that raise an obligation
 (`Baroco.Lexicon.Trigger`).
 -/
@@ -88,6 +92,9 @@ structure Lexicon where
   /-- Who decided the register of a word: the name of a reader, for each word whose decision
   has a name. -/
   decided : List (String × String) := []
+  /-- The senses of each word that the text uses in more than one sense: the id of each
+  sense. A word is the key of a form. -/
+  senses : List (String × List String) := []
   /-- Who added a member to a class: the class, the member and the name of the reader, for
   each member that a reader added. -/
   added : List (String × Member × String) := []
@@ -149,6 +156,10 @@ private def addClass (classes : List (String × List Member)) (name : String)
 def registerOf (lexicon : Lexicon) (form : String) : Option Register :=
   lexicon.register.lookup (Source.formKey form)
 
+/-- The ids of the senses of a word, compared by its key. A word with one sense has none. -/
+def sensesOf (lexicon : Lexicon) (form : String) : List String :=
+  (lexicon.senses.lookup (Source.formKey form)).getD []
+
 /-- Is the word a declared term: has it the register `technical`? -/
 def isTerm (lexicon : Lexicon) (form : String) : Bool :=
   lexicon.registerOf form == some .technical
@@ -170,7 +181,8 @@ The lexicon with the content of both.
 The later lexicon `addition` adds classes and members, replaces the register
 of a word, and adds drops. A dropped member is in no class of the result, also
 when the later lexicon adds it again. With the register of a word, the later
-lexicon also replaces who decided it. The readers who added members are those
+lexicon also replaces who decided it. The later lexicon replaces the senses of
+a word too. The readers who added members are those
 of both, with those of the later lexicon first. The later lexicon replaces a
 trigger of the same kind with the same forms, and its other triggers come
 after those of the earlier lexicon.
@@ -185,6 +197,8 @@ def merge (lexicon addition : Lexicon) : Lexicon :=
     drops
     decided := addition.decided ++
       lexicon.decided.filter fun (form, _) => !addition.register.any (·.1 == form)
+    senses := addition.senses ++
+      lexicon.senses.filter fun (form, _) => !addition.senses.any (·.1 == form)
     added := addition.added ++ lexicon.added
     triggers :=
       (lexicon.triggers.filter fun trigger => !addition.triggers.any fun later =>

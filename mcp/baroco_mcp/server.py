@@ -424,13 +424,15 @@ def lexicon_tools(context: Context) -> list[Tool]:
 
         Args:
             op: The operation. `get` gives each class with its members, the register of
-                each word that has one, and the members that a document drops. `audit`
+                each word that has one, the senses of each term that has them, and the
+                members that a document drops. `audit`
                 lists the words of a document that are not in the list of common words
                 and have no register: each of them needs a register. With syntax
                 annotations, it also lists the verbs with no decision on the class
                 `animate` and the nouns that look like nominalisations with no decision
                 on the class `nominal`. `put` records the decisions of a reader in the
-                local lexicon of the workspace: registers, and members of classes.
+                local lexicon of the workspace: registers, members of classes, and the
+                senses of technical terms.
             cls: With `get`: the name of one class, for example `stock`. The result then
                 has this class only, and its text lists the members.
             doc: With `audit`: the handle of a version of a document, for example
@@ -442,6 +444,10 @@ def lexicon_tools(context: Context) -> list[Tool]:
                 `plain`. The field `cls` adds members to classes, for example
                 `{"cls": {"animate": ["argue"], "nominal": ["payment"]}}`: a member is a
                 word in lower case, or a lemma and a part of speech such as `lead/VERB`.
+                The field `sense` gives the senses of a technical term that the text
+                uses in more than one sense, for example
+                `{"sense": {"cause": ["efficient", "final"]}}`: each use of the term
+                then has a question for its sense.
             reader: With `put`: the name of the reader who decided, for example `b1` or
                 `owner`.
 

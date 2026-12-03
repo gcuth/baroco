@@ -107,7 +107,7 @@ def readingPut : Wire.Handler := fun request => do
   let formErrors := Read.validate document.blocks merged
   let errors := if formErrors.isEmpty then
       overlapFindings merged ++ anteFindings doc merged obligations ++
-        orderFindings merged obligations
+        orderFindings merged obligations ++ senseFindings merged obligations
     else formErrors
   if !errors.isEmpty then
     let (found, lines) := Wire.rejectedFindings document.blocks errors

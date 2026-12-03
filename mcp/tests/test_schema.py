@@ -410,6 +410,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "reading_put",
+        expected("reading_put", "senses-of-a-term"),
+        "record-with-a-sense-and-a-unit",
+        lambda r: r["reading"]["answers"]["O:p03:TERM:1"].update(unit="u1"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "senses-of-a-term"),
+        "record-with-a-sense-of-no-name",
+        lambda r: r["reading"]["answers"]["O:p03:TERM:1"].pop("sense"),
+    ),
+    (
+        "reading_put",
         expected("reading_put", "technical-terms"),
         "record-with-a-term-defined-by-no-unit",
         lambda r: r["reading"]["answers"]["O:p01:TERM:0"].pop("unit"),
@@ -539,6 +551,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").update(
             source="trigger", trigger="every"
         ),
+    ),
+    (
+        "lexicon",
+        expected("lexicon", "get-senses"),
+        "merged-lexicon-with-no-senses",
+        lambda r: r.pop("sense"),
+    ),
+    (
+        "lexicon",
+        expected("lexicon", "put-senses"),
+        "decision-with-one-sense",
+        lambda r: r["decisions"][1].update(senses=["efficient"]),
+    ),
+    (
+        "lexicon",
+        expected("lexicon", "put-senses"),
+        "decision-with-senses-and-a-register",
+        lambda r: r["decisions"][1].update(register="technical"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "senses-of-a-term"),
+        "term-with-one-sense",
+        lambda r: r["obligations"][0].update(senses=["strong"]),
+    ),
+    (
+        "obligations",
+        expected("obligations", "senses-of-a-term"),
+        "term-with-a-sense-that-is-no-id",
+        lambda r: r["obligations"][0].update(senses=["strong", "Weak"]),
+    ),
+    (
+        "obligations",
+        expected("obligations", "technical-terms"),
+        "unit-with-senses",
+        lambda r: r["obligations"][0].update(senses=["strong", "weak"]),
     ),
     (
         "obligations",

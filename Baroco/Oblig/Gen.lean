@@ -53,7 +53,9 @@ term. The first use of each term in the document raises an obligation of the
 kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
 annotation in force and the lemma has the register, so two forms of one lemma
 are one term. If not, it is the form of the word. This kind is the one kind
-whose obligations depend on the paragraphs before them.
+whose obligations depend on the paragraphs before them. If the lexicon gives
+senses to a term, the text uses the term in more than one sense: each use of
+the term then raises an obligation, and its question names the senses.
 
 A narrow trigger raises an obligation only where the row of its first word
 has one of its parts of speech. Each other place of a narrow trigger is a
@@ -101,7 +103,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
     match origin with
     | .clause =>
       s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
-    | .sentence | .subject | .trigger _ | .term _ =>
+    | .sentence | .subject | .trigger _ | .term .. =>
       "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
@@ -117,10 +119,16 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .quant =>
     match origin with
     | .subject => s!"How many \"{quote}\" does the clause speak of?"
-    | .sentence | .clause | .trigger _ | .term _ =>
+    | .sentence | .clause | .trigger _ | .term .. =>
       s!"How many does \"{quote}\" say, and of which things?"
   | .negc => s!"Was the claim that the text denies with {quote} put forward, and where?"
-  | .term => s!"In which sense does the text use the term \"{quote}\"?"
+  | .term =>
+    match origin.senses.reverse with
+    | [] => s!"In which sense does the text use the term \"{quote}\"?"
+    | last :: before =>
+      let named := if before.isEmpty then last
+        else s!"{", ".intercalate before.reverse} or {last}"
+      s!"In which sense does the text use the term \"{quote}\": {named}?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
@@ -236,15 +244,19 @@ private def termOf (lexicon : Lexicon) (para : Para) (word : Word) : Option Stri
   | none => if lexicon.isTerm word.form then some word.key else none
 
 /-- The obligations of the kind `TERM` of a paragraph: the first use of each technical term
-that is not among the terms `known`, which the paragraphs before this one use. The result
-has the terms that the document uses to the end of this paragraph. -/
+that is not among the terms `known`, which the paragraphs before this one use, and each use
+of a term that has senses in the lexicon. The result has the terms that the document uses to
+the end of this paragraph. -/
 private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
     List Obligation × List String :=
   para.words.foldl (init := ([], known)) fun (found, seen) word =>
     match termOf lexicon para word with
     | some key =>
-      if seen.contains key then (found, seen)
-      else (found ++ [raise para .term (.term key) ⟨word.index, word.index + 1⟩], seen ++ [key])
+      let senses := lexicon.sensesOf key
+      if seen.contains key && senses.isEmpty then (found, seen)
+      else
+        (found ++ [raise para .term (.term key senses) ⟨word.index, word.index + 1⟩],
+         if seen.contains key then seen else seen ++ [key])
     | none => (found, seen)
 
 /-- The obligations and the silent places that the triggers of a kind raise in a

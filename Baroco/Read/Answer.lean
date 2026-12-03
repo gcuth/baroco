@@ -32,7 +32,8 @@ kind. This module has the forms.
 * `NEGC`: the unit that puts forward the claim that the text denies, if a
   unit of the text does.
 * `TERM`: the unit that defines the term; or the term is background, which
-  means that the text takes it as known.
+  means that the text takes it as known; or one of the senses that the
+  lexicon gives to the term.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -296,6 +297,8 @@ inductive Body where
   | defined (unit : String)
   /-- `TERM`: the text takes the term as known, and no unit of the text defines it. -/
   | background
+  /-- `TERM`: one of the senses that the lexicon gives to the term, by its id. -/
+  | sense (id : String)
   deriving DecidableEq, Repr
 
 /-- The kind of obligation that a body answers. -/
@@ -311,7 +314,7 @@ def Body.kind : Body → Kind
   | .modality _ => .modal
   | .quantity .. => .quant
   | .denial _ => .negc
-  | .defined _ | .background => .term
+  | .defined _ | .background | .sense _ => .term
 
 /-- The units that a side of a relation names. -/
 private def unitOf : Target → List String
@@ -337,7 +340,7 @@ def units : Body → List String
   | .denial claim => claim.toList
   | .defined unit => [unit]
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
-  | .modality _ | .quantity .. | .background => []
+  | .modality _ | .quantity .. | .background | .sense _ => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -353,7 +356,7 @@ def places : Body → List Place
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
-  | .defined _ | .background => []
+  | .defined _ | .background | .sense _ => []
 
 end Body
 

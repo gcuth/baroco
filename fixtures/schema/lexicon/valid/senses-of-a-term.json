@@ -1,0 +1,19 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "register": {
+    "cause": "technical",
+    "supervenience": "technical"
+  },
+  "sense": {
+    "cause": [
+      "efficient",
+      "final"
+    ],
+    "supervenience": [
+      "s1",
+      "s2",
+      "sense-3"
+    ]
+  }
+}

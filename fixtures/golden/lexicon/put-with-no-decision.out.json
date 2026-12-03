@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"entries\" must give one decision at least: a register for a word in \"register\", or a member for a class in \"cls\"."
+    "message": "The field \"entries\" must give one decision at least: a register for a word in \"register\", a member for a class in \"cls\", or the senses of a term in \"sense\"."
   }
 }

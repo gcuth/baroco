@@ -1,0 +1,17 @@
+{
+  "id": "O:p01:TERM:0",
+  "kind": "TERM",
+  "para": "p01",
+  "span": [
+    0,
+    1
+  ],
+  "question": "In which sense does the text use the term \"Supervenience\": strong or weak?",
+  "answer_type": "sense",
+  "source": "term",
+  "term": "supervenience",
+  "senses": [
+    "strong",
+    "weak"
+  ]
+}

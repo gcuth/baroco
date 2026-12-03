@@ -347,6 +347,8 @@ def ordering (id : String) (answer : Answer) : Reading :=
   "the sense that the unit u1 defines"
 #guard (Answer.given .background).summary blocks first (obligation .term 4 5) =
   "a background term"
+#guard (Answer.given (.sense "given")).summary blocks first (obligation .term 4 5) =
+  "the sense given"
 
 /-! ## The live alternatives of a reading -/
 

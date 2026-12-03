@@ -64,6 +64,22 @@
         "$ref": "urn:baroco:schema:common#/$defs/reader"
       }
     },
+    "sense": {
+      "description": "The senses of a word that the text uses in more than one sense: for the word, which is the key of a form, the ids of its senses. Only a word with the register `technical` raises a question for its senses. A later document replaces the senses that an earlier document gives to a word.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      }
+    },
     "drop": {
       "description": "For a class, the members that are not in the class any more. A later document removes a member only in this way, and each report lists the drops.",
       "type": "object",

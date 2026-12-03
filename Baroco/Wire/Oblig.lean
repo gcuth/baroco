@@ -11,7 +11,8 @@ the obligation: a sentence, a clause of a syntax annotation, the subject of
 such a clause, or a trigger of the lexicon. For a trigger, the field `trigger`
 has its text. An obligation of the kind `SCOPE` has the words of each of its
 scope-bearing items in the field `items`. An obligation of the kind `TERM` has
-the source `term`, and the key of its term in the field `term`.
+the source `term`, and the key of its term in the field `term`. If the
+lexicon gives senses to the term, the field `senses` has their ids.
 
 A response does not list the places where a narrow trigger raised nothing: a
 long text has many of them. It gives their number for each trigger.
@@ -36,7 +37,9 @@ def obligationJson (obligation : Obligation) : Json :=
     else []
   Json.mkObj <|
     fields ++ (obligation.origin.triggerText.map fun text => ("trigger", (text : Json))).toList ++
-      (obligation.origin.termKey.map fun key => ("term", (key : Json))).toList ++ items
+      (obligation.origin.termKey.map fun key => ("term", (key : Json))).toList ++
+      (if obligation.origin.senses.isEmpty then []
+       else [("senses", Json.arr (obligation.origin.senses.map Json.str).toArray)]) ++ items
 
 /-- One line of text for an obligation: its id, its words and its question. -/
 def obligationLine (obligation : Obligation) : String :=

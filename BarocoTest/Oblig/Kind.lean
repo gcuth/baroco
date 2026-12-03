@@ -89,6 +89,9 @@ def at_ (kind : Kind) (start stop : Nat) (origin : Origin := .sentence) : Obliga
 #guard [Origin.sentence, .clause, .subject, .trigger "so", .term "premise"].map (·.name) =
   ["sentence", "clause", "subject", "trigger", "term"]
 #guard (Origin.term "premise").termKey = some "premise" && (Origin.trigger "so").termKey = none
+-- A term has the ids of its senses, if the lexicon gives it senses.
+#guard (Origin.term "premise" ["given", "shown"]).senses = ["given", "shown"] &&
+  (Origin.term "premise").senses = [] && (Origin.trigger "so").senses = []
 -- Only an obligation of the kind `SCOPE` has items.
 #guard (at_ .conn 6 7).items = []
 #guard (Origin.trigger "it follows that").triggerText = some "it follows that" &&

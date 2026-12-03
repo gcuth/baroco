@@ -26,6 +26,7 @@ of the next sentence.
 The first use of a technical term in a document raises a `TERM`. The term of
 a word is the key of its lemma, if the paragraph has rows and the lexicon
 gives this key the register `technical`. If not, it is the key of the word.
+A term with senses in the lexicon raises a `TERM` at each use.
 """
 
 from collections.abc import Callable, Collection, Mapping, Sequence
@@ -123,6 +124,9 @@ NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and whe
 
 TERM_QUESTION = 'In which sense does the text use the term "{}"?'
 """The question of the first use of a technical term, with its word."""
+
+SENSES_QUESTION = 'In which sense does the text use the term "{}": {}?'
+"""The question of a use of a term with senses, with its word and the ids of the senses."""
 
 ANY_WORD = "*"
 """The form of a trigger that is any one word with a letter or a digit."""
@@ -382,26 +386,36 @@ def of_denials(
 
 
 def of_terms(
-    para: Para, technical: Collection[str], known: Sequence[str]
+    para: Para,
+    technical: Collection[str],
+    known: Sequence[str],
+    senses: Mapping[str, Sequence[str]] | None = None,
 ) -> tuple[list[Json], list[str]]:
     """Return the obligations of the kind `TERM` of a paragraph, and the terms used so far.
 
     `technical` has the words with the register `technical`, and `known` has
     the terms that the paragraphs before this one use. The first use of each
-    other term raises an obligation. The result has the terms that the
-    document uses to the end of this paragraph.
+    other term raises an obligation. `senses` has the ids of the senses of
+    each word that the lexicon gives senses to: each use of such a term
+    raises an obligation, and its question names the senses. The result has
+    the terms that the document uses to the end of this paragraph.
     """
     found: list[Json] = []
     seen = list(known)
     for number, form in enumerate(para.keys):
         lemma = para.lemmas[number] if para.lemmas is not None else None
         term = lemma if lemma in technical else form if form in technical else None
-        if term is None or term in seen:
+        own = list((senses or {}).get(term or "", []))
+        if term is None or (term in seen and not own):
             continue
-        seen.append(term)
+        if term not in seen:
+            seen.append(term)
         span = (number, number + 1)
-        question = TERM_QUESTION.format(para.quote(*span))
-        found.append(fields(para, "TERM", span, "term", question) | {"term": term})
+        quote = para.quote(*span)
+        named = " or ".join([", ".join(own[:-1]), own[-1]] if len(own) > 1 else own)
+        question = SENSES_QUESTION.format(quote, named) if own else TERM_QUESTION.format(quote)
+        more = {"term": term} | ({"senses": own} if own else {})
+        found.append(fields(para, "TERM", span, "term", question) | more)
     return found, seen
 
 

@@ -227,6 +227,17 @@
     },
     "O:p120:TERM:7": {
       "na": "other-sense"
+    },
+    "O:p02:TERM:9": {
+      "type": "sense",
+      "sense": "sense-2",
+      "alts": [
+        {
+          "type": "sense",
+          "sense": "strong",
+          "status": "live"
+        }
+      ]
     }
   },
   "gist": {

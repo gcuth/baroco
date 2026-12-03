@@ -229,6 +229,7 @@ def forms : List (String × String × Answer) :=
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
    ("O:p01:TERM:3", "{\"type\": \"defined\", \"unit\": \"u2\"}", .given (.defined "u2")),
    ("O:p01:TERM:3", "{\"type\": \"background\"}", .given .background),
+   ("O:p01:TERM:3", "{\"type\": \"sense\", \"sense\": \"sense-2\"}", .given (.sense "sense-2")),
    ("O:p01:TERM:3",
     "{\"type\": \"background\", \"alts\": [{\"type\": \"defined\", \"unit\": \"u2\", " ++
       "\"status\": \"live\"}]}",
@@ -337,8 +338,14 @@ def forms : List (String × String × Answer) :=
 
 -- The answer to a term has a type: the unit that defines the term, or `background`.
 #guard answerTo "O:p01:TERM:3" "{\"type\": \"common\"}" ==
-  .error ("bad-request: The field \"answers.O:p01:TERM:3.type\" must be \"defined\" or " ++
-          "\"background\".")
+  .error ("bad-request: The field \"answers.O:p01:TERM:3.type\" must be \"defined\", " ++
+          "\"background\" or \"sense\".")
+-- A sense has an id: lower-case letters, digits and hyphens, with a letter first.
+#guard answerTo "O:p01:TERM:3" "{\"type\": \"sense\", \"sense\": \"Sense 2\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:TERM:3.sense\" must be the id of a sense: " ++
+          "lower-case letters, digits and hyphens, with a letter first, such as \"sense-1\".")
+#guard (answerTo "O:p01:TERM:3" "{\"type\": \"sense\"}").toOption.isNone
+#guard (answerTo "O:p01:TERM:3" "{\"type\": \"sense\", \"sense\": \"2nd\"}").toOption.isNone
 #guard answerTo "O:p01:TERM:3" "{\"type\": \"defined\"}" ==
   .error "bad-request: The value at \"answers.O:p01:TERM:3\" has no field \"unit\"."
 #guard (answerTo "O:p01:TERM:3" "{\"type\": \"background\", \"unit\": \"u2\"}").toOption.isNone

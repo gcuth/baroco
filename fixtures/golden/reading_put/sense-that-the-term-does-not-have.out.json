@@ -1,0 +1,94 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "50cd0c216cb45230",
+      "check": "OBL-SENSE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Supervenience",
+      "message": "The sense \"global\" of this answer is no sense of the term \"supervenience\". The senses of the term are: strong, weak.",
+      "evidence": {
+        "obligation": "O:p01:TERM:0",
+        "sense": "global",
+        "senses": [
+          "strong",
+          "weak"
+        ]
+      },
+      "repairs": [
+        "Give a sense of the term, or an answer of the type defined or background."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5855e0188b6b6bea",
+      "check": "OBL-SENSE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Supervenience",
+      "message": "The sense \"local\" of this answer is no sense of the term \"supervenience\". The senses of the term are: strong, weak.",
+      "evidence": {
+        "obligation": "O:p01:TERM:0",
+        "sense": "local",
+        "senses": [
+          "strong",
+          "weak"
+        ]
+      },
+      "repairs": [
+        "Give a sense of the term, or an answer of the type defined or background."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1d808287ec1bf533",
+      "check": "OBL-SENSE",
+      "severity": "error",
+      "para": "p03",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "premise",
+      "message": "The sense \"strong\" of this answer is no sense of the term \"premise\". The lexicon gives no senses to this term.",
+      "evidence": {
+        "obligation": "O:p03:TERM:6",
+        "sense": "strong",
+        "senses": []
+      },
+      "repairs": [
+        "Give a sense of the term, or an answer of the type defined or background."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 3,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 3 errors. Correct the sections and send them again.\nOBL-SENSE error p01 [0, 1) \"Supervenience\": The sense \"global\" of this answer is no sense of the term \"supervenience\". The senses of the term are: strong, weak.\nOBL-SENSE error p01 [0, 1) \"Supervenience\": The sense \"local\" of this answer is no sense of the term \"supervenience\". The senses of the term are: strong, weak.\nOBL-SENSE error p03 [6, 7) \"premise\": The sense \"strong\" of this answer is no sense of the term \"premise\". The lexicon gives no senses to this term."
+}
