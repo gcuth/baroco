@@ -55,6 +55,8 @@ import Baroco.Source.Runs
 import Baroco.Source.Sentence
 import Baroco.Source.Token
 import Baroco.State.Profile
+import Baroco.State.RState
+import Baroco.State.Step
 import Baroco.Style.Citation
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative
