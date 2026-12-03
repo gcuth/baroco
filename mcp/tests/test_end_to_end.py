@@ -21,7 +21,7 @@ from mcp.types import (
 
 from baroco_mcp import procs, server, store
 from tests import oracle
-from tests.helpers import PENDING_TOOLS, settings
+from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -144,33 +144,6 @@ def test_each_protocol_text_names_sections_that_the_usage_text_has(name: str) ->
     named = {section for found in lists for section in re.findall(r"`([^`]+)`", found)}
     assert named
     assert named <= sections
-
-
-PROTOCOL_TOOLS = {
-    "read-blind": {"guide", "blind_packet", "words", "obligations", "reading_put"},
-    "annotate-syntax": {"guide", "doc_status", "words", "syntax_put"},
-    "triage": {
-        "guide",
-        "report",
-        "doc_status",
-        "finding_set",
-        "diff",
-        "reading_put",
-        "syntax_put",
-        "lexicon",
-        "blind_packet",
-    },
-    "revise": {
-        "guide",
-        "doc_revise",
-        "doc_status",
-        "report",
-        "syntax_put",
-        "intent_put",
-        "blind_packet",
-    },
-}
-"""The tools that each protocol text of the kit names."""
 
 
 def test_each_protocol_file_of_the_kit_has_its_tools() -> None:

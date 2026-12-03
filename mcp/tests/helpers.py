@@ -16,6 +16,32 @@ PENDING_TOOLS: frozenset[str] = frozenset()
 WORDS = 5000
 """The size of the draft of the performance conditions, in words."""
 
+PROTOCOL_TOOLS = {
+    "read-blind": {"guide", "blind_packet", "words", "obligations", "reading_put"},
+    "annotate-syntax": {"guide", "doc_status", "words", "syntax_put"},
+    "triage": {
+        "guide",
+        "report",
+        "doc_status",
+        "finding_set",
+        "diff",
+        "reading_put",
+        "syntax_put",
+        "lexicon",
+        "blind_packet",
+    },
+    "revise": {
+        "guide",
+        "doc_revise",
+        "doc_status",
+        "report",
+        "syntax_put",
+        "intent_put",
+        "blind_packet",
+    },
+}
+"""The tools that each protocol text of the kit names."""
+
 
 def settings(binary: Path, workspace: Path, lexicon: Path = LEXICON) -> server.Settings:
     """Return the settings of a server for a test."""

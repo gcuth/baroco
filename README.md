@@ -35,7 +35,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
-| `kit/` | the texts that `guide` serves: the usage text, and in `protocols/` the protocol text of each role |
+| `kit/` | the texts that `guide` serves (the usage text, and in `protocols/` the protocol text of each role), the subagent files in `agents/` and the skill in `skill/` |
 | `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
@@ -167,6 +167,38 @@ To register the server with a client, give the client this command and, if neces
 ```
 
 A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading`, `readings` and `intent` as structured content: these eight fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+
+## Agent kit
+
+`kit/` has what a session needs to work with the server: the texts that `guide` serves, two subagent files for Claude Code, and a skill.
+
+| File | It is | Copy it to |
+|---|---|---|
+| `kit/agents/blind-reader.md` | the subagent `baroco-blind-reader`: a new agent that reads a document with the handle and nothing else | `.claude/agents/` |
+| `kit/agents/syntax-reader.md` | the subagent `baroco-syntax-reader`: gives the syntax annotation of each paragraph | `.claude/agents/` |
+| `kit/skill/SKILL.md` | the skill `baroco`: when to use each tier, the order of the calls, the independence rule and the order of the decisions | `.claude/skills/baroco/SKILL.md` |
+
+```sh
+mkdir -p .claude/agents .claude/skills/baroco
+cp /path/to/baroco/kit/agents/*.md .claude/agents/
+cp /path/to/baroco/kit/skill/SKILL.md .claude/skills/baroco/SKILL.md
+```
+
+The directories are those of the project in which you write. The same directories in your home directory make the kit available in each project.
+
+- The files name each tool as Claude Code names a tool of an MCP server with the name `baroco`, for example `mcp__baroco__blind_packet`. So register the server with this name, as the section "MCP server" shows.
+- The field `tools` of a subagent file is the list of the tools that the subagent has. The blind reader has `guide`, `blind_packet`, `words`, `obligations` and `reading_put`, and the syntax reader has `guide`, `doc_status`, `words` and `syntax_put`. These are the tools that the protocol text of the role names. A subagent of the kit has no tool of Claude Code, so it can open no file.
+- The field `omitClaudeMd: true` starts a subagent without the instruction files of the user and of the project. The instructions of an author are no part of what a blind reader gets.
+- The field names are those of the documents of Claude Code on 2026-12-03 (`code.claude.com/docs/en/sub-agents` and `code.claude.com/docs/en/skills`). Claude Code ignores a field that it does not know, and it reports no error. So `mcp/tests/test_kit.py` has the list of the known fields, and a file of the kit has no other field.
+- In a client with no subagent files, the drafting session starts a new agent and gives it the handle of the document and the name of its protocol topic, and nothing else.
+
+The kit cannot make sure of the independence of a reader:
+
+- The server does not see what a caller tells a subagent. The record of a reader says `fresh` because the caller of `blind_packet` got a packet and nothing else from the server. The subagent file tells a blind reader to stop if its caller says more than the handle and the paragraph ids.
+- The documents of Claude Code say that a subagent gets some details of its environment, such as the working directory, and the git status of the project. They do not say that `omitClaudeMd` removes them, and they name the setting `includeGitInstructions` for the git status. If the name of a directory, the name of a branch or a commit message says what the text is to say, a blind reader can see it.
+- Two readers that are one model have the same habits, so their agreement is no proof that the text is clear to a person.
+
+Claude Code saves a text result of more than 50,000 characters to a file, and a subagent of the kit cannot open a file. So the packet of a blind reader has about 500 words of the text, and a subagent asks `guide` for one section of the usage text. A test keeps each of these texts below 40,000 characters.
 
 ## Markdown
 

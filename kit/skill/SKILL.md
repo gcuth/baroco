@@ -1,0 +1,57 @@
+---
+name: baroco
+description: Checks a draft of argumentative prose with the tools of the baroco MCP server. The checks are style rules on the words, style rules on the syntax, and a comparison of what the author wants to say with what a blind reader takes the text to say. Use it when the user wants to check, to review or to revise an essay, a paper or an argument, or when the user names baroco.
+---
+
+# Check a draft with baroco
+
+baroco is a checker for argumentative prose. Its MCP server keeps a document in versions. Each check reads layers of a version: the words, the syntax and the readings. A person or an agent gives each layer after the words. This skill says which checks to use, in which order, and who can give each layer.
+
+## When to use each tier
+
+| Tier | It shows | It needs | Use it |
+|---|---|---|---|
+| T0 | faults of style that the words show | the text | for each draft, and after each change |
+| T1 | faults of style in the structure of the sentences | a syntax annotation of each paragraph, from a syntax reader | when the wording of a section is stable |
+| T2 | what the text says to a reader who does not know what the author wants to say | an intent sheet from you, and a reading from a blind reader | before the text goes to a person, for each section whose argument must be clear |
+
+The later tiers are not in this build. A tier does not need the tier before it: tier T2 runs with no syntax annotation.
+
+## The order of the calls
+
+1. `doc_open` with the text of the draft, or with the path of its file. The result has the handle of the document and the findings of tier T0. Give the handle to each later call.
+2. Decide about each finding, as the topic `triage` of `guide` says. `finding_set` records a decision.
+3. After a change of the text, `doc_revise` with the handle and the whole revised text, as the topic `revise` says. The result has the handle of the next version. A paragraph with the same words keeps its layers.
+4. For tier T1, start the subagent `baroco-syntax-reader` with the handle and the name of a reader, such as `s1`. Its protocol is the topic `annotate-syntax`. Then call `style_check`.
+5. For tier T2:
+    1. Call `intent_put` with the thesis, the claims, and the referents that a reader can take in more than one way. Give the sheet before the blind reading, so that it says what you want to say and not what a reader found.
+    2. Start the subagent `baroco-blind-reader` with the handle, and with nothing else about the document. Its protocol is the topic `read-blind`.
+    3. Call `diff` with `intent` and the name of the blind reader, and call `report` for each finding.
+    4. Decide about each finding. Then revise the text, and start a new blind reader for the changed paragraphs.
+6. `doc_status` says at any time what is done, and which call is next.
+
+In a client with no subagent files, start a new agent in the same way: give it the handle and the name of its protocol topic, and nothing else.
+
+## The independence rule
+
+- You know what the text is to say, so you cannot be its blind reader. Your reading shows what you mean, and not what the words say.
+- A blind reader is a new agent that has the handle of the document and nothing else. Do not give it the intent sheet, a finding, a decision, an earlier version, the path of a file or a summary of the text.
+- Do not answer an obligation for a blind reader, and do not change its reading. If its reading is wrong, record this as a decision, and start a new blind reader if you need a correct reading.
+- After a revision, a new agent makes the blind reading of the changed paragraphs. The agent that revised the text does not make it.
+- A finding that rests only on a reading of your session has the flag `not-independent`. It is no sign of what the text says to another reader.
+- Two blind readers that are one model have the same habits. If they agree, the text is not always clear to a person. The report names the readers of each number.
+
+## The order of the decisions
+
+1. Start with the findings that have the flag `corroborated`: two blind readers found the same thing, each in its own reading.
+2. For each finding, read the words that the finding quotes.
+3. Decide whether the layer of a reader is wrong. If it is, set the status `reading-error`.
+4. If no layer is wrong, the text is at fault. Revise the text, or set the status `waived` and give the reason.
+
+Only the owner and the drafting session record a decision. A blind reader does not see a decision.
+
+## Where the details are
+
+- `guide` with no topic lists the topics and the sections of each topic.
+- The topic `usage` describes each tool, each check and each form. Ask for one section of it, for example `Findings` or `Intent sheet`.
+- The topics `read-blind`, `annotate-syntax`, `triage` and `revise` are the protocol texts of the roles.
