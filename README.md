@@ -799,7 +799,7 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 - The definition of a unit is its gloss: the glosses of the propositions that the unit expresses, or its words if it expresses no proposition of the map. Two units can define one term only if the lexicon gives senses to the term: each use of such a term has an obligation.
 - An obligation with no answer blocks the tier for its paragraph (the specification, section 8.3). The response names each such paragraph in `blocked`, with the number of its open obligations, and it has no finding at the words of such a paragraph. The states of the reader are those of the whole reading.
 - A finding rests on the reading. It rests on a syntax annotation too if the check read what only the annotation gives: an obligation that the document with no annotation does not raise, or the lemmas of the words of a definition.
-- A finding has its repairs from one table (`Baroco/State/Repairs.lean`), an id of the findings log, and the flag for the independence of its readers: two fresh readers whose readings give one finding at the same words corroborate each other. The profile is not in the key of a finding, so a decision about a finding stays when the profile changes.
+- A finding has its repairs from one table (`Baroco/State/Repairs.lean`): each finding of a check has the same repairs. The record of a finding has them, an item of the report ends with them, and the text of `check` gives the repairs of each check that has a listed finding, after the lines of the findings. A finding also has an id of the findings log, and the flag for the independence of its readers: two fresh readers whose readings give one finding at the same words corroborate each other. The profile is not in the key of a finding, so a decision about a finding stays when the profile changes.
 
 The response has the fields `reader`, `profile`, `tiers`, `checks` (the checks of the tiers, so that a response with no finding says what it covers), `scope` (the paragraphs that the reading reads), `blocked`, the first 30 findings in `findings`, their number in `findings_total`, and the new records of the findings log in `append`.
 
@@ -811,7 +811,12 @@ Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, ...
 Found: 2 findings.
 F-0001 READ-TERM-CIRC error p01 [0, 7) "A cause is what produces an effect": The definitions of the terms "cause" and "effect" form a circle: the definition of each term uses another term of the circle. Readers: b1.
 F-0002 READ-TERM-LATE warn p01 [6, 7) "effect": The text uses the term "effect" here, and it defines the term later, in the unit d2: p01 [8, 15) "An effect is what a cause produces". Readers: b1.
+Repairs:
+- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.
+- READ-TERM-CIRC: Define one of the terms with words that the reader knows before the definition.
 ```
+
+Each check has two golden cases with a finding at least, and two with none (`mcp/tests/test_coherence_fixtures.py`).
 
 A reading with a fault of its form has no part in the tier (`bad-reading`).
 

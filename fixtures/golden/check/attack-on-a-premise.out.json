@@ -1,0 +1,362 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "30d0583e71c32cb4",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\".",
+      "evidence": {
+        "term": "machine",
+        "unit": "d9"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "d7b3a714d6fb55d1",
+      "check": "READ-COMMIT-CLASH",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        12
+      ],
+      "quote": "For example, a clock follows rules",
+      "message": "The author is committed to R \"Each machine follows rules.\" and to its denial: the unit u1 asserts it, and the unit u2 denies it.",
+      "evidence": {
+        "prop": "R",
+        "asserts": "u1",
+        "denies": "u2"
+      },
+      "repairs": [
+        "Remove one of the two claims.",
+        "If the two claims use a word in two senses, name the senses."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "a46ea7a66a18dfb2",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        6,
+        12
+      ],
+      "quote": "Critics say that it is one",
+      "message": "The unit u7 states an objection to B \"Nobody made the mind.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u7",
+        "prop": "B"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "a6a97c8362f5359a",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here.",
+      "evidence": {
+        "obligation": "O:p02:PROM:16"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "bf1d86525bb77433",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "Nobody made the mind",
+      "message": "The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "B"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "dfae47f1df31aad9",
+      "check": "READ-PREM-LATE",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "Nobody made the mind",
+      "message": "The premise B \"Nobody made the mind.\" of the step s2 is first in the text here, after the unit u5 that draws the conclusion of the step: p01 [27, 38) \"So if the mind is a machine, it follows rules\".",
+      "evidence": {
+        "step": "s2",
+        "prop": "B"
+      },
+      "repairs": [
+        "State the premise before the conclusion.",
+        "Say at the conclusion that a reason comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "findings_total": 6,
+  "append": [
+    {
+      "key": "30d0583e71c32cb4",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\".",
+      "evidence": {
+        "term": "machine",
+        "unit": "d9"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "d7b3a714d6fb55d1",
+      "check": "READ-COMMIT-CLASH",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        12
+      ],
+      "quote": "For example, a clock follows rules",
+      "message": "The author is committed to R \"Each machine follows rules.\" and to its denial: the unit u1 asserts it, and the unit u2 denies it.",
+      "evidence": {
+        "prop": "R",
+        "asserts": "u1",
+        "denies": "u2"
+      },
+      "repairs": [
+        "Remove one of the two claims.",
+        "If the two claims use a word in two senses, name the senses."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "a46ea7a66a18dfb2",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        6,
+        12
+      ],
+      "quote": "Critics say that it is one",
+      "message": "The unit u7 states an objection to B \"Nobody made the mind.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u7",
+        "prop": "B"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "a6a97c8362f5359a",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here.",
+      "evidence": {
+        "obligation": "O:p02:PROM:16"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "bf1d86525bb77433",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "Nobody made the mind",
+      "message": "The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "B"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "dfae47f1df31aad9",
+      "check": "READ-PREM-LATE",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "Nobody made the mind",
+      "message": "The premise B \"Nobody made the mind.\" of the step s2 is first in the text here, after the unit u5 that draws the conclusion of the step: p01 [27, 38) \"So if the mind is a machine, it follows rules\".",
+      "evidence": {
+        "step": "s2",
+        "prop": "B"
+      },
+      "repairs": [
+        "State the premise before the conclusion.",
+        "Say at the conclusion that a reason comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 6 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-COMMIT-CLASH error p01 [5, 12) \"For example, a clock follows rules\": The author is committed to R \"Each machine follows rules.\" and to its denial: the unit u1 asserts it, and the unit u2 denies it. Readers: b1.\nF-0003 READ-OBJ-OPEN warn p02 [6, 12) \"Critics say that it is one\": The unit u7 states an objection to B \"Nobody made the mind.\", and the author gives no reply to it. Readers: b1.\nF-0004 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0005 READ-CLAIM-BARE warn p02 [31, 35) \"Nobody made the mind\": The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0006 READ-PREM-LATE note p02 [31, 35) \"Nobody made the mind\": The premise B \"Nobody made the mind.\" of the step s2 is first in the text here, after the unit u5 that draws the conclusion of the step: p01 [27, 38) \"So if the mind is a machine, it follows rules\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- READ-PREM-LATE: State the premise before the conclusion. Say at the conclusion that a reason comes later.\n- READ-OBJ-OPEN: Reply to the objection, or grant its point. If the text leaves the objection open, say so.\n- READ-COMMIT-CLASH: Remove one of the two claims. If the two claims use a word in two senses, name the senses."
+}

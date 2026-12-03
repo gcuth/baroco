@@ -418,9 +418,11 @@ The reading has units or answers for each paragraph.
 Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, ...
 Found: 1 finding.
 F-0001 READ-TERM-LATE warn p01 [1, 2) "machine": The text uses the term "machine" here, and it defines the term later, in the unit d9: p02 [22, 30) "A machine is a device that someone made". Readers: b1.
+Repairs:
+- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.
 ```
 
-The line `Checks` names the checks of the tier, so a result with no finding says what it covers. Each finding has its repairs in the structured content, and the flag for the independence of its readers. For each finding, read the words first. If the reading is wrong, correct it with `reading_put` or set `reading-error` with `finding_set`. If the text is at fault, revise it. If the readers of the text know a term, the owner adds it to the background of the profile.
+The line `Checks` names the checks of the tier, so a result with no finding says what it covers. The lines after `Repairs:` say what an author can do about a finding of each check that the result lists. Each finding has the flag for the independence of its readers. For each finding, read the words first. If the reading is wrong, correct it with `reading_put` or set `reading-error` with `finding_set`. If the text is at fault, revise it. If the readers of the text know a term, the owner adds it to the background of the profile.
 
 `report` has the findings of tier T3 too, for each reading of the version, and `doc_status` counts them. The two tools take the same argument `profile`, and the profile `specialist` without it. The section "Checks" of the report has the line `Tier T3: the profile specialist; the readings of b1.` and, if an open obligation blocks a paragraph, the line `Paragraphs that tier T3 does not read: b1 for p02 (1 open obligation).` A finding has one id in each tool, and a decision about it stays when the profile changes.
 

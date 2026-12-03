@@ -5659,8 +5659,22 @@ def check(  # noqa: PLR0913 - the fields of a request
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
         "append": new,
-        "text": "\n".join(lines + finding_lines(found, places)),
+        "text": "\n".join(lines + finding_lines(found, places) + repair_lines(found)),
     }
+
+
+def repair_lines(found: Sequence[Json]) -> list[str]:
+    """Return the lines of the repairs of the checks of tier T3 with a listed finding.
+
+    The lines are after the lines of the findings of a response of `check`:
+    one line for each check, in the order of the checks, with the repairs of
+    its table.
+    """
+    listed = {item["check"] for item in found[:FINDING_LIMIT]}
+    lines = [
+        f"- {name}: {' '.join(rstate.REPAIRS[name])}" for name in rstate.CHECKS if name in listed
+    ]
+    return ["Repairs:", *lines] if lines else []
 
 
 def readers_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
@@ -9512,6 +9526,73 @@ def dialectic_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+def second_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return a second case with a finding for the checks of tier T3 that have one case only.
+
+    The first reading is that of the draft with a trigger of each kind: the
+    reader finds nothing for the second back reference, no premise for the
+    connective, no side of the author for the first view, and no thesis. The
+    second reading is that of the draft for the state of a reader: a step has
+    a premise that the text states after its conclusion, the attack of the
+    critics is on a premise and has no reply, and a unit of the author denies
+    what another unit of the author asserts.
+    """
+    uptake_units = [
+        unit | {"endorse": "unclear"} if unit["id"] == "a1" else unit
+        for unit in UPTAKE_READING["units"]
+    ]
+    no_premise: Json = {"type": "inference", "from": [], "to": "a2", "mode": "deductive"}
+    uptake: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {
+                "units": uptake_units,
+                "answers": UPTAKE_READING["answers"]
+                | {"O:p01:CONN:14": no_premise, "O:p02:BACK:19": {"target": None}},
+                "gist": {"thesis": None, "supports": [], "unargued": ["c1"]},
+            },
+        )["reading"]
+    }
+    state_map: Json = STATE_COMPLETE["map"]
+    state_units = [
+        unit | {"force": "deny", "props": ["R"]} if unit["id"] == "u2" else unit
+        for unit in STATE_COMPLETE["units"]
+    ]
+    state: Json = {
+        "b1": reading_put(
+            STATE_DRAFT,
+            STATE_LEXICON,
+            STATE_COMPLETE
+            | {
+                "units": state_units,
+                "map": state_map
+                | {
+                    "steps": [
+                        step | {"prems": ["F", "B"]} if step["id"] == "s2" else step
+                        for step in state_map["steps"]
+                    ],
+                    "attacks": [
+                        {"id": "a1", "src": "o1", "tgt": "s4", "how": "undermine", "on": "B"}
+                    ],
+                },
+            },
+        )["reading"]
+    }
+    by_author = ASKED | {"reader": "a1"}
+    return {
+        ("check", "reading-that-finds-nothing"): (
+            readers_request(UPTAKE_DRAFT, STARTING, uptake, **by_author),
+            check(UPTAKE_DRAFT, STARTING, uptake, "a1", SCEPTIC),
+        ),
+        ("check", "attack-on-a-premise"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, state, **ASKED),
+            check(STATE_DRAFT, STATE_LEXICON, state, "b1", SCEPTIC),
+        ),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12284,6 +12365,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **inference_cases(),
         **supposition_cases(),
         **dialectic_cases(),
+        **second_cases(),
     } | map_cases(whole)
 
 

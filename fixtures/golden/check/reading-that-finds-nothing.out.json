@@ -1,0 +1,356 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "bc24e934cbbb7020",
+      "check": "READ-ATTR-UNCLEAR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "Smith argues that the mind is a machine",
+      "message": "The text gives a view of smith here, and the reader cannot tell if the author holds this view.",
+      "evidence": {
+        "unit": "a1"
+      },
+      "repairs": [
+        "Say if you hold the view, or reject it.",
+        "Mark where the view of the other holder ends."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "0c2da009edc3a4a5",
+      "check": "READ-MARK-NOINFER",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        17
+      ],
+      "quote": "it follows that",
+      "message": "The connective signals an inference to the unit a2, and the reader found no premise of it in the text.",
+      "evidence": {
+        "obligation": "O:p01:CONN:14"
+      },
+      "repairs": [
+        "State the premises of the inference.",
+        "If the word signals no inference here, use another word."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "d3a3d1c3099263b1",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here: the same argument.",
+      "evidence": {
+        "obligation": "O:p02:PROM:11"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "16fe5376b0f97f13",
+      "check": "READ-BACK-MISSING",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "above",
+      "message": "The words point back, and the reader found nothing before them that they point at.",
+      "evidence": {
+        "obligation": "O:p02:BACK:19"
+      },
+      "repairs": [
+        "Say before these words what they point at, or remove the back reference."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "c54a79d1736bb95d",
+      "check": "READ-QUEST-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The text asks a question here, and no unit answers it.",
+      "evidence": {
+        "obligation": "O:p02:QUEST:21"
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, say so, or remove the question."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "a8387c4f179d5d52",
+      "check": "READ-THESIS-NONE",
+      "severity": "warn",
+      "message": "The reader named no thesis of the text: the gist and the map of the reading have none.",
+      "evidence": {},
+      "repairs": [
+        "State the thesis of the text in one sentence."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "findings_total": 6,
+  "append": [
+    {
+      "key": "bc24e934cbbb7020",
+      "check": "READ-ATTR-UNCLEAR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "Smith argues that the mind is a machine",
+      "message": "The text gives a view of smith here, and the reader cannot tell if the author holds this view.",
+      "evidence": {
+        "unit": "a1"
+      },
+      "repairs": [
+        "Say if you hold the view, or reject it.",
+        "Mark where the view of the other holder ends."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "0c2da009edc3a4a5",
+      "check": "READ-MARK-NOINFER",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        17
+      ],
+      "quote": "it follows that",
+      "message": "The connective signals an inference to the unit a2, and the reader found no premise of it in the text.",
+      "evidence": {
+        "obligation": "O:p01:CONN:14"
+      },
+      "repairs": [
+        "State the premises of the inference.",
+        "If the word signals no inference here, use another word."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "d3a3d1c3099263b1",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here: the same argument.",
+      "evidence": {
+        "obligation": "O:p02:PROM:11"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "16fe5376b0f97f13",
+      "check": "READ-BACK-MISSING",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "above",
+      "message": "The words point back, and the reader found nothing before them that they point at.",
+      "evidence": {
+        "obligation": "O:p02:BACK:19"
+      },
+      "repairs": [
+        "Say before these words what they point at, or remove the back reference."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "c54a79d1736bb95d",
+      "check": "READ-QUEST-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The text asks a question here, and no unit answers it.",
+      "evidence": {
+        "obligation": "O:p02:QUEST:21"
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, say so, or remove the question."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "a8387c4f179d5d52",
+      "check": "READ-THESIS-NONE",
+      "severity": "warn",
+      "message": "The reader named no thesis of the text: the gist and the map of the reading have none.",
+      "evidence": {},
+      "repairs": [
+        "State the thesis of the text in one sentence."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 6 findings.\nF-0001 READ-ATTR-UNCLEAR warn p01 [0, 8) \"Smith argues that the mind is a machine\": The text gives a view of smith here, and the reader cannot tell if the author holds this view. Readers: a1. Flags: not-independent.\nF-0002 READ-MARK-NOINFER warn p01 [14, 17) \"it follows that\": The connective signals an inference to the unit a2, and the reader found no premise of it in the text. Readers: a1. Flags: not-independent.\nF-0003 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0004 READ-BACK-MISSING error p02 [19, 20) \"above\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent.\nF-0005 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent.\nF-0006 READ-THESIS-NONE warn: The reader named no thesis of the text: the gist and the map of the reading have none. Readers: a1. Flags: not-independent.\nRepairs:\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-BACK-MISSING: Say before these words what they point at, or remove the back reference.\n- READ-QUEST-OPEN: Answer the question in the text. If the text does not answer the question, say so, or remove the question.\n- READ-THESIS-NONE: State the thesis of the text in one sentence.\n- READ-MARK-NOINFER: State the premises of the inference. If the word signals no inference here, use another word.\n- READ-ATTR-UNCLEAR: Say if you hold the view, or reject it. Mark where the view of the other holder ends."
+}

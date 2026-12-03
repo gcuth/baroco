@@ -24,6 +24,10 @@ and it has no finding at the words of such a paragraph. The field `checks`
 names the checks of the tier, so that a response with no finding says what
 it covers.
 
+The text of a response has a line for each listed finding, and then the
+repairs of each check that has a finding among them (the specification,
+section 10.2). The record of each finding has its repairs too.
+
 A finding has its id from the findings log: the request holds the log, and
 the field `append` of the response holds the new records. It has the flag
 for the independence of its readers, as in the report of the version.
@@ -93,6 +97,10 @@ def check : Wire.Handler := fun request => do
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
     Wire.findingsLines blocks entries
+  let listed := (entries.take Wire.findingLimit).map (·.finding.check)
+  let repairLines := (checks.filter listed.contains).map fun check =>
+    s!"- {check}: {" ".intercalate (repairsOf check)}"
+  let lines := lines ++ (if repairLines.isEmpty then [] else "Repairs:" :: repairLines)
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
   pure <| Json.mkObj <|
