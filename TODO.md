@@ -307,6 +307,7 @@ Accept (§18): the M4 threshold; the background probe lists the technical terms 
 - [x] **M4.2a** (v0.88.0) Obligation kind `NEGC`: a negation before `but`, `rather`, `instead` or a dash.
 - [x] **M4.2b** (v0.89.0) Obligation kind `TERM`: a word that the local lexicon marks `technical`, at its first use.
 - [x] **M4.2c** (v0.90.0) Senses of a term: the lexicon names the senses of a technical term (§8.2: "at each use after the text distinguishes senses"); such a term raises a `TERM` at each use, and an answer names a sense id.
+- [x] **M4.2d** (v0.90.1) The request schema of `reading_put` permits the id of an obligation of each kind with an answer in the field `remove`: it had the kinds of milestone M3 only, and the executable takes each kind.
 - [ ] **M4.3** Map (`Arg/Map.lean`, §11.1): propositions, steps, attacks, thesis; `READ-WF-*` for L5; two-way grounding (§8.3).
 - [ ] **M4.4** Profiles (`profiles/*.json`, wire format): background terms, accepted grounds, bare claims.
 - [ ] **M4.5** Reader state (`State/RState.lean`, `State/Step.lean`): `RState`, `Ground`, `stepUnit`, `trace`; both total.

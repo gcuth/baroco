@@ -117,7 +117,7 @@
           },
           {
             "type": "string",
-            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):(REF|CONN|ATTR|STANCE|QUEST|PROM|BACK):(0|[1-9][0-9]*)$"
+            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):(REF|CONN|ATTR|STANCE|QUEST|PROM|BACK|SCOPE|MODAL|QUANT|NEGC|TERM):(0|[1-9][0-9]*)$"
           }
         ]
       }

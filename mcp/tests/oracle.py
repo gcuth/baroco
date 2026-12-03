@@ -9609,6 +9609,20 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reading_request(WORKED_DRAFT, STARTING, removing, stored=whole["reading"]),
             reading_put(WORKED_DRAFT, STARTING, removing, stored=whole["reading"]),
         ),
+        ("reading_put", "remove-answers-of-the-later-kinds"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["O:p01:SCOPE:6", "O:p01:QUANT:12"]},
+                stored=whole["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["O:p01:SCOPE:6", "O:p01:QUANT:12"]},
+                stored=whole["reading"],
+            ),
+        ),
         ("reading_put", "each-form-of-answer"): (
             reading_request(UPTAKE_DRAFT, STARTING, UPTAKE_READING),
             uptake,

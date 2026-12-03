@@ -836,6 +836,24 @@ def test_server_uses_the_schema_id_of_the_schema_files() -> None:
     assert SCHEMAS["common"]["$defs"]["schemaId"]["const"] == SCHEMA
 
 
+def test_a_call_can_remove_the_answer_to_an_obligation_of_each_kind() -> None:
+    """The field `remove` of `reading_put` takes each kind of obligation that has an answer.
+
+    The units of a reading answer the kind `UNIT`, so it has no answer to
+    remove. A new kind is in the list of kinds, and then it is here too.
+    """
+    kinds = [
+        kind for kind in SCHEMAS["common"]["$defs"]["obligationKind"]["enum"] if kind != "UNIT"
+    ]
+    removable = SCHEMAS["reading_put.request"]["properties"]["remove"]["items"]["anyOf"][1]
+    assert removable["pattern"] == (
+        f"^O:p(0[0-9]|[1-9][0-9]+):({'|'.join(kinds)}):(0|[1-9][0-9]*)$"
+    )
+    assert set(kinds) == {
+        name.split(":")[2] for name in SCHEMAS["reading"]["$defs"]["answers"]["patternProperties"]
+    }
+
+
 @pytest.mark.parametrize("name", sorted(SCHEMAS))
 def test_schema_is_valid(name: str) -> None:
     """A schema file is a valid schema of the 2020-12 dialect with the expected id."""
