@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:check.response",
+  "title": "Response of check",
+  "description": "The findings of the checks of some tiers on the reading of one reader, and the paragraphs that the checks did not read.",
+  "type": "object",
+  "required": [
+    "schema",
+    "reader",
+    "profile",
+    "tiers",
+    "checks",
+    "scope",
+    "blocked",
+    "findings",
+    "findings_total",
+    "append",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The reader whose reading the checks read."
+    },
+    "profile": {
+      "description": "The name of the profile.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "tiers": {
+      "description": "The tiers of the request, in the order of the tiers.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "T3"
+        ]
+      }
+    },
+    "checks": {
+      "description": "The checks of these tiers, so that a response with no finding says what it covers.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(READ|ARG|LOG)-[A-Z]+(-[A-Z]+)*$"
+      }
+    },
+    "scope": {
+      "description": "The paragraphs that the reading reads, in the order of the text: those in which it has a unit or an answer.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
+    },
+    "blocked": {
+      "description": "The paragraphs that the checks did not read, in the order of the text: a paragraph of the scope with an obligation that has no answer. The response has no finding at the words of such a paragraph.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "para",
+          "open"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "para": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          },
+          "open": {
+            "description": "The number of the obligations of the paragraph with no answer.",
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "findings": {
+      "$ref": "urn:baroco:schema:common#/$defs/findings",
+      "description": "The first 30 findings of the checks, in text order, each with its id and its decision from the findings log. Each finding rests on the reading of the reader, and it has the flag for the independence of its readers."
+    },
+    "findings_total": {
+      "$ref": "urn:baroco:schema:common#/$defs/count",
+      "description": "The number of all findings of the checks."
+    },
+    "append": {
+      "$ref": "urn:baroco:schema:common#/$defs/append"
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    }
+  }
+}

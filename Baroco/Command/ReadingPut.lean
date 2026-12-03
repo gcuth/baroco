@@ -126,18 +126,10 @@ def readingPut : Wire.Handler := fun request => do
   else
     let record := stamp stampOf merged
     let changed := before != some record
-    let scope := merged.scope
     let asked := inScope merged obligations
     let numbers := tally asked merged
     let unanswered := asked.filter fun obligation => stateOf merged obligation == .unanswered
-    let read := (document.blocks.filter fun block => scope.contains block.id).map (·.id.toString)
-    let withWords := (document.blocks.filter (!·.words.isEmpty)).length
-    let scopeLine :=
-      if read.isEmpty then "The reading has no unit and no answer."
-      else if read.length == withWords then "The reading has units or answers for each paragraph."
-      else
-        s!"The reading has units or answers for {read.length} of " ++
-        s!"{counted withWords "paragraph"}: {", ".intercalate read}."
+    let read := (readParas document.blocks merged).map (·.toString)
     let rest := unanswered.length - Wire.findingLimit
     let entries := log.record document.blocks (unknownFindings doc merged obligations)
     let stillOpen := (entries.filter (·.status == .open)).length
@@ -156,7 +148,7 @@ def readingPut : Wire.Handler := fun request => do
          [s!"Removed the stored items for {", ".intercalate (stale.map (·.toString))}: the " ++
           "text of " ++ (if stale.length == 1 then "this paragraph" else "these paragraphs") ++
           " is another text now."]) ++
-       [scopeLine, tallyLine numbers] ++
+       [scopeLine document.blocks merged, tallyLine numbers] ++
        (unanswered.take Wire.findingLimit).map Wire.obligationLine ++
        (if rest == 0 then [] else [s!"... and {counted rest "more open obligation"}."]) ++
        [s!"Reading: {counted entries.length "finding"}" ++

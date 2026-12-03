@@ -1,0 +1,32 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [
+    {
+      "para": "p01",
+      "open": 3
+    },
+    {
+      "para": "p02",
+      "open": 2
+    }
+  ],
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (3 open obligations), p02 (2 open obligations). Give each answer with reading_put, and call check again.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 0 findings."
+}

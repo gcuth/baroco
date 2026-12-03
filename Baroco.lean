@@ -1,6 +1,7 @@
 import Baroco.Arg.Map
 import Baroco.Command
 import Baroco.Command.BlindPacket
+import Baroco.Command.Check
 import Baroco.Command.Diff
 import Baroco.Command.DocOpen
 import Baroco.Command.DocRevise
@@ -55,6 +56,7 @@ import Baroco.Source.NfcData
 import Baroco.Source.Runs
 import Baroco.Source.Sentence
 import Baroco.Source.Token
+import Baroco.State.Check
 import Baroco.State.Profile
 import Baroco.State.RState
 import Baroco.State.Render

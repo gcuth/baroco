@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, and `reader_state` gives the state of a reader after a unit of a reading. The checks of the coherence of a text (tier T3) are not in this build yet.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms. `report` and `doc_status` do not give the findings of tier T3 yet.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -14,7 +14,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 
 Tier T2 shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of a text answers. `blind_packet` gives a blind reader what it may see of a document and nothing else, and `reading_put` takes the reading of a reader, validates it and stores it. `intent_put` takes the intent sheet of the author. `diff` compares the readings of two readers, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison, and the style rules `STY-S03` and `STY-T05` read the answers of each reader. A finding names the readers on whose layers it rests, and it has a flag for their independence. The agent kit has the protocol text of each role, the subagent files and the skill.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, the section "Intent sheet" describes the statement of the author, the section "Comparison" describes `diff`, the section "Profiles" describes the readers that a check assumes, and the section "Reader state" describes `reader_state`. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, the section "Intent sheet" describes the statement of the author, the section "Comparison" describes `diff`, the section "Profiles" describes the readers that a check assumes, the section "Reader state" describes `reader_state`, and the section "Coherence checks" describes `check`. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -32,7 +32,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
 | `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis |
-| `Baroco/State/` | the profile of a reader that a check assumes, the state of a reader after each unit of a reading, and the checks of the coherence of a text that read these states: the checks of the technical terms are the first of them, and no subcommand runs them yet |
+| `Baroco/State/` | the profile of a reader that a check assumes, the state of a reader after each unit of a reading, and the checks of the coherence of a text (tier T3), which read these states |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
@@ -137,6 +137,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
 | `intent_put` | `source`, `blocks`, `lexicon`, and `thesis`, `claims`, `referents`, `opponents`, `terms`, `intent` and `syntax` (optional) | the result of the validation of the intent sheet of the author: `accepted`, the findings, and for an accepted sheet its record for the workspace and the numbers of its parts |
 | `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
+| `check` | `source`, `blocks`, `lexicon`, `reader`, `tiers`, `profile`, and `readings`, `syntax` and `log` (optional) | the findings of the checks of tier T3 on the reading of the reader `reader`, for the profile in `profile`; the paragraphs that an open obligation blocks |
 | `reader_state` | `source`, `blocks`, `lexicon`, `reader`, `profile`, `at`, and `readings` and `syntax` (optional) | the state of a reader after the unit `at` of the reading of the reader `reader`, for the profile in `profile`: the state, what the unit added to it, and what the unit removed from it |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
@@ -720,7 +721,7 @@ A text is coherent for a reader. A profile describes the reader that a check ass
 - `accepts`: the sorts of ground that count as support for a proposition. The sorts are `background` (the reader knows it), `defined` (the text defines it), `argued` (a step of the map with a premise concludes it), `sourced` (the text gives a source), `exemplified` (the text gives an example), `bare` (the author asserts it, and the text gives nothing more) and `supposed` (the text supposes it for the sake of an argument).
 - A bare claim of the author is acceptable for a reader if the list has the sort `bare`. The profiles `specialist` and `layperson` accept each sort but `supposed`. The profile `sceptic` accepts only `background`, `defined`, `argued` and `sourced`.
 
-`reader_state` reads a profile: each commitment of its response says whether the profile accepts the sort of its ground. The checks of milestone M4 that read a profile are not in this build yet.
+`check` and `reader_state` read a profile. The checks of the technical terms read its background terms, and each commitment of a response of `reader_state` says whether the profile accepts the sort of its ground.
 
 ## Reader state
 
@@ -760,7 +761,39 @@ Defined terms: 1.
 ...
 ```
 
-The state is that of the part of the reading that is current for the text. A reading with a fault of its form has no state (`bad-reading`), and a unit that this part of the reading does not have is the rejection `unknown-unit`, which names the last unit of the reading: this unit gives the state at the end of the text. The subcommand gives no finding and writes nothing: the checks of the coherence of a text will read the same states.
+The state is that of the part of the reading that is current for the text. A reading with a fault of its form has no state (`bad-reading`), and a unit that this part of the reading does not have is the rejection `unknown-unit`, which names the last unit of the reading: this unit gives the state at the end of the text. The subcommand gives no finding and writes nothing: the checks of the coherence of a text read the same states.
+
+## Coherence checks
+
+Tier T3 checks the coherence of a text for a reader with a profile. `check` runs the tier on the reading of one reader: the request names the reader in `reader` and the tiers in `tiers` (this build has `T3`), and it has the document of a profile in `profile`. The MCP server takes the name of a profile, and it takes the profile `specialist` if the caller names none. The checks go through the units of the reading as a reader does, and they read the state of this reader at each place (`Baroco/State/`): `reader_state` shows this state.
+
+| Check | Severity | The finding | Its words |
+|---|---|---|---|
+| `READ-TERM-UNDEF` | error | the text uses a technical term, no unit defines it, and the profile does not have it in its background | the first use of the term |
+| `READ-TERM-LATE` | warn | the text uses a technical term that the profile does not have in its background, and a unit defines the term after this use | the first use of the term |
+| `READ-TERM-CIRC` | error | definitions form a circle: the definition of each term uses another term of the circle | the first of these definitions |
+| `READ-TERM-REDEF` | warn | a unit defines a term again, and its definition is not that of the first unit that defines the term | the second definition |
+
+- The checks of the terms read the answers to the obligations of the kind `TERM`. The first two checks read the first use of each term that has an answer. A term is defined at a use if the state of the reader at the words of the use has the term: a unit that defines a term in the sentence of its first use is in time.
+- A definition uses a term if the words of its unit have the term. The term that the unit defines does not count, and a term with no definition in the text does not count.
+- The definition of a unit is its gloss: the glosses of the propositions that the unit expresses, or its words if it expresses no proposition of the map. Two units can define one term only if the lexicon gives senses to the term: each use of such a term has an obligation.
+- An obligation with no answer blocks the tier for its paragraph (the specification, section 8.3). The response names each such paragraph in `blocked`, with the number of its open obligations, and it has no finding at the words of such a paragraph. The states of the reader are those of the whole reading.
+- A finding rests on the reading. It rests on a syntax annotation too if the check read what only the annotation gives: an obligation that the document with no annotation does not raise, or the lemmas of the words of a definition.
+- A finding has its repairs from one table (`Baroco/State/Repairs.lean`), an id of the findings log, and the flag for the independence of its readers: two fresh readers whose readings give one finding at the same words corroborate each other. The profile is not in the key of a finding, so a decision about a finding stays when the profile changes.
+
+The response has the fields `reader`, `profile`, `tiers`, `checks` (the checks of the tiers, so that a response with no finding says what it covers), `scope` (the paragraphs that the reading reads), `blocked`, the first 30 findings in `findings`, their number in `findings_total`, and the new records of the findings log in `append`.
+
+```
+Checks of tier T3 on the reading of b1, for the profile sceptic.
+The reading has units or answers for each paragraph.
+Not checked: p02 (1 open obligation). Give each answer with reading_put, and call check again.
+Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.
+Found: 2 findings.
+F-0001 READ-TERM-CIRC error p01 [0, 7) "A cause is what produces an effect": The definitions of the terms "cause" and "effect" form a circle: the definition of each term uses another term of the circle. Readers: b1.
+F-0002 READ-TERM-LATE warn p01 [6, 7) "effect": The text uses the term "effect" here, and it defines the term later, in the unit d2: p01 [8, 15) "An effect is what a cause produces". Readers: b1.
+```
+
+A reading with a fault of its form has no part in the tier (`bad-reading`). `report` and `doc_status` do not give the findings of tier T3 yet.
 
 ## Blind packet
 
@@ -976,6 +1009,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `intent_put.request`, `intent_put.response` | the subcommand `intent_put` |
 | `diff.request`, `diff.response` | the subcommand `diff` |
+| `check.request`, `check.response` | the subcommand `check` |
 | `reader_state.request`, `reader_state.response` | the subcommand `reader_state` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers, an argument map and a gist, and the stamp of each paragraph that the reading names |

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:check.request",
+  "title": "Request of check",
+  "description": "Run the checks of some tiers on the reading of one reader. This build has tier T3: the coherence of the text for a reader with a profile.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon",
+    "reader",
+    "tiers",
+    "profile"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The syntax annotations of the version. They raise obligations."
+    },
+    "log": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "readings": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/readings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The name of the reader whose reading the checks read."
+    },
+    "tiers": {
+      "description": "The tiers of the checks: one tier or more, each named once. This build has the tier `T3`.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "T3"
+        ]
+      }
+    },
+    "profile": {
+      "$ref": "urn:baroco:schema:profile",
+      "description": "The profile of the reader that tier T3 assumes. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`."
+    }
+  }
+}

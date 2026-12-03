@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has three tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. `reader_state` gives the state of a reader after a unit of a reading. The checks of tiers T3 to T5 are not in this build.
+This build has three tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. Tier T3 checks the coherence of the text for a reader with a profile: `check` runs it on the reading of one reader, and this build has its checks of the technical terms. `reader_state` gives the state of a reader after a unit of a reading. `report` and `doc_status` do not have the findings of tier T3 yet. The checks of tiers T4 and T5 are not in this build.
 
 ## Order of calls
 
@@ -20,6 +20,8 @@ This build has three tiers of checks. Tier T0 needs no annotation: the server cu
 A syntax annotation is the work of a reader, paragraph by paragraph: `words` for the word table of a paragraph, and then `syntax_put` with the annotation of that paragraph. The section "Syntax annotations" says how.
 
 An uptake check shows what the text says to a reader who does not know what the author wants to say. The drafting session first gives the intent sheet with `intent_put`: the thesis, the claims and the referents that it knows to be delicate. The section "Intent sheet" says how.
+
+A coherence check reads the reading of one reader: call `check` with the handle, the name of the reader and the tiers `["T3"]`, after the reader gave an answer to each obligation. The section "Coherence checks" says how.
 
 A blind reading is the work of a new agent that has only the handle of the document. The drafting session starts the agent and tells it to call `guide` with the topic `read-blind`, or `blind_packet` with the handle. The section "Blind reader" says how.
 
@@ -51,6 +53,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `intent_put` | `doc` (the last version); `thesis`, `claims`, `referents`, `opponents`, `terms` (each optional) | the fact that the intent sheet is accepted or rejected; the findings; the numbers of the parts of the sheet |
 | `diff` | `doc` (a handle); `a` and `b` (the name of a reader, or `intent`); `kinds` (optional) | the comparison of two readings, or of the intent sheet and a reading: the agreement for each kind of item, and a finding for each contested item |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
+| `check` | `doc` (a handle); `reader` (the name of a reader with a reading); `tiers` (`["T3"]`); `profile` (optional: `specialist`, `layperson` or `sceptic`) | the findings of the checks of tier T3 on the reading, for the profile; the paragraphs that an open obligation blocks |
 | `reader_state` | `doc` (a handle); `reader` (the name of a reader with a reading); `profile` (`specialist`, `layperson` or `sceptic`); `at` (the id of a unit) | the state of a reader after the unit: the defined terms, the chains, the commitments with their grounds, the open suppositions, the open questions, the open promises and the objections with no reply; what the unit added to the state, and what it removed from it |
 
 ## Findings
@@ -368,6 +371,31 @@ Two steps of two readers are compared if their conclusions are at aligned units:
 An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`, with what each side says. An answer of a reader with a live alternative is a finding of the same check: it rests on the reading of this reader alone. `report` gives the findings of each comparison of the version: the intent sheet with each reading, and each two readings. Its section "Comparisons" has the agreement of each of them.
 
 A finding has a flag for the independence of its readers. `not-independent`: the finding rests only on readings of the drafting session (`independence: shared`). `corroborated`: two fresh readers found the same thing, each in its own reading. Start with the corroborated findings: they are the best sign that the text is open to a reader. For each finding, read the words first. If a reading is wrong, correct the reading or set `reading-error` with `finding_set`. If the words can say the two things, revise the text. A unit with no aligned unit of the other reader is counted, and it is no finding.
+
+## Coherence checks
+
+`check` runs the checks of tier T3 on the reading of one reader: is the text coherent for a reader with a profile, if this reader takes the text as the reading says? Give the handle, the name of the reader and the tiers `["T3"]`. The argument `profile` names the assumed reader: `specialist`, `layperson` or `sceptic`. Without it, the profile is `specialist`. The checks go through the units of the reading as a reader does: `reader_state` shows what this reader has at a unit.
+
+| Check | Severity | The finding | Its words |
+|---|---|---|---|
+| `READ-TERM-UNDEF` | error | the text uses a technical term, no unit defines it, and the profile does not have it in its background | the first use of the term |
+| `READ-TERM-LATE` | warn | the text uses a technical term that the profile does not have in its background, and a unit defines the term after this use | the first use of the term |
+| `READ-TERM-CIRC` | error | definitions form a circle: the definition of each term uses another term of the circle | the first of these definitions |
+| `READ-TERM-REDEF` | warn | a unit defines a term again, and its definition is not that of the first unit that defines the term | the second definition |
+
+The first two checks read the first use of each term: the answer to its obligation of the kind `TERM`. A term is defined at a use if a unit that starts at the words of the use, or before them, defines it: the definition of a term in the sentence of its first use is in time. A definition uses a term if the words of its unit have the term. Two definitions of one term are the same if their units express propositions with the same glosses or, with no proposition, have the same words.
+
+An obligation with no answer blocks the tier for its paragraph. The result has the line `Not checked: p02 (1 open obligation).` and no finding at the words of such a paragraph: give each answer with `reading_put`, and call `check` again. A reading with a fault of its form has no part in the tier.
+
+```
+Checks of tier T3 on the reading of b1, for the profile sceptic.
+The reading has units or answers for each paragraph.
+Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.
+Found: 1 finding.
+F-0001 READ-TERM-LATE warn p01 [1, 2) "machine": The text uses the term "machine" here, and it defines the term later, in the unit d9: p02 [22, 30) "A machine is a device that someone made". Readers: b1.
+```
+
+The line `Checks` names the checks of the tier, so a result with no finding says what it covers. Each finding has its repairs in the structured content, and the flag for the independence of its readers. For each finding, read the words first. If the reading is wrong, correct it with `reading_put` or set `reading-error` with `finding_set`. If the text is at fault, revise it. If the readers of the text know a term, the owner adds it to the background of the profile. `report` and `doc_status` do not have the findings of tier T3 yet: `check` gives them.
 
 ## Reader state
 

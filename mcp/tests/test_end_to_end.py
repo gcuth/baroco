@@ -1536,6 +1536,90 @@ async def test_reader_state_gives_the_state_of_a_reader_for_a_profile(tmp_path: 
     assert store.load_log(tmp_path, handle) == log
 
 
+async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -> None:
+    """A session runs tier T3 on a reading, completes the reading, and decides a finding.
+
+    A paragraph with an open obligation has no finding of the tier. When the
+    reader gives the answer, the findings of the paragraph are there. A
+    finding has an id of the findings log, and a decision about it stays.
+    The profile `specialist` is the profile of a call with no profile.
+    """
+    answers = dict(oracle.CIRCLE_READING["answers"])
+    late = {"O:p02:TERM:16": answers.pop("O:p02:TERM:16")}
+    asked = {"reader": "b1", "tiers": ["T3"]}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.CIRCLE_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        entries = oracle.CIRCLE_LEXICON["local"]
+        await client.call_tool(
+            "lexicon",
+            {
+                "op": "put",
+                "entries": {"register": entries["register"], "sense": entries["sense"]},
+                "reader": "b1",
+            },
+        )
+        reading = {"doc": handle, **oracle.CIRCLE_READING}
+        await client.call_tool("reading_put", reading | {"answers": answers})
+        blocked = await client.call_tool("check", {"doc": handle, **asked})
+        await client.call_tool("reading_put", {"doc": handle, "reader": oracle.B1, "answers": late})
+        whole = await client.call_tool("check", {"doc": handle, **asked})
+        found = cast("dict[str, Any]", whole.structured_content)["findings"]
+        await client.call_tool(
+            "finding_set", {"doc": handle, "finding": found[0]["id"], "status": "fixed"}
+        )
+        again = await client.call_tool("check", {"doc": handle, **asked, "profile": "sceptic"})
+        other = await client.call_tool("check", {"doc": handle, **asked, "tiers": ["T4"]})
+    first = cast("dict[str, Any]", blocked.structured_content)
+    assert (first["reader"], first["profile"], first["tiers"]) == ("b1", "specialist", ["T3"])
+    assert first["blocked"] == [{"para": "p02", "open": 1}]
+    assert [(item["check"], item["para"]) for item in first["findings"]] == [
+        ("READ-TERM-CIRC", "p01"),
+        ("READ-TERM-LATE", "p01"),
+    ]
+    # With each answer, the tier reads the second paragraph too.
+    assert cast("dict[str, Any]", whole.structured_content)["blocked"] == []
+    assert [(item["id"], item["check"], item["para"], item["quote"]) for item in found] == [
+        ("F-0001", "READ-TERM-CIRC", "p01", "A cause is what produces an effect"),
+        ("F-0002", "READ-TERM-LATE", "p01", "effect"),
+        ("F-0003", "READ-TERM-REDEF", "p02", "A motive is a goal"),
+        ("F-0004", "READ-TERM-UNDEF", "p02", "faculty"),
+    ]
+    assert all(item["readers"] == ["b1"] and item["repairs"] for item in found)
+    # The findings do not depend on the name of the profile here: the two profiles know no
+    # term. A finding keeps its id and its decision.
+    last = cast("dict[str, Any]", again.structured_content)
+    assert last["profile"] == "sceptic"
+    assert [(item["id"], item["status"]) for item in last["findings"]] == [
+        ("F-0001", "fixed"),
+        ("F-0002", "open"),
+        ("F-0003", "open"),
+        ("F-0004", "open"),
+    ]
+    (text,) = again.content
+    assert isinstance(text, TextContent)
+    assert text.text.splitlines()[:4] == [
+        "Checks of tier T3 on the reading of b1, for the profile sceptic.",
+        "The reading has units or answers for each paragraph.",
+        "Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.",
+        "Found: 4 findings; 3 open.",
+    ]
+    assert "sceptic" in last["findings"][3]["message"]
+    # The findings log has each finding one time.
+    log = cast("list[dict[str, Any]]", store.load_log(tmp_path, handle))
+    assert [record["id"] for record in log if "id" in record] == [
+        "F-0001",
+        "F-0002",
+        "F-0003",
+        "F-0004",
+    ]
+    # A tier of a later build is an error that names the tier of this build.
+    (text,) = other.content
+    assert other.is_error
+    assert isinstance(text, TextContent)
+    assert text.text.endswith(': The field "tiers[0]" must be "T3".')
+
+
 async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> None:
     """A reading with an open obligation is in the status, in the report and in the log.
 

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"tiers[1]\" repeats the tier \"T3\"."
+  }
+}

@@ -1,0 +1,117 @@
+import Baroco.Command.Check
+import Baroco.Wire.Cli
+
+/-!
+# Tests for the subcommand `check`
+
+The golden tests in `fixtures/golden/check` compare whole responses. These
+tests look at single fields.
+-/
+
+namespace BarocoTest.Command.Check
+
+open Lean (Json)
+open Baroco
+open Baroco.Source
+
+/-- The text of the document of the tests: the first use of a term in each paragraph, and a
+pronoun in the second one. -/
+def text : String := "The machine works.\n\nIt has a device."
+
+/-- The lexicon of the tests: two technical terms, and a pronoun that raises a reference. -/
+def lexicon : Json :=
+  (Json.parse <|
+    "{\"base\": {\"schema\": \"baroco/0.1\", \"cls\": {}, " ++
+    "\"register\": {\"machine\": \"technical\", \"device\": \"technical\"}, " ++
+    "\"trigger\": {\"REF\": {\"it\": {}}}}}").toOption.getD .null
+
+/-- A unit that the author asserts in the root context. -/
+def unit (id : String) (para start stop : Nat) : Read.TextUnit :=
+  { id, place := ⟨⟨para⟩, ⟨start, stop⟩⟩, force := .assert, holder := .author, ctx := .root }
+
+/-- A reading of the document: a unit for each sentence, and the two terms as background.
+With `pronoun`, the reading answers the reference of the second paragraph. -/
+def reading (pronoun : Bool) : Read.Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text] }
+    units := [unit "u1" 1 0 3, unit "u2" 2 0 4]
+    answers := [(⟨⟨1⟩, .term, 1⟩, .given .background), (⟨⟨2⟩, .term, 3⟩, .given .background)] ++
+               (if pronoun then [(⟨⟨2⟩, .ref, 0⟩, .given (.reference .generic))] else []) }
+
+/-- The document of a profile with the background terms `background`. -/
+def profile (background : List String := []) : Json :=
+  Json.mkObj [("schema", "baroco/0.1"), ("name", "sceptic"),
+              ("background", Json.arr (background.map fun (term : String) => (term : Json)).toArray),
+              ("accepts", Json.arr #["defined", "argued"])]
+
+/-- The response to a request for the checks of tier T3 on a reading, with the fields
+`more`. -/
+def ask (pronoun : Bool := true) (more : List (String × Json) := []) : Json :=
+  let parts := layout text.toList
+  let stored := Wire.storedJson (Read.stamp (Wire.stampOf (segment text.toList)) (reading pronoun))
+  let common : List (String × Json) :=
+    [("schema", "baroco/0.1"), ("source", text), ("lexicon", lexicon),
+     ("blocks", Wire.encodeBlocks text.toList parts (Wire.lastId parts)),
+     ("readings", Json.mkObj [("b1", stored)]),
+     ("reader", "b1"), ("tiers", Json.arr #["T3"]), ("profile", profile)]
+  let request := Json.mkObj (common.filter (fun (name, _) => !more.any (·.1 == name)) ++ more)
+  (Json.parse (Wire.respond Command.check request.compress).stdout).toOption.getD .null
+
+/-- A field of a response, as compact JSON. -/
+def field (response : Json) (name : String) : Option String :=
+  (response.getObjVal? name).toOption.map (·.compress)
+
+/-- The checks and the paragraphs of the findings of a response. -/
+def found (response : Json) : List (String × String) :=
+  ((response.getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.filterMap
+    fun item =>
+      match item.getObjValAs? String "check", item.getObjValAs? String "para" with
+      | .ok check, .ok para => some (check, para)
+      | _, _ => none
+
+/-- The lines of the text of a response. -/
+def lines (response : Json) : List String :=
+  ((response.getObjValAs? String "text").toOption.getD "").splitOn "\n"
+
+/-- The code of a rejection. -/
+def code (response : Json) : Option String :=
+  (response.getObjVal? "error" >>= (·.getObjValAs? String "code")).toOption
+
+/-! ## The findings of the tier -/
+
+#guard (field ask "reader", field ask "profile", field ask "tiers") =
+  (some "\"b1\"", some "\"sceptic\"", some "[\"T3\"]")
+#guard field ask "checks" =
+  some "[\"READ-TERM-UNDEF\",\"READ-TERM-LATE\",\"READ-TERM-CIRC\",\"READ-TERM-REDEF\"]"
+#guard field ask "scope" = some "[\"p01\",\"p02\"]"
+-- Each finding is new, so the response has its record for the findings log.
+#guard found ask = [("READ-TERM-UNDEF", "p01"), ("READ-TERM-UNDEF", "p02")]
+#guard (field ask "findings_total", field ask "blocked") = (some "2", some "[]")
+#guard (((ask).getObjVal? "append" >>= (·.getArr?)).toOption.getD #[]).size = 2
+#guard (lines ask).take 4 =
+  ["Checks of tier T3 on the reading of b1, for the profile sceptic.",
+   "The reading has units or answers for each paragraph.",
+   "Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.",
+   "Found: 2 findings."]
+-- A reader of the profile who knows a term needs no definition of it.
+#guard found (ask true [("profile", profile ["machine"])]) = [("READ-TERM-UNDEF", "p02")]
+#guard found (ask true [("profile", profile ["machine", "device"])]) = []
+#guard (lines (ask true [("profile", profile ["machine", "device"])])).getLast? =
+  some "Found: 0 findings."
+
+/-! ## A paragraph with an open obligation -/
+
+-- The tier gives no finding at the words of the paragraph, and the response names it.
+#guard found (ask false) = [("READ-TERM-UNDEF", "p01")]
+#guard field (ask false) "blocked" = some "[{\"open\":1,\"para\":\"p02\"}]"
+#guard (lines (ask false)).contains
+  "Not checked: p02 (1 open obligation). Give each answer with reading_put, and call check again."
+
+/-! ## Rejections -/
+
+#guard code (ask true [("tiers", Json.arr #["T4"])]) = some "bad-request"
+#guard code (ask true [("tiers", Json.arr #[])]) = some "bad-request"
+#guard code (ask true [("tiers", Json.arr #["T3", "T3"])]) = some "bad-request"
+#guard code (ask true [("reader", "b2")]) = some "unknown-reader"
+#guard code (ask true [("profile", "sceptic")]) = some "bad-request"
+
+end BarocoTest.Command.Check

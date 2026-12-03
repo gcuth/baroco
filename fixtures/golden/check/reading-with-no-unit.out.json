@@ -1,0 +1,20 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF"
+  ],
+  "scope": [],
+  "blocked": [],
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has no unit and no answer.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 0 findings."
+}

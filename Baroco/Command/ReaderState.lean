@@ -85,8 +85,7 @@ def readerState : Wire.Handler := fun request => do
     changeLines "Removed by the unit" blocks frame removed ++
     stateLines blocks frame after
   pure <| Json.mkObj
-    [("schema", (Wire.schemaId : Json)),
-     ("reader", reading.reader.id),
+    [("reader", (reading.reader.id : Json)),
      ("profile", profile.name),
      ("at", unit),
      ("para", found.place.para.toString),

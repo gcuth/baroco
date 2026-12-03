@@ -28,6 +28,11 @@ term. A unit that defines a term in the sentence of its first use is in time.
 A reader who knows a term needs no definition: these two checks give nothing
 for a background term of the profile.
 
+A finding rests on the reading. It rests on a syntax annotation too if the
+check read what only the annotation gives: the obligation of a use or of a
+definition that the document with no annotation does not raise, or, for a
+circle, the lemmas of the words of a definition.
+
 The forms of logic come with a later milestone. Until then, the definition
 of a unit is its gloss: the glosses of the propositions that the unit
 expresses, or the words of the unit if it expresses none.
@@ -47,14 +52,26 @@ private def termObligations (walk : Walk) : List (String × Obligation) :=
   walk.frame.obligations.filterMap fun obligation =>
     obligation.origin.termKey.map (·, obligation)
 
+/-- The obligations of a term that the reading answers with a definition, each with the id
+of the unit of the answer. -/
+private def defining (walk : Walk) (term : String) : List (Obligation × String) :=
+  (termObligations walk).filterMap fun (key, obligation) =>
+    match walk.frame.answer obligation with
+    | some (.defined id) => if key == term then some (obligation, id) else none
+    | _ => none
+
 /-- The units that define a term, in the order of the text: each unit that the reading
 names as the definition of the term, in the answer to one of its obligations. -/
 def definitions (walk : Walk) (term : String) : List TextUnit :=
-  let named := (termObligations walk).filterMap fun (key, obligation) =>
-    match walk.frame.answer obligation with
-    | some (.defined id) => if key == term then some id else none
-    | _ => none
+  let named := (defining walk term).map (·.2)
   (walk.steps.map (·.1)).filter fun unit => named.contains unit.id
+
+/-- The readers of the syntax annotations that the definitions of some terms rest on: the
+obligations whose answers name the units `units` rest on them. -/
+private def definers (walk : Walk) (terms : List String) (units : List TextUnit) :
+    List String :=
+  walk.annotators <| (terms.flatMap (defining walk)).filterMap fun (obligation, id) =>
+    if units.any (·.id == id) then some obligation else none
 
 /-- The use of each term that the first two checks read: the first obligation of the term
 that the reading answers with a definition, with a sense, or with the fact that the term is
@@ -81,11 +98,12 @@ def useFindings (walk : Walk) : List Finding :=
           (s!"The text uses the term \"{term}\" here, and it defines the term later, in the " ++
            s!"unit {unit.id}: {placeText walk.doc.blocks unit.place}.")
           [("term", .text term), ("unit", .text unit.id)]
+          (walk.annotators [obligation] ++ walk.definers [term] [unit]).eraseDups
       | [] =>
         some <| walk.fault "READ-TERM-UNDEF" .error (some place)
           (s!"The text uses the term \"{term}\" and does not define it, and the term is not " ++
            s!"in the background of the profile {walk.frame.profile.name}.")
-          [("term", .text term)]
+          [("term", .text term)] (walk.annotators [obligation])
 
 /-- The terms that the text defines, in the order of their first definitions, each with the
 terms that its definitions use: the technical terms in the words of its defining units,
@@ -127,10 +145,13 @@ def circleFindings (walk : Walk) : List Finding :=
     match (walk.definitions term).head? with
     | some unit =>
       if circle.head? != some term then none else
+        let units := circle.flatMap walk.definitions
         some <| walk.fault "READ-TERM-CIRC" .error (some unit.place)
           (s!"The definitions of the terms {named circle} form a circle: the definition of " ++
            "each term uses another term of the circle.")
           [("terms", .texts circle)]
+          (walk.definers circle units ++
+            units.filterMap fun found => walk.doc.readerOf found.place.para).eraseDups
     | none => none
 
 /-- The gloss of the definition of a unit: the glosses of the propositions that the unit
@@ -156,6 +177,7 @@ def redefFindings (walk : Walk) : List Finding :=
             (s!"The unit {unit.id} defines the term \"{term}\" again, and its definition is " ++
              s!"not that of the unit {first.id}: {placeText walk.doc.blocks first.place}.")
             [("term", .text term), ("first", .text first.id), ("second", .text unit.id)]
+            (walk.definers [term] [first, unit])
     | [] => []
 
 /-- The findings of the checks of the technical terms. -/

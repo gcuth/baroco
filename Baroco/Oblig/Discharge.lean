@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.Oblig.Gen
 import Baroco.Read.Reading
 import Baroco.Read.Unit
@@ -79,6 +80,21 @@ that it reads. -/
 def inScope (reading : Reading) (obligations : List Obligation) : List Obligation :=
   let scope := reading.scope
   obligations.filter fun obligation => scope.contains obligation.para
+
+/-- The paragraphs of a document that a reading reads, in the order of the text. -/
+def readParas (blocks : List Block) (reading : Reading) : List ParaId :=
+  let scope := reading.scope
+  (blocks.filter fun block => scope.contains block.id).map (·.id)
+
+/-- What a reading reads of a document, as a line of the text of a tool. -/
+def scopeLine (blocks : List Block) (reading : Reading) : String :=
+  let read := (readParas blocks reading).map (·.toString)
+  let withWords := (blocks.filter (!·.words.isEmpty)).length
+  if read.isEmpty then "The reading has no unit and no answer."
+  else if read.length == withWords then "The reading has units or answers for each paragraph."
+  else
+    s!"The reading has units or answers for {read.length} of " ++
+    s!"{counted withWords "paragraph"}: {", ".intercalate read}."
 
 /-- A finding of the discharge of an obligation. -/
 private def fault (check : String) (severity : Severity) (readers : List String)

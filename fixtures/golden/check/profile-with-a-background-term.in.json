@@ -1,0 +1,939 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Every machine follows rules. For example, a clock follows rules. Suppose that the mind is a machine. Then the mind follows rules. So if the mind is a machine, it follows rules.\n\nIs the mind a machine? Critics say that it is one. I will argue below that they are wrong. A machine is a device that someone made. Nobody made the mind. So the mind is not a machine.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "402f1cdb111e4f6efe80f9689a6d8ff1340c6fc40aed9d1486c87a17169ee996",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 176,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 178,
+        "end": 361,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
+        },
+        "NEGC": {
+          "--": {
+            "correction": true
+          },
+          "---": {
+            "correction": true
+          },
+          ";": {
+            "correction": true
+          },
+          "but": {
+            "correction": true
+          },
+          "instead": {
+            "correction": true
+          },
+          "n't": {},
+          "never": {},
+          "no": {},
+          "not": {},
+          "rather": {
+            "correction": true
+          },
+          "–": {
+            "correction": true
+          },
+          "—": {
+            "correction": true
+          }
+        }
+      }
+    },
+    "local": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "register": {
+        "machine": "technical"
+      }
+    }
+  },
+  "readings": {
+    "b1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "f2ec7a10daa88e31b3b2ffb37345569e25f4ab9bf1b4d214d2547e1e6dc2fe8a",
+        "p02": "9b7ae0e5432f983d308166dcb45a2fce293483705eb8c4a466f23840764076b3"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [
+        {
+          "id": "k1",
+          "label": "the critics",
+          "kind": "group",
+          "mentions": [
+            {
+              "para": "p02",
+              "span": [
+                6,
+                7
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                18,
+                19
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "label": "the mind",
+          "kind": "abstract",
+          "mentions": [
+            {
+              "para": "p01",
+              "span": [
+                15,
+                17
+              ]
+            },
+            {
+              "para": "p01",
+              "span": [
+                22,
+                24
+              ]
+            },
+            {
+              "para": "p01",
+              "span": [
+                29,
+                31
+              ]
+            },
+            {
+              "para": "p01",
+              "span": [
+                35,
+                36
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                1,
+                3
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                9,
+                10
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                33,
+                35
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                37,
+                39
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "R"
+          ]
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            5,
+            12
+          ],
+          "force": "exemplify",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "K"
+          ]
+        },
+        {
+          "id": "s3",
+          "para": "p01",
+          "span": [
+            13,
+            20
+          ],
+          "force": "suppose",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "M"
+          ]
+        },
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            21,
+            26
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "s3",
+          "props": [
+            "F"
+          ]
+        },
+        {
+          "id": "u5",
+          "para": "p01",
+          "span": [
+            27,
+            38
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "C"
+          ]
+        },
+        {
+          "id": "q6",
+          "para": "p02",
+          "span": [
+            0,
+            6
+          ],
+          "force": "question",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u7",
+          "para": "p02",
+          "span": [
+            6,
+            12
+          ],
+          "force": "report",
+          "holder": "critics",
+          "ctx": "root",
+          "endorse": "no",
+          "props": [
+            "M"
+          ]
+        },
+        {
+          "id": "p8",
+          "para": "p02",
+          "span": [
+            13,
+            21
+          ],
+          "force": "promise",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "d9",
+          "para": "p02",
+          "span": [
+            22,
+            30
+          ],
+          "force": "define",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "D"
+          ]
+        },
+        {
+          "id": "u10",
+          "para": "p02",
+          "span": [
+            31,
+            35
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "B"
+          ]
+        },
+        {
+          "id": "u11",
+          "para": "p02",
+          "span": [
+            36,
+            43
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "N"
+          ]
+        }
+      ],
+      "answers": {
+        "O:p01:QUANT:0": {
+          "force": "all",
+          "domain": "machines"
+        },
+        "O:p01:TERM:1": {
+          "type": "defined",
+          "unit": "d9"
+        },
+        "O:p01:CONN:5": {
+          "type": "instance",
+          "from": [
+            "u2"
+          ],
+          "to": "u1"
+        },
+        "O:p01:CONN:21": {
+          "type": "inference",
+          "from": [
+            "u1",
+            "s3"
+          ],
+          "to": "u4",
+          "mode": "deductive"
+        },
+        "O:p01:CONN:27": {
+          "type": "inference",
+          "from": [
+            "u4"
+          ],
+          "to": "u5",
+          "mode": "deductive"
+        },
+        "O:p01:SCOPE:27": {
+          "order": [
+            28,
+            32
+          ]
+        },
+        "O:p01:CONN:28": {
+          "type": "condition",
+          "from": [
+            {
+              "para": "p01",
+              "span": [
+                29,
+                34
+              ]
+            }
+          ],
+          "to": {
+            "para": "p01",
+            "span": [
+              35,
+              38
+            ]
+          }
+        },
+        "O:p01:REF:35": {
+          "type": "chain",
+          "chain": "m1"
+        },
+        "O:p02:QUEST:0": {
+          "type": "open",
+          "answer": "u11"
+        },
+        "O:p02:REF:9": {
+          "type": "chain",
+          "chain": "m1"
+        },
+        "O:p02:PROM:13": {
+          "gloss": "an argument that the critics are wrong",
+          "delivered": "u11"
+        },
+        "O:p02:PROM:16": {
+          "gloss": "",
+          "delivered": null
+        },
+        "O:p02:REF:18": {
+          "type": "chain",
+          "chain": "k1"
+        },
+        "O:p02:SCOPE:22": {
+          "order": [
+            22,
+            25,
+            28
+          ]
+        },
+        "O:p02:CONN:36": {
+          "type": "inference",
+          "from": [
+            "d9",
+            "u10"
+          ],
+          "to": "u11",
+          "mode": "deductive"
+        },
+        "O:p02:SCOPE:36": {
+          "order": [
+            40,
+            41
+          ]
+        }
+      },
+      "map": {
+        "props": {
+          "B": {
+            "gloss": "Nobody made the mind.",
+            "kind": "claim"
+          },
+          "C": {
+            "gloss": "If the mind is a machine, the mind follows rules.",
+            "kind": "claim"
+          },
+          "D": {
+            "gloss": "A machine is a device that someone made.",
+            "kind": "definition"
+          },
+          "F": {
+            "gloss": "The mind follows rules.",
+            "kind": "claim"
+          },
+          "K": {
+            "gloss": "A clock follows rules.",
+            "kind": "observation"
+          },
+          "M": {
+            "gloss": "The mind is a machine.",
+            "kind": "claim"
+          },
+          "N": {
+            "gloss": "The mind is not a machine.",
+            "kind": "claim"
+          },
+          "R": {
+            "gloss": "Each machine follows rules.",
+            "kind": "claim"
+          }
+        },
+        "steps": [
+          {
+            "id": "o1",
+            "prems": [],
+            "concl": "M",
+            "mode": "defeasible",
+            "marker": null,
+            "ctx": "root"
+          },
+          {
+            "id": "s1",
+            "prems": [
+              "R",
+              "M"
+            ],
+            "concl": "F",
+            "mode": "deductive",
+            "marker": "O:p01:CONN:21",
+            "ctx": "s3"
+          },
+          {
+            "id": "s2",
+            "prems": [
+              "F"
+            ],
+            "concl": "C",
+            "mode": "deductive",
+            "marker": "O:p01:CONN:27",
+            "ctx": "root"
+          },
+          {
+            "id": "s4",
+            "prems": [
+              "D",
+              "B"
+            ],
+            "concl": "N",
+            "mode": "deductive",
+            "marker": "O:p02:CONN:36",
+            "ctx": "root"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "a1",
+            "src": "o1",
+            "tgt": "s4",
+            "how": "rebut"
+          },
+          {
+            "id": "a2",
+            "src": "s4",
+            "tgt": "o1",
+            "how": "rebut"
+          }
+        ],
+        "thesis": "N"
+      }
+    }
+  },
+  "reader": "b1",
+  "tiers": [
+    "T3"
+  ],
+  "profile": {
+    "schema": "baroco/0.1",
+    "name": "specialist",
+    "background": [
+      "machine"
+    ],
+    "accepts": [
+      "background",
+      "defined",
+      "argued",
+      "sourced",
+      "exemplified",
+      "bare"
+    ]
+  }
+}

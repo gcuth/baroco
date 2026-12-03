@@ -1,0 +1,79 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "30d0583e71c32cb4",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\".",
+      "evidence": {
+        "term": "machine",
+        "unit": "d9"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "30d0583e71c32cb4",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\".",
+      "evidence": {
+        "term": "machine",
+        "unit": "d9"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 1 finding.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1."
+}

@@ -5239,7 +5239,7 @@ def fault_findings(
                 **place,
                 "message": fault.message,
                 "evidence": fault.evidence,
-                "repairs": [fault.repair],
+                "repairs": list(fault.repairs) or [fault.repair],
                 "readers": readers,
                 "flags": [],
                 "blame": "open",
@@ -5431,8 +5431,158 @@ def diff(  # noqa: PLR0913 - the fields of a request
     }
 
 
-def reader_state_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
-    """Return a request of `reader_state` for the first version of a draft."""
+def scope_line(scope: Sequence[str], with_words: int) -> str:
+    """Return the line of a text that says which paragraphs a reading reads.
+
+    `scope` has these paragraphs in the order of the text, and `with_words`
+    is the number of the paragraphs of the document that have a word.
+    """
+    if not scope:
+        return "The reading has no unit and no answer."
+    if len(scope) == with_words:
+        return "The reading has units or answers for each paragraph."
+    return (
+        f"The reading has units or answers for {len(scope)} of "
+        f"{plural(with_words, 'paragraph')}: {', '.join(scope)}."
+    )
+
+
+def coherence_layer(
+    records: Sequence[Json],
+    texts: Sequence[str],
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    profile: Json,
+) -> list[Json]:
+    """Return what tier T3 knows of each well-formed reading of a version, for a profile.
+
+    `records` are the records of the words with the syntax layer, `texts` are
+    the texts of the paragraphs, and `stored` has the record of the reading of
+    each reader. The result has an item for each reader with a well-formed
+    reading, in the order of the names: the record of the reader, the
+    paragraphs that an open obligation blocks, and the findings of the checks
+    outside these paragraphs. Each finding has the flag for the independence
+    of its readers.
+    """
+    places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    obligations, _ = obligations_of(records, texts, lexicon)
+    before = {item["id"] for item in obligations_of(without_layer(records), texts, lexicon)[0]}
+    annotators = {record["para"]: record["reader"] for record in records if "reader" in record}
+    by_syntax = {
+        item["id"]: annotators[item["para"]] for item in obligations if item["id"] not in before
+    }
+    views = {record["para"]: view_of(record, text) for record, text in places.values()}
+    technical = {
+        word for word, register in registers_of(lexicon).items() if register == "technical"
+    }
+
+    def place_text(place: reading.Place) -> str:
+        para, start, stop = place
+        return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
+
+    found: list[Json] = []
+    for source in sound_readings(records, stored):
+        units = {unit["id"]: unit for unit in source["units"]}
+        steps = [(units[name], state) for name, state in rstate.trace(shape, obligations, source)]
+        walk = rstate.Walk(
+            shape,
+            views,
+            obligations,
+            by_syntax,
+            annotators,
+            technical,
+            source,
+            profile,
+            place_text,
+            steps,
+        )
+        blocked = rstate.blocked(shape, obligations, source)
+        closed = {item["para"] for item in blocked}
+        faults = [
+            fault
+            for fault in rstate.walk_faults(walk)
+            if fault.place is None or fault.place[0] not in closed
+        ]
+        name = source["reader"]["id"]
+        findings = fault_findings(faults, places, name)
+        found.append({"reader": source["reader"], "blocked": blocked, "findings": findings})
+    marked = flagged(found, [item for layer in found for item in layer["findings"]])
+    return [
+        layer
+        | {"findings": [item for item in marked if item["readers"][0] == layer["reader"]["id"]]}
+        for layer in found
+    ]
+
+
+def check(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    reader: str,
+    profile: Json,
+    *,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    log: Sequence[Json] = (),
+) -> Json:
+    """Return the response of `check` at tier T3 for the first version of a draft.
+
+    `stored` has the record of the reading of each reader of the version,
+    `reader` names the reader whose reading the tier reads, and `profile` is
+    the document of the profile. The response has the findings of the checks
+    in the order of the text, with their ids from the log, and the paragraphs
+    that an open obligation blocks.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, annotations or {})
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    (own,) = [
+        layer
+        for layer in coherence_layer(records, draft.paras, lexicon, stored, profile)
+        if layer["reader"]["id"] == reader
+    ]
+    found, new = recorded(in_text_order(own["findings"], records), list(log))
+    current, _ = reading.current(stored[reader], stamps.get)
+    scope = [record["para"] for record in records if record["para"] in reading.scope_of(current)]
+    undecided = sum(1 for item in found if item["status"] == "open")
+    closed = ", ".join(
+        f"{item['para']} ({plural(item['open'], 'open obligation')})" for item in own["blocked"]
+    )
+    lines = [
+        f"Checks of tier T3 on the reading of {reader}, for the profile {profile['name']}.",
+        scope_line(scope, sum(1 for record in records if record["words"])),
+        *(
+            [f"Not checked: {closed}. Give each answer with reading_put, and call check again."]
+            if closed
+            else []
+        ),
+        f"Checks: {', '.join(rstate.CHECKS)}.",
+        f"Found: {plural(len(found), 'finding')}"
+        + ("." if undecided == len(found) else f"; {undecided} open."),
+    ]
+    return {
+        "schema": SCHEMA,
+        "reader": reader,
+        "profile": profile["name"],
+        "tiers": ["T3"],
+        "checks": list(rstate.CHECKS),
+        "scope": scope,
+        "blocked": own["blocked"],
+        "findings": found[:FINDING_LIMIT],
+        "findings_total": len(found),
+        "append": new,
+        "text": "\n".join(lines + finding_lines(found, places)),
+    }
+
+
+def readers_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
+    """Return a request of `reader_state` or of `check` for the first version of a draft."""
     record, _ = layers(draft.source, draft.paras, draft.splits)
     request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record}
     return request | {"lexicon": lexicon, "readings": readings} | fields
@@ -5766,16 +5916,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
     asked = [item for item in obligations if item["para"] in scope]
     numbers = reading.tally(asked, merged)
     still = [item for item in asked if reading.state_of(merged, item) == "open"]
-    with_words = sum(1 for size in shape.sizes.values() if size)
-    if not scope:
-        read = "The reading has no unit and no answer."
-    elif len(scope) == with_words:
-        read = "The reading has units or answers for each paragraph."
-    else:
-        read = (
-            f"The reading has units or answers for {len(scope)} of "
-            f"{plural(with_words, 'paragraph')}: {', '.join(scope)}."
-        )
+    read = scope_line(scope, sum(1 for size in shape.sizes.values() if size))
     warnings = fault_findings(reading.unknown_faults(shape, obligations, merged), places, reader)
     current, new = recorded(warnings, list(log))
     undecided = sum(1 for item in current if item["status"] == "open")
@@ -8017,6 +8158,69 @@ STATE_READING: Json = {
         "thesis": "N",
     },
 }
+# The same reading with an answer to each obligation of the draft.
+STATE_COMPLETE: Json = STATE_READING | {
+    "answers": STATE_READING["answers"]
+    | {
+        "O:p01:QUANT:0": {"force": "all", "domain": "machines"},
+        "O:p01:SCOPE:27": {"order": [28, 32]},
+        "O:p01:CONN:28": {
+            "type": "condition",
+            "from": [place_at(29, 34)],
+            "to": place_at(35, 38),
+        },
+        "O:p02:SCOPE:22": {"order": [22, 25, 28]},
+        "O:p02:SCOPE:36": {"order": [40, 41]},
+    }
+}
+# A draft for the checks of the technical terms. In the first paragraph, two definitions use
+# the term of each other. In the second paragraph, the text defines the term `motive` two
+# times, and it uses the term `faculty` with no definition. The lexicon gives two senses to
+# the term `motive`, so each of its uses has a question.
+CIRCLE = [
+    "A cause is what produces an effect. An effect is what a cause produces.",
+    "A motive is a cause. A motive is a goal. The mind has a faculty.",
+]
+CIRCLE_DRAFT = Draft("\n\n".join(CIRCLE) + "\n", CIRCLE, {})
+CIRCLE_LEXICON: Json = STARTING | {
+    "local": {
+        "schema": SCHEMA,
+        "cls": {},
+        "register": dict.fromkeys(("cause", "effect", "motive", "faculty"), "technical"),
+        "sense": {"motive": ["reason", "aim"]},
+    }
+}
+CIRCLE_READING: Json = {
+    "reader": B1,
+    "units": [
+        unit_at("d1", 0, 7, force="define"),
+        unit_at("d2", 8, 15, force="define"),
+        unit_at("d3", 0, 5, "p02", force="define"),
+        unit_at("d4", 6, 11, "p02", force="define"),
+        unit_at("u5", 12, 17, "p02"),
+    ],
+    "answers": {
+        "O:p01:TERM:1": {"type": "defined", "unit": "d1"},
+        "O:p01:TERM:6": {"type": "defined", "unit": "d2"},
+        "O:p02:TERM:1": {"type": "defined", "unit": "d3"},
+        "O:p02:TERM:7": {"type": "defined", "unit": "d4"},
+        "O:p02:TERM:16": {"type": "background"},
+    },
+}
+# A draft with more technical terms than a response lists findings, and a reading that takes
+# each of them as known.
+TERM_LIST = [f"t{number:02d}" for number in range(1, 33)]
+TERM_LIST_DRAFT = Draft(
+    f"The {' '.join(TERM_LIST)} hold.\n", [f"The {' '.join(TERM_LIST)} hold."], {}
+)
+TERM_LIST_LEXICON: Json = STARTING | {
+    "local": {"schema": SCHEMA, "cls": {}, "register": dict.fromkeys(TERM_LIST, "technical")}
+}
+TERM_LIST_READING: Json = {
+    "reader": B1,
+    "units": [unit_at("u1", 0, 34)],
+    "answers": {f"O:p01:TERM:{number}": {"type": "background"} for number in range(1, 33)},
+}
 # The profiles of the cases: a reader that accepts four sorts of ground only, and a reader
 # that accepts an example and the word of the author too.
 SCEPTIC: Json = {
@@ -8426,7 +8630,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     def asked(at: str, profile: Json = SCEPTIC) -> tuple[Json, Json]:
         """Return the case of the state after a unit of the reading of the state draft."""
         return (
-            reader_state_request(
+            readers_request(
                 STATE_DRAFT, STATE_LEXICON, readings, reader="b1", profile=profile, at=at
             ),
             reader_state(STATE_DRAFT, STATE_LEXICON, stored, profile, at),
@@ -8439,7 +8643,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         fields `fields`. A field with the value `...` is no field of the
         request.
         """
-        request = reader_state_request(
+        request = readers_request(
             STATE_DRAFT, STATE_LEXICON, readings, reader="b1", profile=SCEPTIC, at="u5"
         )
         changed = {name: value for name, value in (request | fields).items() if value is not ...}
@@ -8487,7 +8691,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     # The file of the reading after a person changed it: a unit has words that the paragraph
     # does not have.
     damaged: Json = stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}
-    swapped = reader_state_request(
+    swapped = readers_request(
         STATE_SWAPPED, STATE_LEXICON, readings, reader="b1", profile=SCEPTIC, at="u1"
     )
     swapped_record, _ = layers(STATE_SWAPPED.source, STATE_SWAPPED.paras, {}, ["p02", "p01"])
@@ -8509,19 +8713,19 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("reader_state", "last-unit-for-a-specialist"): asked("u11", SPECIALIST),
         ("reader_state", "profile-that-accepts-no-ground"): asked("u5", SCEPTIC | {"accepts": []}),
         ("reader_state", "worked-example"): (
-            reader_state_request(
+            readers_request(
                 WORKED_DRAFT, STARTING, {"b1": worked}, reader="b1", profile=SCEPTIC, at="u3"
             ),
             reader_state(WORKED_DRAFT, STARTING, worked, SCEPTIC, "u3"),
         ),
         ("reader_state", "reading-with-no-map"): (
-            reader_state_request(
+            readers_request(
                 UPTAKE_DRAFT, STARTING, {"a1": uptake}, reader="a1", profile=SPECIALIST, at="c3"
             ),
             reader_state(UPTAKE_DRAFT, STARTING, uptake, SPECIALIST, "c3"),
         ),
         ("reader_state", "term-of-a-syntax-annotation"): (
-            reader_state_request(
+            readers_request(
                 TERMS_DRAFT,
                 TERMS_LEXICON,
                 {"b1": terms},
@@ -8533,7 +8737,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reader_state(TERMS_DRAFT, TERMS_LEXICON, terms, SCEPTIC, "u2", annotations=annotations),
         ),
         ("reader_state", "more-commitments-than-the-text-lists"): (
-            reader_state_request(
+            readers_request(
                 WORKED_DRAFT, STARTING, {"b1": many}, reader="b1", profile=SPECIALIST, at="u1"
             ),
             reader_state(WORKED_DRAFT, STARTING, many, SPECIALIST, "u1"),
@@ -8543,7 +8747,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reader_state(STATE_SWAPPED, STATE_LEXICON, stored, SCEPTIC, "u1", ids=["p02", "p01"]),
         ),
         ("reader_state", "reading-with-a-stale-paragraph"): (
-            reader_state_request(
+            readers_request(
                 STATE_DRAFT, STATE_LEXICON, {"b1": stale}, reader="b1", profile=SCEPTIC, at="u5"
             ),
             reader_state(STATE_DRAFT, STATE_LEXICON, stale, SCEPTIC, "u5"),
@@ -8563,7 +8767,7 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             at="u99",
         ),
         ("reader_state", "reading-with-no-unit"): (
-            reader_state_request(
+            readers_request(
                 WORKED_DRAFT, STARTING, {"b1": no_unit}, reader="b1", profile=SCEPTIC, at="u1"
             ),
             rejected(
@@ -8613,6 +8817,183 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             profile=SCEPTIC | {"accepts": ["proved"]},
         ),
         ("reader_state", "profile-that-is-a-name"): refused(
+            "bad-request", 'The field "profile" must be an object.', profile="sceptic"
+        ),
+    }
+
+
+def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of tier T3."""
+    stored: Json = reading_put(CIRCLE_DRAFT, CIRCLE_LEXICON, CIRCLE_READING)["reading"]
+    readings: Json = {"b1": stored}
+    asked: Json = {"reader": "b1", "tiers": ["T3"], "profile": SCEPTIC}
+
+    def refused(code: str, message: str, **fields: object) -> tuple[Json, Json]:
+        """Return the case of a request that the executable rejects.
+
+        The request is that of the checks on the reading of the draft with
+        the circle, with the fields `fields`. A field with the value `...` is
+        no field of the request.
+        """
+        request = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked)
+        changed = {name: value for name, value in (request | fields).items() if value is not ...}
+        return changed, rejected(code, message)
+
+    # The reading of the draft for the state of a reader: with open obligations in each
+    # paragraph, with an answer to each obligation, and with open obligations in the second
+    # paragraph only.
+    partial: Json = {"b1": reading_put(STATE_DRAFT, STATE_LEXICON, STATE_READING)["reading"]}
+    complete: Json = {"b1": reading_put(STATE_DRAFT, STATE_LEXICON, STATE_COMPLETE)["reading"]}
+    first_only_answers = {
+        key: answer
+        for key, answer in STATE_COMPLETE["answers"].items()
+        if key not in {"O:p02:SCOPE:22", "O:p02:SCOPE:36"}
+    }
+    first_only: Json = {
+        "b1": reading_put(
+            STATE_DRAFT, STATE_LEXICON, STATE_COMPLETE | {"answers": first_only_answers}
+        )["reading"]
+    }
+    # The reading of the draft with the circle with no answer for the last term: the second
+    # paragraph has findings that the response does not give.
+    open_term: Json = {
+        "b1": reading_put(
+            CIRCLE_DRAFT,
+            CIRCLE_LEXICON,
+            CIRCLE_READING
+            | {
+                "answers": {
+                    key: answer
+                    for key, answer in CIRCLE_READING["answers"].items()
+                    if key != "O:p02:TERM:16"
+                }
+            },
+        )["reading"]
+    }
+    # The readings of the draft with the circle by two fresh readers and by the author.
+    three: Json = readings | {
+        "b2": stored | {"reader": B1 | {"id": "b2"}},
+        "a1": stored | {"reader": A1},
+    }
+    # The findings log of the draft with the circle, with a decision about the first finding.
+    first: Json = check(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, "b1", SCEPTIC)
+    decided = [
+        *first["append"],
+        {"finding": first["findings"][0]["id"], "status": "fixed", "blame": "text", "reason": ""},
+    ]
+    # A reading of the draft with two technical terms. Only the lemma of a syntax annotation
+    # names the second term in the second paragraph.
+    terms: Json = {
+        "b1": reading_put(
+            TERMS_DRAFT,
+            TERMS_LEXICON,
+            TERMS_READING
+            | {
+                "answers": {
+                    "O:p01:TERM:0": {"type": "defined", "unit": "u1"},
+                    "O:p02:TERM:1": {"type": "background"},
+                }
+            },
+        )["reading"]
+    }
+    annotations = {"s1": {"p02": TERMS_ROWS}}
+    many: Json = {
+        "b1": reading_put(TERM_LIST_DRAFT, TERM_LIST_LEXICON, TERM_LIST_READING)["reading"]
+    }
+    no_unit: Json = {
+        "b1": reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "chains": WORKED_CHAINS})[
+            "reading"
+        ]
+    }
+    damaged: Json = {"b1": stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}}
+    knowing: Json = SPECIALIST | {"background": ["machine"]}
+    return {
+        ("check", "terms"): (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked),
+            first,
+        ),
+        ("check", "definition-after-the-first-use"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **asked),
+            check(STATE_DRAFT, STATE_LEXICON, complete, "b1", SCEPTIC),
+        ),
+        ("check", "profile-with-a-background-term"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **asked | {"profile": knowing}),
+            check(STATE_DRAFT, STATE_LEXICON, complete, "b1", knowing),
+        ),
+        ("check", "open-obligations-in-each-paragraph"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, partial, **asked),
+            check(STATE_DRAFT, STATE_LEXICON, partial, "b1", SCEPTIC),
+        ),
+        ("check", "open-obligations-in-one-paragraph"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, first_only, **asked),
+            check(STATE_DRAFT, STATE_LEXICON, first_only, "b1", SCEPTIC),
+        ),
+        ("check", "findings-in-a-blocked-paragraph"): (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, open_term, **asked),
+            check(CIRCLE_DRAFT, CIRCLE_LEXICON, open_term, "b1", SCEPTIC),
+        ),
+        ("check", "two-fresh-readers-and-the-author"): (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **asked),
+            check(CIRCLE_DRAFT, CIRCLE_LEXICON, three, "b1", SCEPTIC),
+        ),
+        ("check", "reading-of-the-author"): (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **asked | {"reader": "a1"}),
+            check(CIRCLE_DRAFT, CIRCLE_LEXICON, three, "a1", SCEPTIC),
+        ),
+        ("check", "findings-with-decisions"): (
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked, log=decided),
+            check(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, "b1", SCEPTIC, log=decided),
+        ),
+        ("check", "term-of-a-syntax-annotation"): (
+            readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, **asked, syntax=annotations),
+            check(TERMS_DRAFT, TERMS_LEXICON, terms, "b1", SCEPTIC, annotations=annotations),
+        ),
+        ("check", "more-findings-than-a-response-lists"): (
+            readers_request(TERM_LIST_DRAFT, TERM_LIST_LEXICON, many, **asked),
+            check(TERM_LIST_DRAFT, TERM_LIST_LEXICON, many, "b1", SCEPTIC),
+        ),
+        ("check", "reading-with-no-unit"): (
+            readers_request(WORKED_DRAFT, STARTING, no_unit, **asked),
+            check(WORKED_DRAFT, STARTING, no_unit, "b1", SCEPTIC),
+        ),
+        ("check", "unknown-reader"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b7". The readers with a reading are: b1.',
+            reader="b7",
+        ),
+        ("check", "version-with-no-reading"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b1". No reader has a reading.',
+            readings=...,
+        ),
+        ("check", "reading-with-a-fault-of-its-form"): refused(
+            "bad-reading",
+            'The reading of the reader "b1" has a fault of its form. Call report for its '
+            "findings, and send the reading again with reading_put.",
+            readings=damaged,
+        ),
+        ("check", "no-tiers"): refused(
+            "bad-request", 'The request has no field "tiers".', tiers=...
+        ),
+        ("check", "no-tier"): refused(
+            "bad-request", 'The field "tiers" must name one tier at least.', tiers=[]
+        ),
+        ("check", "tier-of-another-build"): refused(
+            "bad-request", 'The field "tiers[0]" must be "T3".', tiers=["T4"]
+        ),
+        ("check", "tier-two-times"): refused(
+            "bad-request", 'The field "tiers[1]" repeats the tier "T3".', tiers=["T3", "T3"]
+        ),
+        ("check", "tiers-that-are-no-list"): refused(
+            "bad-request", 'The field "tiers" must be a list.', tiers="T3"
+        ),
+        ("check", "no-reader"): refused(
+            "bad-request", 'The request has no field "reader".', reader=...
+        ),
+        ("check", "no-profile"): refused(
+            "bad-request", 'The request has no field "profile".', profile=...
+        ),
+        ("check", "profile-that-is-a-name"): refused(
             "bad-request", 'The field "profile" must be an object.', profile="sceptic"
         ),
     }
@@ -11384,6 +11765,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
         ),
         **state_cases(),
+        **check_cases(),
     } | map_cases(whole)
 
 

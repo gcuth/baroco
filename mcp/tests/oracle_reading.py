@@ -43,6 +43,8 @@ class Fault:
     repair: str
     readers: tuple[str, ...] = ()
     """The readers on whose layers the finding rests, after the reader of the reading."""
+    repairs: tuple[str, ...] = ()
+    """The repairs of a finding that has more than one. They take the place of `repair`."""
 
 
 @dataclass(frozen=True, slots=True)

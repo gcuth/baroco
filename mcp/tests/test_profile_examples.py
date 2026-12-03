@@ -46,7 +46,7 @@ async def code_of(profile: object) -> str | None:
     executable gives a result.
     """
     stored = oracle.reading_put(oracle.STATE_DRAFT, oracle.STATE_LEXICON, oracle.STATE_READING)
-    request = oracle.reader_state_request(
+    request = oracle.readers_request(
         oracle.STATE_DRAFT,
         oracle.STATE_LEXICON,
         {"b1": stored["reading"]},

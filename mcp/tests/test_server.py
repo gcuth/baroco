@@ -5,6 +5,7 @@ import stat
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import pytest
 from mcp import Client
@@ -97,6 +98,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "reading_put",
         "intent_put",
         "diff",
+        "check",
         "reader_state",
     )
     for tool in tools:
@@ -1052,6 +1054,7 @@ WORKSPACE_FIELDS: dict[str, set[str]] = {
     "reading_put": {"reading", "append"},
     "intent_put": {"intent"},
     "diff": {"append"},
+    "check": {"append"},
 }
 """For a subcommand: the fields of its response that are for the workspace."""
 
@@ -1068,6 +1071,60 @@ def test_the_server_keeps_only_the_fields_for_the_workspace(subcommand: str, cas
     assert kept <= WORKSPACE_FIELDS.get(subcommand, set()), (
         f"the response of {subcommand} has a field for the client with the name of a field "
         "for the workspace"
+    )
+
+
+async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """The request has the layers of the version and a profile. The findings go to the log.
+
+    A caller who names no profile gets the profile `specialist`.
+    """
+    handle = "essay-3f9a@v001"
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    for name in ("specialist", "sceptic"):
+        document: dict[str, JSON] = {"schema": "baroco/0.1", "name": name, "accepts": []}
+        (profiles / f"{name}.json").write_text(json.dumps(document), encoding="utf-8")
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "x"})
+    stored: dict[str, JSON] = {"reader": B1, "units": []}
+    store.save_reading(workspace, handle, stored)
+    chosen = settings(stub(ECHO), workspace, profiles=profiles)
+    async with Client(server.build_server(chosen)) as client:
+        arguments = {"doc": handle, "reader": "b1", "tiers": ["T3"]}
+        result = await client.call_tool("check", arguments)
+        named = await client.call_tool("check", arguments | {"profile": "sceptic"})
+        unknown = await client.call_tool("check", arguments | {"profile": "expert"})
+    request = result.structured_content["request"]
+    assert sorted(request) == [
+        "blocks",
+        "lexicon",
+        "log",
+        "profile",
+        "reader",
+        "readings",
+        "schema",
+        "source",
+        "syntax",
+        "tiers",
+    ]
+    assert (request["reader"], request["tiers"]) == ("b1", ["T3"])
+    assert request["profile"]["name"] == server.DEFAULT_PROFILE == "specialist"
+    assert named.structured_content["request"]["profile"]["name"] == "sceptic"
+    assert request["readings"] == {"b1": stored}
+    assert request["syntax"] == {"s1": {"p01": "x"}}
+    # The log of the second request has the record that the first call appended.
+    assert len(request["log"]) == 1
+    assert len(named.structured_content["request"]["log"]) == 2  # noqa: PLR2004
+    appended = cast("list[dict[str, JSON]]", store.load_log(workspace, handle))[1:]
+    assert [record["reason"] for record in appended] == ["check", "check"]
+    # A name of no profile is an error of the tool, and the tool calls no subcommand.
+    assert unknown.is_error
+    assert text_of(unknown).endswith(
+        ': There is no profile "expert". The profiles are: sceptic, specialist.'
     )
 
 

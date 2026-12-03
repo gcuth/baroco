@@ -12,10 +12,11 @@ are open, the questions with no answer yet, the promises that the text has
 not kept yet, and the objections with no reply of the author yet.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
 
 Json = dict[str, Any]
@@ -430,3 +431,307 @@ def state_lines(view: View, state: Json) -> list[str]:
     """Return the lines of a state: the list of each field."""
     texts = texts_of(view, state)
     return [line for field in FIELDS for line in listed(TITLES[field], texts[field])]
+
+
+# ---------------------------------------------------------------- the checks of tier T3
+
+REPAIRS: dict[str, tuple[str, ...]] = {
+    "READ-TERM-UNDEF": (
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile.",
+    ),
+    "READ-TERM-LATE": (
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later.",
+    ),
+    "READ-TERM-CIRC": (
+        "Define one of the terms with words that the reader knows before the definition.",
+    ),
+    "READ-TERM-REDEF": ("Give the term one definition.", "Use a second term for the second sense."),
+}
+"""The repairs of each check of tier T3 (the specification, section 10.2)."""
+
+CHECKS = tuple(REPAIRS)
+"""The checks of tier T3."""
+
+
+@dataclass(frozen=True, slots=True)
+class Walk:
+    """What the checks of the coherence of a text read: a reader goes through a reading."""
+
+    text: reading.Text
+    views: Mapping[str, oblig.Para]
+    """What the obligations of each paragraph depend on: its words and its lemmas."""
+    obligations: Sequence[Json]
+    by_syntax: Mapping[str, str]
+    """The obligations that rest on a syntax annotation: the id, and the reader."""
+    annotators: Mapping[str, str]
+    """The reader of the syntax annotation in force for each paragraph that has one."""
+    technical: Collection[str]
+    """The words with the register `technical`."""
+    subject: Json
+    """The reading."""
+    profile: Json
+    place_text: Callable[[reading.Place], str]
+    steps: Sequence[tuple[Json, Json]]
+    """The units in the order of the text, each with the state after it."""
+
+
+def state_at(walk: Walk, place: reading.Place) -> Json:
+    """Return the state of the reader at some words.
+
+    It is the state after the last unit that starts at the first of these
+    words, or before it.
+    """
+    order = list(walk.text.order)
+    state = empty()
+    for unit, after in walk.steps:
+        if (order.index(place[0]), place[1]) < (order.index(unit["para"]), unit["span"][0]):
+            break
+        state = after
+    return state
+
+
+def fault(  # noqa: PLR0913 - the parts of a finding
+    check: str,
+    severity: str,
+    place: reading.Place,
+    message: str,
+    evidence: Json,
+    *,
+    annotators: Collection[str] = (),
+) -> reading.Fault:
+    """Return a finding of a check of tier T3.
+
+    It rests on the reading, and on the syntax annotations of the readers
+    `annotators`, in the order of their names. It has the repairs of its
+    check.
+    """
+    return reading.Fault(
+        check,
+        severity,
+        place,
+        message,
+        evidence,
+        REPAIRS[check][0],
+        tuple(sorted(set(annotators))),
+        REPAIRS[check],
+    )
+
+
+def defining(walk: Walk, term: str) -> list[tuple[Json, str]]:
+    """Return the obligations of a term with a definition as the answer, each with its unit."""
+    return [
+        (item, body_of(walk.subject, item["id"])["unit"])
+        for item in walk.obligations
+        if item["kind"] == "TERM"
+        and item["term"] == term
+        and body_of(walk.subject, item["id"]).get("type") == "defined"
+    ]
+
+
+def definitions(walk: Walk, term: str) -> list[Json]:
+    """Return the units that define a term, in the order of the text."""
+    named = [name for _, name in defining(walk, term)]
+    return [unit for unit, _ in walk.steps if unit["id"] in named]
+
+
+def definers(walk: Walk, terms: Sequence[str], units: Sequence[Json]) -> list[str]:
+    """Return the readers of the annotations that some definitions rest on.
+
+    An obligation that only a syntax annotation raises rests on it. The
+    obligations are those whose answers name one of the units `units` as the
+    definition of one of the terms.
+    """
+    names = [unit["id"] for unit in units]
+    return [
+        walk.by_syntax[item["id"]]
+        for term in terms
+        for item, name in defining(walk, term)
+        if name in names and item["id"] in walk.by_syntax
+    ]
+
+
+def use_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the first use of each term: no definition, or a later one.
+
+    The use is the first obligation of the term with an answer that is no
+    reason for no answer. A reader of the profile who knows the term needs no
+    definition.
+    """
+    found: list[reading.Fault] = []
+    seen: list[str] = []
+    for item in walk.obligations:
+        if item["kind"] != "TERM" or item["term"] in seen:
+            continue
+        if not body_of(walk.subject, item["id"]):
+            continue
+        term: str = item["term"]
+        seen.append(term)
+        place = reading.place_of(item)
+        if term in walk.profile["background"] or term in state_at(walk, place)["defined"]:
+            continue
+        own = [walk.by_syntax[item["id"]]] if item["id"] in walk.by_syntax else []
+        later = definitions(walk, term)
+        if later:
+            unit = later[0]
+            message = (
+                f'The text uses the term "{term}" here, and it defines the term later, in the '
+                f"unit {unit['id']}: {walk.place_text(reading.place_of(unit))}."
+            )
+            evidence = {"term": term, "unit": unit["id"]}
+            readers = [*own, *definers(walk, [term], [unit])]
+            late = fault("READ-TERM-LATE", "warn", place, message, evidence, annotators=readers)
+            found.append(late)
+        else:
+            message = (
+                f'The text uses the term "{term}" and does not define it, and the term is not '
+                f"in the background of the profile {walk.profile['name']}."
+            )
+            evidence = {"term": term}
+            found.append(
+                fault("READ-TERM-UNDEF", "error", place, message, evidence, annotators=own)
+            )
+    return found
+
+
+def terms_in(walk: Walk, unit: Json) -> list[str]:
+    """Return the technical terms in the words of a unit.
+
+    In a paragraph with a syntax annotation in force, the lemma of a word
+    names its term before its form does.
+    """
+    view = walk.views[unit["para"]]
+    found: list[str] = []
+    for number in range(*unit["span"]):
+        lemma = view.lemmas[number] if view.lemmas is not None else None
+        form = view.keys[number]
+        if lemma in walk.technical:
+            found.append(str(lemma))
+        elif form in walk.technical:
+            found.append(form)
+    return found
+
+
+def defined_terms(walk: Walk) -> dict[str, list[str]]:
+    """Return the terms that the text defines, each with the terms that its definitions use.
+
+    The terms are in the order of their first definitions. A definition uses
+    a term if the words of its unit have the term. The term itself does not
+    count, and a term with no definition in the text does not count.
+    """
+    terms = reading.unique([item["term"] for item in walk.obligations if item["kind"] == "TERM"])
+    firsts = {term: definitions(walk, term)[0]["id"] for term in terms if definitions(walk, term)}
+    ordered = [term for unit, _ in walk.steps for term in firsts if firsts[term] == unit["id"]]
+    return {
+        term: [
+            used
+            for used in reading.unique(
+                [name for unit in definitions(walk, term) for name in terms_in(walk, unit)]
+            )
+            if used != term and used in firsts
+        ]
+        for term in ordered
+    }
+
+
+def reached(uses: Mapping[str, Sequence[str]], term: str) -> list[str]:
+    """Return the terms that a term leads to along the uses of the definitions."""
+    found = list(uses[term])
+    for name in found:
+        found += [other for other in uses[name] if other not in found]
+    return found
+
+
+def named(terms: Sequence[str]) -> str:
+    """Return some terms for a message: `"a" and "b"`, or `"a", "b" and "c"`."""
+    quoted = [f'"{term}"' for term in terms]
+    return quoted[0] if len(quoted) == 1 else f"{', '.join(quoted[:-1])} and {quoted[-1]}"
+
+
+def circle_faults(walk: Walk) -> list[reading.Fault]:
+    """Return one finding for each set of terms whose definitions lead to each other.
+
+    The finding is at the first definition of the first term of the set. It
+    rests on the annotations that give the definitions, and on those of the
+    paragraphs of the definitions: the check reads the lemmas of their words.
+    """
+    uses = defined_terms(walk)
+    found: list[reading.Fault] = []
+    for term in uses:
+        circle = [
+            other for other in uses if other in reached(uses, term) and term in reached(uses, other)
+        ]
+        if not circle or circle[0] != term:
+            continue
+        units = [unit for name in circle for unit in definitions(walk, name)]
+        readers = definers(walk, circle, units)
+        readers += [
+            walk.annotators[unit["para"]] for unit in units if unit["para"] in walk.annotators
+        ]
+        message = (
+            f"The definitions of the terms {named(circle)} form a circle: the definition of "
+            "each term uses another term of the circle."
+        )
+        place = reading.place_of(definitions(walk, term)[0])
+        evidence = {"terms": circle}
+        found.append(fault("READ-TERM-CIRC", "error", place, message, evidence, annotators=readers))
+    return found
+
+
+def gloss_of(walk: Walk, unit: Json) -> list[str]:
+    """Return the gloss of the definition of a unit.
+
+    It is the glosses of the propositions that the unit expresses, or the
+    keys of its words if it expresses no proposition of the map.
+    """
+    props: Json = reading.map_of(walk.subject)["props"]
+    glosses = [props[name]["gloss"] for name in props_of(unit) if name in props]
+    return glosses or list(walk.views[unit["para"]].keys[slice(*unit["span"])])
+
+
+def redef_faults(walk: Walk) -> list[reading.Fault]:
+    """Return a finding for each unit that defines a term again with another gloss."""
+    found: list[reading.Fault] = []
+    for term in defined_terms(walk):
+        first, *rest = definitions(walk, term)
+        for unit in rest:
+            if gloss_of(walk, unit) == gloss_of(walk, first):
+                continue
+            message = (
+                f'The unit {unit["id"]} defines the term "{term}" again, and its definition is '
+                f"not that of the unit {first['id']}: "
+                f"{walk.place_text(reading.place_of(first))}."
+            )
+            evidence = {"term": term, "first": first["id"], "second": unit["id"]}
+            readers = definers(walk, [term], [first, unit])
+            place = reading.place_of(unit)
+            found.append(
+                fault("READ-TERM-REDEF", "warn", place, message, evidence, annotators=readers)
+            )
+    return found
+
+
+def walk_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of each check of tier T3."""
+    return [*use_faults(walk), *circle_faults(walk), *redef_faults(walk)]
+
+
+def blocked(text: reading.Text, obligations: Sequence[Json], subject: Json) -> list[Json]:
+    """Return the paragraphs that tier T3 does not read for a reading.
+
+    A paragraph that the reading reads is blocked if one of its obligations
+    has no answer. Each item has the paragraph and the number of these
+    obligations, in the order of the text.
+    """
+    scope = reading.scope_of(subject)
+    counts = {
+        para: sum(
+            1
+            for item in obligations
+            if item["para"] == para and reading.state_of(subject, item) == "open"
+        )
+        for para in text.order
+        if para in scope
+    }
+    return [{"para": para, "open": count} for para, count in counts.items() if count]

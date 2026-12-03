@@ -24,7 +24,8 @@ the intent sheet of the author.
 
 A check of the coherence of a text assumes a reader. The server reads the
 profile of this reader from the directory `profiles/` of the repository, by
-its name, and gives the document to the subcommand.
+its name, and gives the document to the subcommand. A tool with an optional
+profile takes the profile `specialist` when the caller names none.
 """
 
 import functools
@@ -64,6 +65,7 @@ TOOLS = (
     "reading_put",
     "intent_put",
     "diff",
+    "check",
     "reader_state",
 )
 """The tools, in the order of the tool list. The order is fixed."""
@@ -75,6 +77,9 @@ STORED = frozenset(
 
 CALL_SECONDS = 60.0
 """The time limit for one call of the executable."""
+
+DEFAULT_PROFILE = "specialist"
+"""The profile of the reader that a check assumes when the caller names none."""
 
 INSTRUCTIONS = (
     "baroco checks a draft of argumentative prose and reports findings that point at exact "
@@ -685,7 +690,50 @@ def finding_tools(context: Context) -> list[Tool]:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    return [style_check, finding_set, report, diff]
+    @tool
+    async def check(
+        doc: str, reader: str, tiers: list[str], profile: str | None = None
+    ) -> CallToolResult:
+        """Run the checks of a tier on the reading of a reader.
+
+        Tier T3 checks the coherence of the text for a reader with a profile.
+        The checks go through the units of the reading as a reader does, and
+        they read what this reader has at each place: `reader_state` shows
+        it. This build has the checks of the technical terms: a term with no
+        definition, a definition after the first use, definitions that form a
+        circle, and two definitions of one term. An obligation with no answer
+        blocks the tier for its paragraph: the result names each such
+        paragraph and has no finding at its words. Give the answers with
+        `reading_put` first. Read the words of each finding, and then record
+        a decision with `finding_set`, or revise the text. The result lists
+        30 findings at most and counts all of them.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            reader: The name of the reader whose reading the checks read, for example `b1`.
+            tiers: The tiers of the checks: `["T3"]`. This build has no other tier for
+                this tool.
+            profile: The name of the profile of the assumed reader: `specialist`,
+                `layperson` or `sceptic`. Without this argument, the profile is
+                `specialist`.
+
+        """
+        async with writing:
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
+                "readings": store.load_readings(workspace, doc),
+                "reader": reader,
+                "tiers": cast("JSON", tiers),
+                "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
+            }
+            response = await ask(binary, "check", request)
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    return [style_check, finding_set, report, diff, check]
 
 
 def reader_tools(context: Context) -> list[Tool]:

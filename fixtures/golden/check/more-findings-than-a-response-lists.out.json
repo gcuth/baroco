@@ -1,0 +1,1636 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "1dc31a7318fb5d67",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "t01",
+      "message": "The text uses the term \"t01\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t01"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "324641cee3d4258c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "t02",
+      "message": "The text uses the term \"t02\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t02"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "2b332e649dc339b5",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "t03",
+      "message": "The text uses the term \"t03\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t03"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "d390c22be6d3e048",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "t04",
+      "message": "The text uses the term \"t04\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t04"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "8d70f13899b01857",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "t05",
+      "message": "The text uses the term \"t05\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t05"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "2270f358f09a2725",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "t06",
+      "message": "The text uses the term \"t06\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t06"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "0b1c29e3c4b47685",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "t07",
+      "message": "The text uses the term \"t07\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t07"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "d73a20fe955c5066",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "quote": "t08",
+      "message": "The text uses the term \"t08\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t08"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "6fcc25496f384100",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "quote": "t09",
+      "message": "The text uses the term \"t09\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t09"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "12cee26ec2731895",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "t10",
+      "message": "The text uses the term \"t10\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t10"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "255b57dd790e3705",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "t11",
+      "message": "The text uses the term \"t11\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t11"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "3fe4be310b40b4d8",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "t12",
+      "message": "The text uses the term \"t12\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t12"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "24edd1cbaa0fb534",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "t13",
+      "message": "The text uses the term \"t13\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t13"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "f0488ec77da4df6d",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "t14",
+      "message": "The text uses the term \"t14\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t14"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "3329177c9eb09b8c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "t15",
+      "message": "The text uses the term \"t15\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t15"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "ed3b692a9ad08ab6",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "t16",
+      "message": "The text uses the term \"t16\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t16"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "47cea52660bbdbee",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "t17",
+      "message": "The text uses the term \"t17\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t17"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "95abe62ed03fc57c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "quote": "t18",
+      "message": "The text uses the term \"t18\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t18"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "00c447496594c0fe",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "t19",
+      "message": "The text uses the term \"t19\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t19"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "342c8bfa78d95be9",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "t20",
+      "message": "The text uses the term \"t20\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t20"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "b7140cad51fb1aeb",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "t21",
+      "message": "The text uses the term \"t21\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t21"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "af282b3d09a1ec8b",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "quote": "t22",
+      "message": "The text uses the term \"t22\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t22"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "65352e6000c90d74",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        23,
+        24
+      ],
+      "quote": "t23",
+      "message": "The text uses the term \"t23\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t23"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "2a3a7a337f2db60b",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "quote": "t24",
+      "message": "The text uses the term \"t24\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t24"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0024"
+    },
+    {
+      "key": "682052b143b8ba18",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        25,
+        26
+      ],
+      "quote": "t25",
+      "message": "The text uses the term \"t25\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t25"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0025"
+    },
+    {
+      "key": "7ef626fa89a0a30c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "quote": "t26",
+      "message": "The text uses the term \"t26\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t26"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0026"
+    },
+    {
+      "key": "709d907bba7de8b7",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "t27",
+      "message": "The text uses the term \"t27\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t27"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0027"
+    },
+    {
+      "key": "cf2dd83e7c629f05",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "quote": "t28",
+      "message": "The text uses the term \"t28\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t28"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0028"
+    },
+    {
+      "key": "32f146f1cf24c79d",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "quote": "t29",
+      "message": "The text uses the term \"t29\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t29"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0029"
+    },
+    {
+      "key": "acc9e0a7ffe89b64",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        30,
+        31
+      ],
+      "quote": "t30",
+      "message": "The text uses the term \"t30\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t30"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0030"
+    }
+  ],
+  "findings_total": 32,
+  "append": [
+    {
+      "key": "1dc31a7318fb5d67",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "t01",
+      "message": "The text uses the term \"t01\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t01"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "324641cee3d4258c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "t02",
+      "message": "The text uses the term \"t02\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t02"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "2b332e649dc339b5",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "t03",
+      "message": "The text uses the term \"t03\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t03"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "d390c22be6d3e048",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "quote": "t04",
+      "message": "The text uses the term \"t04\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t04"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "8d70f13899b01857",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "t05",
+      "message": "The text uses the term \"t05\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t05"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "2270f358f09a2725",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "t06",
+      "message": "The text uses the term \"t06\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t06"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "0b1c29e3c4b47685",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": "t07",
+      "message": "The text uses the term \"t07\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t07"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "d73a20fe955c5066",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        8,
+        9
+      ],
+      "quote": "t08",
+      "message": "The text uses the term \"t08\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t08"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "6fcc25496f384100",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "quote": "t09",
+      "message": "The text uses the term \"t09\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t09"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "12cee26ec2731895",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "t10",
+      "message": "The text uses the term \"t10\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t10"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "255b57dd790e3705",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "t11",
+      "message": "The text uses the term \"t11\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t11"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "3fe4be310b40b4d8",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "t12",
+      "message": "The text uses the term \"t12\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t12"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "24edd1cbaa0fb534",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "t13",
+      "message": "The text uses the term \"t13\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t13"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "f0488ec77da4df6d",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "t14",
+      "message": "The text uses the term \"t14\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t14"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "3329177c9eb09b8c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "t15",
+      "message": "The text uses the term \"t15\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t15"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "ed3b692a9ad08ab6",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "t16",
+      "message": "The text uses the term \"t16\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t16"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "47cea52660bbdbee",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "t17",
+      "message": "The text uses the term \"t17\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t17"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "95abe62ed03fc57c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "quote": "t18",
+      "message": "The text uses the term \"t18\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t18"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "00c447496594c0fe",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "quote": "t19",
+      "message": "The text uses the term \"t19\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t19"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "342c8bfa78d95be9",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "t20",
+      "message": "The text uses the term \"t20\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t20"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "b7140cad51fb1aeb",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        21,
+        22
+      ],
+      "quote": "t21",
+      "message": "The text uses the term \"t21\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t21"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "af282b3d09a1ec8b",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "quote": "t22",
+      "message": "The text uses the term \"t22\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t22"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "65352e6000c90d74",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        23,
+        24
+      ],
+      "quote": "t23",
+      "message": "The text uses the term \"t23\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t23"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "2a3a7a337f2db60b",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "quote": "t24",
+      "message": "The text uses the term \"t24\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t24"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0024"
+    },
+    {
+      "key": "682052b143b8ba18",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        25,
+        26
+      ],
+      "quote": "t25",
+      "message": "The text uses the term \"t25\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t25"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0025"
+    },
+    {
+      "key": "7ef626fa89a0a30c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "quote": "t26",
+      "message": "The text uses the term \"t26\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t26"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0026"
+    },
+    {
+      "key": "709d907bba7de8b7",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "t27",
+      "message": "The text uses the term \"t27\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t27"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0027"
+    },
+    {
+      "key": "cf2dd83e7c629f05",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "quote": "t28",
+      "message": "The text uses the term \"t28\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t28"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0028"
+    },
+    {
+      "key": "32f146f1cf24c79d",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "quote": "t29",
+      "message": "The text uses the term \"t29\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t29"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0029"
+    },
+    {
+      "key": "acc9e0a7ffe89b64",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        30,
+        31
+      ],
+      "quote": "t30",
+      "message": "The text uses the term \"t30\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t30"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0030"
+    },
+    {
+      "key": "38f12691a0ab4e03",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        31,
+        32
+      ],
+      "quote": "t31",
+      "message": "The text uses the term \"t31\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t31"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0031"
+    },
+    {
+      "key": "83a33518e3ed8670",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        32,
+        33
+      ],
+      "quote": "t32",
+      "message": "The text uses the term \"t32\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "t32"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0032"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 32 findings.\nF-0001 READ-TERM-UNDEF error p01 [1, 2) \"t01\": The text uses the term \"t01\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0002 READ-TERM-UNDEF error p01 [2, 3) \"t02\": The text uses the term \"t02\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0003 READ-TERM-UNDEF error p01 [3, 4) \"t03\": The text uses the term \"t03\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0004 READ-TERM-UNDEF error p01 [4, 5) \"t04\": The text uses the term \"t04\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0005 READ-TERM-UNDEF error p01 [5, 6) \"t05\": The text uses the term \"t05\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0006 READ-TERM-UNDEF error p01 [6, 7) \"t06\": The text uses the term \"t06\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0007 READ-TERM-UNDEF error p01 [7, 8) \"t07\": The text uses the term \"t07\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0008 READ-TERM-UNDEF error p01 [8, 9) \"t08\": The text uses the term \"t08\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0009 READ-TERM-UNDEF error p01 [9, 10) \"t09\": The text uses the term \"t09\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0010 READ-TERM-UNDEF error p01 [10, 11) \"t10\": The text uses the term \"t10\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0011 READ-TERM-UNDEF error p01 [11, 12) \"t11\": The text uses the term \"t11\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0012 READ-TERM-UNDEF error p01 [12, 13) \"t12\": The text uses the term \"t12\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0013 READ-TERM-UNDEF error p01 [13, 14) \"t13\": The text uses the term \"t13\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0014 READ-TERM-UNDEF error p01 [14, 15) \"t14\": The text uses the term \"t14\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0015 READ-TERM-UNDEF error p01 [15, 16) \"t15\": The text uses the term \"t15\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0016 READ-TERM-UNDEF error p01 [16, 17) \"t16\": The text uses the term \"t16\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0017 READ-TERM-UNDEF error p01 [17, 18) \"t17\": The text uses the term \"t17\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0018 READ-TERM-UNDEF error p01 [18, 19) \"t18\": The text uses the term \"t18\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0019 READ-TERM-UNDEF error p01 [19, 20) \"t19\": The text uses the term \"t19\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0020 READ-TERM-UNDEF error p01 [20, 21) \"t20\": The text uses the term \"t20\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0021 READ-TERM-UNDEF error p01 [21, 22) \"t21\": The text uses the term \"t21\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0022 READ-TERM-UNDEF error p01 [22, 23) \"t22\": The text uses the term \"t22\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0023 READ-TERM-UNDEF error p01 [23, 24) \"t23\": The text uses the term \"t23\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0024 READ-TERM-UNDEF error p01 [24, 25) \"t24\": The text uses the term \"t24\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0025 READ-TERM-UNDEF error p01 [25, 26) \"t25\": The text uses the term \"t25\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0026 READ-TERM-UNDEF error p01 [26, 27) \"t26\": The text uses the term \"t26\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0027 READ-TERM-UNDEF error p01 [27, 28) \"t27\": The text uses the term \"t27\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0028 READ-TERM-UNDEF error p01 [28, 29) \"t28\": The text uses the term \"t28\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0029 READ-TERM-UNDEF error p01 [29, 30) \"t29\": The text uses the term \"t29\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\nF-0030 READ-TERM-UNDEF error p01 [30, 31) \"t30\": The text uses the term \"t30\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1.\n... and 2 more findings. Call report for all findings."
+}
