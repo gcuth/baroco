@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has four tiers, and the fourth one (T3) has its first checks. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. `report` and `doc_status` give the findings of the tier for a profile.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has four tiers, and the fourth one (T3) has its first checks. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. Of the checks of the argument map (section 11.2), the tier has those of the schemes of the steps. `report` and `doc_status` give the findings of the tier for a profile.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -31,7 +31,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
-| `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis |
+| `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions |
 | `Baroco/State/` | the profile of a reader that a check assumes, the state of a reader after each unit of a reading, and the checks of the coherence of a text (tier T3), which read these states |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
@@ -48,7 +48,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `fixtures/` | test data |
 | `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages and the variants of set E3, and `e3.py` measures the set |
 | `scripts/` | the check script and the version script |
-| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
+| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon, schemes of argument), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
 
 ## Build
 
@@ -659,6 +659,28 @@ The field `map` has the argument map of the reading: what the text argues, in th
 - In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
 - The specification gives an attack no id. An attack has one here, so that a call can replace it and remove it as each other item.
 
+A step can have a scheme: the pattern of reasoning that it follows (`Baroco/Arg/Scheme.lean`). The field `scheme` has its name, and the field `slots` has the slot of the scheme that each premise fills: `"scheme": "expert", "slots": {"E": "expert", "S": "said"}`. The list of the schemes is that of Walton, Reed and Macagno (2008), abridged, with two schemes for the steps that the text presents as necessary. The tables are a port from StoryLangLib, with the critical questions of each scheme.
+
+| Scheme | The step argues | Necessary slots | Other slots |
+|---|---|---|---|
+| `deduction` | the conclusion follows from the premises of necessity | none | `premise`, `general`, `instance`, `condition`, `definition` |
+| `definition` | the conclusion follows from what a term means | `definition` | `premise` |
+| `example` | from examples to a general claim | `case` | `result`, `cause`, `principle`, `general` |
+| `practical` | from a goal and a means to an action | `goal`, `means` | `problem`, `feasible`, `who`, `limit`, `needs` |
+| `abduction` | from what somebody observed to its best explanation | `observed`, `rival` | `explanation`, `principle`, `general` |
+| `track-record` | from past work to the ability to do new work | `past-work` | `self-assessment`, `similarity` |
+| `expert` | from what an expert said | `expert`, `said` | `access` |
+| `cause` | from a cause to its effect | `cause` | `effect`, `condition`, `limit`, `general` |
+| `analogy` | from a similar case | `source`, `target`, `similarity` | none |
+| `requirement` | from what a task needs and what somebody provides | `needs`, `provides` | `limit`, `general` |
+| `counterexample` | from a case against a general claim | `case`, `general` | none |
+| `perception` | from what somebody perceived | `perceived` | `access`, `condition` |
+| `testimony` | from what a witness said | `said` | `witness`, `access` |
+| `sign` | from a sign of something | `sign` | `general` |
+| `rule` | from a rule and its condition | `condition` | `general` |
+
+A slot for a proposition that is no premise of its step is an error of the form of the reading (`READ-WF-RESOLVE`). The checks `ARG-SHAPE` and `ARG-SLOT-OPEN` of tier T3 read the schemes (see "Coherence checks").
+
 A reader can send a reading in more than one call. An item of a call takes the place of the stored item with its id: a chain, a unit, the answer to an obligation, or a proposition, a step or an attack of the map. The gist and the thesis of a call take the place of the stored ones, and the record of the reader is that of the last call. The field `remove` names stored chains, units and items of the map to remove, by id, and obligations whose stored answers to remove. The stored reading has its chains in the order of their ids, its units in the order of their words, its answers in the order of the obligations, and the items of its map in the order of their ids, so the same call a second time changes nothing: the response has `changed: false`.
 
 A reading with an error is rejected: the response has `accepted: false`, its findings say what to correct, and the workspace keeps the stored reading. These findings have no id, and the findings log gets no record.
@@ -789,6 +811,8 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 | `READ-ATTR-UNCLEAR` | warn | a unit gives the view of another holder, and the reader cannot tell if the author holds this view (`endorse: unclear`) | the unit |
 | `READ-COMMIT-CLASH` | error | the author is committed to a proposition and to its denial, each outside a supposition | the later one of the two units |
 | `READ-BACKGROUND` | note | no fault: the background terms of the profile that the text needs. Without such a term in the profile, the checks give a finding more | the document as a whole |
+| `ARG-SHAPE` | warn | the form of a step is not correct: a premise has no slot of the scheme of the step, a premise has a slot that the scheme does not have, or the step has more than six premises | the unit that draws the conclusion of the step |
+| `ARG-SLOT-OPEN` | warn | a step of the author has a scheme, and no premise fills a slot that the scheme needs: the argument needs a premise that the text does not state | the unit that draws the conclusion of the step |
 
 - The checks of the references and of the pointers read the first answer to each obligation of the kinds `REF`, `PROM`, `BACK` and `QUEST`. A mention is before a word if it starts before the word in the order of the text: the word of a reference is a mention of its own chain, and this mention does not count. The specification also names a check `READ-REF-RIVAL` for a reference with a live rival. This build has no finding with this id: an answer with a live alternative has the finding `DIFF-REF` of tier T2, at the same word and for the same reader, and one fact has one finding.
 - The checks of the claims read the commitments of the author at the end of the text (`reader_state` shows them). A claim is a proposition that a unit of the author with the force `assert` expresses in no supposition. It has no ground if each commitment of the author to it rests on the word of the author or on a supposition: a definition, an argument, a source, an example and what people in general hold are grounds. The thesis is the thesis of the map, and each proposition of the thesis unit of the gist. A reading with no gist and no map says nothing about the thesis, and it has no finding of `READ-THESIS-NONE`.
@@ -796,6 +820,7 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 - The checks of the suppositions read the contexts of the units and of the steps. A proposition is inside a supposition if the unit of the supposition expresses it, if a unit in its context expresses it, or if a step in its context concludes it; a context in the context of a supposition is inside the supposition too. The text uses a supposition when a step outside it has one of these propositions as a premise: the step draws the conditional that the supposition supports, or the denial of the supposition. A reading that gives no proposition to the units of a supposition says nothing of what the supposition supports, and such a supposition is open only at the end of the text. A proposition that a step with a premise concludes outside the supposition has a ground there, and so has a proposition with an example: the author can assert it outside.
 - The checks of the dialectic read the state of the reader at the end of the text: the objections with no reply, and the commitments of the author. A commitment under a supposition is no commitment outright, so to suppose a proposition and then to deny it is no clash. The author denies a proposition with a unit of the force `deny`, and with a reported view that the author rejects (`endorse: no`). The specification gives `READ-ATTR-UNCLEAR` a second case, an extent that readers contest: this case is the finding `DIFF-ATTR` of tier T2.
 - The background probe (`Baroco/State/Probe.lean`) takes one background term out of the profile, runs the checks again, and looks for a finding that was not there. It does this for each background term that the document uses. The finding lists the terms that the text needs, in the order of their first uses: an author reads it to see what the text asks of its reader, and the owner reads it to write the background list of a profile. `mcp/tests/test_acceptance_coherence.py` holds the condition of milestone M4 for the probe: it lists the technical terms of a fixture exactly.
+- The checks of the schemes read the steps with a scheme (`Baroco/State/Schemes.lean`). `ARG-SLOT-OPEN` is for the steps of the author: a step whose conclusion only a unit of another holder expresses is a position of an opponent, and an open slot of it is no fault of the text. A step with no scheme has no check of its slots.
 - The checks of the terms read the answers to the obligations of the kind `TERM`. The first two checks read the first use of each term that has an answer. A term is defined at a use if the state of the reader at the words of the use has the term: a unit that defines a term in the sentence of its first use is in time.
 - A definition uses a term if the words of its unit have the term. The term that the unit defines does not count, and a term with no definition in the text does not count.
 - The definition of a unit is its gloss: the glosses of the propositions that the unit expresses, or its words if it expresses no proposition of the map. Two units can define one term only if the lexicon gives senses to the term: each use of such a term has an obligation.

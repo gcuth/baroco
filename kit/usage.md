@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has four tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. Tier T3 checks the coherence of the text for a reader with a profile: `check` runs it on the reading of one reader, and this build has its checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. `reader_state` gives the state of a reader after a unit of a reading. `report` and `doc_status` have the findings of tier T3 for a profile, for each reading. The checks of tiers T4 and T5 are not in this build.
+This build has four tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. Tier T3 checks the coherence of the text for a reader with a profile: `check` runs it on the reading of one reader, and this build has its checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, the background probe, and the checks of the schemes of the steps. `reader_state` gives the state of a reader after a unit of a reading. `report` and `doc_status` have the findings of tier T3 for a profile, for each reading. The checks of tiers T4 and T5 are not in this build.
 
 ## Order of calls
 
@@ -302,6 +302,7 @@ The argument `map` has the argument map of the reading: what the text argues, in
         "thesis": "C1"}
 ```
 
+- A step can have a scheme, with the slot of the scheme that each of its premises fills: `"scheme": "expert", "slots": {"P1": "expert", "P2": "said"}`. The section `Schemes` has the list of the schemes and of their slots.
 - A proposition has an id, a gloss and a kind: `claim`, `definition`, `observation`, `value` or `other`. A proposition with no kind is a claim. A unit names the propositions that it expresses in its field `props`.
 - A step offers its premises as reasons to accept its conclusion. Its mode is `deductive` or `defeasible`. Its marker is the obligation of the kind `CONN` that the reading answers with an inference: the connective signals the step. A step that the text does not signal has `"marker": null`, so the field is necessary. Two steps can have one marker. The context of a step is `root`, or the id of a unit with the force `suppose`.
 - An attack says that the step `src` attacks the step `tgt`. It denies the conclusion of the target (`rebut`), it denies that the premises support the conclusion (`undercut`), or it denies a premise (`undermine`): the field `on` then names the premise.
@@ -312,6 +313,38 @@ The argument `map` has the argument map of the reading: what the text argues, in
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads, and an inference with no step in a reading with a map (`READ-INFER-NOSTEP`). Its section "Readers" has the record of each reader.
 
 An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit, of a chain, of a proposition or of a step that the reading does not have, or a marker of a step that is no inference of the reading (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`), and a sense that the lexicon does not give to the term of its obligation (`OBL-SENSE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
+
+## Schemes
+
+A step of the argument map can have a scheme: the pattern of reasoning that it follows. Give the name of the scheme in the field `scheme` of the step, and the slot that each premise fills in the field `slots`: for the id of a premise, the name of its slot. A slot is the part that a premise plays in the scheme.
+
+```json
+{"id": "s1", "prems": ["E", "S"], "concl": "C", "mode": "defeasible", "marker": "O:p01:CONN:12",
+ "ctx": "root", "scheme": "expert", "slots": {"E": "expert", "S": "said"}}
+```
+
+| Scheme | The step argues | Necessary slots | Other slots |
+|---|---|---|---|
+| `deduction` | the conclusion follows from the premises of necessity | none | `premise`, `general`, `instance`, `condition`, `definition` |
+| `definition` | the conclusion follows from what a term means | `definition` | `premise` |
+| `example` | from examples to a general claim | `case` | `result`, `cause`, `principle`, `general` |
+| `practical` | from a goal and a means to an action | `goal`, `means` | `problem`, `feasible`, `who`, `limit`, `needs` |
+| `abduction` | from what somebody observed to its best explanation | `observed`, `rival` | `explanation`, `principle`, `general` |
+| `track-record` | from past work to the ability to do new work | `past-work` | `self-assessment`, `similarity` |
+| `expert` | from what an expert said | `expert`, `said` | `access` |
+| `cause` | from a cause to its effect | `cause` | `effect`, `condition`, `limit`, `general` |
+| `analogy` | from a similar case | `source`, `target`, `similarity` | none |
+| `requirement` | from what a task needs and what somebody provides | `needs`, `provides` | `limit`, `general` |
+| `counterexample` | from a case against a general claim | `case`, `general` | none |
+| `perception` | from what somebody perceived | `perceived` | `access`, `condition` |
+| `testimony` | from what a witness said | `said` | `witness`, `access` |
+| `sign` | from a sign of something | `sign` | `general` |
+| `rule` | from a rule and its condition | `condition` | `general` |
+
+- A scheme needs some slots. If no premise of the step fills a necessary slot, the argument needs a premise that the text does not state: the check `ARG-SLOT-OPEN` of tier T3 says so. Do not invent a premise to fill a slot.
+- Each premise of a step with a scheme has one slot of the scheme. A premise with no slot, and a premise with a slot of another scheme, is a fault of the form of the step (`ARG-SHAPE`). A slot for a proposition that is no premise of the step is an error of the reading (`READ-WF-RESOLVE`).
+- A step has six premises at most. A step with more premises is two steps or more: some of its premises support a claim between them and the conclusion.
+- The scheme is optional. A step with no scheme has no check of its slots. Give a scheme if the text shows the pattern: do not give the scheme that makes the argument good.
 
 ## Blind reader
 
@@ -398,6 +431,8 @@ A finding has a flag for the independence of its readers. `not-independent`: the
 | `READ-ATTR-UNCLEAR` | warn | a unit gives the view of another holder, and the reader cannot tell if the author holds this view (`endorse: unclear`) | the unit |
 | `READ-COMMIT-CLASH` | error | the author is committed to a proposition and to its denial, each outside a supposition | the later one of the two units |
 | `READ-BACKGROUND` | note | no fault: the background terms of the profile that the text needs. Without such a term in the profile, the checks give a finding more | the document as a whole |
+| `ARG-SHAPE` | warn | the form of a step is not correct: a premise has no slot of the scheme of the step, a premise has a slot that the scheme does not have, or the step has more than six premises | the unit that draws the conclusion of the step |
+| `ARG-SLOT-OPEN` | warn | a step of the author has a scheme, and no premise fills a slot that the scheme needs: the argument needs a premise that the text does not state | the unit that draws the conclusion of the step |
 
 The first two checks read the first use of each term: the answer to its obligation of the kind `TERM`. A term is defined at a use if a unit that starts at the words of the use, or before them, defines it: the definition of a term in the sentence of its first use is in time. A definition uses a term if the words of its unit have the term. Two definitions of one term are the same if their units express propositions with the same glosses or, with no proposition, have the same words.
 

@@ -1,4 +1,5 @@
 import Baroco.Arg.Map
+import Baroco.Arg.Scheme
 import Baroco.Command
 import Baroco.Command.BlindPacket
 import Baroco.Command.Check
@@ -66,6 +67,7 @@ import Baroco.State.Profile
 import Baroco.State.RState
 import Baroco.State.Render
 import Baroco.State.Repairs
+import Baroco.State.Schemes
 import Baroco.State.Step
 import Baroco.State.Suppositions
 import Baroco.State.Terms

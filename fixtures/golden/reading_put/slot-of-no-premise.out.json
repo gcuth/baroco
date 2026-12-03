@@ -1,0 +1,60 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "ffbd2058007b3f28",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "So",
+      "message": "The step \"s1\" gives a slot to the proposition \"C\", which is no premise of the step.",
+      "evidence": {
+        "step": "s1",
+        "id": "C"
+      },
+      "repairs": [
+        "Give the proposition as a premise of the step, or remove its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0283512b7e57410d",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "So",
+      "message": "The step \"s1\" gives a slot to the proposition \"X\", which is no premise of the step.",
+      "evidence": {
+        "step": "s1",
+        "id": "X"
+      },
+      "repairs": [
+        "Give the proposition as a premise of the step, or remove its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 2 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [12, 13) \"So\": The step \"s1\" gives a slot to the proposition \"C\", which is no premise of the step.\nREAD-WF-RESOLVE error p01 [12, 13) \"So\": The step \"s1\" gives a slot to the proposition \"X\", which is no premise of the step."
+}

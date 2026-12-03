@@ -477,10 +477,22 @@ private def propositions (cursor : Cursor) : Decoded (List Arg.Proposition) := d
         | some found => closed Arg.PropKind.parse (Arg.PropKind.all.map (·.name)) found
         | none => pure .claim }
 
+/-- The slots of the premises of a step at a cursor: for the id of a premise, the name of
+the slot that it fills. -/
+private def slots (cursor : Cursor) : Decoded (List (String × Arg.Slot)) := do
+  let fields ← cursor.anyObject
+  fields.fields.toList.mapM fun (name, _) => do
+    unless isId name do
+      throw <| badRequest <|
+        s!"The field \"{cursor.path}\" has the name \"{name}\", which is not {idRule}."
+    let slot ← closed Arg.Slot.parse (Arg.Slot.all.map (·.name)) (← fields.required name)
+    pure (name, slot)
+
 /-- The step at a cursor. The field `marker` is necessary: the id of an obligation of the
-kind `CONN`, or `null` for a step that the text does not signal. -/
+kind `CONN`, or `null` for a step that the text does not signal. A step can have a scheme,
+and the slot of the scheme that each premise fills. -/
 private def step (cursor : Cursor) : Decoded Arg.Step := do
-  let fields ← cursor.object ["id", "prems", "concl", "mode", "marker", "ctx"]
+  let fields ← cursor.object ["id", "prems", "concl", "mode", "marker", "ctx", "scheme", "slots"]
   let markerCursor ← fields.required "marker"
   let markerRule := "the id of an obligation of the kind CONN, such as \"O:p01:CONN:6\", or null"
   let marker ← match markerCursor.value with
@@ -496,7 +508,12 @@ private def step (cursor : Cursor) : Decoded Arg.Step := do
     concl := ← (← fields.required "concl").id
     mode := ← closed Mode.parse (Mode.all.map (·.name)) (← fields.required "mode")
     marker
-    ctx := ← context (← fields.required "ctx") }
+    ctx := ← context (← fields.required "ctx")
+    scheme := ← (fields.optional "scheme").mapM
+      (closed Arg.Scheme.parse (Arg.Scheme.all.map (·.name)))
+    slots := ← match fields.optional "slots" with
+      | some found => slots found
+      | none => pure [] }
 
 /-- The attack at a cursor. -/
 private def attack (cursor : Cursor) : Decoded Arg.Attack := do
@@ -523,16 +540,21 @@ private def argMap (cursor : Cursor) : Decoded Arg.ArgMap := do
       | none => pure []
     thesis := ← (fields.optional "thesis").mapM (·.id) }
 
-/-- The JSON form of an argument map. A map with no thesis has no field `thesis`. -/
+/-- The JSON form of an argument map. A map with no thesis has no field `thesis`, a step
+with no scheme has no field `scheme`, and a step with no slot has no field `slots`. -/
 private def argMapJson (map : Arg.ArgMap) : Json :=
   Json.mkObj <|
     [("props", Json.mkObj (map.props.map fun prop =>
        (prop.id, Json.mkObj [("gloss", (prop.gloss : Json)), ("kind", prop.kind.name)]))),
-     ("steps", Json.arr (map.steps.map fun step => Json.mkObj
+     ("steps", Json.arr (map.steps.map fun step => Json.mkObj <|
        [("id", (step.id : Json)), ("prems", Json.arr (step.prems.map Json.str).toArray),
         ("concl", step.concl), ("mode", step.mode.name),
         ("marker", (step.marker.map fun key => (key.toString : Json)).getD .null),
-        ("ctx", step.ctx.name)]).toArray),
+        ("ctx", step.ctx.name)] ++
+       (step.scheme.map fun scheme => ("scheme", (scheme.name : Json))).toList ++
+       (if step.slots.isEmpty then [] else
+         [("slots", Json.mkObj (step.slots.map fun (prop, slot) =>
+            (prop, (slot.name : Json))))])).toArray),
      ("attacks", Json.arr (map.attacks.map fun attack => Json.mkObj <|
        [("id", (attack.id : Json)), ("src", attack.src), ("tgt", attack.tgt),
         ("how", attack.how.name)] ++

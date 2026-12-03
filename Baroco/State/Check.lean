@@ -7,6 +7,7 @@ import Baroco.State.Dialectic
 import Baroco.State.Inferences
 import Baroco.State.Pointers
 import Baroco.State.Probe
+import Baroco.State.Schemes
 import Baroco.State.Suppositions
 import Baroco.State.Terms
 
@@ -68,7 +69,7 @@ def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId 
 /-- The findings of the checks that give a fault of the text, for a walk. -/
 def faultFindings (walk : Walk) : List Finding :=
   termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk ++
-    suppositionFindings walk ++ dialecticFindings walk
+    suppositionFindings walk ++ dialecticFindings walk ++ schemeFindings walk
 
 /-- The findings of each check of tier T3 for a walk: the faults, and the background terms
 that the text needs. -/

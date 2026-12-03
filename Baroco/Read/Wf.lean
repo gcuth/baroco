@@ -79,8 +79,8 @@ private def stepPlace (sizes : List (ParaId × Nat)) (step : Arg.Step) : Option 
 
 /-- The findings of `READ-WF-RESOLVE` for the map: a unit, a step, an attack or the thesis
 that names a proposition or a step that the map does not have; a step whose context is no
-unit of the reading; and a step whose marker is no obligation that the reading answers with
-an inference. -/
+unit of the reading; a step whose marker is no obligation that the reading answers with an
+inference; and a step that gives a slot to a proposition that is no premise of it. -/
 private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let map := reading.map
   let hasProp (id : String) : Bool := map.props.any (·.id == id)
@@ -116,7 +116,13 @@ private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Lis
            [("step", .text step.id), ("obligation", .text key.toString)]
            ("Give an answer of the type inference to the obligation, or give the step the " ++
             "marker null.")]
-     | none => [])
+     | none => []) ++
+    (((step.slots.map (·.1)).filter (!step.prems.contains ·)).map fun id =>
+      fault reading "READ-WF-RESOLVE" place
+        (s!"The step \"{step.id}\" gives a slot to the proposition \"{id}\", which is no " ++
+         "premise of the step.")
+        [("step", .text step.id), ("id", .text id)]
+        "Give the proposition as a premise of the step, or remove its slot.")
   let ofAttacks := map.attacks.flatMap fun attack =>
     (([attack.src, attack.tgt].eraseDups.filter (!hasStep ·)).map fun id =>
       fault reading "READ-WF-RESOLVE" none

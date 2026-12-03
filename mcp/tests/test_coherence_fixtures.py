@@ -8,11 +8,14 @@ sure that no check is without its cases, and that each finding has the
 repairs of the table of its check.
 """
 
+import re
+
 import pytest
 
 from baroco_mcp import JSON
-from tests import oracle_state
-from tests.golden import expected, results
+from tests import oracle, oracle_state
+from tests.golden import SCHEMAS, expected, results
+from tests.helpers import REPO
 
 MINIMUM = 2
 """The number of cases with a finding, and with no finding, that each check has."""
@@ -57,8 +60,45 @@ def test_a_response_names_each_check_and_gives_the_repairs_of_its_findings(case:
     assert ("Repairs:" in text.splitlines()) == bool(findings)
 
 
+def test_the_tables_of_the_schemes_use_the_closed_lists_of_the_reading_schema() -> None:
+    """The oracle and the schema of a reading name the same schemes and the same slots.
+
+    A slot that a scheme needs is a slot that the scheme has, and each slot
+    of the closed list is a slot of one scheme at least.
+    """
+    step = SCHEMAS["reading"]["$defs"]["map"]["properties"]["steps"]["items"]["properties"]
+    assert step["scheme"]["enum"] == [*oracle_state.SCHEMES, None]
+    assert step["slots"]["additionalProperties"]["enum"] == list(oracle.SLOT_NAMES)
+    for allowed, required in oracle_state.SCHEMES.values():
+        assert set(required) <= set(allowed)
+        assert len(set(allowed)) == len(allowed)
+    used = {name for allowed, _ in oracle_state.SCHEMES.values() for name in allowed}
+    assert used == set(oracle.SLOT_NAMES)
+
+
 def test_no_finding_of_a_golden_case_is_of_an_unknown_check() -> None:
     """Each finding of `check` is a finding of a check of the table of the repairs."""
     found = {check for response in RESULTS.values() for check in checks_of(response)}
     assert found <= set(oracle_state.CHECKS)
     assert set(oracle_state.REPAIRS) == set(oracle_state.CHECKS)
+
+
+@pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
+def test_a_document_lists_each_scheme_with_its_slots(document: str) -> None:
+    """The table of the schemes of a document has each scheme, with the slots of its table.
+
+    A row has the necessary slots first, and then the other slots that a
+    premise of a step with the scheme can fill.
+    """
+    text = (REPO / document).read_text(encoding="utf-8")
+    rows = re.findall(r"^\| `([a-z-]+)` \| [^|]+ \| ([^|]+) \| ([^|]+) \|$", text, re.MULTILINE)
+    listed = {
+        name: tuple(tuple(re.findall(r"`([a-z-]+)`", cell)) for cell in (needed, other))
+        for name, needed, other in rows
+        if name in oracle_state.SCHEMES
+    }
+    assert list(listed) == list(oracle_state.SCHEMES)
+    for name, (allowed, required) in oracle_state.SCHEMES.items():
+        needed, other = listed[name]
+        assert needed == required
+        assert set(other) == set(allowed) - set(required)

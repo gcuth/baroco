@@ -1,0 +1,95 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "b0c226d4290ea69b",
+      "check": "ARG-SHAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "b0c226d4290ea69b",
+      "check": "ARG-SHAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 1 finding.\nF-0001 ARG-SHAPE warn p01 [31, 35) \"a mind follows rules\": The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most. Readers: b1.\nRepairs:\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more."
+}

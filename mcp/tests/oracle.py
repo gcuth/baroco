@@ -8319,6 +8319,70 @@ TERM_LIST_READING: Json = {
     "units": [unit_at("u1", 0, 34)],
     "answers": {f"O:p01:TERM:{number}": {"type": "background"} for number in range(1, 33)},
 }
+# A draft for the schemes of the steps: an argument from what an expert said, an argument
+# from a similar case, and the position of the critics. In the reading of the reader `b1`,
+# the first step and the step of the critics have a scheme, and each of their premises
+# fills a slot of it.
+SCHEMED = [
+    (
+        "Kripke is a logician. Kripke says that names are rigid. So names are rigid. "
+        "A clock follows rules, and a mind is like a clock. So a mind follows rules."
+    ),
+    "Critics say that names are no terms. So names are not rigid.",
+]
+SCHEMED_DRAFT = Draft("\n\n".join(SCHEMED) + "\n", SCHEMED, {})
+SCHEMED_STEPS: list[Json] = [
+    {"id": "s1", "prems": ["E", "S"], "concl": "C", "mode": "defeasible"}
+    | {"marker": "O:p01:CONN:12", "ctx": "root", "scheme": "expert"}
+    | {"slots": {"E": "expert", "S": "said"}},
+    {"id": "s2", "prems": ["K", "L"], "concl": "M", "mode": "defeasible"}
+    | {"marker": "O:p01:CONN:30", "ctx": "root"},
+    {"id": "o1", "prems": ["T"], "concl": "N", "mode": "defeasible"}
+    | {"marker": "O:p02:CONN:8", "ctx": "root", "scheme": "sign", "slots": {"T": "sign"}},
+]
+SCHEMED_READING: Json = {
+    "reader": B1,
+    "units": [
+        unit_at("u1", 0, 4, props=["E"]),
+        unit_at("u2", 5, 11, props=["S"]),
+        unit_at("u3", 13, 16, props=["C"]),
+        unit_at("u4", 17, 21, props=["K"]),
+        unit_at("u5", 23, 29, props=["L"]),
+        unit_at("u6", 31, 35, props=["M"]),
+        unit_at("u7", 0, 7, "p02", force="report", holder="critics", endorse="no", props=["T"]),
+        unit_at("u8", 9, 13, "p02", holder="critics", props=["N"]),
+    ],
+    "answers": {
+        "O:p01:CONN:12": {
+            "type": "inference",
+            "from": ["u1", "u2"],
+            "to": "u3",
+            "mode": "defeasible",
+        },
+        "O:p01:CONN:30": {
+            "type": "inference",
+            "from": ["u4", "u5"],
+            "to": "u6",
+            "mode": "defeasible",
+        },
+        "O:p02:QUANT:5": {"force": "all", "domain": "names"},
+        "O:p02:CONN:8": {"type": "inference", "from": ["u7"], "to": "u8", "mode": "defeasible"},
+    },
+    "map": {
+        "props": {
+            "E": {"gloss": "Kripke is a logician."},
+            "S": {"gloss": "Kripke says that names are rigid."},
+            "C": {"gloss": "Names are rigid."},
+            "K": {"gloss": "A clock follows rules."},
+            "L": {"gloss": "A mind is like a clock."},
+            "M": {"gloss": "A mind follows rules."},
+            "T": {"gloss": "Names are no terms."},
+            "N": {"gloss": "Names are not rigid."},
+        },
+        "steps": SCHEMED_STEPS,
+        "thesis": "C",
+    },
+}
 # The profiles of the cases: a reader that accepts four sorts of ground only, and a reader
 # that accepts an example and the word of the author too.
 SCEPTIC: Json = {
@@ -9617,6 +9681,114 @@ def probe_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("check", "background-term-that-the-text-needs"): probed("faculty"),
         ("check", "background-term-that-the-text-defines"): probed("cause", "qualia"),
     }
+
+
+def closed_list(names: Sequence[str]) -> str:
+    """Return the names of a closed list for a message: `"a", "b" or "c"`."""
+    quoted = [f'"{name}"' for name in names]
+    return f"{', '.join(quoted[:-1])} or {quoted[-1]}"
+
+
+def scheme_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the schemes of the steps."""
+    own: Json = SCHEMED_READING["map"]
+
+    def with_steps(**changes: Json) -> Json:
+        """Return the reading with the fields `changes[id]` in the step with each id."""
+        steps = [step | changes.get(step["id"], {}) for step in SCHEMED_STEPS]
+        return SCHEMED_READING | {"map": own | {"steps": steps}}
+
+    def checked(sent: Json) -> tuple[Json, Json]:
+        """Return the case of the checks of tier T3 on a reading, for a specialist."""
+        readings: Json = {"b1": reading_put(SCHEMED_DRAFT, STARTING, sent)["reading"]}
+        fields = ASKED | {"profile": SPECIALIST}
+        return (
+            readers_request(SCHEMED_DRAFT, STARTING, readings, **fields),
+            check(SCHEMED_DRAFT, STARTING, readings, "b1", SPECIALIST),
+        )
+
+    def put(sent: Json) -> tuple[Json, Json]:
+        """Return the case of a call of `reading_put` with a reading."""
+        return (
+            reading_request(SCHEMED_DRAFT, STARTING, sent),
+            reading_put(SCHEMED_DRAFT, STARTING, sent),
+        )
+
+    # The step from a similar case names the two cases and not what makes them alike.
+    open_slot = with_steps(s2={"scheme": "analogy", "slots": {"K": "source", "L": "target"}})
+    # The first step has a premise with a slot of another scheme, and a premise with no slot.
+    no_fit = with_steps(s1={"slots": {"E": "goal"}})
+    # The second step has seven premises: five of them are no propositions of a unit.
+    more = {f"K{number}": {"gloss": f"Reason {number}."} for number in range(1, 6)}
+    many = with_steps(s2={"prems": ["K", "L", *more]})
+    many = many | {"map": many["map"] | {"props": own["props"] | more}}
+    # The step of the critics does not say who the source is: it is no step of the author.
+    position = with_steps(o1={"scheme": "expert", "slots": {"T": "said"}})
+    return {
+        ("reading_put", "schemes"): put(SCHEMED_READING),
+        ("reading_put", "scheme-and-slots-that-are-absent"): put(
+            with_steps(s2={"scheme": None, "slots": None}, o1={"scheme": None, "slots": {}})
+        ),
+        ("reading_put", "slot-of-no-premise"): put(
+            with_steps(s1={"slots": {"E": "expert", "S": "said", "C": "said", "X": "access"}})
+        ),
+        ("reading_put", "scheme-of-no-list"): (
+            reading_request(SCHEMED_DRAFT, STARTING, with_steps(s1={"scheme": "induction"})),
+            rejected(
+                "bad-request",
+                f'The field "map.steps[0].scheme" must be {closed_list(list(rstate.SCHEMES))}.',
+            ),
+        ),
+        ("reading_put", "slot-of-no-list"): (
+            reading_request(SCHEMED_DRAFT, STARTING, with_steps(s1={"slots": {"E": "reason"}})),
+            rejected(
+                "bad-request",
+                f'The field "map.steps[0].slots.E" must be {closed_list(SLOT_NAMES)}.',
+            ),
+        ),
+        ("check", "steps-with-schemes"): checked(SCHEMED_READING),
+        ("check", "scheme-with-an-open-slot"): checked(open_slot),
+        ("check", "step-that-does-not-fit-its-scheme"): checked(no_fit),
+        ("check", "step-with-seven-premises"): checked(many),
+        ("check", "position-with-an-open-slot"): checked(position),
+    }
+
+
+SLOT_NAMES = (
+    "premise",
+    "definition",
+    "general",
+    "instance",
+    "condition",
+    "limit",
+    "goal",
+    "problem",
+    "means",
+    "feasible",
+    "who",
+    "needs",
+    "provides",
+    "case",
+    "result",
+    "observed",
+    "explanation",
+    "rival",
+    "principle",
+    "cause",
+    "effect",
+    "source",
+    "target",
+    "similarity",
+    "past-work",
+    "self-assessment",
+    "expert",
+    "perceived",
+    "said",
+    "witness",
+    "access",
+    "sign",
+)
+"""The names of the slots of the schemes, in the order of the closed list of the executable."""
 
 
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
@@ -12393,6 +12565,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **dialectic_cases(),
         **second_cases(),
         **probe_cases(),
+        **scheme_cases(),
     } | map_cases(whole)
 
 

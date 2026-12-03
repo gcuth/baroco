@@ -53,6 +53,12 @@ def drawnAt (walk : Walk) (step : Arg.Step) : Option TextUnit :=
     | _ => none
   signalled.orElse fun _ => (walk.stating step.concl).getLast?
 
+/-- The words of a step: the unit that draws its conclusion or, if no unit does, the first
+unit that expresses one of its premises. A step with no such unit has no words. -/
+def placeOf (walk : Walk) (step : Arg.Step) : Option Place :=
+  ((walk.drawnAt step).orElse fun _ =>
+    (walk.steps.map (·.1)).find? fun unit => step.prems.any unit.props.contains).map (·.place)
+
 /-- The place after the last word of the sentence of a unit: a place that starts here, or
 after it, is after the sentence. A unit in no sentence of its paragraph is its own
 sentence. -/
@@ -72,9 +78,7 @@ one of its premises, and a step with no unit is about the document as a whole. -
 def unmarkedFindings (walk : Walk) : List Finding :=
   (walk.frame.reading.map.steps.filter fun step =>
     step.marker.isNone && !step.prems.isEmpty).map fun step =>
-      let unit := (walk.drawnAt step).orElse fun _ =>
-        (walk.steps.map (·.1)).find? fun unit => step.prems.any unit.props.contains
-      walk.fault "READ-INFER-UNMARKED" .note (unit.map (·.place))
+      walk.fault "READ-INFER-UNMARKED" .note (walk.placeOf step)
         (s!"The text does not signal {stepSummary walk.frame.reading step}: the step has no " ++
          "marker.")
         [("step", .text step.id)]

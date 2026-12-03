@@ -183,6 +183,17 @@ EMPTY_MAP: Json = {"props": {}, "steps": [], "attacks": []}
 """A map with no item and no thesis: a reading with such a map has no layer L5."""
 
 
+ABSENT: tuple[tuple[str, object], ...] = (
+    ("on", None),
+    ("scheme", None),
+    ("slots", None),
+    ("slots", {}),
+)
+"""The fields of a step or of an attack that mean "absent": the record has none of them."""
+
+SLOT_REPAIR = "Give the proposition as a premise of the step, or remove its slot."
+
+
 def map_of(reading: Json) -> Json:
     """Return the map of a reading, with each section: a reading with no map has an empty one."""
     return EMPTY_MAP | (reading.get("map") or {})
@@ -213,7 +224,7 @@ def merged_map(old: Json, sent: Json, remove: Sequence[str]) -> Json:
     for section in ("steps", "attacks"):
         given: list[Json] = sent.get(section) or []
         new: list[Json] = [
-            {name: value for name, value in item.items() if (name, value) != ("on", None)}
+            {name: value for name, value in item.items() if (name, value) not in ABSENT}
             for item in given
         ]
         ids = [item["id"] for item in new]
@@ -356,7 +367,8 @@ def map_faults(text: Text, reading: Json) -> list[Fault]:
 
     A unit, a step, an attack and the thesis name propositions and steps that
     the map has. The context of a step is a unit of the reading. The marker
-    of a step is an obligation that the reading answers with an inference.
+    of a step is an obligation that the reading answers with an inference. A
+    slot of a step is the slot of one of its premises.
     """
     own = map_of(reading)
     props, steps = set(own["props"]), {step["id"] for step in own["steps"]}
@@ -399,6 +411,15 @@ def map_faults(text: Text, reading: Json) -> list[Fault]:
             )
             evidence = {"step": name, "obligation": marker}
             found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, MARKER_REPAIR))
+        for prop in sorted(step.get("slots", {})):
+            if prop in step["prems"]:
+                continue
+            message = (
+                f'{subject} gives a slot to the proposition "{prop}", which is no premise of '
+                "the step."
+            )
+            evidence = {"step": name, "id": prop}
+            found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, SLOT_REPAIR))
     for attack in own["attacks"]:
         subject = f'The attack "{attack["id"]}"'
         found += [

@@ -1,3 +1,4 @@
+import Baroco.Arg.Scheme
 import Baroco.Oblig.Kind
 import Baroco.Read.Answer
 import Baroco.Read.Ctx
@@ -14,7 +15,9 @@ and 11.1). It says what the text argues, in the words of the reader:
   the conclusion are propositions. A step has a mode, as an inference has. Its
   marker is the connective that signals it in the text: the obligation of the
   kind `CONN` that the reader answers with an inference. A step that the text
-  does not signal has no marker. A step is in a context, as a unit is;
+  does not signal has no marker. A step is in a context, as a unit is. A step
+  can have a scheme, and then each premise fills a slot of the scheme
+  (`Baroco/Arg/Scheme.lean`);
 * an attack says that one step attacks another one, in one of the three ways
   of ASPIC+: it rebuts the conclusion, it undercuts the inference, or it
   undermines a premise. An attack that undermines names the premise;
@@ -89,34 +92,11 @@ structure Step where
   marker : Option Key
   /-- The context of the step. -/
   ctx : Ctx
+  /-- The scheme of the step, if the reader gave one. -/
+  scheme : Option Scheme := none
+  /-- The slot of the scheme that each premise fills: the id of the premise, and the slot. -/
+  slots : List (String × Slot) := []
   deriving DecidableEq, Repr
-
-/-- The way in which a step attacks another step (ASPIC+). -/
-inductive How where
-  /-- The conclusion of the attacker denies the conclusion of the target. -/
-  | rebut
-  /-- The conclusion of the attacker denies that the premises of the target support its
-  conclusion. -/
-  | undercut
-  /-- The conclusion of the attacker denies a premise of the target. -/
-  | undermine
-  deriving DecidableEq, Repr
-
-namespace How
-
-/-- Each way. -/
-def all : List How := [.rebut, .undercut, .undermine]
-
-/-- The name of a way on the wire. -/
-def name : How → String
-  | .rebut => "rebut"
-  | .undercut => "undercut"
-  | .undermine => "undermine"
-
-/-- The way with the name `name`. -/
-def parse (name : String) : Option How := all.find? (·.name == name)
-
-end How
 
 /-- An attack of a map: one step attacks another step. -/
 structure Attack where

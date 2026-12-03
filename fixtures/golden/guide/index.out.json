@@ -16,6 +16,7 @@
         "Syntax annotations",
         "Obligations",
         "Readings",
+        "Schemes",
         "Blind reader",
         "Intent sheet",
         "Comparison",
@@ -67,5 +68,5 @@
     "tool": "doc_open",
     "arguments": {}
   },
-  "text": "Topics:\n- usage: Usage of baroco\n  Sections: State of this build; Order of calls; Tools; Findings; Decisions about findings; Markdown; Versions; Words; Syntax annotations; Obligations; Readings; Blind reader; Intent sheet; Comparison; Coherence checks; Reader state; Rules for every tool\n- read-blind: Protocol: read as a blind reader\n  Sections: What you can use; How to read; Rules of the reading\n- annotate-syntax: Protocol: annotate the syntax of a document\n  Sections: What you can use; How to annotate; Rules of the annotation\n- triage: Protocol: decide about each finding\n  Sections: What you can use; The order of the findings; For each finding; Rules of the decisions\n- revise: Protocol: revise the text of a document\n  Sections: What you can use; How to revise; The layers of the next version; Rules of the revision\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool. For one section of a topic, give the topic and the name of the section."
+  "text": "Topics:\n- usage: Usage of baroco\n  Sections: State of this build; Order of calls; Tools; Findings; Decisions about findings; Markdown; Versions; Words; Syntax annotations; Obligations; Readings; Schemes; Blind reader; Intent sheet; Comparison; Coherence checks; Reader state; Rules for every tool\n- read-blind: Protocol: read as a blind reader\n  Sections: What you can use; How to read; Rules of the reading\n- annotate-syntax: Protocol: annotate the syntax of a document\n  Sections: What you can use; How to annotate; Rules of the annotation\n- triage: Protocol: decide about each finding\n  Sections: What you can use; The order of the findings; For each finding; Rules of the decisions\n- revise: Protocol: revise the text of a document\n  Sections: What you can use; How to revise; The layers of the next version; Rules of the revision\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool. For one section of a topic, give the topic and the name of the section."
 }

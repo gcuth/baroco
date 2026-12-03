@@ -236,6 +236,16 @@ def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
     "inference to this obligation.")]
 #guard (found { mapped with answers := mapped.answers.filter (·.1 != ⟨⟨1⟩, .conn, 6⟩) }).map
     (fun item => (item.1, item.2.1)) = [("READ-WF-RESOLVE", some (1, 6, 7))]
+-- A slot of a step is the slot of one of its premises.
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with scheme := some .example
+                                      slots := [("P1", .case), ("P2", .general), ("P9", .result)] }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" gives a slot to the proposition \"P2\", which is no premise of the step."),
+   ("READ-WF-RESOLVE", none,
+    "The step \"s3\" gives a slot to the proposition \"P9\", which is no premise of the step.")]
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with scheme := some .example, slots := [("P1", .case)] }] } } = []
 -- A step that the text does not signal has no marker, and two steps can have one marker.
 #guard found { mapped with map := { map with steps := map.steps ++
     [unmarked "s3" ["P1"] "P2",

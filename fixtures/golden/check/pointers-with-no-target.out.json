@@ -25,7 +25,9 @@
     "READ-OBJ-OPEN",
     "READ-ATTR-UNCLEAR",
     "READ-COMMIT-CLASH",
-    "READ-BACKGROUND"
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN"
   ],
   "scope": [
     "p01",
@@ -149,5 +151,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND.\nFound: 2 findings.\nF-0001 READ-REF-NONE error p02 [13, 14) \"they\": The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word. Readers: a1. Flags: not-independent.\nF-0002 READ-BACK-MISSING error p02 [17, 19) \"as noted\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent.\nRepairs:\n- READ-REF-NONE: Name the thing before the word that refers to it. If the text names the thing after the word, give the answer the flag cataphoric.\n- READ-BACK-MISSING: Say before these words what they point at, or remove the back reference."
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 2 findings.\nF-0001 READ-REF-NONE error p02 [13, 14) \"they\": The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word. Readers: a1. Flags: not-independent.\nF-0002 READ-BACK-MISSING error p02 [17, 19) \"as noted\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent.\nRepairs:\n- READ-REF-NONE: Name the thing before the word that refers to it. If the text names the thing after the word, give the answer the flag cataphoric.\n- READ-BACK-MISSING: Say before these words what they point at, or remove the back reference."
 }

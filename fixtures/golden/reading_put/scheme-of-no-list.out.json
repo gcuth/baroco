@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"map.steps[0].scheme\" must be \"deduction\", \"definition\", \"example\", \"practical\", \"abduction\", \"track-record\", \"expert\", \"cause\", \"analogy\", \"requirement\", \"counterexample\", \"perception\", \"testimony\", \"sign\" or \"rule\"."
+  }
+}

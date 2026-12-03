@@ -520,6 +520,14 @@ REPAIRS: dict[str, tuple[str, ...]] = {
             "term before its first use."
         ),
     ),
+    "ARG-SHAPE": (
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more.",
+    ),
+    "ARG-SLOT-OPEN": (
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot.",
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -999,13 +1007,11 @@ def inference_faults(walk: Walk) -> list[reading.Fault]:
     for step in steps:
         if step["marker"] is not None or not step["prems"]:
             continue
-        said = [unit for unit, _ in walk.steps if set(step["prems"]) & set(props_of(unit))]
-        unit = drawn_at(walk, step) or (said[0] if said else None)
         message = (
             f"The text does not signal {compare.step_summary(walk.subject, step)}: the step "
             "has no marker."
         )
-        place = reading.place_of(unit) if unit else None
+        place = step_place(walk, step)
         found.append(fault("READ-INFER-UNMARKED", "note", place, message, {"step": step["id"]}))
     for item in walk.obligations:
         body = body_of(walk.subject, item["id"])
@@ -1191,6 +1197,109 @@ def dialectic_faults(walk: Walk) -> list[reading.Fault]:
     return [*found, *clash_faults(walk)]
 
 
+SCHEMES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "deduction": (("premise", "general", "instance", "condition", "definition"), ()),
+    "definition": (("definition", "premise"), ("definition",)),
+    "example": (("case", "result", "cause", "principle", "general"), ("case",)),
+    "practical": (
+        ("goal", "problem", "means", "feasible", "who", "limit", "needs"),
+        ("goal", "means"),
+    ),
+    "abduction": (
+        ("observed", "explanation", "rival", "principle", "general"),
+        ("observed", "rival"),
+    ),
+    "track-record": (("past-work", "self-assessment", "similarity"), ("past-work",)),
+    "expert": (("expert", "said", "access"), ("expert", "said")),
+    "cause": (("cause", "effect", "condition", "limit", "general"), ("cause",)),
+    "analogy": (("source", "target", "similarity"), ("source", "target", "similarity")),
+    "requirement": (("needs", "provides", "limit", "general"), ("needs", "provides")),
+    "counterexample": (("case", "general"), ("case", "general")),
+    "perception": (("perceived", "access", "condition"), ("perceived",)),
+    "testimony": (("said", "witness", "access"), ("said",)),
+    "sign": (("sign", "general"), ("sign",)),
+    "rule": (("condition", "general"), ("condition",)),
+}
+"""The schemes of argument (the specification, section 11.2): for the name of a scheme, the
+slots that a premise can fill, and the slots that a premise must fill."""
+
+MAX_PREMISES = 6
+"""The largest number of premises of one step."""
+
+
+def step_place(walk: Walk, step: Json) -> reading.Place | None:
+    """Return the words of a step.
+
+    They are those of the unit that draws its conclusion or, if no unit does,
+    of the first unit that expresses one of its premises.
+    """
+    said = [unit for unit, _ in walk.steps if set(step["prems"]) & set(props_of(unit))]
+    unit = drawn_at(walk, step) or (said[0] if said else None)
+    return reading.place_of(unit) if unit else None
+
+
+def is_opposed(walk: Walk, step: Json) -> bool:
+    """Say whether a step is a position of an opponent.
+
+    A unit of another holder than the author expresses its conclusion, and no
+    unit of the author does.
+    """
+    holders = [unit["holder"] for unit in stating(walk, step["concl"])]
+    return bool(holders) and "author" not in holders
+
+
+def scheme_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the schemes of the steps.
+
+    The form of a step is not correct if a premise has no slot of the scheme
+    of the step, if a premise has a slot that the scheme does not have, or if
+    the step has more than six premises. A step of the author with a scheme
+    has an open slot if no premise fills a slot that the scheme needs.
+    """
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+    shape: list[reading.Fault] = []
+    slot: list[reading.Fault] = []
+    for step in steps:
+        name: str | None = step.get("scheme")
+        slots: dict[str, str] = step.get("slots") or {}
+        marker = step["marker"]
+        own = [walk.by_syntax[marker]] if marker in walk.by_syntax else []
+        faults: list[str] = []
+        for prop in reading.unique(step["prems"]) if name else []:
+            if prop not in slots:
+                faults.append(f"the premise {prop} has no slot of the scheme {name}")
+            elif slots[prop] not in SCHEMES[str(name)][0]:
+                faults.append(
+                    f"the premise {prop} has the slot {slots[prop]}, and the scheme {name} "
+                    "has no such slot"
+                )
+        if len(step["prems"]) > MAX_PREMISES:
+            faults.append(
+                f"the step has {len(step['prems'])} premises, and a step has {MAX_PREMISES} at most"
+            )
+        place = step_place(walk, step)
+        if faults:
+            message = f"The form of the step {step['id']} is not correct: {'; '.join(faults)}."
+            evidence = {"step": step["id"]}
+            shape.append(fault("ARG-SHAPE", "warn", place, message, evidence, annotators=own))
+        filled = [slots[prop] for prop in step["prems"] if prop in slots]
+        missing = [item for item in SCHEMES[name][1] if item not in filled] if name else []
+        if missing and not is_opposed(walk, step):
+            many = "slot" if len(missing) == 1 else "slots"
+            listed = (
+                missing[0]
+                if len(missing) == 1
+                else (f"{', '.join(missing[:-1])} and {missing[-1]}")
+            )
+            message = (
+                f"The step {step['id']} has the scheme {name}, and no premise fills the {many} "
+                f"{listed}: the argument needs a premise that the text does not state."
+            )
+            evidence = {"step": step["id"], "slots": missing}
+            slot.append(fault("ARG-SLOT-OPEN", "warn", place, message, evidence, annotators=own))
+    return [*shape, *slot]
+
+
 def text_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of the checks that give a fault of the text."""
     return [
@@ -1203,6 +1312,7 @@ def text_faults(walk: Walk) -> list[reading.Fault]:
         *inference_faults(walk),
         *supposition_faults(walk),
         *dialectic_faults(walk),
+        *scheme_faults(walk),
     ]
 
 

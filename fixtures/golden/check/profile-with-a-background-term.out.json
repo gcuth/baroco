@@ -25,7 +25,9 @@
     "READ-OBJ-OPEN",
     "READ-ATTR-UNCLEAR",
     "READ-COMMIT-CLASH",
-    "READ-BACKGROUND"
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN"
   ],
   "scope": [
     "p01",
@@ -131,5 +133,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND.\nFound: 2 findings.\nF-0001 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0002 READ-BACKGROUND note: The text needs this background term of the profile specialist: \"machine\". A reader who does not know such a term has a finding at its first use. Readers: b1.\nRepairs:\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-BACKGROUND: Make sure that the readers of the text know each of these terms, or define the term before its first use."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 2 findings.\nF-0001 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0002 READ-BACKGROUND note: The text needs this background term of the profile specialist: \"machine\". A reader who does not know such a term has a finding at its first use. Readers: b1.\nRepairs:\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-BACKGROUND: Make sure that the readers of the text know each of these terms, or define the term before its first use."
 }

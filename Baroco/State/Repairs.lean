@@ -3,7 +3,9 @@
 
 A finding says what an author can do about it (the specification, section
 10.2). Each check has its repairs in one table, so each finding of a check
-has the same repairs, and a test can read all of them.
+has the same repairs, and a test can read all of them. The table has the
+checks of the reader state (`READ-`) and the checks of the argument map
+(`ARG-`, section 11.2): they are the checks of tier T3.
 -/
 
 namespace Baroco.State
@@ -66,7 +68,13 @@ def repairs : List (String × List String) :=
      "If the two claims use a word in two senses, name the senses."]),
    ("READ-BACKGROUND",
     ["Make sure that the readers of the text know each of these terms, or define the term " ++
-       "before its first use."])]
+       "before its first use."]),
+   ("ARG-SHAPE",
+    ["Give each premise of the step the slot that it fills in the scheme of the step.",
+     "Give a step with more than six premises as two steps or more."]),
+   ("ARG-SLOT-OPEN",
+    ["State the premise that the scheme needs.",
+     "If the text states the premise, give it to the step with its slot."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

@@ -398,6 +398,73 @@
                 "not": {
                   "const": "outside"
                 }
+              },
+              "scheme": {
+                "description": "The scheme of the step: the pattern of reasoning that it follows. A step with no scheme has no check of its slots.",
+                "enum": [
+                  "deduction",
+                  "definition",
+                  "example",
+                  "practical",
+                  "abduction",
+                  "track-record",
+                  "expert",
+                  "cause",
+                  "analogy",
+                  "requirement",
+                  "counterexample",
+                  "perception",
+                  "testimony",
+                  "sign",
+                  "rule",
+                  null
+                ]
+              },
+              "slots": {
+                "description": "The slot of the scheme that each premise fills: for the id of a premise of the step, the name of its slot.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "propertyNames": {
+                  "$ref": "#/$defs/id"
+                },
+                "additionalProperties": {
+                  "enum": [
+                    "premise",
+                    "definition",
+                    "general",
+                    "instance",
+                    "condition",
+                    "limit",
+                    "goal",
+                    "problem",
+                    "means",
+                    "feasible",
+                    "who",
+                    "needs",
+                    "provides",
+                    "case",
+                    "result",
+                    "observed",
+                    "explanation",
+                    "rival",
+                    "principle",
+                    "cause",
+                    "effect",
+                    "source",
+                    "target",
+                    "similarity",
+                    "past-work",
+                    "self-assessment",
+                    "expert",
+                    "perceived",
+                    "said",
+                    "witness",
+                    "access",
+                    "sign"
+                  ]
+                }
               }
             }
           }

@@ -215,6 +215,45 @@ def argMap : Arg.ArgMap :=
     "\"mode\": \"certain\", \"marker\": null, \"ctx\": \"root\"}]}")).toOption.isNone
 #guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": \"P1\", \"concl\": \"P1\", " ++
     "\"mode\": \"deductive\", \"marker\": null, \"ctx\": \"root\"}]}")).toOption.isNone
+-- A step can have a scheme, and the slot of the scheme that each premise fills. A step with
+-- no scheme has no field for it, and so has a step with no slot.
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P2\", \"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"scheme\": \"expert\", " ++
+    "\"slots\": {\"P2\": \"said\", \"P1\": \"expert\"}}]}")).map
+    (fun map => map.steps.map fun step => (step.scheme, step.slots)) ==
+  .ok [(some .expert, [("P1", .expert), ("P2", .said)])]
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"scheme\": null, " ++
+    "\"slots\": null}]}")).map (fun map => map.steps.map fun step => (step.scheme, step.slots)) ==
+  .ok [(none, [])]
+#guard encode
+    { reader := reading.reader
+      map :=
+        { steps := [{ id := "s1", prems := ["P1"], concl := "C1", mode := .defeasible
+                      marker := none, ctx := .root, scheme := some .trackRecord
+                      slots := [("P1", .pastWork)] }] } } =
+  compact ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {}, " ++
+    "\"map\": {\"props\": {}, " ++
+    "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", " ++
+    "\"scheme\": \"track-record\", \"slots\": {\"P1\": \"past-work\"}}], \"attacks\": []}}")
+-- The scheme and each slot are words of closed lists, and a slot is for the id of a
+-- proposition.
+#guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"scheme\": \"induction\"}]}") ==
+  .error ("bad-request: The field \"map.steps[0].scheme\" must be \"deduction\", " ++
+          "\"definition\", \"example\", \"practical\", \"abduction\", \"track-record\", " ++
+          "\"expert\", \"cause\", \"analogy\", \"requirement\", \"counterexample\", " ++
+          "\"perception\", \"testimony\", \"sign\" or \"rule\".")
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", " ++
+    "\"slots\": {\"P1\": \"reason\"}}]}")).toOption.isNone
+#guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", " ++
+    "\"slots\": {\"1\": \"case\"}}]}") ==
+  .error ("bad-request: The field \"map.steps[0].slots\" has the name \"1\", which is not an " ++
+          "id: a letter, and then letters, digits, hyphens and underscores, such as \"u1\". " ++
+          "The words \"root\" and \"outside\" are no ids.")
 -- A proposition has an id and a gloss with a word, and its kind is of the closed list.
 #guard mapOf "{\"props\": {\"P 1\": {\"gloss\": \"x\"}}}" ==
   .error ("bad-request: The field \"map.props\" has the name \"P 1\", which is not " ++ idRule ++ ".")

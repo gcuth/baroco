@@ -1,0 +1,155 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "429acc7f36bcd0fe",
+      "check": "ARG-SHAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The form of the step s1 is not correct: the premise E has the slot goal, and the scheme expert has no such slot; the premise S has no slot of the scheme expert.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "e2bc7cd4234838d0",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "s1",
+        "slots": [
+          "expert",
+          "said"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "429acc7f36bcd0fe",
+      "check": "ARG-SHAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The form of the step s1 is not correct: the premise E has the slot goal, and the scheme expert has no such slot; the premise S has no slot of the scheme expert.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "e2bc7cd4234838d0",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "s1",
+        "slots": [
+          "expert",
+          "said"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 2 findings.\nF-0001 ARG-SHAPE warn p01 [13, 16) \"names are rigid\": The form of the step s1 is not correct: the premise E has the slot goal, and the scheme expert has no such slot; the premise S has no slot of the scheme expert. Readers: b1.\nF-0002 ARG-SLOT-OPEN warn p01 [13, 16) \"names are rigid\": The step s1 has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state. Readers: b1.\nRepairs:\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more.\n- ARG-SLOT-OPEN: State the premise that the scheme needs. If the text states the premise, give it to the step with its slot."
+}

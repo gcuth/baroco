@@ -727,7 +727,9 @@ def finding_tools(context: Context) -> list[Tool]:
         draws no conclusion, and a proposition that the author asserts
         outside its supposition. It has the checks of the dialectic: an
         objection with no reply, a reported view with no clear side of the
-        author, and a proposition that the author asserts and denies. A note
+        author, and a proposition that the author asserts and denies. It has
+        the checks of the schemes: a step that does not have the form of its
+        scheme, and a scheme with a slot that no premise fills. A note
         lists the background terms of the profile that the text needs. An
         obligation with no answer
         blocks the tier for its paragraph: the result names each such
@@ -915,8 +917,9 @@ def reader_tools(context: Context) -> list[Tool]:
                 `{"O:p01:REF:21": {"type": "bound", "ante": {"para": "p01", "span": [16, 17]}}}`.
             map: The argument map: `props` (for the id of a proposition, its `gloss`
                 and its `kind`), `steps` (each with `id`, `prems`, `concl`, `mode`,
-                `marker` and `ctx`), `attacks` (each with `id`, `src`, `tgt`, `how`
-                and, for an attack that undermines, `on`) and `thesis` (the id of a
+                `marker` and `ctx`, and if the reader gives them the `scheme` of the
+                step and the `slots` of its premises), `attacks` (each with `id`, `src`,
+                `tgt`, `how` and, for an attack that undermines, `on`) and `thesis` (the id of a
                 proposition). The marker of a step is the id of the obligation that
                 the reading answers with an inference, or `null` for a step that the
                 text does not signal. For example
