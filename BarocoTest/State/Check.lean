@@ -48,7 +48,8 @@ def places (result : Coherence) : List (String × Option ParaId) :=
 -- The checks of the tier are those of the table of repairs.
 #guard checks =
   ["READ-TERM-UNDEF", "READ-TERM-LATE", "READ-TERM-CIRC", "READ-TERM-REDEF", "READ-REF-NONE",
-   "READ-PROM-UNPAID", "READ-BACK-MISSING", "READ-QUEST-OPEN"]
+   "READ-PROM-UNPAID", "READ-BACK-MISSING", "READ-QUEST-OPEN", "READ-CLAIM-BARE",
+   "READ-THESIS-NONE", "READ-ORPHAN"]
 
 /-! ## A paragraph with an open obligation -/
 

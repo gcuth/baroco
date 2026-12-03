@@ -13,7 +13,10 @@
     "READ-REF-NONE",
     "READ-PROM-UNPAID",
     "READ-BACK-MISSING",
-    "READ-QUEST-OPEN"
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN"
   ],
   "scope": [
     "p01",
@@ -137,5 +140,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN.\nFound: 2 findings.\nF-0001 READ-REF-NONE error p02 [13, 14) \"they\": The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word. Readers: a1. Flags: not-independent.\nF-0002 READ-BACK-MISSING error p02 [17, 19) \"as noted\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent."
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN.\nFound: 2 findings.\nF-0001 READ-REF-NONE error p02 [13, 14) \"they\": The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word. Readers: a1. Flags: not-independent.\nF-0002 READ-BACK-MISSING error p02 [17, 19) \"as noted\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent."
 }

@@ -31,7 +31,15 @@ def repairs : List (String × List String) :=
     ["Say before these words what they point at, or remove the back reference."]),
    ("READ-QUEST-OPEN",
     ["Answer the question in the text.",
-     "If the text does not answer the question, say so, or remove the question."])]
+     "If the text does not answer the question, say so, or remove the question."]),
+   ("READ-CLAIM-BARE",
+    ["Give an argument, a source or an example for the claim.",
+     "If the readers of the text accept the claim, say that the text takes it as given."]),
+   ("READ-THESIS-NONE",
+    ["State the thesis of the text in one sentence."]),
+   ("READ-ORPHAN",
+    ["Say what the claim supports, or what supports it.",
+     "If the argument does not need the claim, remove it."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

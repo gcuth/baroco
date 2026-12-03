@@ -9061,7 +9061,56 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             },
         )["reading"]
     }
+    # The reading of the worked example with its map (the specification, appendix C). A second
+    # reading has a claim with no role in the map, and a third one names no thesis.
+    worked: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+        )["reading"]
+    }
+    spare_units = [WORKED_MAP_UNITS[0] | {"props": ["P1", "X1"]}, *WORKED_MAP_UNITS[1:]]
+    spare_props = WORKED_MAP["props"] | {"X1": {"gloss": "Each cause is an event."}}
+    spare: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": spare_units, "map": WORKED_MAP | {"props": spare_props}},
+        )["reading"]
+    }
+    no_thesis_map = {key: value for key, value in WORKED_MAP.items() if key != "thesis"}
+    no_thesis: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "units": WORKED_MAP_UNITS,
+                "map": no_thesis_map,
+                "gist": {"thesis": None, "supports": [], "unargued": []},
+            },
+        )["reading"]
+    }
     return {
+        ("check", "worked-example"): (
+            readers_request(WORKED_DRAFT, STARTING, worked, **asked),
+            check(WORKED_DRAFT, STARTING, worked, "b1", SCEPTIC),
+        ),
+        ("check", "worked-example-for-a-specialist"): (
+            readers_request(WORKED_DRAFT, STARTING, worked, **asked | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, worked, "b1", SPECIALIST),
+        ),
+        ("check", "claim-with-no-role"): (
+            readers_request(WORKED_DRAFT, STARTING, spare, **asked),
+            check(WORKED_DRAFT, STARTING, spare, "b1", SCEPTIC),
+        ),
+        ("check", "claim-with-no-role-for-a-specialist"): (
+            readers_request(WORKED_DRAFT, STARTING, spare, **asked | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, spare, "b1", SPECIALIST),
+        ),
+        ("check", "reading-with-no-thesis"): (
+            readers_request(WORKED_DRAFT, STARTING, no_thesis, **asked),
+            check(WORKED_DRAFT, STARTING, no_thesis, "b1", SCEPTIC),
+        ),
         ("check", "pointers"): (
             readers_request(UPTAKE_DRAFT, STARTING, uptake, **by_author),
             check(UPTAKE_DRAFT, STARTING, uptake, "a1", SCEPTIC),

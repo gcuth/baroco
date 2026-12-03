@@ -14,7 +14,7 @@ baroco is a checker for argumentative prose. Its MCP server keeps a document in 
 | T0 | faults of style that the words show | the text | for each draft, and after each change |
 | T1 | faults of style in the structure of the sentences | a syntax annotation of each paragraph, from a syntax reader | when the wording of a section is stable |
 | T2 | what the text says to a reader who does not know what the author wants to say | an intent sheet from you, and a reading from a blind reader | before the text goes to a person, for each section whose argument must be clear |
-| T3 | where the text is not coherent for a reader: this build has the checks of the technical terms, of the references, of the promises and of the questions | a reading with an answer to each obligation, and the profile of the reader that the text is for | after tier T2, on the reading of the blind reader |
+| T3 | where the text is not coherent for a reader: this build has the checks of the technical terms, of the references, of the promises, of the questions and of the claims | a reading with an answer to each obligation, and the profile of the reader that the text is for | after tier T2, on the reading of the blind reader |
 
 The later tiers are not in this build. A tier does not need the tier before it, with one exception: tier T2 runs with no syntax annotation, and tier T3 needs the reading of tier T2.
 

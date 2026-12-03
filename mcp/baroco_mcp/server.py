@@ -717,8 +717,11 @@ def finding_tools(context: Context) -> list[Tool]:
         circle, and two definitions of one term. It has the checks of the
         references and the pointers too: a reference to a chain with no
         earlier mention, a promise that no unit delivers, a back reference
-        that points at nothing, and a question with no answer. An obligation
-        with no answer
+        that points at nothing, and a question with no answer. It has the
+        checks of the claims: a claim of the author with no ground, for a
+        profile that does not accept the word of the author; a claim with no
+        role in the argument map; and a reading that names no thesis. An
+        obligation with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with
         `reading_put` first. Read the words of each finding, and then record

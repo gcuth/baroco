@@ -463,6 +463,15 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Answer the question in the text.",
         "If the text does not answer the question, say so, or remove the question.",
     ),
+    "READ-CLAIM-BARE": (
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given.",
+    ),
+    "READ-THESIS-NONE": ("State the thesis of the text in one sentence.",),
+    "READ-ORPHAN": (
+        "Say what the claim supports, or what supports it.",
+        "If the argument does not need the claim, remove it.",
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -510,7 +519,7 @@ def state_at(walk: Walk, place: reading.Place) -> Json:
 def fault(  # noqa: PLR0913 - the parts of a finding
     check: str,
     severity: str,
-    place: reading.Place,
+    place: reading.Place | None,
     message: str,
     evidence: Json,
     *,
@@ -799,6 +808,96 @@ def open_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def thesis_props(subject: Json) -> list[str]:
+    """Return the propositions of the thesis of a reading.
+
+    They are the thesis of the map, and the propositions that the thesis unit
+    of the gist expresses.
+    """
+    units = {unit["id"]: unit for unit in subject["units"]}
+    gist: Json = subject.get("gist") or {}
+    named: str | None = gist.get("thesis")
+    thesis: str | None = reading.map_of(subject).get("thesis")
+    return [*([thesis] if thesis else []), *(props_of(units[named]) if named in units else [])]
+
+
+def bare_claims(walk: Walk) -> list[tuple[str, Json]]:
+    """Return the claims of the author with no ground, each with the first unit that asserts it.
+
+    A claim is a proposition that a unit of the author with the force
+    `assert` expresses on the word of the author. It has no ground if no
+    commitment of the author to it has another ground than this word or a
+    supposition.
+    """
+    last = walk.steps[-1][1] if walk.steps else empty()
+    units = {unit["id"]: unit for unit, _ in walk.steps}
+    own = [item for item in last["commits"] if item["holder"] == "author" and item["polarity"]]
+    found: list[tuple[str, Json]] = []
+    for commit in own:
+        prop: str = commit["prop"]
+        unit = units[commit["unit"]]
+        grounds = {other["ground"] for other in own if other["prop"] == prop}
+        if (
+            commit["ground"] == "bare"
+            and unit["force"] == "assert"
+            and grounds <= {"bare", "supposed"}
+            and prop not in [name for name, _ in found]
+        ):
+            found.append((prop, unit))
+    return found
+
+
+def claim_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the claims: no ground, no role in the map, and no thesis.
+
+    A claim with no ground is a finding for a profile that does not accept
+    the word of the author: a warning for the thesis and for a premise of a
+    step, and a note for each other claim. A claim with no ground that is in
+    no step and is not the thesis is an orphan. A reading with a gist or a
+    map that names no thesis has a finding about the document as a whole.
+    """
+    subject = walk.subject
+    own = reading.map_of(subject)
+    thesis = thesis_props(subject)
+    found: list[reading.Fault] = []
+    bare = bare_claims(walk) if "bare" not in walk.profile["accepts"] else []
+    for prop, unit in bare:
+        premise_of = [step["id"] for step in own["steps"] if prop in step["prems"]]
+        role = (
+            " The claim is the thesis."
+            if prop in thesis
+            else f" The claim is a premise of the step {premise_of[0]}."
+            if premise_of
+            else ""
+        )
+        message = (
+            f"The author asserts {prop_text(subject, prop)} and gives no ground for it, and "
+            f"the profile {walk.profile['name']} does not accept a claim on the word of the "
+            f"author.{role}"
+        )
+        place = reading.place_of(unit)
+        severity = "warn" if role else "note"
+        found.append(fault("READ-CLAIM-BARE", severity, place, message, {"prop": prop}))
+    for prop, unit in bare_claims(walk):
+        in_step = any(prop == step["concl"] or prop in step["prems"] for step in own["steps"])
+        if in_step or prop in thesis:
+            continue
+        message = (
+            f"The claim {prop_text(subject, prop)} supports nothing in the map, nothing "
+            "supports it, and it is not the thesis."
+        )
+        place = reading.place_of(unit)
+        found.append(fault("READ-ORPHAN", "note", place, message, {"prop": prop}))
+    gist: Json = subject.get("gist") or {}
+    has_layer = subject.get("gist") is not None or own != reading.EMPTY_MAP
+    if has_layer and not gist.get("thesis") and not own.get("thesis"):
+        message = (
+            "The reader named no thesis of the text: the gist and the map of the reading have none."
+        )
+        found.append(fault("READ-THESIS-NONE", "warn", None, message, {}))
+    return found
+
+
 def walk_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of each check of tier T3."""
     return [
@@ -807,6 +906,7 @@ def walk_faults(walk: Walk) -> list[reading.Fault]:
         *redef_faults(walk),
         *reference_faults(walk),
         *open_faults(walk),
+        *claim_faults(walk),
     ]
 
 
