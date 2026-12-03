@@ -81,7 +81,7 @@ def code (response : Json) : Option String :=
 #guard (field ask "reader", field ask "profile", field ask "tiers") =
   (some "\"b1\"", some "\"sceptic\"", some "[\"T3\"]")
 #guard field ask "checks" =
-  some "[\"READ-TERM-UNDEF\",\"READ-TERM-LATE\",\"READ-TERM-CIRC\",\"READ-TERM-REDEF\"]"
+  some (Json.arr (State.checks.map fun (name : String) => (name : Json)).toArray).compress
 #guard field ask "scope" = some "[\"p01\",\"p02\"]"
 -- Each finding is new, so the response has its record for the findings log.
 #guard found ask = [("READ-TERM-UNDEF", "p01"), ("READ-TERM-UNDEF", "p02")]
@@ -90,7 +90,7 @@ def code (response : Json) : Option String :=
 #guard (lines ask).take 4 =
   ["Checks of tier T3 on the reading of b1, for the profile sceptic.",
    "The reading has units or answers for each paragraph.",
-   "Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.",
+   s!"Checks: {", ".intercalate State.checks}.",
    "Found: 2 findings."]
 -- A reader of the profile who knows a term needs no definition of it.
 #guard found (ask true [("profile", profile ["machine"])]) = [("READ-TERM-UNDEF", "p02")]

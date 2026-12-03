@@ -1,0 +1,141 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "a0c2dd0239e3a8be",
+      "check": "READ-REF-NONE",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "they",
+      "message": "The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word.",
+      "evidence": {
+        "obligation": "O:p02:REF:13",
+        "chain": "k1"
+      },
+      "repairs": [
+        "Name the thing before the word that refers to it.",
+        "If the text names the thing after the word, give the answer the flag cataphoric."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "c8eb520c3719da6b",
+      "check": "READ-BACK-MISSING",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        17,
+        19
+      ],
+      "quote": "as noted",
+      "message": "The words point back, and the reader found nothing before them that they point at.",
+      "evidence": {
+        "obligation": "O:p02:BACK:17"
+      },
+      "repairs": [
+        "Say before these words what they point at, or remove the back reference."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "a0c2dd0239e3a8be",
+      "check": "READ-REF-NONE",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "they",
+      "message": "The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word.",
+      "evidence": {
+        "obligation": "O:p02:REF:13",
+        "chain": "k1"
+      },
+      "repairs": [
+        "Name the thing before the word that refers to it.",
+        "If the text names the thing after the word, give the answer the flag cataphoric."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "c8eb520c3719da6b",
+      "check": "READ-BACK-MISSING",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        17,
+        19
+      ],
+      "quote": "as noted",
+      "message": "The words point back, and the reader found nothing before them that they point at.",
+      "evidence": {
+        "obligation": "O:p02:BACK:17"
+      },
+      "repairs": [
+        "Say before these words what they point at, or remove the back reference."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN.\nFound: 2 findings.\nF-0001 READ-REF-NONE error p02 [13, 14) \"they\": The answer to O:p02:REF:13 says that this word refers to the chain k1 \"the critics\", and the chain has no mention before the word. Readers: a1. Flags: not-independent.\nF-0002 READ-BACK-MISSING error p02 [17, 19) \"as noted\": The words point back, and the reader found nothing before them that they point at. Readers: a1. Flags: not-independent."
+}

@@ -38,7 +38,9 @@ What a unit does to the state:
   unit that answers it, and a promise is open from its unit to the unit that
   delivers it. A rhetorical question and a promise that the text keeps in
   another place are never open. The unit of an obligation is the innermost
-  unit that has its first word.
+  unit that has its first word. If no unit has this word, it is the first
+  unit that starts after the word in the same paragraph: a reader can leave
+  a word such as `But` out of the unit of a question.
 * **Objections.** A step whose conclusion a unit of another holder than the
   author expresses is a position of an opponent. An attack of such a step on
   a step of the author is an objection: it is against the conclusion of that
@@ -179,9 +181,16 @@ private def repliedTo (frame : Frame) (unit : TextUnit) : List String :=
     let conceded := if unit.force == .concede then unit.props else []
     ((attacked ++ conceded).flatMap frame.expressing).map (·.id)
 
+/-- The unit of an obligation among the units `units`, which are in the order of the text:
+the innermost unit that has its first word or, if no unit has this word, the first unit that
+starts after the word in the same paragraph. -/
+def ownerOf (units : List TextUnit) (obligation : Obligation) : Option TextUnit :=
+  ((units.filter (hasWord · obligation)).getLast?).orElse fun _ =>
+    units.find? fun unit =>
+      unit.place.para == obligation.para && obligation.span.start < unit.place.span.start
+
 /-- The state of a reader after the unit `unit`, from the state `state` before it. `own` has
-the obligations of the unit: those for which it is the innermost unit with their first
-word. -/
+the obligations of the unit (`ownerOf`). -/
 def stepUnit (frame : Frame) (state : RState) (unit : TextUnit) (own : List Obligation) :
     RState :=
   let isDone (id : String) : Bool :=
@@ -227,7 +236,7 @@ of the unit and the state after it. -/
 def trace (frame : Frame) : List (String × RState) :=
   let units := frame.units
   let owners := frame.obligations.map fun obligation =>
-    (obligation, ((units.filter (hasWord · obligation)).getLast?).map (·.id))
+    (obligation, (ownerOf units obligation).map (·.id))
   (units.foldl (init := (({} : RState), ([] : List (String × RState)))) fun (state, done) unit =>
     let next := stepUnit frame state unit ((owners.filter (·.2 == some unit.id)).map (·.1))
     (next, done ++ [(unit.id, next)])).2

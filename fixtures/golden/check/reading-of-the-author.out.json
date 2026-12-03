@@ -9,7 +9,11 @@
     "READ-TERM-UNDEF",
     "READ-TERM-LATE",
     "READ-TERM-CIRC",
-    "READ-TERM-REDEF"
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN"
   ],
   "scope": [
     "p01",
@@ -255,5 +259,5 @@
       "id": "F-0004"
     }
   ],
-  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 4 findings.\nF-0001 READ-TERM-CIRC error p01 [0, 7) \"A cause is what produces an effect\": The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle. Readers: a1. Flags: not-independent.\nF-0002 READ-TERM-LATE warn p01 [6, 7) \"effect\": The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\". Readers: a1. Flags: not-independent.\nF-0003 READ-TERM-REDEF warn p02 [6, 11) \"A motive is a goal\": The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\". Readers: a1. Flags: not-independent.\nF-0004 READ-TERM-UNDEF error p02 [16, 17) \"faculty\": The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic. Readers: a1. Flags: not-independent."
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN.\nFound: 4 findings.\nF-0001 READ-TERM-CIRC error p01 [0, 7) \"A cause is what produces an effect\": The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle. Readers: a1. Flags: not-independent.\nF-0002 READ-TERM-LATE warn p01 [6, 7) \"effect\": The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\". Readers: a1. Flags: not-independent.\nF-0003 READ-TERM-REDEF warn p02 [6, 11) \"A motive is a goal\": The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\". Readers: a1. Flags: not-independent.\nF-0004 READ-TERM-UNDEF error p02 [16, 17) \"faculty\": The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic. Readers: a1. Flags: not-independent."
 }

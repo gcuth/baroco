@@ -1,0 +1,49 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "a1",
+  "profile": "sceptic",
+  "at": "c2",
+  "para": "p02",
+  "span": [
+    11,
+    20
+  ],
+  "quote": "below that they are right, as noted above",
+  "state": {
+    "defined": [],
+    "chains": [
+      "v1",
+      "k1"
+    ],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [
+      "O:p02:PROM:8",
+      "O:p02:PROM:11"
+    ],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [
+      "O:p02:PROM:8",
+      "O:p02:PROM:11"
+    ],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit c2 of the reading of a1: p02 [11, 20) \"below that they are right, as noted above\" (promise, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 2.\n- promise O:p02:PROM:8 p02 [8, 11) \"I will argue\": an argument\n- promise O:p02:PROM:11 p02 [11, 12) \"below\": the same argument\nRemoved by the unit: none.\nDefined terms: none.\nChains: 2.\n- v1 \"the view of Smith\"\n- k1 \"the critics\"\nCommitments: none.\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: 2.\n- O:p02:PROM:8 p02 [8, 11) \"I will argue\": an argument\n- O:p02:PROM:11 p02 [11, 12) \"below\": the same argument\nObjections with no reply: none."
+}

@@ -28,6 +28,7 @@ from mcp.client import Client
 from mcp.types import TextContent
 
 from baroco_mcp import server, store
+from tests import oracle_state
 from tests.helpers import (
     BINARY,
     BLIND,
@@ -180,9 +181,11 @@ async def test_a_blind_reader_completes_a_document_of_1000_words(tmp_path: Path)
     assert sum(kind["total"] for kind in reading["obligations"]) > len(paras)
     assert status["open_obligations"] == [{"reader": "b1", "open": 0}]
     assert all(para["layers"]["reading"] == {"b1": "current"} for para in status["paras"])
-    # The reading has no fault of its form and no gap, and the reader gave a gist.
+    # The reading has no fault of its form and no gap, and the reader gave a gist. The checks
+    # of tier T3 read what the reading says about the text: the answers of this reader name
+    # no unit, so a promise or a question of the text has a finding of that tier.
     found = [item for group in report["paragraphs"] for item in group["findings"]]
-    checks = {item["check"] for item in [*found, *report["document"]]}
+    checks = {item["check"] for item in [*found, *report["document"]]} - set(oracle_state.CHECKS)
     assert not any(check.startswith(("READ-", "OBL-")) for check in checks)
     stored = store.load_reading(workspace, handle, "b1")
     assert stored is not None

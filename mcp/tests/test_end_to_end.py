@@ -20,7 +20,7 @@ from mcp.types import (
 )
 
 from baroco_mcp import procs, server, store
-from tests import oracle
+from tests import oracle, oracle_state
 from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings
 
 pytestmark = pytest.mark.anyio
@@ -1601,7 +1601,7 @@ async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -
     assert text.text.splitlines()[:4] == [
         "Checks of tier T3 on the reading of b1, for the profile sceptic.",
         "The reading has units or answers for each paragraph.",
-        "Checks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.",
+        f"Checks: {', '.join(oracle_state.CHECKS)}.",
         "Found: 4 findings; 3 open.",
     ]
     assert "sceptic" in last["findings"][3]["message"]

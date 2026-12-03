@@ -199,15 +199,15 @@ def owner_of(units: Sequence[Json], obligation: Json) -> str | None:
     """Return the unit of an obligation: the innermost unit that has its first word.
 
     `units` are in the order of the text, so the innermost unit is the last
-    one that has the word.
+    one that has the word. If no unit has the word, the unit of the
+    obligation is the first unit that starts after the word in the same
+    paragraph.
     """
     word = obligation["span"][0]
-    inside = [
-        unit["id"]
-        for unit in units
-        if unit["para"] == obligation["para"] and unit["span"][0] <= word < unit["span"][1]
-    ]
-    return inside[-1] if inside else None
+    own = [unit for unit in units if unit["para"] == obligation["para"]]
+    inside = [unit["id"] for unit in own if unit["span"][0] <= word < unit["span"][1]]
+    after = [unit["id"] for unit in own if word < unit["span"][0]]
+    return inside[-1] if inside else after[0] if after else None
 
 
 def opened(subject: Json, own: Sequence[Json], done: Sequence[str]) -> tuple[list[str], list[str]]:
@@ -448,6 +448,21 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Define one of the terms with words that the reader knows before the definition.",
     ),
     "READ-TERM-REDEF": ("Give the term one definition.", "Use a second term for the second sense."),
+    "READ-REF-NONE": (
+        "Name the thing before the word that refers to it.",
+        "If the text names the thing after the word, give the answer the flag cataphoric.",
+    ),
+    "READ-PROM-UNPAID": (
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where.",
+    ),
+    "READ-BACK-MISSING": (
+        "Say before these words what they point at, or remove the back reference.",
+    ),
+    "READ-QUEST-OPEN": (
+        "Answer the question in the text.",
+        "If the text does not answer the question, say so, or remove the question.",
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -712,9 +727,87 @@ def redef_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def reference_faults(walk: Walk) -> list[reading.Fault]:
+    """Return a finding for each reference to a chain with no mention before the word.
+
+    A cataphoric reference needs a mention after the word. The word of a
+    reference is a mention of its chain, and it is not before itself.
+    """
+    order = list(walk.text.order)
+    chains = {chain["id"]: chain for chain in walk.subject["chains"]}
+    found: list[reading.Fault] = []
+    for item in walk.obligations:
+        body = body_of(walk.subject, item["id"])
+        if item["kind"] != "REF" or body.get("type") != "chain":
+            continue
+        chain: Json = chains.get(body["chain"], {"mentions": []})
+        word = (order.index(item["para"]), item["span"][0])
+        starts = [(order.index(place["para"]), place["span"][0]) for place in chain["mentions"]]
+        later = bool(body.get("cataphoric"))
+        if any(start > word if later else start < word for start in starts):
+            continue
+        label = f' "{chain["label"]}"' if "label" in chain else ""
+        message = (
+            f"The answer to {item['id']} says that this word refers to the chain "
+            f"{body['chain']}{label}, and the chain has no mention "
+            f"{'after' if later else 'before'} the word."
+        )
+        evidence = {"obligation": item["id"], "chain": body["chain"]}
+        own = [walk.by_syntax[item["id"]]] if item["id"] in walk.by_syntax else []
+        place = reading.place_of(item)
+        found.append(fault("READ-REF-NONE", "error", place, message, evidence, annotators=own))
+    return found
+
+
+def unanswered(item: Json, body: Json) -> tuple[str, str, str] | None:
+    """Return the finding of an answer that names nothing where the text needs a unit.
+
+    The result has the check, the severity and the message: a real question
+    with no answer, a promise with no delivery, or a back reference with no
+    target.
+    """
+    if item["kind"] == "QUEST" and body.get("type") == "open" and body["answer"] is None:
+        return "READ-QUEST-OPEN", "warn", "The text asks a question here, and no unit answers it."
+    if item["kind"] == "PROM" and body and body["delivered"] is None:
+        gloss = f": {body['gloss']}." if body["gloss"] else "."
+        return (
+            "READ-PROM-UNPAID",
+            "warn",
+            f"No unit delivers what the text promises here{gloss}",
+        )
+    if item["kind"] == "BACK" and body and body["target"] is None:
+        return (
+            "READ-BACK-MISSING",
+            "error",
+            "The words point back, and the reader found nothing before them that they point at.",
+        )
+    return None
+
+
+def open_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the questions, the promises and the back references."""
+    found: list[reading.Fault] = []
+    for item in walk.obligations:
+        verdict = unanswered(item, body_of(walk.subject, item["id"]))
+        if verdict is None:
+            continue
+        check, severity, message = verdict
+        own = [walk.by_syntax[item["id"]]] if item["id"] in walk.by_syntax else []
+        place = reading.place_of(item)
+        evidence = {"obligation": item["id"]}
+        found.append(fault(check, severity, place, message, evidence, annotators=own))
+    return found
+
+
 def walk_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of each check of tier T3."""
-    return [*use_faults(walk), *circle_faults(walk), *redef_faults(walk)]
+    return [
+        *use_faults(walk),
+        *circle_faults(walk),
+        *redef_faults(walk),
+        *reference_faults(walk),
+        *open_faults(walk),
+    ]
 
 
 def blocked(text: reading.Text, obligations: Sequence[Json], subject: Json) -> list[Json]:

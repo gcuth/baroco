@@ -8783,7 +8783,28 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "an id: a letter, and then letters, digits, hyphens and underscores, such as "
         '"u1". The words "root" and "outside" are no ids.'
     )
+    # The reading of the draft with a trigger of each kind where the unit of the promise
+    # starts after the first words of the promise.
+    late_unit: Json = reading_put(
+        UPTAKE_DRAFT,
+        STARTING,
+        UPTAKE_READING
+        | {
+            "units": [
+                unit | {"span": [11, 20]} if unit["id"] == "c2" else unit
+                for unit in UPTAKE_READING["units"]
+            ],
+            "answers": UPTAKE_READING["answers"]
+            | {"O:p02:PROM:8": {"gloss": "an argument", "delivered": None}},
+        },
+    )["reading"]
     return {
+        ("reader_state", "promise-before-its-unit"): (
+            readers_request(
+                UPTAKE_DRAFT, STARTING, {"a1": late_unit}, reader="a1", profile=SCEPTIC, at="c2"
+            ),
+            reader_state(UPTAKE_DRAFT, STARTING, late_unit, SCEPTIC, "c2"),
+        ),
         ("reader_state", "claim-with-an-example"): asked("u1"),
         ("reader_state", "example"): asked("u2", SPECIALIST),
         ("reader_state", "supposition"): asked("s3"),
@@ -8999,7 +9020,60 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
     in_circle = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, doc=CIRCLE_HANDLE)
     in_state = readers_request(STATE_DRAFT, STATE_LEXICON, partial, doc=STATE_HANDLE)
+    # The reading of the draft with a trigger of each kind by its author: the reader found no
+    # delivery for the second promise and no answer to the question.
+    uptake: Json = {"a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)["reading"]}
+    by_author = asked | {"reader": "a1"}
+    # The same reading with nothing for the back reference, and with a chain whose one mention
+    # is the word that refers to it. The promise and the question have their units.
+    no_target: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {
+                "chains": [
+                    UPTAKE_READING["chains"][0],
+                    UPTAKE_READING["chains"][1] | {"mentions": [place_at(13, 14, "p02")]},
+                ],
+                "answers": UPTAKE_READING["answers"]
+                | {
+                    "O:p02:PROM:11": {"gloss": "the same argument", "delivered": "c3"},
+                    "O:p02:BACK:17": {"target": None},
+                    "O:p02:QUEST:21": {"type": "open", "answer": "c2"},
+                },
+            },
+        )["reading"]
+    }
+    # The same reading with two cataphoric references: the first one has a mention after its
+    # word, and the second one has none.
+    cataphoric: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {
+                "answers": UPTAKE_READING["answers"]
+                | {
+                    "O:p02:REF:3": {"type": "chain", "chain": "k1", "cataphoric": True},
+                    "O:p02:REF:13": {"type": "chain", "chain": "v1", "cataphoric": True},
+                }
+            },
+        )["reading"]
+    }
     return {
+        ("check", "pointers"): (
+            readers_request(UPTAKE_DRAFT, STARTING, uptake, **by_author),
+            check(UPTAKE_DRAFT, STARTING, uptake, "a1", SCEPTIC),
+        ),
+        ("check", "pointers-with-no-target"): (
+            readers_request(UPTAKE_DRAFT, STARTING, no_target, **by_author),
+            check(UPTAKE_DRAFT, STARTING, no_target, "a1", SCEPTIC),
+        ),
+        ("check", "cataphoric-references"): (
+            readers_request(UPTAKE_DRAFT, STARTING, cataphoric, **by_author),
+            check(UPTAKE_DRAFT, STARTING, cataphoric, "a1", SCEPTIC),
+        ),
         ("report", "coherence"): (
             in_circle | {"format": "markdown", "profile": SCEPTIC},
             report(

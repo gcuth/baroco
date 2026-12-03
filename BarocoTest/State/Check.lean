@@ -46,7 +46,9 @@ def places (result : Coherence) : List (String × Option ParaId) :=
   result.findings.map fun finding => (finding.check, finding.place.map (·.para))
 
 -- The checks of the tier are those of the table of repairs.
-#guard checks = ["READ-TERM-UNDEF", "READ-TERM-LATE", "READ-TERM-CIRC", "READ-TERM-REDEF"]
+#guard checks =
+  ["READ-TERM-UNDEF", "READ-TERM-LATE", "READ-TERM-CIRC", "READ-TERM-REDEF", "READ-REF-NONE",
+   "READ-PROM-UNPAID", "READ-BACK-MISSING", "READ-QUEST-OPEN"]
 
 /-! ## A paragraph with an open obligation -/
 

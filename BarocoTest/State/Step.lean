@@ -203,6 +203,20 @@ def asked : List Obligation :=
 #guard (trace (frame asking asked)).map (fun item => (item.1, item.2.promises)) =
   [("q1", []), ("q2", []), ("q3", []), ("p1", ["O:p01:PROM:12", "O:p01:PROM:17"]),
    ("u3", ["O:p01:PROM:17"])]
+-- The unit of an obligation is the innermost unit that has its first word. If no unit has
+-- this word, it is the first unit that starts after the word in the same paragraph: here the
+-- question starts one word before its unit, and a promise is after the last unit.
+#guard (trace (frame
+    { reader, units := [unit "u1" 0 4, { unit "q2" 5 8 with force := .question }, unit "u3" 0 4 2]
+      answers := [(⟨⟨1⟩, .quest, 4⟩, .given (.question none)),
+                  (⟨⟨1⟩, .prom, 9⟩, .given (.promise "more" .missing))] }
+    [obligation .quest 4 8, obligation .prom 9 10 (.trigger "below")])).map
+    (fun item => (item.1, item.2.questions, item.2.promises)) =
+  [("u1", [], []), ("q2", ["O:p01:QUEST:4"], []), ("u3", ["O:p01:QUEST:4"], [])]
+#guard (ownerOf [unit "u1" 0 4, unit "v1" 1 3, unit "u2" 6 9] (obligation .conn 2 3)).map (·.id) =
+  some "v1"
+#guard (ownerOf [unit "u1" 0 4, unit "u2" 6 9] (obligation .conn 5 6)).map (·.id) = some "u2"
+#guard (ownerOf [unit "u1" 0 4, unit "u2" 0 9 2] (obligation .conn 5 6)).map (·.id) = none
 -- A reader that gives no answer leaves the question and the promise out of the state: the
 -- open obligation is a finding of its own.
 #guard (last (frame { asking with answers := [] } asked)).questions = [] &&

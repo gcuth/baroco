@@ -20,7 +20,18 @@ def repairs : List (String × List String) :=
    ("READ-TERM-CIRC",
     ["Define one of the terms with words that the reader knows before the definition."]),
    ("READ-TERM-REDEF",
-    ["Give the term one definition.", "Use a second term for the second sense."])]
+    ["Give the term one definition.", "Use a second term for the second sense."]),
+   ("READ-REF-NONE",
+    ["Name the thing before the word that refers to it.",
+     "If the text names the thing after the word, give the answer the flag cataphoric."]),
+   ("READ-PROM-UNPAID",
+    ["Deliver what the text promises, or remove the promise.",
+     "If another part of the work delivers it, say where."]),
+   ("READ-BACK-MISSING",
+    ["Say before these words what they point at, or remove the back reference."]),
+   ("READ-QUEST-OPEN",
+    ["Answer the question in the text.",
+     "If the text does not answer the question, say so, or remove the question."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

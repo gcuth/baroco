@@ -714,7 +714,11 @@ def finding_tools(context: Context) -> list[Tool]:
         they read what this reader has at each place: `reader_state` shows
         it. This build has the checks of the technical terms: a term with no
         definition, a definition after the first use, definitions that form a
-        circle, and two definitions of one term. An obligation with no answer
+        circle, and two definitions of one term. It has the checks of the
+        references and the pointers too: a reference to a chain with no
+        earlier mention, a promise that no unit delivers, a back reference
+        that points at nothing, and a question with no answer. An obligation
+        with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with
         `reading_put` first. Read the words of each finding, and then record

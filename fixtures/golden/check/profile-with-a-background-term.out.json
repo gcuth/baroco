@@ -9,15 +9,73 @@
     "READ-TERM-UNDEF",
     "READ-TERM-LATE",
     "READ-TERM-CIRC",
-    "READ-TERM-REDEF"
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN"
   ],
   "scope": [
     "p01",
     "p02"
   ],
   "blocked": [],
-  "findings": [],
-  "findings_total": 0,
-  "append": [],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF.\nFound: 0 findings."
+  "findings": [
+    {
+      "key": "a6a97c8362f5359a",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here.",
+      "evidence": {
+        "obligation": "O:p02:PROM:16"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "a6a97c8362f5359a",
+      "check": "READ-PROM-UNPAID",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "below",
+      "message": "No unit delivers what the text promises here.",
+      "evidence": {
+        "obligation": "O:p02:PROM:16"
+      },
+      "repairs": [
+        "Deliver what the text promises, or remove the promise.",
+        "If another part of the work delivers it, say where."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN.\nFound: 1 finding.\nF-0001 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1."
 }
