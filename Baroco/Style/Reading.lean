@@ -140,10 +140,9 @@ def linked (reading : Read.Reading) (besides : List Key) (first second : Place) 
 private def sentencesOf (para : Para) : List Place := para.sentences.map (⟨para.block.id, ·⟩)
 
 /-- The words of a document about which a reading says nothing: the words of each obligation
-that the reading leaves with no answer, and the words of each place where a narrow form
-raised no obligation. -/
-private def gapsOf (doc : Doc) (reading : Read.Reading) : List Place :=
-  let raised := gen doc
+`raised` of the document that the reading leaves with no answer, and the words of each place
+where a narrow form raised no obligation. -/
+private def gapsOf (raised : Raised) (reading : Read.Reading) : List Place :=
   ((raised.obligations.filter (stateOf reading · == .unanswered)).map
     fun obligation => ⟨obligation.para, obligation.span⟩) ++
   raised.silent.map fun place => ⟨place.para, place.span⟩
@@ -178,7 +177,7 @@ def emptyClosings (doc : Doc) : List Hit :=
   match doc.reading with
   | none => []
   | some reading =>
-    let gaps := gapsOf doc reading
+    let gaps := gapsOf (gen doc) reading
     doc.paras.filterMap fun para =>
       (sentencesOf para).getLast?.bind fun last =>
         let says := (reading.units.filter (meets last ·.place)).any (!·.props.isEmpty)
@@ -197,7 +196,7 @@ def unconnected (doc : Doc) : List Hit :=
   | none => []
   | some reading =>
     if reading.chains.isEmpty then [] else
-      let gaps := gapsOf doc reading
+      let gaps := gapsOf (gen doc) reading
       doc.paras.flatMap fun para =>
         let sentences := sentencesOf para
         (sentences.zip (sentences.drop 1)).filterMap fun (first, second) =>
@@ -230,10 +229,11 @@ def emptyContrasts (doc : Doc) : List Hit :=
   | none => []
   | some reading =>
     if reading.chains.isEmpty then [] else
-      let gaps := gapsOf doc reading
-      (answersOf doc .conn).filterMap fun (obligation, body) =>
-        match body with
-        | .relation .contrast sources target =>
+      let raised := gen doc
+      let gaps := gapsOf raised reading
+      (raised.obligations.filter (·.kind == .conn)).filterMap fun obligation =>
+        match doc.answerTo obligation.key with
+        | some (.relation .contrast sources target) =>
           ((sideOf reading target).bind (sentenceOf doc)).bind fun own =>
             let apart := ((sources.filterMap (sideOf reading)).filterMap (sentenceOf doc)).filter
               (· != own)

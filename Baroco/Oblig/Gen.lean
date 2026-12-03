@@ -138,8 +138,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
-  let quote := ((para.block.quote span).map String.ofList).getD ""
-  { kind, para := para.block.id, span, origin, question := question kind origin quote }
+  { kind, para := para.block.id, span, origin, question := question kind origin (para.quote span) }
 
 /-- The obligations that the sentences and the clauses of a paragraph raise. A sentence with
 a word raises a unit, and a question if it ends in a question mark. In a paragraph with a
@@ -169,26 +168,37 @@ private def ofSubjects (para : Para) (taken : List Nat) : List Obligation :=
         (Syntax.children parse.rows row.word).any (taken.contains ·.word)
       if isAsked then none else some (raise para .quant .subject ⟨row.word, row.word + 1⟩)
 
-/-- The matches of the triggers of the kinds `kinds` in some words of a paragraph. Each
-match has its words, the first trigger that matches these words, and the other triggers that
-match them. `skip` is the number of words at the start that are inside the match before
-them. -/
-private def occurrences (triggers : List Trigger) (kinds : List Kind) : Nat → List Word →
-    List (Trigger × List Trigger × Span)
-  | _, [] => []
-  | skip + 1, _ :: rest => occurrences triggers kinds skip rest
-  | 0, word :: rest =>
-    match triggersAt triggers kinds (word :: rest) with
-    | first :: others =>
-      (first, others, ⟨word.index, word.index + first.forms.length⟩) ::
-        occurrences triggers kinds (first.forms.length - 1) rest
-    | [] => occurrences triggers kinds 0 rest
+/-- The matches of the triggers of the kinds `kinds` in the words of a paragraph. Each match
+has its words, the first trigger that matches these words, and the other triggers that match
+them. No match starts inside the match before it.
+
+The work at a word is small. The triggers of the kinds are found one time for the
+paragraph. At a word, the key of the word is computed one time, and only a trigger that can
+start there is compared with the words: its first form is this key or the form `*`. -/
+private def occurrences (triggers : List Trigger) (kinds : List Kind) (words : List Word) :
+    List (Trigger × List Trigger × Span) :=
+  scan (triggers.filter fun trigger => kinds.contains trigger.kind) 0 words
+where
+  /-- The matches of the triggers `own` in some words. `skip` is the number of words at the
+  start that are inside the match before them. -/
+  scan (own : List Trigger) : Nat → List Word → List (Trigger × List Trigger × Span)
+    | _, [] => []
+    | skip + 1, _ :: rest => scan own skip rest
+    | 0, word :: rest =>
+      let key := word.key
+      let starting := own.filter fun trigger =>
+        trigger.forms.head?.all fun form => form == Trigger.anyWord || form == key
+      match triggersAt starting kinds (word :: rest) with
+      | first :: others =>
+        (first, others, ⟨word.index, word.index + first.forms.length⟩) ::
+          scan own (first.forms.length - 1) rest
+      | [] => scan own 0 rest
 
 /-- The obligation of the kind `SCOPE` of a sentence with the scope-bearing items `items`.
 The question names each item: its words, and the number of its first word. -/
 private def raiseScope (para : Para) (sentence : Span) (items : List Span) : Obligation :=
   let named := items.map fun item =>
-    s!"\"{((para.block.quote item).map String.ofList).getD ""}\" ({item.start})"
+    s!"\"{para.quote item}\" ({item.start})"
   { kind := .scope, para := para.block.id, span := sentence, origin := .sentence, items
     question := question .scope .sentence (", ".intercalate named) }
 
@@ -199,7 +209,7 @@ item is in the sentence of its first word. A sentence with two items or more rai
 obligation, unless each of its items is weak. -/
 private def ofScopes (triggers : List Trigger) (para : Para) : Raised :=
   let found : List (Span × List Trigger × List Trigger) :=
-    (occurrences triggers Kind.scopeBearing 0 para.words).map fun (first, others, span) =>
+    (occurrences triggers Kind.scopeBearing para.words).map fun (first, others, span) =>
       let forms := first :: others
       (span, forms, forms.filter fun form => form.raises (para.rowOf span.start))
   let items : List (Span × Bool) := found.filterMap fun (span, _, raising) =>
@@ -223,7 +233,7 @@ the next sentence too. The obligation has the words from the first form to the s
 one. -/
 private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Raised :=
   let isSecond (form : Trigger) : Bool := if kind == .negc then form.correction else form.closing
-  let (found, quiet) := ((occurrences triggers [kind] 0 para.words).map
+  let (found, quiet) := ((occurrences triggers [kind] para.words).map
     fun (form, _, span) => (form, span)).partition
       fun (form, span) => form.raises (para.rowOf span.start)
   let sentences := para.sentenceWords.map (·.span)
@@ -235,7 +245,6 @@ private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Rais
       one == other ||
         (kind == .negc && other == one + 1 && sentences.any (·.start == second.start))
     | _, _ => false
-  let quoted (span : Span) : String := ((para.block.quote span).map String.ofList).getD ""
   { obligations := (found.zip (found.drop 1)).filterMap fun ((form, first), (next, second)) =>
       if isSecond form || !isSecond next || !isPaired first second then none
       else
@@ -243,8 +252,8 @@ private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Rais
         some {
           kind, para := para.block.id, span, origin := .trigger form.text
           question := question kind (.trigger form.text) <|
-            if kind == .negc then s!"\"{quoted first}\", before \"{quoted second}\","
-            else quoted span }
+            if kind == .negc then s!"\"{para.quote first}\", before \"{para.quote second}\","
+            else para.quote span }
     silent := quiet.map fun (form, span) =>
       { kind, para := para.block.id, span, trigger := form.text } }
 
@@ -284,7 +293,7 @@ private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
 /-- The obligations and the silent places that the triggers of a kind raise in a
 paragraph. -/
 private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : Raised :=
-  (occurrences triggers [kind] 0 para.words).foldl (init := {}) fun raised (trigger, _, span) =>
+  (occurrences triggers [kind] para.words).foldl (init := {}) fun raised (trigger, _, span) =>
     if trigger.raises (para.rowOf span.start) then
       { raised with obligations := raised.obligations ++
           [raise para kind (.trigger trigger.text) span] }

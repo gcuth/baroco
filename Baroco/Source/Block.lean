@@ -495,16 +495,21 @@ without its HTML comments. An author writes a comment for the author, so a comme
 text of the document. The other markup stays. -/
 def Block.shown (block : Block) : List Char := outside block.comments 0 block.text
 
-/-- The text of the words of a span of a block: the characters from the first byte of the
-first word to the last byte of the last word, without an HTML comment between them. There
-is no text for an empty span or for a span that is not inside the block. -/
-def Block.quote (block : Block) (span : Span) : Option (List Char) :=
-  let words := block.words
+/-- The text of the words of a span of a block, where `words` are the words of the block
+(`Block.words`): the characters from the first byte of the first word to the last byte of
+the last word, without an HTML comment between them. There is no text for an empty span or
+for a span that is not inside the block. A caller that has the words of the block gives
+them, so that the block is not cut into words one more time. -/
+def Block.quoteIn (block : Block) (words : List Word) (span : Span) : Option (List Char) :=
   if span.start < span.stop then
     match words[span.start]?, words[span.stop - 1]? with
     | some first, some last =>
       (slice block.text first.start last.stop).map (outside block.comments first.start)
     | _, _ => none
   else none
+
+/-- The text of the words of a span of a block (`Block.quoteIn`). -/
+def Block.quote (block : Block) (span : Span) : Option (List Char) :=
+  block.quoteIn block.words span
 
 end Baroco.Source

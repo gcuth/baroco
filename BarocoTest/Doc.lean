@@ -79,6 +79,16 @@ def sentences (doc : Doc) : List (List (Nat × Nat)) :=
 
 /-! ## Quoted words and waivers -/
 
+-- The text of some words of a paragraph is the text that the block gives for them. An empty
+-- span and a span that is not inside the paragraph have no text.
+#guard plain.paras.map (·.quote ⟨0, 2⟩) = ["It follows", "A quoted", "He said"]
+#guard plain.paras.map (·.quote ⟨3, 5⟩) = ["So what", "", "go now"]
+#guard plain.paras.all fun para =>
+  [(0, 1), (1, 4), (2, 2), (3, 2), (4, 9)].all fun (start, stop) =>
+    para.quote ⟨start, stop⟩ = ((para.block.quote ⟨start, stop⟩).map String.ofList).getD ""
+#guard plain.paras.all fun para =>
+  para.block.quoteIn para.block.words ⟨0, 3⟩ = para.block.quote ⟨0, 3⟩
+
 -- Each word of a block quotation is quoted, and so are the words between two quotation
 -- marks.
 #guard plain.paras.map (·.quoted) = [[], [⟨0, 4⟩], [⟨3, 5⟩]]

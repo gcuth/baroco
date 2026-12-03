@@ -139,6 +139,12 @@ def Doc.chainAt (doc : Doc) (para : ParaId) (word : Nat) : Option Read.Chain :=
      | some (.reference (.chain id) _) => reading.chains.find? (·.id == id)
      | _ => none)
 
+/-- The text of the words of a span of a paragraph, or no text for an empty span or for a
+span that is not inside the paragraph. The paragraph has its words, so the block is not cut
+into words one more time (`Block.quoteIn`). -/
+def Para.quote (para : Para) (span : Span) : String :=
+  ((para.block.quoteIn para.words span).map String.ofList).getD ""
+
 /-- The row of the word with the number `word` in the syntax annotation in force for the
 paragraph, if the paragraph has one. -/
 def Para.rowOf (para : Para) (word : Nat) : Option Syntax.Row :=

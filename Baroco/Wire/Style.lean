@@ -110,10 +110,12 @@ def inForce (run : StyleRun) : List (ParaId × String) :=
 def gaps (run : StyleRun) : List ParaId :=
   (run.doc.paras.filter fun para => !para.words.isEmpty && para.parse.isNone).map (·.block.id)
 
-/-- The paragraphs with a word that no reading of the version reads, in text order. -/
+/-- The paragraphs with a word that no reading of the version reads, in text order. The
+paragraphs that the readings read are found one time, and not for each paragraph. -/
 def unread (run : StyleRun) : List ParaId :=
+  let read := run.readings.flatMap (·.scope)
   (run.doc.paras.filter fun para =>
-    !para.words.isEmpty && !run.readings.any (·.scope.contains para.block.id)).map (·.block.id)
+    !para.words.isEmpty && !read.contains para.block.id).map (·.block.id)
 
 /-- The paragraphs with a word for which the version does not have a layer, in text order:
 those with no annotation in force for the syntax layer, and those that no reading reads for
