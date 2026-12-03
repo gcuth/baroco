@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-reading",
+    "message": "The reading of the reader \"b1\" has a fault of its form. Call report for its findings, and send the reading again with reading_put."
+  }
+}

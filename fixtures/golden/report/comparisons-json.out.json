@@ -144,7 +144,9 @@
             "readers": [
               "a1"
             ],
-            "flags": [],
+            "flags": [
+              "not-independent"
+            ],
             "blame": "open",
             "status": "open",
             "id": "F-0004"
@@ -1021,7 +1023,9 @@
       "readers": [
         "a1"
       ],
-      "flags": [],
+      "flags": [
+        "not-independent"
+      ],
       "blame": "open",
       "status": "open",
       "id": "F-0004"

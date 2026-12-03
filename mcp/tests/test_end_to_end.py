@@ -1444,6 +1444,47 @@ async def test_diff_compares_the_intent_sheet_and_two_readings(tmp_path: Path) -
     assert {"kind": "REF", "compared": 2, "agreed": 2} in later.structured_content["rates"]
 
 
+async def test_findings_have_the_flags_of_the_independence_of_their_readers(
+    tmp_path: Path,
+) -> None:
+    """A finding of the drafting session is not independent, and two fresh readers corroborate.
+
+    The flags are in the report and in the result of `diff`.
+    """
+    blind = oracle.UPTAKE_BLIND
+    second = blind | {"reader": blind["reader"] | {"id": "b2"}}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.UPTAKE_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        await client.call_tool("intent_put", {"doc": handle, **oracle.UPTAKE_SHEET})
+        await client.call_tool("reading_put", {"doc": handle, **oracle.UPTAKE_READING})
+        await client.call_tool("reading_put", {"doc": handle, **blind})
+        alone = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        await client.call_tool("reading_put", {"doc": handle, **second})
+        both = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        author = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "a1"})
+        report = await client.call_tool("report", {"doc": handle})
+    # One fresh reader has no partner. A second fresh reader with the same findings
+    # corroborates them, and the findings keep their ids.
+    before = alone.structured_content["findings"]
+    after = both.structured_content["findings"]
+    assert [item["flags"] for item in before] == [[], []]
+    assert [(item["id"], item["flags"]) for item in after] == [
+        (before[0]["id"], ["corroborated"]),
+        (before[1]["id"], ["corroborated"]),
+    ]
+    # The reading of the author has the independence `shared`.
+    shared = author.structured_content["findings"]
+    assert shared
+    assert all(item["flags"] == ["not-independent"] for item in shared)
+    (text,) = report.content
+    assert isinstance(text, TextContent)
+    lines = text.text.splitlines()
+    assert sum(1 for line in lines if " Readers: b1. Flags: corroborated. " in line) == len(after)
+    assert any(" Readers: a1. Flags: not-independent. " in line for line in lines)
+    assert "- a1: role author, independence shared; saw text, words, intent." in lines
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

@@ -313,7 +313,9 @@ A sheet with an error is not stored: an id that names two claims or two opponent
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
 
-An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`, with what each side says. An answer of a reader with a live alternative is a finding of the same check: it rests on the reading of this reader alone. `report` gives the findings of each comparison of the version: the intent sheet with each reading, and each two readings. Its section "Comparisons" has the agreement of each of them. For each finding, read the words first. If a reading is wrong, correct the reading or set `reading-error` with `finding_set`. If the words can say the two things, revise the text. A unit with no aligned unit of the other reader is counted, and it is no finding.
+An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`, with what each side says. An answer of a reader with a live alternative is a finding of the same check: it rests on the reading of this reader alone. `report` gives the findings of each comparison of the version: the intent sheet with each reading, and each two readings. Its section "Comparisons" has the agreement of each of them.
+
+A finding has a flag for the independence of its readers. `not-independent`: the finding rests only on readings of the drafting session (`independence: shared`). `corroborated`: two fresh readers found the same thing, each in its own reading. Start with the corroborated findings: they are the best sign that the text is open to a reader. For each finding, read the words first. If a reading is wrong, correct the reading or set `reading-error` with `finding_set`. If the words can say the two things, revise the text. A unit with no aligned unit of the other reader is counted, and it is no finding.
 
 ## Rules for every tool
 

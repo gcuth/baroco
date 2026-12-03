@@ -3298,7 +3298,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         waivers,
         remarks=remarks,
         about_source=about_source,
-        of_readings=[*(item for layer in read for item in layer["findings"]), *compared],
+        of_readings=flagged(
+            read, [*(item for layer in read for item in layer["findings"]), *compared]
+        ),
     )
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
@@ -4055,7 +4057,8 @@ def report_item(item: Json) -> str:
     decided = "" if item["status"] == "open" else f" Status: {item['status']}."
     head = f"- {item['id']} {item['check']} {item['severity']}{place}"
     readers = f" Readers: {', '.join(item['readers'])}." if item["readers"] else ""
-    return f"{head}. {item['message']}{readers} Repair: {' '.join(item['repairs'])}{decided}"
+    flags = f" Flags: {', '.join(item['flags'])}." if item["flags"] else ""
+    return f"{head}. {item['message']}{readers}{flags} Repair: {' '.join(item['repairs'])}{decided}"
 
 
 def left_out(waiver: Json, records: list[Json], lexicon: Json) -> int:
@@ -4376,7 +4379,9 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         in_source,
         remarks=remarks,
         about_source=about_source,
-        of_readings=[*(item for layer in read for item in layer["findings"]), *compared],
+        of_readings=flagged(
+            read, [*(item for layer in read for item in layer["findings"]), *compared]
+        ),
     )
     found, new = recorded(every, log)
     waivers = waivers_of(
@@ -5059,7 +5064,8 @@ def diff(  # noqa: PLR0913 - the fields of a request
     the two sides, and `sheet` is the record of the intent sheet. The response
     has the agreement for each kind, and the findings with their ids from the
     log: the items in which the two sides differ, and the answers of the two
-    readers with a live alternative.
+    readers with a live alternative. Two readers are compared in the order of
+    their names.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     places = {
@@ -5077,24 +5083,30 @@ def diff(  # noqa: PLR0913 - the fields of a request
         return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
 
     current = {name: reading.current(record, stamps.get)[0] for name, record in readings.items()}
+    names = sorted(name for name in set(sides) if name != compare.SHEET)
     if compare.SHEET in sides:
         author = intent.current(cast("Json", sheet), stamps.get)[0]
-        other = current[sides[1] if sides[0] == compare.SHEET else sides[0]]
-        whole = compare.compare_sheet(shape, place_text, obligations, author, other)
+        whole = compare.compare_sheet(shape, place_text, obligations, author, current[names[0]])
     else:
         whole = compare.compare_readings(
-            shape, place_text, obligations, current[sides[0]], current[sides[1]]
+            shape, place_text, obligations, current[names[0]], current[names[-1]]
         )
     chosen = [kind for kind in compare.KINDS if kinds is None or kind in kinds]
     items = [item for item in whole["items"] if item["kind"] in chosen]
     comparison: Json = whole | {"items": items}
     live = [
         fault
-        for name in reading.unique([side for side in sides if side != compare.SHEET])
+        for name in names
         for fault in compare.live_faults(place_text, obligations, current[name])
         if fault.check.removeprefix("DIFF-") in chosen
     ]
-    every = fault_findings([*compare.faults(comparison), *live], places, None)
+    mine = fault_findings([*compare.faults(comparison), *live], places, None)
+    # Each finding of the comparison is a finding of the version, and it has its flags there.
+    read = reading_layer(records, draft.paras, lexicon, readings)
+    compared, _ = comparison_layer(records, draft.paras, lexicon, readings, sheet)
+    known = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
+    flags = {item["key"]: item["flags"] for item in known}
+    every = [item | {"flags": flags.get(item["key"], item["flags"])} for item in mine]
     found, new = recorded(in_text_order(every, records), list(log))
     rates = [rate for rate in compare.rates(items) if rate["kind"] in chosen]
     first, second = comparison["first"], comparison["second"]
@@ -5125,6 +5137,47 @@ def diff(  # noqa: PLR0913 - the fields of a request
         "append": new,
         "text": "\n".join(lines + finding_lines(found, places)),
     }
+
+
+def flagged(read: Sequence[Json], findings: Sequence[Json]) -> list[Json]:
+    """Return the findings of the readings of a version, each with the flags of its readers.
+
+    `read` has the record of the reader of each reading. A finding that rests
+    only on readings with the independence `shared` is not independent. A
+    finding that rests only on fresh readings is corroborated if another such
+    finding has the same check at the same words, and no reader of the one is
+    a reader of the other.
+    """
+    independence = {layer["reader"]["id"]: layer["reader"]["independence"] for layer in read}
+
+    def rests_only(kind: str, item: Json) -> bool:
+        found = [independence[name] for name in item["readers"] if name in independence]
+        return bool(found) and all(value == kind for value in found)
+
+    def is_backed(item: Json) -> bool:
+        return (
+            "para" in item
+            and rests_only("fresh", item)
+            and any(
+                other["check"] == item["check"]
+                and (other.get("para"), other.get("span")) == (item["para"], item["span"])
+                and rests_only("fresh", other)
+                and not set(other["readers"]) & set(item["readers"])
+                for other in findings
+            )
+        )
+
+    return [
+        item
+        | {
+            "flags": [
+                *item["flags"],
+                *(["not-independent"] if rests_only("shared", item) else []),
+                *(["corroborated"] if is_backed(item) else []),
+            ]
+        }
+        for item in findings
+    ]
 
 
 def comparison_layer(
@@ -7299,6 +7352,16 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     part_readings: Json = both_readings | {
         "b1": reading_put(UPTAKE_DRAFT, STARTING, second_only)["reading"]
     }
+    # The readings of the author and of two fresh readers: the second fresh reader has the
+    # reading of the first one.
+    fresh_readings: Json = both_readings | {
+        "b2": both_readings["b1"] | {"reader": B1 | {"id": "b2"}}
+    }
+    # The file of the reading of the reader `b1` after a person changed it: a unit has words
+    # that the paragraph does not have.
+    damaged_readings: Json = both_readings | {
+        "b1": both_readings["b1"] | {"units": [*both_readings["b1"]["units"], unit_at("u9", 0, 99)]}
+    }
     diff_found: list[Json] = diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1"))["append"]
     diff_log: list[Json] = [
         *diff_found,
@@ -9175,6 +9238,48 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("diff", "reading-with-a-part-of-the-text"): (
             diff_request(UPTAKE_DRAFT, STARTING, part_readings, "a1", "b1"),
             diff(UPTAKE_DRAFT, STARTING, part_readings, ("a1", "b1")),
+        ),
+        ("diff", "readers-in-the-other-order"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "b1", "a1"),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("b1", "a1")),
+        ),
+        ("diff", "two-fresh-readers-and-the-intent-sheet"): (
+            diff_request(
+                UPTAKE_DRAFT, STARTING, fresh_readings, "intent", "b1", intent=uptake_sheet
+            ),
+            diff(UPTAKE_DRAFT, STARTING, fresh_readings, ("intent", "b1"), sheet=uptake_sheet),
+        ),
+        ("diff", "reading-with-a-fault-of-its-form"): (
+            diff_request(UPTAKE_DRAFT, STARTING, damaged_readings, "a1", "b1"),
+            rejected(
+                "bad-reading",
+                'The reading of the reader "b1" has a fault of its form. Call report for its '
+                "findings, and send the reading again with reading_put.",
+            ),
+        ),
+        ("report", "flags-of-the-readers"): (
+            uptake_request(fresh_readings, format="markdown", intent=uptake_sheet),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=fresh_readings,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("report", "reading-with-a-fault-of-its-form"): (
+            uptake_request(damaged_readings, format="json", intent=uptake_sheet),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "json",
+                readings=damaged_readings,
+                sheet=uptake_sheet,
+            ),
         ),
         ("diff", "unknown-reader"): (
             diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b7"),

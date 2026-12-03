@@ -121,6 +121,10 @@ def rejection (response : Json) : Option (String × String) :=
   ["Comparison of the readings of b1 and b2.", "Agreement: no item that a rule compares.",
    "Contested: 0 findings."]
 
+-- The two readers are compared in the order of their names, so each order of the request
+-- gives the same comparison and the same findings.
+#guard ask "b2" "b1" == ask "b1" "b2"
+
 -- A reading agrees with itself: the findings are its live alternatives.
 #guard checks (ask "b1" "b1") = ["DIFF-REF"]
 #guard checks (ask "b2" "b2") = []
@@ -143,7 +147,33 @@ def withSheet (a b : String) : Json := ask a b [("intent", sheetRecord)]
    "Contested: 4 findings."]
 #guard field (withSheet "intent" "b1") "unaligned" = some "{\"a\":1,\"b\":0}"
 
+/-- The flags of the findings of a response. -/
+def flags (response : Json) : List (Option String) :=
+  ((response.getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.map fun item =>
+    (item.getObjVal? "flags").toOption.map (·.compress)
+
+-- A finding has the flags that it has in the report of the version. The two readers are fresh
+-- readers, and each of them does not agree with the sheet about the paragraph of the opponent
+-- and about the word `they`: these findings are corroborated.
+#guard checks (withSheet "intent" "b1") = ["DIFF-UNIT", "DIFF-REF", "DIFF-UNIT", "DIFF-REF"]
+#guard flags (withSheet "intent" "b1") =
+  [some "[]", some "[]", some "[\"corroborated\"]", some "[\"corroborated\"]"]
+#guard flags (ask "b1" "b2") = List.replicate 6 (some "[]")
+
 /-! ## Rejected requests -/
+
+/-- The record of the first reading with a unit of words that the paragraph does not have: a
+person changed the file. -/
+def damaged : Json :=
+  record { first with units := first.units ++ [BarocoTest.Read.Comparison.unit "u9" 0 99] }
+
+-- A reading with a fault of its form takes no part in a comparison.
+#guard rejection (ask "b1" "b2" [("readings",
+    Json.mkObj [("b1", damaged), ("b2", record second)])]) =
+  some ("bad-reading",
+        "The reading of the reader \"b1\" has a fault of its form. Call report for its " ++
+        "findings, and send the reading again with reading_put.")
+
 
 #guard rejection (ask "b1" "b7") =
   some ("unknown-reader",

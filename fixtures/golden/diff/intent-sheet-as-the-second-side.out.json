@@ -64,7 +64,9 @@
       "readers": [
         "a1"
       ],
-      "flags": [],
+      "flags": [
+        "not-independent"
+      ],
       "blame": "open",
       "status": "open",
       "id": "F-0001"
@@ -93,7 +95,9 @@
       "readers": [
         "a1"
       ],
-      "flags": [],
+      "flags": [
+        "not-independent"
+      ],
       "blame": "open",
       "status": "open",
       "id": "F-0002"
@@ -126,7 +130,9 @@
       "readers": [
         "a1"
       ],
-      "flags": [],
+      "flags": [
+        "not-independent"
+      ],
       "blame": "open",
       "status": "open",
       "id": "F-0001"
@@ -155,7 +161,9 @@
       "readers": [
         "a1"
       ],
-      "flags": [],
+      "flags": [
+        "not-independent"
+      ],
       "blame": "open",
       "status": "open",
       "id": "F-0002"

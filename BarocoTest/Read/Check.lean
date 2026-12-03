@@ -131,6 +131,66 @@ def all (intent : Option Intent) (readings : List Reading) :
 #guard all (some sheet) [reading, { other with units := other.units.take 3 }] =
   [("READ-WF-RESOLVE", ["b2"], some (1, 27))]
 
+/-! ## The independence of the readers of a finding -/
+
+/-- A reader with a name and an independence. -/
+def reader (id : String) (independence : Independence) : Reader :=
+  { id, role := .blind, independence, saw := [.text, .words] }
+
+/-- The reading of `other` by a reader with a name and an independence. -/
+def by_ (id : String) (independence : Independence := .fresh) : Reading :=
+  { other with reader := reader id independence }
+
+/-- The check, the readers and the flags of each finding of the readings of a version and of
+their comparisons. -/
+def flags (intent : Option Intent) (readings : List Reading) :
+    List (String × List String × List String) :=
+  (uptake doc (asked doc) intent readings).findings.map fun finding =>
+    (finding.check, finding.readers, finding.flags)
+
+-- Two fresh readers give the same finding: the same check at the same words, and no reader
+-- of the one is a reader of the other. Each of the two findings is corroborated. The finding
+-- of the comparison of the two readers rests on the two, so it has no such partner.
+#guard flags (some sheet) [by_ "b2", by_ "b3"] =
+  [("DIFF-REF", ["b2"], ["corroborated"]), ("DIFF-REF", ["b3"], ["corroborated"]),
+   ("DIFF-REF", ["b2"], ["corroborated"]), ("DIFF-REF", ["b3"], ["corroborated"])]
+-- A finding that rests only on a reading of the drafting session is not independent, and it
+-- corroborates nothing.
+#guard flags (some sheet) [by_ "a1" .shared, by_ "b2"] =
+  [("DIFF-REF", ["a1"], ["not-independent"]), ("DIFF-REF", ["b2"], []),
+   ("DIFF-REF", ["a1"], ["not-independent"]), ("DIFF-REF", ["b2"], [])]
+#guard flags none [by_ "a1" .shared, { reading with reader := reader "a2" .shared }] =
+  [("DIFF-REF", ["a1"], ["not-independent"]),
+   ("DIFF-CONN", ["a1", "a2"], ["not-independent"]),
+   ("DIFF-REF", ["a1", "a2"], ["not-independent"])]
+-- A finding that rests on a fresh reading and on a shared reading has no flag.
+#guard flags none [by_ "a1" .shared, reading] =
+  [("DIFF-REF", ["a1"], ["not-independent"]),
+   ("DIFF-CONN", ["a1", "b1"], []), ("DIFF-REF", ["a1", "b1"], [])]
+-- The reading of a tool is no reading of the drafting session and no fresh reading.
+#guard flags (some sheet) [by_ "p1" .tool, by_ "p2" .tool] =
+  [("DIFF-REF", ["p1"], []), ("DIFF-REF", ["p2"], []),
+   ("DIFF-REF", ["p1"], []), ("DIFF-REF", ["p2"], [])]
+-- A finding keeps the flags that it has.
+#guard (flagged [by_ "a1" .shared]
+    [{ check := "DIFF-REF", severity := .warn, place := none, message := "", readers := ["a1"],
+       flags := ["analysis-dependent"] }]).map (·.flags) =
+  [["analysis-dependent", "not-independent"]]
+-- A finding with no words has no partner, and a finding of no reading has no flag.
+#guard (flagged [by_ "b2", by_ "b3"]
+    [{ check := "READ-WF-SPAN", severity := .error, place := none, message := "",
+       readers := ["b2"] },
+     { check := "READ-WF-SPAN", severity := .error, place := none, message := "",
+       readers := ["b3"] },
+     { check := "STY-W02", severity := .error, place := some (place 0 1), message := "" }]).map
+    (·.flags) = [[], [], []]
+-- Two findings that rest on the same syntax annotation do not corroborate each other.
+#guard (flagged [by_ "b2", by_ "b3"]
+    [{ check := "OBL-OPEN", severity := .error, place := some (place 0 1), message := "",
+       readers := ["b2", "s1"] },
+     { check := "OBL-OPEN", severity := .error, place := some (place 0 1), message := "",
+       readers := ["b3", "s1"] }]).map (·.flags) = [[], []]
+
 /-! ## The kernel evaluates the checks -/
 
 example : found { reading with units := reading.units ++ [unit "u5" 0 3 2] } =
@@ -138,6 +198,9 @@ example : found { reading with units := reading.units ++ [unit "u5" 0 3 2] } =
   decide +kernel
 
 example : (all none [reading, other]).map (·.1) = ["DIFF-REF", "DIFF-CONN", "DIFF-REF"] := by
+  decide +kernel
+example : (flags (some sheet) [by_ "b2", by_ "b3"]).map (·.2.2) =
+    [["corroborated"], ["corroborated"], ["corroborated"], ["corroborated"]] := by
   decide +kernel
 
 end BarocoTest.Read.Check

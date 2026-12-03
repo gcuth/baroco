@@ -689,6 +689,17 @@ Contested: 2 findings.
 F-0001 DIFF-REF warn p02 [3, 4) "this": The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:3. The intent sheet: p01 [3, 8) "the mind is a machine". The reader b1: the part of the text p01 [9, 20) "On Smith's account, it follows that thought is computation". Differences: referent.
 ```
 
+A finding of a reading or of a comparison has a flag for the independence of the readers on whose readings it rests:
+
+| Flag | The finding |
+|---|---|
+| `not-independent` | rests only on readings with the independence `shared`: the drafting session read its own text, so the finding is no sign of what the text says to another reader |
+| `corroborated` | rests only on readings with the independence `fresh`, and another finding with the same check at the same words rests on fresh readings of other readers only: two fresh readers found the same thing, and no reader of the one finding is a reader of the other |
+
+The flags are in the field `flags` of a finding, and in its item in the Markdown report: `Readers: b1. Flags: corroborated.` A flag is no part of the key of a finding: a finding keeps its id and its decision when a second reader corroborates it. The caller declares the independence of a reader, and the server cannot check it.
+
+`diff` compares two readers in the order of their names, so each order of the request gives the same findings. A reading with a fault of its form, which is the case of a file that a person changed, takes no part in a comparison: `diff` rejects the request with the code `bad-reading`.
+
 The comparisons of a version are the intent sheet with each reading, and each two readings, in the order of the names of the readers. `report` and `doc_status` give the findings of each of them, and the findings of the live alternatives of each reading, as findings of tier T2. A reading that is not well-formed takes no part in a comparison. The report has the section "Comparisons" with the agreement of each comparison: `Comparison of the readings of a1 and b1: REF 2 of 3, CONN 2 of 2, UNIT 4 of 5, THESIS 0 of 1.` The JSON form has the same data in the field `comparisons`.
 
 ## Golden tests

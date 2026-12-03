@@ -1,0 +1,870 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-c22a@v001: 3 findings, 3 open.",
+  "report": {
+    "doc": "doc-c22a@v001",
+    "version": "{{version}}",
+    "sha": "c22ad945b26ecec86f6e50532a3ccfd418b4e7c4dc948d86957e4823f9044e68",
+    "paras": 2,
+    "words": 38,
+    "counts": {
+      "shown": 3,
+      "hidden": 0,
+      "open": 3,
+      "error": 1,
+      "warn": 2,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p01",
+        "findings": [
+          {
+            "key": "0456f435d44809fc",
+            "check": "DIFF-UNIT",
+            "severity": "warn",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "quote": "Smith argues that the mind is a machine",
+            "message": "The intent sheet and the reader a1 do not agree about the claim \"s1\". The intent sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". The reader a1: the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral. Differences: endorse.",
+            "evidence": {
+              "about": "the claim \"s1\"",
+              "a": "a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
+              "b": "the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral",
+              "differ": [
+                "endorse"
+              ]
+            },
+            "repairs": [
+              "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0001"
+          }
+        ]
+      },
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "44385b4dffca5ea7",
+            "check": "DIFF-REF",
+            "severity": "warn",
+            "para": "p02",
+            "span": [
+              3,
+              4
+            ],
+            "quote": "this",
+            "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+            "evidence": {
+              "about": "the answer to O:p02:REF:3",
+              "a": "the chain v1 \"the view of Smith\"",
+              "alternatives": [
+                "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+              ]
+            },
+            "repairs": [
+              "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          }
+        ]
+      }
+    ],
+    "document": [
+      {
+        "key": "4be6d4609cfdf0a8",
+        "check": "READ-WF-SPAN",
+        "severity": "error",
+        "message": "The unit \"u9\" has the words [0, 99) of p01, and the paragraph has 21 words.",
+        "evidence": {
+          "unit": "u9",
+          "para": "p01",
+          "start": 0,
+          "stop": 99
+        },
+        "repairs": [
+          "Call words for the numbers of the words of the paragraph, and correct the span."
+        ],
+        "readers": [
+          "b1"
+        ],
+        "flags": [],
+        "blame": "open",
+        "status": "open",
+        "id": "F-0003"
+      }
+    ],
+    "packs": [
+      "tropes",
+      "clarity",
+      "format",
+      "estimative",
+      "scholarly"
+    ],
+    "rules": [
+      {
+        "id": "STY-W01",
+        "pack": "tropes",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W02",
+        "pack": "tropes",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W03",
+        "pack": "tropes",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W04",
+        "pack": "tropes",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W05",
+        "pack": "tropes",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "pack": "tropes",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W07",
+        "pack": "tropes",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "pack": "tropes",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-W09",
+        "pack": "tropes",
+        "title": "Adverb load",
+        "severity": "warn",
+        "budget": {
+          "limit": 2,
+          "per": 100
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S02",
+        "pack": "tropes",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "pack": "tropes",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax",
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "pack": "tropes",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "pack": "tropes",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S06",
+        "pack": "tropes",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S07",
+        "pack": "tropes",
+        "title": "Trailing participle",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S09",
+        "pack": "tropes",
+        "title": "Gerund fragment",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P01",
+        "pack": "tropes",
+        "title": "Short sentence for effect",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P02",
+        "pack": "tropes",
+        "title": "Short abstract claim",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P03",
+        "pack": "tropes",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T01",
+        "pack": "tropes",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "pack": "tropes",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "pack": "tropes",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "pack": "tropes",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "pack": "tropes",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-T06",
+        "pack": "tropes",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T07",
+        "pack": "tropes",
+        "title": "Vague attribution",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-T09",
+        "pack": "tropes",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "pack": "tropes",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "pack": "tropes",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C02",
+        "pack": "tropes",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C07",
+        "pack": "tropes",
+        "title": "Flat rhythm",
+        "severity": "note",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S10",
+        "pack": "clarity",
+        "title": "Agentless passive",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 10,
+          "unit": "clauses"
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S11",
+        "pack": "clarity",
+        "title": "Action hidden in a noun",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S13",
+        "pack": "clarity",
+        "title": "Late subject",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S14",
+        "pack": "clarity",
+        "title": "Stacked asides",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S15",
+        "pack": "clarity",
+        "title": "Noun stack",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S16",
+        "pack": "clarity",
+        "title": "Dramatic dash or colon",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S17",
+        "pack": "clarity",
+        "title": "Cleft for emphasis",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S18",
+        "pack": "clarity",
+        "title": "Bare relative clause",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-F01",
+        "pack": "format",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F02",
+        "pack": "format",
+        "title": "Bold opening of a list item",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F03",
+        "pack": "format",
+        "title": "Decorative character",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F04",
+        "pack": "format",
+        "title": "Emphasis as structure",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F05",
+        "pack": "format",
+        "title": "Heading",
+        "severity": "warn",
+        "status": "off"
+      },
+      {
+        "id": "STY-E01",
+        "pack": "estimative",
+        "title": "Vague likelihood word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-E02",
+        "pack": "estimative",
+        "title": "Mixed scale terms",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-E03",
+        "pack": "estimative",
+        "title": "Likelihood and confidence together",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-E04",
+        "pack": "estimative",
+        "title": "Certainty word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-Q03",
+        "pack": "scholarly",
+        "title": "Quotation with no locator",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      }
+    ],
+    "in_force": [],
+    "syntax": [],
+    "inactive_entries": 0,
+    "waivers": [],
+    "drops": [],
+    "added": [],
+    "audit": {
+      "verbs": [],
+      "nouns": []
+    },
+    "certified": [],
+    "obligations": {
+      "counts": {
+        "UNIT": 5,
+        "REF": 3,
+        "CONN": 2,
+        "ATTR": 2,
+        "STANCE": 1,
+        "QUEST": 1,
+        "PROM": 2,
+        "BACK": 2
+      },
+      "silent": [
+        {
+          "kind": "REF",
+          "trigger": "that",
+          "count": 4
+        },
+        {
+          "kind": "CONN",
+          "trigger": "as",
+          "count": 1
+        }
+      ]
+    },
+    "readers": [
+      {
+        "id": "a1",
+        "role": "author",
+        "independence": "shared",
+        "saw": [
+          "text",
+          "words",
+          "intent"
+        ]
+      },
+      {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      }
+    ],
+    "readings": [
+      {
+        "reader": "a1",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "REF",
+            "total": 3,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "CONN",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "ATTR",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "STANCE",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "QUEST",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "PROM",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "BACK",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      },
+      {
+        "reader": "b1",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "REF",
+            "total": 3,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "CONN",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "ATTR",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "STANCE",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "QUEST",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "PROM",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "BACK",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      }
+    ],
+    "intent_sheet": {
+      "state": "current",
+      "counts": {
+        "thesis": true,
+        "claims": 2,
+        "referents": 2,
+        "opponents": 1,
+        "terms": 1
+      },
+      "stale": []
+    },
+    "comparisons": [
+      {
+        "a": "intent",
+        "b": "a1",
+        "rates": [
+          {
+            "kind": "REF",
+            "compared": 2,
+            "agreed": 2
+          },
+          {
+            "kind": "CONN",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "ATTR",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "QUEST",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "UNIT",
+            "compared": 2,
+            "agreed": 1
+          },
+          {
+            "kind": "THESIS",
+            "compared": 1,
+            "agreed": 1
+          }
+        ],
+        "unaligned": {
+          "a": 0,
+          "b": 0
+        }
+      }
+    ],
+    "registers": []
+  },
+  "append": [
+    {
+      "key": "0456f435d44809fc",
+      "check": "DIFF-UNIT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "Smith argues that the mind is a machine",
+      "message": "The intent sheet and the reader a1 do not agree about the claim \"s1\". The intent sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". The reader a1: the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral. Differences: endorse.",
+      "evidence": {
+        "about": "the claim \"s1\"",
+        "a": "a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
+        "b": "the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "44385b4dffca5ea7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4be6d4609cfdf0a8",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The unit \"u9\" has the words [0, 99) of p01, and the paragraph has 21 words.",
+      "evidence": {
+        "unit": "u9",
+        "para": "p01",
+        "start": 0,
+        "stop": 99
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ]
+}

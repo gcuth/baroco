@@ -150,6 +150,15 @@ def content (floor : Baroco.Report.Severity) : Content :=
                    message := "Message.", repairs := ["Do this."], readers := ["b1", "s1"] } }]
     }).splitOn "\n").contains
   "- F-0001 OBL-OPEN error, words [0, 1) \"One\". Message. Readers: b1, s1. Repair: Do this."
+-- The item of a finding with flags names them.
+#guard ((renderMarkdown { content .note with
+    entries := [{ entry 1 .warn (some ⟨⟨1⟩, ⟨0, 1⟩⟩) with
+      finding := { check := "DIFF-REF", severity := .warn, place := some ⟨⟨1⟩, ⟨0, 1⟩⟩
+                   message := "Message.", repairs := ["Do this."], readers := ["b1"]
+                   flags := ["not-independent", "corroborated"] } }]
+    }).splitOn "\n").contains
+  ("- F-0001 DIFF-REF warn, words [0, 1) \"One\". Message. Readers: b1. Flags: " ++
+   "not-independent, corroborated. Repair: Do this.")
 
 -- With a higher lowest severity, the report counts what it does not show.
 #guard ((renderMarkdown (content .error)).splitOn "\n").take 9 =

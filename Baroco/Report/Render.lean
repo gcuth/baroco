@@ -248,7 +248,7 @@ private def readerLines (report : Content) : List String :=
   | lines => lines.map (·.2)
 
 /-- The list item for a finding. A finding that rests on the layers of readers names them, so
-that each verdict names its reading. -/
+that each verdict names its reading. A finding with flags names them too. -/
 private def item (blocks : List Block) (entry : Entry) : String :=
   let finding := entry.finding
   let place := match finding.place with
@@ -261,8 +261,10 @@ private def item (blocks : List Block) (entry : Entry) : String :=
   let decided := if entry.status == .open then "" else s!" Status: {entry.status}."
   let readers := if finding.readers.isEmpty then "" else
     s!" Readers: {", ".intercalate finding.readers}."
+  let flags := if finding.flags.isEmpty then "" else
+    s!" Flags: {", ".intercalate finding.flags}."
   s!"- {findingId entry.id} {finding.check} {finding.severity}{place}. " ++
-  s!"{finding.message}{readers}{repairs}{decided}"
+  s!"{finding.message}{readers}{flags}{repairs}{decided}"
 
 /-- The Markdown text of a report. -/
 def renderMarkdown (report : Content) : String :=
