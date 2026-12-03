@@ -32,6 +32,8 @@ def small_corpus(directory: Path, passages: tuple[str, ...] = ("01", "02")) -> P
     variants = json.loads((e3.CORPUS / "variants.json").read_text(encoding="utf-8"))
     kept = [entry for entry in variants if entry["passage"] in passages]
     (directory / "variants.json").write_text(json.dumps(kept), encoding="utf-8")
+    terms = {name: term for name, term in e3.load_terms(e3.CORPUS).items() if name in passages}
+    (directory / e3.TERMS).write_text(json.dumps(terms), encoding="utf-8")
     return directory
 
 
@@ -51,15 +53,35 @@ async def call(client: Client, tool: str, arguments: Json) -> Json:
     return cast("Json", result.structured_content)
 
 
-async def read(client: Client, doc: str, reader: str, answers: Json | None = None) -> None:
+async def read(
+    client: Client,
+    doc: str,
+    reader: str,
+    answers: Json | None = None,
+    supposed: Json | None = None,
+) -> None:
     """Give a complete reading of a document by a blind reader.
 
     The reading has a unit for each sentence and an answer to each other
     obligation. `answers` has the answers that are not those of
-    `complete_reading`, by the ids of their obligations.
+    `complete_reading`, by the ids of their obligations. The term of the
+    document has the answer that the unit of its first use defines it, if
+    `answers` has no other answer. `supposed` is the place of a sentence: its
+    unit then has the force `suppose`, and each later unit of its paragraph is
+    in the context of this unit, so the supposition is open at the end of the
+    text.
     """
-    listed = await call(client, "obligations", {"doc": doc})
-    units, given = complete_reading(cast("list[Json]", listed["obligations"]))
+    listed = cast("list[Json]", (await call(client, "obligations", {"doc": doc}))["obligations"])
+    units, given = complete_reading(listed)
+    for item in listed:
+        if item["kind"] == "TERM":
+            given[item["id"]] = {"type": "defined", "unit": unit_at(units, item)["id"]}
+    if supposed is not None:
+        opener = unit_at(units, supposed)
+        for unit in units:
+            if unit["para"] == supposed["para"] and unit["span"][0] > supposed["span"][0]:
+                unit["ctx"] = opener["id"]
+        opener["force"] = "suppose"
     response = await call(
         client,
         "reading_put",
@@ -74,17 +96,44 @@ async def read(client: Client, doc: str, reader: str, answers: Json | None = Non
     assert response["open_total"] == 0
 
 
+def unit_at(units: list[Json], place: Json) -> Json:
+    """Return the unit that has the first word of a place."""
+    return next(
+        unit
+        for unit in units
+        if unit["para"] == place["para"] and unit["span"][0] <= place["span"][0] < unit["span"][1]
+    )
+
+
+SENTENCES = 80
+"""The largest number of words that a variant has less than the smallest passage: the words
+of the sentences that the variant with an open supposition does not have."""
+
+TYPES = [
+    "ambiguous-pronoun",
+    "unclear-attribution",
+    "deleted-definition",
+    "late-definition",
+    "open-supposition",
+    "unkept-promise",
+]
+"""The defect types of the set, in their order."""
+
+
 # ---------------------------------------------------------------- the set
 
 
 def test_the_set_has_thirty_passages_and_a_variant_of_each_defect_type() -> None:
     """Each passage has 150 to 300 words, and one variant for each defect type of this build."""
     items = e3.load(e3.CORPUS)
-    assert e3.faults(items) == []
+    assert e3.faults(items, e3.load_terms(e3.CORPUS)) == []
     clean = [item for item in items if item.defect is None]
     assert [item.name for item in clean] == [f"{number:02d}" for number in range(1, 31)]
     assert all(e3.MIN_WORDS <= e3.word_count(item.text) <= e3.MAX_WORDS for item in clean)
-    assert set(e3.DEFECTS) == {"ambiguous-pronoun", "unclear-attribution"}
+    assert list(e3.DEFECTS) == TYPES
+    # Each type is in one group, and a group has the types of one proposal of the specification.
+    assert [defect for group in e3.GROUPS for defect in group.defects] == TYPES
+    assert [(group.milestone, group.proposal) for group in e3.GROUPS] == [("M3", 0.6), ("M4", 0.8)]
     for defect in e3.DEFECTS:
         variants = [item for item in items if item.defect == defect]
         assert [item.passage for item in variants] == [item.name for item in clean]
@@ -109,11 +158,82 @@ def test_a_variant_is_its_passage_with_one_change_and_the_places_of_the_defect()
             "its force."
         ),
     ]
+    # The variants of the definition: the passage with no definition, and the passage with
+    # the definition after the first use of its term. The place is this first use.
+    definition = (
+        "By a coerced promise I mean a promise that a person makes because another person "
+        "threatens serious harm."
+    )
+    deleted, late = items["01-deleted-definition"], items["01-late-definition"]
+    assert clean.text.count(definition) == late.text.count(definition) == 1
+    assert deleted.text == clean.text.replace(definition + " ", "")
+    for moved in (deleted, late):
+        ((start, stop),) = moved.sites
+        assert moved.text[start:stop] == "coerced"
+        assert "coerced" not in moved.text[:start]
+    assert late.text.index(definition) > late.sites[0][1]
+    # The variant of the supposition is the passage without the conclusion that the text
+    # draws from its case. The place is the sentence that supposes.
+    dangling = items["01-open-supposition"]
+    assert clean.text.startswith(dangling.text.rstrip("\n"))
+    assert dangling.text.rstrip("\n").endswith("and the promise does not bind the traveller.")
+    assert [dangling.text[start:stop] for start, stop in dangling.sites] == [
+        (
+            "Suppose that a traveller promises a robber a sum of money, and that the robber "
+            "then lets the traveller go."
+        )
+    ]
+    # The variant of the promise is the passage with one sentence more, at the end of its
+    # first paragraph. The place is the words that promise.
+    promising = items["01-unkept-promise"]
+    assert promising.text == clean.text.replace(
+        "belong together.\n",
+        "belong together. I will show that a promise made by mistake fails for the same reason.\n",
+    )
+    assert [promising.text[start:stop] for start, stop in promising.sites] == ["I will show"]
     # A variant differs from its passage, and a clean passage has no place of a defect.
     assert all(
         (item.defect is None) == (item.text == items[item.passage].text) for item in items.values()
     )
     assert all((item.defect is None) == (item.sites == ()) for item in items.values())
+
+
+def test_the_variants_of_each_passage_have_the_form_of_their_type() -> None:
+    """Each variant of a type of milestone M4 changes its passage in the way of the type."""
+    items = {item.name: item for item in e3.load(e3.CORPUS)}
+    terms = e3.load_terms(e3.CORPUS)
+    for name, term in terms.items():
+        clean = items[name]
+        first, second = clean.text.rstrip("\n").split("\n\n")
+        for defect in ("deleted-definition", "late-definition"):
+            variant = items[f"{name}-{defect}"]
+            ((start, stop),) = variant.sites
+            # The place is the first use of the term of the passage.
+            assert variant.text[start:stop] == term, variant.name
+            assert term not in variant.text[:start].lower(), variant.name
+        # The passage with no definition is shorter by one sentence of its first paragraph.
+        shorter = items[f"{name}-deleted-definition"].text
+        assert shorter.endswith("\n\n" + second + "\n"), name
+        assert len(shorter) < len(clean.text), name
+        # The passage with a late definition has each sentence of its passage but the
+        # definition, in the same order, and one sentence more after the first use.
+        late = items[f"{name}-late-definition"]
+        assert e3.word_count(late.text) >= e3.word_count(shorter), name
+        assert late.text[: late.sites[0][0]] == shorter[: late.sites[0][0]], name
+        # The passage with an open supposition ends before the end of its second paragraph.
+        dangling = items[f"{name}-open-supposition"]
+        assert clean.text.startswith(dangling.text.rstrip("\n")), name
+        assert len(dangling.text) < len(clean.text) - len("A short sentence."), name
+        assert dangling.text.startswith(first + "\n\n"), name
+        for start, stop in dangling.sites:
+            assert dangling.text[start:stop].startswith("Suppose"), name
+            assert dangling.text[start:stop].endswith("."), name
+        # The passage with a promise has one sentence more at the end of its first paragraph.
+        promising = items[f"{name}-unkept-promise"]
+        ((start, stop),) = promising.sites
+        assert promising.text[start:stop] in {"I will show", "I will argue"}, name
+        assert promising.text.startswith(first + " " + promising.text[start:stop]), name
+        assert promising.text.endswith("\n\n" + second + "\n"), name
 
 
 @pytest.mark.parametrize(
@@ -155,7 +275,8 @@ def test_a_variant_is_its_passage_with_one_change_and_the_places_of_the_defect()
             {"defect": "bad-grammar"},
             (
                 "The variant 01-bad-grammar has the defect type bad-grammar. The types are: "
-                "ambiguous-pronoun, unclear-attribution."
+                "ambiguous-pronoun, unclear-attribution, deleted-definition, late-definition, "
+                "open-supposition, unkept-promise."
             ),
         ),
         (
@@ -185,26 +306,47 @@ def test_the_faults_of_a_set_name_what_is_missing(tmp_path: Path) -> None:
     """A small set is not the set of the specification, and the faults say why."""
     corpus = small_corpus(tmp_path / "corpus")
     variants = json.loads((corpus / "variants.json").read_text(encoding="utf-8"))
-    # The second passage has two variants of one type, and no variant of the other type.
-    variants[3] |= {"defect": "ambiguous-pronoun"}
+    # The second passage has two variants of one type, and no variant of another type.
+    assert (variants[7]["passage"], variants[7]["defect"]) == ("02", "unclear-attribution")
+    variants[7] |= {"defect": "ambiguous-pronoun"}
     (corpus / "variants.json").write_text(json.dumps(variants), encoding="utf-8")
     (corpus / "03.md").write_text("Too short a text.\n", encoding="utf-8")
-    assert e3.faults(e3.load(corpus)) == [
+    assert e3.faults(e3.load(corpus), e3.load_terms(corpus)) == [
         "The set has 3 passages, and not 30.",
         "The passage 03 has 4 words: a passage has 150 to 300 words.",
         "The passage 02 has 2 variants of the type ambiguous-pronoun.",
         "The passage 02 has no variant of the type unclear-attribution.",
-        "The passage 03 has no variant of the type ambiguous-pronoun.",
-        "The passage 03 has no variant of the type unclear-attribution.",
+        *(f"The passage 03 has no variant of the type {defect}." for defect in TYPES),
+        "The passage 03 has no term in the file terms.json.",
+    ]
+
+
+def test_the_faults_of_the_terms_name_the_passage_and_the_word(tmp_path: Path) -> None:
+    """A passage has one term, which is a word of this passage and of no other passage."""
+    corpus = small_corpus(tmp_path / "corpus")
+    items = [item for item in e3.load(corpus) if item.defect is None]
+    assert e3.load_terms(corpus) == {"01": "coerced", "02": "safe"}
+    assert e3.term_faults(items, {"01": "coerced", "02": "safe"}) == []
+    assert e3.term_faults(items, {"01": "robber", "02": "belief", "09": "luck"}) == [
+        "The file terms.json has a term for the passage 09, and the set has no such passage.",
+    ]
+    assert e3.term_faults(items, {"01": "safe", "02": "promise"}) == [
+        'The term "safe" of the passage 01 is no word of this passage.',
+        'The term "safe" of the passage 01 is a word of the passage 02 too.',
+        'The term "promise" of the passage 02 is no word of this passage.',
+        'The term "promise" of the passage 02 is a word of the passage 01 too.',
+    ]
+    assert e3.term_faults(items, {"02": "Safe"}) == [
+        "The passage 01 has no term in the file terms.json.",
+        'The term "Safe" of the passage 02 is no word of this passage.',
     ]
 
 
 def test_check_prints_the_size_of_the_set(capsys: pytest.CaptureFixture[str]) -> None:
     """The command `check` reads the set and says what it has."""
     assert e3.main(["check"]) == 0
-    assert capsys.readouterr().out == (
-        "E3: 30 passages, 60 variants (ambiguous-pronoun 30, unclear-attribution 30). No fault.\n"
-    )
+    sizes = ", ".join(f"{defect} 30" for defect in TYPES)
+    assert capsys.readouterr().out == f"E3: 30 passages, 180 variants ({sizes}). No fault.\n"
 
 
 def test_check_names_the_faults_of_a_set(
@@ -213,8 +355,9 @@ def test_check_names_the_faults_of_a_set(
     """The command `check` fails for a set with a fault, and it prints the fault."""
     corpus = small_corpus(tmp_path / "corpus")
     assert e3.main(["check", "--corpus", str(corpus)]) == 1
+    sizes = ", ".join(f"{defect} 2" for defect in TYPES)
     assert capsys.readouterr().out.splitlines() == [
-        "E3: 2 passages, 4 variants (ambiguous-pronoun 2, unclear-attribution 2). 1 fault.",
+        f"E3: 2 passages, 12 variants ({sizes}). 1 fault.",
         "The set has 2 passages, and not 30.",
     ]
     assert e3.main(["check", "--corpus", str(changed(corpus, {"sites": []}))]) == 1
@@ -232,19 +375,31 @@ async def test_prepare_opens_each_text_and_the_server_asks_at_each_place(tmp_pat
     The pronoun of a variant is the words of an obligation of the kind `REF`.
     The word of an attribution is in the words of an obligation of the kind
     `ATTR`, and the sentence with no clear holder is a sentence for the
-    server: it has an obligation of the kind `UNIT`.
+    server: it has an obligation of the kind `UNIT`. The lexicon of the
+    workspace has the term of each passage, so each document has one
+    obligation of the kind `TERM`, at the first use of its term: this use is
+    the place of a defect of a definition. A sentence that supposes has an
+    obligation of the kind `UNIT`, and the words of a promise are those of an
+    obligation of the kind `PROM`.
     """
     chosen = settings(BINARY, tmp_path / "home")
     entries = await e3.prepare(chosen, e3.CORPUS)
     assert json.loads((chosen.workspace / e3.INDEX).read_text(encoding="utf-8")) == entries
     assert [entry["item"] for entry in entries] == [item.name for item in e3.load(e3.CORPUS)]
     assert len({entry["doc"] for entry in entries}) == len(entries)
-    assert all(e3.MIN_WORDS <= entry["words"] <= e3.MAX_WORDS for entry in entries)
+    # A variant with a sentence less can have some words less than a passage.
+    assert all(
+        e3.MIN_WORDS <= entry["words"] <= e3.MAX_WORDS
+        for entry in entries
+        if entry["defect"] is None
+    )
+    assert all(e3.MIN_WORDS - SENTENCES <= entry["words"] <= e3.MAX_WORDS for entry in entries)
     async with Client(server.build_server(chosen)) as client:
+        known = await call(client, "lexicon", {"op": "get"})
+        assert set(e3.load_terms(e3.CORPUS).values()) == {
+            word for word, register in known["register"].items() if register == "technical"
+        }
         for entry in entries:
-            if entry["defect"] is None:
-                assert entry["sites"] == []
-                continue
             listed = await call(client, "obligations", {"doc": entry["doc"]})
             spans = {
                 kind: [
@@ -252,19 +407,31 @@ async def test_prepare_opens_each_text_and_the_server_asks_at_each_place(tmp_pat
                     for item in listed["obligations"]
                     if item["kind"] == kind
                 ]
-                for kind in ("REF", "ATTR", "UNIT")
+                for kind in ("REF", "ATTR", "UNIT", "TERM", "PROM")
             }
+            assert len(spans["TERM"]) == 1, entry["item"]
             places = [(site["para"], *site["span"]) for site in entry["sites"]]
-            if entry["defect"] == "ambiguous-pronoun":
+            if entry["defect"] is None:
+                assert places == []
+            elif entry["defect"] == "ambiguous-pronoun":
                 assert len(places) == 1, entry["item"]
                 assert places[0] in spans["REF"], entry["item"]
-            else:
+            elif entry["defect"] == "unclear-attribution":
                 trigger, sentence = places
                 assert any(
                     para == trigger[0] and start <= trigger[1] and trigger[2] <= stop
                     for para, start, stop in spans["ATTR"]
                 ), entry["item"]
                 assert sentence in spans["UNIT"], entry["item"]
+            elif entry["defect"] in {"deleted-definition", "late-definition"}:
+                assert places == spans["TERM"], entry["item"]
+            elif entry["defect"] == "open-supposition":
+                assert places, entry["item"]
+                assert all(place in spans["UNIT"] for place in places), entry["item"]
+            else:
+                assert entry["defect"] == "unkept-promise"
+                assert len(places) == 1, entry["item"]
+                assert places[0] in spans["PROM"], entry["item"]
 
 
 async def test_prepare_does_not_open_a_set_two_times(tmp_path: Path) -> None:
@@ -286,9 +453,13 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
     """A defect is detected if a listed check gives a finding at its place.
 
     The set has two passages. Two blind readers read the first passage and its
-    variants: they do not agree about the pronoun of the first variant, and
-    they agree about each other thing. One reader reads the clean second
-    passage, so this passage is not read, and nobody reads its variants.
+    variants. They do not agree about the pronoun of the first variant, and
+    they agree about the sentence of the second one. They find no definition
+    of the term in the third variant, and a definition after the first use in
+    the fourth one. For them, the text of the fifth variant is in its
+    supposition to its end, and no unit keeps the promise of the sixth one.
+    One reader reads the clean second passage, so this passage is not read,
+    and nobody reads its variants.
     """
     chosen = settings(BINARY, tmp_path / "home")
     entries = {
@@ -298,35 +469,46 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
     pronoun = entries["01-ambiguous-pronoun"]
     (site,) = pronoun["sites"]
     question = f"O:{site['para']}:REF:{site['span'][0]}"
-    first = {"type": "discourse", "range": {"para": site["para"], "span": [0, 3]}}
-    second = {"type": "discourse", "range": {"para": site["para"], "span": [5, 7]}}
+    ranges = [
+        {"type": "discourse", "range": {"para": site["para"], "span": span}}
+        for span in ([0, 3], [5, 7])
+    ]
+    deleted, late = entries["01-deleted-definition"], entries["01-late-definition"]
+    dangling = entries["01-open-supposition"]
     async with Client(server.build_server(chosen)) as client:
-        for reader in ("b1", "b2"):
+        listed = await call(client, "obligations", {"doc": late["doc"], "kinds": ["UNIT"]})
+        # The definition of the fourth variant is the last sentence of its first paragraph.
+        last = [item for item in listed["obligations"] if item["para"] == "p01"][-1]
+        defined = {"type": "defined", "unit": f"u_p01_{last['span'][0]}"}
+        for number, reader in enumerate(("b1", "b2")):
             await read(client, entries["01"]["doc"], reader)
             await read(client, entries["01-unclear-attribution"]["doc"], reader)
-        await read(client, pronoun["doc"], "b1", {question: first})
-        await read(client, pronoun["doc"], "b2", {question: second})
+            await read(client, pronoun["doc"], reader, {question: ranges[number]})
+            await read(client, deleted["doc"], reader, {term_of(deleted): {"type": "background"}})
+            await read(client, late["doc"], reader, {term_of(late): defined})
+            await read(client, dangling["doc"], reader, supposed=dangling["sites"][0])
+            await read(client, entries["01-unkept-promise"]["doc"], reader)
         await read(client, entries["02"]["doc"], "b1")
+        report = await call(client, "report", {"doc": late["doc"], "format": "json"})
+    # The definition after the use is a finding of the check of a late definition.
+    found = [item for group in report["report"]["paragraphs"] for item in group["findings"]]
+    assert {item["check"] for item in found if item["check"].startswith("READ-TERM")} == {
+        "READ-TERM-LATE"
+    }
     result = await e3.measure(chosen)
-    assert result["documents"] == {"all": 6, "read": 3}
-    assert result["unread"] == ["02", "02-ambiguous-pronoun", "02-unclear-attribution"]
+    assert result["documents"] == {"all": 14, "read": 7}
+    assert result["unread"] == ["02", *(f"02-{defect}" for defect in TYPES)]
+    missed = "unclear-attribution"
     assert result["defects"] == [
         {
-            "defect": "ambiguous-pronoun",
-            "checks": ["DIFF-REF"],
+            "defect": defect,
+            "checks": list(e3.DEFECTS[defect]),
             "variants": 2,
             "read": 1,
-            "detected": ["01-ambiguous-pronoun"],
-            "missed": [],
-        },
-        {
-            "defect": "unclear-attribution",
-            "checks": ["DIFF-ATTR", "DIFF-UNIT"],
-            "variants": 2,
-            "read": 1,
-            "detected": [],
-            "missed": ["01-unclear-attribution"],
-        },
+            "detected": [] if defect == missed else [f"01-{defect}"],
+            "missed": [f"01-{defect}"] if defect == missed else [],
+        }
+        for defect in TYPES
     ]
     assert result["clean"] == {
         "passages": 2,
@@ -334,25 +516,97 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
         "words": entries["01"]["words"],
         "findings": 0,
         "checks": {},
+        "coherence": {"findings": 0, "checks": {}},
     }
+    one = "1 of 1 variant, rate 1.00 (95% interval 0.21 to 1.00)"
     assert e3.render(result).splitlines() == [
-        "E3: 6 documents. Read by 2 fresh readers or more, with no open obligation: 3.",
-        "Not read: 02, 02-ambiguous-pronoun, 02-unclear-attribution.",
+        "E3: 14 documents. Read by 2 fresh readers or more, with no open obligation: 7.",
+        f"Not read: 02, {', '.join(f'02-{defect}' for defect in TYPES)}.",
         "",
         "Detection: a finding of a listed check at the place of the defect.",
-        "- ambiguous-pronoun (DIFF-REF): 1 of 1 variant, rate 1.00 (95% interval 0.21 to 1.00).",
+        f"- ambiguous-pronoun (DIFF-REF): {one}.",
         (
             "- unclear-attribution (DIFF-ATTR, DIFF-UNIT): 0 of 1 variant, rate 0.00 "
             "(95% interval 0.00 to 0.79). Not detected: 01-unclear-attribution."
         ),
         (
-            "- Together: 1 of 2 variants, rate 0.50 (95% interval 0.09 to 0.91). The proposal of "
-            "the specification for M3 is 0.60 at least for the reference and attribution defects."
+            "- The reference and attribution defects together: 1 of 2 variants, rate 0.50 (95% "
+            "interval 0.09 to 0.91). The proposal of the specification for M3 is 0.60 at least."
+        ),
+        f"- deleted-definition (READ-TERM-UNDEF, READ-TERM-LATE): {one}.",
+        f"- late-definition (READ-TERM-LATE, READ-TERM-UNDEF): {one}.",
+        f"- open-supposition (READ-SUPP-OPEN): {one}.",
+        f"- unkept-promise (READ-PROM-UNPAID): {one}.",
+        (
+            "- The definition, promise and supposition defects together: 4 of 4 variants, rate "
+            "1.00 (95% interval 0.51 to 1.00). The proposal of the specification for M4 is 0.80 "
+            "at least."
         ),
         "",
         (
             f"Clean passages: 0 uptake findings in {entries['01']['words']} words of 1 passage, "
             "0.0 for each 1,000 words. The proposal of the specification for M3 is 4.0 at most."
+        ),
+        (
+            "Clean passages: 0 findings of the checks of the coherence for the profile "
+            "specialist, 0.0 for each 1,000 words."
+        ),
+    ]
+
+
+def term_of(entry: Json) -> str:
+    """Return the id of the obligation of the term of a variant of a definition."""
+    (site,) = entry["sites"]
+    return f"O:{site['para']}:TERM:{site['span'][0]}"
+
+
+async def test_a_finding_of_the_coherence_is_no_uptake_finding(tmp_path: Path) -> None:
+    """The findings of a clean passage are counted for the uptake and for the coherence.
+
+    Two readers find no definition of the term of the clean passage. Each has
+    a finding of the check of a term with no definition: a finding of tier T3.
+    The readers of the variant with a promise find the unit that keeps it, so
+    the variant is not detected: the finding of the term is at another place,
+    and it is of another check.
+    """
+    chosen = settings(BINARY, tmp_path / "home")
+    entries = {
+        entry["item"]: entry
+        for entry in await e3.prepare(chosen, small_corpus(tmp_path / "corpus", ("01",)))
+    }
+    promising = entries["01-unkept-promise"]
+    (site,) = promising["sites"]
+    kept = {"gloss": "a reason", "delivered": "u_p02_0"}
+    async with Client(server.build_server(chosen)) as client:
+        for name, answers in (
+            ("01", {}),
+            ("01-unkept-promise", {f"O:{site['para']}:PROM:{site['span'][0]}": kept}),
+        ):
+            doc = entries[name]["doc"]
+            listed = await call(client, "obligations", {"doc": doc, "kinds": ["TERM"]})
+            (term,) = listed["obligations"]
+            for reader in ("b1", "b2"):
+                await read(client, doc, reader, answers | {term["id"]: {"type": "background"}})
+    result = await e3.measure(chosen)
+    assert result["clean"]["findings"] == 0
+    assert result["clean"]["coherence"] == {"findings": 2, "checks": {"READ-TERM-UNDEF": 2}}
+    assert result["defects"][5] == {
+        "defect": "unkept-promise",
+        "checks": ["READ-PROM-UNPAID"],
+        "variants": 1,
+        "read": 1,
+        "detected": [],
+        "missed": ["01-unkept-promise"],
+    }
+    words = entries["01"]["words"]
+    assert e3.render(result).splitlines()[-2:] == [
+        (
+            f"Clean passages: 0 uptake findings in {words} words of 1 passage, 0.0 for each "
+            "1,000 words. The proposal of the specification for M3 is 4.0 at most."
+        ),
+        (
+            "Clean passages: 2 findings of the checks of the coherence for the profile "
+            f"specialist, {2000 / words:.1f} for each 1,000 words (READ-TERM-UNDEF 2)."
         ),
     ]
 
@@ -432,13 +686,13 @@ def test_the_commands_prepare_and_measure_print_what_they_did(
     home = tmp_path / "home"
     assert e3.main(["prepare", str(home), "--corpus", str(corpus)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == f"Opened 3 documents in {home}. The file e3.json has their handles."
+    assert lines[0] == f"Opened 7 documents in {home}. The file e3.json has their handles."
     assert lines[1].startswith("01\te3-01-")
-    assert len(lines) == 4  # noqa: PLR2004 - the first line and the three documents
+    assert len(lines) == 1 + 1 + len(TYPES)  # the first line, the passage and its variants
     assert e3.main(["measure", str(home)]) == 0
     assert capsys.readouterr().out.startswith(
-        "E3: 3 documents. Read by 2 fresh readers or more, with no open obligation: 0.\n"
-        "Not read: 01, 01-ambiguous-pronoun, 01-unclear-attribution.\n"
+        "E3: 7 documents. Read by 2 fresh readers or more, with no open obligation: 0.\n"
+        f"Not read: 01, {', '.join(f'01-{defect}' for defect in TYPES)}.\n"
     )
     assert e3.main(["prepare", str(home), "--corpus", str(corpus)]) == 1
     assert capsys.readouterr().out.endswith("Use a new directory.\n")

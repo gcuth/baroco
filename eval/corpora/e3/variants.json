@@ -27,6 +27,62 @@
     ]
   },
   {
+    "passage": "01",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "By a coerced promise I mean a promise that a person makes because another person threatens serious harm. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Hale argues that every [[coerced]] promise binds"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "By a coerced promise I mean a promise that a person makes because another person threatens serious harm. ",
+        "new": ""
+      },
+      {
+        "old": "This account separates two things that belong together.",
+        "new": "This account separates two things that belong together. By a coerced promise I mean a promise that a person makes because another person threatens serious harm."
+      }
+    ],
+    "sites": [
+      "Hale argues that every [[coerced]] promise binds"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Each coerced promise is like this one in the relevant respect, because each depends on a threat that the other party had no right to make. It follows that no coerced promise binds, and that the view of Hale is false.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a traveller promises a robber a sum of money, and that the robber then lets the traveller go.]]"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "This account separates two things that belong together.",
+        "new": "This account separates two things that belong together. I will show that a promise made by mistake fails for the same reason."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that a promise made by mistake fails for the same reason."
+    ]
+  },
+  {
     "passage": "02",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -51,6 +107,62 @@
     "sites": [
       "Okafor [[claims]] that every case of knowledge",
       "[[A lucky guess fails to be knowledge for exactly this reason: the guess could easily have been wrong.]]"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a belief is safe when it could not easily have been false, given the way in which the believer formed it. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "every case of knowledge is a case of [[safe]] belief"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a belief is safe when it could not easily have been false, given the way in which the believer formed it. ",
+        "new": ""
+      },
+      {
+        "old": "The older view, that a true belief with a reason always amounts to knowledge, has more defenders.",
+        "new": "The older view, that a true belief with a reason always amounts to knowledge, has more defenders. I shall say that a belief is safe when it could not easily have been false, given the way in which the believer formed it."
+      }
+    ],
+    "sites": [
+      "every case of knowledge is a case of [[safe]] belief"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The case therefore supports the claim of Okafor. What the case refutes is the older view, since the visitor has a true belief with a reason and still lacks knowledge.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a clock stopped twelve hours ago, and that a visitor reads the clock at the one moment when the hands show the right time.]]"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The older view, that a true belief with a reason always amounts to knowledge, has more defenders.",
+        "new": "The older view, that a true belief with a reason always amounts to knowledge, has more defenders. I will argue that safety also explains why knowledge is worth more than a true belief."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that safety also explains why knowledge is worth more than a true belief."
     ]
   },
   {
@@ -81,6 +193,62 @@
     ]
   },
   {
+    "passage": "03",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "Call two stages of a life memory-linked when the later stage can remember an experience of the earlier stage from the inside. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "each later stage is [[memory-linked]] to each earlier stage"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "Call two stages of a life memory-linked when the later stage can remember an experience of the earlier stage from the inside. ",
+        "new": ""
+      },
+      {
+        "old": "The first of these claims is too strong.",
+        "new": "The first of these claims is too strong. Call two stages of a life memory-linked when the later stage can remember an experience of the earlier stage from the inside."
+      }
+    ],
+    "sites": [
+      "each later stage is [[memory-linked]] to each earlier stage"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Identity cannot behave in this way, since whatever is identical with a second thing is identical with everything that the second thing is identical with. So the criterion fails as it stands.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that an old general remembers his first battle as a young officer, and that the young officer remembered being punished as a boy, while the general has lost every memory of the boy.]]"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The first of these claims is too strong.",
+        "new": "The first of these claims is too strong. I will show that a criterion in terms of the body avoids the difficulty."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that a criterion in terms of the body avoids the difficulty."
+    ]
+  },
+  {
     "passage": "04",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -105,6 +273,62 @@
     "sites": [
       "Voss [[argues]] that the existence",
       "[[A prediction that cannot fail fixes the action in advance, and an action that is fixed in advance is not one that the agent could have avoided.]]"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "By a perfect predictor I mean a being that never errs about what an agent will do. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "a perfect [[predictor]] would remove freedom"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "By a perfect predictor I mean a being that never errs about what an agent will do. ",
+        "new": ""
+      },
+      {
+        "old": "The phrase 'cannot fail' has two readings, and the argument needs both.",
+        "new": "The phrase 'cannot fail' has two readings, and the argument needs both. By a perfect predictor I mean a being that never errs about what an agent will do."
+      }
+    ],
+    "sites": [
+      "a perfect [[predictor]] would remove freedom"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Every agent whose actions are foreseen in this way stands where Ada stands. Hence the existence of a perfect predictor is compatible with freedom.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a predictor foresees on Monday that Ada will sign a contract on Friday.]]"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The phrase 'cannot fail' has two readings, and the argument needs both.",
+        "new": "The phrase 'cannot fail' has two readings, and the argument needs both. I will argue that the same confusion affects an old argument about divine foreknowledge."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the same confusion affects an old argument about divine foreknowledge."
     ]
   },
   {
@@ -135,6 +359,63 @@
     ]
   },
   {
+    "passage": "05",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a theory of names descriptive when it says that the meaning of a name is a description that speakers associate with the name. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "every name in a natural language has a [[descriptive]] meaning"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a theory of names descriptive when it says that the meaning of a name is a description that speakers associate with the name. ",
+        "new": ""
+      },
+      {
+        "old": "Speakers do associate descriptions with names.",
+        "new": "Speakers do associate descriptions with names. I shall call a theory of names descriptive when it says that the meaning of a name is a description that speakers associate with the name."
+      }
+    ],
+    "sites": [
+      "every name in a natural language has a [[descriptive]] meaning"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So the bearer of a name is not fixed by the associated description. Since a meaning that does not fix the bearer cannot be the whole meaning of a name, the descriptive theory is incomplete.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose, though, that the description which speakers associate with the name of an ancient philosopher is 'the man who said that all is water'.]]",
+      "[[Suppose further that the man from whom the name descends never said this, and that an unknown hermit did.]]"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Speakers do associate descriptions with names.",
+        "new": "Speakers do associate descriptions with names. I will show that a causal theory of names explains the same statements better."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that a causal theory of names explains the same statements better."
+    ]
+  },
+  {
     "passage": "06",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -159,6 +440,62 @@
     "sites": [
       "Ferreira [[holds]] that every scientific explanation",
       "[[A narrative that cites no law merely redescribes what happened.]]"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall use the term covering law for a general statement from which, together with particular facts, the occurrence of an event can be deduced. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "cites at least one [[covering]] law"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall use the term covering law for a general statement from which, together with particular facts, the occurrence of an event can be deduced. ",
+        "new": ""
+      },
+      {
+        "old": "Many good explanations do have the form that Ferreira describes.",
+        "new": "Many good explanations do have the form that Ferreira describes. I shall use the term covering law for a general statement from which, together with particular facts, the occurrence of an event can be deduced."
+      }
+    ],
+    "sites": [
+      "cites at least one [[covering]] law"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So some deductions from covering laws are not explanations, and a covering law is at most a necessary part of an explanation.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that every deduction from a covering law were an explanation.]]"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Many good explanations do have the form that Ferreira describes.",
+        "new": "Many good explanations do have the form that Ferreira describes. I will argue that explanations in history need no law at all."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that explanations in history need no law at all."
     ]
   },
   {
@@ -189,6 +526,62 @@
     ]
   },
   {
+    "passage": "07",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "Let us say that a proof is explanatory when it shows why the theorem holds and not only that the theorem holds. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "an [[explanatory]] proof is better than a proof that only verifies"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "Let us say that a proof is explanatory when it shows why the theorem holds and not only that the theorem holds. ",
+        "new": ""
+      },
+      {
+        "old": "Since a proof is valued partly for what it enables, an explanatory proof is better than a proof that only verifies.",
+        "new": "Since a proof is valued partly for what it enables, an explanatory proof is better than a proof that only verifies. Let us say that a proof is explanatory when it shows why the theorem holds and not only that the theorem holds."
+      }
+    ],
+    "sites": [
+      "an [[explanatory]] proof is better than a proof that only verifies"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So the two proofs differ in what they enable, and this difference is not a matter of taste. Since a proof is valued partly for what it enables, an explanatory proof is better than a proof that only verifies.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a theorem about maps is proved by a program that examines two thousand separate cases.]]"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Proofs are used for more than certification.",
+        "new": "Proofs are used for more than certification. I will show that the history of geometry confirms this."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that the history of geometry confirms this."
+    ]
+  },
+  {
     "passage": "08",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -213,6 +606,62 @@
     "sites": [
       "Castellan [[claims]] that a judge",
       "[[Any other method lets the judge replace the decision of the legislature with a decision of the court.]]"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call an interpretation literal when it gives each word of the statute the meaning that an ordinary reader would give to that word. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Castellan claims that a judge must always prefer the [[literal]] interpretation"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call an interpretation literal when it gives each word of the statute the meaning that an ordinary reader would give to that word. ",
+        "new": ""
+      },
+      {
+        "old": "The rule cannot, however, be followed in every case.",
+        "new": "The rule cannot, however, be followed in every case. I shall call an interpretation literal when it gives each word of the statute the meaning that an ordinary reader would give to that word."
+      }
+    ],
+    "sites": [
+      "Castellan claims that a judge must always prefer the [[literal]] interpretation"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " If the reason for literal interpretation is respect for the legislature, the reason fails in this case. Hence a judge need not always prefer the literal interpretation.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a statute forbids vehicles in a public park, and that an ambulance enters the park to reach an injured child.]]"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The rule cannot, however, be followed in every case.",
+        "new": "The rule cannot, however, be followed in every case. I will argue that a method which looks to the purpose of a statute gives the legislature more respect."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that a method which looks to the purpose of a statute gives the legislature more respect."
     ]
   },
   {
@@ -243,6 +692,62 @@
     ]
   },
   {
+    "passage": "09",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall speak of resultant luck when the outcome of an action depends on factors that the agent did not control. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "which varies with [[resultant]] luck is irrational"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall speak of resultant luck when the outcome of an action depends on factors that the agent did not control. ",
+        "new": ""
+      },
+      {
+        "old": "The step from this principle to the charge of irrationality is the weak point.",
+        "new": "The step from this principle to the charge of irrationality is the weak point. I shall speak of resultant luck when the outcome of an action depends on factors that the agent did not control."
+      }
+    ],
+    "sites": [
+      "which varies with [[resultant]] luck is irrational"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So some moral differences between the two drivers depend on luck, even if the two deserve equal blame. Since a judgement that tracks a real moral difference is not irrational, our different responses to the two drivers can be defended.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that two drivers, Reed and Shaw, are equally careless, and that only Reed kills a pedestrian.]]"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The step from this principle to the charge of irrationality is the weak point.",
+        "new": "The step from this principle to the charge of irrationality is the weak point. I will show that the law of attempts rests on the same distinction."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that the law of attempts rests on the same distinction."
+    ]
+  },
+  {
     "passage": "10",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -267,6 +772,62 @@
     "sites": [
       "Dufresne [[objects]] that every perception",
       "[[In the illusion, the perceiver is aware of an image and not of a physical thing.]]"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call this view direct realism: the view that the immediate object of perception is an ordinary physical thing. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Dufresne concludes that direct [[realism]] is false"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call this view direct realism: the view that the immediate object of perception is an ordinary physical thing. ",
+        "new": ""
+      },
+      {
+        "old": "Dufresne concludes that direct realism is false, and that the immediate object of perception is always an image.",
+        "new": "Dufresne concludes that direct realism is false, and that the immediate object of perception is always an image. By direct realism I mean the view that the immediate object of perception is an ordinary physical thing."
+      }
+    ],
+    "sites": [
+      "Dufresne concludes that direct [[realism]] is false"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " In the same way, an illusion can be indistinguishable from a perception although the perception alone has a physical thing as its object. So the argument needs a further premise, namely that experiences which the perceiver cannot tell apart must have objects of the same kind, and Dufresne gives no reason for that premise.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a straight stick looks bent when half of the stick is under water.]]"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Dufresne concludes that direct realism is false, and that the immediate object of perception is always an image.",
+        "new": "Dufresne concludes that direct realism is false, and that the immediate object of perception is always an image. I will argue that the view also explains what happens in a dream."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the view also explains what happens in a dream."
     ]
   },
   {
@@ -297,6 +858,62 @@
     ]
   },
   {
+    "passage": "11",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "By testimony I mean any assertion that a speaker offers to a hearer as true. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "believe an item of [[testimony]] only if"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "By testimony I mean any assertion that a speaker offers to a hearer as true. ",
+        "new": ""
+      },
+      {
+        "old": "The requirement looks like a sensible demand for care, but nobody could satisfy the requirement.",
+        "new": "The requirement looks like a sensible demand for care, but nobody could satisfy the requirement. By testimony I mean any assertion that a speaker offers to a hearer as true."
+      }
+    ],
+    "sites": [
+      "believe an item of [[testimony]] only if"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Every hearer is in this position, because no hearer has observed more than a small part of the world. So, if the requirement were correct, nobody would be entitled to believe almost anything. Since we are entitled to many beliefs of this kind, the requirement is not correct.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a hearer sets out to check the reliability of a single teacher.]]"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The requirement looks like a sensible demand for care, but nobody could satisfy the requirement.",
+        "new": "The requirement looks like a sensible demand for care, but nobody could satisfy the requirement. I will argue that a hearer may trust a speaker when the hearer has no reason for doubt."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that a hearer may trust a speaker when the hearer has no reason for doubt."
+    ]
+  },
+  {
     "passage": "12",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -321,6 +938,62 @@
     "sites": [
       "Whitcombe [[maintains]] that every resident",
       "[[A resident who uses the roads and the courts has accepted the benefits of the legal order and is bound by the legal order.]]"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a person consents tacitly to an arrangement when the person accepts the benefits of the arrangement without objecting, although the person could have refused them. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "has consented [[tacitly]] to the laws of that state"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a person consents tacitly to an arrangement when the person accepts the benefits of the arrangement without objecting, although the person could have refused them. ",
+        "new": ""
+      },
+      {
+        "old": "The argument has a long history.",
+        "new": "The argument has a long history. I shall say that a person consents tacitly to an arrangement when the person accepts the benefits of the arrangement without objecting, although the person could have refused them."
+      }
+    ],
+    "sites": [
+      "has consented [[tacitly]] to the laws of that state"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Acceptance counts as consent only when refusal is a real option. Now most residents of a state cannot emigrate without losing their work, their language and their family. For most residents, then, refusal is not a real option. It follows that most residents have not consented tacitly, and that tacit consent cannot be the ground of an obligation to obey.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a sailor is carried on board a ship while asleep, and wakes when the ship is far from land.]]"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The argument has a long history.",
+        "new": "The argument has a long history. I will show that fairness is a better ground of the obligation."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that fairness is a better ground of the obligation."
     ]
   },
   {
@@ -351,6 +1024,62 @@
     ]
   },
   {
+    "passage": "13",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a judgement subjective when its truth depends only on the response of the person who makes the judgement. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "every judgement of beauty is [[subjective]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a judgement subjective when its truth depends only on the response of the person who makes the judgement. ",
+        "new": ""
+      },
+      {
+        "old": "Critics do disagree.",
+        "new": "Critics do disagree. I shall call a judgement subjective when its truth depends only on the response of the person who makes the judgement."
+      }
+    ],
+    "sites": [
+      "every judgement of beauty is [[subjective]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " But the exchange has a point, and critics do sometimes change their minds for reasons. So a judgement of beauty answers to features of its object, and such a judgement is not subjective in the sense that I defined.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that two critics dispute whether a certain portrait is sentimental.]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Critics do disagree.",
+        "new": "Critics do disagree. I will argue that judgements of taste in food differ in this respect."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that judgements of taste in food differ in this respect."
+    ]
+  },
+  {
     "passage": "14",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -375,6 +1104,63 @@
     "sites": [
       "Sorensen [[argues]] that no creature",
       "[[A belief requires concepts, and a dog therefore believes nothing.]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a creature has a concept when the creature can recognise different things as falling under one kind and can be mistaken about a case. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "no creature without language has any [[concept]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a creature has a concept when the creature can recognise different things as falling under one kind and can be mistaken about a case. ",
+        "new": ""
+      },
+      {
+        "old": "Much depends on what is to count as evidence for a concept.",
+        "new": "Much depends on what is to count as evidence for a concept. I shall say that a creature has a concept when the creature can recognise different things as falling under one kind and can be mistaken about a case."
+      }
+    ],
+    "sites": [
+      "no creature without language has any [[concept]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " These are the two marks of a concept in the sense that I defined. So at least one creature without language has a concept, and the first premise of Sorensen is false.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a dog is trained to fetch red objects and is then shown objects that the dog has never seen: a red shoe, a red book and a green ball.]]",
+      "[[Suppose further that in dim light the dog sometimes fetches an orange object and, when the light improves, drops the orange object and looks for another.]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Much depends on what is to count as evidence for a concept.",
+        "new": "Much depends on what is to count as evidence for a concept. I will show that infants raise the same question."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that infants raise the same question."
     ]
   },
   {
@@ -405,6 +1191,62 @@
     ]
   },
   {
+    "passage": "15",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call an event an omission when it consists in the failure of an agent to do something that the agent could have done. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Pemberton argues that no [[omission]] is a cause"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call an event an omission when it consists in the failure of an agent to do something that the agent could have done. ",
+        "new": ""
+      },
+      {
+        "old": "The account fits collisions and explosions well, and ordinary explanation badly.",
+        "new": "The account fits collisions and explosions well, and ordinary explanation badly. I shall call an event an omission when it consists in the failure of an agent to do something that the agent could have done."
+      }
+    ],
+    "sites": [
+      "Pemberton argues that no [[omission]] is a cause"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " Whatever supports these predictions and judgements is a cause in the sense that matters to law and morals. So some omissions are causes in that sense, and the account of Pemberton describes at best a narrower notion.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a signalman falls asleep and does not change the points, and that two trains collide.]]"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The account fits collisions and explosions well, and ordinary explanation badly.",
+        "new": "The account fits collisions and explosions well, and ordinary explanation badly. I will argue that the law of negligence already treats omissions in this way."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the law of negligence already treats omissions in this way."
+    ]
+  },
+  {
     "passage": "16",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -429,6 +1271,62 @@
     "sites": [
       "Navarro [[believes]] that every vague predicate",
       "[[Tolerance is simply what vagueness consists in.]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a predicate tolerant when a sufficiently small change in an object never affects whether the predicate applies. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Navarro believes that every vague predicate is [[tolerant]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a predicate tolerant when a sufficiently small change in an object never affects whether the predicate applies. ",
+        "new": ""
+      },
+      {
+        "old": "If this were right, the consequences would be severe.",
+        "new": "If this were right, the consequences would be severe. I shall call a predicate tolerant when a sufficiently small change in an object never affects whether the predicate applies."
+      }
+    ],
+    "sites": [
+      "Navarro believes that every vague predicate is [[tolerant]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So the supposition leads to a falsehood, and the word is not tolerant. Since the word is a vague predicate, not every vague predicate is tolerant, and the belief of Navarro is mistaken. What is true is that we cannot say where the boundary lies. That is a fact about our knowledge, and such a fact does not show that there is no boundary.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that the word 'heap' is tolerant.]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "If this were right, the consequences would be severe.",
+        "new": "If this were right, the consequences would be severe. I will show that each vague word has a boundary that we cannot find."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that each vague word has a boundary that we cannot find."
     ]
   },
   {
@@ -459,6 +1357,62 @@
     ]
   },
   {
+    "passage": "17",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a person defers to an expert when the person adopts the conclusion of the expert without assessing the evidence for that conclusion. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Hartwell claims that every act of [[deference]] is a failure"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a person defers to an expert when the person adopts the conclusion of the expert without assessing the evidence for that conclusion. ",
+        "new": ""
+      },
+      {
+        "old": "This picture of autonomy asks for something that no finite mind can deliver.",
+        "new": "This picture of autonomy asks for something that no finite mind can deliver. I shall say that a person defers to an expert when the person adopts the conclusion of the expert without assessing the evidence for that conclusion."
+      }
+    ],
+    "sites": [
+      "Hartwell claims that every act of [[deference]] is a failure"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " An engineer who defers selectively is exercising judgement and not abandoning judgement. Where a published table and an instrument reading disagree, such an engineer must decide which of the two to trust, and usually trusts the table. If autonomy is the exercise of the judgement of a person, then deference of this kind is an instance of autonomy. It follows that not every act of deference is a failure of autonomy.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a careful engineer wants to examine everything before accepting it.]]"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "This picture of autonomy asks for something that no finite mind can deliver.",
+        "new": "This picture of autonomy asks for something that no finite mind can deliver. I will argue that trust in a witness has the same structure."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that trust in a witness has the same structure."
+    ]
+  },
+  {
     "passage": "18",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -483,6 +1437,62 @@
     "sites": [
       "Radcliffe [[holds]] that every justified punishment",
       "[[What an offender deserves is a relic of revenge and has no weight.]]"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a theory of punishment deterrent when it says that punishment is justified only by the crimes that the threat of punishment prevents. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "is justified by [[deterrence]] alone"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a theory of punishment deterrent when it says that punishment is justified only by the crimes that the threat of punishment prevents. ",
+        "new": ""
+      },
+      {
+        "old": "The theory explains why we do not punish acts that no threat could prevent.",
+        "new": "The theory explains why we do not punish acts that no threat could prevent. I shall call a theory of punishment deterrent when it says that punishment is justified only by the crimes that the threat of punishment prevents."
+      }
+    ],
+    "sites": [
+      "is justified by [[deterrence]] alone"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The injustice cannot be explained by deterrence, since deterrence favours the hanging. It follows that desert has some weight after all, and that deterrence alone does not justify punishment.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a riot can be stopped only if the police hang a man whom they know to be innocent, and that the public will believe the man guilty.]]"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The theory explains why we do not punish acts that no threat could prevent.",
+        "new": "The theory explains why we do not punish acts that no threat could prevent. I will show that a theory with two principles can keep this merit."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that a theory with two principles can keep this merit."
     ]
   },
   {
@@ -513,6 +1523,62 @@
     ]
   },
   {
+    "passage": "19",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call such a case a thought experiment: a described situation about which we are asked for a verdict without any observation. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "no verdict about a [[thought]] experiment is evidence"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call such a case a thought experiment: a described situation about which we are asked for a verdict without any observation. ",
+        "new": ""
+      },
+      {
+        "old": "This view would empty a large part of physics as well as of philosophy.",
+        "new": "This view would empty a large part of physics as well as of philosophy. By a thought experiment I mean a described situation about which we are asked for a verdict without any observation."
+      }
+    ],
+    "sites": [
+      "no verdict about a [[thought]] experiment is evidence"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The supposition therefore yields a contradiction, and we learn that the old theory is false without dropping anything. No observation was made, and yet a theory about the world was refuted. So at least one verdict about an imagined case is evidence against a theory. If this holds in physics, Greaves owes us a reason why the same cannot hold in philosophy.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a heavy stone falls faster than a light stone, as an old theory said.]]"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "This view would empty a large part of physics as well as of philosophy.",
+        "new": "This view would empty a large part of physics as well as of philosophy. I will argue that ethics has cases of the same kind."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that ethics has cases of the same kind."
+    ]
+  },
+  {
     "passage": "20",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -537,6 +1603,62 @@
     "sites": [
       "Varga [[argues]] that for every sentence",
       "[[A failure of translation is always a failure of the translator.]]"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that two sentences are synonymous when competent speakers would accept and reject them in exactly the same circumstances. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "there is a [[synonymous]] sentence of any other language"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that two sentences are synonymous when competent speakers would accept and reject them in exactly the same circumstances. ",
+        "new": ""
+      },
+      {
+        "old": "Poetry is the usual counterexample, but a plainer case serves better.",
+        "new": "Poetry is the usual counterexample, but a plainer case serves better. I shall say that two sentences are synonymous when competent speakers would accept and reject them in exactly the same circumstances."
+      }
+    ],
+    "sites": [
+      "there is a [[synonymous]] sentence of any other language"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So the paragraph and the sentence are not synonymous in the sense defined. Since nothing shorter than the paragraph comes closer, some sentences have no synonym in the second language.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a language has a word for a debt that a younger brother owes to an elder brother and that can never be repaid.]]"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "Poetry is the usual counterexample, but a plainer case serves better.",
+        "new": "Poetry is the usual counterexample, but a plainer case serves better. I will show that the same holds for single words."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that the same holds for single words."
     ]
   },
   {
@@ -567,6 +1689,62 @@
     ]
   },
   {
+    "passage": "21",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call responsibility collective when a group bears it and no list of the individual faults of the members accounts for all of it. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "and that none is [[collective]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call responsibility collective when a group bears it and no list of the individual faults of the members accounts for all of it. ",
+        "new": ""
+      },
+      {
+        "old": "In many cases the shorthand can be expanded without loss.",
+        "new": "In many cases the shorthand can be expanded without loss. I shall call responsibility collective when a group bears it and no list of the individual faults of the members accounts for all of it."
+      }
+    ],
+    "sites": [
+      "and that none is [[collective]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The fault lies in the way the votes combined, which is a feature of the committee and not of any member. So some responsibility belongs to the group and is not the sum of individual faults.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a committee of three adopts a safety rule only by a unanimous vote, that three rules are proposed, and that each rule is opposed by a different member.]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "In many cases the shorthand can be expanded without loss.",
+        "new": "In many cases the shorthand can be expanded without loss. I will argue that the law treats some companies in this way."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the law treats some companies in this way."
+    ]
+  },
+  {
     "passage": "22",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -591,6 +1769,62 @@
     "sites": [
       "Quimby [[argues]] that self-deception",
       "[[The deceiver would have to know the truth and, as the deceived, fail to know the truth.]]"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a state self-deception when a person believes something against the evidence because the person wants it to be true. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Quimby argues that [[self-deception]], understood on the model of lying"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a state self-deception when a person believes something against the evidence because the person wants it to be true. ",
+        "new": ""
+      },
+      {
+        "old": "The puzzle depends on the model.",
+        "new": "The puzzle depends on the model. I shall call a state self-deception when a person believes something against the evidence because the person wants it to be true."
+      }
+    ],
+    "sites": [
+      "Quimby argues that [[self-deception]], understood on the model of lying"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So a person can come to believe against the evidence, from a wish, without ever holding the true belief. This is self-deception as I defined it, and the model of lying is not needed to describe it.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a father wants to believe that his son is honest.]]"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The puzzle depends on the model.",
+        "new": "The puzzle depends on the model. I will show that hope about the future works in the same way."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that hope about the future works in the same way."
     ]
   },
   {
@@ -621,6 +1855,62 @@
     ]
   },
   {
+    "passage": "23",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "Let a threshold rule be a rule which says that a proposition may be believed whenever its probability exceeds some fixed value below one. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Yamada claims that some [[threshold]] rule is correct"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "Let a threshold rule be a rule which says that a proposition may be believed whenever its probability exceeds some fixed value below one. ",
+        "new": ""
+      },
+      {
+        "old": "A simple case shows that no value will do.",
+        "new": "A simple case shows that no value will do. Let a threshold rule be a rule which says that a proposition may be believed whenever its probability exceeds some fixed value below one."
+      }
+    ],
+    "sites": [
+      "Yamada claims that some [[threshold]] rule is correct"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The rule and the principle about conjunctions cannot both stand. Since the principle is needed for all reasoning from several premises, the rule must go. The same argument works for any threshold below one, with a larger lottery. Hence no threshold rule is correct.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that the threshold is ninety-nine in a hundred, and consider a fair lottery with a thousand tickets and one winner.]]"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "A simple case shows that no value will do.",
+        "new": "A simple case shows that no value will do. I will argue that a rule about degrees of belief avoids the problem."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that a rule about degrees of belief avoids the problem."
+    ]
+  },
+  {
     "passage": "24",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -645,6 +1935,62 @@
     "sites": [
       "Albrecht [[holds]] that every kind of artifact",
       "[[An object that nobody made for sitting is not a chair, however often people sit on the object.]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a kind functional when a thing belongs to the kind because of what the thing is for, and not because of its shape or its material. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "every kind of artifact is [[functional]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a kind functional when a thing belongs to the kind because of what the thing is for, and not because of its shape or its material. ",
+        "new": ""
+      },
+      {
+        "old": "The second gives the maker too much authority.",
+        "new": "The second gives the maker too much authority. I shall call a kind functional when a thing belongs to the kind because of what the thing is for, and not because of its shape or its material."
+      }
+    ],
+    "sites": [
+      "every kind of artifact is [[functional]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " A practice that is stable and shared, and that rests on knowledge of the history, can therefore fix a function as well as an intention can. So the function of an artifact is not always what its maker intended.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a carpenter makes an object as a small table, and that the buyers, for three generations, use the object only as a stool.]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The second gives the maker too much authority.",
+        "new": "The second gives the maker too much authority. I will show that natural kinds differ from artifacts in this respect."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that natural kinds differ from artifacts in this respect."
     ]
   },
   {
@@ -675,6 +2021,62 @@
     ]
   },
   {
+    "passage": "25",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call a rule absolute when no circumstances could make it right to break the rule. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Thornbury argues that every genuine moral rule is [[absolute]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call a rule absolute when no circumstances could make it right to break the rule. ",
+        "new": ""
+      },
+      {
+        "old": "The charge deserves an answer, because many of us rely on rules that we would break in an emergency.",
+        "new": "The charge deserves an answer, because many of us rely on rules that we would break in an emergency. I shall call a rule absolute when no circumstances could make it right to break the rule."
+      }
+    ],
+    "sites": [
+      "Thornbury argues that every genuine moral rule is [[absolute]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " A rule guides action whenever the rule settles what to do in most of the cases that arise. So a rule with a stated exception can give guidance. Since the only objection of Thornbury to such rules was that they give none, we have no reason to think that every genuine moral rule is absolute.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a rule against lying allows an exception when a lie is the only way to save an innocent life.]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The charge deserves an answer, because many of us rely on rules that we would break in an emergency.",
+        "new": "The charge deserves an answer, because many of us rely on rules that we would break in an emergency. I will argue that legal rules behave in the same way."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that legal rules behave in the same way."
+    ]
+  },
+  {
     "passage": "26",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -699,6 +2101,62 @@
     "sites": [
       "Fairweather [[claims]] that consent is valid",
       "[[A patient who has been spared any detail has been managed and not respected.]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that consent is informed when the patient understands the nature of the treatment, its main risks and the alternatives. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "and [[informed]] consent in the sense defined is enough"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that consent is informed when the patient understands the nature of the treatment, its main risks and the alternatives. ",
+        "new": ""
+      },
+      {
+        "old": "Hence full disclosure of every known risk is not required for valid consent, and informed consent in the sense defined is enough.",
+        "new": "Hence full disclosure of every known risk is not required for valid consent, and informed consent in the sense defined is enough. I shall say that consent is informed when the patient understands the nature of the treatment, its main risks and the alternatives."
+      }
+    ],
+    "sites": [
+      "and [[informed]] consent in the sense defined is enough"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " The purpose of the requirement of consent is that the patient should decide in the light of what matters. A standard that makes the patient less able to decide does not serve that purpose. Hence full disclosure of every known risk is not required for valid consent, and informed consent in the sense defined is enough.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a surgeon lists all two hundred known complications of an operation, most of them extremely rare.]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The claim sets a standard that defeats its own purpose.",
+        "new": "The claim sets a standard that defeats its own purpose. I will show that the same standard applies to consent to research."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that the same standard applies to consent to research."
     ]
   },
   {
@@ -729,6 +2187,62 @@
     ]
   },
   {
+    "passage": "27",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call an explanation structural when it cites long-term conditions, such as prices or populations, and no decision of an individual. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Kowalczyk argues that every sound historical explanation is [[structural]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call an explanation structural when it cites long-term conditions, such as prices or populations, and no decision of an individual. ",
+        "new": ""
+      },
+      {
+        "old": "The view is a useful correction to histories that mention only kings.",
+        "new": "The view is a useful correction to histories that mention only kings. I shall call an explanation structural when it cites long-term conditions, such as prices or populations, and no decision of an individual."
+      }
+    ],
+    "sites": [
+      "Kowalczyk argues that every sound historical explanation is [[structural]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " If the conditions had fixed the decision, the two councils would have decided alike. So at least one sound explanation of a war must cite a decision, and not every sound historical explanation is structural.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that the conditions in two kingdoms are alike in prices, harvests and debts, and that only one of the kingdoms goes to war.]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The view is a useful correction to histories that mention only kings.",
+        "new": "The view is a useful correction to histories that mention only kings. I will argue that the history of trade gives further examples."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the history of trade gives further examples."
+    ]
+  },
+  {
     "passage": "28",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -753,6 +2267,62 @@
     "sites": [
       "Oyelaran [[holds]] that any system",
       "[[Nothing more could be meant by understanding.]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a system understands a language when the system can connect the words of the language with the things that the words are about. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "nothing more could be meant by [[understanding]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a system understands a language when the system can connect the words of the language with the things that the words are about. ",
+        "new": ""
+      },
+      {
+        "old": "The test is attractive because we apply something like it to each other.",
+        "new": "The test is attractive because we apply something like it to each other. I shall say that a system understands a language when the system can connect the words of the language with the things that the words are about."
+      }
+    ],
+    "sites": [
+      "nothing more could be meant by [[understanding]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So, by the definition that I gave, the clerk does not understand Korean, although the office answers questions as well as a person does. It follows that answering well is not sufficient for understanding.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a clerk who knows no Korean sits in an office with a large book of rules.]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The test is attractive because we apply something like it to each other.",
+        "new": "The test is attractive because we apply something like it to each other. I will show that a machine with senses would pass a harder test."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that a machine with senses would pass a harder test."
     ]
   },
   {
@@ -783,6 +2353,62 @@
     ]
   },
   {
+    "passage": "29",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall say that a sentence is true in a fiction when the fiction, taken as told, represents things as the sentence says. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "Marchetti argues that a sentence is true in a [[fiction]] only if"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall say that a sentence is true in a fiction when the fiction, taken as told, represents things as the sentence says. ",
+        "new": ""
+      },
+      {
+        "old": "The restriction is too tight for any actual story.",
+        "new": "The restriction is too tight for any actual story. I shall say that a sentence is true in a fiction when the fiction, taken as told, represents things as the sentence says."
+      }
+    ],
+    "sites": [
+      "Marchetti argues that a sentence is true in a [[fiction]] only if"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " This truth comes from a background of ordinary fact that the novelist and the readers share and that the story does not cancel. Each story relies on such a background, because no text could state everything. So some sentences are true in a fiction although the text neither states nor implies them, and the restriction fails.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a novelist never mentions the number of lungs that her heroine has.]]"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The restriction is too tight for any actual story.",
+        "new": "The restriction is too tight for any actual story. I will argue that the same background decides what is true in a play."
+      }
+    ],
+    "sites": [
+      "[[I will argue]] that the same background decides what is true in a play."
+    ]
+  },
+  {
     "passage": "30",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -807,6 +2433,62 @@
     "sites": [
       "Lachance [[maintains]] that the worth",
       "[[A person who says that something is worth more than its price is only reporting a wish to pay less.]]"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "deleted-definition",
+    "edits": [
+      {
+        "old": "I shall call the price of a good its market price: the amount for which the good is in fact exchanged. ",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "the worth of every good is its [[market]] price"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "late-definition",
+    "edits": [
+      {
+        "old": "I shall call the price of a good its market price: the amount for which the good is in fact exchanged. ",
+        "new": ""
+      },
+      {
+        "old": "The doctrine has the merit of making worth measurable.",
+        "new": "The doctrine has the merit of making worth measurable. By the market price of a good I mean the amount for which the good is in fact exchanged."
+      }
+    ],
+    "sites": [
+      "the worth of every good is its [[market]] price"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "open-supposition",
+    "edits": [
+      {
+        "old": " So the market price can rise while the worth of a good to its users stays the same. Since two quantities that can vary independently are not identical, worth is not market price.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Suppose that a town sells the only well in a dry valley to a single owner, who then triples the price of water.]]"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "unkept-promise",
+    "edits": [
+      {
+        "old": "The doctrine has the merit of making worth measurable.",
+        "new": "The doctrine has the merit of making worth measurable. I will show that labour, too, has a worth that differs from its price."
+      }
+    ],
+    "sites": [
+      "[[I will show]] that labour, too, has a worth that differs from its price."
     ]
   }
 ]

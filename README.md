@@ -46,7 +46,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `profiles/` | the three profiles: `specialist`, `layperson` and `sceptic` |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
-| `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages and the variants of set E3, and `e3.py` measures the set |
+| `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages, the variants and the terms of set E3, and `e3.py` measures the set |
 | `scripts/` | the check script and the version script |
 | `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon, schemes of argument, labels of the steps), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
 
@@ -1070,7 +1070,7 @@ The comparisons of a version are the intent sheet with each reading, and each tw
 
 ## Evaluation
 
-`eval/` has the evaluation sets of the specification, section 17.2. This build has set E3: 30 clean passages of argumentative prose, and for each passage a variant with an ambiguous pronoun and a variant with an attribution whose extent is not clear. `eval/e3.py` opens each text as a document of a workspace. After two blind readers read each document, the script gives the share of the variants in which a check finds the defect at its place, and the number of uptake findings in the clean passages. `eval/README.md` describes the set, the procedure and the measures. The readers are model sessions, so the measures are no part of the checks of this repository: the tests make sure of the set and of the script.
+`eval/` has the evaluation sets of the specification, section 17.2. This build has set E3: 30 clean passages of argumentative prose, and for each passage six variants with one defect each. Two defect types are those of milestone M3: an ambiguous pronoun, and an attribution whose extent is not clear. Four types are those of milestone M4: a definition that the text does not have, a definition after the first use of its term, a supposition from which the text draws no conclusion, and a promise that the text does not keep. `eval/e3.py` gives the terms of the passages to the lexicon of a workspace and opens each text as a document of it. After two blind readers read each document, the script gives the share of the variants in which a check finds the defect at its place, and the number of findings in the clean passages: those of the uptake, and those of the coherence. `eval/README.md` describes the set, the procedure and the measures. The readers are model sessions, so the measures are no part of the checks of this repository: the tests make sure of the set and of the script.
 
 ```sh
 uv run --project mcp python eval/e3.py check

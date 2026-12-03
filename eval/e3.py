@@ -4,12 +4,13 @@ The set has clean passages of argumentative prose. For each passage, it has a
 variant for each defect type that applies: the passage with a small change
 that puts one defect into the text, at a known place. This script measures
 two things: the share of the variants of a defect type in which a check of
-tier T2 gives a finding at the place of the defect, and the number of uptake
-findings in the clean passages.
+the readings gives a finding at the place of the defect, and the number of
+findings of these checks in the clean passages.
 
-The readers are no part of the script. `prepare` opens each text as a
-document of a workspace. Blind readers then read each document through the
-MCP server. `measure` reads the findings of the workspace.
+The readers are no part of the script. `prepare` gives the terms of the
+passages to the lexicon of a workspace, and opens each text as a document of
+the workspace. Blind readers then read each document through the MCP server.
+`measure` reads the findings of the workspace.
 
 Usage, from the root of the repository:
 
@@ -23,7 +24,7 @@ import json
 import math
 import re
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
@@ -43,15 +44,59 @@ VARIANTS = "variants.json"
 INDEX = "e3.json"
 """The file of a workspace that has the handle of each document of the set."""
 
+TERMS = "terms.json"
+"""The file of the terms, in the directory of a set: for each passage, the word of the term
+that the passage defines. The checks of the definitions read the words with the register
+`technical`, so `prepare` gives each of these words this register."""
+
 DEFECTS: dict[str, tuple[str, ...]] = {
     "ambiguous-pronoun": ("DIFF-REF",),
     "unclear-attribution": ("DIFF-ATTR", "DIFF-UNIT"),
+    "deleted-definition": ("READ-TERM-UNDEF", "READ-TERM-LATE"),
+    "late-definition": ("READ-TERM-LATE", "READ-TERM-UNDEF"),
+    "open-supposition": ("READ-SUPP-OPEN",),
+    "unkept-promise": ("READ-PROM-UNPAID",),
 }
 """The defect types of the set: for each, the checks whose finding at the place of the
-defect is a detection. The set has the types for which this build has a check."""
+defect is a detection. The set has the types for which this build has a check. The two
+checks of a definition are at the use of a term that no unit defined before it: a reader
+who finds a definition after the use gives the one, and a reader who finds none gives the
+other."""
 
-UPTAKE = ("READ-", "OBL-", "DIFF-")
-"""The starts of the ids of the checks of tier T2: their findings are the uptake findings."""
+
+@dataclass(frozen=True, slots=True)
+class Group:
+    """The defect types that have one proposal of the specification, section 17.3."""
+
+    name: str
+    """What the defects of the group are about, as the specification names them."""
+    milestone: str
+    proposal: float
+    """The rate of detection that the specification proposes for the milestone."""
+    defects: tuple[str, ...]
+
+
+GROUPS = (
+    Group("reference and attribution", "M3", 0.6, ("ambiguous-pronoun", "unclear-attribution")),
+    Group(
+        "definition, promise and supposition",
+        "M4",
+        0.8,
+        ("deleted-definition", "late-definition", "open-supposition", "unkept-promise"),
+    ),
+)
+"""The groups of the defect types, in the order of their milestones."""
+
+READINGS = ("READ-", "OBL-", "DIFF-", "ARG-")
+"""The starts of the ids of the checks of the readings: those of the uptake (tier T2) and
+those of the coherence of a text (tier T3). The tool `check` names the checks of tier T3."""
+
+PROFILE = "specialist"
+"""The profile of the reader that the checks of the coherence assume: that of the tools when
+a caller names none."""
+
+DECIDER = "e3"
+"""The name under which `prepare` gives the registers of the terms to the lexicon."""
 
 PASSAGES = 30
 MIN_WORDS = 150
@@ -61,11 +106,9 @@ MAX_WORDS = 300
 FRESH_READERS = 2
 """A document is read when this number of fresh readers gave a complete reading of it."""
 
-DETECTION_PROPOSAL = 0.6
 CLEAN_PROPOSAL = 4.0
-"""The proposals of the specification, section 17.3, for milestone M3: the rate of detection
-of the reference and attribution defects, and the uptake findings for each 1,000 words of
-the clean passages. The owner sets the thresholds."""
+"""The proposal of the specification, section 17.3, for milestone M3: the uptake findings for
+each 1,000 words of the clean passages. The owner sets the thresholds."""
 
 MARK = re.compile(r"\[\[(.+?)\]\]")
 """The mark of the words of a defect in the text of a place: `[[it]]`."""
@@ -192,11 +235,44 @@ def load(corpus: Path) -> list[Item]:
     ]
 
 
-def faults(items: Sequence[Item]) -> list[str]:
-    """Return what the texts `items` lack to be the set of the specification.
+def load_terms(corpus: Path) -> dict[str, str]:
+    """Return the term of each passage of the set in the directory `corpus`."""
+    return cast("dict[str, str]", json.loads((corpus / TERMS).read_text(encoding="utf-8")))
 
-    The set has 30 passages of 150 to 300 words, and each passage has one
-    variant of each defect type.
+
+def term_faults(clean: Sequence[Item], terms: Mapping[str, str]) -> list[str]:
+    """Return the faults of the terms of the clean passages `clean`.
+
+    Each passage has one term. The term is a word of its passage, and of no
+    other passage: a word with the register `technical` raises a question in
+    each document that has it.
+    """
+    words = {item.name: {word.lower() for word in WORD.findall(item.text)} for item in clean}
+    found = [
+        f"The file {TERMS} has a term for the passage {name}, and the set has no such passage."
+        for name in terms
+        if name not in words
+    ]
+    for name, own in words.items():
+        term = terms.get(name)
+        if term is None:
+            found.append(f"The passage {name} has no term in the file {TERMS}.")
+            continue
+        if term not in own:
+            found.append(f'The term "{term}" of the passage {name} is no word of this passage.')
+        found += [
+            f'The term "{term}" of the passage {name} is a word of the passage {other} too.'
+            for other, theirs in words.items()
+            if other != name and term in theirs
+        ]
+    return found
+
+
+def faults(items: Sequence[Item], terms: Mapping[str, str]) -> list[str]:
+    """Return what the texts `items` and the terms lack to be the set of the specification.
+
+    The set has 30 passages of 150 to 300 words. Each passage has one variant
+    of each defect type, and one term.
     """
     clean = [item for item in items if item.defect is None]
     found = [f"The set has {len(clean)} passages, and not {PASSAGES}."] * (len(clean) != PASSAGES)
@@ -217,7 +293,7 @@ def faults(items: Sequence[Item]) -> list[str]:
                 found.append(
                     f"The passage {passage.name} has {count} variants of the type {defect}."
                 )
-    return found
+    return found + term_faults(clean, terms)
 
 
 def site_span(workspace: Path, doc: str, text: str, site: tuple[int, int]) -> Json:
@@ -257,10 +333,12 @@ async def call(client: Client, tool: str, arguments: Json) -> Json:
 async def prepare(chosen: server.Settings, corpus: Path) -> list[Json]:
     """Open each text of the set in `corpus` as a document of a workspace.
 
-    The result has an entry for each text: its name, its passage, its defect
-    type, the handle of its document, its paragraphs with a word, its number
-    of words, and the place of each site as a paragraph and a span of words.
-    The file `e3.json` of the workspace gets the entries.
+    The lexicon of the workspace first gets the register `technical` for the
+    term of each passage. The result has an entry for each text: its name,
+    its passage, its defect type, the handle of its document, its paragraphs
+    with a word, its number of words, and the place of each site as a
+    paragraph and a span of words. The file `e3.json` of the workspace gets
+    the entries.
 
     Raises:
         SetError: The workspace has the documents of a set.
@@ -274,7 +352,11 @@ async def prepare(chosen: server.Settings, corpus: Path) -> list[Json]:
         )
         raise SetError(message)
     entries: list[Json] = []
+    registers = dict.fromkeys(load_terms(corpus).values(), "technical")
     async with Client(server.build_server(chosen)) as client:
+        await call(
+            client, "lexicon", {"op": "put", "entries": {"register": registers}, "reader": DECIDER}
+        )
         for item in load(corpus):
             opened = await call(client, "doc_open", {"text": item.text, "title": f"e3-{item.name}"})
             doc = str(opened["doc"])
@@ -314,15 +396,33 @@ def is_read(entry: Json, report: Json) -> bool:
 
 
 def findings_of(report: Json) -> list[Json]:
-    """Return the findings of a report that are a sign of what the text says to a reader.
+    """Return the findings of the checks of the readings in a report.
 
     A finding with the flag `not-independent` rests only on a reading of the
     drafting session, so it does not count.
     """
     found = [item for group in report["paragraphs"] for item in group["findings"]]
     return [
-        item for item in [*found, *report["document"]] if "not-independent" not in item["flags"]
+        item
+        for item in [*found, *report["document"]]
+        if item["check"].startswith(READINGS) and "not-independent" not in item["flags"]
     ]
+
+
+async def coherence_checks(client: Client, entry: Json, report: Json) -> frozenset[str]:
+    """Return the ids of the checks of the coherence of a text: those of tier T3.
+
+    The tool `check` names them in each result. `report` is the report of the
+    document of `entry`, which a fresh reader read.
+    """
+    reader = next(item["id"] for item in report["readers"] if item["independence"] == "fresh")
+    arguments = {"doc": entry["doc"], "reader": reader, "tiers": ["T3"], "profile": PROFILE}
+    return frozenset(cast("list[str]", (await call(client, "check", arguments))["checks"]))
+
+
+def by_check(checks: Sequence[str]) -> Json:
+    """Return the number of findings of each check, in the order of the ids."""
+    return {check: checks.count(check) for check in sorted(set(checks))}
 
 
 def is_detected(entry: Json, findings: Sequence[Json]) -> bool:
@@ -349,7 +449,8 @@ async def measure(chosen: server.Settings) -> Json:
     the names of those that are not read, and for each defect type the
     variants that are read, with the names of those in which the defect is
     detected and of those in which it is missed. For the clean passages that
-    are read, it has their words and their uptake findings, by check.
+    are read, it has their words, their uptake findings by check, and the
+    findings of the checks of the coherence by check.
 
     Raises:
         SetError: The workspace has no documents of a set.
@@ -361,17 +462,19 @@ async def measure(chosen: server.Settings) -> Json:
         raise SetError(message)
     entries = cast("list[Json]", json.loads(index.read_text(encoding="utf-8")))
     read: list[tuple[Json, list[Json]]] = []
+    coherence: frozenset[str] = frozenset()
     async with Client(server.build_server(chosen)) as client:
         for entry in entries:
-            response = await call(client, "report", {"doc": entry["doc"], "format": "json"})
-            report = cast("Json", response["report"])
+            arguments = {"doc": entry["doc"], "format": "json", "profile": PROFILE}
+            report = cast("Json", (await call(client, "report", arguments))["report"])
             if is_read(entry, report):
                 read.append((entry, findings_of(report)))
+                coherence = coherence or await coherence_checks(client, entry, report)
     names = {entry["item"] for entry, _ in read}
     clean = [(entry, found) for entry, found in read if entry["defect"] is None]
-    uptake = [
-        item["check"] for _, found in clean for item in found if item["check"].startswith(UPTAKE)
-    ]
+    found_clean = [item["check"] for _, found in clean for item in found]
+    uptake = [check for check in found_clean if check not in coherence]
+    deeper = [check for check in found_clean if check in coherence]
     return {
         "documents": {"all": len(entries), "read": len(read)},
         "unread": [entry["item"] for entry in entries if entry["item"] not in names],
@@ -399,7 +502,8 @@ async def measure(chosen: server.Settings) -> Json:
             "read": len(clean),
             "words": sum(entry["words"] for entry, _ in clean),
             "findings": len(uptake),
-            "checks": {check: uptake.count(check) for check in sorted(set(uptake))},
+            "checks": by_check(uptake),
+            "coherence": {"findings": len(deeper), "checks": by_check(deeper)},
         },
     }
 
@@ -437,6 +541,17 @@ def rate_text(detected: int, read: int) -> str:
     )
 
 
+def rate_of(findings: int, words: int) -> str:
+    """Return the number of findings for each 1,000 words of a text, as text."""
+    return f"{1000 * findings / words:.1f} for each 1,000 words"
+
+
+def checks_text(checks: Json) -> str:
+    """Return the number of findings of each check in brackets, or no text for no finding."""
+    named = ", ".join(f"{check} {count}" for check, count in checks.items())
+    return f" ({named})" if named else ""
+
+
 def render(result: Json) -> str:
     """Return the measures of `measure` as text for a reader."""
     documents, clean = result["documents"], result["clean"]
@@ -449,32 +564,37 @@ def render(result: Json) -> str:
     if result["unread"]:
         lines.append(f"Not read: {', '.join(result['unread'])}.")
     lines += ["", "Detection: a finding of a listed check at the place of the defect."]
-    for defect in result["defects"]:
-        missed = f" Not detected: {', '.join(defect['missed'])}." if defect["missed"] else ""
+    for group in GROUPS:
+        own = [defect for defect in result["defects"] if defect["defect"] in group.defects]
+        for defect in own:
+            missed = f" Not detected: {', '.join(defect['missed'])}." if defect["missed"] else ""
+            lines.append(
+                f"- {defect['defect']} ({', '.join(defect['checks'])}): "
+                f"{rate_text(len(defect['detected']), defect['read'])}.{missed}"
+            )
+        detected = sum(len(defect["detected"]) for defect in own)
+        read = sum(defect["read"] for defect in own)
         lines.append(
-            f"- {defect['defect']} ({', '.join(defect['checks'])}): "
-            f"{rate_text(len(defect['detected']), defect['read'])}.{missed}"
+            f"- The {group.name} defects together: {rate_text(detected, read)}. The proposal of "
+            f"the specification for {group.milestone} is {group.proposal:.2f} at least."
         )
-    detected = sum(len(defect["detected"]) for defect in result["defects"])
-    read = sum(defect["read"] for defect in result["defects"])
+    lines.append("")
+    if not clean["read"]:
+        return "\n".join([*lines, "Clean passages: no passage is read."])
+    size = f"{clean['words']} words of {counted(clean['read'], 'passage')}"
     lines += [
         (
-            f"- Together: {rate_text(detected, read)}. The proposal of the specification for M3 is "
-            f"{DETECTION_PROPOSAL:.2f} at least for the reference and attribution defects."
+            f"Clean passages: {counted(clean['findings'], 'uptake finding')} in {size}, "
+            f"{rate_of(clean['findings'], clean['words'])}{checks_text(clean['checks'])}. The "
+            f"proposal of the specification for M3 is {CLEAN_PROPOSAL:.1f} at most."
         ),
-        "",
+        (
+            f"Clean passages: {counted(clean['coherence']['findings'], 'finding')} of the checks "
+            f"of the coherence for the profile {PROFILE}, "
+            f"{rate_of(clean['coherence']['findings'], clean['words'])}"
+            f"{checks_text(clean['coherence']['checks'])}."
+        ),
     ]
-    if clean["read"]:
-        by_check = ", ".join(f"{check} {count}" for check, count in clean["checks"].items())
-        lines.append(
-            f"Clean passages: {counted(clean['findings'], 'uptake finding')} in "
-            f"{clean['words']} words of {counted(clean['read'], 'passage')}, "
-            f"{1000 * clean['findings'] / clean['words']:.1f} for each 1,000 words"
-            + (f" ({by_check})" if by_check else "")
-            + f". The proposal of the specification for M3 is {CLEAN_PROPOSAL:.1f} at most."
-        )
-    else:
-        lines.append("Clean passages: no passage is read.")
     return "\n".join(lines)
 
 
@@ -486,7 +606,7 @@ def check(corpus: Path) -> tuple[str, bool]:
 
     """
     items = load(corpus)
-    found = faults(items)
+    found = faults(items, load_terms(corpus))
     sizes = ", ".join(
         f"{defect} {sum(1 for item in items if item.defect == defect)}" for defect in DEFECTS
     )
