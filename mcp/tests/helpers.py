@@ -1,7 +1,9 @@
 """Helpers that more than one test module uses."""
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from baroco_mcp import server
 from tests import oracle
@@ -41,6 +43,55 @@ PROTOCOL_TOOLS = {
     },
 }
 """The tools that each protocol text of the kit names."""
+
+
+BLIND: dict[str, Any] = {"role": "blind", "independence": "fresh", "saw": ["text", "words"]}
+"""The record of a blind reader, without its name."""
+
+
+def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
+    """Return an answer of the form of the kind of an obligation, which names no unit.
+
+    The answer is not a reading of the words: a test uses it where the form
+    of an answer matters, and not what the answer says.
+    """
+    place = {"para": obligation["para"], "span": obligation["span"]}
+    answers: dict[str, dict[str, Any]] = {
+        "REF": {"type": "generic"},
+        "CONN": {"type": "none"},
+        "ATTR": {"holder": "source", "extent": place, "endorse": "neutral"},
+        "STANCE": {"support": []},
+        "QUEST": {"type": "open", "answer": None},
+        "PROM": {"gloss": "something", "delivered": None},
+        "BACK": {"target": None},
+    }
+    return answers[obligation["kind"]]
+
+
+def complete_reading(
+    obligations: Sequence[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return the units and the answers of a reading that leaves no obligation open.
+
+    Each obligation has its id, its kind, its paragraph and its span. The
+    reading has a unit at the words of each obligation of the kind `UNIT`,
+    with an id from its paragraph and its first word, and the answer of
+    `answer_of` to each other obligation.
+    """
+    units = [
+        {
+            "id": f"u_{item['para']}_{item['span'][0]}",
+            "para": item["para"],
+            "span": item["span"],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+        }
+        for item in obligations
+        if item["kind"] == "UNIT"
+    ]
+    answers = {item["id"]: answer_of(item) for item in obligations if item["kind"] != "UNIT"}
+    return units, answers
 
 
 def settings(binary: Path, workspace: Path, lexicon: Path = LEXICON) -> server.Settings:

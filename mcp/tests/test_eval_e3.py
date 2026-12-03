@@ -17,14 +17,11 @@ import pytest
 from mcp import Client
 
 from baroco_mcp import server
-from tests.helpers import BINARY, settings
+from tests.helpers import BINARY, BLIND, complete_reading, settings
 
 pytestmark = pytest.mark.anyio
 
 Json = dict[str, Any]
-
-BLIND = {"role": "blind", "independence": "fresh", "saw": ["text", "words"]}
-"""The record of a blind reader, without its name."""
 
 
 def small_corpus(directory: Path, passages: tuple[str, ...] = ("01", "02")) -> Path:
@@ -54,42 +51,15 @@ async def call(client: Client, tool: str, arguments: Json) -> Json:
     return cast("Json", result.structured_content)
 
 
-def answer_of(obligation: Json) -> Json:
-    """Return an answer of the form of the kind of an obligation, which names no unit."""
-    place = {"para": obligation["para"], "span": obligation["span"]}
-    answers: dict[str, Json] = {
-        "REF": {"type": "generic"},
-        "CONN": {"type": "none"},
-        "ATTR": {"holder": "source", "extent": place, "endorse": "neutral"},
-        "STANCE": {"support": []},
-        "QUEST": {"type": "open", "answer": None},
-        "PROM": {"gloss": "something", "delivered": None},
-        "BACK": {"target": None},
-    }
-    return answers[obligation["kind"]]
-
-
 async def read(client: Client, doc: str, reader: str, answers: Json | None = None) -> None:
     """Give a complete reading of a document by a blind reader.
 
     The reading has a unit for each sentence and an answer to each other
-    obligation. `answers` has the answers that are not those of `answer_of`,
-    by the ids of their obligations.
+    obligation. `answers` has the answers that are not those of
+    `complete_reading`, by the ids of their obligations.
     """
     listed = await call(client, "obligations", {"doc": doc})
-    obligations = cast("list[Json]", listed["obligations"])
-    units = [
-        {
-            "id": f"u{number}",
-            "para": item["para"],
-            "span": item["span"],
-            "force": "assert",
-            "holder": "author",
-            "ctx": "root",
-        }
-        for number, item in enumerate(item for item in obligations if item["kind"] == "UNIT")
-    ]
-    given = {item["id"]: answer_of(item) for item in obligations if item["kind"] != "UNIT"}
+    units, given = complete_reading(cast("list[Json]", listed["obligations"]))
     response = await call(
         client,
         "reading_put",

@@ -288,7 +288,7 @@ Accept (§18): the M3 threshold; a blind reader started from the kit completes a
 - [x] **M3.19** (v0.83.0) Subagent files `kit/agents/*.md` and `kit/skill/SKILL.md` (§15.2, §15.3); field names checked against the current Claude Code documents.
 - [x] **M3.20** (v0.83.1) Evaluation set E3 and its scripts in `eval/` (§17.2): passages, defect variants, detection rate.
 - [ ] **M3.20a** The request schemas and the decoder agree about `null`: the decoder takes `null` for each optional field as no field, and a request schema permits `null` for some optional fields only. One rule for each optional field of each request, with a test.
-- [ ] **M3.21** The acceptance test of the milestone (§18): a session reads a document of 1,000 words as a blind reader, through the tools that the blind reader can call and with no file; `obligations` and `reading_put` read a draft of 5,000 words in time. The session reads the text of each result only, and not its structured content (D78).
+- [x] **M3.21** (v0.84.0) The acceptance test of the milestone (§18): a session reads a document of 1,000 words as a blind reader, through the tools that the blind reader can call and with no file; `obligations` and `reading_put` read a draft of 5,000 words in time. The session reads the text of each result only, and not its structured content (D78).
 
 ## M4 Coherence (T3)
 
