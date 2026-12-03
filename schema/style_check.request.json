@@ -27,7 +27,14 @@
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     },
     "log": {
-      "$ref": "urn:baroco:schema:common#/$defs/log"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packChoice"
@@ -45,11 +52,25 @@
       }
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version."
     },
     "readings": {
-      "$ref": "urn:baroco:schema:common#/$defs/readings",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/readings"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The readings of the version. A rule that a reading refines reads the document as each reader with a well-formed reading reads it. The MCP server reads the files `readings/<reader>/reading.json` of the version."
     }
   }

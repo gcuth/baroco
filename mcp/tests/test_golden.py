@@ -6,6 +6,7 @@ each other request must have the form of its schema.
 """
 
 import json
+from typing import Any
 
 import pytest
 
@@ -22,7 +23,7 @@ from tests.golden import (
     results,
     subcommands,
 )
-from tests.helpers import BINARY
+from tests.helpers import BINARY, REPO
 from tests.schemas import faults
 
 pytestmark = pytest.mark.anyio
@@ -96,3 +97,74 @@ async def test_subcommand_rejects_an_unknown_field(subcommand: str) -> None:
     ) as caught:
         await procs.call(BINARY, subcommand, request, timeout=30)
     assert caught.value.code == "bad-request"
+
+
+def request_without(subcommand: str, field: str) -> dict[str, Any] | None:
+    """Return a request of a subcommand that has no field `field` and the form of its schema.
+
+    The request is that of a golden case with a result and with the field,
+    without the field. So the field is a field of this kind of request. There
+    is no such request if no golden case has the field, or if each request
+    needs the field.
+    """
+    for case in results(subcommand):
+        request: dict[str, Any] = json.loads(request_text(subcommand, case))
+        if request.get(field) is None:
+            continue
+        rest = {name: value for name, value in request.items() if name != field}
+        if not faults(SCHEMAS, f"{subcommand}.request", rest):
+            return rest
+    return None
+
+
+def optional_fields() -> list[tuple[str, str]]:
+    """Return each field that a request of a subcommand can lack: the subcommand and the field.
+
+    The fields are the properties of the request schema, and those of each of
+    its alternatives.
+    """
+    found: list[tuple[str, str]] = []
+    for subcommand in subcommands():
+        path = REPO / "schema" / f"{subcommand}.request.json"
+        schema = json.loads(path.read_text(encoding="utf-8"))
+        names: dict[str, None] = dict.fromkeys(schema.get("properties", {}))
+        for branch in schema.get("oneOf", []):
+            names |= dict.fromkeys(branch.get("properties", {}))
+        found += [
+            (subcommand, name) for name in names if request_without(subcommand, name) is not None
+        ]
+    return found
+
+
+@pytest.mark.parametrize(
+    ("subcommand", "field"), optional_fields(), ids=[f"{s}/{f}" for s, f in optional_fields()]
+)
+async def test_a_field_with_the_value_null_is_the_same_as_no_field(
+    subcommand: str, field: str
+) -> None:
+    """An optional field of a request can be `null`, for the schema and for the executable.
+
+    The request with `null` has the form of the request schema, and the
+    executable gives the response that it gives for the request with no such
+    field.
+    """
+    request = request_without(subcommand, field)
+    assert request is not None
+    with_null = request | {field: None}
+    assert faults(SCHEMAS, f"{subcommand}.request", with_null) == []
+    plain = await procs.run([str(BINARY), subcommand], stdin=json.dumps(request))
+    given = await procs.run([str(BINARY), subcommand], stdin=json.dumps(with_null))
+    assert (given.returncode, given.stdout) == (plain.returncode, plain.stdout)
+
+
+def test_each_subcommand_with_an_optional_field_is_in_the_test_of_null() -> None:
+    """The test above has cases: the fields `syntax`, `log` and `readings` are among them."""
+    fields = optional_fields()
+    assert {"syntax", "log", "readings", "intent", "packs", "paras", "topic"} <= {
+        field for _, field in fields
+    }
+    assert ("report", "min_severity") in fields
+    assert ("finding_set", "blame") in fields
+    # A field that each request needs is no case.
+    assert ("doc_revise", "doc") not in fields
+    assert not any(field == "schema" for _, field in fields)

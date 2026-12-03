@@ -97,6 +97,8 @@ A subcommand reads one JSON request from standard input and writes one JSON resp
 
 Each response has the field `text`: text for a reader. The other fields hold the same data in structured form.
 
+An optional field of a request can have the value `null`: this is the same as no field. Each request schema permits it, and a test makes sure of this for each optional field of each subcommand.
+
 A line of the text for a finding has the id of the finding, its check, its severity, its place with the quoted words, and its message. The line names the readers on whose layers the finding rests, and the flags of the finding. It ends with the status, if a decision was made:
 
 ```

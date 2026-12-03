@@ -30,10 +30,24 @@
       "description": "The record of layer L0 of that version."
     },
     "log": {
-      "$ref": "urn:baroco:schema:common#/$defs/log"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version that is revised."
     },
     "text": {
@@ -47,7 +61,14 @@
       "$ref": "urn:baroco:schema:common#/$defs/packChoice"
     },
     "readings": {
-      "$ref": "urn:baroco:schema:common#/$defs/readings",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/readings"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The readings of the version before: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
     },
     "intent": {

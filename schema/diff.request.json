@@ -43,24 +43,36 @@
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version. They raise obligations."
     },
     "log": {
-      "$ref": "urn:baroco:schema:common#/$defs/log"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "readings": {
-      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
-      "type": [
-        "object",
-        "null"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/readings"
+        },
+        {
+          "type": "null"
+        }
       ],
-      "propertyNames": {
-        "$ref": "urn:baroco:schema:common#/$defs/reader"
-      },
-      "additionalProperties": {
-        "$ref": "urn:baroco:schema:reading"
-      }
+      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
     },
     "intent": {
       "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",

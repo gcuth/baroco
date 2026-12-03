@@ -28,7 +28,14 @@
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version. They raise obligations at each level. At the level `syntax`, the packet has the rows of the annotation in force for each paragraph that the reader reads."
     },
     "readers": {

@@ -27,7 +27,14 @@
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version."
     },
     "paras": {

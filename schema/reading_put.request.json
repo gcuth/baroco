@@ -28,11 +28,25 @@
       "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
     },
     "syntax": {
-      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
       "description": "The syntax annotations of the version."
     },
     "log": {
-      "$ref": "urn:baroco:schema:common#/$defs/log"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "reading": {
       "description": "The record of the stored reading of the reader, if the workspace has one. The MCP server reads the file `readings/<reader>/reading.json` of the version.",

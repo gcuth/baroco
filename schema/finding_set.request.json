@@ -15,7 +15,14 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "log": {
-      "$ref": "urn:baroco:schema:common#/$defs/log"
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "finding": {
       "$ref": "urn:baroco:schema:common#/$defs/findingId",
