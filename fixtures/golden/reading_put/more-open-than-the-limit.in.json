@@ -24,6 +24,19 @@
       "words"
     ]
   },
+  "units": [
+    {
+      "id": "u1",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root"
+    }
+  ],
   "lexicon": {
     "base": {
       "schema": "baroco/0.1",

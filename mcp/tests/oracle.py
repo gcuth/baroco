@@ -4567,8 +4567,20 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
             "text": "\n".join(lines),
         }
     record = reading.stamped(merged, stamp_of, SCHEMA)
-    numbers = reading.tally(obligations, merged)
-    still = [item for item in obligations if reading.state_of(merged, item) == "open"]
+    scope = [para for para in shape.order if para in reading.scope_of(merged)]
+    asked = [item for item in obligations if item["para"] in scope]
+    numbers = reading.tally(asked, merged)
+    still = [item for item in asked if reading.state_of(merged, item) == "open"]
+    with_words = sum(1 for size in shape.sizes.values() if size)
+    if not scope:
+        read = "The reading has no unit and no answer."
+    elif len(scope) == with_words:
+        read = "The reading has units or answers for each paragraph."
+    else:
+        read = (
+            f"The reading has units or answers for {len(scope)} of "
+            f"{plural(with_words, 'paragraph')}: {', '.join(scope)}."
+        )
     warnings = fault_findings(reading.unknown_faults(shape, obligations, merged), places, reader)
     current, new = recorded(warnings, list(log))
     undecided = sum(1 for item in current if item["status"] == "open")
@@ -4583,6 +4595,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
             f"Removed the stored items for {', '.join(stale)}: the text of {these} is another "
             "text now."
         )
+    lines.append(read)
     counted = f"Obligations: {with_kinds([(item['kind'], item['total']) for item in numbers])}. "
     counted += f"Open: {with_kinds([(item['kind'], item['open']) for item in numbers])}."
     if any(item["na"] for item in numbers):
@@ -4602,6 +4615,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
         "changed": record != stored,
         "reading": record,
         "stale": stale,
+        "scope": scope,
         "counts": {
             "chains": len(merged["chains"]),
             "units": len(merged["units"]),
@@ -6318,6 +6332,13 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "units": [unit_at(f"x{number}", 40 + number, 50 + number) for number in range(32)],
     }
     b2 = B1 | {"id": "b2"}
+    one_unit: Json = {"reader": B1, "units": [unit_at("u1", 0, 2)]}
+    chains_only: Json = {"reader": B1, "chains": UPTAKE_READING["chains"]}
+    second_only: Json = {
+        "reader": B1,
+        "units": [unit_at("c1", 0, 7, "p02")],
+        "answers": {"O:p02:BACK:19": {"target": place_at(0, 8)}},
+    }
     open_base: Json = {"schema": SCHEMA, "lexicon": QUIET}
     no_paragraph = 'There is no paragraph "p09". The paragraphs are: p01, p02.'
     other_source = (
@@ -7657,8 +7678,16 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reading_put(CLAUSES_DRAFT, STARTING, clause_units, annotations=clause_layer),
         ),
         ("reading_put", "more-open-than-the-limit"): (
-            reading_request(OPEN_MANY_DRAFT, STARTING, {"reader": B1}),
-            reading_put(OPEN_MANY_DRAFT, STARTING, {"reader": B1}),
+            reading_request(OPEN_MANY_DRAFT, STARTING, one_unit),
+            reading_put(OPEN_MANY_DRAFT, STARTING, one_unit),
+        ),
+        ("reading_put", "reading-of-one-paragraph"): (
+            reading_request(UPTAKE_DRAFT, STARTING, second_only),
+            reading_put(UPTAKE_DRAFT, STARTING, second_only),
+        ),
+        ("reading_put", "no-unit-and-no-answer"): (
+            reading_request(UPTAKE_DRAFT, STARTING, chains_only),
+            reading_put(UPTAKE_DRAFT, STARTING, chains_only),
         ),
         ("reading_put", "answer-to-no-obligation"): (
             reading_request(WORKED_DRAFT, STARTING, to_nothing, stored=whole["reading"], log=[]),

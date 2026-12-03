@@ -5,7 +5,9 @@
   "changed": true,
   "reading": {
     "schema": "baroco/0.1",
-    "paras": {},
+    "paras": {
+      "p01": "7b7dda7ae3962cf65e8172a13ac958a11caa0c2365f705a4d9093d055eba1cdb"
+    },
     "reader": {
       "id": "b1",
       "role": "blind",
@@ -16,13 +18,28 @@
       ]
     },
     "chains": [],
-    "units": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          2
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
     "answers": {}
   },
   "stale": [],
+  "scope": [
+    "p01"
+  ],
   "counts": {
     "chains": 0,
-    "units": 0,
+    "units": 1,
     "answers": 0,
     "gist": false
   },
@@ -31,7 +48,7 @@
       "kind": "UNIT",
       "total": 35,
       "na": 0,
-      "open": 35
+      "open": 34
     },
     {
       "kind": "REF",
@@ -47,18 +64,6 @@
     }
   ],
   "open": [
-    {
-      "id": "O:p01:UNIT:0",
-      "kind": "UNIT",
-      "para": "p01",
-      "span": [
-        0,
-        3
-      ],
-      "question": "What does this sentence say, with what force, and who says it?",
-      "answer_type": "units",
-      "source": "sentence"
-    },
     {
       "id": "O:p01:REF:0",
       "kind": "REF",
@@ -426,11 +431,23 @@
       "answer_type": "attribution",
       "source": "trigger",
       "trigger": "holds"
+    },
+    {
+      "id": "O:p01:UNIT:30",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        30,
+        33
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
     }
   ],
-  "open_total": 105,
+  "open_total": 104,
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 0 units, 0 answers.\nObligations: 105 (UNIT 35, REF 35, ATTR 35). Open: 105 (UNIT 35, REF 35, ATTR 35).\nO:p01:UNIT:0 [0, 3) What does this sentence say, with what force, and who says it?\nO:p01:REF:0 [0, 1) What does \"It\" refer to?\nO:p01:ATTR:1 [1, 2) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:3 [3, 6) What does this sentence say, with what force, and who says it?\nO:p01:REF:3 [3, 4) What does \"It\" refer to?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:6 [6, 9) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:ATTR:7 [7, 8) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:9 [9, 12) What does this sentence say, with what force, and who says it?\nO:p01:REF:9 [9, 10) What does \"It\" refer to?\nO:p01:ATTR:10 [10, 11) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:12 [12, 15) What does this sentence say, with what force, and who says it?\nO:p01:REF:12 [12, 13) What does \"It\" refer to?\nO:p01:ATTR:13 [13, 14) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:15 [15, 18) What does this sentence say, with what force, and who says it?\nO:p01:REF:15 [15, 16) What does \"It\" refer to?\nO:p01:ATTR:16 [16, 17) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:18 [18, 21) What does this sentence say, with what force, and who says it?\nO:p01:REF:18 [18, 19) What does \"It\" refer to?\nO:p01:ATTR:19 [19, 20) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:21 [21, 24) What does this sentence say, with what force, and who says it?\nO:p01:REF:21 [21, 22) What does \"It\" refer to?\nO:p01:ATTR:22 [22, 23) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:24 [24, 27) What does this sentence say, with what force, and who says it?\nO:p01:REF:24 [24, 25) What does \"It\" refer to?\nO:p01:ATTR:25 [25, 26) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:27 [27, 30) What does this sentence say, with what force, and who says it?\nO:p01:REF:27 [27, 28) What does \"It\" refer to?\nO:p01:ATTR:28 [28, 29) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\n... and 75 more open obligations.\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 1 unit, 0 answers.\nThe reading has units or answers for each paragraph.\nObligations: 105 (UNIT 35, REF 35, ATTR 35). Open: 104 (UNIT 34, REF 35, ATTR 35).\nO:p01:REF:0 [0, 1) What does \"It\" refer to?\nO:p01:ATTR:1 [1, 2) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:3 [3, 6) What does this sentence say, with what force, and who says it?\nO:p01:REF:3 [3, 4) What does \"It\" refer to?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:6 [6, 9) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:ATTR:7 [7, 8) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:9 [9, 12) What does this sentence say, with what force, and who says it?\nO:p01:REF:9 [9, 10) What does \"It\" refer to?\nO:p01:ATTR:10 [10, 11) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:12 [12, 15) What does this sentence say, with what force, and who says it?\nO:p01:REF:12 [12, 13) What does \"It\" refer to?\nO:p01:ATTR:13 [13, 14) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:15 [15, 18) What does this sentence say, with what force, and who says it?\nO:p01:REF:15 [15, 16) What does \"It\" refer to?\nO:p01:ATTR:16 [16, 17) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:18 [18, 21) What does this sentence say, with what force, and who says it?\nO:p01:REF:18 [18, 19) What does \"It\" refer to?\nO:p01:ATTR:19 [19, 20) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:21 [21, 24) What does this sentence say, with what force, and who says it?\nO:p01:REF:21 [21, 22) What does \"It\" refer to?\nO:p01:ATTR:22 [22, 23) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:24 [24, 27) What does this sentence say, with what force, and who says it?\nO:p01:REF:24 [24, 25) What does \"It\" refer to?\nO:p01:ATTR:25 [25, 26) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:27 [27, 30) What does this sentence say, with what force, and who says it?\nO:p01:REF:27 [27, 28) What does \"It\" refer to?\nO:p01:ATTR:28 [28, 29) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:UNIT:30 [30, 33) What does this sentence say, with what force, and who says it?\n... and 74 more open obligations.\nReading: 0 findings."
 }

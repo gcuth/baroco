@@ -67,6 +67,9 @@
     "answers": {}
   },
   "stale": [],
+  "scope": [
+    "p01"
+  ],
   "counts": {
     "chains": 0,
     "units": 4,
@@ -151,5 +154,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 4 (REF 1, CONN 3).\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 4 (REF 1, CONN 3).\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nReading: 0 findings."
 }

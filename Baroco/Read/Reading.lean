@@ -21,6 +21,10 @@ answer takes the place of the stored item with its id. A call can also name
 ids to remove. The sections of the result are in a fixed order, so the same
 call a second time changes nothing.
 
+A reader can read a part of a document. The reading reads the paragraphs in
+which it has a unit or an answer (`scope`), and the checks of the reading ask
+for each answer in these paragraphs only.
+
 Each id of a chain or of a unit names one thing in a reading. The merge does
 not make this sure: two items with one id stay two items, and a check
 reports them.
@@ -216,6 +220,14 @@ namespace Reading
 /-- The ids of the chains and of the units of a reading. -/
 def ids (reading : Reading) : List String :=
   reading.chains.map (·.id) ++ reading.units.map (·.id)
+
+/-- The paragraphs that a reading reads: those in which it has a unit or the answer to an
+obligation, in the order of their numbers. Within such a paragraph, the reading answers each
+obligation. A chain can have a mention in another paragraph, and an answer can name words of
+another paragraph: the reading does not read a paragraph for this. -/
+def scope (reading : Reading) : List ParaId :=
+  sortBy (fun first second => first.number < second.number)
+    (reading.units.map (·.place.para) ++ reading.answers.map (·.1.para)).eraseDups
 
 /-- Is the unit `first` before the unit `second`: by the paragraph, then by the first word,
 then the longer unit, then by the id? -/

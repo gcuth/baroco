@@ -27,9 +27,11 @@ reading.
 
 A reading with no such error is accepted. The response then has the record
 for the file of the workspace, in the field `reading`, and the answer to
-"did the stored reading change?". It has the numbers of the obligations for
-each kind and the first obligations that are open: a reader sends a reading
-in more than one call, so an open obligation is no finding here. A warning
+"did the stored reading change?". A reader can read a part of a document: the
+reading reads the paragraphs in which it has a unit or an answer. The response
+names these paragraphs. It has the numbers of their obligations for each kind
+and the first of them that are open: a reader sends a reading in more than
+one call, so an open obligation is no finding here. A warning
 about the reading, such as an answer to no obligation, is a finding of the
 document with its id from the findings log.
 -/
@@ -130,9 +132,18 @@ def readingPut : Wire.Handler := fun request => do
   else
     let record := stamp stampOf merged
     let changed := before != some record
-    let numbers := tally obligations merged
-    let unanswered := obligations.filter fun obligation =>
-      stateOf merged obligation == .unanswered
+    let scope := merged.scope
+    let asked := obligations.filter fun obligation => scope.contains obligation.para
+    let numbers := tally asked merged
+    let unanswered := asked.filter fun obligation => stateOf merged obligation == .unanswered
+    let read := (document.blocks.filter fun block => scope.contains block.id).map (·.id.toString)
+    let withWords := (document.blocks.filter (!·.words.isEmpty)).length
+    let scopeLine :=
+      if read.isEmpty then "The reading has no unit and no answer."
+      else if read.length == withWords then "The reading has units or answers for each paragraph."
+      else
+        s!"The reading has units or answers for {read.length} of " ++
+        s!"{counted withWords "paragraph"}: {", ".intercalate read}."
     let rest := unanswered.length - Wire.findingLimit
     let entries := log.record document.blocks (unknownFindings doc merged obligations)
     let stillOpen := (entries.filter (·.status == .open)).length
@@ -140,6 +151,7 @@ def readingPut : Wire.Handler := fun request => do
       ([("changed", (changed : Json)),
         ("reading", Wire.storedJson record),
         ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray),
+        ("scope", Json.arr (read.map Json.str).toArray),
         ("counts", sizeJson merged),
         ("obligations", tallyJson numbers),
         ("open", Json.arr ((unanswered.take Wire.findingLimit).map Wire.obligationJson).toArray),
@@ -150,7 +162,7 @@ def readingPut : Wire.Handler := fun request => do
          [s!"Removed the stored items for {", ".intercalate (stale.map (·.toString))}: the " ++
           "text of " ++ (if stale.length == 1 then "this paragraph" else "these paragraphs") ++
           " is another text now."]) ++
-       [tallyLine numbers] ++
+       [scopeLine, tallyLine numbers] ++
        (unanswered.take Wire.findingLimit).map Wire.obligationLine ++
        (if rest == 0 then [] else [s!"... and {counted rest "more open obligation"}."]) ++
        [s!"Reading: {counted entries.length "finding"}" ++

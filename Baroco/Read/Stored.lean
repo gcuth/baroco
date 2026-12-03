@@ -4,8 +4,9 @@ import Baroco.Read.Reading
 # A stored reading and the text that it reads
 
 The workspace keeps a reading with a stamp for each paragraph that the
-reading reads: the SHA-256 of the text of the paragraph (the specification,
-section 6.5). A paragraph whose text has another stamp now is stale for the
+reading names: the SHA-256 of the text of the paragraph (the specification,
+section 6.5). A reading names a paragraph if it has a unit, a mention or an
+answer in it, or if an answer names words of it. A paragraph whose text has another stamp now is stale for the
 reading, and so is a paragraph that the document does not have.
 
 The items of a stale paragraph take no part in a check: its units, the
@@ -22,9 +23,10 @@ namespace Baroco.Read
 open Baroco.Source
 open Baroco.Oblig
 
-/-- The paragraphs that a reading reads: those of its units, of the mentions of its chains,
-of its answers and of the words that its answers name, in the order of their numbers. -/
-def Reading.paras (reading : Reading) : List ParaId :=
+/-- The paragraphs that a reading names: those of its units, of the mentions of its chains,
+of its answers and of the words that its answers name, in the order of their numbers. The
+reading depends on the text of each of them. -/
+def Reading.namedParas (reading : Reading) : List ParaId :=
   let found :=
     reading.units.map (·.place.para) ++
     reading.chains.flatMap (·.mentions.map (·.para)) ++
@@ -67,7 +69,7 @@ def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
                          unargued := gist.unargued.filter hasUnit }
       else none }
 
-/-- A stored reading: a reading, and the stamp of each paragraph that it reads. -/
+/-- A stored reading: a reading, and the stamp of each paragraph that it names. -/
 structure Stored where
   /-- The reading. -/
   reading : Reading
@@ -75,17 +77,17 @@ structure Stored where
   stamps : List (ParaId × String)
   deriving DecidableEq, Repr
 
-/-- A reading with the stamp of each paragraph that it reads. `stampOf` gives the stamp of a
+/-- A reading with the stamp of each paragraph that it names. `stampOf` gives the stamp of a
 paragraph of the document. -/
 def stamp (stampOf : ParaId → Option String) (reading : Reading) : Stored :=
-  { reading, stamps := reading.paras.filterMap fun para => (stampOf para).map (para, ·) }
+  { reading, stamps := reading.namedParas.filterMap fun para => (stampOf para).map (para, ·) }
 
 /-- The part of a stored reading that is current for a document, and the stale paragraphs. A
-paragraph that the reading reads is stale if the document has no such paragraph, or if its
+paragraph that the reading names is stale if the document has no such paragraph, or if its
 stamp is not the stamp of the stored reading. -/
 def Stored.current (stored : Stored) (stampOf : ParaId → Option String) :
     Reading × List ParaId :=
-  let stale := stored.reading.paras.filter fun para =>
+  let stale := stored.reading.namedParas.filter fun para =>
     match stampOf para, stored.stamps.lookup para with
     | some now, some before => now != before
     | _, _ => true

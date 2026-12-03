@@ -140,6 +140,9 @@
     }
   },
   "stale": [],
+  "scope": [
+    "p01"
+  ],
   "counts": {
     "chains": 1,
     "units": 4,
@@ -171,5 +174,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0. Reasons for no answer: 1 (REF 1).\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0. Reasons for no answer: 1 (REF 1).\nReading: 0 findings."
 }

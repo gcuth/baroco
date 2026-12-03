@@ -554,12 +554,13 @@ A reading with no error is accepted. The response then has:
 
 - `reading`: the record for the workspace (`schema/reading.json`), which the MCP server writes to `readings/<reader>/reading.json` of the version and does not return;
 - `changed`, and `counts`: the numbers of chains, units and answers, and the fact that the reading has a gist;
-- `obligations`: for each kind with an obligation, the number of obligations, of reasons for no answer (`na`) and of open obligations;
-- `open` and `open_total`: the first 30 obligations that the reading does not answer, in the order of the text, and their number. A reader sends a reading in more than one call, so an open obligation is no finding here;
+- `scope`: the paragraphs that the reading reads, which are those in which it has a unit or the answer to an obligation. A reader can read a part of a document, so the numbers and the open obligations are those of these paragraphs. A mention of a chain, and the words that an answer names, can be in another paragraph;
+- `obligations`: for each kind with an obligation in these paragraphs, the number of obligations, of reasons for no answer (`na`) and of open obligations;
+- `open` and `open_total`: the first 30 obligations of these paragraphs that the reading does not answer, in the order of the text, and their number. A reader sends a reading in more than one call, so an open obligation is no finding here;
 - `findings`: the warnings about the reading, each with its id from the findings log. `OBL-UNKNOWN` is an answer to no obligation of the document: the id can be wrong, or a later syntax annotation removed the obligation;
 - `stale`: the paragraphs of the stored reading whose text is another text now.
 
-The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading reads. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. The obligations of the removed answers are then open again.
+The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading names: a paragraph with a unit, a mention or an answer, or with words that an answer names. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. The obligations of the removed answers are then open again.
 
 `doc_revise` takes the readings to the next version. A paragraph with another text, and a paragraph that the next version does not have, is stale for a reading: the record for the next version does not have its items, or an item that names one of them. The response names each reader and paragraph in the field `stale_readings`, and its text has the line `Stale readings: b1 for p02. The items for these paragraphs are removed: send them again with reading_put.` The reading of the version before stays as it is.
 
@@ -609,7 +610,7 @@ A document has one line of versions. `doc_revise` takes the last version only, a
 
 A new version gets the annotations of the paragraphs that it keeps, with its other files. `syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
-`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading reads. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
+`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading names. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 
@@ -642,7 +643,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `obligations.request`, `obligations.response` | the subcommand `obligations` |
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
-| `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading reads |
+| `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading names |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |

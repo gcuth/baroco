@@ -45,6 +45,9 @@
     "answers": {}
   },
   "stale": [],
+  "scope": [
+    "p01"
+  ],
   "counts": {
     "chains": 0,
     "units": 2,
@@ -180,5 +183,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 2 units, 0 answers.\nObligations: 13 (UNIT 6, REF 4, CONN 1, ATTR 1, BACK 1). Open: 7 (REF 4, CONN 1, ATTR 1, BACK 1).\nO:p01:REF:2 [2, 3) What does \"that\" refer to?\nO:p01:REF:3 [3, 4) What does \"it\" refer to?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:BACK:6 [6, 7) What does \"Recall\" point at?\nO:p01:REF:8 [8, 9) What does \"one\" refer to?\nO:p01:CONN:10 [10, 11) Which relation does \"before\" signal, and between which units?\nO:p01:REF:11 [11, 12) What does \"it\" refer to?\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 2 units, 0 answers.\nThe reading has units or answers for each paragraph.\nObligations: 13 (UNIT 6, REF 4, CONN 1, ATTR 1, BACK 1). Open: 7 (REF 4, CONN 1, ATTR 1, BACK 1).\nO:p01:REF:2 [2, 3) What does \"that\" refer to?\nO:p01:REF:3 [3, 4) What does \"it\" refer to?\nO:p01:ATTR:4 [4, 5) Whose view does \"holds\" introduce, how far does the view extend, and does the author endorse it?\nO:p01:BACK:6 [6, 7) What does \"Recall\" point at?\nO:p01:REF:8 [8, 9) What does \"one\" refer to?\nO:p01:CONN:10 [10, 11) Which relation does \"before\" signal, and between which units?\nO:p01:REF:11 [11, 12) What does \"it\" refer to?\nReading: 0 findings."
 }

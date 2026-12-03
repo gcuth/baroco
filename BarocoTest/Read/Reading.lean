@@ -104,6 +104,29 @@ def stored : Reading := Reading.merge none sent
     unit "u2" 0 5, unit "u2" 0 5] }).units.map fun item => (item.id, item.place.para.number)) =
   [("u2", 1), ("u2", 1), ("u3", 1), ("u4", 1), ("u5", 2)]
 
+/-! ## The paragraphs that a reading reads -/
+
+/-- A reading with units in two paragraphs and an answer in a third one. -/
+def spread : Reading :=
+  { reader
+    units := [unit "u1" 0 3 4, unit "u2" 0 3 2]
+    answers := [(⟨⟨7⟩, .ref, 0⟩, .given (.reference .generic))] }
+
+/-- A reading with a mention of a chain in the first paragraph, and with an answer in the
+fifth paragraph that names words of the second one. -/
+def pointing : Reading :=
+  { reader
+    chains := [chain "e1" 3]
+    answers := [(⟨⟨5⟩, .back, 0⟩, .given (.pointer (some (.words ⟨⟨2⟩, ⟨0, 3⟩⟩))))] }
+
+-- A reading reads the paragraphs in which it has a unit or the answer to an obligation, in
+-- the order of their numbers.
+#guard stored.scope = [⟨1⟩] && spread.scope = [⟨2⟩, ⟨4⟩, ⟨7⟩]
+-- A mention of a chain, and the words that an answer names, can be in a paragraph that the
+-- reading does not read.
+#guard pointing.scope = [⟨5⟩]
+#guard ({ reader } : Reading).scope = []
+
 /-! ## The kernel evaluates the merge -/
 
 example : ids (stored.merged { reader, units := [unit "u4" 28 33] } ["e2"]) =

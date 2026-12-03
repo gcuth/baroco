@@ -22,7 +22,8 @@
         "findings",
         "findings_total",
         "append",
-        "text"
+        "text",
+        "scope"
       ],
       "additionalProperties": false,
       "properties": {
@@ -86,10 +87,11 @@
           }
         },
         "obligations": {
-          "$ref": "urn:baroco:schema:common#/$defs/tally"
+          "$ref": "urn:baroco:schema:common#/$defs/tally",
+          "description": "The numbers of the reading for the obligations of the paragraphs that it reads."
         },
         "open": {
-          "description": "The first 30 obligations that the reading does not answer, in the order of the text. An open obligation of the kind `UNIT` is a sentence or a clause with no unit. The field `open_total` counts all of them.",
+          "description": "The first 30 obligations of the paragraphs that the reading reads and that it does not answer, in the order of the text. An open obligation of the kind `UNIT` is a sentence or a clause with no unit. The field `open_total` counts all of them.",
           "type": "array",
           "maxItems": 30,
           "items": {
@@ -105,6 +107,13 @@
         },
         "append": {
           "$ref": "urn:baroco:schema:common#/$defs/append"
+        },
+        "scope": {
+          "description": "The paragraphs that the reading reads, in text order: those in which it has a unit or the answer to an obligation. The numbers of the obligations and the open obligations are those of these paragraphs. A reader can read a part of a document.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:common#/$defs/paraId"
+          }
         }
       }
     },

@@ -1088,6 +1088,7 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     assert isinstance(text, TextContent)
     assert text.text.splitlines() == [
         "Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.",
+        "The reading has units or answers for each paragraph.",
         "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.",
         "Reading: 0 findings.",
     ]
@@ -1145,11 +1146,14 @@ async def test_doc_revise_takes_the_readings_to_the_next_version(tmp_path: Path)
     ]
     assert [unit["id"] for unit in units] == ["a1", "a2"]
     assert list(cast("dict[str, Any]", after["paras"])) == ["p01"]
-    # In the next version, the stored reading has no stale paragraph, and the obligations of
-    # the changed paragraph are open.
+    # In the next version, the stored reading has no stale paragraph. It reads the first
+    # paragraph only, so the reader sends the items for the changed paragraph again.
     content = again.structured_content
     assert (content["accepted"], content["changed"], content["stale"]) == (True, False, [])
-    assert {item["para"] for item in content["open"]} == {"p02"}
+    assert (content["scope"], content["open_total"]) == (["p01"], 0)
+    (status,) = again.content
+    assert isinstance(status, TextContent)
+    assert "The reading has units or answers for 1 of 2 paragraphs: p01." in status.text
     # A reading is for the last version only.
     assert old.is_error
 

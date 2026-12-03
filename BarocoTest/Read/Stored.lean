@@ -45,15 +45,15 @@ def reading : Reading :=
 def ids (subject : Reading) : List String × List String × List String :=
   (subject.chains.map (·.id), subject.units.map (·.id), subject.answers.map (·.1.toString))
 
-/-! ## The paragraphs that a reading reads -/
+/-! ## The paragraphs that a reading names -/
 
 -- The paragraphs of the units, of the mentions, of the answers and of the words that an
 -- answer names, in the order of their numbers.
-#guard reading.paras = [⟨1⟩, ⟨2⟩, ⟨3⟩]
+#guard reading.namedParas = [⟨1⟩, ⟨2⟩, ⟨3⟩]
 #guard ({ reader := reading.reader
           answers := [(⟨⟨5⟩, .back, 0⟩, .given (.pointer (some (.words (place 2 0 3)))))]
-        } : Reading).paras = [⟨2⟩, ⟨5⟩]
-#guard ({ reader := reading.reader } : Reading).paras = []
+        } : Reading).namedParas = [⟨2⟩, ⟨5⟩]
+#guard ({ reader := reading.reader } : Reading).namedParas = []
 
 /-! ## A reading without the paragraphs that changed -/
 

@@ -215,8 +215,8 @@ A reading says what a reader takes the text to say. It has chains (the things th
 
 1. Call `obligations` for the questions, and `words` for the numbers of the words.
 2. Call `reading_put` with the record of the reader and some sections. Send the units before the answers that name them, or in the same call.
-3. Read the result. If the reading is rejected, correct what the findings name, and send the sections again. If it is accepted, the result lists the obligations that are still open.
-4. Send more sections until no obligation is open. An item with the id of a stored item takes its place. The argument `remove` removes stored items by id.
+3. Read the result. If the reading is rejected, correct what the findings name, and send the sections again. If it is accepted, the result names the paragraphs that the reading reads: those in which it has a unit or an answer. It lists the obligations of these paragraphs that are still open.
+4. Send more sections until no obligation is open in the paragraphs that you read. An item with the id of a stored item takes its place. The argument `remove` removes stored items by id.
 
 ```json
 {"reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},

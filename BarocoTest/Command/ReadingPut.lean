@@ -122,8 +122,10 @@ def whole : Json := put [("chains", chains), ("units", units), ("answers", answe
 #guard field whole "open" = some "[]" && field whole "open_total" = some "0"
 #guard field whole "findings" = some "[]" && field whole "append" = some "[]"
 #guard field whole "stale" = some "[]"
+#guard field whole "scope" = some "[\"p01\"]"
 #guard lines whole =
   ["Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.",
+   "The reading has units or answers for each paragraph.",
    "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.",
    "Reading: 0 findings."]
 -- The record for the workspace has the sections, and the stamp of the paragraph.
@@ -148,6 +150,7 @@ def first : Json := put [("units", units)]
 -- are no findings.
 #guard lines first =
   ["Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.",
+   "The reading has units or answers for each paragraph.",
    "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 4 (REF 1, CONN 3).",
    "O:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?",
    "O:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?",
@@ -158,18 +161,20 @@ def first : Json := put [("units", units)]
 #guard ((items first "open").map fun item => (item.getObjValAs? String "id").toOption) =
   [some "O:p01:CONN:6", some "O:p01:CONN:15", some "O:p01:REF:21", some "O:p01:CONN:27"]
 -- A unit that is not there is an open obligation of the kind `UNIT`.
-#guard (lines (put [("units", json s!"[{unit "u1" 0 5}]")])).take 3 =
+#guard (lines (put [("units", json s!"[{unit "u1" 0 5}]")])).take 4 =
   ["Accepted the reading of the reader b1: 0 chains, 1 unit, 0 answers.",
+   "The reading has units or answers for each paragraph.",
    "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 7 (UNIT 3, REF 1, CONN 3).",
    "O:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?"]
 -- The second call merges the answers into the stored reading.
 #guard (lines (put [("answers", answers)] (record first))) =
   ["Accepted the reading of the reader b1: 0 chains, 4 units, 4 answers.",
+   "The reading has units or answers for each paragraph.",
    "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.",
    "Reading: 0 findings."]
 -- A reason for no answer is in the numbers.
 #guard (lines (put [("answers", json "{\"O:p01:REF:21\": {\"na\": \"other-sense\"}}")]
-    (record whole))).drop 1 =
+    (record whole))).drop 2 =
   ["Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0. Reasons for no answer: 1 (REF 1).",
    "Reading: 0 findings."]
 -- A call can remove items by their ids.
@@ -177,6 +182,40 @@ def first : Json := put [("units", units)]
     idsOf response "answers", field response "open_total"))
     (put [("remove", json "[\"e1\", \"O:p01:REF:21\"]")] (record whole)) =
   (["u1", "u2", "u3", "u4"], [], ["O:p01:CONN:15", "O:p01:CONN:27", "O:p01:CONN:6"], some "1")
+
+/-! ## A reading of a part of a document -/
+
+/-- A text of three paragraphs. The third one is a code span, which has no word. -/
+def three : String := "It follows. So what?\n\nIf it holds, it holds.\n\n`x`"
+
+/-- A call with a unit of the second paragraph of the three paragraphs. -/
+def part : Json :=
+  put [("units", json ("[{\"id\": \"u1\", \"para\": \"p02\", \"span\": [0, 6], " ++
+    "\"force\": \"assert\", \"holder\": \"author\", \"ctx\": \"root\"}]"))] none [] three
+
+-- A reading reads the paragraphs in which it has a unit or an answer. The response counts
+-- and lists the obligations of these paragraphs only: the reader was not asked for more.
+#guard field part "scope" = some "[\"p02\"]"
+#guard lines part =
+  ["Accepted the reading of the reader b1: 0 chains, 1 unit, 0 answers.",
+   "The reading has units or answers for 1 of 2 paragraphs: p02.",
+   "Obligations: 4 (UNIT 1, REF 2, CONN 1). Open: 3 (REF 2, CONN 1).",
+   "O:p02:CONN:0 [0, 1) Which relation does \"If\" signal, and between which units?",
+   "O:p02:REF:1 [1, 2) What does \"it\" refer to?",
+   "O:p02:REF:4 [4, 5) What does \"it\" refer to?",
+   "Reading: 0 findings."]
+#guard field part "obligations" =
+  some ("[{\"kind\":\"UNIT\",\"na\":0,\"open\":0,\"total\":1}," ++
+        "{\"kind\":\"REF\",\"na\":0,\"open\":2,\"total\":2}," ++
+        "{\"kind\":\"CONN\",\"na\":0,\"open\":1,\"total\":1}]")
+-- An answer puts its paragraph among those that the reading reads. The words that an answer
+-- names do not.
+#guard field (put [("answers", json ("{\"O:p02:REF:1\": {\"type\": \"discourse\", \"range\": " ++
+    "{\"para\": \"p01\", \"span\": [0, 3]}}}"))] none [] three) "scope" = some "[\"p02\"]"
+-- A reading with no unit and no answer reads no paragraph.
+#guard (lines (put [] none [] three)).drop 1 =
+  ["The reading has no unit and no answer.", "Obligations: 0. Open: 0.", "Reading: 0 findings."]
+#guard field (put [] none [] three) "scope" = some "[]"
 
 /-! ## A reading with an error -/
 
@@ -241,9 +280,12 @@ def other : Option Json :=
 #guard field (put [] other) "stale" = some "[\"p01\"]"
 #guard (fun response : Json => (idsOf response "units", idsOf response "chains",
     idsOf response "answers")) (put [] other) = ([], [], [])
-#guard (lines (put [] other)).take 2 =
+#guard lines (put [] other) =
   ["Accepted the reading of the reader b1: 0 chains, 0 units, 0 answers.",
-   "Removed the stored items for p01: the text of this paragraph is another text now."]
+   "Removed the stored items for p01: the text of this paragraph is another text now.",
+   "The reading has no unit and no answer.",
+   "Obligations: 0. Open: 0.",
+   "Reading: 0 findings."]
 #guard field (put [] other) "changed" = some "true"
 #guard idsOf (put [("units", units)] other) "units" = ["u1", "u2", "u3", "u4"]
 

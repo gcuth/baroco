@@ -18,7 +18,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "paras": {
-      "description": "The stamp of each paragraph that the reading reads: the SHA-256 of the text of the paragraph when the executable wrote the record. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
+      "description": "The stamp of each paragraph that the reading names: the SHA-256 of the text of the paragraph when the executable wrote the record. A reading names a paragraph if it has a unit, a mention or an answer in it, or if an answer names words of it. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"

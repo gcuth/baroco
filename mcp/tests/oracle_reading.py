@@ -544,8 +544,24 @@ def tally(obligations: Sequence[Json], reading: Json) -> list[Json]:
 # ---------------------------------------------------------------- a stored reading
 
 
-def paras_of(reading: Json) -> list[str]:
-    """Return the paragraphs that a reading reads, in the order of their numbers."""
+def scope_of(reading: Json) -> list[str]:
+    """Return the paragraphs that a reading reads, in the order of their numbers.
+
+    A reading reads the paragraphs in which it has a unit or the answer to an
+    obligation. The checks of the reading ask for each answer in these
+    paragraphs only.
+    """
+    found = [unit["para"] for unit in reading["units"]]
+    found += [key_parts(key)[0] for key in reading["answers"]]
+    return sorted(unique(found), key=para_number)
+
+
+def named_paras(reading: Json) -> list[str]:
+    """Return the paragraphs that a reading names, in the order of their numbers.
+
+    These are the paragraphs of its units, of the mentions of its chains, of
+    its answers, and of the words that its answers name.
+    """
     found = [unit["para"] for unit in reading["units"]]
     found += [item["para"] for chain in reading["chains"] for item in chain["mentions"]]
     for key, answer in reading["answers"].items():
@@ -619,7 +635,7 @@ def current(record: Json, stamp_of: Callable[[str], str | None]) -> tuple[Json, 
     reading = reading_of(record)
     stale = [
         para
-        for para in paras_of(reading)
+        for para in named_paras(reading)
         if stamp_of(para) is None or record["paras"].get(para) != stamp_of(para)
     ]
     return without(reading, stale), stale
@@ -627,5 +643,5 @@ def current(record: Json, stamp_of: Callable[[str], str | None]) -> tuple[Json, 
 
 def stamped(reading: Json, stamp_of: Callable[[str], str | None], schema: str) -> Json:
     """Return the record of a reading: the reading with the stamps of its paragraphs."""
-    stamps = {para: stamp_of(para) for para in paras_of(reading) if stamp_of(para) is not None}
+    stamps = {para: stamp_of(para) for para in named_paras(reading) if stamp_of(para) is not None}
     return {"schema": schema, "paras": stamps} | reading

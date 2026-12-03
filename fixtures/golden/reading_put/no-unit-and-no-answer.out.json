@@ -1,0 +1,76 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+      "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [
+      {
+        "id": "k1",
+        "label": "the critics",
+        "kind": "group",
+        "mentions": [
+          {
+            "para": "p02",
+            "span": [
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "id": "v1",
+        "label": "the view of Smith",
+        "kind": "claim",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              3,
+              8
+            ]
+          },
+          {
+            "para": "p02",
+            "span": [
+              3,
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "units": [],
+    "answers": {}
+  },
+  "stale": [],
+  "scope": [],
+  "counts": {
+    "chains": 2,
+    "units": 0,
+    "answers": 0,
+    "gist": false
+  },
+  "obligations": [],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 2 chains, 0 units, 0 answers.\nThe reading has no unit and no answer.\nObligations: 0. Open: 0.\nReading: 0 findings."
+}

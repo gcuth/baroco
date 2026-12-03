@@ -211,6 +211,10 @@
     }
   },
   "stale": [],
+  "scope": [
+    "p01",
+    "p02"
+  ],
   "counts": {
     "chains": 2,
     "units": 5,
@@ -272,5 +276,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader a1: 2 chains, 5 units, 13 answers, a gist.\nObligations: 18 (UNIT 5, REF 3, CONN 2, ATTR 2, STANCE 1, QUEST 1, PROM 2, BACK 2). Open: 0.\nReading: 0 findings."
+  "text": "Accepted the reading of the reader a1: 2 chains, 5 units, 13 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 18 (UNIT 5, REF 3, CONN 2, ATTR 2, STANCE 1, QUEST 1, PROM 2, BACK 2). Open: 0.\nReading: 0 findings."
 }
