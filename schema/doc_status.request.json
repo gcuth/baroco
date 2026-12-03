@@ -87,6 +87,17 @@
           "type": "null"
         }
       ]
+    },
+    "profile": {
+      "description": "The profile of the reader that tier T3 assumes. With a profile and a reading, the response counts the findings of the checks of the coherence of the text. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:profile"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   }
 }

@@ -85,9 +85,9 @@ structure StyleRun where
   /-- The syntax layer: the current annotations of the version. The document `doc` has the
   annotation in force for each paragraph (`parsesOf`). -/
   layer : List Current := []
-  /-- The findings of the readings of the version and of their comparisons: tier T2. A
-  response lists them with the other findings, so that each finding gets its id from one
-  log. -/
+  /-- The findings of the readings of the version and of their comparisons (tier T2), and
+  those of the checks of the coherence of the text (tier T3). A response lists them with the
+  other findings, so that each finding gets its id from one log. -/
   uptake : List Finding := []
   /-- The well-formed readings of the version, in the order of the names of their readers. A
   rule that a reading refines reads the document as each of these readers reads it. -/

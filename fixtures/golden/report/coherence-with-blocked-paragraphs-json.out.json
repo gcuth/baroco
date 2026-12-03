@@ -1,0 +1,964 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-402f@v001: 7 findings, 7 open.",
+  "report": {
+    "doc": "doc-402f@v001",
+    "version": "{{version}}",
+    "sha": "402f1cdb111e4f6efe80f9689a6d8ff1340c6fc40aed9d1486c87a17169ee996",
+    "paras": 2,
+    "words": 70,
+    "counts": {
+      "shown": 7,
+      "hidden": 0,
+      "open": 7,
+      "error": 6,
+      "warn": 1,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p01",
+        "findings": [
+          {
+            "key": "31fcd265c6d0481b",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              0,
+              1
+            ],
+            "quote": "Every",
+            "message": "This obligation of the kind QUANT has no answer: How many does \"Every\" say, and of which things?",
+            "evidence": {
+              "obligation": "O:p01:QUANT:0",
+              "kind": "QUANT"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0001"
+          },
+          {
+            "key": "eb646868cb6b0c42",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              27,
+              39
+            ],
+            "quote": "So if the mind is a machine, it follows rules.",
+            "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"if\" (28), \"a\" (32)?",
+            "evidence": {
+              "obligation": "O:p01:SCOPE:27",
+              "kind": "SCOPE"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          },
+          {
+            "key": "4ec9088d8c1c3028",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              28,
+              29
+            ],
+            "quote": "if",
+            "message": "This obligation of the kind CONN has no answer: Which relation does \"if\" signal, and between which units?",
+            "evidence": {
+              "obligation": "O:p01:CONN:28",
+              "kind": "CONN"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0003"
+          }
+        ]
+      },
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "b628bf52bde44e2f",
+            "check": "STY-S03",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              0,
+              13
+            ],
+            "quote": "Is the mind a machine? Critics say that it is one.",
+            "message": "Question answered at once (a question, then a sentence of at most 8 words).",
+            "evidence": {
+              "rule": "Question answered at once",
+              "why": "a question, then a sentence of at most 8 words"
+            },
+            "repairs": [
+              "State the answer as a claim."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0004"
+          },
+          {
+            "key": "a81dd06771571fcc",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              22,
+              31
+            ],
+            "quote": "A machine is a device that someone made.",
+            "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"A\" (22), \"a\" (25), \"someone\" (28)?",
+            "evidence": {
+              "obligation": "O:p02:SCOPE:22",
+              "kind": "SCOPE"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0005"
+          },
+          {
+            "key": "f16c42dc5b8af2cc",
+            "check": "STY-P01",
+            "severity": "warn",
+            "para": "p02",
+            "span": [
+              31,
+              36
+            ],
+            "quote": "Nobody made the mind.",
+            "message": "Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.",
+            "evidence": {
+              "rule": "Short sentence for effect",
+              "why": "a sentence of 4 words",
+              "budget": "1 for each 300 words"
+            },
+            "repairs": [
+              "Join the sentence to the sentence before it or after it."
+            ],
+            "readers": [],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0006"
+          },
+          {
+            "key": "86aecc381989a652",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              36,
+              44
+            ],
+            "quote": "So the mind is not a machine.",
+            "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"not\" (40), \"a\" (41)?",
+            "evidence": {
+              "obligation": "O:p02:SCOPE:36",
+              "kind": "SCOPE"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0007"
+          }
+        ]
+      }
+    ],
+    "document": [],
+    "packs": [
+      "tropes",
+      "clarity",
+      "format",
+      "estimative",
+      "scholarly"
+    ],
+    "rules": [
+      {
+        "id": "STY-W01",
+        "pack": "tropes",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W02",
+        "pack": "tropes",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W03",
+        "pack": "tropes",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W04",
+        "pack": "tropes",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W05",
+        "pack": "tropes",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "pack": "tropes",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W07",
+        "pack": "tropes",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "pack": "tropes",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-W09",
+        "pack": "tropes",
+        "title": "Adverb load",
+        "severity": "warn",
+        "budget": {
+          "limit": 2,
+          "per": 100
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S02",
+        "pack": "tropes",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "pack": "tropes",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "pack": "tropes",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "pack": "tropes",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S06",
+        "pack": "tropes",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S07",
+        "pack": "tropes",
+        "title": "Trailing participle",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S09",
+        "pack": "tropes",
+        "title": "Gerund fragment",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P01",
+        "pack": "tropes",
+        "title": "Short sentence for effect",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P02",
+        "pack": "tropes",
+        "title": "Short abstract claim",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P03",
+        "pack": "tropes",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T01",
+        "pack": "tropes",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "pack": "tropes",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "pack": "tropes",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "pack": "tropes",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "pack": "tropes",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T06",
+        "pack": "tropes",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T07",
+        "pack": "tropes",
+        "title": "Vague attribution",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-T09",
+        "pack": "tropes",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "pack": "tropes",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "pack": "tropes",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C02",
+        "pack": "tropes",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C07",
+        "pack": "tropes",
+        "title": "Flat rhythm",
+        "severity": "note",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S10",
+        "pack": "clarity",
+        "title": "Agentless passive",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 10,
+          "unit": "clauses"
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S11",
+        "pack": "clarity",
+        "title": "Action hidden in a noun",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S13",
+        "pack": "clarity",
+        "title": "Late subject",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S14",
+        "pack": "clarity",
+        "title": "Stacked asides",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S15",
+        "pack": "clarity",
+        "title": "Noun stack",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S16",
+        "pack": "clarity",
+        "title": "Dramatic dash or colon",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S17",
+        "pack": "clarity",
+        "title": "Cleft for emphasis",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S18",
+        "pack": "clarity",
+        "title": "Bare relative clause",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-F01",
+        "pack": "format",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F02",
+        "pack": "format",
+        "title": "Bold opening of a list item",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F03",
+        "pack": "format",
+        "title": "Decorative character",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F04",
+        "pack": "format",
+        "title": "Emphasis as structure",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F05",
+        "pack": "format",
+        "title": "Heading",
+        "severity": "warn",
+        "status": "off"
+      },
+      {
+        "id": "STY-E01",
+        "pack": "estimative",
+        "title": "Vague likelihood word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-E02",
+        "pack": "estimative",
+        "title": "Mixed scale terms",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-E03",
+        "pack": "estimative",
+        "title": "Likelihood and confidence together",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-E04",
+        "pack": "estimative",
+        "title": "Certainty word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-Q03",
+        "pack": "scholarly",
+        "title": "Quotation with no locator",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      }
+    ],
+    "in_force": [],
+    "syntax": [],
+    "inactive_entries": 0,
+    "waivers": [],
+    "drops": [],
+    "added": [],
+    "audit": {
+      "verbs": [],
+      "nouns": []
+    },
+    "certified": [],
+    "obligations": {
+      "counts": {
+        "UNIT": 11,
+        "REF": 3,
+        "CONN": 5,
+        "ATTR": 0,
+        "STANCE": 0,
+        "QUEST": 1,
+        "PROM": 2,
+        "BACK": 0,
+        "SCOPE": 3,
+        "MODAL": 0,
+        "QUANT": 1,
+        "NEGC": 0,
+        "TERM": 1
+      },
+      "silent": [
+        {
+          "kind": "REF",
+          "trigger": "that",
+          "count": 4
+        },
+        {
+          "kind": "REF",
+          "trigger": "one",
+          "count": 1
+        }
+      ]
+    },
+    "readers": [
+      {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      }
+    ],
+    "readings": [
+      {
+        "reader": "b1",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 11,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "REF",
+            "total": 3,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "CONN",
+            "total": 5,
+            "na": 0,
+            "open": 1
+          },
+          {
+            "kind": "QUEST",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "PROM",
+            "total": 2,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "SCOPE",
+            "total": 3,
+            "na": 0,
+            "open": 3
+          },
+          {
+            "kind": "QUANT",
+            "total": 1,
+            "na": 0,
+            "open": 1
+          },
+          {
+            "kind": "TERM",
+            "total": 1,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      }
+    ],
+    "intent_sheet": {
+      "state": "absent"
+    },
+    "comparisons": [],
+    "coherence": {
+      "profile": "specialist",
+      "readings": [
+        {
+          "reader": "b1",
+          "blocked": [
+            {
+              "para": "p01",
+              "open": 3
+            },
+            {
+              "para": "p02",
+              "open": 2
+            }
+          ]
+        }
+      ]
+    },
+    "registers": [
+      {
+        "word": "machine",
+        "register": "technical"
+      }
+    ]
+  },
+  "append": [
+    {
+      "key": "31fcd265c6d0481b",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Every",
+      "message": "This obligation of the kind QUANT has no answer: How many does \"Every\" say, and of which things?",
+      "evidence": {
+        "obligation": "O:p01:QUANT:0",
+        "kind": "QUANT"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "eb646868cb6b0c42",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        39
+      ],
+      "quote": "So if the mind is a machine, it follows rules.",
+      "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"if\" (28), \"a\" (32)?",
+      "evidence": {
+        "obligation": "O:p01:SCOPE:27",
+        "kind": "SCOPE"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4ec9088d8c1c3028",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "quote": "if",
+      "message": "This obligation of the kind CONN has no answer: Which relation does \"if\" signal, and between which units?",
+      "evidence": {
+        "obligation": "O:p01:CONN:28",
+        "kind": "CONN"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "b628bf52bde44e2f",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        13
+      ],
+      "quote": "Is the mind a machine? Critics say that it is one.",
+      "message": "Question answered at once (a question, then a sentence of at most 8 words).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a question, then a sentence of at most 8 words"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "a81dd06771571fcc",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        22,
+        31
+      ],
+      "quote": "A machine is a device that someone made.",
+      "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"A\" (22), \"a\" (25), \"someone\" (28)?",
+      "evidence": {
+        "obligation": "O:p02:SCOPE:22",
+        "kind": "SCOPE"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "f16c42dc5b8af2cc",
+      "check": "STY-P01",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        31,
+        36
+      ],
+      "quote": "Nobody made the mind.",
+      "message": "Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a sentence of 4 words",
+        "budget": "1 for each 300 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "86aecc381989a652",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        36,
+        44
+      ],
+      "quote": "So the mind is not a machine.",
+      "message": "This obligation of the kind SCOPE has no answer: Which takes scope over which: \"not\" (40), \"a\" (41)?",
+      "evidence": {
+        "obligation": "O:p02:SCOPE:36",
+        "kind": "SCOPE"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    }
+  ]
+}

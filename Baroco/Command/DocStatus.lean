@@ -2,7 +2,9 @@ import Baroco.Command.Version
 import Baroco.Read.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Intent
+import Baroco.State.Check
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Profile
 import Baroco.Wire.Reading
 
 /-!
@@ -39,7 +41,10 @@ annotation. Tier T1 has the findings of the validation of the annotations,
 and those of the rules that need the syntax layer; the response has this tier
 if the version has a current annotation. Tier T2 has the findings of the
 readings; the response has this tier if the version has a reading. A finding
-of a style rule that a reading refines is in the tier of its rule.
+of a style rule that a reading refines is in the tier of its rule. Tier T3
+has the findings of the checks of the coherence of the text for a profile;
+the response has this tier if the request has a profile and the version has
+a reading.
 -/
 
 namespace Baroco.Command
@@ -126,13 +131,14 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        then .stale
        else .absent))
 
-/-- The tier of a finding. Tier T2 has the findings of the readings and of their
-comparisons. Tier T1 has the findings
-of the validation of an annotation and the findings of the rules that need the syntax layer.
-Each other finding of this build is of tier T0. -/
+/-- The tier of a finding. Tier T3 has the findings of the checks of the coherence of a
+text. Tier T2 has the other findings of the readings, and those of their comparisons. Tier
+T1 has the findings of the validation of an annotation and the findings of the rules that
+need the syntax layer. Each other finding of this build is of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needsSyntax := (Style.rules.find? (·.id == finding.check)).any (·.needs.contains .syntax)
-  if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) then "T2"
+  if State.checks.contains finding.check then "T3"
+  else if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) then "T2"
   else if finding.check.startsWith "SYN-" || needsSyntax then "T1"
   else "T0"
 
@@ -183,7 +189,7 @@ private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: "intent" ::
-      Wire.documentFields)
+      "profile" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -200,18 +206,22 @@ def docStatus : Wire.Handler := fun request => do
     else Oblig.asked doc
   let read := readingStates readings found document.blocks
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
+  let profile ← fields.profile?
+  let coherent := (profile.map fun own =>
+    State.findingsOf (State.coherence doc found own (readings.map (·.1)))).getD []
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    uptake := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings
+    uptake := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings ++ coherent
     readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
   let entries := run.entries
   let present := ["T0"] ++ (if layer.isEmpty then [] else ["T1"]) ++
-    (if readings.isEmpty then [] else ["T2"])
+    (if readings.isEmpty then [] else ["T2"]) ++
+    (if readings.isEmpty || profile.isNone then [] else ["T3"])
   let tiers := present.map fun tier =>
     let found := entries.filter (tierOf ·.finding == tier)
     (tier, found.length, (found.filter (·.status == .open)).length)
@@ -245,7 +255,10 @@ def docStatus : Wire.Handler := fun request => do
     [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
     syntaxLines readers ++ readingLines read ++ [Read.sheetLine sheet] ++
     (tiers.map fun (tier, total, unresolved) =>
-      s!"Tier {tier}: {counted total "finding"}" ++
+      let named := match profile with
+        | some own => if tier == "T3" then s!", for the profile {own.name}" else ""
+        | none => ""
+      s!"Tier {tier}{named}: {counted total "finding"}" ++
         (if total == 0 then "." else s!", {unresolved} open.")) ++
     [s!"Next: {next.2}"]
   pure <| Json.mkObj <|
@@ -266,6 +279,7 @@ def docStatus : Wire.Handler := fun request => do
      ("tiers", Json.arr (tiers.map fun (tier, total, unresolved) => Json.mkObj
         [("tier", tier), ("findings", total), ("open", unresolved)]).toArray),
      ("text", "\n".intercalate text)] ++
+    (profile.map fun own => ("profile", (own.name : Json))).toList ++
     (next.1.map fun tool => ("next", (tool : Json))).toList
 
 end Baroco.Command

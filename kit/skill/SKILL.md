@@ -1,6 +1,6 @@
 ---
 name: baroco
-description: Checks a draft of argumentative prose with the tools of the baroco MCP server. The checks are style rules on the words, style rules on the syntax, and a comparison of what the author wants to say with what a blind reader takes the text to say. Use it when the user wants to check, to review or to revise an essay, a paper or an argument, or when the user names baroco.
+description: Checks a draft of argumentative prose with the tools of the baroco MCP server. The checks are style rules on the words, style rules on the syntax, a comparison of what the author wants to say with what a blind reader takes the text to say, and checks of the coherence of the text for a reader. Use it when the user wants to check, to review or to revise an essay, a paper or an argument, or when the user names baroco.
 ---
 
 # Check a draft with baroco
@@ -14,8 +14,9 @@ baroco is a checker for argumentative prose. Its MCP server keeps a document in 
 | T0 | faults of style that the words show | the text | for each draft, and after each change |
 | T1 | faults of style in the structure of the sentences | a syntax annotation of each paragraph, from a syntax reader | when the wording of a section is stable |
 | T2 | what the text says to a reader who does not know what the author wants to say | an intent sheet from you, and a reading from a blind reader | before the text goes to a person, for each section whose argument must be clear |
+| T3 | where the text is not coherent for a reader: this build has the checks of the technical terms | a reading with an answer to each obligation, and the profile of the reader that the text is for | after tier T2, on the reading of the blind reader |
 
-The later tiers are not in this build. A tier does not need the tier before it: tier T2 runs with no syntax annotation.
+The later tiers are not in this build. A tier does not need the tier before it, with one exception: tier T2 runs with no syntax annotation, and tier T3 needs the reading of tier T2.
 
 ## The order of the calls
 
@@ -28,7 +29,8 @@ The later tiers are not in this build. A tier does not need the tier before it: 
     2. Start the subagent `baroco-blind-reader` with the handle, and with nothing else about the document. Its protocol is the topic `read-blind`.
     3. Call `diff` with `intent` and the name of the blind reader, and call `report` for each finding.
     4. Decide about each finding. Then revise the text, and start a new blind reader for the changed paragraphs.
-6. `doc_status` says at any time what is done, and which call is next.
+6. For tier T3, call `check` with the handle, the name of the blind reader and the tiers `["T3"]`. The argument `profile` names the reader that the text is for: `specialist`, `layperson` or `sceptic`. `reader_state` shows what this reader has at a unit of the reading.
+7. `doc_status` says at any time what is done, and which call is next.
 
 In a client with no subagent files, start a new agent in the same way: give it the handle and the name of its protocol topic, and nothing else.
 

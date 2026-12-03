@@ -80,7 +80,8 @@
             "readers",
             "readings",
             "intent_sheet",
-            "comparisons"
+            "comparisons",
+            "coherence"
           ],
           "additionalProperties": false,
           "properties": {
@@ -520,6 +521,68 @@
                   }
                 }
               }
+            },
+            "coherence": {
+              "description": "What tier T3 knows of the version: the profile of the request, and for each reader with a well-formed reading the paragraphs that an open obligation blocks. `null`: the request has no profile, and the tier did not run.",
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "profile",
+                    "readings"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "profile": {
+                      "description": "The name of the profile.",
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$"
+                    },
+                    "readings": {
+                      "description": "The readings that the tier reads, in the order of the names of their readers.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "reader",
+                          "blocked"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "reader": {
+                            "$ref": "urn:baroco:schema:common#/$defs/reader"
+                          },
+                          "blocked": {
+                            "description": "The paragraphs that the tier does not read for this reading, in the order of the text: a paragraph that the reading reads, with an obligation that has no answer.",
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": [
+                                "para",
+                                "open"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "para": {
+                                  "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                                },
+                                "open": {
+                                  "description": "The number of the obligations of the paragraph with no answer.",
+                                  "type": "integer",
+                                  "minimum": 1
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
             }
           }
         },

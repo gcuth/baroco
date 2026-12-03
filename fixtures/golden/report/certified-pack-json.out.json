@@ -556,6 +556,7 @@
       "state": "absent"
     },
     "comparisons": [],
+    "coherence": null,
     "registers": [
       {
         "word": "follow",

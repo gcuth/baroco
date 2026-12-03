@@ -47,4 +47,11 @@ def Cursor.profile (cursor : Cursor) : Decoded Profile := do
 def Fields.profile (fields : Fields) : Decoded Profile := do
   (← fields.required "profile").profile
 
+/-- The profile in the field `profile` of a request, if the request has this field. A
+subcommand that takes a profile as an option runs no check of tier T3 without one. -/
+def Fields.profile? (fields : Fields) : Decoded (Option Profile) :=
+  match fields.optional "profile" with
+  | some cursor => some <$> cursor.profile
+  | none => pure none
+
 end Baroco.Wire

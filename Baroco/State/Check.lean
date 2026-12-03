@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
 import Baroco.Read.Wf
@@ -83,5 +84,18 @@ def coherence (doc : Doc) (found : Asked) (profile : Profile) (readings : List R
   (each.foldl (init := (([] : List Coherence), marked)) fun (done, rest) one =>
     let count := one.findings.length
     (done ++ [{ one with findings := rest.take count }], rest.drop count)).1
+
+/-- The findings of tier T3 of a version: those of each reading, in the order of the
+readings. -/
+def findingsOf (known : List Coherence) : List Finding := known.flatMap (·.findings)
+
+/-- The blocked paragraphs of a version as text: for each reader with one, the paragraphs
+with the numbers of their open obligations, as in `b1 for p02 (1 open obligation); b2 for
+p01 (2 open obligations), p03 (1 open obligation)`. -/
+def blockedText (known : List Coherence) : String :=
+  "; ".intercalate <| (known.filter (!·.blocked.isEmpty)).map fun one =>
+    let paras := one.blocked.map fun (para, count) =>
+      s!"{para} ({counted count "open obligation"})"
+    s!"{one.reader} for {", ".intercalate paras}"
 
 end Baroco.State

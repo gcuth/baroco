@@ -81,14 +81,14 @@ def check : Wire.Handler := fun request => do
   let found := Style.placedInOrder doc own.findings ++ own.findings.filter (·.place.isNone)
   let entries := log.record blocks found
   let stillOpen := (entries.filter (·.status == .open)).length
-  let blockedText := ", ".intercalate <| own.blocked.map fun (para, count) =>
+  let blockedParas := ", ".intercalate <| own.blocked.map fun (para, count) =>
     s!"{para} ({counted count "open obligation"})"
   let lines :=
     [s!"Checks of tier {", ".intercalate tiers} on the reading of {reading.reader.id}, for " ++
        s!"the profile {profile.name}.",
      scopeLine blocks reading] ++
     (if own.blocked.isEmpty then [] else
-      [s!"Not checked: {blockedText}. Give each answer with reading_put, and call check again."]) ++
+      [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++

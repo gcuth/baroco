@@ -7,8 +7,9 @@ You are the owner of a document, or the drafting session of the owner. The serve
 - `report` gives each finding of a version: its id, its words, its message, its readers, its flags and its decision. `doc_status` gives the number of open findings of each tier.
 - `finding_set` records a decision about a finding.
 - `diff` shows where two readers do not agree, and where a reader does not take the text as the intent sheet says.
+- `check` runs the checks of tier T3 on the reading of one reader, for the profile of the reader that the text is for. `reader_state` shows what this reader has after a unit of the reading: use it to see why a finding of tier T3 is there.
 - `reading_put` and `syntax_put` correct a layer of your own session. `lexicon` records the register of a word.
-- `guide` with the topic `usage` describes each tool and each check. The sections `Findings`, `Decisions about findings` and `Comparison` are for this work.
+- `guide` with the topic `usage` describes each tool and each check. The sections `Findings`, `Decisions about findings`, `Comparison` and `Coherence checks` are for this work.
 
 ## The order of the findings
 
@@ -26,6 +27,7 @@ You are the owner of a document, or the drafting session of the owner. The serve
 Some findings have another cause:
 
 - The lexicon: a word that is a term of the field is in the class of a rule. Record the register `technical` of the word with `lexicon` and the operation `put`: the rules `STY-W03` and `STY-W05` then give no finding for the word. For another rule, call `finding_set` with the status `waived`, the blame `lexicon` and the reason.
+- The profile: a finding of tier T3 says that the text does not define a term (`READ-TERM-UNDEF`), and the readers of the text know the term. The owner adds the term to the background of the profile, in the directory `profiles/` of the server. Until then, call `finding_set` with the status `waived` and the reason.
 - The tool: the server cut the source wrongly (`SRC-COVER`), or a check is wrong. Call `finding_set` with the status `waived`, the blame `tool` and the reason, and report the fault to the owner.
 
 ## Rules of the decisions

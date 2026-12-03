@@ -3,6 +3,7 @@ import Baroco.Wire.Annotations
 import Baroco.Wire.Document
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Profile
 import Baroco.Wire.Report
 
 /-!
@@ -19,6 +20,11 @@ the report (tier T2), and the report has the numbers of each reading and the
 record of each reader. The items of a stale paragraph of a reading take no
 part in a check. A style rule that a reading refines reads the document as
 each reader with a well-formed reading reads it.
+
+The request can hold the document of a profile, in the field `profile`. The
+findings of the checks of the coherence of the text for this profile are then
+findings of the report (tier T3), for each well-formed reading. Without a
+profile, the report says that the tier did not run.
 -/
 
 namespace Baroco.Command
@@ -30,7 +36,7 @@ open Baroco.Report
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" :: "readings" ::
-      "intent" :: Wire.documentFields)
+      "intent" :: "profile" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -43,12 +49,14 @@ def report (version : String) : Wire.Handler := fun request => do
   let readings := Wire.currentReadings document.blocks (← fields.readings)
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let uptake := Read.uptake doc asked (sheet.map (·.1)) (readings.map (·.1))
+  let coherence := (← fields.profile?).map fun profile =>
+    (profile.name, State.coherence doc asked profile (readings.map (·.1)))
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    uptake := uptake.findings
+    uptake := uptake.findings ++ ((coherence.map fun (_, known) => State.findingsOf known).getD [])
     readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
@@ -73,6 +81,7 @@ def report (version : String) : Wire.Handler := fun request => do
     readings
     sheet
     comparisons := uptake.comparisons
+    coherence
     annotations := stored.map fun (annotation, block, current) =>
       (annotation.reader, block.id, current.isSome) }
   let summary :=

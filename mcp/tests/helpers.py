@@ -28,6 +28,8 @@ PROTOCOL_TOOLS = {
         "doc_status",
         "finding_set",
         "diff",
+        "check",
+        "reader_state",
         "reading_put",
         "syntax_put",
         "lexicon",

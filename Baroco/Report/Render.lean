@@ -1,6 +1,7 @@
 import Baroco.Counted
 import Baroco.Lexicon.Audit
 import Baroco.Read.Comparison
+import Baroco.State.Check
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
 
@@ -66,6 +67,9 @@ structure Content where
   /-- The comparisons of the version: the intent sheet with each reading, and each two
   readings. -/
   comparisons : List Read.Comparison := []
+  /-- Tier T3: the name of the profile of the request, and what the tier knows of each
+  well-formed reading. A request with no profile has no result of the tier. -/
+  coherence : Option (String × List State.Coherence) := none
 
 namespace Content
 
@@ -235,6 +239,20 @@ private def readingLines (report : Content) : List String :=
         "stale paragraph."]) ++
     report.run.unreadLines
 
+/-- The lines about tier T3: the profile and the readers of the readings that the tier
+reads, and the paragraphs that an open obligation blocks. A request with no profile has no
+check of the tier. -/
+private def coherenceLines (report : Content) : List String :=
+  match report.coherence with
+  | none => ["Tier T3: not run. The request has no profile."]
+  | some (profile, []) => [s!"Tier T3: the profile {profile}; no well-formed reading."]
+  | some (profile, known) =>
+    [s!"Tier T3: the profile {profile}; the readings of " ++
+       s!"{", ".intercalate (known.map (·.reader))}."] ++
+    (if known.all (·.blocked.isEmpty) then [] else
+      [s!"Paragraphs that tier T3 does not read: {State.blockedText known}. An obligation " ++
+       "with no answer blocks the tier for its paragraph."])
+
 /-- The lines of the section about the readers: the record of each reader with a reading,
 and the name of each reader with a syntax annotation and no reading. -/
 private def readerLines (report : Content) : List String :=
@@ -330,8 +348,8 @@ def renderMarkdown (report : Content) : String :=
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
     (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report ++
-      [Read.sheetLine report.sheet]).map ("- " ++ ·) ++
-    ["- Tiers T3 to T5: not in this build.",
+      [Read.sheetLine report.sheet] ++ coherenceLines report).map ("- " ++ ·) ++
+    ["- Tiers T4 and T5: not in this build.",
      "",
      "## Obligations",
      "",

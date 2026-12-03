@@ -1,0 +1,1500 @@
+{
+  "schema": "baroco/0.1",
+  "format": "json",
+  "text": "Report for doc-5af5@v001: 12 findings, 12 open.",
+  "report": {
+    "doc": "doc-5af5@v001",
+    "version": "{{version}}",
+    "sha": "5af51377216e692cb233407910f6ce2d9c8642ba84cb6502061e6719d2c9a1d6",
+    "paras": 2,
+    "words": 29,
+    "counts": {
+      "shown": 12,
+      "hidden": 0,
+      "open": 12,
+      "error": 6,
+      "warn": 6,
+      "note": 0
+    },
+    "min_severity": "note",
+    "paragraphs": [
+      {
+        "id": "p01",
+        "findings": [
+          {
+            "key": "a331045334d5eae2",
+            "check": "READ-TERM-CIRC",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "quote": "A cause is what produces an effect",
+            "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+            "evidence": {
+              "terms": [
+                "cause",
+                "effect"
+              ]
+            },
+            "repairs": [
+              "Define one of the terms with words that the reader knows before the definition."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0001"
+          },
+          {
+            "key": "86d6f51550a2ceaf",
+            "check": "READ-TERM-CIRC",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "quote": "A cause is what produces an effect",
+            "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+            "evidence": {
+              "terms": [
+                "cause",
+                "effect"
+              ]
+            },
+            "repairs": [
+              "Define one of the terms with words that the reader knows before the definition."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          },
+          {
+            "key": "062041c37c06c457",
+            "check": "READ-TERM-CIRC",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "quote": "A cause is what produces an effect",
+            "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+            "evidence": {
+              "terms": [
+                "cause",
+                "effect"
+              ]
+            },
+            "repairs": [
+              "Define one of the terms with words that the reader knows before the definition."
+            ],
+            "readers": [
+              "b2"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0003"
+          },
+          {
+            "key": "110cc1387a649e26",
+            "check": "READ-TERM-LATE",
+            "severity": "warn",
+            "para": "p01",
+            "span": [
+              6,
+              7
+            ],
+            "quote": "effect",
+            "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+            "evidence": {
+              "term": "effect",
+              "unit": "d2"
+            },
+            "repairs": [
+              "Move the definition before the first use of the term.",
+              "Say at the first use that the definition comes later."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0004"
+          },
+          {
+            "key": "86a0d6f6ddce737d",
+            "check": "READ-TERM-LATE",
+            "severity": "warn",
+            "para": "p01",
+            "span": [
+              6,
+              7
+            ],
+            "quote": "effect",
+            "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+            "evidence": {
+              "term": "effect",
+              "unit": "d2"
+            },
+            "repairs": [
+              "Move the definition before the first use of the term.",
+              "Say at the first use that the definition comes later."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0005"
+          },
+          {
+            "key": "32ef90efeba64c13",
+            "check": "READ-TERM-LATE",
+            "severity": "warn",
+            "para": "p01",
+            "span": [
+              6,
+              7
+            ],
+            "quote": "effect",
+            "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+            "evidence": {
+              "term": "effect",
+              "unit": "d2"
+            },
+            "repairs": [
+              "Move the definition before the first use of the term.",
+              "Say at the first use that the definition comes later."
+            ],
+            "readers": [
+              "b2"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0006"
+          }
+        ]
+      },
+      {
+        "id": "p02",
+        "findings": [
+          {
+            "key": "22e0b3c6530d8e79",
+            "check": "READ-TERM-REDEF",
+            "severity": "warn",
+            "para": "p02",
+            "span": [
+              6,
+              11
+            ],
+            "quote": "A motive is a goal",
+            "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+            "evidence": {
+              "term": "motive",
+              "first": "d3",
+              "second": "d4"
+            },
+            "repairs": [
+              "Give the term one definition.",
+              "Use a second term for the second sense."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0007"
+          },
+          {
+            "key": "c8254963958a6d3f",
+            "check": "READ-TERM-REDEF",
+            "severity": "warn",
+            "para": "p02",
+            "span": [
+              6,
+              11
+            ],
+            "quote": "A motive is a goal",
+            "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+            "evidence": {
+              "term": "motive",
+              "first": "d3",
+              "second": "d4"
+            },
+            "repairs": [
+              "Give the term one definition.",
+              "Use a second term for the second sense."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0008"
+          },
+          {
+            "key": "ae7b7f8f9e83b03e",
+            "check": "READ-TERM-REDEF",
+            "severity": "warn",
+            "para": "p02",
+            "span": [
+              6,
+              11
+            ],
+            "quote": "A motive is a goal",
+            "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+            "evidence": {
+              "term": "motive",
+              "first": "d3",
+              "second": "d4"
+            },
+            "repairs": [
+              "Give the term one definition.",
+              "Use a second term for the second sense."
+            ],
+            "readers": [
+              "b2"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0009"
+          },
+          {
+            "key": "da0d9523f8e84f8c",
+            "check": "READ-TERM-UNDEF",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              16,
+              17
+            ],
+            "quote": "faculty",
+            "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+            "evidence": {
+              "term": "faculty"
+            },
+            "repairs": [
+              "Define the term before its first use.",
+              "If the readers of the text know the term, add it to the background of the profile."
+            ],
+            "readers": [
+              "a1"
+            ],
+            "flags": [
+              "not-independent"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0010"
+          },
+          {
+            "key": "81e85c456dccdc63",
+            "check": "READ-TERM-UNDEF",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              16,
+              17
+            ],
+            "quote": "faculty",
+            "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+            "evidence": {
+              "term": "faculty"
+            },
+            "repairs": [
+              "Define the term before its first use.",
+              "If the readers of the text know the term, add it to the background of the profile."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0011"
+          },
+          {
+            "key": "a139756eecf15daa",
+            "check": "READ-TERM-UNDEF",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              16,
+              17
+            ],
+            "quote": "faculty",
+            "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+            "evidence": {
+              "term": "faculty"
+            },
+            "repairs": [
+              "Define the term before its first use.",
+              "If the readers of the text know the term, add it to the background of the profile."
+            ],
+            "readers": [
+              "b2"
+            ],
+            "flags": [
+              "corroborated"
+            ],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0012"
+          }
+        ]
+      }
+    ],
+    "document": [],
+    "packs": [
+      "tropes",
+      "clarity",
+      "format",
+      "estimative",
+      "scholarly"
+    ],
+    "rules": [
+      {
+        "id": "STY-W01",
+        "pack": "tropes",
+        "title": "Emphasis adverb",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W02",
+        "pack": "tropes",
+        "title": "Stock vocabulary",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W03",
+        "pack": "tropes",
+        "title": "Grand noun",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W04",
+        "pack": "tropes",
+        "title": "Doing work",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W05",
+        "pack": "tropes",
+        "title": "Force word",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W06",
+        "pack": "tropes",
+        "title": "Copula substitute",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-W07",
+        "pack": "tropes",
+        "title": "Sincerity marker",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-W08",
+        "pack": "tropes",
+        "title": "Intensifiers",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 200
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-W09",
+        "pack": "tropes",
+        "title": "Adverb load",
+        "severity": "warn",
+        "budget": {
+          "limit": 2,
+          "per": 100
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S02",
+        "pack": "tropes",
+        "title": "Countdown of denials",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S03",
+        "pack": "tropes",
+        "title": "Question answered at once",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S04",
+        "pack": "tropes",
+        "title": "Repeated openings",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S05",
+        "pack": "tropes",
+        "title": "Triad or semicolon chain",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S06",
+        "pack": "tropes",
+        "title": "Filler transition",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-S07",
+        "pack": "tropes",
+        "title": "Trailing participle",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S09",
+        "pack": "tropes",
+        "title": "Gerund fragment",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P01",
+        "pack": "tropes",
+        "title": "Short sentence for effect",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 300
+        },
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P02",
+        "pack": "tropes",
+        "title": "Short abstract claim",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-P03",
+        "pack": "tropes",
+        "title": "List written as prose",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T01",
+        "pack": "tropes",
+        "title": "False suspense",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T02",
+        "pack": "tropes",
+        "title": "Classroom frame",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T03",
+        "pack": "tropes",
+        "title": "Analogy frame",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T04",
+        "pack": "tropes",
+        "title": "Invitation to imagine",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T05",
+        "pack": "tropes",
+        "title": "Asserted obviousness",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-T06",
+        "pack": "tropes",
+        "title": "Inflated stakes",
+        "severity": "ban",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-T07",
+        "pack": "tropes",
+        "title": "Vague attribution",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-T09",
+        "pack": "tropes",
+        "title": "Hype or filler",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-T10",
+        "pack": "tropes",
+        "title": "Staged candour",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-C01",
+        "pack": "tropes",
+        "title": "Announced conclusion",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C02",
+        "pack": "tropes",
+        "title": "Duplicated text",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-C07",
+        "pack": "tropes",
+        "title": "Flat rhythm",
+        "severity": "note",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-S10",
+        "pack": "clarity",
+        "title": "Agentless passive",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 10,
+          "unit": "clauses"
+        },
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S11",
+        "pack": "clarity",
+        "title": "Action hidden in a noun",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S13",
+        "pack": "clarity",
+        "title": "Late subject",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S14",
+        "pack": "clarity",
+        "title": "Stacked asides",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S15",
+        "pack": "clarity",
+        "title": "Noun stack",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S16",
+        "pack": "clarity",
+        "title": "Dramatic dash or colon",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S17",
+        "pack": "clarity",
+        "title": "Cleft for emphasis",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-S18",
+        "pack": "clarity",
+        "title": "Bare relative clause",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
+        "id": "STY-F01",
+        "pack": "format",
+        "title": "Em dashes",
+        "severity": "ban",
+        "budget": {
+          "limit": 2
+        },
+        "status": "run"
+      },
+      {
+        "id": "STY-F02",
+        "pack": "format",
+        "title": "Bold opening of a list item",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F03",
+        "pack": "format",
+        "title": "Decorative character",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F04",
+        "pack": "format",
+        "title": "Emphasis as structure",
+        "severity": "ban",
+        "status": "run"
+      },
+      {
+        "id": "STY-F05",
+        "pack": "format",
+        "title": "Heading",
+        "severity": "warn",
+        "status": "off"
+      },
+      {
+        "id": "STY-E01",
+        "pack": "estimative",
+        "title": "Vague likelihood word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-E02",
+        "pack": "estimative",
+        "title": "Mixed scale terms",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
+        "id": "STY-E03",
+        "pack": "estimative",
+        "title": "Likelihood and confidence together",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-E04",
+        "pack": "estimative",
+        "title": "Certainty word",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
+        "id": "STY-Q03",
+        "pack": "scholarly",
+        "title": "Quotation with no locator",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      }
+    ],
+    "in_force": [],
+    "syntax": [],
+    "inactive_entries": 0,
+    "waivers": [],
+    "drops": [],
+    "added": [],
+    "audit": {
+      "verbs": [],
+      "nouns": []
+    },
+    "certified": [],
+    "obligations": {
+      "counts": {
+        "UNIT": 5,
+        "REF": 0,
+        "CONN": 0,
+        "ATTR": 0,
+        "STANCE": 0,
+        "QUEST": 0,
+        "PROM": 0,
+        "BACK": 0,
+        "SCOPE": 0,
+        "MODAL": 0,
+        "QUANT": 0,
+        "NEGC": 0,
+        "TERM": 5
+      },
+      "silent": []
+    },
+    "readers": [
+      {
+        "id": "a1",
+        "role": "author",
+        "independence": "shared",
+        "saw": [
+          "intent",
+          "text"
+        ]
+      },
+      {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      {
+        "id": "b2",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      }
+    ],
+    "readings": [
+      {
+        "reader": "a1",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "TERM",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      },
+      {
+        "reader": "b1",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "TERM",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      },
+      {
+        "reader": "b2",
+        "scope": [
+          "p01",
+          "p02"
+        ],
+        "stale": [],
+        "obligations": [
+          {
+            "kind": "UNIT",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          },
+          {
+            "kind": "TERM",
+            "total": 5,
+            "na": 0,
+            "open": 0
+          }
+        ]
+      }
+    ],
+    "intent_sheet": {
+      "state": "absent"
+    },
+    "comparisons": [
+      {
+        "a": "a1",
+        "b": "b1",
+        "rates": [
+          {
+            "kind": "REF",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "CONN",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "ATTR",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "QUEST",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "SCOPE",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "MODAL",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "UNIT",
+            "compared": 5,
+            "agreed": 5
+          },
+          {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "THESIS",
+            "compared": 0,
+            "agreed": 0
+          }
+        ],
+        "unaligned": {
+          "a": 0,
+          "b": 0
+        }
+      },
+      {
+        "a": "a1",
+        "b": "b2",
+        "rates": [
+          {
+            "kind": "REF",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "CONN",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "ATTR",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "QUEST",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "SCOPE",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "MODAL",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "UNIT",
+            "compared": 5,
+            "agreed": 5
+          },
+          {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "THESIS",
+            "compared": 0,
+            "agreed": 0
+          }
+        ],
+        "unaligned": {
+          "a": 0,
+          "b": 0
+        }
+      },
+      {
+        "a": "b1",
+        "b": "b2",
+        "rates": [
+          {
+            "kind": "REF",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "CONN",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "ATTR",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "QUEST",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "SCOPE",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "MODAL",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "UNIT",
+            "compared": 5,
+            "agreed": 5
+          },
+          {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "THESIS",
+            "compared": 0,
+            "agreed": 0
+          }
+        ],
+        "unaligned": {
+          "a": 0,
+          "b": 0
+        }
+      }
+    ],
+    "coherence": {
+      "profile": "sceptic",
+      "readings": [
+        {
+          "reader": "a1",
+          "blocked": []
+        },
+        {
+          "reader": "b1",
+          "blocked": []
+        },
+        {
+          "reader": "b2",
+          "blocked": []
+        }
+      ]
+    },
+    "registers": [
+      {
+        "word": "cause",
+        "register": "technical"
+      },
+      {
+        "word": "effect",
+        "register": "technical"
+      },
+      {
+        "word": "motive",
+        "register": "technical"
+      },
+      {
+        "word": "faculty",
+        "register": "technical"
+      }
+    ]
+  },
+  "append": [
+    {
+      "key": "a331045334d5eae2",
+      "check": "READ-TERM-CIRC",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        7
+      ],
+      "quote": "A cause is what produces an effect",
+      "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+      "evidence": {
+        "terms": [
+          "cause",
+          "effect"
+        ]
+      },
+      "repairs": [
+        "Define one of the terms with words that the reader knows before the definition."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "86d6f51550a2ceaf",
+      "check": "READ-TERM-CIRC",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        7
+      ],
+      "quote": "A cause is what produces an effect",
+      "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+      "evidence": {
+        "terms": [
+          "cause",
+          "effect"
+        ]
+      },
+      "repairs": [
+        "Define one of the terms with words that the reader knows before the definition."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "062041c37c06c457",
+      "check": "READ-TERM-CIRC",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        7
+      ],
+      "quote": "A cause is what produces an effect",
+      "message": "The definitions of the terms \"cause\" and \"effect\" form a circle: the definition of each term uses another term of the circle.",
+      "evidence": {
+        "terms": [
+          "cause",
+          "effect"
+        ]
+      },
+      "repairs": [
+        "Define one of the terms with words that the reader knows before the definition."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "110cc1387a649e26",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "effect",
+      "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+      "evidence": {
+        "term": "effect",
+        "unit": "d2"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "86a0d6f6ddce737d",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "effect",
+      "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+      "evidence": {
+        "term": "effect",
+        "unit": "d2"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "32ef90efeba64c13",
+      "check": "READ-TERM-LATE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "effect",
+      "message": "The text uses the term \"effect\" here, and it defines the term later, in the unit d2: p01 [8, 15) \"An effect is what a cause produces\".",
+      "evidence": {
+        "term": "effect",
+        "unit": "d2"
+      },
+      "repairs": [
+        "Move the definition before the first use of the term.",
+        "Say at the first use that the definition comes later."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "22e0b3c6530d8e79",
+      "check": "READ-TERM-REDEF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        6,
+        11
+      ],
+      "quote": "A motive is a goal",
+      "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+      "evidence": {
+        "term": "motive",
+        "first": "d3",
+        "second": "d4"
+      },
+      "repairs": [
+        "Give the term one definition.",
+        "Use a second term for the second sense."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "c8254963958a6d3f",
+      "check": "READ-TERM-REDEF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        6,
+        11
+      ],
+      "quote": "A motive is a goal",
+      "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+      "evidence": {
+        "term": "motive",
+        "first": "d3",
+        "second": "d4"
+      },
+      "repairs": [
+        "Give the term one definition.",
+        "Use a second term for the second sense."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "ae7b7f8f9e83b03e",
+      "check": "READ-TERM-REDEF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        6,
+        11
+      ],
+      "quote": "A motive is a goal",
+      "message": "The unit d4 defines the term \"motive\" again, and its definition is not that of the unit d3: p02 [0, 5) \"A motive is a cause\".",
+      "evidence": {
+        "term": "motive",
+        "first": "d3",
+        "second": "d4"
+      },
+      "repairs": [
+        "Give the term one definition.",
+        "Use a second term for the second sense."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "da0d9523f8e84f8c",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "faculty",
+      "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "faculty"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "81e85c456dccdc63",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "faculty",
+      "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "faculty"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "a139756eecf15daa",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        16,
+        17
+      ],
+      "quote": "faculty",
+      "message": "The text uses the term \"faculty\" and does not define it, and the term is not in the background of the profile sceptic.",
+      "evidence": {
+        "term": "faculty"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    }
+  ]
+}

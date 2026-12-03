@@ -118,7 +118,8 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- No syntax annotation is in force.\n" ++
   "- Tier T2: no reading.\n" ++
   "- Intent sheet: none.\n" ++
-  "- Tiers T3 to T5: not in this build.\n\n" ++
+  "- Tier T3: not run. The request has no profile.\n" ++
+  "- Tiers T4 and T5: not in this build.\n\n" ++
   "## Obligations\n\n" ++
   "- Obligations: 3 (UNIT 1, CONN 1, TERM 1).\n" ++
   "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
@@ -223,7 +224,8 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "- No syntax annotation is in force for p02.",
    "- Tier T2: no reading.",
    "- Intent sheet: none.",
-   "- Tiers T3 to T5: not in this build.", "",
+   "- Tier T3: not run. The request has no profile.",
+   "- Tiers T4 and T5: not in this build.", "",
    "## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
    "- Places where a narrow form raised no obligation: 0.", "",
@@ -253,7 +255,7 @@ def certified : Content :=
         [(⟨1⟩, { reader := "s1", rows })] } }
 
 #guard certified.certified = ["clarity"]
-#guard ((renderMarkdown certified).splitOn "\n").drop 42 =
+#guard ((renderMarkdown certified).splitOn "\n").drop 43 =
   ["## Lexicon audit", "",
    "- Each verb has a decision on the class animate.",
    "- Each noun that looks like a nominalisation has a decision on the class nominal.",
@@ -283,11 +285,33 @@ def read : Content :=
 
 -- The section of the checks names the readers of the readings, and the paragraphs that are
 -- stale for a reading.
-#guard (((renderMarkdown read).splitOn "\n").drop 16).take 5 =
+#guard (((renderMarkdown read).splitOn "\n").drop 16).take 6 =
   ["- Tier T2: the readings of a1, b1.",
    "- Stale paragraphs of readings: a1 for p01. No check reads the items of a stale paragraph.",
    "- Intent sheet: none.",
-   "- Tiers T3 to T5: not in this build.", ""]
+   "- Tier T3: not run. The request has no profile.",
+   "- Tiers T4 and T5: not in this build.", ""]
+-- With a profile, the section names the profile and the readings that tier T3 reads, and
+-- the paragraphs that an open obligation blocks for a reader.
+#guard ((renderMarkdown { read with coherence := some ("sceptic", []) }).splitOn "\n").contains
+  "- Tier T3: the profile sceptic; no well-formed reading."
+#guard (((renderMarkdown { read with
+    coherence := some ("sceptic", [{ reader := "a1", findings := [], blocked := [] },
+                                   { reader := "b1", findings := [], blocked := [] }])
+    }).splitOn "\n").drop 19).take 2 =
+  ["- Tier T3: the profile sceptic; the readings of a1, b1.",
+   "- Tiers T4 and T5: not in this build."]
+#guard (((renderMarkdown { read with
+    coherence := some ("sceptic",
+      [{ reader := "a1", findings := [], blocked := [(⟨2⟩, 1)] },
+       { reader := "b1", findings := [], blocked := [] },
+       { reader := "b2", findings := [], blocked := [(⟨1⟩, 2), (⟨3⟩, 1)] }])
+    }).splitOn "\n").drop 19).take 3 =
+  ["- Tier T3: the profile sceptic; the readings of a1, b1, b2.",
+   "- Paragraphs that tier T3 does not read: a1 for p02 (1 open obligation); b2 for p01 " ++
+     "(2 open obligations), p03 (1 open obligation). An obligation with no answer blocks the " ++
+     "tier for its paragraph.",
+   "- Tiers T4 and T5: not in this build."]
 -- The section of the checks says if the version has an intent sheet: the numbers of its
 -- parts, and the paragraphs that are stale for it.
 #guard ((renderMarkdown { read with
@@ -298,7 +322,7 @@ def read : Content :=
   "- Intent sheet: no thesis, 0 claims, 0 referents, 0 opponents, 0 terms; stale for p02, p04."
 -- The section of the obligations has the numbers of each reading for the paragraphs that it
 -- reads, and the section of the readers has the record of each reader.
-#guard (((renderMarkdown read).splitOn "\n").drop 21).take 14 =
+#guard (((renderMarkdown read).splitOn "\n").drop 22).take 14 =
   ["## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
    "- Places where a narrow form raised no obligation: 0.",

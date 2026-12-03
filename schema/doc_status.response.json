@@ -98,7 +98,7 @@
       }
     },
     "tiers": {
-      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation. Tier T2 has the findings of the readings; the list has this tier if the version has a reading.",
+      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation. Tier T2 has the findings of the readings; the list has this tier if the version has a reading. Tier T3 has the findings of the checks of the coherence of the text for the profile of the request; the list has this tier if the request has a profile and the version has a reading.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -115,7 +115,8 @@
             "enum": [
               "T0",
               "T1",
-              "T2"
+              "T2",
+              "T3"
             ]
           },
           "findings": {
@@ -163,6 +164,11 @@
     },
     "intent_sheet": {
       "$ref": "urn:baroco:schema:common#/$defs/sheetState"
+    },
+    "profile": {
+      "description": "The name of the profile of the request, if the request has one.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
     }
   }
 }

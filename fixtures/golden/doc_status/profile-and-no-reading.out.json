@@ -1,0 +1,39 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-5af5@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 14,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 15,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    }
+  ],
+  "open_obligations": [],
+  "intent_sheet": {
+    "state": "absent"
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 0,
+      "open": 0
+    }
+  ],
+  "text": "Status of doc-5af5@v001: 2 paragraphs, 29 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading: no reading.\nIntent sheet: none.\nTier T0: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier.",
+  "profile": "sceptic"
+}

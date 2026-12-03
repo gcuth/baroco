@@ -977,6 +977,7 @@
         }
       }
     ],
+    "coherence": null,
     "registers": []
   },
   "append": [

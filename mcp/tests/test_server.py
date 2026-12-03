@@ -888,6 +888,35 @@ async def test_doc_status_sends_the_annotations_of_the_version(stub: Stub, works
     assert len(store.load_log(workspace, handle)) == 1
 
 
+@pytest.mark.parametrize("name", ["doc_status", "report"])
+async def test_tools_that_count_tier_3_send_a_profile(
+    stub: Stub, workspace: Path, tmp_path: Path, name: str
+) -> None:
+    """The request of a tool with the findings of tier T3 has the document of a profile.
+
+    A caller who names no profile gets the profile `specialist`.
+    """
+    handle = "essay-3f9a@v001"
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    for profile in ("specialist", "sceptic"):
+        document: dict[str, JSON] = {"schema": "baroco/0.1", "name": profile, "accepts": []}
+        (profiles / f"{profile}.json").write_text(json.dumps(document), encoding="utf-8")
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    chosen = settings(stub(ECHO), workspace, profiles=profiles)
+    async with Client(server.build_server(chosen)) as client:
+        plain = await client.call_tool(name, {"doc": handle})
+        named = await client.call_tool(name, {"doc": handle, "profile": "sceptic"})
+        unknown = await client.call_tool(name, {"doc": handle, "profile": "expert"})
+    assert plain.structured_content["request"]["profile"]["name"] == "specialist"
+    assert named.structured_content["request"]["profile"]["name"] == "sceptic"
+    assert unknown.is_error
+    assert text_of(unknown).endswith(
+        ': There is no profile "expert". The profiles are: sceptic, specialist.'
+    )
+
+
 @pytest.mark.parametrize("name", ["doc_status", "report", "style_check"])
 async def test_tools_that_read_a_version_send_its_readings(
     stub: Stub, workspace: Path, name: str

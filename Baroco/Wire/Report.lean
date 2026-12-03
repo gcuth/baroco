@@ -10,9 +10,9 @@ import Baroco.Wire.Reading
 The JSON form has the same content as the Markdown form: every shown finding
 by paragraph, the findings about the document, the checks, the syntax
 annotations with their states, the numbers of the obligations and of each
-reading, the records of the readers, the waivers, the lexicon overrides, the
-registers of the words, and the lists of the lexicon audit with the packs
-that are certified.
+reading, the records of the readers, the profile and the blocked paragraphs
+of tier T3, the waivers, the lexicon overrides, the registers of the words,
+and the lists of the lexicon audit with the packs that are certified.
 -/
 
 namespace Baroco.Wire
@@ -80,6 +80,14 @@ def encodeReport (report : Content) : Json :=
     ("intent_sheet", sheetJson report.sheet),
     ("comparisons", Json.arr (report.comparisons.map fun comparison =>
       Json.mkObj (comparisonFields comparison)).toArray),
+    ("coherence", match report.coherence with
+      | none => Json.null
+      | some (profile, known) => Json.mkObj
+        [("profile", profile),
+         ("readings", Json.arr (known.map fun one => Json.mkObj
+            [("reader", one.reader),
+             ("blocked", Json.arr (one.blocked.map fun (para, count) =>
+                Json.mkObj [("para", para.toString), ("open", count)]).toArray)]).toArray)]),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

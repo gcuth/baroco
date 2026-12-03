@@ -3484,6 +3484,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
     sheet: Json | None = None,
+    profile: Json | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
@@ -3493,7 +3494,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     findings of the validation of the annotations, and those of the rules that
     need the syntax layer. `readings` are the records of the readings of the
     version, and tier T2 has their findings. `sheet` is the record of the
-    intent sheet of the version.
+    intent sheet of the version. `profile` is the document of the profile of
+    the request: with it and with a reading, tier T3 has the findings of the
+    checks of the coherence of the text.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -3509,6 +3512,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     about_source = source_findings(draft.source) + faults
     read = reading_layer(with_layer, draft.paras, lexicon, readings or {})
     compared, _ = comparison_layer(with_layer, draft.paras, lexicon, readings or {}, sheet)
+    _, third = coherence_of(with_layer, draft.paras, lexicon, readings or {}, profile)
+    second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         with_layer,
         draft.paras,
@@ -3517,9 +3522,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         waivers,
         remarks=remarks,
         about_source=about_source,
-        of_readings=flagged(
-            read, [*(item for layer in read for item in layer["findings"]), *compared]
-        ),
+        of_readings=[*second, *third],
         sources=sound_readings(with_layer, readings or {}),
     )
     found, _ = recorded(every, log)
@@ -3527,13 +3530,20 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     has_layer = any("reader" in record for record in with_layer)
     needing = {rule["id"] for rule in catalogue() if rule.get("needs") == "syntax"}
     second_tier = needing | {item["check"] for item in found if item["check"].startswith("SYN-")}
+    fourth_tier = set(rstate.CHECKS)
     third_tier = {
         item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))
-    }
+    } - fourth_tier
+    later = second_tier | third_tier | fourth_tier
     of_tiers = (
-        ("T0", [item for item in found if item["check"] not in second_tier | third_tier], True),
+        ("T0", [item for item in found if item["check"] not in later], True),
         ("T1", [item for item in found if item["check"] in second_tier], has_layer),
         ("T2", [item for item in found if item["check"] in third_tier], bool(read)),
+        (
+            "T3",
+            [item for item in found if item["check"] in fourth_tier],
+            bool(read) and profile is not None,
+        ),
     )
     tiers: list[Json] = [
         {
@@ -3572,7 +3582,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         *([] if read else ["Layer reading: no reading."]),
         sheet_line,
         *(
-            f"Tier {tier['tier']}: {plural(tier['findings'], 'finding')}"
+            f"Tier {tier['tier']}"
+            + (f", for the profile {profile['name']}" if profile and tier["tier"] == "T3" else "")
+            + f": {plural(tier['findings'], 'finding')}"
             + (f", {tier['open']} open." if tier["findings"] else ".")
             for tier in tiers
         ),
@@ -3607,7 +3619,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         "tiers": tiers,
         "text": "\n".join(lines),
     }
-    return response | ({"next": call} if call else {})
+    named = {"profile": profile["name"]} if profile else {}
+    return response | named | ({"next": call} if call else {})
 
 
 def lexicon_get(lexicon: Json, cls: str | None = None) -> Json:
@@ -4376,6 +4389,61 @@ def registered_words(records: Sequence[Json], lexicon: Json) -> list[Json]:
     ]
 
 
+def coherence_of(
+    records: Sequence[Json],
+    texts: Sequence[str],
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    profile: Json | None,
+) -> tuple[Json | None, list[Json]]:
+    """Return what tier T3 knows of a version for a report, and the findings of the tier.
+
+    A request with no profile has no check of the tier. With a profile, the
+    first value has the name of the profile, and the blocked paragraphs of
+    each reader with a well-formed reading.
+    """
+    if profile is None:
+        return None, []
+    layer = coherence_layer(records, texts, lexicon, stored, profile)
+    known = {
+        "profile": profile["name"],
+        "readings": [
+            {"reader": item["reader"]["id"], "blocked": item["blocked"]} for item in layer
+        ],
+    }
+    return known, [finding for item in layer for finding in item["findings"]]
+
+
+def coherence_lines(coherent: Json | None) -> list[str]:
+    """Return the lines of a report about tier T3.
+
+    They name the profile and the readers of the readings that the tier
+    reads, and the paragraphs that an open obligation blocks.
+    """
+    if coherent is None:
+        return ["Tier T3: not run. The request has no profile."]
+    readings: list[Json] = coherent["readings"]
+    if not readings:
+        return [f"Tier T3: the profile {coherent['profile']}; no well-formed reading."]
+    readers = ", ".join(item["reader"] for item in readings)
+    closed = "; ".join(
+        f"{item['reader']} for "
+        + ", ".join(
+            f"{para['para']} ({plural(para['open'], 'open obligation')})"
+            for para in item["blocked"]
+        )
+        for item in readings
+        if item["blocked"]
+    )
+    lines = [f"Tier T3: the profile {coherent['profile']}; the readings of {readers}."]
+    if closed:
+        lines.append(
+            f"Paragraphs that tier T3 does not read: {closed}. An obligation with no answer "
+            "blocks the tier for its paragraph."
+        )
+    return lines
+
+
 def report_markdown(  # noqa: PLR0913 - the version, its layers and what the report lists
     handle: str,
     draft: Draft,
@@ -4389,6 +4457,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     sheet_line: str,
     comparisons: Sequence[Json],
     sources: Sequence[Json],
+    coherent: Json | None = None,
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
@@ -4396,7 +4465,9 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     `records` are the records of the words, with the syntax layer, `states`
     are the stored annotations with their states, `read` is what the checks
     know of each stored reading, `sheet_line` is the line about the intent
-    sheet, and `sources` are the well-formed readings of the version.
+    sheet, `sources` are the well-formed readings of the version, and
+    `coherent` is what tier T3 knows of the version, if the request has a
+    profile.
     """
     blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
@@ -4450,7 +4521,13 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
     raised, quiet = obligations_of(records, draft.paras, lexicon)
     lines += [*reading_check_lines(read, records, sources), f"- {sheet_line}"]
-    lines += ["- Tiers T3 to T5: not in this build.", "", "## Obligations", ""]
+    lines += [
+        *(f"- {line}" for line in coherence_lines(coherent)),
+        "- Tiers T4 and T5: not in this build.",
+        "",
+        "## Obligations",
+        "",
+    ]
     lines += [f"- {oblig.count_line(raised)}", f"- {oblig.silent_line(oblig.silent_counts(quiet))}"]
     lines += [
         *reading_number_lines(read, sum(1 for record in records if record["words"])),
@@ -4622,11 +4699,14 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
     sheet: Json | None = None,
+    profile: Json | None = None,
 ) -> Json:
     """Return the response of `report` with the lowest severity `note`.
 
     `annotations` are the syntax annotations of the version, `readings` are
-    the records of its readings, and `sheet` is the record of its intent sheet.
+    the records of its readings, `sheet` is the record of its intent sheet,
+    and `profile` is the document of the profile of the request: with it,
+    the report has the findings of tier T3.
     """
     blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
@@ -4635,6 +4715,8 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     read = reading_layer(records, draft.paras, lexicon, readings or {})
     compared, comparisons = comparison_layer(records, draft.paras, lexicon, readings or {}, sheet)
     sources = sound_readings(records, readings or {})
+    coherent, third = coherence_of(records, draft.paras, lexicon, readings or {}, profile)
+    second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         records,
         draft.paras,
@@ -4643,9 +4725,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         in_source,
         remarks=remarks,
         about_source=about_source,
-        of_readings=flagged(
-            read, [*(item for layer in read for item in layer["findings"]), *compared]
-        ),
+        of_readings=[*second, *third],
         sources=sources,
     )
     found, new = recorded(every, log)
@@ -4669,6 +4749,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             sheet_line=sheet_line,
             comparisons=comparisons,
             sources=sources,
+            coherent=coherent,
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -4734,6 +4815,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             }
             for comparison in comparisons
         ],
+        "coherence": coherent,
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -8060,6 +8142,7 @@ STATE = [
     ),
 ]
 STATE_DRAFT = Draft("\n\n".join(STATE) + "\n", STATE, {})
+STATE_HANDLE = f"doc-{sha(STATE_DRAFT.source)[:4]}@v001"
 # The same paragraphs in the other order, as a later version of the document has them.
 STATE_SWAPPED = Draft(f"{STATE[1]}\n\n{STATE[0]}\n", [STATE[1], STATE[0]], {})
 STATE_LEXICON: Json = STARTING | {
@@ -8182,6 +8265,7 @@ CIRCLE = [
     "A motive is a cause. A motive is a goal. The mind has a faculty.",
 ]
 CIRCLE_DRAFT = Draft("\n\n".join(CIRCLE) + "\n", CIRCLE, {})
+CIRCLE_HANDLE = f"doc-{sha(CIRCLE_DRAFT.source)[:4]}@v001"
 CIRCLE_LEXICON: Json = STARTING | {
     "local": {
         "schema": SCHEMA,
@@ -8907,7 +8991,114 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
     damaged: Json = {"b1": stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}}
     knowing: Json = SPECIALIST | {"background": ["machine"]}
+    # The requests of `report` and of `doc_status` for the draft with the circle and for the
+    # draft for the state of a reader, with a profile.
+    circle_words = {
+        f"{record['para']}.words": record
+        for record in layers(CIRCLE_DRAFT.source, CIRCLE_DRAFT.paras, {})[1]
+    }
+    in_circle = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, doc=CIRCLE_HANDLE)
+    in_state = readers_request(STATE_DRAFT, STATE_LEXICON, partial, doc=STATE_HANDLE)
     return {
+        ("report", "coherence"): (
+            in_circle | {"format": "markdown", "profile": SCEPTIC},
+            report(
+                CIRCLE_HANDLE,
+                CIRCLE_DRAFT,
+                CIRCLE_LEXICON,
+                [],
+                "markdown",
+                readings=three,
+                profile=SCEPTIC,
+            ),
+        ),
+        ("report", "coherence-json"): (
+            in_circle | {"format": "json", "profile": SCEPTIC},
+            report(
+                CIRCLE_HANDLE,
+                CIRCLE_DRAFT,
+                CIRCLE_LEXICON,
+                [],
+                "json",
+                readings=three,
+                profile=SCEPTIC,
+            ),
+        ),
+        ("report", "coherence-with-blocked-paragraphs"): (
+            in_state | {"format": "markdown", "profile": SPECIALIST},
+            report(
+                STATE_HANDLE,
+                STATE_DRAFT,
+                STATE_LEXICON,
+                [],
+                "markdown",
+                readings=partial,
+                profile=SPECIALIST,
+            ),
+        ),
+        ("report", "coherence-with-blocked-paragraphs-json"): (
+            in_state | {"format": "json", "profile": SPECIALIST},
+            report(
+                STATE_HANDLE,
+                STATE_DRAFT,
+                STATE_LEXICON,
+                [],
+                "json",
+                readings=partial,
+                profile=SPECIALIST,
+            ),
+        ),
+        ("report", "profile-and-no-reading"): (
+            readers_request(
+                CIRCLE_DRAFT,
+                CIRCLE_LEXICON,
+                {},
+                doc=CIRCLE_HANDLE,
+                format="markdown",
+                profile=SCEPTIC,
+            ),
+            report(CIRCLE_HANDLE, CIRCLE_DRAFT, CIRCLE_LEXICON, [], "markdown", profile=SCEPTIC),
+        ),
+        ("report", "profile-that-is-a-name"): (
+            in_circle | {"format": "markdown", "profile": "sceptic"},
+            rejected("bad-request", 'The field "profile" must be an object.'),
+        ),
+        ("doc_status", "coherence"): (
+            in_circle | {"records": circle_words, "profile": SCEPTIC},
+            doc_status(
+                CIRCLE_HANDLE, CIRCLE_DRAFT, CIRCLE_LEXICON, [], readings=three, profile=SCEPTIC
+            ),
+        ),
+        ("doc_status", "coherence-after-a-decision"): (
+            in_circle | {"records": circle_words, "profile": SCEPTIC, "log": decided},
+            doc_status(
+                CIRCLE_HANDLE,
+                CIRCLE_DRAFT,
+                CIRCLE_LEXICON,
+                decided,
+                readings=three,
+                profile=SCEPTIC,
+            ),
+        ),
+        ("doc_status", "profile-and-no-reading"): (
+            readers_request(
+                CIRCLE_DRAFT,
+                CIRCLE_LEXICON,
+                {},
+                doc=CIRCLE_HANDLE,
+                records=circle_words,
+                profile=SCEPTIC,
+            ),
+            doc_status(CIRCLE_HANDLE, CIRCLE_DRAFT, CIRCLE_LEXICON, [], profile=SCEPTIC),
+        ),
+        ("doc_status", "profile-with-no-name"): (
+            in_circle
+            | {
+                "records": circle_words,
+                "profile": {key: value for key, value in SCEPTIC.items() if key != "name"},
+            },
+            rejected("bad-request", 'The value at "profile" has no field "name".'),
+        ),
         ("check", "terms"): (
             readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked),
             first,

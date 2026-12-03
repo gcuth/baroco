@@ -336,18 +336,23 @@ def reading_tools(context: Context) -> list[Tool]:
         return result(await ask(binary, "guide", {"topic": topic, "section": section}))
 
     @tool
-    async def doc_status(doc: str) -> CallToolResult:
+    async def doc_status(doc: str, profile: str | None = None) -> CallToolResult:
         """Say where the work on a version of a document is, and which call is next.
 
         The result has the state of the layers of each paragraph, the number
-        of findings with the number of open findings, and the tool to call
-        next. A layer is `current`, `stale` or `absent`. A stale record is the
-        record of another text, and it takes no part in a check. The layer of
-        syntax has a state for each reader who gave an annotation. The call
-        changes nothing in the workspace.
+        of findings of each tier with the number of open findings, and the
+        tool to call next. A layer is `current`, `stale` or `absent`. A stale
+        record is the record of another text, and it takes no part in a
+        check. The layer of syntax has a state for each reader who gave an
+        annotation. Tier T3 counts the findings of the checks of the
+        coherence of the text for a profile. The call changes nothing in the
+        workspace.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            profile: The name of the profile of the reader that tier T3 assumes:
+                `specialist`, `layperson` or `sceptic`. Without this argument, the
+                profile is `specialist`.
 
         """
         request = {
@@ -359,6 +364,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "syntax": store.load_annotations(workspace, doc),
             "readings": store.load_readings(workspace, doc),
             "intent": store.load_intent(workspace, doc),
+            "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
         }
         return result(await ask(binary, "doc_status", request))
 
@@ -615,20 +621,26 @@ def finding_tools(context: Context) -> list[Tool]:
         doc: str,
         format: str = "markdown",  # noqa: A002 - the name of the argument in the specification
         min_severity: str | None = None,
+        profile: str | None = None,
     ) -> CallToolResult:
         """Give the report of a document: every current finding, in text order.
 
         The report lists the findings of each paragraph with their quoted
         words, then the checks that ran and that did not run, the waivers,
         the lexicon overrides, and the words with a register and who decided
-        each one. The other tools list 30 findings at most; the report lists
-        all of them.
+        each one. It has the findings of each tier: those of the style rules,
+        of each reading and each comparison, and of the checks of the
+        coherence of the text for a profile, for each reading. The other
+        tools list 30 findings at most; the report lists all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
             format: `markdown` gives the report as text. `json` gives it as structured content.
             min_severity: The lowest severity that the report shows: `error`, `warn` or
                 `note`. Without this argument, the report shows every finding.
+            profile: The name of the profile of the reader that tier T3 assumes:
+                `specialist`, `layperson` or `sceptic`. Without this argument, the
+                profile is `specialist`.
 
         """
         async with writing:
@@ -639,6 +651,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "syntax": store.load_annotations(workspace, doc),
                 "readings": store.load_readings(workspace, doc),
                 "intent": store.load_intent(workspace, doc),
+                "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,

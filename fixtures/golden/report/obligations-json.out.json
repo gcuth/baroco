@@ -500,6 +500,7 @@
       "state": "absent"
     },
     "comparisons": [],
+    "coherence": null,
     "registers": []
   },
   "append": []

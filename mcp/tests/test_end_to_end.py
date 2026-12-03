@@ -1620,6 +1620,70 @@ async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -
     assert text.text.endswith(': The field "tiers[0]" must be "T3".')
 
 
+async def test_the_status_and_the_report_have_the_findings_of_tier_3(tmp_path: Path) -> None:
+    """The report and the status of a version give the findings of the coherence checks.
+
+    They compute the findings for the profile of the call, or for the profile
+    `specialist`. A finding has the id that `check` gave it, and a paragraph
+    with an open obligation is in the report as a paragraph that the tier
+    does not read.
+    """
+    answers = dict(oracle.CIRCLE_READING["answers"])
+    late = {"O:p02:TERM:16": answers.pop("O:p02:TERM:16")}
+    entries = oracle.CIRCLE_LEXICON["local"]
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.CIRCLE_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        await client.call_tool(
+            "lexicon",
+            {
+                "op": "put",
+                "entries": {"register": entries["register"], "sense": entries["sense"]},
+                "reader": "b1",
+            },
+        )
+        reading = {"doc": handle, **oracle.CIRCLE_READING}
+        await client.call_tool("reading_put", reading | {"answers": answers})
+        blocked = await client.call_tool("report", {"doc": handle})
+        await client.call_tool("reading_put", {"doc": handle, "reader": oracle.B1, "answers": late})
+        checked = await client.call_tool(
+            "check", {"doc": handle, "reader": "b1", "tiers": ["T3"], "profile": "sceptic"}
+        )
+        status = await client.call_tool("doc_status", {"doc": handle, "profile": "sceptic"})
+        whole = await client.call_tool(
+            "report", {"doc": handle, "format": "json", "profile": "sceptic"}
+        )
+    (text,) = blocked.content
+    assert isinstance(text, TextContent)
+    assert "- Tier T3: the profile specialist; the readings of b1." in text.text
+    assert (
+        "- Paragraphs that tier T3 does not read: b1 for p02 (1 open obligation). An "
+        "obligation with no answer blocks the tier for its paragraph." in text.text
+    )
+    assert "READ-TERM-CIRC error" in text.text
+    assert "READ-TERM-UNDEF" not in text.text
+    # The status counts the findings of the tier, and names the profile.
+    content = cast("dict[str, Any]", status.structured_content)
+    assert content["profile"] == "sceptic"
+    assert content["tiers"][-1] == {"tier": "T3", "findings": 4, "open": 4}
+    (text,) = status.content
+    assert isinstance(text, TextContent)
+    assert "Tier T3, for the profile sceptic: 4 findings, 4 open." in text.text
+    # The report has the findings of the tier with the ids of the findings log.
+    report = cast("dict[str, Any]", whole.structured_content)["report"]
+    assert report["coherence"] == {
+        "profile": "sceptic",
+        "readings": [{"reader": "b1", "blocked": []}],
+    }
+    found = [item for group in report["paragraphs"] for item in group["findings"]]
+    by_check = {item["check"]: item["id"] for item in found if item["check"].startswith("READ-T")}
+    assert by_check == {
+        item["check"]: item["id"]
+        for item in cast("dict[str, Any]", checked.structured_content)["findings"]
+    }
+    assert len(by_check) == 4  # noqa: PLR2004 - the four checks of the terms
+
+
 async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> None:
     """A reading with an open obligation is in the status, in the report and in the log.
 
