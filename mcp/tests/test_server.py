@@ -92,6 +92,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "report",
         "syntax_put",
         "obligations",
+        "blind_packet",
         "reading_put",
     )
     for tool in tools:
@@ -648,6 +649,121 @@ async def test_reading_put_takes_the_last_version_only(stub: Stub, workspace: Pa
     async with Client(server.build_server(settings(stub(KEEP), workspace))) as client:
         result = await client.call_tool("reading_put", {"doc": "essay-3f9a@v001", "reader": B1})
     assert result.is_error
+    assert not (store.version_dir(workspace, "essay-3f9a@v001") / "readings").exists()
+
+
+# A stand-in for `baroco` that gives a packet. A request with no reader gets a new reader,
+# with a name after the names of the request, and the record of an empty reading for the
+# workspace.
+PACKET = """
+import json, sys
+request = json.load(sys.stdin)
+name = request.get("reader") or "b" + str(len(request["readers"]) + 1)
+record = {"id": name, "role": "blind", "independence": "fresh", "saw": ["text", "words"]}
+response = {"schema": "baroco/0.1", "text": "Packet.", "request": request, "reader": record}
+if "reader" not in request:
+    response["reading"] = {"reader": record, "units": []}
+print(json.dumps(response))
+"""
+
+
+async def test_blind_packet_sends_what_a_blind_reader_may_see_and_nothing_else(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the version, the lexicon, the annotations and the records of the readers.
+
+    It has no reading, no findings log, no handle and no path: the executable
+    cannot put into a packet what it does not get.
+    """
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "rows"})
+    author = {"id": "a1", "role": "author", "independence": "shared", "saw": ["intent"]}
+    secret: dict[str, JSON] = {"id": "u1", "gloss": "what the author means"}
+    store.save_reading(workspace, handle, {"reader": author, "units": [secret]})
+    async with Client(server.build_server(settings(stub(PACKET), workspace))) as client:
+        result = await client.call_tool("blind_packet", {"doc": handle})
+        chosen = await client.call_tool(
+            "blind_packet", {"doc": handle, "paras": ["p01"], "level": "syntax"}
+        )
+    assert not result.is_error
+    assert text_of(result) == "Packet."
+    request = result.structured_content["request"]
+    assert sorted(request) == [
+        "blocks",
+        "level",
+        "lexicon",
+        "readers",
+        "schema",
+        "source",
+        "syntax",
+    ]
+    assert (request["source"], request["level"]) == ("A b.", "words")
+    assert request["lexicon"] == store.load_lexicon(LEXICON, workspace)
+    assert request["syntax"] == {"s1": {"p01": "rows"}}
+    # The record of a reader is in the request, and its reading is not.
+    assert request["readers"] == {"a1": author}
+    sent = json.dumps(request)
+    assert "what the author means" not in sent
+    assert "F-0001" not in sent
+    assert str(workspace) not in sent
+    assert handle not in sent
+    again = chosen.structured_content["request"]
+    assert (again["paras"], again["level"]) == (["p01"], "syntax")
+    assert "reader" not in again
+
+
+async def test_blind_packet_stores_the_empty_reading_of_a_new_reader(
+    stub: Stub, workspace: Path
+) -> None:
+    """The name of a new reader is in the workspace, so the next new reader gets another name."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(PACKET), workspace))) as client:
+        first = await client.call_tool("blind_packet", {"doc": handle})
+        second = await client.call_tool("blind_packet", {"doc": handle})
+    record = first.structured_content["reader"]
+    assert record["id"] == "b1"
+    # The record of the reading is for the workspace, and the result does not have it.
+    assert "reading" not in first.structured_content
+    assert store.load_reading(workspace, handle, "b1") == {"reader": record, "units": []}
+    assert second.structured_content["request"]["readers"] == {"b1": record}
+    assert second.structured_content["reader"]["id"] == "b2"
+    assert sorted(store.load_readings(workspace, handle)) == ["b1", "b2"]
+    # A packet writes nothing to the findings log.
+    assert len(store.load_log(workspace, handle)) == 1
+
+
+async def test_blind_packet_for_a_reader_of_the_version_writes_nothing(
+    stub: Stub, workspace: Path
+) -> None:
+    """One more packet for a reader has the name of the reader, and the workspace is the same."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    stored: dict[str, JSON] = {"reader": B1, "units": [{"id": "u1"}]}
+    store.save_reading(workspace, handle, stored)
+    async with Client(server.build_server(settings(stub(PACKET), workspace))) as client:
+        result = await client.call_tool(
+            "blind_packet", {"doc": handle, "reader": "b1", "paras": ["p01"]}
+        )
+    assert result.structured_content["request"]["reader"] == "b1"
+    assert result.structured_content["reader"]["id"] == "b1"
+    assert store.load_readings(workspace, handle) == {"b1": stored}
+
+
+async def test_blind_packet_takes_the_last_version_only(stub: Stub, workspace: Path) -> None:
+    """A blind reader reads the last version: a packet of an earlier version is refused."""
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
+        await client.call_tool("doc_revise", {"doc": "essay-3f9a@v001", "text": "A c."})
+    async with Client(server.build_server(settings(stub(PACKET), workspace))) as client:
+        result = await client.call_tool("blind_packet", {"doc": "essay-3f9a@v001"})
+    assert result.is_error
+    assert 'The last version is "essay-3f9a@v002"' in text_of(result)
     assert not (store.version_dir(workspace, "essay-3f9a@v001") / "readings").exists()
 
 

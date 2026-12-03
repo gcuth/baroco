@@ -34,9 +34,13 @@ def encodeWords (block : Block) : Json :=
     ("tokens", Json.arr (tokens.map tokenJson).toArray),
     ("words", Json.arr ((words tokens).map wordJson).toArray)]
 
-/-- The compact table of some words: for each word, a line with its number, a tab and its
+/-- The lines of the compact table of some words: for each word, its number, a tab and its
 form. -/
+def wordLines (words : List Word) : List String :=
+  words.map fun word => s!"{word.index}\t{word.form}"
+
+/-- The compact table of some words: a line for each word. -/
 def wordsTable (words : List Word) : String :=
-  String.join (words.map fun word => s!"{word.index}\t{word.form}\n")
+  String.join ((wordLines words).map (· ++ "\n"))
 
 end Baroco.Wire

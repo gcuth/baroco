@@ -112,6 +112,14 @@ def Cursor.bool (cursor : Cursor) : Decoded Bool :=
   | .bool value => pure value
   | _ => cursor.mustBe "true or false"
 
+/-- The value of a closed list at a cursor: `parse` reads a name, and `names` are the names
+of the list. -/
+def closed {α : Type} (parse : String → Option α) (names : List String) (cursor : Cursor) :
+    Decoded α := do
+  match parse (← cursor.string) with
+  | some value => pure value
+  | none => cursor.mustBe (alternatives names)
+
 /-- The elements of the list at a cursor, each with its place. -/
 def Cursor.array (cursor : Cursor) : Decoded (List Cursor) :=
   match cursor.value with

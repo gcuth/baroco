@@ -190,6 +190,32 @@ def readConllu (text : String) : Except (List ConlluFault) (List RawSentence) :=
   if final.faults.isEmpty then .ok final.done.reverse
   else .error (final.faults.reverse.mergeSort fun first second => first.line ≤ second.line)
 
+/-- The text of the column FEATS for some features. -/
+private def featuresText (features : Features) : String :=
+  if features.isEmpty then "_"
+  else "|".intercalate (features.map fun (name, value) => s!"{name}={value}")
+
+/-- The text of the column MISC for some alternatives. -/
+private def altsText (alts : List RawAlt) : String :=
+  if alts.isEmpty then "_"
+  else "|".intercalate <| alts.map fun alt =>
+    s!"Alt={alt.head}:{alt.relation}:{if alt.live then "live" else "remote"}"
+
+/-- The lines of a sentence: the row of each word, with each range line before the row of
+its first word. -/
+private def sentenceLines (sentence : RawSentence) : List String :=
+  sentence.rows.flatMap fun row =>
+    ((sentence.ranges.filter (·.first == row.id)).map fun range =>
+      s!"{range.first}-{range.last}\t{range.form}\t_\t_\t_\t_\t_\t_\t_\t_") ++
+    [s!"{row.id}\t{row.form}\t{row.lemma}\t{row.upos}\t_\t{featuresText row.features}\t" ++
+     s!"{row.head}\t{row.deprel}\t_\t{altsText row.alts}"]
+
+/-- The rows of some sentences as the lines of a CoNLL-U text, with an empty line between
+two sentences. The lines have what the reader of a text reads, and nothing else: the columns
+XPOS and DEPS are `_`, the column MISC has the alternatives only, and there is no comment. -/
+def conlluLines (sentences : List RawSentence) : List String :=
+  ((sentences.map sentenceLines).intersperse [""]).flatten
+
 /-- The text of an annotation for a file: each line of `text` with a line feed after it, and
 no blank line at the end. The file of an annotation with no row is empty. The rows, the
 comments and the blank lines between the sentences do not change. -/

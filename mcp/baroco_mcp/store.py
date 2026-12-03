@@ -8,6 +8,7 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/blocks.json
     docs/<doc-id>/v001/p01.words.json
     docs/<doc-id>/v001/syntax/<reader>/p01.conllu
+    docs/<doc-id>/v001/readings/<reader>/reading.json
     docs/<doc-id>/v001/findings.jsonl
     docs/<doc-id>/v002/...
     lexicon/local.json
@@ -19,8 +20,9 @@ each annotation. This module only writes them, reads them and compares them.
 A document has one line of versions: `v001`, `v002`, and so on. A version is
 written once, in one step, and no later call changes its source, its blocks
 or the records of its words. A reader adds the syntax annotation of a
-paragraph, or replaces the one that the same reader gave before. The findings
-log only grows.
+paragraph, or replaces the one that the same reader gave before. A reader has
+one reading of a version, and a later record of the reading replaces the
+earlier one. The findings log only grows.
 """
 
 import json
@@ -433,6 +435,22 @@ def load_readings(root: Path, handle: str) -> dict[str, JSON]:
         if is_reader_name(path.parent.name):
             found[path.parent.name] = load_reading(root, handle, path.parent.name)
     return found
+
+
+def load_readers(root: Path, handle: str) -> dict[str, JSON]:
+    """Return the record of each reader with a reading of a version, by the name of the reader.
+
+    The result is for the field `readers` of a request that must not hold a
+    reading: it has the field `reader` of each record, and nothing else of the
+    reading. A record with no such field gives `None`.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or a file of a reading is not a JSON object.
+
+    """
+    readings = cast("dict[str, dict[str, JSON]]", load_readings(root, handle))
+    return {name: record.get("reader") for name, record in readings.items()}
 
 
 def load_source(root: Path, handle: str) -> str:

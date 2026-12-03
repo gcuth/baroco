@@ -179,7 +179,7 @@ paragraph. A reader added a member to a class of the lexicon. -/
 def layered (classes : List (String × List Baroco.Member) := [("animate", ["argue"])]) :
     Content :=
   let current (reader : String) : Option Current :=
-    two.head?.map fun block => { reader, block, rows, remarks := [] }
+    two.head?.map fun block => { reader, block, sentences := [], rows, remarks := [] }
   { doc := "doc-0000@v001", version := "1.2.3", sha := "00", blocks := two, entries := []
     floor := .note
     annotations := [("s1", ⟨1⟩, true), ("s1", ⟨2⟩, false), ("s2", ⟨1⟩, true)]

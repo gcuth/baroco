@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:blind_packet.response",
+  "title": "Response of blind_packet",
+  "description": "A blind packet: what a blind reader may see of a version of a document. The packet is the text of the response. It never holds the intent sheet, another reading, a finding, an earlier version or the path of a file.",
+  "type": "object",
+  "required": [
+    "schema",
+    "reader",
+    "level",
+    "paras",
+    "before",
+    "later",
+    "next",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:reading#/$defs/reader",
+      "description": "The record of the reader of the packet, for the field `reader` of each request of `reading_put`. A new reader has a new name, the role `blind` and the independence `fresh`, and it saw what the packet shows. A reader of the version has its record, and it also saw what the packet shows."
+    },
+    "level": {
+      "description": "The level of the packet.",
+      "enum": [
+        "words",
+        "syntax"
+      ]
+    },
+    "paras": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      },
+      "description": "The paragraphs that the reader reads, in text order. The packet has the text, the word table and the obligations of each of them, and at the level `syntax` the rows of the annotation in force for it.",
+      "minItems": 1
+    },
+    "before": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      },
+      "description": "The paragraphs of the context, in text order: the packet has their text only. For a new reader, these are the paragraphs before the last paragraph that the reader reads, without those that it reads. One more packet for a reader starts at the first paragraph that the reader reads, so its context is each paragraph between two of them."
+    },
+    "later": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      },
+      "description": "The paragraphs after the last paragraph that the reader reads, in text order. The packet does not have their text."
+    },
+    "next": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      },
+      "description": "The paragraphs of the next packet: the first of the later paragraphs, and each paragraph after it while they have 500 words or fewer together. The reader gives them in the field `paras` of its next request."
+    },
+    "reading": {
+      "$ref": "urn:baroco:schema:reading",
+      "description": "For a new reader only: the record of an empty reading of the reader, for the file `readings/<reader>/reading.json` of the workspace. With this file, the name is the name of a reader of the version. The MCP server stores the record and does not give it to the client."
+    },
+    "text": {
+      "description": "The packet, as text for the reader: the reader, the level and the paragraphs; the call for the next packet; the record of the reader; the protocol text of a blind reader; and then each paragraph in text order. A paragraph that the reader reads has its text, its word table, its obligations and, at the level `syntax`, the rows of the annotation in force for it. A paragraph of the context has its text only. The text of a paragraph has no HTML comment, and the rows have only what the checks read.",
+      "type": "string"
+    }
+  }
+}

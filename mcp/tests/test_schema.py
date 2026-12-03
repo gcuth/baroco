@@ -461,6 +461,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "annotation-in-force-with-no-reader",
         lambda r: r["in_force"][0].pop("reader"),
     ),
+    (
+        "blind_packet",
+        expected("blind_packet", "new-reader"),
+        "reader-with-no-record",
+        lambda r: r.update(reader="b1"),
+    ),
+    (
+        "blind_packet",
+        expected("blind_packet", "new-reader"),
+        "no-paragraph-to-read",
+        lambda r: r.update(paras=[]),
+    ),
+    (
+        "blind_packet",
+        expected("blind_packet", "new-reader"),
+        "level-of-no-list",
+        lambda r: r.update(level="rows"),
+    ),
+    (
+        "blind_packet",
+        expected("blind_packet", "new-reader"),
+        "handle-of-the-document",
+        lambda r: r.update(doc="essay-3f9a@v001"),
+    ),
+    (
+        "blind_packet",
+        expected("blind_packet", "paragraphs-of-the-request"),
+        "no-next-paragraphs",
+        lambda r: r.pop("next"),
+    ),
+    (
+        "blind_packet",
+        expected("blind_packet", "new-reader"),
+        "reading-that-is-no-record",
+        lambda r: r["reading"].pop("paras"),
+    ),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""

@@ -478,14 +478,32 @@ the word after the last word? -/
 def Span.isBefore (first second : Span) : Bool :=
   first.start < second.start || (first.start == second.start && first.stop < second.stop)
 
+/-- The characters of a text that are outside each of the stretches of bytes `hidden`.
+`offset` is the byte offset of the first character. -/
+private def outside (hidden : List (Nat × Nat)) (offset : Nat) : List Char → List Char
+  | [] => []
+  | c :: rest =>
+    let isShown := hidden.all fun (start, stop) => offset < start || stop ≤ offset
+    (if isShown then [c] else []) ++ outside hidden (offset + c.utf8Size) rest
+
+/-- The stretches of bytes of the HTML comments in a block. -/
+private def Block.comments (block : Block) : List (Nat × Nat) :=
+  (block.marks.filter (·.kind == .comment)).map fun mark => (mark.start, mark.stop)
+
+/-- The text of a block as a reader of the document sees it: the characters of the block
+without its HTML comments. An author writes a comment for the author, so a comment is no
+text of the document. The other markup stays. -/
+def Block.shown (block : Block) : List Char := outside block.comments 0 block.text
+
 /-- The text of the words of a span of a block: the characters from the first byte of the
-first word to the last byte of the last word. There is no text for an empty span or for a
-span that is not inside the block. -/
+first word to the last byte of the last word, without an HTML comment between them. There
+is no text for an empty span or for a span that is not inside the block. -/
 def Block.quote (block : Block) (span : Span) : Option (List Char) :=
   let words := block.words
   if span.start < span.stop then
     match words[span.start]?, words[span.stop - 1]? with
-    | some first, some last => slice block.text first.start last.stop
+    | some first, some last =>
+      (slice block.text first.start last.stop).map (outside block.comments first.start)
     | _, _ => none
   else none
 

@@ -106,7 +106,7 @@ def settings : Settings :=
 /-- A current annotation of a block by the reader `reader`: the words of the block in one
 sentence, with no tree, and with one note of the validation at the first word. -/
 def current (reader : String) (block : Block) : Current :=
-  { reader, block
+  { reader, block, sentences := []
     rows := block.words.map fun word =>
       { word := word.index, sentence := 0, form := word.form, lemma := word.form, upos := .x,
         features := [], head := none, relation := .root }

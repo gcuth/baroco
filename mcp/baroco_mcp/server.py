@@ -5,19 +5,20 @@ A tool reads from the workspace what the subcommand needs, sends one request,
 and stores in the workspace what the response has for it: the layer records
 in the field `records`, the new records of the findings log in the field
 `append`, the local lexicon in the field `local`, the syntax annotation of a
-paragraph in the field `annotation`, and the syntax annotations of a new
-version in the field `annotations`. The result of the tool is the field
-`text` for the reader, and the response without these five fields as
-structured content. An error of the tool carries the text that says how to
-correct the input.
+paragraph in the field `annotation`, the syntax annotations of a new version
+in the field `annotations`, the record of the reading of a reader in the
+field `reading`, and the records of the readings of a new version in the
+field `readings`. The result of the tool is the field `text` for the reader,
+and the response without these seven fields as structured content. An error
+of the tool carries the text that says how to correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
 
 The tools are in five groups: the tools that make a version of a document,
 the tools that only read, the tool for the lexicon, the tools that give
-findings and record decisions about them, and the tools that take the layers
-of a reader.
+findings and record decisions about them, and the tools of a reader: the
+packet of a blind reader, and the tools that take the layers of a reader.
 """
 
 import functools
@@ -53,6 +54,7 @@ TOOLS = (
     "report",
     "syntax_put",
     "obligations",
+    "blind_packet",
     "reading_put",
 )
 """The tools, in the order of the tool list. The order is fixed."""
@@ -577,9 +579,55 @@ def finding_tools(context: Context) -> list[Tool]:
 
 
 def reader_tools(context: Context) -> list[Tool]:
-    """Return the tools that take the layers of a reader."""
+    """Return the tools of a reader: the blind packet, and the tools that take its layers."""
     chosen, writing = context.settings, context.writing
     binary, workspace = chosen.binary, chosen.workspace
+
+    @tool
+    async def blind_packet(
+        doc: str,
+        paras: list[str] | None = None,
+        level: str = "words",
+        reader: str | None = None,
+    ) -> CallToolResult:
+        """Give a blind reader what it may see of a document, and nothing else.
+
+        The packet is a text. It has the record of the reader, the protocol
+        of a blind reader, and the text from the start of the document to the
+        last paragraph that the reader reads. Each paragraph that the reader
+        reads has its word table and its obligations. The packet never has
+        the intent sheet, another reading, a finding, an earlier version or
+        the path of a file. The first call gives a new reader its name and
+        its record: give the record to `reading_put`. The packet names the
+        later paragraphs of the document. To get them, call the tool again
+        with the name of the reader and their ids.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            paras: The ids of the paragraphs that the reader reads, for example
+                `["p03", "p04"]`. Without this argument, the reader reads the first
+                paragraphs of the document: about 500 words.
+            level: `words` gives the text, the word tables and the obligations. `syntax`
+                also gives the rows of the syntax annotations.
+            reader: The name of the reader that an earlier packet gave, for example `b1`.
+                Without this argument, the packet is for a new reader.
+
+        """
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "syntax": store.load_annotations(workspace, doc),
+                "readers": store.load_readers(workspace, doc),
+                "paras": paras,
+                "level": level,
+                "reader": reader,
+            }
+            response = await ask(binary, "blind_packet", request)
+            if "reading" in response:
+                store.save_reading(workspace, doc, cast("Mapping[str, JSON]", response["reading"]))
+        return result(response)
 
     @tool
     async def syntax_put(doc: str, para: str, reader: str, conllu: str) -> CallToolResult:
@@ -704,7 +752,7 @@ def reader_tools(context: Context) -> list[Tool]:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    return [syntax_put, reading_put]
+    return [blind_packet, syntax_put, reading_put]
 
 
 def build_server(chosen: Settings) -> MCPServer:

@@ -4,11 +4,15 @@
     {
       "name": "usage",
       "title": "Usage of baroco"
+    },
+    {
+      "name": "read-blind",
+      "title": "Protocol: read as a blind reader"
     }
   ],
   "first_call": {
     "tool": "doc_open",
     "arguments": {}
   },
-  "text": "Topics:\n- usage: Usage of baroco\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool."
+  "text": "Topics:\n- usage: Usage of baroco\n- read-blind: Protocol: read as a blind reader\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool."
 }

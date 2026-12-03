@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:blind_packet.request",
+  "title": "Request of blind_packet",
+  "description": "Give a blind reader what it may see of a version of a document, and nothing else. The request has no field for the intent sheet, for a reading, for the findings log or for an earlier version: the packet cannot hold what the subcommand does not get.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon",
+    "level"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version. They raise obligations at each level. At the level `syntax`, the packet has the rows of the annotation in force for each paragraph that the reader reads."
+    },
+    "readers": {
+      "description": "The record of each reader with a reading of the version, by the name of the reader, without the reading. A new reader gets a name that is not one of these names and not the name of a reader of an annotation. The MCP server takes each record from the file `readings/<reader>/reading.json` of the version.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:reading#/$defs/reader"
+      }
+    },
+    "paras": {
+      "description": "The paragraphs that the reader reads: one paragraph or more, each named once. The packet has them in text order. Without this field, or with `null`, the reader reads the first paragraphs of the document: the first block, and each block after it while the blocks have 500 words or fewer together.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+      }
+    },
+    "level": {
+      "description": "`words`: the packet has the text, the word tables and the obligations. `syntax`: it also has the rows of the syntax annotations.",
+      "enum": [
+        "words",
+        "syntax"
+      ]
+    },
+    "reader": {
+      "description": "The name of a reader with a record in the field `readers`: the packet is one more packet for this reader. It starts at the first paragraph that the reader reads, because the reader has the text before it from its earlier packets. Without this field, or with `null`, the packet is for a new reader, and it starts at the start of the document.",
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -6,13 +6,13 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `reading_put` takes the reading of a reader, validates it and stores it, and `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings is not in this build.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `blind_packet` gives a blind reader what it may see of a document and nothing else, `reading_put` takes the reading of a reader, validates it and stores it, and `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings is not in this build.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
 Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its lemma, its part of speech, its head and its relation, as a treebank of Universal Dependencies does. `syntax_put` validates the annotation of a paragraph, and the workspace stores an accepted annotation. The style rules then read the sentences and the tree of the annotation in force for a paragraph: the rules of the pack `clarity` and some rules of the pack `tropes` need the annotation, and other rules give a narrower or a more complete result with it. A finding that a live alternative of the annotation removes has the flag `analysis-dependent`. The lexicon audit reads lemmas and lists the verbs and the nouns that need a decision on a class, and the report says whether the pack `clarity` is certified for the document.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, and the section "Readings" describes the answers. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, and the section "Blind packet" describes what a blind reader gets. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -26,7 +26,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
-| `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form |
+| `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
@@ -35,7 +35,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
-| `kit/` | the texts that `guide` serves |
+| `kit/` | the texts that `guide` serves: the usage text, and in `protocols/` the protocol texts of the readers |
 | `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
@@ -114,6 +114,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax`, `readings` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the numbers of each reading, the record of each reader, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
 | `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
+| `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -122,7 +123,7 @@ The field `records` of a response holds the layer records for the workspace. The
 
 The findings log of a version is the file `findings.jsonl`. A line is the record of a finding, with its id, or the record of a decision about a finding. A request carries the lines in the field `log`. The checks compute the current findings again in each call; the log gives each finding its id and its last decision, by the key of the finding. The field `append` of a response holds the new records. The MCP server appends them to the file and does not return them to the client. A finding is the same finding when its check, its evidence, its paragraph, its span and its quoted words are the same: these make its key.
 
-The texts that `guide` serves are in `kit/`. They are compiled into the executable, so an edit of a text needs `lake build`.
+The texts that `guide` serves are in `kit/`: the topic `usage` is `kit/usage.md`, and the topic `read-blind` is `kit/protocols/read-blind.md`, the protocol of a blind reader. They are compiled into the executable, so an edit of a text needs `lake build`.
 
 ## MCP server
 
@@ -580,6 +581,51 @@ The report has a line for the readings in its section "Checks" (`Tier T2: the re
 
 `reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 480 units in about 0.3 seconds.
 
+## Blind packet
+
+A blind reader is a new context that has the text of a document and nothing else. It does not know what the author wants to say, so its reading shows what the words say. `blind_packet` gives such a reader what it may see: the protocol text, the text of the paragraphs, the word tables and the obligations. At the level `syntax`, the packet also has the rows of the syntax annotation in force for each paragraph.
+
+```
+Blind packet for the reader b1, at the level words.
+Paragraphs to read: p01, p02.
+Later paragraphs: p03, p04.
+The next packet: call blind_packet with the reader "b1" and the paragraphs p03, p04.
+The record of the reader, for the argument reader of reading_put: {"id":"b1","independence":"fresh","role":"blind","saw":["text","words"]}
+
+# Protocol: read as a blind reader
+...
+
+# Paragraphs
+
+## p01 (para)
+
+Every event has a cause. So there is something that caused every event.
+
+Words:
+0	Every
+1	event
+...
+
+Obligations: 3 (UNIT 2, CONN 1).
+O:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?
+...
+```
+
+- A request with no field `reader` is the request of a new reader. The response gives it a name that no reader of the version has (`b1`, `b2`, ...), and the record of a new context that saw only the packet. The workspace gets an empty reading of the reader, so the name is the name of a reader of the version from then on, in each later version too. The reader gives the record to `reading_put`.
+- A request with the name of a reader in the field `reader` gets one more packet for this reader. The workspace does not change. The record of the reader says that it also saw what this packet shows.
+- The field `paras` names the paragraphs that the reader reads. Without it, the reader reads the first paragraphs of the document: the first block, and each block after it while the blocks have 500 words or fewer together. So the packet of a long document is a part of the document. Each packet names the later paragraphs, and the call for the next packet.
+- The packet of a new reader has the text from the start of the document to the last paragraph that the reader reads. A paragraph before it that the reader does not read is context: the packet has its text only. One more packet for a reader starts at the first paragraph that the request names, because the reader has the text before it from its earlier packets.
+- The obligations are those that `obligations` gives: the syntax annotations of the version raise them at each level.
+
+The packet never holds the intent sheet, another reading, a finding, an earlier version or the path of a file:
+
+- The request has no field for one of them, and the subcommand rejects a request with a field that it does not know. The MCP server sends the records of the readers of the version, because a new name must be new, and it does not send their readings.
+- The text of a paragraph has no HTML comment, and the quoted words of an obligation or of a finding have none: an author writes a comment for the author. A comment has no words, so it is in no word table.
+- The rows of an annotation are written again from what the checks read: the id, the form, the lemma, the part of speech, the features, the head, the relation and the alternatives. A comment of the reader of the annotation, and a column that the checks do not read, are not in the packet.
+- A code block, a table and each other block that the checks do not read are not in the packet.
+
+`mcp/tests/test_blind_packet.py` shows this with a workspace that has a word of its own in each of these places: no packet has one of the words. `blind_packet` takes the last version of a document only.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
@@ -624,7 +670,7 @@ A document has one line of versions. `doc_revise` takes the last version only, a
 
 A new version gets the annotations of the paragraphs that it keeps, with its other files. `syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
-`reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading names. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
+`blind_packet` writes the record of an empty reading for a new reader, so that the name of the reader is in the workspace before its first reading. `reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading names. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 
@@ -655,6 +701,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `lexicon.request`, `lexicon.response` | the subcommand `lexicon` |
 | `syntax_put.request`, `syntax_put.response` | the subcommand `syntax_put` |
 | `obligations.request`, `obligations.response` | the subcommand `obligations` |
+| `blind_packet.request`, `blind_packet.response` | the subcommand `blind_packet` |
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading names |

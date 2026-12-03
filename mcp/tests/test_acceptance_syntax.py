@@ -19,7 +19,7 @@ from mcp.types import TextContent
 
 from baroco_mcp import server, store
 from tests import oracle
-from tests.helpers import BINARY, REPO, WORDS, long_draft, settings
+from tests.helpers import BINARY, REPO, WORDS, annotation_of, long_draft, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -186,31 +186,6 @@ async def test_the_server_rejects_a_malformed_annotation(name: str, tmp_path: Pa
 def test_the_milestone_has_ten_malformed_files() -> None:
     """The directory of malformed annotations has ten files or more."""
     assert len(MALFORMED) >= 10  # noqa: PLR2004
-
-
-def annotation_of(forms: list[str]) -> str:
-    """Return a correct annotation of the words of a paragraph of the long draft.
-
-    The second word of each sentence is its root, a finite verb. The first
-    word is its subject, and each other word is an oblique noun.
-    """
-    lines: list[str] = []
-    sentence: list[str] = []
-    for form in forms:
-        sentence.append(form)
-        if form != ".":
-            continue
-        for number, word in enumerate(sentence, 1):
-            if word == ".":
-                lines.append(oracle.row(number, word, "PUNCT", 2, "punct"))
-            elif number == 2:  # noqa: PLR2004
-                lines.append(oracle.row(number, word, "VERB", 0, "root", feats=FINITE))
-            else:
-                relation = "nsubj" if number == 1 else "obl"
-                lines.append(oracle.row(number, word, "NOUN", 2, relation))
-        lines.append("")
-        sentence = []
-    return "\n".join(lines)
 
 
 async def test_a_style_check_with_a_full_syntax_layer_ends_in_time(tmp_path: Path) -> None:

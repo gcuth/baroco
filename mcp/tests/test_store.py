@@ -773,6 +773,27 @@ def test_load_readings_reads_the_record_of_each_reader(tmp_path: Path) -> None:
     assert list(store.load_readings(tmp_path, handle)) == ["a1", "b1"]
 
 
+def test_load_readers_gives_the_record_of_each_reader_and_no_reading(tmp_path: Path) -> None:
+    """The records of the readers of a version are the field `reader` of each reading."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_readers(tmp_path, handle) == {}
+    units: list[JSON] = [{"id": "u1", "para": "p01", "span": [0, 2]}]
+    other = READING | {"reader": {"id": "a1", "role": "author"}, "units": units}
+    store.save_reading(tmp_path, handle, READING)
+    store.save_reading(tmp_path, handle, other)
+    assert store.load_readers(tmp_path, handle) == {
+        "a1": {"id": "a1", "role": "author"},
+        "b1": READING["reader"],
+    }
+    assert list(store.load_readers(tmp_path, handle)) == ["a1", "b1"]
+    # A file that a person damaged has no record of a reader: the executable rejects it.
+    path = store.version_dir(tmp_path, handle) / "readings" / "b1" / "reading.json"
+    path.write_text('{"units": []}', encoding="utf-8")
+    assert store.load_readers(tmp_path, handle)["b1"] is None
+
+
 def test_save_revision_writes_the_readings_of_the_next_version(tmp_path: Path) -> None:
     """The next version gets the record of each reader that the response holds."""
     before, text, response = revised(tmp_path, "readings-of-the-version-before")

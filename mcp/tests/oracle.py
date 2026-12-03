@@ -15,7 +15,7 @@ import itertools
 import json
 import re
 import unicodedata
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
@@ -111,9 +111,14 @@ MALFORMED = "malformed"
 """What a comment says that starts with `baroco:` and has not the form of a waiver."""
 SCHEMA = "baroco/0.1"
 GOLDEN = Path(__file__).resolve().parents[2] / "fixtures" / "golden"
-LETTER = r"(?:[^\W\d_]|[\u0300-\u036f])"
-"""A letter, or a combining mark: such a mark is a part of its word."""
-TOKEN = re.compile(rf"\d+(?:[.,]\d+)*|{LETTER}+(?:['\u2019\u2010\u2011-]{LETTER}+)*|[^\w\s]")
+WORD_CHAR = r"(?:[^\W_]|[\u0300-\u036f])"
+"""A letter, a digit, or a combining mark: such a mark is a part of its word."""
+JOINER = r"(?:['\u2019\u2010\u2011-]|(?<=[0-9])[.,](?=[0-9]))"
+"""A character that joins two runs of word characters into one token: an apostrophe or a
+hyphen, and a full stop or a comma between two digits."""
+TOKEN = re.compile(rf"{WORD_CHAR}+(?:{JOINER}{WORD_CHAR}+)*|-+|\.+|[^\w\s]|_")
+"""A token (the specification, section 7.2): a run of letters and digits with its joiners, a
+run of `-`, a run of `.`, or one other character that is no whitespace."""
 LEXICAL = re.compile(r"[^\W_]")
 """A letter or a digit. A word with none is a punctuation mark."""
 LOWER = str.maketrans({chr(code): chr(code + 32) for code in range(ord("A"), ord("Z") + 1)})
@@ -143,6 +148,14 @@ LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM" or "BACK"'
+PACKET_WORDS = 500
+"""The number of words of the blind packet for a request that names no paragraph."""
+PACKET_SHOWS = {"words": ("text", "words"), "syntax": ("text", "words", "syntax")}
+"""What a blind packet of each level shows to its reader."""
+SEEN = ("text", "words", "syntax", "intent", "readings", "findings", "versions", "files")
+"""Each thing that a reader can have seen, in the order of the specification."""
+READ_BLIND = (GOLDEN.parents[1] / "kit" / "protocols" / "read-blind.md").read_text(encoding="utf-8")
+"""The protocol text of a blind reader."""
 PACKS = ("tropes", "clarity", "format", "estimative", "scholarly")
 """The packs, in the order of the specification."""
 PACK_OF = {"W": "tropes", "S": "tropes", "P": "tropes", "T": "tropes", "C": "tropes"} | {
@@ -859,14 +872,34 @@ def inactive_entries(lexicon: Json, records: Sequence[Json] = ()) -> int:
     )
 
 
+def without_comments(text: str, begin: int, end: int) -> str:
+    """Return the bytes `begin` to `end` of the text of a block, without its HTML comments.
+
+    An author writes a comment for the author: a comment is no text of the document.
+    """
+    raw = text.encode()
+    hidden = [
+        (span["start"], span["end"])
+        for span in BLOCK_SPANS.get(sha(text), [])
+        if span["type"] == "comment"
+    ]
+    return bytes(
+        byte
+        for offset, byte in enumerate(raw[begin:end], begin)
+        if not any(first <= offset < after for first, after in hidden)
+    ).decode()
+
+
 def quote_of(record: Json, text: str, start: int, stop: int) -> str:
-    """Return the text of the words `start` to `stop` of a paragraph, cut from the paragraph."""
+    """Return the text of the words `start` to `stop` of a paragraph, cut from the paragraph.
+
+    The quote has the text between the words, and no HTML comment.
+    """
     tokens = record["tokens"]
     first, last = record["words"][start], record["words"][stop - 1]
     if first["tok"] == last["tok"] and stop - start == 1:
         return str(first["form"])
-    begin, end = tokens[first["tok"]]["start"], tokens[last["tok"]]["end"]
-    return text.encode()[begin:end].decode()
+    return without_comments(text, tokens[first["tok"]]["start"], tokens[last["tok"]]["end"])
 
 
 def short_quote(record: Json, text: str, start: int, stop: int) -> str:
@@ -4607,6 +4640,209 @@ def obligations(
     }
 
 
+def new_blind_id(names: Collection[str]) -> str:
+    """Return the name of a new blind reader: `b` and the first number that makes a new name."""
+    return next(
+        name for name in (f"b{number}" for number in itertools.count(1)) if name not in names
+    )
+
+
+def packet_rows(annotation: str) -> list[str]:
+    """Return the rows of a current annotation as the lines of a blind packet.
+
+    The lines have what the checks read: the id, the form, the lemma, the tag,
+    the features, the head, the relation and the alternatives. Each other
+    column is `_`, a comment is no line, and one empty line is between two
+    sentences.
+    """
+    sentences: list[list[str]] = [[]]
+    for raw in annotation.split("\n"):
+        content = raw.removesuffix("\r")
+        if not content.strip(syntax.SPACE):
+            sentences.append([])
+        elif not content.startswith("#"):
+            number, form, lemma, upos, _, feats, head, deprel, _, misc = content.split("\t")
+            if "-" in number:
+                ends = "-".join(str(int(end)) for end in number.split("-"))
+                sentences[-1].append("\t".join([ends, form, *["_"] * 8]))
+                continue
+            alts = [
+                f"Alt={int(item[4:].split(':')[0])}:{item.split(':', 1)[1]}"
+                for item in misc.split("|")
+                if item.startswith("Alt=")
+            ]
+            columns = [str(int(number)), form, lemma, upos, "_", feats, str(int(head)), deprel]
+            sentences[-1].append("\t".join([*columns, "_", "|".join(alts) or "_"]))
+    with_rows = [sentence for sentence in sentences if sentence]
+    return [
+        line
+        for place, sentence in enumerate(with_rows)
+        for line in ([""] if place else []) + sentence
+    ]
+
+
+def first_paras(records: Sequence[Json]) -> list[str]:
+    """Return the paragraphs of the packet for a request that names no paragraph.
+
+    These are the first block of the document, and each block after it while
+    the blocks have 500 words or fewer together. A punctuation mark is no word
+    of the text.
+    """
+    asked: list[str] = []
+    total = 0
+    for record in records:
+        total += sum(1 for word in record["words"] if LEXICAL.search(word["form"]))
+        if asked and total > PACKET_WORDS:
+            break
+        asked.append(record["para"])
+    return asked
+
+
+def packet_request(draft: Draft, lexicon: Json, **fields: Any) -> Json:  # noqa: ANN401
+    """Return a request of `blind_packet` for the first version of a draft.
+
+    The request has the level `words` if `fields` does not give another one.
+    """
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record, "lexicon": lexicon}
+    return request | {"level": "words"} | fields
+
+
+def packet_reader(
+    level: str,
+    annotations: Mapping[str, Mapping[str, str]],
+    readers: Mapping[str, Json],
+    reader: str | None,
+    records: Sequence[Json],
+) -> Json:
+    """Return the record of the reader of a blind packet.
+
+    A new reader gets a name that no reader of the version has: no reader with
+    a reading, and no reader with an annotation of a paragraph with a word. It
+    is a new context that saw only the packet. A reader of the version keeps
+    its record, and it also saw what the packet shows.
+    """
+    if reader is not None:
+        stored = readers[reader]
+        saw = [item for item in SEEN if item in stored["saw"] or item in PACKET_SHOWS[level]]
+        return stored | {"saw": saw}
+    annotators = {
+        name
+        for name, given in annotations.items()
+        if any(record["para"] in given for record in records if record["words"])
+    }
+    return {
+        "id": new_blind_id(annotators | set(readers)),
+        "role": "blind",
+        "independence": "fresh",
+        "saw": list(PACKET_SHOWS[level]),
+    }
+
+
+def packet_head(who: Json, level: str, parts: Mapping[str, Sequence[str]]) -> list[str]:
+    """Return the first lines of a blind packet: the reader, the level and the paragraphs.
+
+    `parts` has the ids of the paragraphs that the reader reads (`paras`), of
+    the context (`before`), of the later paragraphs (`later`) and of the
+    paragraphs of the next packet (`next`).
+    """
+    lines = [
+        f"Blind packet for the reader {who['id']}, at the level {level}.",
+        f"Paragraphs to read: {', '.join(parts['paras'])}.",
+    ]
+    if parts["before"]:
+        context = ", ".join(parts["before"])
+        lines.append(f"Paragraphs of the context, with their text only: {context}.")
+    if parts["later"]:
+        following = ", ".join(parts["next"])
+        call = f'call blind_packet with the reader "{who["id"]}" and the paragraphs {following}'
+        lines += [f"Later paragraphs: {', '.join(parts['later'])}.", f"The next packet: {call}."]
+    record = f"The record of the reader, for the argument reader of reading_put: {compact(who)}"
+    return [*lines, record]
+
+
+def packet_block(
+    record: Json, text: str, found: Sequence[Json] | None, rows: str | None, level: str
+) -> list[list[str]]:
+    """Return the parts of a blind packet for one block, each a list of lines.
+
+    `found` are the obligations of a block that the reader reads; a block of
+    the context has `None`, and the packet has its text only. `rows` is the
+    text of the annotation in force for the block, if it has one.
+    """
+    kind = BLOCK_KINDS.get(record["sha"], "para")
+    shown = without_comments(text, 0, len(text.encode()))
+    if found is None:
+        return [[f"## {record['para']} ({kind}), context"], [shown]]
+    parts = [
+        [f"## {record['para']} ({kind})"],
+        [shown],
+        ["Words:", *(f"{word['w']}\t{word['form']}" for word in record["words"])],
+        [oblig.count_line(found), *(oblig.line(item) for item in found)],
+    ]
+    if level == "syntax":
+        parts.append(
+            ["Syntax: no annotation."] if rows is None else ["Syntax:", *packet_rows(rows)]
+        )
+    return parts
+
+
+def blind_packet(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json,
+    *,
+    level: str = "words",
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readers: Mapping[str, Json] | None = None,
+    paras: Sequence[str] | None = None,
+    reader: str | None = None,
+) -> Json:
+    """Return the response of `blind_packet` for the first version of a draft.
+
+    `annotations` are the syntax annotations of the version, and `readers`
+    are the records of its readers with a reading. With no `reader`, the
+    packet is for a new reader: it starts at the start of the document, and
+    the response has the record of an empty reading for the workspace. One
+    more packet for a reader starts at the first paragraph that the reader
+    reads. With no `paras`, the reader reads the first paragraphs of the
+    document.
+    """
+    given = annotations or {}
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, given)
+    texts = {record["para"]: text for record, text in zip(records, draft.paras, strict=True)}
+    asked = set(first_paras(records) if paras is None else paras)
+    places = [place for place, record in enumerate(records) if record["para"] in asked]
+    shown = records[0 if reader is None else places[0] : places[-1] + 1]
+    rest = records[places[-1] + 1 :]
+    read = [record for record in shown if record["para"] in asked]
+    ids: dict[str, list[str]] = {
+        "paras": [record["para"] for record in read],
+        "before": [record["para"] for record in shown if record["para"] not in asked],
+        "later": [record["para"] for record in rest],
+        "next": first_paras(rest),
+    }
+    who = packet_reader(level, given, readers or {}, reader, records)
+    found, _ = obligations_of(read, [texts[record["para"]] for record in read], lexicon)
+    parts = [packet_head(who, level, ids), [READ_BLIND.strip(syntax.SPACE)], ["# Paragraphs"]]
+    for record in shown:
+        para = record["para"]
+        own = [item for item in found if item["para"] == para] if para in asked else None
+        rows = given.get(record.get("reader", ""), {}).get(para)
+        parts += packet_block(record, texts[para], own, rows, level)
+    response: Json = {
+        "schema": SCHEMA,
+        "reader": who,
+        "level": level,
+        **ids,
+        "text": "\n\n".join("\n".join(part) for part in parts),
+    }
+    if reader is None:
+        empty: Json = {"reader": who, "chains": [], "units": [], "answers": {}}
+        response["reading"] = reading.stamped(empty, lambda _: None, SCHEMA)
+    return response
+
+
 def fault_findings(
     faults: Sequence[reading.Fault], places: Mapping[str, tuple[Json, str]], reader: str
 ) -> list[Json]:
@@ -6481,6 +6717,67 @@ CLAUSES_VERSION = Version(
 )
 
 
+# A draft for the blind packet: a heading, a paragraph with triggers, a paragraph with a
+# comment of the author between the two words of a trigger, and a list item.
+PACKET_COMMENT = "<!-- the author means the first argument -->"
+PACKET = [
+    "# The first cause",
+    "It follows. So what?",
+    f"The claim holds, as {PACKET_COMMENT} noted above. Of course it does.",
+    "- One more point.",
+]
+PACKET_SOURCE = "\n\n".join(PACKET) + "\n"
+with_markdown(
+    PACKET_SOURCE,
+    PACKET,
+    Shape(
+        kinds={"p01": "heading", "p04": "item"},
+        levels={"p01": 1},
+        spans={
+            "p01": [marker(0, 1)],
+            "p03": [
+                inline(
+                    "comment",
+                    len("The claim holds, as "),
+                    len("The claim holds, as ") + len(PACKET_COMMENT),
+                )
+            ],
+            "p04": [marker(0, 1)],
+        },
+        others=[],
+    ),
+)
+PACKET_DRAFT = Draft(PACKET_SOURCE, PACKET, {})
+# The annotations of the draft: the second block by two readers. The annotation of the reader
+# `s1` has a comment, a column that the checks do not read, and an alternative.
+PACKET_ROWS = conllu(
+    [
+        "# the reader thinks that the author means the proof",
+        row(1, "It", "PRON", 2, "nsubj", misc="SpaceAfter=No"),
+        row(2, "follows", "VERB", 0, "root", lemma="follow", feats=FINITE).replace(
+            "\t_\tMood", "\tVBZ\tMood"
+        ),
+        row(3, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "So", "ADV", 2, "advmod", misc="Alt=0:root:remote|Note=x"),
+        row(2, "what", "PRON", 0, "root"),
+        row(3, "?", "PUNCT", 2, "punct"),
+    ],
+)
+PACKET_LAYER = {"s1": {"p02": PACKET_ROWS}, "t9": {"p02": ANNOTATED}}
+# The records of the readers of a version: the drafting session and a blind reader.
+A1: Json = {"id": "a1", "role": "author", "independence": "shared", "saw": ["intent", "text"]}
+PACKET_READERS: Json = {"a1": A1, "b1": B1}
+# A draft of four paragraphs of 200 words each, for a packet that has a part of a document.
+LONG_PARAS = [" ".join(["word"] * 199) + f" end{number}." for number in range(1, 5)]
+LONG_PARAS_DRAFT = Draft("\n\n".join(LONG_PARAS) + "\n", LONG_PARAS, {})
+
+
+# A text with tokens of letters and digits, with joiners, and with runs of `-` and of `.`.
+MIXED_TOKENS = "The v1.2 build of 3rd-party code--or part_2 of it... costs 1,000.50 at 9-5."
+
+
 # A draft with more open obligations than a response lists.
 OPEN_MANY = " ".join(["It holds."] * 35)
 OPEN_MANY_DRAFT = Draft(OPEN_MANY + "\n", [OPEN_MANY], {})
@@ -7705,6 +8002,17 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             version(QUIET, doc=TWO_HANDLE, format="json", min_severity="ban"),
             rejected("bad-request", 'The field "min_severity" must be "error", "warn" or "note".'),
         ),
+        ("words", "letters-digits-and-runs"): (
+            {"schema": SCHEMA, "paras": ["p01"]}
+            | dict(
+                zip(
+                    ("blocks", "source"),
+                    (layers(MIXED_TOKENS + "\n", [MIXED_TOKENS], {})[0], MIXED_TOKENS + "\n"),
+                    strict=True,
+                )
+            ),
+            words(MIXED_TOKENS + "\n", [MIXED_TOKENS], ["p01"]),
+        ),
         ("words", "one-paragraph"): (
             version(paras=["p02"]),
             words(TWO_SOURCE, TWO, ["p02"], TWO_SPLITS),
@@ -8108,6 +8416,144 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 WORKED_DRAFT, STARTING, {"reader": B1}, stored=without(whole["reading"], "paras")
             ),
             rejected("bad-request", 'The value at "reading" has no field "paras".'),
+        ),
+        ("blind_packet", "new-reader"): (
+            packet_request(UPTAKE_DRAFT, STARTING),
+            blind_packet(UPTAKE_DRAFT, STARTING),
+        ),
+        ("blind_packet", "markdown-and-a-comment"): (
+            packet_request(PACKET_DRAFT, STARTING),
+            blind_packet(PACKET_DRAFT, STARTING),
+        ),
+        ("blind_packet", "paragraphs-of-the-request"): (
+            packet_request(PACKET_DRAFT, STARTING, paras=["p03", "p02"]),
+            blind_packet(PACKET_DRAFT, STARTING, paras=["p03", "p02"]),
+        ),
+        ("blind_packet", "level-syntax"): (
+            packet_request(
+                PACKET_DRAFT, STARTING, level="syntax", syntax=PACKET_LAYER, paras=["p02", "p03"]
+            ),
+            blind_packet(
+                PACKET_DRAFT,
+                STARTING,
+                level="syntax",
+                annotations=PACKET_LAYER,
+                paras=["p02", "p03"],
+            ),
+        ),
+        ("blind_packet", "annotations-at-the-level-words"): (
+            packet_request(PACKET_DRAFT, STARTING, syntax=PACKET_LAYER, paras=["p02"]),
+            blind_packet(PACKET_DRAFT, STARTING, annotations=PACKET_LAYER, paras=["p02"]),
+        ),
+        ("blind_packet", "range-line"): (
+            packet_request(SYNTAX_DRAFT, STARTING, level="syntax", syntax=SYNTAX_STORED),
+            blind_packet(SYNTAX_DRAFT, STARTING, level="syntax", annotations=SYNTAX_STORED),
+        ),
+        ("blind_packet", "readers-of-the-version"): (
+            packet_request(
+                UPTAKE_DRAFT,
+                STARTING,
+                readers=PACKET_READERS,
+                syntax={"b2": {"p01": "no annotation"}},
+            ),
+            blind_packet(
+                UPTAKE_DRAFT,
+                STARTING,
+                readers=PACKET_READERS,
+                annotations={"b2": {"p01": "no annotation"}},
+            ),
+        ),
+        ("blind_packet", "one-more-packet"): (
+            packet_request(
+                PACKET_DRAFT,
+                STARTING,
+                level="syntax",
+                syntax=PACKET_LAYER,
+                readers=PACKET_READERS,
+                reader="b1",
+                paras=["p04"],
+            ),
+            blind_packet(
+                PACKET_DRAFT,
+                STARTING,
+                level="syntax",
+                annotations=PACKET_LAYER,
+                readers=PACKET_READERS,
+                reader="b1",
+                paras=["p04"],
+            ),
+        ),
+        ("blind_packet", "one-more-packet-with-a-gap"): (
+            packet_request(
+                PACKET_DRAFT, STARTING, readers=PACKET_READERS, reader="b1", paras=["p04", "p02"]
+            ),
+            blind_packet(
+                PACKET_DRAFT, STARTING, readers=PACKET_READERS, reader="b1", paras=["p04", "p02"]
+            ),
+        ),
+        ("blind_packet", "packet-for-the-author"): (
+            packet_request(UPTAKE_DRAFT, STARTING, readers=PACKET_READERS, reader="a1"),
+            blind_packet(UPTAKE_DRAFT, STARTING, readers=PACKET_READERS, reader="a1"),
+        ),
+        ("blind_packet", "first-paragraphs-of-a-long-document"): (
+            packet_request(LONG_PARAS_DRAFT, STARTING),
+            blind_packet(LONG_PARAS_DRAFT, STARTING),
+        ),
+        ("blind_packet", "paragraph-with-no-word"): (
+            packet_request(NO_WORDS_DRAFT, STARTING, level="syntax"),
+            blind_packet(NO_WORDS_DRAFT, STARTING, level="syntax"),
+        ),
+        ("blind_packet", "unknown-reader"): (
+            packet_request(UPTAKE_DRAFT, STARTING, readers=PACKET_READERS, reader="b7"),
+            rejected(
+                "unknown-reader",
+                'There is no reader "b7" with a reading of this version. The readers with a '
+                'reading are: a1, b1. A request with no field "reader" gets the packet of a new '
+                "reader.",
+            ),
+        ),
+        ("blind_packet", "reader-of-a-version-with-no-reading"): (
+            packet_request(UPTAKE_DRAFT, STARTING, reader="b1"),
+            rejected(
+                "unknown-reader",
+                'There is no reader "b1" with a reading of this version. No reader has a '
+                'reading. A request with no field "reader" gets the packet of a new reader.',
+            ),
+        ),
+        ("blind_packet", "record-of-another-reader"): (
+            packet_request(UPTAKE_DRAFT, STARTING, readers={"b2": B1}),
+            rejected(
+                "other-reader",
+                'The record at "readers.b2" is the record of the reader "b1". The name of a '
+                "record is the name of its reader.",
+            ),
+        ),
+        ("blind_packet", "unknown-paragraph"): (
+            packet_request(UPTAKE_DRAFT, STARTING, paras=["p03"]),
+            rejected(
+                "unknown-paragraph", 'There is no paragraph "p03". The paragraphs are: p01, p02.'
+            ),
+        ),
+        ("blind_packet", "no-level"): (
+            without(packet_request(UPTAKE_DRAFT, STARTING), "level"),
+            rejected("bad-request", 'The request has no field "level".'),
+        ),
+        ("blind_packet", "level-of-no-list"): (
+            packet_request(UPTAKE_DRAFT, STARTING, level="rows"),
+            rejected("bad-request", 'The field "level" must be "words" or "syntax".'),
+        ),
+        ("blind_packet", "request-with-readings"): (
+            packet_request(UPTAKE_DRAFT, STARTING, readings={"a1": uptake["reading"]}),
+            rejected(
+                "bad-request",
+                'The request has the unknown field "readings". The fields of this subcommand '
+                'are: "lexicon", "syntax", "readers", "paras", "level", "reader", "source", '
+                '"blocks".',
+            ),
+        ),
+        ("blind_packet", "record-with-no-role"): (
+            packet_request(UPTAKE_DRAFT, STARTING, readers={"b1": without(B1, "role")}),
+            rejected("bad-request", 'The value at "readers.b1" has no field "role".'),
         ),
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),

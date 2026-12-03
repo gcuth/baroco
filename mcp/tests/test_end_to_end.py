@@ -1,6 +1,7 @@
 """The server and the real executable together, in one process and over stdio."""
 
 import json
+import re
 import sys
 from importlib.metadata import version
 from pathlib import Path
@@ -60,7 +61,10 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
         result = await client.call_tool("guide", {})
     assert not result.is_error
     assert result.structured_content["first_call"]["tool"] == "doc_open"
-    assert {"name": "usage", "title": "Usage of baroco"} in result.structured_content["topics"]
+    assert result.structured_content["topics"] == [
+        {"name": "usage", "title": "Usage of baroco"},
+        {"name": "read-blind", "title": "Protocol: read as a blind reader"},
+    ]
 
 
 async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
@@ -72,6 +76,19 @@ async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
     assert block.text == (REPO / "kit" / "usage.md").read_text(encoding="utf-8")
 
 
+async def test_guide_serves_the_protocol_of_a_blind_reader(tmp_path: Path) -> None:
+    """The topic `read-blind` is the text of `kit/protocols/read-blind.md`."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        result = await client.call_tool("guide", {"topic": "read-blind"})
+    (block,) = result.content
+    assert isinstance(block, TextContent)
+    protocol = (REPO / "kit" / "protocols" / "read-blind.md").read_text(encoding="utf-8")
+    assert block.text == protocol
+    # The protocol names the tools of a blind reader, and no other tool.
+    tools = set(re.findall(r"`([a-z_]+)`", protocol)) & set(server.TOOLS)
+    assert tools == {"guide", "blind_packet", "words", "obligations", "reading_put"}
+
+
 async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path) -> None:
     """The error text says which topics exist."""
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
@@ -79,7 +96,7 @@ async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path
     (block,) = result.content
     assert result.is_error
     assert isinstance(block, TextContent)
-    assert block.text.endswith('There is no topic "style". The topics are: usage.')
+    assert block.text.endswith('There is no topic "style". The topics are: usage, read-blind.')
 
 
 async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) -> None:

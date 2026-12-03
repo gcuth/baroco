@@ -18,13 +18,14 @@ def lakefileText : String := include_str "lakefile.toml"
 /-- The version of this build. -/
 def version : String := (versionOf lakefileText).getD ""
 
-/-- The texts that `guide` serves, read from `kit/` when this module was compiled. -/
-def topics : List Command.Topic :=
-  [{ name := "usage", text := include_str "kit/usage.md" }]
+/-- The texts of `kit/`, read when this module was compiled. -/
+def kit : Kit :=
+  { usage := include_str "kit/usage.md"
+    readBlind := include_str "kit/protocols/read-blind.md" }
 
 /-- The entry point. The return value is the exit code. -/
 def main (args : List String) : IO UInt32 := do
-  let output ← match Wire.plan (commands topics version) version args with
+  let output ← match Wire.plan (commands kit version) version args with
     | .print output => pure output
     | .call handler => do
       let input ← (← IO.getStdin).readBinToEnd

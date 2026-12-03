@@ -41,6 +41,8 @@ def block (text : String) : Block :=
 #guard wordsTable ((block "It doesn't follow.").words) =
   "0\tIt\n1\tdoes\n2\tn't\n3\tfollow\n4\t.\n"
 #guard wordsTable [] = ""
+#guard wordLines ((block "It doesn't follow.").words) =
+  ["0\tIt", "1\tdoes", "2\tn't", "3\tfollow", "4\t."]
 
 /-! ## Word counts -/
 

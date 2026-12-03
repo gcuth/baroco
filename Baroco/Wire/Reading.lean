@@ -84,14 +84,6 @@ private def holder (cursor : Cursor) : Decoded Holder := do
 
 /-! ## Values of closed lists -/
 
-/-- The value of a closed list at a cursor: `parse` reads a name, and `names` are the names
-of the list. -/
-private def closed {α : Type} (parse : String → Option α) (names : List String)
-    (cursor : Cursor) : Decoded α := do
-  match parse (← cursor.string) with
-  | some value => pure value
-  | none => cursor.mustBe (alternatives names)
-
 /-- The endorsement at a cursor. -/
 private def endorse : Cursor → Decoded Endorse :=
   closed Endorse.parse (Endorse.all.map (·.name))
@@ -481,20 +473,29 @@ def Fields.readings (fields : Fields) : Decoded (List Stored) :=
   match fields.optional "readings" with
   | none => pure []
   | some cursor => do
-    let records ← cursor.anyObject
-    records.fields.toList.mapM fun (name, _) => do
-      unless isReaderName name do
-        throw <| badRequest <|
-          s!"The field \"{cursor.path}\" has the name \"{name}\", which is not the name of " ++
-          "a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
-          "\"b1\"."
-      let found ← records.required name
+    (← cursor.readerValues).mapM fun (name, found) => do
       let stored ← found.stored
       unless stored.reading.reader.id == name do
         throw ⟨"other-reader",
           s!"The record at \"{found.path}\" is the reading of the reader " ++
           s!"\"{stored.reading.reader.id}\". The name of a reading is the name of its reader."⟩
       pure stored
+
+/-- The records of the readers in the field `readers` of a request: for the name of a reader,
+its record. The records are in the order of the names. A request with no such field has no
+record. The MCP server takes the record of a reader from its stored reading, so a subcommand
+that must not read a reading can know the readers of a version. -/
+def Fields.readers (fields : Fields) : Decoded (List Reader) :=
+  match fields.optional "readers" with
+  | none => pure []
+  | some cursor => do
+    (← cursor.readerValues).mapM fun (name, found) => do
+      let record ← found.readerRecord
+      unless record.id == name do
+        throw ⟨"other-reader",
+          s!"The record at \"{found.path}\" is the record of the reader \"{record.id}\". " ++
+          "The name of a record is the name of its reader."⟩
+      pure record
 
 /-- The readings of a version for the checks: the current part of each stored reading for a
 document with the blocks `blocks`, and the paragraphs that are stale for it. -/

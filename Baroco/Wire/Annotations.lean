@@ -45,6 +45,8 @@ structure Current where
   reader : String
   /-- The block of the paragraph. -/
   block : Block
+  /-- The sentences of the annotation, as its text has them. -/
+  sentences : List RawSentence
   /-- The typed rows. -/
   rows : List Row
   /-- The warnings and the notes of the validation. -/
@@ -57,7 +59,7 @@ def Annotation.current (annotation : Annotation) (block : Block) : Option Curren
   | .ok sentences =>
     let result := validate block annotation.reader sentences
     result.rows.map fun rows =>
-      { reader := annotation.reader, block, rows, remarks := result.findings }
+      { reader := annotation.reader, block, sentences, rows, remarks := result.findings }
   | .error _ => none
 
 /-- The record of an annotation for the workspace: the MCP server writes the text to the file
@@ -140,14 +142,8 @@ def Fields.annotations (fields : Fields) (document : Document) : Decoded (List A
   match fields.optional "syntax" with
   | none => pure []
   | some cursor => do
-    let readers ← cursor.anyObject
-    let found ← readers.fields.toList.mapM fun (reader, _) => do
-      unless isReaderName reader do
-        throw <| badRequest <|
-          s!"The field \"{cursor.path}\" has the name \"{reader}\", which is not the name " ++
-          "of a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
-          "\"b1\"."
-      readerAnnotations document reader (← readers.required reader)
+    let found ← (← cursor.readerValues).mapM fun (reader, texts) =>
+      readerAnnotations document reader texts
     pure ((annotationsFor document.blocks found.flatten).map (·.1))
 
 end Baroco.Wire

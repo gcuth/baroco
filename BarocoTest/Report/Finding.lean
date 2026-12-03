@@ -29,6 +29,12 @@ def finding (para start stop : Nat) : Finding :=
 -- A span can cut a contraction: `does` and `n't` are two words.
 #guard quote blocks ⟨⟨1⟩, ⟨1, 2⟩⟩ = some "does"
 #guard quote blocks ⟨⟨1⟩, ⟨2, 4⟩⟩ = some "n't follow"
+-- A quote has the markup between its words, and no HTML comment: an author writes a comment
+-- for the author, and a comment is no text of the document.
+#guard quote (segment "A *plain* claim <!-- not the first cause --> stands here.".toList)
+    ⟨⟨1⟩, ⟨1, 4⟩⟩ = some "plain* claim  stands"
+#guard quote (segment "Naïve <!-- née --> café <!-- two --> here.".toList) ⟨⟨1⟩, ⟨0, 3⟩⟩ =
+  some "Naïve  café  here"
 -- No quote for an empty span, a span past the last word, or a paragraph that does not exist.
 #guard quote blocks ⟨⟨1⟩, ⟨2, 2⟩⟩ = none
 #guard quote blocks ⟨⟨1⟩, ⟨3, 2⟩⟩ = none

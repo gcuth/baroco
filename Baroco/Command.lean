@@ -1,3 +1,4 @@
+import Baroco.Command.BlindPacket
 import Baroco.Command.DocOpen
 import Baroco.Command.DocRevise
 import Baroco.Command.DocStatus
@@ -19,13 +20,24 @@ Each tool of the MCP server is one subcommand with the same name.
 
 namespace Baroco
 
+/-- The texts of `kit/` that the executable has. -/
+structure Kit where
+  /-- The usage text. -/
+  usage : String
+  /-- The protocol text of a blind reader. -/
+  readBlind : String
+
+/-- The texts that `guide` serves, in the order of its list. -/
+def Kit.topics (kit : Kit) : List Command.Topic :=
+  [{ name := "usage", text := kit.usage }, { name := "read-blind", text := kit.readBlind }]
+
 /--
 The subcommands, in the order that `--help` and the MCP server list them.
 
-`topics` are the texts that `guide` serves, and `version` is the version of the executable.
+`kit` has the texts of `kit/`, and `version` is the version of the executable.
 -/
-def commands (topics : List Command.Topic) (version : String) : List (String × Wire.Handler) :=
-  [("guide", Command.guide topics),
+def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
+  [("guide", Command.guide kit.topics),
    ("doc_open", Command.docOpen),
    ("doc_revise", Command.docRevise),
    ("doc_status", Command.docStatus),
@@ -36,6 +48,7 @@ def commands (topics : List Command.Topic) (version : String) : List (String × 
    ("report", Command.report version),
    ("syntax_put", Command.syntaxPut),
    ("obligations", Command.obligations),
+   ("blind_packet", Command.blindPacket kit.readBlind),
    ("reading_put", Command.readingPut)]
 
 end Baroco

@@ -172,4 +172,45 @@ def alts (misc : String) : Option (List (Nat × String × Bool)) :=
 -- The text of a file is its own text for a file.
 #guard conlluFile (conlluFile "a\r\n\r\nb\n\n") = conlluFile "a\r\n\r\nb\n\n"
 
+/-! ## The rows of an annotation as text -/
+
+/-- The lines of the rows of a text. -/
+def rowLines (text : String) : Option (List String) :=
+  (readConllu text).toOption.map conlluLines
+
+-- The lines have the columns that the checks read, and `_` in each other column. A comment
+-- is no row, so it is not in the lines.
+#guard rowLines example1 = some ((example1.splitOn "\n").drop 1 |>.dropLast)
+#guard rowLines ("# a note of the reader\n" ++
+    row ["1", "One", "one", "NUM", "CD", "NumType=Card", "0", "root", "0:root", "Note=x"]) =
+  some [row ["1", "One", "one", "NUM", "_", "NumType=Card", "0", "root", "_", "_"]]
+-- One blank line is between two sentences.
+#guard rowLines ("\n\n# a\n" ++ word "1" "One" "0" "root" ++ "\n\n\n# b\n" ++
+    word "1" "Two" "0" "root") =
+  some [word "1" "One" "0" "root", "", word "1" "Two" "0" "root"]
+-- A range line is before the row of its first word.
+#guard rowLines contraction = some ((contraction.splitOn "\n").dropLast)
+-- The alternatives are in the column MISC. Another item of the column is not in the lines.
+#guard rowLines (word "1" "One" "0" "root" "SpaceAfter=No|Alt=3:nmod:poss:live|Alt=0:root:remote") =
+  some [word "1" "One" "0" "root" "Alt=3:nmod:poss:live|Alt=0:root:remote"]
+#guard rowLines "" = some []
+
+/-- The rows and the range lines of some sentences, without the numbers of their lines. -/
+def content (sentences : List RawSentence) :
+    List (List (Nat × String × String × String × Features × Nat × String × List RawAlt) ×
+      List (Nat × Nat × String)) :=
+  sentences.map fun sentence =>
+    (sentence.rows.map fun row =>
+       (row.id, row.form, row.lemma, row.upos, row.features, row.head, row.deprel, row.alts),
+     sentence.ranges.map fun range => (range.first, range.last, range.form))
+
+-- The lines are a text with the same rows.
+#guard [example1, contraction, word "1" "One" "0" "root" "Alt=3:obl:live" ++ "\n\n" ++
+    word "1" "Two" "0" "root"].all fun text =>
+  match readConllu text with
+  | .ok sentences =>
+    (readConllu ("\n".intercalate (conlluLines sentences))).toOption.map content ==
+      some (content sentences)
+  | .error _ => false
+
 end BarocoTest.Wire.Conllu

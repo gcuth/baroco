@@ -245,4 +245,19 @@ example : (segment ['#', ' ', 'a', '\n', '>', ' ', 'b', '\n', '-', ' ', 'c']).ma
      (.item, [{ start := 0, stop := 1 }], ["c"])] := by
   decide +kernel
 
+/-! ## The text of a block for a reader of the document -/
+
+/-- The text of the only block of a source, as a reader of the document sees it. -/
+def shown (source : String) : String :=
+  String.join ((segment source.toList).map fun block => String.ofList block.shown)
+
+-- The markup stays. A comment is no text for a reader of the document.
+#guard shown "A *plain* claim with a [link](https://example.org)." =
+  "A *plain* claim with a [link](https://example.org)."
+#guard shown "A claim <!-- the author means the first cause --> stands." = "A claim  stands."
+#guard shown "Naïve café <!-- née --> déjà vu <!-- two --> here." = "Naïve café  déjà vu  here."
+#guard shown "# A heading" = "# A heading"
+
+example : shown "A <!-- b --> c." = "A  c." := by decide +kernel
+
 end BarocoTest.Source.Block

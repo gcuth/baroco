@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    "p01"
+  ],
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "8d5b079116e7082bd91b0b4162bc81e733b00b02f824170bcfa05ae87a350406",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 75,
+        "spans": []
+      }
+    ]
+  },
+  "source": "The v1.2 build of 3rd-party code--or part_2 of it... costs 1,000.50 at 9-5.\n"
+}

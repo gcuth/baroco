@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-paragraph",
+    "message": "There is no paragraph \"p03\". The paragraphs are: p01, p02."
+  }
+}

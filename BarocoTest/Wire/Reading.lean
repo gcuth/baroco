@@ -300,6 +300,34 @@ def forms : List (String × String × Answer) :=
     (·.answers.map (·.1.toString)) ==
   .ok ["O:p01:REF:9", "O:p01:REF:10", "O:p01:CONN:10", "O:p02:REF:0"]
 
+/-! ## The records of the readers of a version -/
+
+/-- The ids and the roles of the records in the field `readers` with the JSON text `text`, or
+the code and the message of the rejection. -/
+def records (text : String) : Except String (List (String × String)) :=
+  let request := Json.mkObj [("readers", (Json.parse text).toOption.getD .null)]
+  match (Cursor.top request).anyObject >>= (·.readers) with
+  | .ok found => .ok (found.map fun reader => (reader.id, reader.role.name))
+  | .error rejection => .error s!"{rejection.code}: {rejection.message}"
+
+-- The field has the record of each reader, by the name of the reader. A request with no such
+-- field has no record.
+#guard records ("{\"b1\": " ++ b1 ++ ", \"a1\": " ++
+    ((b1.replace "b1" "a1").replace "blind" "author") ++ "}") ==
+  .ok [("a1", "author"), ("b1", "blind")]
+#guard records "null" == .ok [] && records "{}" == .ok []
+#guard records ("{\"b2\": " ++ b1 ++ "}") ==
+  .error ("other-reader: The record at \"readers.b2\" is the record of the reader \"b1\". " ++
+          "The name of a record is the name of its reader.")
+#guard records ("{\"B1\": " ++ b1 ++ "}") ==
+  .error ("bad-request: The field \"readers\" has the name \"B1\", which is not the name " ++
+          "of a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
+          "\"b1\".")
+#guard records "{\"b1\": {\"id\": \"b1\"}}" ==
+  .error "bad-request: The value at \"readers.b1\" has no field \"saw\"."
+#guard records "{\"b1\": null}" ==
+  .error "bad-request: The field \"readers.b1\" must be an object."
+
 /-! ## The record of a stored reading -/
 
 /-- A SHA-256 of the tests. -/

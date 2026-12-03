@@ -1,0 +1,30 @@
+{
+  "schema": "baroco/0.1",
+  "paras": [
+    {
+      "id": "p01",
+      "words": [
+        "The",
+        "v1.2",
+        "build",
+        "of",
+        "3rd-party",
+        "code",
+        "--",
+        "or",
+        "part",
+        "_",
+        "2",
+        "of",
+        "it",
+        "...",
+        "costs",
+        "1,000.50",
+        "at",
+        "9-5",
+        "."
+      ]
+    }
+  ],
+  "text": "p01\n0\tThe\n1\tv1.2\n2\tbuild\n3\tof\n4\t3rd-party\n5\tcode\n6\t--\n7\tor\n8\tpart\n9\t_\n10\t2\n11\tof\n12\tit\n13\t...\n14\tcosts\n15\t1,000.50\n16\tat\n17\t9-5\n18\t.\n"
+}

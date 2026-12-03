@@ -277,6 +277,68 @@ def test_oracle_gives_short_sentences_two_reactions() -> None:
     assert [item["severity"] for item in of_check(owner, "STY-P01")] == ["note", "note"]
 
 
+def test_oracle_cuts_tokens_by_the_rules_of_the_specification() -> None:
+    """A token is a run of letters and digits with its joiners, a run of `-` or `.`, or one mark."""
+
+    def forms(text: str) -> list[str]:
+        return [token["form"] for token in oracle.words_record("p01", text, {})["tokens"]]
+
+    # A run of letters and digits is one token.
+    assert forms("end1 3rd x2") == ["end1", "3rd", "x2"]
+    # An apostrophe or a hyphen between two word characters joins.
+    assert forms("well-known catch-22 o'clock") == ["well-known", "catch-22", "o'clock"]
+    assert forms("well- known -x 'a'") == ["well", "-", "known", "-", "x", "'", "a", "'"]
+    # A full stop or a comma between two digits joins.
+    assert forms("3.14 1,000.50 v1.2 a.b 1.a 2.") == [
+        "3.14",
+        "1,000.50",
+        "v1.2",
+        "a",
+        ".",
+        "b",
+        "1",
+        ".",
+        "a",
+        "2",
+        ".",
+    ]
+    # A run of `-` or of `.` is one token. Each other mark is a token by itself.
+    assert forms("code--or it... then?! part_2") == [
+        "code",
+        "--",
+        "or",
+        "it",
+        "...",
+        "then",
+        "?",
+        "!",
+        "part",
+        "_",
+        "2",
+    ]
+    assert forms(oracle.MIXED_TOKENS) == [
+        "The",
+        "v1.2",
+        "build",
+        "of",
+        "3rd-party",
+        "code",
+        "--",
+        "or",
+        "part",
+        "_",
+        "2",
+        "of",
+        "it",
+        "...",
+        "costs",
+        "1,000.50",
+        "at",
+        "9-5",
+        ".",
+    ]
+
+
 def test_oracle_splits_sentences_and_finds_runs() -> None:
     """The sentences of the oracle end at end marks, and runs are maximal."""
     record = oracle.words_record("p01", "Really?! yes, so. No. Then more", {})

@@ -1,0 +1,39 @@
+{
+  "schema": "baroco/0.1",
+  "reader": {
+    "id": "b1",
+    "role": "blind",
+    "independence": "fresh",
+    "saw": [
+      "text",
+      "words",
+      "syntax"
+    ]
+  },
+  "level": "syntax",
+  "paras": [
+    "p01",
+    "p02"
+  ],
+  "before": [],
+  "later": [],
+  "next": [],
+  "text": "Blind packet for the reader b1, at the level syntax.\nParagraphs to read: p01, p02.\nThe record of the reader, for the argument reader of reading_put: {\"id\":\"b1\",\"independence\":\"fresh\",\"role\":\"blind\",\"saw\":[\"text\",\"words\",\"syntax\"]}\n\n# Protocol: read as a blind reader\n\nYou are a blind reader of a document. You have the text and nothing else. You do not know what the author wants to say. Your reading shows what the words say to a careful reader.\n\n## What you can use\n\n- Call only these tools: `guide`, `blind_packet`, `words`, `obligations` and `reading_put`.\n- Open no file. Read no other text about the document. Ask nobody what the author means.\n- A packet of `blind_packet` has the text, the word tables and the obligations. It also has the record of your reader. Give this record in the argument `reader` of each call of `reading_put`.\n\n## How to read\n\n1. Call `blind_packet` with the handle of the document. The packet has the first paragraphs of the document, and it names the later paragraphs.\n2. Read the paragraphs of the packet in text order. Give the chains, the units and an answer to each obligation with `reading_put`. The topic `usage` of `guide` has the form of each item, in its sections \"Obligations\" and \"Readings\".\n3. Read the result of `reading_put`. If it rejects the reading, correct what the findings name, and send the sections again. Continue until no obligation of the paragraphs is open.\n4. For the later paragraphs, call `blind_packet` again as the packet says: with the name of your reader in the argument `reader`, and with the next paragraphs in the argument `paras`. This packet starts at its first paragraph, because you have the text before it. Do steps 2 and 3 for its paragraphs.\n5. After the last paragraph, give the gist: the unit that states the thesis, the units that support it, and the units that the text does not argue for.\n\n## Rules of the reading\n\n- Answer each obligation of each paragraph that you read.\n- Report what a careful reader takes the words to say. Do not repair the text: if the words say something other than what the author probably means, report what the words say.\n- Do not guess what the author means. If the text does not give what a question asks for, say so with the form of the answer for it, such as `\"target\": null` or an empty list. Do not invent an answer that makes the text good.\n- Where two readings are open to a careful reader, give the two. The more probable reading is the answer. The other reading goes in the field `alts` of the answer, with `\"status\": \"live\"`. Use `\"status\": \"remote\"` for a reading that is possible and not probable.\n- Give no answer only if the question does not apply, and only with a listed reason: `{\"na\": \"other-sense\"}` if the form has another sense at this place, and `{\"na\": \"quoted\"}` if the form is in quoted words.\n- A span has the numbers of the word table: the first word of a paragraph has the number 0. The ids of the rows of a syntax annotation start at 1 in each sentence, so they are not the numbers of the words.\n\n# Paragraphs\n\n## p01 (para)\n\nIt follows. So what?\n\nWords:\n0\tIt\n1\tfollows\n2\t.\n3\tSo\n4\twhat\n5\t?\n\nObligations: 6 (UNIT 3, REF 1, CONN 1, QUEST 1).\nO:p01:UNIT:0 [0, 3) What does this sentence say, with what force, and who says it?\nO:p01:REF:0 [0, 1) What does \"It\" refer to?\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"follows\" say, with what force, and who says it?\nO:p01:UNIT:3 [3, 6) What does this sentence say, with what force, and who says it?\nO:p01:CONN:3 [3, 4) Which relation does \"So\" signal, and between which units?\nO:p01:QUEST:3 [3, 6) Is this a real question, and where does the text answer it?\n\nSyntax:\n1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tADV\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n## p02 (para)\n\nIt doesn't follow.\n\nWords:\n0\tIt\n1\tdoes\n2\tn't\n3\tfollow\n4\t.\n\nObligations: 3 (UNIT 2, REF 1).\nO:p02:UNIT:0 [0, 5) What does this sentence say, with what force, and who says it?\nO:p02:REF:0 [0, 1) What does \"It\" refer to?\nO:p02:UNIT:3 [3, 4) What does the clause with the head \"follow\" say, with what force, and who says it?\n\nSyntax:\n1\tIt\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\n2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_\n2\tdoes\tdo\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\taux\t_\t_\n3\tn't\tnot\tPART\t_\t_\t4\tadvmod\t_\t_\n4\tfollow\tfollow\tVERB\t_\tVerbForm=Inf\t0\troot\t_\t_\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_",
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words",
+        "syntax"
+      ]
+    },
+    "chains": [],
+    "units": [],
+    "answers": {}
+  }
+}

@@ -26,4 +26,15 @@ def Cursor.reader (cursor : Cursor) : Decoded String := do
       "letter first, such as \"b1\""
   pure name
 
+/-- The values of the object at a cursor, which has a value for each reader by the name of the
+reader: each name with the cursor of its value, in the order of the names. -/
+def Cursor.readerValues (cursor : Cursor) : Decoded (List (String × Cursor)) := do
+  let fields ← cursor.anyObject
+  fields.fields.toList.mapM fun (name, _) => do
+    unless isReaderName name do
+      throw <| badRequest <|
+        s!"The field \"{cursor.path}\" has the name \"{name}\", which is not the name of " ++
+        "a reader: lower-case letters, digits and hyphens, with a letter first, such as \"b1\"."
+    pure (name, ← fields.required name)
+
 end Baroco.Wire

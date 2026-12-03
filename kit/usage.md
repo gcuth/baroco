@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, and `reading_put` takes the reading of a reader: chains, units, answers and a gist. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
+This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, and `reading_put` takes the reading of a reader: chains, units, answers and a gist. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
 
 ## Order of calls
 
@@ -18,6 +18,8 @@ This build has two tiers of checks. Tier T0 needs no annotation: the server cuts
 8. `doc_status` with the handle, at any time, to see what is done and which call is next.
 
 A syntax annotation is the work of a reader, paragraph by paragraph: `words` for the word table of a paragraph, and then `syntax_put` with the annotation of that paragraph. The section "Syntax annotations" says how.
+
+A blind reading is the work of a new agent that has only the handle of the document. The drafting session starts the agent and tells it to call `guide` with the topic `read-blind`, or `blind_packet` with the handle. The section "Blind reader" says how.
 
 ## Tools
 
@@ -34,11 +36,12 @@ A syntax annotation is the work of a reader, paragraph by paragraph: `words` for
 | `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional) | the report: every current finding in text order, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the numbers of each reading and the record of each reader, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation; the obligations that an accepted annotation adds |
 | `reading_put` | `doc` (the last version); `reader` (the record of the reader); `chains`, `units`, `answers`, `gist`, `remove` (each optional) | the fact that the reading is accepted or rejected; the findings; the numbers of the obligations, and the first obligations that are still open |
+| `blind_packet` | `doc` (the last version); `paras` (optional); `level` (`words` or `syntax`); `reader` (optional) | the packet of a blind reader, as text: the record of the reader, the protocol, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; the later paragraphs and the call for the next packet |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
 
-A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source.
+A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source. The quoted words have the markup between the words, and no HTML comment.
 
 A line of a result is one finding: its id, its check, its severity, its place, the quoted words, and the message. For example:
 
@@ -254,6 +257,19 @@ The relations are `inference` (the text offers the first as a reason to accept t
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads. Its section "Readers" has the record of each reader.
 
 An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit or of a chain that the reading does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), and an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
+
+## Blind reader
+
+A blind reader has the text and nothing else, so its reading shows what the words say to a careful reader. The drafting session does not make this reading: it starts a new agent, and gives it the handle of the document and the task to read as a blind reader. The new agent has no other text about the document, and it calls only `guide`, `blind_packet`, `words`, `obligations` and `reading_put`. The topic `read-blind` of `guide` is its protocol.
+
+1. `blind_packet` with the handle. The result is the packet: the record of the reader with a new name such as `b1`, the protocol, and the first paragraphs of the document with their word tables and their obligations. Without the argument `paras`, these are the paragraphs from the start that have about 500 words together.
+2. `reading_put` with the record of the reader and the reading of these paragraphs, until no obligation of them is open.
+3. `blind_packet` again for the later paragraphs, as the packet says: with the name of the reader in the argument `reader` and the next paragraphs in the argument `paras`. This packet starts at its first paragraph, because the reader has the text before it.
+
+- The level `syntax` adds the rows of the syntax annotation in force for each paragraph that the reader reads. The ids of the rows start at 1 in each sentence: they are not the numbers of the words.
+- The packet of a new reader with the argument `paras` has the text from the start of the document to the last of these paragraphs. A paragraph that the reader does not read is context, and the packet has its text only.
+- A packet never has the intent sheet, another reading, a finding, an earlier version or the path of a file. It has no HTML comment of the author, and no comment of the reader of a syntax annotation.
+- Each call with no argument `reader` makes a new reader. After a revision, a new agent makes the next blind reading, with a new name.
 
 ## Rules for every tool
 
