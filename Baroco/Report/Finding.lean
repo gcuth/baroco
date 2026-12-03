@@ -139,6 +139,14 @@ def Finding.isSame (first second : Finding) : Bool :=
   first.check == second.check && first.place == second.place &&
   first.readers == second.readers && first.evidence == second.evidence
 
+/-- The readers and the flags of a finding, as text after its message: ` Readers: b1, s1.`
+and ` Flags: corroborated.` A finding with no reader has no text for the readers, and a
+finding with no flag has no text for the flags. A line of a tool and an item of a report
+have this text, so that each verdict names its reading. -/
+def Finding.provenance (finding : Finding) : String :=
+  (if finding.readers.isEmpty then "" else s!" Readers: {", ".intercalate finding.readers}.") ++
+  (if finding.flags.isEmpty then "" else s!" Flags: {", ".intercalate finding.flags}.")
+
 /-- The words of a place, cut from the text of its block. -/
 def quote (blocks : List Block) (place : Place) : Option String :=
   match blocks.find? (·.id == place.para) with

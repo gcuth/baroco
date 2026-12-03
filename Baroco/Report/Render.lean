@@ -261,12 +261,8 @@ private def item (blocks : List Block) (entry : Entry) : String :=
   let repairs := if finding.repairs.isEmpty then "" else
     s!" Repair: {" ".intercalate finding.repairs}"
   let decided := if entry.status == .open then "" else s!" Status: {entry.status}."
-  let readers := if finding.readers.isEmpty then "" else
-    s!" Readers: {", ".intercalate finding.readers}."
-  let flags := if finding.flags.isEmpty then "" else
-    s!" Flags: {", ".intercalate finding.flags}."
   s!"- {findingId entry.id} {finding.check} {finding.severity}{place}. " ++
-  s!"{finding.message}{readers}{flags}{repairs}{decided}"
+  s!"{finding.message}{finding.provenance}{repairs}{decided}"
 
 /-- The Markdown text of a report. -/
 def renderMarkdown (report : Content) : String :=

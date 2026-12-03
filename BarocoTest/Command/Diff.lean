@@ -93,12 +93,13 @@ def rejection (response : Json) : Option (String × String) :=
 #guard (lines (ask "b1" "b2")).contains
   ("F-0002 DIFF-CONN warn p01 [9, 10) \"So\": The reader b1 and the reader b2 do not agree " ++
    "about the answer to O:p01:CONN:9. The reader b1: inference from u1 to u2, deductive. " ++
-   "The reader b2: explanation from the unit v1 to the unit v2. Differences: relation.")
+   "The reader b2: explanation from the unit v1 to the unit v2. Differences: relation. " ++
+   "Readers: b1, b2.")
 -- The finding of a live alternative rests on the reading of its reader alone.
 #guard (lines (ask "b1" "b2")).contains
   ("F-0005 DIFF-REF warn p02 [0, 1) \"This\": The reader b1 has a live alternative for the " ++
    "answer to O:p02:REF:0: the part of the text p01 [2, 8) \"that the mind is a machine\"; or " ++
-   "the chain m1 \"the mind\".")
+   "the chain m1 \"the mind\". Readers: b1.")
 #guard (((ask "b1" "b2").getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.map
     (fun item => (item.getObjVal? "readers").toOption.map (·.compress)) =
   [some "[\"b1\",\"b2\"]", some "[\"b1\",\"b2\"]", some "[\"b1\",\"b2\"]",

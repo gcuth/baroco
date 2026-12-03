@@ -178,11 +178,11 @@ def found (checked : StyleRun) : List (String × Option String × List String) :
 #guard (annotated [("s1", [1, 2])]).lines =
   ["Syntax: 2 findings.",
    "Style: 3 findings from 4 rules.",
-   "F-0001 SYN-LONG note p01 [0, 1) \"An\": Long.",
+   "F-0001 SYN-LONG note p01 [0, 1) \"An\": Long. Readers: s1.",
    "F-0002 STY-W02 error p01 [1, 2) \"ox\": Stock vocabulary (class stock).",
    "F-0003 STY-W02 error p01 [4, 5) \"ox\": Stock vocabulary (class stock).",
    "F-0004 STY-W02 error p01 [7, 8) \"ox\": Stock vocabulary (class stock).",
-   "F-0005 SYN-LONG note p02 [0, 1) \"Be\": Long.",
+   "F-0005 SYN-LONG note p02 [0, 1) \"Be\": Long. Readers: s1.",
    "Syntax in force: s1 for p01, p02.",
    "Run without the layer syntax: STY-W04.",
    "Run without the layer reading: STY-W04."]
@@ -240,9 +240,9 @@ def readBy (readings : List Read.Reading) : StyleRun :=
 #guard (readBy [reading "b1" [1, 2]]).lines =
   ["Style: 2 findings from 2 rules.",
    "F-0001 STY-S03 error p01 [0, 11) \"Who could doubt this one claim of the long text?\": " ++
-   "Question answered at once (a rhetorical question).",
+   "Question answered at once (a rhetorical question). Readers: b1.",
    "F-0002 STY-S03 error p02 [0, 7) \"Who would say no to it?\": " ++
-   "Question answered at once (a rhetorical question).",
+   "Question answered at once (a rhetorical question). Readers: b1.",
    "Run without the layer syntax: STY-S03.",
    "Run without the layer reading: STY-W04."]
 #guard ((readBy [reading "b1" [1, 2]]).ruleJson "test" Pack.styS03).compress =
@@ -266,6 +266,12 @@ def readBy (readings : List Read.Reading) : StyleRun :=
 -- Two fresh readers give the same finding: the record of each finding has the flag.
 #guard ((readBy [reading "b1" [1], reading "b2" [1, 2]]).entries.map (·.finding.flags)) =
   [["corroborated"], ["corroborated"], []]
+-- The lines of the two findings at the same words are different lines: each names its
+-- reader.
+#guard ((readBy [reading "b1" [1], reading "b2" [1, 2]]).lines.filter (·.startsWith "F-")).map
+    (fun line => (line.splitOn "Question answered at once (a rhetorical question).").getLast?) =
+  [some " Readers: b1. Flags: corroborated.", some " Readers: b2. Flags: corroborated.",
+   some " Readers: b2."]
 
 /-- A lexicon with one member that has a part of speech. -/
 def withTag : Lexicon := { classes := [("stock", [.tagged "leverage" "VERB"])] }
@@ -332,6 +338,26 @@ def waived : Log :=
                                      message := "Text." },
                         id := 7, status := .open, blame := .open, isNew := true } =
   "F-0007 SRC-NFC note: Text."
+
+/-- A finding of the log that rests on the layers of the readers `readers`, with the flags
+`flags` and the status `status`, as a line of text. -/
+def lineBy (readers flags : List String) (status : Status := .open) : String :=
+  findingLine [] { finding := { check := "STY-S03", severity := .error, place := none,
+                                message := "Text.", readers, flags },
+                   id := 2, status, blame := .open, isNew := false }
+
+-- The line of a finding names the readers on whose layers the finding rests, and its flags,
+-- so that each verdict names its reading. The status is last.
+#guard lineBy ["b1"] [] = "F-0002 STY-S03 error: Text. Readers: b1."
+#guard lineBy ["b1", "s1"] ["corroborated"] =
+  "F-0002 STY-S03 error: Text. Readers: b1, s1. Flags: corroborated."
+#guard lineBy [] ["analysis-dependent", "not-independent"] .waived =
+  "F-0002 STY-S03 error: Text. Flags: analysis-dependent, not-independent. [waived]"
+#guard lineBy [] [] = "F-0002 STY-S03 error: Text."
+-- The text of a finding with no id does not name them: a subcommand that rejects the layer
+-- of a reader gives the errors of this one layer.
+#guard findingText [] { check := "READ-WF-ID", severity := .error, place := none,
+                        message := "Text.", readers := ["b1"] } = "READ-WF-ID error: Text."
 
 /-- A finding about the first `count` words of a paragraph of 14 words, as a line of text. -/
 def lineOf (count : Nat) : String :=

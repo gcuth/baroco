@@ -105,5 +105,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Comparison of the reading of a1 and the same reading.\nAgreement: REF 3 of 3, CONN 2 of 2, ATTR 2 of 2, QUEST 1 of 1, UNIT 5 of 5, THESIS 1 of 1.\nContested: 1 finding.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"."
+  "text": "Comparison of the reading of a1 and the same reading.\nAgreement: REF 3 of 3, CONN 2 of 2, ATTR 2 of 2, QUEST 1 of 1, UNIT 5 of 5, THESIS 1 of 1.\nContested: 1 finding.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Readers: a1. Flags: not-independent."
 }

@@ -47,10 +47,11 @@ A blind reading is the work of a new agent that has only the handle of the docum
 
 A finding names its check, for example `STY-W02`, and has a severity: `error`, `warn` or `note`. It points at a span of words in one paragraph: `p01 [3, 4)` is word 3 of paragraph `p01`, and `[3, 6)` is the words 3, 4 and 5. The server cuts the quoted words of a finding from the source. The quoted words have the markup between the words, and no HTML comment.
 
-A line of a result is one finding: its id, its check, its severity, its place, the quoted words, and the message. For example:
+A line of a result is one finding: its id, its check, its severity, its place, the quoted words, and the message. A finding that rests on the annotation or on the reading of a reader names the reader, and a finding with a flag names the flag. For example:
 
 ```
 F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).
+F-0007 STY-S03 error p02 [21, 25) "Is that so?": Question answered at once (a rhetorical question). Readers: b1. Flags: corroborated.
 ```
 
 A quote of more than 12 words shows its first 6 words and its last 3 words, with `...` between them. The structured content and the report have every word.

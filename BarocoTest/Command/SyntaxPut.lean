@@ -129,7 +129,7 @@ def warned (log : List Json := []) : Json := put "p01" "s1" (first "_") log
 #guard (lines (warned)).take 3 =
   ["Accepted the annotation of p01 by the reader s1: 2 sentences, 6 rows.", "Syntax: 1 finding.",
    "F-0001 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature " ++
-   "VerbForm. The values of this feature are Fin, Inf, Part and Ger."]
+   "VerbForm. The values of this feature are Fin, Inf, Part and Ger. Readers: s1."]
 #guard (field (warned) "annotation").isSome
 
 -- The same annotation again: the finding keeps its id, and the log gets no record.
@@ -146,7 +146,7 @@ def waived : Json :=
 #guard ((lines (warned (items (warned) "append" ++ [waived]))).drop 1).take 2 =
   ["Syntax: 1 finding; 0 open.",
    "F-0001 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature " ++
-   "VerbForm. The values of this feature are Fin, Inf, Part and Ger. [waived]"]
+   "VerbForm. The values of this feature are Fin, Inf, Part and Ger. Readers: s1. [waived]"]
 
 -- A new finding gets the next id of the log.
 #guard found (warned [Json.mkObj [("id", "F-0007"), ("key", "0123456789abcdef")]]) =

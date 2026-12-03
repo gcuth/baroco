@@ -1542,6 +1542,15 @@ async def test_style_rules_read_the_reading_of_each_reader(tmp_path: Path) -> No
     warning = ids["alone"][0]
     assert warning not in ids["author"]
     assert ids["both"][:2] == [warning, banned["id"]]
+    # The text of a result names the reader and the flag of a finding that rests on a reading.
+    (text,) = both.content
+    assert isinstance(text, TextContent)
+    lines = [line for line in text.text.splitlines() if re.match(r"F-\d+ STY-(S03|T05) ", line)]
+    assert [line.rsplit(").", 1)[1] for line in lines] == [
+        "",
+        " Readers: a1. Flags: not-independent.",
+        " Readers: b1.",
+    ]
     # The layer is present for each paragraph with a word, so the rules ran with it.
     states = {rule["id"]: rule.get("without", []) for rule in both.structured_content["rules"]}
     assert (states["STY-S03"], states["STY-T05"]) == (["syntax"], [])

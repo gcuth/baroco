@@ -105,5 +105,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Comparison of the readings of a1 and b1.\nAgreement: UNIT 1 of 1.\nUnits with no aligned unit: 2 of a1, 0 of b1.\nContested: 1 finding.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"."
+  "text": "Comparison of the readings of a1 and b1.\nAgreement: UNIT 1 of 1.\nUnits with no aligned unit: 2 of a1, 0 of b1.\nContested: 1 finding.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Readers: a1. Flags: not-independent."
 }

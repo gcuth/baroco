@@ -136,7 +136,8 @@ finding. -/
 def findingLimit : Nat := 30
 
 /-- The text of a finding for a line: its check, its severity, its place with the quoted
-words, and its message. A long quote has its short form. -/
+words, and its message. A long quote has its short form. The text does not name the readers
+of the finding. -/
 def findingText (blocks : List Block) (finding : Finding) : String :=
   let place := match finding.place with
     | some place =>
@@ -145,11 +146,11 @@ def findingText (blocks : List Block) (finding : Finding) : String :=
     | none => ""
   s!"{finding.check} {finding.severity}{place}: {finding.message}"
 
-/-- One line of text for a finding of the log: its id, the text of the finding, and its
-status if a decision was made. -/
+/-- One line of text for a finding of the log: its id, the text of the finding, its readers
+and its flags if it has them, and its status if a decision was made. -/
 def findingLine (blocks : List Block) (entry : Entry) : String :=
   let decided := if entry.status == .open then "" else s!" [{entry.status}]"
-  s!"{findingId entry.id} {findingText blocks entry.finding}{decided}"
+  s!"{findingId entry.id} {findingText blocks entry.finding}{entry.finding.provenance}{decided}"
 
 /-- The record of a decision. -/
 def encodeDisposition (decision : Disposition) : Json :=

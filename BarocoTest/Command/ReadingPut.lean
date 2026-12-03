@@ -265,7 +265,7 @@ def unknown (log : List Json := []) : Json :=
 #guard (lines (unknown)).drop ((lines (unknown)).length - 2) =
   ["Reading: 1 finding.",
    "F-0001 OBL-UNKNOWN warn p01 [3, 4) \"a\": The answer to O:p01:REF:3 is an answer to no " ++
-   "obligation: the document has no obligation with this id."]
+   "obligation: the document has no obligation with this id. Readers: b1."]
 -- The same call with the log: the finding keeps its id, and the log gets no record.
 #guard field (unknown (items (unknown) "append")) "append" = some "[]"
 

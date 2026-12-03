@@ -3096,15 +3096,26 @@ def finding_text(item: Json, places: Mapping[str, tuple[Json, str]]) -> str:
     return f"{item['check']} {item['severity']}{place}: {item['message']}"
 
 
+def provenance(item: Json) -> str:
+    """Return the readers and the flags of a finding, as text after its message.
+
+    A finding with no reader has no text for the readers, and a finding with
+    no flag has no text for the flags.
+    """
+    readers = f" Readers: {', '.join(item['readers'])}." if item["readers"] else ""
+    flags = f" Flags: {', '.join(item['flags'])}." if item["flags"] else ""
+    return readers + flags
+
+
 def finding_lines(found: Sequence[Json], places: Mapping[str, tuple[Json, str]]) -> list[str]:
     """Return the lines of text for some findings of the log.
 
-    A line has the id of the finding, its text, and its status if a decision
-    was made. The lines are those of the first 30 findings, and a line that
-    counts the rest.
+    A line has the id of the finding, its text, its readers and its flags if
+    it has them, and its status if a decision was made. The lines are those of
+    the first 30 findings, and a line that counts the rest.
     """
     lines = [
-        f"{item['id']} {finding_text(item, places)}"
+        f"{item['id']} {finding_text(item, places)}{provenance(item)}"
         + ("" if item["status"] == "open" else f" [{item['status']}]")
         for item in found[:FINDING_LIMIT]
     ]
@@ -4241,9 +4252,8 @@ def report_item(item: Json) -> str:
         place = f', words [{start}, {stop}) "{item["quote"]}"'
     decided = "" if item["status"] == "open" else f" Status: {item['status']}."
     head = f"- {item['id']} {item['check']} {item['severity']}{place}"
-    readers = f" Readers: {', '.join(item['readers'])}." if item["readers"] else ""
-    flags = f" Flags: {', '.join(item['flags'])}." if item["flags"] else ""
-    return f"{head}. {item['message']}{readers}{flags} Repair: {' '.join(item['repairs'])}{decided}"
+    repairs = f" Repair: {' '.join(item['repairs'])}"
+    return f"{head}. {item['message']}{provenance(item)}{repairs}{decided}"
 
 
 def left_out(waiver: Json, records: list[Json], lexicon: Json, sources: Sequence[Json] = ()) -> int:

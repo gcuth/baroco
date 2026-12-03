@@ -236,5 +236,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Accepted the reading of the reader b1: 1 chain, 4 units, 5 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.\nReading: 1 finding.\nF-0001 OBL-UNKNOWN warn p01 [3, 4) \"a\": The answer to O:p01:REF:3 is an answer to no obligation: the document has no obligation with this id."
+  "text": "Accepted the reading of the reader b1: 1 chain, 4 units, 5 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.\nReading: 1 finding.\nF-0001 OBL-UNKNOWN warn p01 [3, 4) \"a\": The answer to O:p01:REF:3 is an answer to no obligation: the document has no obligation with this id. Readers: b1."
 }

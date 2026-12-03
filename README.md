@@ -92,6 +92,15 @@ A subcommand reads one JSON request from standard input and writes one JSON resp
 
 Each response has the field `text`: text for a reader. The other fields hold the same data in structured form.
 
+A line of the text for a finding has the id of the finding, its check, its severity, its place with the quoted words, and its message. The line names the readers on whose layers the finding rests, and the flags of the finding. It ends with the status, if a decision was made:
+
+```
+F-0002 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock). [waived]
+F-0003 STY-S03 error p02 [21, 25) "Is that so?": Question answered at once (a rhetorical question). Readers: b1. Flags: corroborated.
+```
+
+A subcommand that rejects the layer of a reader gives the errors of this one layer: such a line has no id, and it does not name the reader.
+
 ```sh
 echo '{"schema": "baroco/0.1"}' | baroco guide                      # the topics and the first call
 echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage text
@@ -697,7 +706,7 @@ A finding of a sheet rests on the layer of no reader: the sheet is the word of t
 Comparison of the intent sheet and the reading of b1.
 Agreement: REF 1 of 2, UNIT 2 of 2, THESIS 0 of 1.
 Contested: 2 findings.
-F-0001 DIFF-REF warn p02 [3, 4) "this": The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:3. The intent sheet: p01 [3, 8) "the mind is a machine". The reader b1: the part of the text p01 [9, 20) "On Smith's account, it follows that thought is computation". Differences: referent.
+F-0001 DIFF-REF warn p02 [3, 4) "this": The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:3. The intent sheet: p01 [3, 8) "the mind is a machine". The reader b1: the part of the text p01 [9, 20) "On Smith's account, it follows that thought is computation". Differences: referent. Readers: b1.
 ```
 
 A finding of a reading or of a comparison has a flag for the independence of the readers on whose readings it rests:
