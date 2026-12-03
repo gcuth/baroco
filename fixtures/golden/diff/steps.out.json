@@ -1,0 +1,310 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [
+    {
+      "kind": "REF",
+      "compared": 1,
+      "agreed": 1
+    },
+    {
+      "kind": "CONN",
+      "compared": 3,
+      "agreed": 3
+    },
+    {
+      "kind": "ATTR",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "QUEST",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "SCOPE",
+      "compared": 4,
+      "agreed": 4
+    },
+    {
+      "kind": "MODAL",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "UNIT",
+      "compared": 4,
+      "agreed": 4
+    },
+    {
+      "kind": "STEP",
+      "compared": 2,
+      "agreed": 0
+    },
+    {
+      "kind": "THESIS",
+      "compared": 1,
+      "agreed": 1
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "ee735ea36957166e",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0).",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"Every\" (0), \"a\" (3)",
+        "alternatives": [
+          "the order \"a\" (3), \"Every\" (0)"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6788b088d784c6df",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The reader b2 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0).",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"Every\" (0), \"a\" (3)",
+        "alternatives": [
+          "the order \"a\" (3), \"Every\" (0)"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "1b5064390eb6d2ca",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s1 and t1",
+        "a": "the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "1575944fdfb6e7e7",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s2 and t2",
+        "a": "the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\"",
+        "b": "the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "ee735ea36957166e",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0).",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"Every\" (0), \"a\" (3)",
+        "alternatives": [
+          "the order \"a\" (3), \"Every\" (0)"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6788b088d784c6df",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The reader b2 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0).",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"Every\" (0), \"a\" (3)",
+        "alternatives": [
+          "the order \"a\" (3), \"Every\" (0)"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [
+        "corroborated"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "1b5064390eb6d2ca",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s1 and t1",
+        "a": "the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "1575944fdfb6e7e7",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s2 and t2",
+        "a": "the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\"",
+        "b": "the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: REF 1 of 1, CONN 3 of 3, SCOPE 4 of 4, UNIT 4 of 4, STEP 0 of 2, THESIS 1 of 1.\nContested: 4 findings.\nF-0001 DIFF-SCOPE warn p01 [0, 6) \"Every event has a cause.\": The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0). Readers: b1. Flags: corroborated.\nF-0002 DIFF-SCOPE warn p01 [0, 6) \"Every event has a cause.\": The reader b2 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0). Readers: b2. Flags: corroborated.\nF-0003 DIFF-STEP warn p01 [7, 14) \"there is something that caused every event\": The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises. Readers: b1, b2.\nF-0004 DIFF-STEP warn p01 [28, 33) \"something existed before anything else\": The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises. Readers: b1, b2."
+}

@@ -359,7 +359,10 @@ A sheet with an error is not stored: an id that names two claims or two opponent
 | `SCOPE` | the two answers give the same order of the same items |
 | `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
+| `STEP` | the conclusions of the two steps are at aligned units, and the two sets of premises are equal in the same way: each premise of a step is at a unit that aligns with a unit of a premise of the other step |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
+
+Two steps of two readers are compared if their conclusions are at aligned units: give each unit the propositions that it expresses, in `props`. A premise that no unit expresses is not in the text, so it aligns with nothing.
 
 An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`, with what each side says. An answer of a reader with a live alternative is a finding of the same check: it rests on the reading of this reader alone. `report` gives the findings of each comparison of the version: the intent sheet with each reading, and each two readings. Its section "Comparisons" has the agreement of each of them.
 

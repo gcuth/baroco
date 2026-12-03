@@ -778,6 +778,11 @@
             "agreed": 1
           },
           {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
             "kind": "THESIS",
             "compared": 1,
             "agreed": 1

@@ -122,7 +122,7 @@ def both : Comparison := compareReadings blocks obligations first second
 -- The agreement for each kind: the items, and those in which the sides agree.
 #guard both.rates =
   [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 4, 3),
-   ("THESIS", 1, 0)]
+   ("STEP", 0, 0), ("THESIS", 1, 0)]
 #guard both.contested.map (·.topic) =
   ["the answer to O:p01:CONN:9", "the answer to O:p01:REF:10", "the answer to O:p02:QUEST:5",
    "the units u1 and v1", "the thesis"]
@@ -185,7 +185,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard (withFirst.firstOnly, withFirst.secondOnly) = (1, 0)
 #guard withFirst.rates =
   [("REF", 2, 1), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 2, 0),
-   ("THESIS", 1, 1)]
+   ("STEP", 0, 0), ("THESIS", 1, 1)]
 
 -- The second reader takes the first sentence as a claim of the author, and the word `it` as
 -- Smith. Its thesis is another sentence.
@@ -225,7 +225,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard outline (compareSheet blocks obligations sheet
     { reader := reader "b3", units := [unit "w1" 9 12] }) = []
 #guard outline (compareSheet blocks obligations {} second) = []
-#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", "UNIT", "THESIS"]
+#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", "UNIT", "STEP", "THESIS"]
 
 /-! ## The findings of a comparison -/
 
@@ -300,7 +300,7 @@ def found (findings : List Report.Finding) :
 #guard (both.ofKinds ["REF", "THESIS"]).items.map (·.kind) = ["REF", "REF", "REF", "THESIS"]
 #guard (both.ofKinds ["REF", "THESIS"]).rates =
   [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 0, 0),
-   ("THESIS", 1, 0)]
+   ("STEP", 0, 0), ("THESIS", 1, 0)]
 
 /-! ## An order of scope -/
 
@@ -331,6 +331,49 @@ def ordering (id : String) (answer : Answer) : Reading :=
   [("DIFF-SCOPE",
     "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order " ++
     "\"argues\" (1), \"a\" (6); or the order \"a\" (6), \"argues\" (1).")]
+
+/-! ## The steps of two readings -/
+
+/-- A reading of the first paragraph with a map of one step: the units `first` and `second`
+express its premise and its conclusion, and `more` are premises that no unit expresses. -/
+def stepped (id : String) (first second : TextUnit) (more : List String) : Reading :=
+  { reader := reader id
+    units := [{ first with props := ["P"] }, { second with props := ["C"] }]
+    map := { props := [{ id := "P", gloss := "The mind is a machine." },
+                       { id := "C", gloss := "The mind thinks." }] ++
+                      more.map fun name => { id := name, gloss := "A machine thinks." }
+             steps := [{ id := "s1", prems := "P" :: more, concl := "C", mode := .deductive
+                         marker := none, ctx := .root }] } }
+
+/-- The comparison of two readers who see the same step, and the comparison with a reader
+who sees one premise more. -/
+def stepItems (more : List String) : List (String × Option (Nat × Nat × Nat) × String × List String) :=
+  ((compareReadings blocks [] (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) [])
+    (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) more)).items.filter (·.kind == "STEP")).map
+    fun item =>
+      (item.kind, item.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)),
+       item.topic, item.differ)
+
+-- Two steps whose conclusions are at aligned units are an item, at the words of the
+-- conclusion. The steps agree if their premises are at aligned units too.
+#guard stepItems [] = [("STEP", some (1, 9, 12), "the steps s1 and s1", [])]
+#guard stepItems ["E"] = [("STEP", some (1, 9, 12), "the steps s1 and s1", ["premises"])]
+-- The text of a step has the gloss of each of its propositions.
+#guard stepSummary (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) ["E"])
+    { id := "s1", prems := ["P", "E"], concl := "C", mode := .deductive, marker := none, ctx := .root } =
+  "the step s1 from P \"The mind is a machine.\", E \"A machine thinks.\" to C \"The mind thinks.\""
+#guard stepSummary (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) [])
+    { id := "s2", prems := [], concl := "X", mode := .deductive, marker := none, ctx := .root } =
+  "the step s2 from no premise to X"
+-- Steps that do not agree are a finding of the check `DIFF-STEP`.
+#guard (found (compareReadings blocks [] (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) [])
+    (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) ["E"])).findings).map
+    (fun item => (item.1, item.2.1, item.2.2.1)) =
+  [("DIFF-STEP", some (1, 9, 12), ["b1", "b2"])]
+-- The rate of the steps is the number of pairs, and of those that agree.
+#guard ((compareReadings blocks [] (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) [])
+    (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) ["E"])).rates.filter (·.1 == "STEP")) =
+  [("STEP", 1, 0)]
 
 /-! ## A denial -/
 
@@ -416,7 +459,8 @@ def sides (intent : Option Intent) (readings : List Reading) : List (String × S
 /-! ## The kernel evaluates a comparison -/
 
 example : both.rates = [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0),
-    ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
+    ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 4, 3), ("STEP", 0, 0), ("THESIS", 1, 0)] := by
+  decide +kernel
 example : (withFirst.contested.map (·.topic)).length = 3 := by decide +kernel
 example : both.findings.map (·.check) =
     ["DIFF-CONN", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by decide +kernel

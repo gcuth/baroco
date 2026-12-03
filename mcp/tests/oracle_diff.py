@@ -28,7 +28,7 @@ SHEET = "intent"
 """The name of the intent sheet as a side of a comparison."""
 RULED = ("REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL")
 """The kinds of obligation with a rule of agreement for their answers."""
-ITEM_KINDS = (*RULED, "UNIT", "THESIS")
+ITEM_KINDS = (*RULED, "UNIT", "STEP", "THESIS")
 """The kinds of items with a rate of agreement, in the order of a result."""
 KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM")
 """The kinds of items that a request can name."""
@@ -357,6 +357,95 @@ def unit_pairs(first: Json, second: Json) -> tuple[list[tuple[Json, Json]], int,
     return pairs, alone[0], alone[1]
 
 
+def expressing(source: Json, prop: str) -> list[Json]:
+    """Return the units of a reading that express a proposition."""
+    return [unit for unit in source["units"] if prop in unit.get("props", [])]
+
+
+def props_align(sources: tuple[Json, Json], mine: str, theirs: str) -> bool:
+    """Say whether a proposition of a first reading aligns with one of a second reading.
+
+    They align if a unit that expresses the one aligns with a unit that
+    expresses the other. A proposition that no unit expresses aligns with
+    nothing.
+    """
+    return any(
+        aligns(reading.place_of(unit), reading.place_of(other))
+        for unit in expressing(sources[0], mine)
+        for other in expressing(sources[1], theirs)
+    )
+
+
+def premises_agree(sources: tuple[Json, Json], mine: Json, theirs: Json) -> bool:
+    """Say whether the sets of premises of two steps of two readings are equal.
+
+    Each premise of a step has a premise of the other step that aligns with
+    it.
+    """
+    return all(
+        any(props_align(sources, prem, other) for other in theirs["prems"])
+        for prem in mine["prems"]
+    ) and all(
+        any(props_align(sources, prem, other) for prem in mine["prems"])
+        for other in theirs["prems"]
+    )
+
+
+def step_pairs(first: Json, second: Json) -> list[tuple[Json, Json]]:
+    """Return the pairs of steps of two readings whose conclusions align.
+
+    The partner of a step is, of the steps of the other reading whose
+    conclusion aligns with its conclusion, the first one with the same
+    premises, or the first one. The pairs of the steps of the first reading
+    come first.
+    """
+    sources = (first, second)
+    mine: list[Json] = reading.map_of(first)["steps"]
+    theirs: list[Json] = reading.map_of(second)["steps"]
+    pairs: list[tuple[Json, Json]] = []
+    for step in mine:
+        found = [item for item in theirs if props_align(sources, step["concl"], item["concl"])]
+        same = [item for item in found if premises_agree(sources, step, item)]
+        if found:
+            pairs.append((step, (same or found)[0]))
+    for step in theirs:
+        found = [item for item in mine if props_align(sources, item["concl"], step["concl"])]
+        same = [item for item in found if premises_agree(sources, item, step)]
+        if found and ((same or found)[0], step) not in pairs:
+            pairs.append(((same or found)[0], step))
+    return pairs
+
+
+def step_summary(source: Json, step: Json) -> str:
+    """Return a step as text, with the gloss of each of its propositions."""
+    props: dict[str, Json] = reading.map_of(source)["props"]
+
+    def named(name: str) -> str:
+        return f'{name} "{props[name]["gloss"]}"' if name in props else name
+
+    prems = ", ".join(named(name) for name in step["prems"]) or "no premise"
+    return f"the step {step['id']} from {prems} to {named(step['concl'])}"
+
+
+def step_item(first: Json, second: Json, pair: tuple[Json, Json]) -> Json:
+    """Return the item about two steps of two readings whose conclusions align.
+
+    The item is at the words of the first unit of the first reading that
+    expresses the conclusion and aligns with a unit of the conclusion of the
+    second reading.
+    """
+    one, other = pair
+    theirs = [reading.place_of(unit) for unit in expressing(second, other["concl"])]
+    place = next(
+        reading.place_of(unit)
+        for unit in expressing(first, one["concl"])
+        if any(aligns(reading.place_of(unit), found) for found in theirs)
+    )
+    differ = [] if premises_agree((first, second), one, other) else ["premises"]
+    said = (step_summary(first, one), step_summary(second, other))
+    return item_of("STEP", place, f"the steps {one['id']} and {other['id']}", said, differ)
+
+
 def thesis_of(source: Json) -> Place | str | None:
     """Return what a reading says about the thesis.
 
@@ -409,6 +498,7 @@ def compare_readings(
         said = (unit_summary(place_text, one), unit_summary(place_text, other))
         topic = f"the units {one['id']} and {other['id']}"
         items.append(item_of("UNIT", reading.place_of(one), topic, said, differ))
+    items += [step_item(first, second, pair) for pair in step_pairs(first, second)]
     theses = (thesis_of(first), thesis_of(second))
     if not isinstance(theses[0], str) and not isinstance(theses[1], str):
         items.append(thesis_item(place_text, theses[0], theses[1]))

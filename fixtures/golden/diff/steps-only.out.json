@@ -1,0 +1,146 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [
+    {
+      "kind": "STEP",
+      "compared": 2,
+      "agreed": 0
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "1b5064390eb6d2ca",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s1 and t1",
+        "a": "the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "1575944fdfb6e7e7",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s2 and t2",
+        "a": "the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\"",
+        "b": "the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "1b5064390eb6d2ca",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s1 and t1",
+        "a": "the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "1575944fdfb6e7e7",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises.",
+      "evidence": {
+        "about": "the steps s2 and t2",
+        "a": "the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\"",
+        "b": "the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: STEP 0 of 2.\nContested: 2 findings.\nF-0001 DIFF-STEP warn p01 [7, 14) \"there is something that caused every event\": The reader b1 and the reader b2 do not agree about the steps s1 and t1. The reader b1: the step s1 from P1 \"Each event has some cause.\" to C1 \"One thing caused each event.\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises. Readers: b1, b2.\nF-0002 DIFF-STEP warn p01 [28, 33) \"something existed before anything else\": The reader b1 and the reader b2 do not agree about the steps s2 and t2. The reader b1: the step s2 from C1 \"One thing caused each event.\", P2 \"The thing that caused each event was before each other thing.\" to C2 \"One thing was before each other thing.\". The reader b2: the step t2 from B \"Something caused each event.\" to D \"Something was before each other thing.\". Differences: premises. Readers: b1, b2."
+}

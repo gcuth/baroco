@@ -1264,6 +1264,11 @@
             "agreed": 4
           },
           {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
             "kind": "THESIS",
             "compared": 1,
             "agreed": 0
@@ -1314,6 +1319,11 @@
             "agreed": 4
           },
           {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
             "kind": "THESIS",
             "compared": 1,
             "agreed": 0
@@ -1362,6 +1372,11 @@
             "kind": "UNIT",
             "compared": 5,
             "agreed": 5
+          },
+          {
+            "kind": "STEP",
+            "compared": 0,
+            "agreed": 0
           },
           {
             "kind": "THESIS",

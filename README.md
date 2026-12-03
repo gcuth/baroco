@@ -795,12 +795,14 @@ A finding of a sheet rests on the layer of no reader: the sheet is the word of t
 | `SCOPE` | the two answers give the same order of the same items |
 | `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
+| `STEP` | the conclusions of the two steps are at aligned units, and the two sets of premises are equal in the same way: each premise of a step is at a unit that aligns with a unit of a premise of the other step |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
 
 - A reason for no answer agrees with the same reason, and not with an answer. The kinds `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC` and `TERM` have no rule: their answers are not compared. The domain of a quantifier is in the words of each reader.
 - An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`: a warning with what each side says. It rests on the readings of the two sides, and it has its id and its decision from the findings log.
 - An answer with a live alternative is a finding of the check `DIFF-<KIND>` too: the reader says that a careful reader could take the words in a second way. This finding rests on the reading of its reader alone, so it does not change when another reader reads the text. `diff` gives the findings of the live alternatives of its two readers with the findings of the comparison, in text order.
 - Two readers can cut a sentence into units in different ways. A unit with no aligned unit is counted, and it is no finding.
+- A unit names the propositions that it expresses, so a step of a map has its conclusion and its premises at the words of units. Two steps of two readers are a pair if their conclusions are at aligned units. The partner of a step is the first such step of the other reader with the same premises, or the first such step. A premise that no unit expresses is not in the text, so it aligns with nothing: a reader who adds such a premise does not agree with a reader who does not. A step with no partner is no item of the comparison.
 - The intent sheet and a reading: the words of the thesis of the sheet and the thesis unit of the reader; the words of a referent of the sheet and the answer of the reader; a claim with a place and the aligned unit of the reader; and the paragraphs of an opponent. The author holds each claim of the sheet, so the unit is no supposition, no question and no quotation, a reported view has the endorsement `yes`, and another unit has the holder `author`. In a paragraph of an opponent, one unit of the reader at least has another holder than the author. The support of a claim and the terms of a sheet are not compared in this build.
 - A finding of the comparison with the sheet rests on the reading of the reader only: the sheet is the word of the author.
 

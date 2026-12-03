@@ -1,0 +1,25 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [
+    {
+      "kind": "UNIT",
+      "compared": 4,
+      "agreed": 4
+    },
+    {
+      "kind": "STEP",
+      "compared": 2,
+      "agreed": 2
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: UNIT 4 of 4, STEP 2 of 2.\nContested: 0 findings."
+}

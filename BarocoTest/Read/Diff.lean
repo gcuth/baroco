@@ -289,6 +289,57 @@ def unitDiff (first second : Reading) :
   ([("u1", "v1", []), ("u2", "v1", [])], [], [])
 #guard unitDiff { reader := reader "b1" } secondUnits = ([], [], [])
 
+/-! ## The steps of two readings -/
+
+/-- A step that the text does not signal. -/
+def step (id : String) (prems : List String) (concl : String) : Arg.Step :=
+  { id, prems, concl, mode := .deductive, marker := none, ctx := .root }
+
+/-- The first reader with a map. Each of its first three units expresses a proposition, and
+no unit expresses the proposition `AX`. Two steps have the conclusion `A2`. -/
+def firstSteps : Reading :=
+  { firstUnits with
+    units := [{ unit "u1" 0 6 with props := ["A1"] }, { unit "u2" 6 14 with props := ["A2"] },
+              { unit "u3" 14 20 with force := .suppose, props := ["A3"] }, unit "u4" 0 5 3]
+    map := { props := ["A1", "A2", "A3", "AX"].map fun id => { id, gloss := id }
+             steps := [step "s1" ["A1"] "A2", step "s2" ["A1", "A3"] "A2",
+                       step "s3" ["AX"] "A3"] } }
+
+/-- The second reader with a map: the unit `v3` aligns with the unit `u2` of the first
+reader, and the unit `v4` with the unit `u3`. -/
+def secondSteps : Reading :=
+  { secondUnits with
+    units := [{ unit "v1" 0 6 with props := ["B1"] }, unit "v2" 6 9,
+              { unit "v3" 9 14 with props := ["B2"] },
+              { unit "v4" 14 20 with force := .report, holder := .named "smith", props := ["B3"] },
+              unit "v5" 0 4 2]
+    map := { props := ["B1", "B2", "B3"].map fun id => { id, gloss := id }
+             steps := [step "t1" ["B1"] "B2", step "t2" ["B1"] "B3"] } }
+
+-- Two propositions of two readers align if a unit of the one aligns with a unit of the
+-- other. A proposition that no unit expresses aligns with nothing.
+#guard propsAlign firstSteps secondSteps "A1" "B1" && propsAlign firstSteps secondSteps "A2" "B2"
+#guard !propsAlign firstSteps secondSteps "A2" "B1" && !propsAlign firstSteps secondSteps "AX" "B1"
+#guard (firstSteps.expressing "A2").map (·.id) = ["u2"] && firstSteps.expressing "AX" = []
+-- The sets of premises of two steps are equal if each premise of a step aligns with a
+-- premise of the other step.
+#guard premisesAgree firstSteps secondSteps (step "s1" ["A1"] "A2") (step "t1" ["B1"] "B2")
+#guard !premisesAgree firstSteps secondSteps (step "s2" ["A1", "A3"] "A2") (step "t1" ["B1"] "B2")
+#guard !premisesAgree firstSteps secondSteps (step "s1" ["A1"] "A2") (step "t" ["B1", "B3"] "B2")
+#guard !premisesAgree firstSteps secondSteps (step "s3" ["AX"] "A3") (step "t2" ["B1"] "B3")
+#guard premisesAgree firstSteps secondSteps (step "s" [] "A2") (step "t" [] "B2")
+-- Each step is in a pair with its partner: of the steps of the other reader whose conclusion
+-- aligns with its conclusion, the first one with the same premises, or the first one.
+#guard (compareSteps firstSteps secondSteps).map (fun pair => (pair.first.id, pair.second.id)) =
+  [("s1", "t1"), ("s2", "t1"), ("s3", "t2")]
+#guard (compareSteps secondSteps firstSteps).map (fun pair => (pair.first.id, pair.second.id)) =
+  [("t1", "s1"), ("t2", "s3"), ("t1", "s2")]
+-- A step whose conclusion aligns with no conclusion of the other reader is in no pair, and a
+-- reading with no map has no step.
+#guard (compareSteps { firstSteps with map := { firstSteps.map with steps := [step "s4" ["A2"] "A1"] } }
+    secondSteps).map (fun pair => (pair.first.id, pair.second.id)) = []
+#guard compareSteps firstUnits secondSteps = [] && compareSteps firstSteps secondUnits = []
+
 /-! ## The thesis of two readings -/
 
 /-- A reading with the units of the first reader and a gist with a thesis. -/

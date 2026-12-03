@@ -7869,6 +7869,49 @@ def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
     mapped_readings: Json = {
         "a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING | {"map": UPTAKE_MAP})["reading"]
     }
+    # The readings of the worked example by two readers, each with a map. For the reader `b2`,
+    # the last step has one premise only, and the first step has a premise more that no unit
+    # expresses: its ids of propositions and of steps are not those of the reader `b1`.
+    second_map: Json = {
+        "props": {
+            "A": {"gloss": "Each event has a cause."},
+            "B": {"gloss": "Something caused each event."},
+            "D": {"gloss": "Something was before each other thing."},
+            "X": {"gloss": "The causes of the events are one thing."},
+        },
+        "steps": [
+            {"id": "t1", "prems": ["A", "X"], "concl": "B", "mode": "defeasible"}
+            | {"marker": "O:p01:CONN:6", "ctx": "root"},
+            {"id": "t2", "prems": ["B"], "concl": "D", "mode": "deductive"}
+            | {"marker": "O:p01:CONN:27", "ctx": "root"},
+        ],
+        "thesis": "D",
+    }
+    second_units = [
+        unit | {"props": [prop]}
+        for unit, prop in zip(WORKED_UNITS, ["A", "B", "C", "D"], strict=True)
+    ]
+    step_readings: Json = {
+        "b1": with_map["reading"],
+        "b2": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "reader": B1 | {"id": "b2"},
+                "units": second_units,
+                "map": second_map | {"props": second_map["props"] | {"C": {"gloss": "x"}}},
+            },
+        )["reading"],
+    }
+    same_steps: Json = step_readings | {
+        "b2": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {"reader": B1 | {"id": "b2"}, "units": WORKED_MAP_UNITS, "map": WORKED_MAP},
+        )["reading"]
+    }
     no_step_readings: Json = {
         "a1": reading_put(
             UPTAKE_DRAFT,
@@ -8056,6 +8099,24 @@ def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
                 STARTING,
                 readings=mapped_readings,
             ),
+        ),
+        ("diff", "steps"): (
+            diff_request(WORKED_DRAFT, STARTING, step_readings, "b1", "b2"),
+            diff(WORKED_DRAFT, STARTING, step_readings, ("b1", "b2")),
+        ),
+        ("diff", "steps-only"): (
+            diff_request(WORKED_DRAFT, STARTING, step_readings, "b2", "b1", kinds=["STEP"]),
+            diff(WORKED_DRAFT, STARTING, step_readings, ("b2", "b1"), kinds=["STEP"]),
+        ),
+        ("diff", "steps-that-agree"): (
+            diff_request(WORKED_DRAFT, STARTING, same_steps, "b1", "b2", kinds=["STEP", "UNIT"]),
+            diff(WORKED_DRAFT, STARTING, same_steps, ("b1", "b2"), kinds=["STEP", "UNIT"]),
+        ),
+        ("report", "steps-of-two-readers"): (
+            obligations_request(
+                WORKED_DRAFT, STARTING, doc=WORKED_HANDLE, format="markdown", readings=step_readings
+            ),
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "markdown", readings=step_readings),
         ),
         ("report", "inference-with-no-step"): (
             uptake_request(no_step_readings, format="markdown"),
@@ -10672,7 +10733,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
-                '"UNIT", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC" or "TERM".',
+                '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC" or "TERM".',
             ),
         ),
         ("diff", "no-second-side"): (

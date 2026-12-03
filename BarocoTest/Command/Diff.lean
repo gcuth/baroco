@@ -81,6 +81,7 @@ def rejection (response : Json) : Option (String × String) :=
         "{\"agreed\":0,\"compared\":0,\"kind\":\"SCOPE\"}," ++
         "{\"agreed\":0,\"compared\":0,\"kind\":\"MODAL\"}," ++
         "{\"agreed\":3,\"compared\":4,\"kind\":\"UNIT\"}," ++
+        "{\"agreed\":0,\"compared\":0,\"kind\":\"STEP\"}," ++
         "{\"agreed\":0,\"compared\":1,\"kind\":\"THESIS\"}]")
 #guard field (ask "b1" "b2") "unaligned" = some "{\"a\":0,\"b\":0}"
 -- The findings are in text order: the items in which the two readers differ, and the answer
@@ -196,8 +197,8 @@ def damaged : Json :=
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #["DEF"])]) =
   some ("bad-request",
         "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"SCOPE\", " ++
-        "\"MODAL\", \"UNIT\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\", \"QUANT\", " ++
-        "\"NEGC\" or \"TERM\".")
+        "\"MODAL\", \"UNIT\", \"STEP\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\", " ++
+        "\"QUANT\", \"NEGC\" or \"TERM\".")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #[])]) =
   some ("bad-request", "The field \"kinds\" must name one kind at least.")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #["REF", "REF"])]) =

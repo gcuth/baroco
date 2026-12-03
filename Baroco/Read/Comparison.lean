@@ -12,7 +12,8 @@ about it as text, and with the parts in which the two sides differ.
 
 The comparison of two readings has an item for each obligation that the two
 readers answer and that has a rule of agreement, for each pair of aligned
-units, and for the thesis (`Baroco/Read/Diff.lean` has the rules).
+units, for each pair of steps whose conclusions align, and for the thesis
+(`Baroco/Read/Diff.lean` has the rules).
 
 The comparison of the intent sheet with a reading shows where the text does
 not say to a reader what the author wants it to say:
@@ -54,6 +55,9 @@ open Baroco.Report
 /-- The name of the kind of the item about the thesis. -/
 def thesisKind : String := "THESIS"
 
+/-- The name of the kind of an item about two steps. -/
+def stepKind : String := "STEP"
+
 /-- One thing that the two sides of a comparison speak about. -/
 structure Item where
   /-- The kind of the item: the name of a kind of obligation, or `THESIS`. -/
@@ -79,7 +83,7 @@ structure Comparison where
   first : String
   /-- The name of the second side: the name of a reader. -/
   second : String
-  /-- The items, in the order of the kinds of things: answers, units, thesis. -/
+  /-- The items, in the order of the kinds of things: answers, units, steps, thesis. -/
   items : List Item
   /-- The number of units of the first side with no aligned unit of the second side: for
   the intent sheet, the claims with a place. -/
@@ -90,7 +94,7 @@ structure Comparison where
 
 /-- The kinds of the items of a comparison, in the order of a result. -/
 def itemKinds : List String :=
-  (Kind.all.filter hasRule).map (·.name) ++ [Kind.unit.name, thesisKind]
+  (Kind.all.filter hasRule).map (·.name) ++ [Kind.unit.name, stepKind, thesisKind]
 
 namespace Comparison
 
@@ -246,6 +250,14 @@ def TextUnit.summary (blocks : List Block) (unit : TextUnit) : String :=
    | some endorse => s!", the holder {unit.holder.name} and the endorsement {endorse.name}"
    | none => s!" and the holder {unit.holder.name}")
 
+/-- A step as text, with the gloss of each of its propositions: `the step s1 from P1 "..." to
+C1 "..."`. A proposition that the map does not have has its id only. -/
+def stepSummary (reading : Reading) (step : Arg.Step) : String :=
+  let named (id : String) : String :=
+    id ++ (((reading.map.prop? id).map fun prop => s!" \"{prop.gloss}\"").getD "")
+  let prems := if step.prems.isEmpty then "no premise" else ", ".intercalate (step.prems.map named)
+  s!"the step {step.id} from {prems} to {named step.concl}"
+
 /-- What a side says about the thesis, as text. -/
 private def thesisText (blocks : List Block) : Option Place → String
   | some place => placeText blocks place
@@ -302,6 +314,16 @@ def compareReadings (blocks : List Block) (obligations : List Obligation)
        first := pair.first.summary blocks
        second := pair.second.summary blocks
        differ := pair.differ } : Item)
+  let steps := (compareSteps first second).map fun pair =>
+    ({ kind := stepKind
+       place := ((first.expressing pair.first.concl).find? fun unit =>
+         (second.expressing pair.second.concl).any fun other => aligns unit.place other.place).map
+           (·.place)
+       topic := s!"the steps {pair.first.id} and {pair.second.id}"
+       first := stepSummary first pair.first
+       second := stepSummary second pair.second
+       differ := if premisesAgree first second pair.first pair.second then [] else ["premises"]
+       } : Item)
   let thesis := match first.thesisPlace, second.thesisPlace with
     | some one, some other =>
       [({ kind := thesisKind
@@ -312,7 +334,7 @@ def compareReadings (blocks : List Block) (obligations : List Obligation)
           differ := if thesisAgrees one other then [] else ["thesis"] } : Item)]
     | _, _ => []
   { first := first.reader.id, second := second.reader.id
-    items := answers ++ pairs ++ thesis
+    items := answers ++ pairs ++ steps ++ thesis
     firstOnly := units.firstOnly.length, secondOnly := units.secondOnly.length }
 
 /-! ## The intent sheet and a reading -/

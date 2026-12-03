@@ -39,6 +39,11 @@
       "agreed": 3
     },
     {
+      "kind": "STEP",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
       "kind": "THESIS",
       "compared": 0,
       "agreed": 0

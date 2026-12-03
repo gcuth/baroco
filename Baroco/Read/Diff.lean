@@ -39,6 +39,14 @@ The structure of two readings has rules too:
   comparison is for the paragraphs that the two readers read. Two readers can
   cut a sentence into units in different ways, so a unit with no aligned unit
   is counted, and it is no disagreement.
+* steps: a unit expresses a proposition, so a step of a reader has its
+  conclusion and its premises at the words of units. Two steps of two
+  readers are a pair if a unit of the conclusion of the one aligns with a
+  unit of the conclusion of the other. They agree if their sets of premises
+  are equal in the same way: each premise of a step has a unit that aligns
+  with a unit of a premise of the other step. A premise that no unit
+  expresses is not in the text, so it aligns with nothing. A step with no
+  such partner is no item of the comparison.
 * thesis: the two thesis units align, or the two readers can name no thesis.
 -/
 
@@ -312,6 +320,56 @@ def compareUnits (first second : Reading) : UnitDiff :=
   { pairs := fromFirst ++ fromSecond.filter (!fromFirst.contains ·)
     firstOnly := mine.filter fun unit => (bestAligned unit.place theirs).isNone
     secondOnly := theirs.filter fun unit => (bestAligned unit.place mine).isNone }
+
+/-! ## Steps -/
+
+/-- The units of a reading that express the proposition with the id `prop`. -/
+def Reading.expressing (reading : Reading) (prop : String) : List TextUnit :=
+  reading.units.filter (·.props.contains prop)
+
+/-- Do a proposition of a first reading and a proposition of a second reading align: does a
+unit that expresses the one align with a unit that expresses the other? A proposition that no
+unit expresses aligns with nothing. -/
+def propsAlign (first second : Reading) (mine theirs : String) : Bool :=
+  (first.expressing mine).any fun unit =>
+    (second.expressing theirs).any fun other => aligns unit.place other.place
+
+/-- Are the sets of premises of a step of a first reading and of a step of a second reading
+equal, by the units that express them: has each premise of a step a premise of the other
+step that aligns with it? -/
+def premisesAgree (first second : Reading) (mine theirs : Arg.Step) : Bool :=
+  mine.prems.all (fun prem => theirs.prems.any (propsAlign first second prem ·)) &&
+  theirs.prems.all (fun prem => mine.prems.any (propsAlign first second · prem))
+
+/-- Two steps of two readings whose conclusions align. -/
+structure StepPair where
+  /-- The step of the first reading. -/
+  first : Arg.Step
+  /-- The step of the second reading. -/
+  second : Arg.Step
+  deriving DecidableEq, Repr
+
+/-- The partner of a step among the steps `others` of the other reading: of the steps whose
+conclusion aligns with its conclusion (`sameConcl`), the first one with the same premises
+(`samePrems`), or the first one if no such step has the same premises. -/
+private def partner (sameConcl samePrems : Arg.Step → Bool) (others : List Arg.Step) :
+    Option Arg.Step :=
+  let candidates := others.filter sameConcl
+  candidates.find? samePrems <|> candidates.head?
+
+/-- The comparison of the steps of two readings: each step of a reading is in a pair with
+its partner among the steps of the other reading, if it has one. The pairs of the steps of
+the first reading come first. -/
+def compareSteps (first second : Reading) : List StepPair :=
+  let sameConcl (mine theirs : Arg.Step) : Bool :=
+    propsAlign first second mine.concl theirs.concl
+  let fromFirst : List StepPair := first.map.steps.filterMap fun step =>
+    (partner (sameConcl step) (premisesAgree first second step) second.map.steps).map
+      fun other => { first := step, second := other }
+  let fromSecond : List StepPair := second.map.steps.filterMap fun step =>
+    (partner (sameConcl · step) (premisesAgree first second · step) first.map.steps).map
+      fun other => { first := other, second := step }
+  fromFirst ++ fromSecond.filter (!fromFirst.contains ·)
 
 /-! ## The thesis -/
 
