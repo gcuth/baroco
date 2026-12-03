@@ -88,13 +88,30 @@ private def answeredFrom (para : ParaId) (previous : Sentence) : List Sentence �
       else []
     here ++ answeredFrom para sentence rest
 
+/-- The reason of the hit of a question that a reader takes as rhetorical. -/
+def rhetoricalQuestion : String := "a rhetorical question"
+
 /-- The hits of the question that is answered at once: a sentence that ends in a question
-mark, then a short sentence that is not a question, in one paragraph. -/
+mark, then a short sentence that is not a question, in one paragraph.
+
+In the view of a reader, a question that the reader takes as rhetorical is a hit too, at the
+words of the question: the answer of the reading to its obligation of the kind `QUEST` is
+`rhetorical`. A question with a hit on words has no second hit. -/
 def answered (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
-    match para.sentenceWords with
-    | [] => []
-    | first :: rest => answeredFrom para.block.id first rest
+    let sentences := para.sentenceWords
+    let onWords := match sentences with
+      | [] => []
+      | first :: rest => answeredFrom para.block.id first rest
+    let isRhetorical (sentence : Sentence) : Bool :=
+      match doc.answerTo ⟨para.block.id, .quest, sentence.span.start⟩ with
+      | some (.rhetorical _) => true
+      | _ => false
+    onWords ++ sentences.filterMap fun sentence =>
+      if sentence.asks && isRhetorical sentence &&
+          !onWords.any (·.span.start == sentence.span.start) then
+        some { para := para.block.id, span := sentence.span, why := rhetoricalQuestion }
+      else none
 
 /-! ## Sentences with the same first two words -/
 

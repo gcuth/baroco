@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:style_check.request",
   "title": "Request of style_check",
-  "description": "Run the style rules on a version of a document.",
+  "description": "Run the style rules on a version of a document. The rules read the syntax annotations and the readings of the version.",
   "type": "object",
   "required": [
     "schema",
@@ -47,6 +47,10 @@
     "syntax": {
       "$ref": "urn:baroco:schema:common#/$defs/syntax",
       "description": "The syntax annotations of the version."
+    },
+    "readings": {
+      "$ref": "urn:baroco:schema:common#/$defs/readings",
+      "description": "The readings of the version. A rule that a reading refines reads the document as each reader with a well-formed reading reads it. The MCP server reads the files `readings/<reader>/reading.json` of the version."
     }
   }
 }

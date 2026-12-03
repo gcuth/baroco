@@ -90,10 +90,10 @@ def styS02 : Rule :=
     countdown
 
 /-- `STY-S03`: question answered at once. On words, the rule finds a question before a short
-sentence. A reading adds the questions that a reader marks as rhetorical. -/
+sentence. A reading adds the questions that its reader takes as rhetorical. -/
 def styS03 : Rule :=
   onSentences { banned "STY-S03" "Question answered at once" "State the answer as a claim."
-                  answered with refines := [.reading] }
+                  answered with refines := [.reading], built := [.reading] }
 
 /-- `STY-S04`: repeated openings. -/
 def styS04 : Rule :=
@@ -166,10 +166,11 @@ def styT04 : Rule :=
   banned "STY-T04" "Invitation to imagine" "State the case as a supposition." (lexical "imagine")
 
 /-- `STY-T05`: asserted obviousness. On words, each member of the class `obvious` gives a
-warning. A reading makes the hit a ban when nobody holds the claim. -/
+warning. A reading makes the hit a ban where its reader finds nothing in the text that
+supports the claim. -/
 def styT05 : Rule :=
   { warned "STY-T05" "Asserted obviousness" "Remove the word, or give the reason."
-      (lexical "obvious") with refines := [.reading] }
+      (unsupported "obvious") with refines := [.reading], built := [.reading] }
 
 /-- `STY-T06`: inflated stakes. On words, the rule finds a word of the class `significance`
 directly before a word of the class `vague`, and a word of the class `scope` directly before

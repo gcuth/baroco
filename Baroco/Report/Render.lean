@@ -102,11 +102,12 @@ def waivers (report : Content) : List (Entry × String) :=
     (entry, report.reasonOf entry.id)
 
 /-- The waivers in the source, each with the number of hits that it leaves out. A waiver
-for a rule that did not run leaves out no hit. -/
+for a rule that did not run leaves out no hit. The hits of a rule that a reading refines are
+those of the document as each reader reads it, each one time. -/
 def sourceWaivers (report : Content) : List (SourceWaiver × Nat) :=
   let run := report.run
   let found := (run.ran.filter fun rule => run.waivers.any (·.rule == rule.id)).map fun rule =>
-    (rule.id, (rule.found run.doc).map (·.para))
+    (rule.id, (rule.foundWith run.doc run.readings).map (·.para))
   run.waivers.map fun waiver =>
     (waiver, ((found.lookup waiver.rule).getD []).count waiver.target)
 
@@ -221,8 +222,8 @@ def tallyText (numbers : List Oblig.Tally) : String :=
   s!"answer: {(reasons.map (·.na)).sum}" ++
   (if reasons.isEmpty then "." else s!" ({", ".intercalate rates}).")
 
-/-- The lines about tier T2: the readers of the readings, and the paragraphs that are stale
-for a reading. -/
+/-- The lines about tier T2: the readers of the readings, the paragraphs that are stale for
+a reading, and the paragraphs that no well-formed reading reads. -/
 private def readingLines (report : Content) : List String :=
   if report.readings.isEmpty then ["Tier T2: no reading."]
   else
@@ -231,7 +232,8 @@ private def readingLines (report : Content) : List String :=
      | [] => []
      | pairs =>
        [s!"Stale paragraphs of readings: {byReader pairs}. No check reads the items of a " ++
-        "stale paragraph."])
+        "stale paragraph."]) ++
+    report.run.unreadLines
 
 /-- The lines of the section about the readers: the record of each reader with a reading,
 and the name of each reader with a syntax annotation and no reading. -/

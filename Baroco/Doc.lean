@@ -1,4 +1,5 @@
 import Baroco.Lexicon.Lex
+import Baroco.Read.Reading
 import Baroco.Sort
 import Baroco.Source.Sentence
 import Baroco.Syntax.View
@@ -14,6 +15,11 @@ A paragraph can have a parse: the syntax annotation of a reader that is in
 force for the paragraph. Its sentences are then the sentences of the
 annotation. Without a parse, they are the provisional sentences: a split by
 end marks and a list of abbreviations, which can be wrong.
+
+A view can have the reading of one reader: it is then the document as this
+reader reads it. A style rule that a reading refines reads the answers of
+this reading. A version can have more than one reading, so it can have more
+than one view.
 
 A count of words is a count of the words with a letter or a digit.
 -/
@@ -53,6 +59,8 @@ structure Doc where
   paras : List Para
   /-- The lexicon. -/
   lexicon : Lexicon
+  /-- The reading of one reader, if the view is the document as this reader reads it. -/
+  reading : Option Read.Reading := none
 
 /-- The name of the class of the lexicon that holds the abbreviations. A full stop after
 one of them does not end a sentence. -/
@@ -98,10 +106,19 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × P
     lexicon }
 
 /-- The document without its syntax annotations: each paragraph has no parse, and its
-sentences are the provisional sentences. -/
+sentences are the provisional sentences. The view keeps its reading. -/
 def Doc.plain (doc : Doc) : Doc :=
   { doc with paras := doc.paras.map fun para =>
       { para with parse := none, sentences := provisional doc.lexicon para.block para.words } }
+
+/-- The document as a reader reads it: the view with the reading `reading`. -/
+def Doc.readBy (doc : Doc) (reading : Read.Reading) : Doc := { doc with reading := some reading }
+
+/-- The answer of the reading of the view to the obligation with the key `key`: the body of
+the answer, without its alternatives. There is none if the view has no reading, or if the
+reading has no answer or gives a reason for no answer. -/
+def Doc.answerTo (doc : Doc) (key : Oblig.Key) : Option Read.Body :=
+  doc.reading.bind fun reading => (reading.answers.lookup key).bind (·.body)
 
 /-- The row of the word with the number `word` in the syntax annotation in force for the
 paragraph, if the paragraph has one. -/
@@ -185,6 +202,10 @@ def length (sentence : Sentence) : Nat := sentence.lexical.length
 its last word back: closing quotation marks, closing brackets and end marks. -/
 def isQuestion (sentence : Sentence) : Bool :=
   (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any (·.form == "?")
+
+/-- Does the sentence ask a question: it has a word, and it ends in a question mark? Such a
+sentence raises an obligation of the kind `QUEST` at its first word. -/
+def asks (sentence : Sentence) : Bool := sentence.length != 0 && sentence.isQuestion
 
 /-- Does the sentence end in an end mark? Words with no end mark, such as a title, are not
 a sentence for a rule about short sentences. -/

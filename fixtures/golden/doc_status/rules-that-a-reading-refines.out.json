@@ -1,0 +1,59 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c22a@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 18,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {
+          "a1": "current",
+          "b1": "current"
+        }
+      }
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 20,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {
+          "a1": "current",
+          "b1": "current"
+        }
+      }
+    }
+  ],
+  "open_obligations": [
+    {
+      "reader": "a1",
+      "open": 0
+    },
+    {
+      "reader": "b1",
+      "open": 0
+    }
+  ],
+  "intent_sheet": {
+    "state": "absent"
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 3,
+      "open": 3
+    },
+    {
+      "tier": "T2",
+      "findings": 7,
+      "open": 7
+    }
+  ],
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nLayer reading of the reader b1: current for each paragraph.\nIntent sheet: none.\nTier T0: 3 findings, 3 open.\nTier T2: 7 findings, 7 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "next": "report"
+}

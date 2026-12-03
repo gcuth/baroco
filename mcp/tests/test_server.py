@@ -885,11 +885,14 @@ async def test_doc_status_sends_the_annotations_of_the_version(stub: Stub, works
     assert len(store.load_log(workspace, handle)) == 1
 
 
-@pytest.mark.parametrize("name", ["doc_status", "report"])
+@pytest.mark.parametrize("name", ["doc_status", "report", "style_check"])
 async def test_tools_that_read_a_version_send_its_readings(
     stub: Stub, workspace: Path, name: str
 ) -> None:
-    """The request of a tool that gives the findings of each tier has the readings."""
+    """The request of a tool that runs the style rules of a version has its readings.
+
+    A rule that a reading refines reads the document as each reader reads it.
+    """
     handle = "essay-3f9a@v001"
     async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
         await client.call_tool("doc_open", {"text": "A b."})

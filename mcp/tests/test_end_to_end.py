@@ -1480,9 +1480,84 @@ async def test_findings_have_the_flags_of_the_independence_of_their_readers(
     (text,) = report.content
     assert isinstance(text, TextContent)
     lines = text.text.splitlines()
-    assert sum(1 for line in lines if " Readers: b1. Flags: corroborated. " in line) == len(after)
+    backed = [line for line in lines if " Readers: b1. Flags: corroborated. " in line]
+    assert sum(1 for line in backed if " DIFF-" in line) == len(after)
+    # A finding of a style rule that rests on a reading has the flag too: the two fresh
+    # readers take the question as rhetorical.
+    assert sum(1 for line in backed if " STY-S03 " in line) == 1
     assert any(" Readers: a1. Flags: not-independent. " in line for line in lines)
     assert "- a1: role author, independence shared; saw text, words, intent." in lines
+
+
+def of_rules(findings: list[Any]) -> list[tuple[str, str, list[str]]]:
+    """Return the findings of the rules `STY-S03` and `STY-T05` among some findings.
+
+    Each finding is its check, its severity and its readers.
+    """
+    return [
+        (item["check"], item["severity"], item["readers"])
+        for item in findings
+        if item["check"] in {"STY-S03", "STY-T05"}
+    ]
+
+
+async def test_style_rules_read_the_reading_of_each_reader(tmp_path: Path) -> None:
+    """A rule that a reading refines gives the finding of each reader, in each tool.
+
+    The draft has the words `Of course` and a question at its end. The reader
+    `a1` finds no support for the claim that the words mark, and the reader
+    `b1` finds a unit that supports it. The reader `b1` takes the question as
+    rhetorical, and the reader `a1` does not.
+    """
+    source = oracle.UPTAKE_DRAFT.source
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": source})
+        handle = opened.structured_content["doc"]
+        alone = await client.call_tool("style_check", {"doc": handle})
+        await client.call_tool("reading_put", {"doc": handle, **oracle.UPTAKE_READING})
+        author = await client.call_tool("style_check", {"doc": handle})
+        await client.call_tool("reading_put", {"doc": handle, **oracle.UPTAKE_BLIND})
+        both = await client.call_tool("style_check", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle, "format": "json"})
+        revised = await client.call_tool("doc_revise", {"doc": handle, "text": source})
+    # With no reading, the words are a warning, and the two rules ran without the layer.
+    assert of_rules(alone.structured_content["findings"]) == [("STY-T05", "warn", [])]
+    states = {rule["id"]: rule.get("without", []) for rule in alone.structured_content["rules"]}
+    assert (states["STY-S03"], states["STY-T05"]) == (["syntax", "reading"], ["reading"])
+    # For the one reader of the version, the words are a ban: the warning is no finding.
+    assert of_rules(author.structured_content["findings"]) == [("STY-T05", "error", ["a1"])]
+    (banned,) = [item for item in author.structured_content["findings"] if item["readers"]]
+    assert banned["flags"] == ["not-independent"]
+    # The second reader keeps the hit of the words, so the warning is a finding again, with
+    # the id that it had. The question is a finding of the reader who takes it as rhetorical.
+    assert of_rules(both.structured_content["findings"]) == [
+        ("STY-T05", "warn", []),
+        ("STY-T05", "error", ["a1"]),
+        ("STY-S03", "error", ["b1"]),
+    ]
+    ids = {
+        name: [item["id"] for item in result.structured_content["findings"]]
+        for name, result in (("alone", alone), ("author", author), ("both", both))
+    }
+    warning = ids["alone"][0]
+    assert warning not in ids["author"]
+    assert ids["both"][:2] == [warning, banned["id"]]
+    # The layer is present for each paragraph with a word, so the rules ran with it.
+    states = {rule["id"]: rule.get("without", []) for rule in both.structured_content["rules"]}
+    assert (states["STY-S03"], states["STY-T05"]) == (["syntax"], [])
+    # The report and the next version have the same findings of the two rules.
+    listed = [
+        (item["id"], item["check"], item["readers"])
+        for group in report.structured_content["report"]["paragraphs"]
+        for item in group["findings"]
+        if item["check"].startswith("STY-")
+    ]
+    assert listed == [
+        (item["id"], item["check"], item["readers"]) for item in both.structured_content["findings"]
+    ]
+    assert of_rules(revised.structured_content["findings"]) == of_rules(
+        both.structured_content["findings"]
+    )
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

@@ -1,4 +1,5 @@
 import Baroco.Command.Version
+import Baroco.Read.Wf
 import Baroco.Wire.Annotations
 import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
@@ -32,7 +33,8 @@ of the response holds the record of each reader for the new version. A
 paragraph with another text, and a paragraph that the new version does not
 have, is stale for a reading: the new record does not have its items, or an
 item that names one of them. The response names each reader and paragraph, so
-the reader sends these items again.
+the reader sends these items again. A style rule that a reading refines reads
+the new record of each reader, if it is well-formed.
 
 The new version takes the intent sheet of the old version: the request holds
 its record in the field `intent`, and the field `intent` of the response
@@ -109,15 +111,16 @@ def docRevise : Wire.Handler := fun request => do
   let layer := carried.filterMap (·.2.2)
   let stale := carried.filterMap fun (annotation, block, current) =>
     if current.isNone then some (annotation, block) else none
+  let reread := readings.map fun record =>
+    let (current, gone) := record.current (Wire.stampOf blocks)
+    (Read.stamp (Wire.stampOf blocks) current, gone)
   let checked := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc := Doc.of blocks lexicon (Wire.parsesOf layer)
     layer
+    readings := Read.wellFormed blocks (reread.map (·.1.reading))
     log := ← fields.log } source alignment.parts
-  let reread := readings.map fun record =>
-    let (current, gone) := record.current (Wire.stampOf blocks)
-    (Read.stamp (Wire.stampOf blocks) current, gone)
   let staleReadings := reread.map fun (record, gone) => (record.reading.reader.id, gone)
   let carriedSheet := sheet.map fun record =>
     let (current, gone) := record.current (Wire.stampOf blocks)

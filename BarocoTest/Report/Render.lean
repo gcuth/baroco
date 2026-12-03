@@ -308,6 +308,40 @@ def read : Content :=
    "- s1: syntax annotations; the reader has no record.",
    "- s2: syntax annotations; the reader has no record.", ""]
 
+-- The style rules read the well-formed readings of the version. The section of the checks
+-- names each paragraph with a word that no such reading reads.
+#guard (((renderMarkdown { read with
+    run := { read.run with readings := [{ reader := b1, units := [unit "u1" 1 0 3] }] }
+    }).splitOn "\n").drop 16).take 4 =
+  ["- Tier T2: the readings of a1, b1.",
+   "- Stale paragraphs of readings: a1 for p01. No check reads the items of a stale paragraph.",
+   "- No well-formed reading reads p02.",
+   "- Intent sheet: none."]
+#guard !((renderMarkdown { read with
+    run := { read.run with readings := [{ reader := b1, units := [unit "u1" 1 0 3] },
+                                        { reader := a1, units := [unit "u1" 2 0 1] }] }
+    }).splitOn "\n").any (·.startsWith "- No well-formed reading")
+
+/-- The report of a question in a block for which the source waives the rule `STY-S03`, in
+a version where each of the readers `readers` takes the question as rhetorical. -/
+def waivedQuestion (readers : List String) : Content :=
+  let blocks := segment "Who could doubt this one claim of the long text?".toList
+  { doc := "doc-0000@v001", version := "1.2.3", sha := "00", blocks, entries := [], floor := .note
+    run := StyleRun.waiving
+      (waivers := [{ rule := "STY-S03", reason := "the words of a speaker", target := ⟨1⟩ }]) {
+        packs := [{ name := "one", rules := [Pack.styS03] }], settings := [], log := Log.empty
+        readings := readers.map fun id =>
+          { reader := { b1 with id }
+            answers := [(⟨⟨1⟩, .quest, 0⟩, .given (.rhetorical "u1"))] }
+        doc := Doc.of blocks { classes := [] } } }
+
+-- A waiver leaves out the hit that a rule gives in the view of a reader: one hit, for each
+-- number of readers who give it.
+#guard (waivedQuestion []).sourceWaivers.map (·.2) = [0]
+#guard (waivedQuestion ["b1"]).sourceWaivers.map (·.2) = [1]
+#guard (waivedQuestion ["b1", "b2"]).sourceWaivers.map (·.2) = [1]
+#guard (waivedQuestion ["b1", "b2"]).run.entries.isEmpty
+
 /-- The report of the readings with two comparisons: the intent sheet with the reading of
 `b1`, and the readings of `a1` and `b1`. -/
 def compared : Content :=

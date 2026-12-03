@@ -96,7 +96,7 @@ private def ofSentences (para : Para) : List Obligation :=
     else
       (if heads.contains sentence.span.start then []
        else [raise para .unit .sentence sentence.span]) ++
-      (if sentence.isQuestion then [raise para .quest .sentence sentence.span] else [])
+      (if sentence.asks then [raise para .quest .sentence sentence.span] else [])
   para.sentenceWords.flatMap ofSentence ++
     heads.map fun head => raise para .unit .clause ⟨head, head + 1⟩
 

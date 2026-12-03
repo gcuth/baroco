@@ -1,7 +1,7 @@
 {
   "schema": "baroco/0.1",
   "format": "json",
-  "text": "Report for doc-c22a@v001: 7 findings, 7 open.",
+  "text": "Report for doc-c22a@v001: 8 findings, 8 open.",
   "report": {
     "doc": "doc-c22a@v001",
     "version": "{{version}}",
@@ -9,10 +9,10 @@
     "paras": 2,
     "words": 38,
     "counts": {
-      "shown": 7,
+      "shown": 8,
       "hidden": 0,
-      "open": 7,
-      "error": 0,
+      "open": 8,
+      "error": 1,
       "warn": 7,
       "note": 0
     },
@@ -243,6 +243,32 @@
             "blame": "open",
             "status": "open",
             "id": "F-0007"
+          },
+          {
+            "key": "801d596891fd9810",
+            "check": "STY-S03",
+            "severity": "error",
+            "para": "p02",
+            "span": [
+              21,
+              25
+            ],
+            "quote": "Is that so?",
+            "message": "Question answered at once (a rhetorical question).",
+            "evidence": {
+              "rule": "Question answered at once",
+              "why": "a rhetorical question"
+            },
+            "repairs": [
+              "State the answer as a claim."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0008"
           }
         ]
       }
@@ -351,8 +377,7 @@
         "severity": "ban",
         "status": "run",
         "without": [
-          "syntax",
-          "reading"
+          "syntax"
         ]
       },
       {
@@ -467,10 +492,7 @@
         "pack": "tropes",
         "title": "Asserted obviousness",
         "severity": "warn",
-        "status": "run",
-        "without": [
-          "reading"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-T06",
@@ -1122,6 +1144,32 @@
       "blame": "open",
       "status": "open",
       "id": "F-0007"
+    },
+    {
+      "key": "801d596891fd9810",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "Question answered at once (a rhetorical question).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a rhetorical question"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
     }
   ]
 }

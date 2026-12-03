@@ -137,9 +137,7 @@ def diff : Wire.Handler := fun request => do
   -- them.
   let known := (uptake doc asked sheet readings).findings
   let mine := (comparison.findings ++ open_).map fun finding =>
-    (known.find? fun other =>
-      other.check == finding.check && other.place == finding.place &&
-      other.readers == finding.readers && other.evidence == finding.evidence).getD finding
+    (known.find? finding.isSame).getD finding
   let entries := log.record blocks (Style.placedInOrder doc mine)
   let stillOpen := (entries.filter (·.status == .open)).length
   let unaligned :=

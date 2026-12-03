@@ -196,6 +196,77 @@ def found (checked : StyleRun) : List (String × Option String × List String) :
     line.startsWith "Syntax" || line.startsWith "Run without the layer syntax") =
   ["Run without the layer syntax: STY-S04, STY-W04."]
 
+/-! ## The layer of the readings -/
+
+/-- The reading of a reader who takes the question at the start of each of the paragraphs
+`paras` as rhetorical. -/
+def reading (id : String) (paras : List Nat) : Read.Reading :=
+  { reader := { id, role := .blind, independence := .fresh, saw := [.text, .words] }
+    answers := paras.map fun para => (⟨⟨para⟩, .quest, 0⟩, .given (.rhetorical "u1")) }
+
+/-- The rules of the tests of the layer of the readings: a rule that reads a reading, and a
+rule whose refinement by a reading is not in this build. The second rule gives no hit. -/
+def readRules : List Rule :=
+  [Pack.styS03, { refined with refines := [.reading], detect := fun _ => [] }]
+
+/-- A style check of a text of two paragraphs, each a long question, in a version with some
+well-formed readings. -/
+def readBy (readings : List Read.Reading) : StyleRun :=
+  { packs := [{ name := "test", rules := readRules }], settings := [], log := Log.empty, readings
+    doc := Doc.of (segment ("Who could doubt this one claim of the long text?\n\n" ++
+      "Who would say no to it?").toList) { classes := [] } }
+
+-- With no reading, the layer is absent, and each rule that a reading refines ran without it.
+#guard (readBy []).present = [.words, .markdown]
+#guard (readBy []).unread.map (·.toString) = ["p01", "p02"] && (readBy []).unreadLines = []
+#guard (readBy []).stateOf Pack.styS03 = .ran [.syntax, .reading]
+#guard found (readBy []) = []
+#guard (readBy []).lines =
+  ["Style: 0 findings from 2 rules.",
+   "Run without the layer syntax: STY-S03.",
+   "Run without the layer reading: STY-S03, STY-W04."]
+
+-- With a reading of each paragraph, the layer is present for the rule that reads it. The
+-- finding of a question that the reader takes as rhetorical names the reader.
+#guard (readBy [reading "b1" [1, 2]]).present = [.words, .reading, .markdown]
+#guard (readBy [reading "b1" [1, 2]]).unread = []
+#guard (readBy [reading "b1" [1, 2]]).gapsOf .reading = [] &&
+  (readBy [reading "b1" [1, 2]]).gapsOf .words = [] &&
+  (readBy [reading "b1" [1, 2]]).gapsOf .syntax = (readBy []).gaps
+#guard (readBy [reading "b1" [1, 2]]).stateOf Pack.styS03 = .ran [.syntax]
+#guard (readBy [reading "b1" [1, 2]]).stateOf (readRules.getD 1 refined) = .ran [.reading]
+#guard found (readBy [reading "b1" [1, 2]]) =
+  [("STY-S03", some "p01", ["b1"]), ("STY-S03", some "p02", ["b1"])]
+#guard (readBy [reading "b1" [1, 2]]).lines =
+  ["Style: 2 findings from 2 rules.",
+   "F-0001 STY-S03 error p01 [0, 11) \"Who could doubt this one claim of the long text?\": " ++
+   "Question answered at once (a rhetorical question).",
+   "F-0002 STY-S03 error p02 [0, 7) \"Who would say no to it?\": " ++
+   "Question answered at once (a rhetorical question).",
+   "Run without the layer syntax: STY-S03.",
+   "Run without the layer reading: STY-W04."]
+#guard ((readBy [reading "b1" [1, 2]]).ruleJson "test" Pack.styS03).compress =
+  "{\"id\":\"STY-S03\",\"pack\":\"test\",\"severity\":\"ban\",\"status\":\"run\"," ++
+  "\"title\":\"Question answered at once\",\"without\":[\"syntax\"]}"
+
+-- A paragraph with a word that no reading reads is a gap of the layer: a rule that reads the
+-- layer ran without it for this paragraph, and the lines of text name the paragraph.
+#guard (readBy [reading "b1" [2]]).unread.map (·.toString) = ["p01"]
+#guard (readBy [reading "b1" [2]]).stateOf Pack.styS03 = .ran [.syntax, .reading]
+#guard (readBy [reading "b1" [2]]).unreadLines = ["No well-formed reading reads p01."]
+#guard ((readBy [reading "b1" [2]]).lines.filter (·.startsWith "Run without the layer reading")) =
+  ["Run without the layer reading: STY-W04.",
+   "Run without the layer reading for p01: STY-S03."]
+-- A paragraph is no gap if one reading reads it.
+#guard (readBy [reading "b1" [1], reading "b2" [2]]).unread = []
+#guard (readBy [reading "b1" [1], reading "b2" [2]]).stateOf Pack.styS03 = .ran [.syntax]
+#guard found (readBy [reading "b1" [1], reading "b2" [1, 2]]) =
+  [("STY-S03", some "p01", ["b1"]), ("STY-S03", some "p01", ["b2"]),
+   ("STY-S03", some "p02", ["b2"])]
+-- Two fresh readers give the same finding: the record of each finding has the flag.
+#guard ((readBy [reading "b1" [1], reading "b2" [1, 2]]).entries.map (·.finding.flags)) =
+  [["corroborated"], ["corroborated"], []]
+
 /-- A lexicon with one member that has a part of speech. -/
 def withTag : Lexicon := { classes := [("stock", [.tagged "leverage" "VERB"])] }
 

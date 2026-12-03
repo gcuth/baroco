@@ -726,6 +726,16 @@
           "$ref": "#/$defs/count"
         }
       }
+    },
+    "readings": {
+      "description": "The readings of a version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/reader"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:reading"
+      }
     }
   }
 }

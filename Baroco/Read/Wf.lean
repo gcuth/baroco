@@ -18,7 +18,8 @@ sure that each name names something (the specification, section 7.4):
   blind packet holds.
 
 Each finding is an error and names the reader. A reading with no finding is
-well-formed: only such a reading takes part in the other checks. The checks
+well-formed: only such a reading takes part in the other checks, in a
+comparison and in the view of a document for a style rule. The checks
 do not read the obligations of the document. An answer to an obligation that
 the document does not have is a matter of the discharge of the obligations.
 
@@ -170,5 +171,10 @@ def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
     ctxFindings blocks sizes reading ++ readerFindings reading
+
+/-- The readings that are well-formed. Only such a reading takes part in a comparison, only
+its live alternatives are findings, and a style rule reads only such a reading. -/
+def wellFormed (blocks : List Block) (readings : List Reading) : List Reading :=
+  readings.filter fun reading => (validate blocks reading).isEmpty
 
 end Baroco.Read

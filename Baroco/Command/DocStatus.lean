@@ -38,7 +38,8 @@ The findings are counted by tier. Tier T0 has the findings that need no
 annotation. Tier T1 has the findings of the validation of the annotations,
 and those of the rules that need the syntax layer; the response has this tier
 if the version has a current annotation. Tier T2 has the findings of the
-readings; the response has this tier if the version has a reading.
+readings; the response has this tier if the version has a reading. A finding
+of a style rule that a reading refines is in the tier of its rule.
 -/
 
 namespace Baroco.Command
@@ -204,7 +205,8 @@ def docStatus : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    readings := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings
+    uptake := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings
+    readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
   let entries := run.entries

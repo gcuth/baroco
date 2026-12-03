@@ -17,7 +17,8 @@ The request can hold the readings of the version, in the field `readings`:
 the record of each reader. The findings of each reading are then findings of
 the report (tier T2), and the report has the numbers of each reading and the
 record of each reader. The items of a stale paragraph of a reading take no
-part in a check.
+part in a check. A style rule that a reading refines reads the document as
+each reader with a well-formed reading reads it.
 -/
 
 namespace Baroco.Command
@@ -47,7 +48,8 @@ def report (version : String) : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    readings := uptake.findings
+    uptake := uptake.findings
+    readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string

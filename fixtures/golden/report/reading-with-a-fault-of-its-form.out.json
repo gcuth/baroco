@@ -219,8 +219,7 @@
         "severity": "ban",
         "status": "run",
         "without": [
-          "syntax",
-          "reading"
+          "syntax"
         ]
       },
       {
@@ -335,10 +334,7 @@
         "pack": "tropes",
         "title": "Asserted obviousness",
         "severity": "warn",
-        "status": "run",
-        "without": [
-          "reading"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-T06",

@@ -131,6 +131,14 @@ structure Finding where
   flags : List String := []
   deriving DecidableEq, Repr
 
+/-- Are two findings the same finding for the findings log: the same check at the same
+words, with the same readers and the same evidence? The key of a finding has these parts.
+The message, the severity, the repairs and the flags can change, and the finding keeps its
+id and its decision. -/
+def Finding.isSame (first second : Finding) : Bool :=
+  first.check == second.check && first.place == second.place &&
+  first.readers == second.readers && first.evidence == second.evidence
+
 /-- The words of a place, cut from the text of its block. -/
 def quote (blocks : List Block) (place : Place) : Option String :=
   match blocks.find? (·.id == place.para) with

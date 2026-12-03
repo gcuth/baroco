@@ -1,4 +1,5 @@
 import Baroco.Doc
+import Baroco.Read.Flag
 import Baroco.Report.Finding
 
 /-!
@@ -24,6 +25,13 @@ parse: the syntax annotation of a reader that is in force for the paragraph.
 A finding rests on an annotation if the rule does not give its hit for the
 document without the annotations. Such a finding names the reader of the
 annotation.
+
+A version can have the readings of more than one reader, and no reading is
+in force. A rule that a reading refines reads the document as each reader
+reads it: one view for each well-formed reading (`Rule.findingsWith`). A
+finding rests on a reading if the rule does not give it for the document
+alone. Such a finding names the reader of the reading, and it has the flag
+for the independence of this reader (`Baroco.Read.Flag`).
 -/
 
 namespace Baroco.Style
@@ -153,10 +161,17 @@ structure Rule where
   finding keeps its key. -/
   detectWhole : Doc → List String := fun _ => []
 
+/-- Does this build read the layer `layer` for the rule: the rule needs the layer, or the
+layer refines the rule and this build reads it? -/
+def Rule.reads (rule : Rule) (layer : Needs) : Bool :=
+  rule.needs.contains layer || rule.built.contains layer
+
 /-- Does this build read the syntax layer for the rule, where a paragraph has an annotation
 in force? -/
-def Rule.readsSyntax (rule : Rule) : Bool :=
-  rule.needs.contains .syntax || rule.built.contains .syntax
+def Rule.readsSyntax (rule : Rule) : Bool := rule.reads .syntax
+
+/-- Does this build read a reading for the rule, where the version has one? -/
+def Rule.readsReading (rule : Rule) : Bool := rule.reads .reading
 
 /-- The hits that a rule finds in a document, in text order. A hit whose words are all quoted
 is left out, if the rule does not read quotations. -/
@@ -317,6 +332,46 @@ def Rule.findings (rule : Rule) (doc : Doc) : List Finding :=
         if plain.any fun bare => !(rule.detectWhole bare).contains why then doc.readers
         else [] }
 
+/-- The hits that a rule finds in a version with the readings `readings`, each one time: its
+hits in the document as each reader reads it, if this build reads a reading for the rule and
+the version has one, and its hits in the document alone if not. The hits in a block for
+which the source waives the rule are among them. -/
+def Rule.foundWith (rule : Rule) (doc : Doc) (readings : List Read.Reading) : List Hit :=
+  if !rule.readsReading || readings.isEmpty then rule.found doc
+  else (readings.flatMap fun reading => rule.found (doc.readBy reading)).eraseDups
+
+/--
+The findings of one rule in a version of a document with the readings
+`readings`: the well-formed readings of the version, in the order of the
+names of their readers.
+
+A rule that reads no reading in this build has the findings of the document
+alone, and so has each rule in a version with no reading. Each other rule
+reads the document as each reader reads it:
+
+* A finding of the document alone is a finding of the version if the rule
+  gives it for one reader at least. It names no reader of a reading, so it
+  is the same finding before and after a reader reads the text.
+* A finding that the rule gives for a reader, and does not give for the
+  document alone, rests on the reading of this reader. It names the reader
+  before the readers that it has, and it has the flag for the independence
+  of its readers (`Read.flagged`).
+
+Two findings are the same finding if their keys are the same
+(`Finding.isSame`). The key of a finding has its evidence and not its
+severity. So a hit that a reading makes more serious has a reason of its own:
+it is then another finding than the hit of the words.
+-/
+def Rule.findingsWith (rule : Rule) (doc : Doc) (readings : List Read.Reading) : List Finding :=
+  if !rule.readsReading || readings.isEmpty then rule.findings doc else
+    let alone := rule.findings doc
+    let views := readings.map fun reading => (reading, rule.findings (doc.readBy reading))
+    let kept := alone.filter fun finding => views.any (·.2.any finding.isSame)
+    let read := views.flatMap fun (reading, found) =>
+      (found.filter fun finding => !alone.any finding.isSame).map fun finding =>
+        { finding with readers := (reading.reader.id :: finding.readers).eraseDups }
+    kept ++ Read.flagged readings read
+
 /-- Is the finding `first` before the finding `second` in one paragraph? The order is the
 text order of their spans, then the order of their check ids. -/
 private def isBefore (first second : Finding) : Bool :=
@@ -331,10 +386,12 @@ def placedInOrder (doc : Doc) (found : List Finding) : List Finding :=
   doc.paras.flatMap fun para =>
     sortBy isBefore (found.filter fun finding => finding.place.any (·.para == para.block.id))
 
-/-- The findings of some rules in a document. The findings in words are first, in text
-order. The findings about the document as a whole are last, in the order of the rules. -/
-def findings (rules : List Rule) (doc : Doc) : List Finding :=
-  let all := rules.flatMap (·.findings doc)
+/-- The findings of some rules in a version of a document with the readings `readings`
+(`Rule.findingsWith`). The findings in words are first, in text order. The findings about
+the document as a whole are last, in the order of the rules. -/
+def findings (rules : List Rule) (doc : Doc) (readings : List Read.Reading := []) :
+    List Finding :=
+  let all := rules.flatMap (·.findingsWith doc readings)
   placedInOrder doc all ++ all.filter (·.place.isNone)
 
 /-- What the owner changes for one rule. A field with no value keeps what the rule has. -/

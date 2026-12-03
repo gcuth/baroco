@@ -340,6 +340,30 @@ def kept (response : Json) : List (Option String × List String × List String �
     [("text", ("It follows." : Json)), ("readings", Json.mkObj [("B 1", reading "b1")])])) =
   some "bad-request"
 
+/-- The record of the reading by a reader who takes the question of the second paragraph as
+rhetorical. -/
+def rhetorical (reader : String) : Json :=
+  (reading reader).setObjVal! "answers" <| Json.mkObj
+    [("O:p02:QUEST:0", Json.mkObj [("type", "rhetorical"), ("asserts", "u2")])]
+
+/-- The paragraph and the readers of each finding of the rule `STY-S03` in the response to a
+request that revises the two paragraphs with the text `new`. The first version has the
+reading `rhetorical` of the reader `b1`. -/
+def questions (new : String) : List (Option String × Option String) :=
+  let response := respond (firstVersion "It follows.\n\nSo what?" ++
+    [("text", (new : Json)), ("readings", Json.mkObj [("b1", rhetorical "b1")])])
+  (((response.getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.filter fun item =>
+    (item.getObjValAs? String "check").toOption == some "STY-S03").map fun item =>
+      ((item.getObjValAs? String "para").toOption,
+       (item.getObjVal? "readers").toOption.map (·.compress))
+
+-- The style rules of the new version read the reading of each reader for the new version.
+-- The question of a paragraph with the same text is still a rhetorical question for the
+-- reader. The answer for a paragraph with another text is stale, so it gives no finding.
+#guard questions "It follows.\n\nSo what?" = [(some "p02", some "[\"b1\"]")]
+#guard questions "It follows now.\n\nSo what?" = [(some "p02", some "[\"b1\"]")]
+#guard questions "It follows.\n\nSo what now?" = []
+
 /-! ## The intent sheet of the new version -/
 
 /-- The record of an intent sheet for the document `It follows.` and `So what?`: a thesis in

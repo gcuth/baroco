@@ -489,7 +489,10 @@ def finding_tools(context: Context) -> list[Tool]:
         needs. The rules read the syntax annotations of the document, where a
         reader gave them: the result names the annotation in force for each
         paragraph, and it has the warnings and the notes of each annotation.
-        The result lists 30 findings at most and counts all of them.
+        Some rules read the readings of the document too: a finding that rests
+        on a reading names its reader. The result does not have the findings
+        of the readings themselves: `report` has them. The result lists 30
+        findings at most and counts all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
@@ -505,6 +508,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
+                "readings": store.load_readings(workspace, doc),
                 "packs": packs,
                 "paras": paras,
             }

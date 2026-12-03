@@ -389,11 +389,6 @@ private def pairsOf (blocks : List Block) (obligations : List Obligation) :
   | first :: rest =>
     rest.map (compareReadings blocks obligations first) ++ pairsOf blocks obligations rest
 
-/-- The readings that are well-formed: only such a reading takes part in a comparison, and
-only its live alternatives are findings. -/
-def wellFormed (blocks : List Block) (readings : List Reading) : List Reading :=
-  readings.filter fun reading => (validate blocks reading).isEmpty
-
 /-- The comparisons of a version: the intent sheet with each well-formed reading, and then
 each two well-formed readings, in the order of the list. `readings` are in the order of the
 names of their readers. -/

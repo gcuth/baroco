@@ -74,6 +74,22 @@ workspace. -/
 def lexicalNonTechnical (name : String) (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para => lexicalFrom doc.lexicon name true para para.words
 
+/-- The reason of a hit of the class `name` at a claim that nothing in the text supports. -/
+def unsupportedReason (name : String) : String :=
+  s!"class {name}, and nothing in the text supports the claim"
+
+/-- The hits of the class `name` of the lexicon (`lexical`), for a class of words that mark a
+claim as sure.
+
+In the view of a reader, a hit is a ban with a reason of its own if the reader finds nothing
+in the text that supports the marked claim: the answer of the reading to the obligation of
+the kind `STANCE` at the first word of the hit names no unit. -/
+def unsupported (name : String) (doc : Doc) : List Hit :=
+  (lexical name doc).map fun hit =>
+    match doc.answerTo ⟨hit.para, .stance, hit.span.start⟩ with
+    | some (.support []) => { hit with severity := some .ban, why := unsupportedReason name }
+    | _ => hit
+
 /--
 The hits of the characters of the class `name`: each word whose form is a member
 of the class, and each word that has a character of the class. A member of one

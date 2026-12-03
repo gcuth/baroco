@@ -1,0 +1,1545 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c22a@v002",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 18,
+      "status": "unchanged"
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 20,
+      "status": "unchanged"
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "removed": [],
+  "annotations": [],
+  "stale": [],
+  "readings": [
+    {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+        "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+      },
+      "reader": {
+        "id": "a1",
+        "role": "author",
+        "independence": "shared",
+        "saw": [
+          "text",
+          "words",
+          "intent"
+        ]
+      },
+      "chains": [
+        {
+          "id": "k1",
+          "label": "the critics",
+          "kind": "group",
+          "mentions": [
+            {
+              "para": "p02",
+              "span": [
+                6,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v1",
+          "label": "the view of Smith",
+          "kind": "claim",
+          "mentions": [
+            {
+              "para": "p01",
+              "span": [
+                3,
+                8
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "a1",
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "neutral"
+        },
+        {
+          "id": "a2",
+          "para": "p01",
+          "span": [
+            9,
+            20
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "neutral"
+        },
+        {
+          "id": "c1",
+          "para": "p02",
+          "span": [
+            0,
+            7
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "c2",
+          "para": "p02",
+          "span": [
+            8,
+            20
+          ],
+          "force": "promise",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "c3",
+          "para": "p02",
+          "span": [
+            21,
+            24
+          ],
+          "force": "question",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:ATTR:1": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              2,
+              8
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:ATTR:9": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              14,
+              20
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:REF:14": {
+          "type": "expletive"
+        },
+        "O:p01:CONN:14": {
+          "type": "inference",
+          "from": [
+            "a1"
+          ],
+          "to": "a2",
+          "mode": "deductive"
+        },
+        "O:p02:STANCE:0": {
+          "support": []
+        },
+        "O:p02:REF:3": {
+          "type": "chain",
+          "chain": "v1",
+          "alts": [
+            {
+              "type": "discourse",
+              "range": {
+                "para": "p01",
+                "span": [
+                  9,
+                  20
+                ]
+              },
+              "status": "live",
+              "why": "the sentence before"
+            }
+          ]
+        },
+        "O:p02:PROM:8": {
+          "gloss": "an argument that the critics are right",
+          "delivered": "outside"
+        },
+        "O:p02:PROM:11": {
+          "gloss": "the same argument",
+          "delivered": null
+        },
+        "O:p02:REF:13": {
+          "type": "chain",
+          "chain": "k1"
+        },
+        "O:p02:BACK:17": {
+          "target": "c1"
+        },
+        "O:p02:BACK:19": {
+          "target": {
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ]
+          }
+        },
+        "O:p02:QUEST:21": {
+          "type": "open",
+          "answer": null
+        },
+        "O:p02:CONN:23": {
+          "type": "none"
+        }
+      },
+      "gist": {
+        "thesis": "c2",
+        "supports": [],
+        "unargued": [
+          "c1"
+        ]
+      }
+    },
+    {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+        "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [
+        {
+          "id": "k1",
+          "label": "the critics",
+          "kind": "group",
+          "mentions": [
+            {
+              "para": "p02",
+              "span": [
+                6,
+                7
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "yes"
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            9,
+            20
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u3",
+          "para": "p02",
+          "span": [
+            0,
+            7
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u4",
+          "para": "p02",
+          "span": [
+            8,
+            20
+          ],
+          "force": "promise",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u5",
+          "para": "p02",
+          "span": [
+            21,
+            24
+          ],
+          "force": "question",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:ATTR:1": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              2,
+              8
+            ]
+          },
+          "endorse": "yes"
+        },
+        "O:p01:ATTR:9": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              14,
+              17
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:REF:14": {
+          "type": "expletive"
+        },
+        "O:p01:CONN:14": {
+          "type": "inference",
+          "from": [
+            "u1"
+          ],
+          "to": "u2",
+          "mode": "defeasible"
+        },
+        "O:p02:STANCE:0": {
+          "support": [
+            "u2"
+          ]
+        },
+        "O:p02:REF:3": {
+          "type": "discourse",
+          "range": {
+            "para": "p01",
+            "span": [
+              9,
+              20
+            ]
+          }
+        },
+        "O:p02:PROM:8": {
+          "gloss": "an argument for the critics",
+          "delivered": null
+        },
+        "O:p02:PROM:11": {
+          "gloss": "the same argument",
+          "delivered": null
+        },
+        "O:p02:REF:13": {
+          "type": "chain",
+          "chain": "k1"
+        },
+        "O:p02:BACK:17": {
+          "target": "u3"
+        },
+        "O:p02:BACK:19": {
+          "target": null
+        },
+        "O:p02:QUEST:21": {
+          "type": "rhetorical",
+          "asserts": "u4"
+        },
+        "O:p02:CONN:23": {
+          "type": "none"
+        }
+      },
+      "gist": {
+        "thesis": "u2",
+        "supports": [
+          "u1"
+        ],
+        "unargued": []
+      }
+    }
+  ],
+  "stale_readings": [],
+  "stale_intent": [],
+  "text": "Revised doc-c22a@v001 to doc-c22a@v002: 2 paragraphs, 38 words.\nParagraphs: 2 unchanged, 0 changed, 0 new, 0 removed.\np01: 18 words\np02: 20 words\nStyle: 3 findings from 35 rules.\nF-0001 STY-T05 warn p02 [0, 2) \"Of course\": Asserted obviousness (class obvious).\nF-0002 STY-T05 error p02 [0, 2) \"Of course\": Asserted obviousness (class obvious, and nothing in the text supports the claim).\nF-0003 STY-S03 error p02 [21, 25) \"Is that so?\": Question answered at once (a rhetorical question).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-E01, STY-E04.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "c22ad945b26ecec86f6e50532a3ccfd418b4e7c4dc948d86957e4823f9044e68",
+      "last_id": "p02",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 100,
+          "spans": []
+        },
+        {
+          "kind": "para",
+          "id": "p02",
+          "start": 102,
+          "end": 203,
+          "spans": []
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Smith",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "argues",
+          "start": 6,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "that",
+          "start": 13,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 18,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "mind",
+          "start": 22,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "is",
+          "start": 27,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "a",
+          "start": 30,
+          "end": 31
+        },
+        {
+          "i": 7,
+          "form": "machine",
+          "start": 32,
+          "end": 39
+        },
+        {
+          "i": 8,
+          "form": ".",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 9,
+          "form": "On",
+          "start": 41,
+          "end": 43
+        },
+        {
+          "i": 10,
+          "form": "Smith's",
+          "start": 44,
+          "end": 51
+        },
+        {
+          "i": 11,
+          "form": "account",
+          "start": 52,
+          "end": 59
+        },
+        {
+          "i": 12,
+          "form": ",",
+          "start": 59,
+          "end": 60
+        },
+        {
+          "i": 13,
+          "form": "it",
+          "start": 61,
+          "end": 63
+        },
+        {
+          "i": 14,
+          "form": "follows",
+          "start": 64,
+          "end": 71
+        },
+        {
+          "i": 15,
+          "form": "that",
+          "start": 72,
+          "end": 76
+        },
+        {
+          "i": 16,
+          "form": "thought",
+          "start": 77,
+          "end": 84
+        },
+        {
+          "i": 17,
+          "form": "is",
+          "start": 85,
+          "end": 87
+        },
+        {
+          "i": 18,
+          "form": "computation",
+          "start": 88,
+          "end": 99
+        },
+        {
+          "i": 19,
+          "form": ".",
+          "start": 99,
+          "end": 100
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Smith"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "argues"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "that"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "mind"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "is"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "a"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "machine"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "."
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "On"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "Smith"
+        },
+        {
+          "w": 11,
+          "tok": 10,
+          "form": "'s"
+        },
+        {
+          "w": 12,
+          "tok": 11,
+          "form": "account"
+        },
+        {
+          "w": 13,
+          "tok": 12,
+          "form": ","
+        },
+        {
+          "w": 14,
+          "tok": 13,
+          "form": "it"
+        },
+        {
+          "w": 15,
+          "tok": 14,
+          "form": "follows"
+        },
+        {
+          "w": 16,
+          "tok": 15,
+          "form": "that"
+        },
+        {
+          "w": 17,
+          "tok": 16,
+          "form": "thought"
+        },
+        {
+          "w": 18,
+          "tok": 17,
+          "form": "is"
+        },
+        {
+          "w": 19,
+          "tok": 18,
+          "form": "computation"
+        },
+        {
+          "w": 20,
+          "tok": 19,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Of",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "course",
+          "start": 3,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": ",",
+          "start": 9,
+          "end": 10
+        },
+        {
+          "i": 3,
+          "form": "this",
+          "start": 11,
+          "end": 15
+        },
+        {
+          "i": 4,
+          "form": "view",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "i": 5,
+          "form": "has",
+          "start": 21,
+          "end": 24
+        },
+        {
+          "i": 6,
+          "form": "critics",
+          "start": 25,
+          "end": 32
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 32,
+          "end": 33
+        },
+        {
+          "i": 8,
+          "form": "I",
+          "start": 34,
+          "end": 35
+        },
+        {
+          "i": 9,
+          "form": "will",
+          "start": 36,
+          "end": 40
+        },
+        {
+          "i": 10,
+          "form": "argue",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 11,
+          "form": "below",
+          "start": 47,
+          "end": 52
+        },
+        {
+          "i": 12,
+          "form": "that",
+          "start": 53,
+          "end": 57
+        },
+        {
+          "i": 13,
+          "form": "they",
+          "start": 58,
+          "end": 62
+        },
+        {
+          "i": 14,
+          "form": "are",
+          "start": 63,
+          "end": 66
+        },
+        {
+          "i": 15,
+          "form": "right",
+          "start": 67,
+          "end": 72
+        },
+        {
+          "i": 16,
+          "form": ",",
+          "start": 72,
+          "end": 73
+        },
+        {
+          "i": 17,
+          "form": "as",
+          "start": 74,
+          "end": 76
+        },
+        {
+          "i": 18,
+          "form": "noted",
+          "start": 77,
+          "end": 82
+        },
+        {
+          "i": 19,
+          "form": "above",
+          "start": 83,
+          "end": 88
+        },
+        {
+          "i": 20,
+          "form": ".",
+          "start": 88,
+          "end": 89
+        },
+        {
+          "i": 21,
+          "form": "Is",
+          "start": 90,
+          "end": 92
+        },
+        {
+          "i": 22,
+          "form": "that",
+          "start": 93,
+          "end": 97
+        },
+        {
+          "i": 23,
+          "form": "so",
+          "start": 98,
+          "end": 100
+        },
+        {
+          "i": 24,
+          "form": "?",
+          "start": 100,
+          "end": 101
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Of"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "course"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": ","
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "this"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "view"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "has"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "critics"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "."
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "I"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "will"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "argue"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "below"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "that"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "they"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "are"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "right"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": ","
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "as"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "noted"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "above"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "."
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "Is"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "that"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "so"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "?"
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "34aa860199fd48b4",
+      "check": "STY-T05",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Of course",
+      "message": "Asserted obviousness (class obvious).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6a2354e8b72f45f1",
+      "check": "STY-T05",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Of course",
+      "message": "Asserted obviousness (class obvious, and nothing in the text supports the claim).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious, and nothing in the text supports the claim"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "801d596891fd9810",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "Question answered at once (a rhetorical question).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a rhetorical question"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "34aa860199fd48b4",
+      "check": "STY-T05",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Of course",
+      "message": "Asserted obviousness (class obvious).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "6a2354e8b72f45f1",
+      "check": "STY-T05",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Of course",
+      "message": "Asserted obviousness (class obvious, and nothing in the text supports the claim).",
+      "evidence": {
+        "rule": "Asserted obviousness",
+        "why": "class obvious, and nothing in the text supports the claim"
+      },
+      "repairs": [
+        "Remove the word, or give the reason."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "801d596891fd9810",
+      "check": "STY-S03",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "Question answered at once (a rhetorical question).",
+      "evidence": {
+        "rule": "Question answered at once",
+        "why": "a rhetorical question"
+      },
+      "repairs": [
+        "State the answer as a claim."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S07",
+      "pack": "tropes",
+      "title": "Trailing participle",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S09",
+      "pack": "tropes",
+      "title": "Gerund fragment",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T07",
+      "pack": "tropes",
+      "title": "Vague attribution",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S10",
+      "pack": "clarity",
+      "title": "Agentless passive",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 10,
+        "unit": "clauses"
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S11",
+      "pack": "clarity",
+      "title": "Action hidden in a noun",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S13",
+      "pack": "clarity",
+      "title": "Late subject",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "in_force": [],
+  "inactive_entries": 0
+}

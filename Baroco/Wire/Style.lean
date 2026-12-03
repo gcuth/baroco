@@ -20,6 +20,12 @@ whose name is first in the order of the names. A rule ran without the layer
 if this build does not read the layer for the rule, or if a paragraph with a
 word has no annotation in force. The warnings and the notes of each current
 annotation are findings of the response too.
+
+The layer of the readings is the well-formed readings of the version. No
+reading is in force: a rule that a reading refines reads the document as each
+reader reads it (`Style.Rule.findingsWith`). Such a rule ran without the
+layer if the version has no well-formed reading, or if no such reading reads
+a paragraph with a word.
 -/
 
 namespace Baroco.Wire
@@ -79,9 +85,13 @@ structure StyleRun where
   /-- The syntax layer: the current annotations of the version. The document `doc` has the
   annotation in force for each paragraph (`parsesOf`). -/
   layer : List Current := []
-  /-- The findings of the readings of the version: tier T2. A response lists them with the
-  other findings, so that each finding gets its id from one log. -/
-  readings : List Finding := []
+  /-- The findings of the readings of the version and of their comparisons: tier T2. A
+  response lists them with the other findings, so that each finding gets its id from one
+  log. -/
+  uptake : List Finding := []
+  /-- The well-formed readings of the version, in the order of the names of their readers. A
+  rule that a reading refines reads the document as each of these readers reads it. -/
+  readings : List Read.Reading := []
 
 namespace StyleRun
 
@@ -100,11 +110,26 @@ def inForce (run : StyleRun) : List (ParaId × String) :=
 def gaps (run : StyleRun) : List ParaId :=
   (run.doc.paras.filter fun para => !para.words.isEmpty && para.parse.isNone).map (·.block.id)
 
+/-- The paragraphs with a word that no reading of the version reads, in text order. -/
+def unread (run : StyleRun) : List ParaId :=
+  (run.doc.paras.filter fun para =>
+    !para.words.isEmpty && !run.readings.any (·.scope.contains para.block.id)).map (·.block.id)
+
+/-- The paragraphs with a word for which the version does not have a layer, in text order:
+those with no annotation in force for the syntax layer, and those that no reading reads for
+the layer of the readings. Each paragraph has its words and its Markdown structure. -/
+def gapsOf (run : StyleRun) : Needs → List ParaId
+  | .syntax => run.gaps
+  | .reading => run.unread
+  | .words | .markdown => []
+
 /-- The layers that the document gives to a rule. The segmenter reads the Markdown structure
 of each document, so this layer is present with the words. The syntax layer is present if a
-paragraph has an annotation in force. -/
+paragraph has an annotation in force, and the layer of the readings is present if the
+version has a well-formed reading. -/
 def present (run : StyleRun) : List Needs :=
-  [.words] ++ (if run.inForce.isEmpty then [] else [.syntax]) ++ [.markdown]
+  [.words] ++ (if run.inForce.isEmpty then [] else [.syntax]) ++
+  (if run.readings.isEmpty then [] else [.reading]) ++ [.markdown]
 
 /-- The first layer that a rule needs and that is absent. -/
 def missingLayer (run : StyleRun) (rule : Rule) : Option Needs :=
@@ -115,13 +140,12 @@ def ran (run : StyleRun) : List Rule := run.active.filter (run.missingLayer · |
 
 /-- The layers that a rule ran without, of the layers that it needs and that refine it. A
 rule ran without a layer if the layer is absent, or if this build does not read the layer
-for the rule. A rule ran without the syntax layer too if a paragraph with a word has no
-annotation in force. -/
+for the rule. A rule ran without a layer too if a paragraph with a word does not have the
+layer (`gapsOf`). -/
 def without (run : StyleRun) (rule : Rule) : List Needs :=
   Needs.all.filter fun layer =>
     (rule.needs.contains layer || rule.refines.contains layer) &&
-    !(run.present.contains layer && (rule.needs.contains layer || rule.built.contains layer) &&
-      (layer != .syntax || run.gaps.isEmpty))
+    !(run.present.contains layer && rule.reads layer && (run.gapsOf layer).isEmpty)
 
 /-- The warnings and the notes of the current annotations: findings of the validation that
 do not reject an annotation. -/
@@ -132,13 +156,14 @@ source, then the findings about the document as a whole of the style rules and o
 readings. The findings in words are those of the style rules, of the current annotations
 and of the readings.
 
-The style rules run here. A subcommand computes the current findings one time, and gives
-them to the functions that make its response (`entriesOf`, `response`). -/
+The style rules run here, with the readings of the version. A subcommand computes the
+current findings one time, and gives them to the functions that make its response
+(`entriesOf`, `response`). -/
 def current (run : StyleRun) : List Finding :=
-  let style := findings run.ran run.doc
+  let style := findings run.ran run.doc run.readings
   placedInOrder run.doc
-      (style.filter (·.place.isSome) ++ run.remarks ++ run.readings.filter (·.place.isSome)) ++
-    run.source ++ style.filter (·.place.isNone) ++ run.readings.filter (·.place.isNone)
+      (style.filter (·.place.isSome) ++ run.remarks ++ run.uptake.filter (·.place.isSome)) ++
+    run.source ++ style.filter (·.place.isNone) ++ run.uptake.filter (·.place.isNone)
 
 /-- The current findings `found`, each with its id and state from the log. -/
 def entriesOf (run : StyleRun) (found : List Finding) : List Entry :=
@@ -244,6 +269,16 @@ def inactiveLines (run : StyleRun) : List String :=
     [s!"{count} lexicon entries with a part of speech did not apply{places}: they need the " ++
      "layer syntax."]
 
+/-- The line of a report about the paragraphs with a word that no reading reads, or no
+line. A version with no well-formed reading has no such line: the report says that it has no
+reading, or it has the findings of each reading that is not well-formed. -/
+def unreadLines (run : StyleRun) : List String :=
+  match run.unread with
+  | [] => []
+  | gaps =>
+    if run.readings.isEmpty then []
+    else [s!"No well-formed reading reads {", ".intercalate (gaps.map (·.toString))}."]
+
 /-- The line of a report about the paragraphs with a word and with no annotation in force,
 or no line. -/
 def gapLines (run : StyleRun) : List String :=
@@ -257,9 +292,9 @@ def inForceJson (run : StyleRun) : Json := Wire.inForceJson run.inForce
 /-- The lines of text about the rules that did not run or that ran without a layer. One line
 names the rules of each state, so the text stays short when the rules are many.
 
-With an annotation in force for some paragraphs and not for others, the syntax layer has two
-lines: one for the rules that do not read the layer in this build, and one, with the
-paragraphs that have no annotation in force, for the rules that read it. -/
+A layer that the version has for some paragraphs and not for others has two lines: one for
+the rules that do not read the layer in this build, and one, with the paragraphs that do
+not have the layer, for the rules that read it. -/
 def stateLines (run : StyleRun) : List String :=
   let line (label : String) (holds : Rule → Bool) : List String :=
     match (run.rules.filter holds).map (·.id) with
@@ -275,10 +310,10 @@ def stateLines (run : StyleRun) : List String :=
       (run.stateOf · == .notRun layer)) ++
   (Needs.all.flatMap fun layer =>
     let label := s!"Run without the layer {needsName layer}"
-    if layer == .syntax && !run.inForce.isEmpty then
-      line label (fun rule => ranWithout layer rule && !rule.readsSyntax) ++
-      line s!"{label} for {", ".intercalate (run.gaps.map (·.toString))}"
-        (fun rule => ranWithout layer rule && rule.readsSyntax)
+    if run.present.contains layer then
+      line label (fun rule => ranWithout layer rule && !rule.reads layer) ++
+      line s!"{label} for {", ".intercalate ((run.gapsOf layer).map (·.toString))}"
+        (fun rule => ranWithout layer rule && rule.reads layer)
     else line label (ranWithout layer))
 
 /-- The line of text about the waivers of the source for the rules of the packs that run, or

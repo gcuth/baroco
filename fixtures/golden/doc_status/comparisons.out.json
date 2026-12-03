@@ -53,8 +53,8 @@
   "tiers": [
     {
       "tier": "T0",
-      "findings": 0,
-      "open": 0
+      "findings": 1,
+      "open": 1
     },
     {
       "tier": "T2",
@@ -62,6 +62,6 @@
       "open": 10
     }
   ],
-  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nLayer reading of the reader b1: current for each paragraph.\nIntent sheet: a thesis, 2 claims, 2 referents, 1 opponent, 1 term.\nTier T0: 0 findings.\nTier T2: 10 findings, 10 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nLayer reading of the reader b1: current for each paragraph.\nIntent sheet: a thesis, 2 claims, 2 referents, 1 opponent, 1 term.\nTier T0: 1 finding, 1 open.\nTier T2: 10 findings, 10 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
   "next": "report"
 }

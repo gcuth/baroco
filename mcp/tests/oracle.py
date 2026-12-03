@@ -768,16 +768,23 @@ def rules_of(
     packs: tuple[str, ...] = PACKS,
     waivers: Sequence[Json] = (),
     records: Sequence[Json] = (),
+    sources: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the rules of some packs as a response lists them, with the settings applied.
 
     A rule that ran names, in the field `without`, each layer that refines it
-    and that it ran without. The layer of a reading is absent in this build.
-    A rule ran without the syntax layer if this build does not read the layer
-    for the rule, or if a paragraph of `records` with a word has no annotation
-    in force. A rule names the blocks for which the source waives it in the
-    field `waived`.
+    and that it ran without. A rule ran without the syntax layer if this build
+    does not read the layer for the rule, or if a paragraph of `records` with
+    a word has no annotation in force. `sources` are the well-formed readings
+    of the version. A rule ran without the layer of the readings if this build
+    reads no reading for the rule, if the version has no well-formed reading,
+    or if no such reading reads a paragraph with a word. A rule names the
+    blocks for which the source waives it in the field `waived`.
     """
+    has_layer = {
+        "syntax": is_covered(records),
+        "reading": bool(sources) and not unread_paras(records, sources),
+    }
     rules: list[Json] = []
     for rule in configured(lexicon, packs, records):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
@@ -786,7 +793,7 @@ def rules_of(
         without = [
             layer
             for layer in layers_of_rule
-            if not (layer == "syntax" and reads_syntax(rule) and is_covered(records))
+            if not (reads(rule, layer) and has_layer.get(layer, False))
         ]
         if rule["status"] == "not-run":
             shown["needs"] = rule["needs"]
@@ -1753,9 +1760,15 @@ def countdown(records: list[Json], lexicon: Json) -> list[Hit]:
 
 
 def answered(records: list[Json], _lexicon: Json) -> list[Hit]:
-    """Return the hits of a question before a short sentence that is not a question."""
+    """Return the hits of a question that the text answers at once.
+
+    A question before a short sentence that is not a question is a hit: the
+    question and the sentence. In the view of a reader, each other question
+    with a word that the reader takes as rhetorical is a hit too, at its own
+    words.
+    """
     why = f"a question, then a sentence of at most {SHORT_SENTENCE} words"
-    return [
+    hits: list[Hit] = [
         (number, asked[0], answer[1], why)
         for number, record in enumerate(records)
         for asked, answer in itertools.pairwise(sentences_of(record))
@@ -1763,6 +1776,51 @@ def answered(records: list[Json], _lexicon: Json) -> list[Hit]:
         and not is_question(record, answer)
         and is_short(record, answer)
     ]
+    on_words = {(number, first) for number, first, _, _ in hits}
+    for number, record in enumerate(records):
+        for span in sentences_of(record):
+            taken = answer_of(record, "QUEST", span[0])
+            if (
+                taken.get("type") == "rhetorical"
+                and is_question(record, span)
+                and sentence_keys(record, span)
+                and (number, span[0]) not in on_words
+            ):
+                hits.append((number, *span, "a rhetorical question"))
+    return hits
+
+
+def answer_of(record: Json, kind: str, word: int) -> Json:
+    """Return the answer of the reader of a view to an obligation of a paragraph.
+
+    The obligation has the kind `kind`, and its first word has the number
+    `word`. The result is empty if the view has no reading, if the reading has
+    no answer to the obligation, or if it gives a reason for no answer.
+    """
+    answer: Json = record.get("answers", {}).get(f"O:{record['para']}:{kind}:{word}", {})
+    return {} if "na" in answer else answer
+
+
+def marked_claims(name: str, *, supported: bool) -> Detector:
+    """Return a detector of the members of a class of words that mark a claim as sure.
+
+    In the view of a reader, a claim has no support if the answer of the
+    reader to the obligation `STANCE` at the first word of the member names no
+    unit. The detector for `supported` gives each other member of the class,
+    and the detector for the rest gives the members at a claim with no
+    support, with a reason of their own.
+    """
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        hits: list[Hit] = []
+        for number, start, stop, why in of_classes(name)(records, lexicon):
+            bare = answer_of(records[number], "STANCE", start).get("support") == []
+            if bare != supported:
+                reason = f"{why}, and nothing in the text supports the claim" if bare else why
+                hits.append((number, start, stop, reason))
+        return hits
+
+    return find
 
 
 def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
@@ -2159,12 +2217,63 @@ def pack_of(rule: str) -> str:
     return "clarity" if number >= CLARITY_FROM.get(letter, number + 1) else PACK_OF[letter]
 
 
-def reads_syntax(rule: Json) -> bool:
-    """Say whether this build reads the syntax layer for a rule.
+def reads(rule: Json, layer: str) -> bool:
+    """Say whether this build reads a layer for a rule.
 
     The rule needs the layer, or the layer refines it and this build reads it.
     """
-    return "syntax" in rule.get("built", []) or rule.get("needs") == "syntax"
+    return layer in rule.get("built", []) or rule.get("needs") == layer
+
+
+def reads_syntax(rule: Json) -> bool:
+    """Say whether this build reads the syntax layer for a rule."""
+    return reads(rule, "syntax")
+
+
+def reads_reading(rule: Json) -> bool:
+    """Say whether this build reads a reading for a rule."""
+    return reads(rule, "reading")
+
+
+def sound_readings(records: Sequence[Json], stored: Mapping[str, Json]) -> list[Json]:
+    """Return the well-formed readings of a version, in the order of the names of the readers.
+
+    `stored` has the record of the reading of each reader. A reading of the
+    result is the part of a stored reading that is current for the paragraphs
+    of `records`, if this part has no fault of its form.
+    """
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    current = [reading.current(stored[name], stamps.get)[0] for name in sorted(stored)]
+    return [source for source in current if not reading.form_faults(shape, source)]
+
+
+def read_by(records: Sequence[Json], source: Json) -> list[Json]:
+    """Return the records of a version as the reader of a reading reads the version.
+
+    Each record gets, in the field `answers`, the answers of the reading
+    `source` to the obligations of its paragraph.
+    """
+    return [
+        record
+        | {
+            "answers": {
+                name: answer
+                for name, answer in source["answers"].items()
+                if reading.key_parts(name)[0] == record["para"]
+            }
+        }
+        for record in records
+    ]
+
+
+def unread_paras(records: Sequence[Json], sources: Sequence[Json]) -> list[str]:
+    """Return the paragraphs with a word that none of the readings reads, in text order."""
+    read = {para for source in sources for para in reading.scope_of(source)}
+    return [record["para"] for record in records if record["words"] and record["para"] not in read]
 
 
 def gaps_of(records: Sequence[Json]) -> list[str]:
@@ -2274,6 +2383,7 @@ def rules_of_the_build() -> list[Json]:
             "repair": "State the answer as a claim.",
             "find": answered,
             "refines": ["syntax", "reading"],
+            "built": ["syntax", "reading"],
         },
         {
             "id": "STY-S04",
@@ -2378,8 +2488,10 @@ def rules_of_the_build() -> list[Json]:
             "title": "Asserted obviousness",
             "severity": "warn",
             "repair": "Remove the word, or give the reason.",
-            "find": of_classes("obvious"),
+            "find": marked_claims("obvious", supported=True),
+            "strong": ("ban", marked_claims("obvious", supported=False)),
             "refines": ["reading"],
+            "built": ["reading"],
         },
         {
             "id": "STY-T06",
@@ -2753,6 +2865,45 @@ def no_reason(_records: list[Json]) -> list[str]:
     return []
 
 
+def version_findings(  # noqa: PLR0913 - the rule, the layers of a version and its readings
+    rule: Json,
+    records: list[Json],
+    paras: list[str],
+    lexicon: Json,
+    waived: Sequence[str],
+    *,
+    sources: Sequence[Json],
+) -> list[Json]:
+    """Return the findings of one rule in a version with the well-formed readings `sources`.
+
+    A rule that a reading refines reads the version as each reader reads it.
+    A finding of the version with no reading stays a finding if the rule gives
+    it for one reader at least: it has the same key, so it names no reader of
+    a reading. Each other finding for a reader rests on the reading: it names
+    this reader first, and it has the flag for the independence of its
+    readers. A rule that reads no reading has the findings of the version
+    with no reading, and so has each rule in a version with no reading.
+    """
+    alone = rule_findings(rule, records, paras, lexicon, waived)
+    if not (reads_reading(rule) and sources):
+        return alone
+    known = {item["key"] for item in alone}
+    kept: set[str] = set()
+    read: list[Json] = []
+    for source in sources:
+        name = source["reader"]["id"]
+        for item in rule_findings(rule, read_by(records, source), paras, lexicon, waived):
+            if item["key"] in known:
+                kept.add(item["key"])
+                continue
+            readers = list(dict.fromkeys([name, *item["readers"]]))
+            place: Json = {name: item[name] for name in ("para", "span", "quote") if name in item}
+            key_of_item = finding_key(rule["id"], place, item["evidence"], readers)
+            read.append(item | {"readers": readers, "key": key_of_item})
+    layers_of_readers = [{"reader": source["reader"]} for source in sources]
+    return [item for item in alone if item["key"] in kept] + flagged(layers_of_readers, read)
+
+
 def finding(  # noqa: PLR0913 - the fields of a finding
     rule: Json,
     severity: str,
@@ -2791,14 +2942,18 @@ def waiver_lines(rules: list[Json]) -> list[str]:
     return [f"Waived in the source: {', '.join(waived)}."] if waived else []
 
 
-def state_lines(rules: list[Json], records: Sequence[Json] = ()) -> list[str]:
+def state_lines(
+    rules: list[Json], records: Sequence[Json] = (), sources: Sequence[Json] = ()
+) -> list[str]:
     """Return the lines of text about the rules that are off or that ran without a layer.
 
-    One line names the rules of each state. With an annotation in force for
-    some paragraphs of `records` and not for others, the syntax layer has two
-    lines: one for the rules that do not read the layer in this build, and
-    one, with the paragraphs that have no annotation in force, for the rules
-    that read it.
+    One line names the rules of each state. A layer that the version has for
+    some paragraphs of `records` and not for others has two lines: one for
+    the rules that do not read the layer in this build, and one, with the
+    paragraphs that do not have the layer, for the rules that read it. A
+    paragraph has the syntax layer if it has an annotation in force. It has
+    the layer of the readings if one of the well-formed readings `sources`
+    reads it.
     """
     off = [rule["id"] for rule in rules if rule["status"] == "off"]
     lines = [f"Off: {', '.join(off)}."] if off else []
@@ -2806,15 +2961,20 @@ def state_lines(rules: list[Json], records: Sequence[Json] = ()) -> list[str]:
         absent = [rule["id"] for rule in rules if rule.get("needs") == layer]
         if absent:
             lines.append(f"Not run, because the layer {layer} is absent: {', '.join(absent)}.")
-    readers = {rule["id"] for rule in catalogue() if reads_syntax(rule)}
-    partly = any("reader" in record for record in records)
+    reading_by = {
+        "syntax": {rule["id"] for rule in catalogue() if reads_syntax(rule)},
+        "reading": {rule["id"] for rule in catalogue() if reads_reading(rule)},
+    }
+    present = {"syntax": any("reader" in record for record in records), "reading": bool(sources)}
+    gaps = {"syntax": gaps_of(records), "reading": unread_paras(records, sources)}
     for layer in LAYERS:
         without = [rule["id"] for rule in rules if layer in rule.get("without", [])]
-        split = layer == "syntax" and partly
+        split = present.get(layer, False)
+        readers = reading_by.get(layer, set())
         groups = [
             ("", [name for name in without if not (split and name in readers)]),
             (
-                f" for {', '.join(gaps_of(records))}",
+                f" for {', '.join(gaps.get(layer, []))}",
                 [name for name in without if split and name in readers],
             ),
         ]
@@ -2840,17 +3000,21 @@ def check_line(rule: Json) -> str:
     return f"- {rule['id']} ({rule['title']}): {state}."
 
 
-def style_findings(
+def style_findings(  # noqa: PLR0913 - the layers of a version and the choices of a request
     records: list[Json],
     paras: list[str],
     lexicon: Json,
     packs: tuple[str, ...] = PACKS,
     waivers: Sequence[Json] = (),
+    *,
+    sources: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the findings of the rules of some packs that are not off.
 
     `waivers` are the waivers of the source: a rule leaves out its hits in a
-    block for which the source waives it.
+    block for which the source waives it. `sources` are the well-formed
+    readings of the version: a rule that a reading refines reads the version
+    as each of their readers reads it.
 
     The findings in words are first, in text order: by paragraph, then by the
     first word, then by the word after the last word, then by the id of the
@@ -2861,12 +3025,13 @@ def style_findings(
         item
         for rule in configured(lexicon, packs, records)
         if rule["status"] == "run"
-        for item in rule_findings(
+        for item in version_findings(
             rule,
             list(records),
             paras,
             lexicon,
             [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]],
+            sources=sources,
         )
     ]
     return in_text_order(found, records)
@@ -2882,6 +3047,7 @@ def current_findings(  # noqa: PLR0913 - the layers of a version and the choices
     remarks: Sequence[Json],
     about_source: Sequence[Json],
     of_readings: Sequence[Json] = (),
+    sources: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the current findings of a version, in the order of a response.
 
@@ -2889,8 +3055,10 @@ def current_findings(  # noqa: PLR0913 - the layers of a version and the choices
     those of the current annotations (`remarks`) and those of the readings
     (`of_readings`). Then come the findings about the source, and then the
     findings about the document as a whole of the rules and of the readings.
+    `sources` are the well-formed readings of the version, for the rules that
+    a reading refines.
     """
-    found = style_findings(list(records), paras, lexicon, packs, waivers)
+    found = style_findings(list(records), paras, lexicon, packs, waivers, sources=sources)
     placed = [item for item in found if "para" in item] + list(remarks)
     placed += [item for item in of_readings if "para" in item]
     whole = [item for item in found if "para" not in item]
@@ -2959,6 +3127,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     waivers: Sequence[Json] = (),
     reopen: bool = False,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readings: Mapping[str, Json] | None = None,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
@@ -2972,11 +3141,23 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     open again, because the text still has it. `annotations` are the syntax
     annotations of the version: the rules read the annotation in force for
     each paragraph, and the result has the findings of each current annotation.
+    `readings` are the records of the readings of the version: a rule that a
+    reading refines reads the version as each reader with a well-formed
+    reading reads it. The result does not have the findings of the readings
+    themselves.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
     records, remarks = parsed(records, paras, annotations or {})
+    sources = sound_readings(records, readings or {})
     every = current_findings(
-        records, paras, lexicon, packs, waivers, remarks=remarks, about_source=about_source or []
+        records,
+        paras,
+        lexicon,
+        packs,
+        waivers,
+        remarks=remarks,
+        about_source=about_source or [],
+        sources=sources,
     )
     again: list[Json] = [
         {"finding": item["id"], "status": "open", "blame": "open", "reason": STILL_THERE}
@@ -2986,7 +3167,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     current, new = recorded(every, log + again)
     found = [item for item in current if only is None or item.get("para") in only]
     still_open = sum(1 for item in found if item["status"] == "open")
-    rules = rules_of(lexicon, packs, waivers, records)
+    rules = rules_of(lexicon, packs, waivers, records, sources)
     ran = sum(1 for rule in rules if rule["status"] == "run")
     named = [record["para"] for record in records if only is not None and record["para"] in only]
     where = "" if only is None else f" in {', '.join(named)}"
@@ -3017,7 +3198,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
         "in_force": in_force,
         "inactive_entries": inactive_entries(lexicon, records),
     }
-    more = state_lines(rules, records) + waiver_lines(rules)
+    more = state_lines(rules, records, sources) + waiver_lines(rules)
     return fields, lines + in_force_lines(in_force) + more + inactive_lines(lexicon, records)
 
 
@@ -3301,6 +3482,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         of_readings=flagged(
             read, [*(item for layer in read for item in layer["findings"]), *compared]
         ),
+        sources=sound_readings(with_layer, readings or {}),
     )
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
@@ -3959,6 +4141,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         waivers=waivers,
         reopen=True,
         annotations=annotations,
+        readings={record["reader"]["id"]: record for record in reread},
     )
     document, number = before.handle.split("@v")
     revised = f"{document}@v{int(number) + 1:03d}"
@@ -4004,12 +4187,13 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
     packs: list[str] | None = None,
     only: list[str] | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readings: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `style_check`.
 
     `packs` names the packs that run, and `only` names the paragraphs whose
     findings the response lists. `annotations` are the syntax annotations of
-    the version.
+    the version, and `readings` are the records of its readings.
     """
     _, records = layers(source, paras, splits or {})
     waivers, _ = source_waivers(source, paras)
@@ -4022,6 +4206,7 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
         only=only,
         waivers=waivers,
         annotations=annotations,
+        readings=readings,
     )
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
@@ -4061,23 +4246,29 @@ def report_item(item: Json) -> str:
     return f"{head}. {item['message']}{readers}{flags} Repair: {' '.join(item['repairs'])}{decided}"
 
 
-def left_out(waiver: Json, records: list[Json], lexicon: Json) -> int:
+def left_out(waiver: Json, records: list[Json], lexicon: Json, sources: Sequence[Json] = ()) -> int:
     """Return the number of hits that a waiver of the source leaves out.
 
-    A waiver for a rule that is off leaves out no hit.
+    A waiver for a rule that is off leaves out no hit. `sources` are the
+    well-formed readings of the version: the hits of a rule that a reading
+    refines are its hits for each reader, each one time.
     """
     ran = [
         rule
         for rule in configured(lexicon, PACKS, records)
         if rule["status"] == "run" and rule["id"] == waiver["rule"]
     ]
-    return sum(
-        1
-        for rule in ran
-        for hits in found_hits(rule, records, lexicon)
-        for hit in hits
-        if records[hit[0]]["para"] == waiver["para"]
-    )
+    found: set[tuple[bool, Hit]] = set()
+    for rule in ran:
+        views = (
+            [read_by(records, source) for source in sources]
+            if reads_reading(rule) and sources
+            else [records]
+        )
+        for view in views:
+            first, more = found_hits(rule, view, lexicon)
+            found |= {(False, hit) for hit in first} | {(True, hit) for hit in more}
+    return sum(1 for _, hit in found if records[hit[0]]["para"] == waiver["para"])
 
 
 def waivers_of(found: list[Json], log: list[Json], in_source: list[tuple[Json, int]]) -> list[Json]:
@@ -4137,14 +4328,15 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     read: Sequence[Json],
     sheet_line: str,
     comparisons: Sequence[Json],
+    sources: Sequence[Json],
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
     `waivers` are the waivers of the report: by the tool and in the source.
     `records` are the records of the words, with the syntax layer, `states`
     are the stored annotations with their states, `read` is what the checks
-    know of each stored reading, and `sheet_line` is the line about the intent
-    sheet.
+    know of each stored reading, `sheet_line` is the line about the intent
+    sheet, and `sources` are the well-formed readings of the version.
     """
     blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
@@ -4170,7 +4362,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lines += [*(about_document or ["No finding is about the document as a whole."]), ""]
     lines += ["## Checks", ""]
     in_source = [waiver for waiver in waivers if waiver["by"] == "source"]
-    lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source, records)]
+    lines += [check_line(rule) for rule in rules_of(lexicon, PACKS, in_source, records, sources)]
     lines += [f"- {line}" for line in inactive_lines(lexicon, records)]
     in_force = [
         {"para": record["para"], "reader": record["reader"]}
@@ -4197,7 +4389,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     if in_force and without:
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
     raised, quiet = obligations_of(records, draft.paras, lexicon)
-    lines += [*reading_check_lines(read), f"- {sheet_line}"]
+    lines += [*reading_check_lines(read, records, sources), f"- {sheet_line}"]
     lines += ["- Tiers T3 to T5: not in this build.", "", "## Obligations", ""]
     lines += [f"- {oblig.count_line(raised)}", f"- {oblig.silent_line(oblig.silent_counts(quiet))}"]
     lines += [
@@ -4280,8 +4472,16 @@ def comparison_lines(comparisons: Sequence[Json]) -> list[str]:
     ]
 
 
-def reading_check_lines(read: Sequence[Json]) -> list[str]:
-    """Return the list items of a report about tier T2: the readers, and the stale paragraphs."""
+def reading_check_lines(
+    read: Sequence[Json], records: Sequence[Json], sources: Sequence[Json]
+) -> list[str]:
+    """Return the list items of a report about tier T2.
+
+    The items name the readers and the stale paragraphs. `sources` are the
+    well-formed readings of the version. If the version has one, the last
+    item names the paragraphs of `records` with a word that none of them
+    reads.
+    """
     if not read:
         return ["- Tier T2: no reading."]
     lines = [f"- Tier T2: the readings of {', '.join(named_reader(item) for item in read)}."]
@@ -4291,6 +4491,9 @@ def reading_check_lines(read: Sequence[Json]) -> list[str]:
             f"- Stale paragraphs of readings: {by_reader(gone)}. No check reads the items of a "
             "stale paragraph."
         )
+    unread = unread_paras(records, sources) if sources else []
+    if unread:
+        lines.append(f"- No well-formed reading reads {', '.join(unread)}.")
     return lines
 
 
@@ -4371,6 +4574,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     about_source = source_findings(draft.source) + faults
     read = reading_layer(records, draft.paras, lexicon, readings or {})
     compared, comparisons = comparison_layer(records, draft.paras, lexicon, readings or {}, sheet)
+    sources = sound_readings(records, readings or {})
     every = current_findings(
         records,
         draft.paras,
@@ -4382,10 +4586,11 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         of_readings=flagged(
             read, [*(item for layer in read for item in layer["findings"]), *compared]
         ),
+        sources=sources,
     )
     found, new = recorded(every, log)
     waivers = waivers_of(
-        found, log, [(waiver, left_out(waiver, records, lexicon)) for waiver in in_source]
+        found, log, [(waiver, left_out(waiver, records, lexicon, sources)) for waiver in in_source]
     )
     states = stored_states(annotations or {}, plain)
     sheet_state, sheet_line = intent.state(
@@ -4403,6 +4608,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             read=read,
             sheet_line=sheet_line,
             comparisons=comparisons,
+            sources=sources,
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -4431,7 +4637,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         ],
         "document": [item for item in found if "para" not in item],
         "packs": list(PACKS),
-        "rules": rules_of(lexicon, PACKS, in_source, records),
+        "rules": rules_of(lexicon, PACKS, in_source, records, sources),
         "in_force": [
             {"para": record["para"], "reader": record["reader"]}
             for record in records
@@ -5207,8 +5413,7 @@ def comparison_layer(
         para, start, stop = place
         return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
 
-    current = [reading.current(stored[name], stamps.get)[0] for name in sorted(stored)]
-    sound = [source for source in current if not reading.form_faults(shape, source)]
+    sound = sound_readings(records, stored)
     author = None if sheet is None else intent.current(sheet, stamps.get)[0]
     comparisons = compare.comparisons_of(shape, place_text, obligations, author, sound)
     faults = [
@@ -7016,6 +7221,15 @@ UPTAKE_VERSION = Version(
     layers(UPTAKE_DRAFT.source, UPTAKE, UPTAKE_SPLITS)[0],
     UPTAKE,
 )
+# The source of that draft with a waiver of the rule `STY-S03` for its second paragraph.
+UPTAKE_WAIVER = "<!-- baroco: allow STY-S03 because the question is a quotation -->"
+UPTAKE_WAIVED_SOURCE = f"{UPTAKE[0]}\n\n{UPTAKE_WAIVER}\n{UPTAKE[1]}\n"
+with_markdown(
+    UPTAKE_WAIVED_SOURCE,
+    UPTAKE,
+    Shape(kinds={}, levels={}, spans={}, others=[("comment", UPTAKE_WAIVER, "")]),
+)
+UPTAKE_WAIVED_DRAFT = Draft(UPTAKE_WAIVED_SOURCE, UPTAKE, UPTAKE_SPLITS)
 UPTAKE_CHANGED = [UPTAKE[0], UPTAKE[1].replace("has critics", "has few critics")]
 UPTAKE_SHORTER = [UPTAKE[1]]
 
@@ -7362,6 +7576,18 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     damaged_readings: Json = both_readings | {
         "b1": both_readings["b1"] | {"units": [*both_readings["b1"]["units"], unit_at("u9", 0, 99)]}
     }
+    # The lexicon of that draft with the words `Of course` in the class of the rule `STY-T05`.
+    # The reader `a1` finds no support for the claim that the words mark, and the reader `b1`
+    # finds a unit that supports it. The reader `b1` takes the question as rhetorical, and the
+    # reader `a1` does not.
+    obvious: Json = STARTING | {"base": {"schema": SCHEMA, "cls": {"obvious": [["of", "course"]]}}}
+    style_base: Json = {
+        "schema": SCHEMA,
+        "source": UPTAKE_DRAFT.source,
+        "blocks": UPTAKE_VERSION.record,
+        "lexicon": obvious,
+    }
+    waived_question = UPTAKE_WAIVED_DRAFT
     diff_found: list[Json] = diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1"))["append"]
     diff_log: list[Json] = [
         *diff_found,
@@ -8634,6 +8860,135 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("syntax_put", "no-lexicon"): (
             without(syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED), "lexicon"),
             rejected("bad-request", 'The request has no field "lexicon".'),
+        ),
+        ("style_check", "readings"): (
+            style_base | {"readings": both_readings},
+            style_check(
+                UPTAKE_DRAFT.source, UPTAKE, obvious, UPTAKE_SPLITS, readings=both_readings
+            ),
+        ),
+        ("style_check", "reading-of-the-author-only"): (
+            style_base | {"readings": {"a1": uptake["reading"]}},
+            style_check(
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                obvious,
+                UPTAKE_SPLITS,
+                readings={"a1": uptake["reading"]},
+            ),
+        ),
+        ("style_check", "two-fresh-readers"): (
+            style_base | {"readings": fresh_readings},
+            style_check(
+                UPTAKE_DRAFT.source, UPTAKE, obvious, UPTAKE_SPLITS, readings=fresh_readings
+            ),
+        ),
+        ("style_check", "reading-of-one-paragraph"): (
+            style_base | {"readings": {"b1": part_readings["b1"]}},
+            style_check(
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                obvious,
+                UPTAKE_SPLITS,
+                readings={"b1": part_readings["b1"]},
+            ),
+        ),
+        ("style_check", "reading-with-a-fault-of-its-form"): (
+            style_base | {"readings": damaged_readings},
+            style_check(
+                UPTAKE_DRAFT.source, UPTAKE, obvious, UPTAKE_SPLITS, readings=damaged_readings
+            ),
+        ),
+        ("style_check", "stale-reading"): (
+            style_base | {"readings": {"a1": uptake_stale}},
+            style_check(
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                obvious,
+                UPTAKE_SPLITS,
+                readings={"a1": uptake_stale},
+            ),
+        ),
+        ("style_check", "readings-and-one-pack"): (
+            style_base | {"readings": both_readings, "packs": ["format"], "paras": ["p02"]},
+            style_check(
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                obvious,
+                UPTAKE_SPLITS,
+                packs=["format"],
+                only=["p02"],
+                readings=both_readings,
+            ),
+        ),
+        ("style_check", "reading-of-another-reader"): (
+            style_base | {"readings": {"b2": uptake["reading"]}},
+            rejected(
+                "other-reader",
+                'The record at "readings.b2" is the reading of the reader "a1". The name of a '
+                "reading is the name of its reader.",
+            ),
+        ),
+        ("style_check", "readings-that-are-no-object"): (
+            style_base | {"readings": []},
+            rejected("bad-request", 'The field "readings" must be an object.'),
+        ),
+        ("report", "rules-that-a-reading-refines"): (
+            uptake_request(both_readings, format="markdown", lexicon=obvious),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, obvious, [], "markdown", readings=both_readings
+            ),
+        ),
+        ("report", "rules-that-a-reading-refines-json"): (
+            uptake_request(fresh_readings, format="json", lexicon=obvious),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, obvious, [], "json", readings=fresh_readings
+            ),
+        ),
+        ("report", "waiver-of-a-rule-that-a-reading-refines"): (
+            {
+                "schema": SCHEMA,
+                "doc": f"doc-{sha(waived_question.source)[:4]}@v001",
+                "source": waived_question.source,
+                "blocks": layers(waived_question.source, UPTAKE, UPTAKE_SPLITS)[0],
+                "lexicon": obvious,
+                "readings": fresh_readings,
+                "format": "markdown",
+            },
+            report(
+                f"doc-{sha(waived_question.source)[:4]}@v001",
+                waived_question,
+                obvious,
+                [],
+                "markdown",
+                readings=fresh_readings,
+            ),
+        ),
+        ("doc_status", "rules-that-a-reading-refines"): (
+            uptake_request(both_readings) | {"lexicon": obvious},
+            doc_status(UPTAKE_VERSION.handle, UPTAKE_DRAFT, obvious, [], readings=both_readings),
+        ),
+        ("doc_revise", "rules-that-a-reading-refines"): (
+            uptake_revision(UPTAKE, both_readings) | {"lexicon": obvious},
+            doc_revise(
+                UPTAKE_VERSION,
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                obvious,
+                splits=UPTAKE_SPLITS,
+                readings=both_readings,
+            ),
+        ),
+        ("doc_revise", "rules-that-a-reading-refines-in-a-changed-paragraph"): (
+            uptake_revision(UPTAKE_CHANGED, both_readings) | {"lexicon": obvious},
+            doc_revise(
+                UPTAKE_VERSION,
+                "\n\n".join(UPTAKE_CHANGED) + "\n",
+                UPTAKE_CHANGED,
+                obvious,
+                splits=UPTAKE_SPLITS,
+                readings=both_readings,
+            ),
         ),
         ("doc_revise", "readings-of-the-version-before"): (
             uptake_revision(UPTAKE_CHANGED, uptake_readings),
