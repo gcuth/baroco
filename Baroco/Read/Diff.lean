@@ -1,0 +1,241 @@
+import Baroco.Read.Reading
+import Baroco.Read.Unit
+
+/-!
+# The comparison of the answers of two readings
+
+Two readers answer the same obligations. The comparison says where their
+answers agree (the specification, section 9.4):
+
+* `REF`: the two answers give the same type that names no words (`expletive`
+  or `generic`), or the words that the two answers depend on share one word
+  at least. For a chain, these words are the mention of the chain that is
+  nearest before the word of the obligation, or nearest after it for a
+  cataphoric reference. For a bound word they are the antecedent, and for a
+  word that points at the discourse they are that part of the discourse.
+* `CONN`: the two answers give the same relation.
+* `ATTR`: the two answers give the same holder and the same endorsement, and
+  the words that the two extents share are 0.8 of the longer extent at least.
+* `QUEST`: the two answers give the same type: an open question, or a
+  rhetorical one.
+
+A reason for no answer agrees with the same reason, and it does not agree with
+an answer. The specification gives no rule for the kinds `STANCE`, `PROM` and
+`BACK`: their answers are not compared.
+
+An obligation is contested if the two answers do not agree, or if one of them
+has a live alternative: a reader who names a second reading that a careful
+reader could take says that the text is open at this place.
+
+The rate of agreement of a kind is the number of obligations with answers
+that agree, of the obligations that the two readers answer.
+-/
+
+namespace Baroco.Source
+
+/-- The number of words that two spans share. -/
+def Span.shared (first second : Span) : Nat :=
+  min first.stop second.stop - max first.start second.start
+
+/-- The number of words of a span. -/
+def Span.size (span : Span) : Nat := span.stop - span.start
+
+/-- Do two places share a word? -/
+def Place.sharesWord (first second : Place) : Bool :=
+  first.para == second.para && first.span.overlaps second.span
+
+/-- Do two places of one paragraph share `numerator / denominator` of the longer one at
+least? A place with no word shares nothing. -/
+def Place.sharesPart (numerator denominator : Nat) (first second : Place) : Bool :=
+  let longer := max first.span.size second.span.size
+  first.para == second.para && longer > 0 &&
+    first.span.shared second.span * denominator ≥ longer * numerator
+
+end Baroco.Source
+
+namespace Baroco.Read
+
+open Baroco.Source
+open Baroco.Oblig
+
+/-- What an answer to an obligation of the kind `REF` says about its word, for a
+comparison. -/
+inductive RefView where
+  /-- The words that the word depends on: an antecedent, a part of the discourse, or the
+  nearest mention of a chain. -/
+  | words (place : Place)
+  /-- A chain with no mention on the side of the word where the antecedent is: the text gives
+  no antecedent. -/
+  | nothing
+  /-- The word refers to nothing. -/
+  | expletive
+  /-- The word refers to no one thing. -/
+  | generic
+  deriving DecidableEq, Repr
+
+/-- Do two views of one word agree: the same type that names no words, or words that share
+one word at least? -/
+def RefView.agrees : RefView → RefView → Bool
+  | .words first, .words second => first.sharesWord second
+  | .nothing, .nothing | .expletive, .expletive | .generic, .generic => true
+  | _, _ => false
+
+/-- The mention of a chain that is nearest to a word: the last mention that starts before
+the word, or the first mention that starts after it for a cataphoric reference. `order` has
+the paragraphs of the document in text order. -/
+def nearestMention (order : List ParaId) (mentions : List Place) (word : Place)
+    (cataphoric : Bool) : Option Place :=
+  let isNearer (candidate best : Place) : Bool :=
+    if cataphoric then candidate.startsBefore order best else best.startsBefore order candidate
+  let onSide := mentions.filter fun mention =>
+    if cataphoric then word.startsBefore order mention else mention.startsBefore order word
+  onSide.foldl (init := none) fun best mention =>
+    match best with
+    | some found => if isNearer mention found then some mention else some found
+    | none => some mention
+
+/-- The view of the body of an answer to an obligation of the kind `REF` at the word `word`.
+A body of another kind, and a body that names a chain that the reading does not have, have
+no view. -/
+def refView (order : List ParaId) (reading : Reading) (word : Place) : Body → Option RefView
+  | .reference (.chain id) cataphoric =>
+    (reading.chains.find? (·.id == id)).map fun chain =>
+      match nearestMention order chain.mentions word cataphoric with
+      | some place => .words place
+      | none => .nothing
+  | .reference (.bound ante) _ => some (.words ante)
+  | .reference (.discourse range) _ => some (.words range)
+  | .reference .expletive _ => some .expletive
+  | .reference .generic _ => some .generic
+  | _ => none
+
+/-- The relation that the body of an answer to an obligation of the kind `CONN` gives, by
+its name. -/
+def relationOf : Body → Option String
+  | .inference .. => some Link.inference.name
+  | .relation link .. => some link.name
+  | .unrelated => some Link.unrelated.name
+  | _ => none
+
+/-- The type of the body of an answer to an obligation of the kind `QUEST`, by its name. -/
+def questionType : Body → Option String
+  | .question _ => some "open"
+  | .rhetorical _ => some "rhetorical"
+  | _ => none
+
+/-- The share of the longer extent that two extents of one attribution have in common, for
+agreement: 0.8 of it. -/
+def extentShare : Nat × Nat := (4, 5)
+
+/-- The parts in which the bodies of two answers to one obligation differ, by name. There is
+no result for a kind with no rule of agreement, or for a body of another kind than the
+obligation. `first` and `second` are the readings of the two bodies. -/
+def bodyDifferences (order : List ParaId) (first second : Reading) (obligation : Obligation)
+    (a b : Body) : Option (List String) :=
+  let word : Place := ⟨obligation.para, ⟨obligation.span.start, obligation.span.start + 1⟩⟩
+  let part (same : Bool) (name : String) : List String := if same then [] else [name]
+  match obligation.kind with
+  | .ref =>
+    match refView order first word a, refView order second word b with
+    | some one, some other => some (part (one.agrees other) "referent")
+    | _, _ => none
+  | .conn =>
+    match relationOf a, relationOf b with
+    | some one, some other => some (part (one == other) "relation")
+    | _, _ => none
+  | .quest =>
+    match questionType a, questionType b with
+    | some one, some other => some (part (one == other) "type")
+    | _, _ => none
+  | .attr =>
+    match a, b with
+    | .attribution holder extent endorse, .attribution holder' extent' endorse' =>
+      some (part (holder == holder') "holder" ++ part (endorse == endorse') "endorse" ++
+        part (extent.sharesPart extentShare.1 extentShare.2 extent') "extent")
+    | _, _ => none
+  | .unit | .stance | .prom | .back => none
+
+/-- Has the kind a rule of agreement for its answers? -/
+def hasRule : Kind → Bool
+  | .ref | .conn | .attr | .quest => true
+  | .unit | .stance | .prom | .back => false
+
+/-- The parts in which two answers to one obligation differ, by name: no part if the answers
+agree. A reason for no answer agrees with the same reason only. There is no result for a kind
+with no rule of agreement. -/
+def answerDifferences (order : List ParaId) (first second : Reading) (obligation : Obligation)
+    (a b : Answer) : Option (List String) :=
+  if !hasRule obligation.kind then none
+  else match a, b with
+    | .na one, .na other => some (if one == other then [] else ["reason"])
+    | .na _, .given .. | .given .., .na _ => some ["answer"]
+    | .given one _, .given other _ => bodyDifferences order first second obligation one other
+
+/-- Has an answer a live alternative? -/
+def Answer.hasLiveAlt (answer : Answer) : Bool := answer.alternatives.any (·.status == .live)
+
+/-- The answers of two readers to one obligation, and how they compare. -/
+structure Compared where
+  /-- The obligation. -/
+  obligation : Obligation
+  /-- The answer of the first reader, if it has one. -/
+  first : Option Answer
+  /-- The answer of the second reader, if it has one. -/
+  second : Option Answer
+  /-- The parts in which the two answers differ: no part if they agree. There is no result
+  if a reader has no answer, or if the kind has no rule of agreement. -/
+  differ : Option (List String)
+  deriving DecidableEq, Repr
+
+namespace Compared
+
+/-- Do the two readers answer the obligation, with answers that a rule compares? -/
+def isCompared (compared : Compared) : Bool := compared.differ.isSome
+
+/-- Do the two answers agree? -/
+def agrees (compared : Compared) : Bool := compared.differ == some []
+
+/-- Has an answer a live alternative? -/
+def isOpen (compared : Compared) : Bool :=
+  (compared.first.any (·.hasLiveAlt)) || (compared.second.any (·.hasLiveAlt))
+
+/-- Is the obligation contested: do the answers differ, or has one of them a live
+alternative? -/
+def isContested (compared : Compared) : Bool :=
+  (compared.isCompared && !compared.agrees) || compared.isOpen
+
+end Compared
+
+/-- The answers of two readings to the obligations `obligations`, each with the comparison:
+one item for each obligation that one of the readings answers at least, in the order of the
+obligations. `order` has the paragraphs of the document in text order. -/
+def compareAnswers (order : List ParaId) (obligations : List Obligation)
+    (first second : Reading) : List Compared :=
+  obligations.filterMap fun obligation =>
+    let a := first.answers.lookup obligation.key
+    let b := second.answers.lookup obligation.key
+    if a.isNone && b.isNone then none
+    else some {
+      obligation, first := a, second := b
+      differ := match a, b with
+        | some one, some other => answerDifferences order first second obligation one other
+        | _, _ => none }
+
+/-- The agreement of two readers for the obligations of one kind. -/
+structure Rate where
+  /-- The kind. -/
+  kind : Kind
+  /-- The number of obligations that the two readers answer. -/
+  both : Nat
+  /-- The number of them with answers that agree. -/
+  agreed : Nat
+  deriving DecidableEq, Repr
+
+/-- The agreement of two readers for each kind with a rule of agreement, in the order of the
+kinds. -/
+def rates (compared : List Compared) : List Rate :=
+  (Kind.all.filter hasRule).map fun kind =>
+    let ofKind := compared.filter fun item => item.obligation.kind == kind && item.isCompared
+    { kind, both := ofKind.length, agreed := (ofKind.filter (·.agrees)).length }
+
+end Baroco.Read

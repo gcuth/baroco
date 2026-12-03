@@ -240,6 +240,7 @@ A reading says what a reader takes the text to say. It has chains (the things th
 - A chain: `id`, `label`, `kind` (`person`, `group`, `object`, `event`, `abstract`, `claim`, `text`, `other`) and `mentions` (places). A pronoun whose answer names the chain needs no entry in the mentions.
 - A unit: `id`, `para`, `span`, `force` (`assert`, `suppose`, `define`, `stipulate`, `question`, `direct`, `promise`, `recall`, `concede`, `deny`, `report`, `exemplify`, `quote`, `meta`, `aside`), `holder` (`author`, `reader`, `hypothetical`, `common`, or the id of an opponent or the citation key of a source) and `ctx` (`root`, or the id of the supposition that is open). A unit with the force `report` also has `endorse` (`yes`, `no`, `neutral`, `unclear`). Each sentence has a unit. Two units share words only if one of them is inside the other.
 - An id is a letter and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. A chain and a unit do not share an id.
+- The id of an opponent or of a source is the citation key that the text gives, or the last name in lower case, such as `smith`. The comparison of two readings takes two holders as the same holder only if they have the same name.
 - The gist: `thesis` (the id of a unit, or `null`), `supports` and `unargued` (lists of ids of units).
 
 An answer has the form of the kind of its obligation:
