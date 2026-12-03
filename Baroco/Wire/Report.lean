@@ -1,4 +1,5 @@
 import Baroco.Report.Render
+import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Reading
 
@@ -75,6 +76,7 @@ def encodeReport (report : Content) : Json :=
             fun block => (block.id.toString : Json)).toArray),
          ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray),
          ("obligations", tallyJson (report.tally reading))]),
+    ("intent_sheet", sheetJson report.sheet),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

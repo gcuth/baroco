@@ -340,4 +340,54 @@ def kept (response : Json) : List (Option String × List String × List String �
     [("text", ("It follows." : Json)), ("readings", Json.mkObj [("B 1", reading "b1")])])) =
   some "bad-request"
 
+/-! ## The intent sheet of the new version -/
+
+/-- The record of an intent sheet for the document `It follows.` and `So what?`: a thesis in
+the first paragraph, a claim in the second one, and an opponent in the second one. -/
+def sheet : Json :=
+  (Json.parse <|
+    "{\"schema\": \"baroco/0.1\", " ++
+    "\"paras\": {\"p01\": \"" ++ Wire.sha256Chars "It follows.".toList ++ "\", " ++
+    "\"p02\": \"" ++ Wire.sha256Chars "So what?".toList ++ "\"}, " ++
+    "\"thesis\": {\"gloss\": \"A thesis.\", \"at\": {\"para\": \"p01\", \"span\": [0, 2]}}, " ++
+    "\"claims\": [{\"gloss\": \"A claim.\", \"at\": {\"para\": \"p02\", \"span\": [0, 2]}}], " ++
+    "\"referents\": {}, \"opponents\": [{\"id\": \"humean\", \"paras\": [\"p02\"]}], " ++
+    "\"terms\": {}}").toOption.getD .null
+
+/-- The response for a new text of that document, where the old version has the sheet. -/
+def resheet (new : String) : Json :=
+  respond (firstVersion "It follows.\n\nSo what?" ++ [("text", (new : Json)), ("intent", sheet)])
+
+/-- A part of the record of the sheet of a response, as compact JSON. -/
+def part (response : Json) (name : String) : Option String :=
+  ((response.getObjVal? "intent" >>= (·.getObjVal? name)).toOption).map (·.compress)
+
+-- The new version takes the sheet. With the same text, the record is the same record.
+#guard field (resheet "It follows.\n\nSo what?") "intent" = some sheet.compress
+#guard field (resheet "It follows.\n\nSo what?") "stale_intent" = some "[]"
+#guard (lines (resheet "It follows.\n\nSo what?")).filter (·.startsWith "Stale paragraphs") = []
+-- A thesis keeps its gloss and loses its place in a paragraph with another text. The record
+-- has no stamp for this paragraph.
+#guard part (resheet "It follows now.\n\nSo what?") "thesis" = some "{\"gloss\":\"A thesis.\"}"
+#guard part (resheet "It follows now.\n\nSo what?") "claims" =
+  some "[{\"at\":{\"para\":\"p02\",\"span\":[0,2]},\"gloss\":\"A claim.\"}]"
+#guard ((part (resheet "It follows now.\n\nSo what?") "paras").map (·.splitOn "p01" |>.length)) =
+  some 1
+#guard field (resheet "It follows now.\n\nSo what?") "stale_intent" = some "[\"p01\"]"
+#guard (lines (resheet "It follows now.\n\nSo what?")).filter (·.startsWith "Stale paragraphs") =
+  ["Stale paragraphs of the intent sheet: p01. The sheet has no place in this paragraph now: " ++
+   "send the sheet again with intent_put."]
+-- An opponent loses a paragraph that the new version does not have.
+#guard part (resheet "It follows.") "opponents" = some "[]"
+#guard part (resheet "It follows.") "claims" = some "[{\"gloss\":\"A claim.\"}]"
+#guard field (resheet "It follows.") "stale_intent" = some "[\"p02\"]"
+-- An opponent keeps a paragraph with another text: the sheet names no word of it.
+#guard part (resheet "It follows.\n\nSo what now?") "opponents" =
+  some "[{\"id\":\"humean\",\"paras\":[\"p02\"]}]"
+-- A version with no sheet has none in its next version.
+#guard field (response "It follows." "It follows.") "intent" = none
+#guard field (response "It follows." "It follows.") "stale_intent" = some "[]"
+#guard code (respond (firstVersion "It follows." ++
+    [("text", ("It follows." : Json)), ("intent", Json.mkObj [])])) = some "bad-request"
+
 end BarocoTest.Command.DocRevise

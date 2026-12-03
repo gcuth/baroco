@@ -3263,6 +3263,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     stored: Json | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
+    sheet: Json | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
@@ -3271,7 +3272,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     `annotations` are the syntax annotations of the version. Tier T1 has the
     findings of the validation of the annotations, and those of the rules that
     need the syntax layer. `readings` are the records of the readings of the
-    version, and tier T2 has their findings.
+    version, and tier T2 has their findings. `sheet` is the record of the
+    intent sheet of the version.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -3317,6 +3319,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         if present
     ]
     version, _ = described(draft.source, records, {})
+    sheet_state, sheet_line = intent.state(
+        sheet, {record["para"]: str(record["sha"]) for record in records}.get
+    )
     annotation = next_annotation(readers)
     rest = next_reading({layer["reader"]["id"]: layer["states"] for layer in read})
     call: str | None
@@ -3339,6 +3344,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
             for layer in read
         ),
         *([] if read else ["Layer reading: no reading."]),
+        sheet_line,
         *(
             f"Tier {tier['tier']}: {plural(tier['findings'], 'finding')}"
             + (f", {tier['open']} open." if tier["findings"] else ".")
@@ -3371,6 +3377,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         "open_obligations": [
             {"reader": layer["reader"]["id"], "open": layer["open"]} for layer in read
         ],
+        "intent_sheet": sheet_state,
         "tiers": tiers,
         "text": "\n".join(lines),
     }
@@ -3882,6 +3889,18 @@ def stale_reading_lines(stale: list[Json]) -> list[str]:
     return [f"Stale readings: {by_reader(stale)}. {advice}"]
 
 
+def stale_intent_lines(stale: Sequence[str]) -> list[str]:
+    """Return the line of text about the stale paragraphs of the intent sheet, if there are some."""
+    if not stale:
+        return []
+    these = "this paragraph" if len(stale) == 1 else "these paragraphs"
+    line = (
+        f"Stale paragraphs of the intent sheet: {', '.join(stale)}. The sheet has no place in "
+        f"{these} now: send the sheet again with intent_put."
+    )
+    return [line]
+
+
 def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fields of a request
     before: Version,
     source: str,
@@ -3893,14 +3912,16 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
     splits: Splits | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
+    sheet: Json | None = None,
 ) -> Json:
     """Return the response of `doc_revise`.
 
     `before` is the version that the author revised. `source` is the new
     text, `paras` are the texts of its blocks of text, and `splits` holds the
     words of each of its tokens that is more than one word. `annotations` are
-    the syntax annotations of the version before, and `readings` are the
-    records of its readings, by the names of the readers.
+    the syntax annotations of the version before, `readings` are the records
+    of its readings, by the names of the readers, and `sheet` is the record of
+    its intent sheet.
     """
     ids = [block["id"] for block in before.record["blocks"] if "id" in block]
     changes, removed, last = align(
@@ -3916,6 +3937,11 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         current, gone = reading.current((readings or {})[reader], stamps.get)
         reread.append(reading.stamped(current, stamps.get, SCHEMA))
         stale_readings += [{"reader": reader, "para": para} for para in gone]
+    carried_sheet: Json = {}
+    stale_intent: list[str] = []
+    if sheet is not None:
+        kept_sheet, stale_intent = intent.current(sheet, stamps.get)
+        carried_sheet = {"intent": intent.stamped(kept_sheet, stamps.get, SCHEMA)}
     waivers, faults = source_waivers(source, paras, new_ids)
     fields, style_lines = style(
         records,
@@ -3943,6 +3969,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         *lines[len(paras) :],
         *stale_lines(stale),
         *stale_reading_lines(stale_readings),
+        *stale_intent_lines(stale_intent),
     ]
     return {
         "schema": SCHEMA,
@@ -3953,6 +3980,8 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         "stale": stale,
         "readings": reread,
         "stale_readings": stale_readings,
+        "stale_intent": stale_intent,
+        **carried_sheet,
         "text": "\n".join(summary + style_lines),
         "records": {"blocks": blocks} | {f"{record['para']}.words": record for record in records},
         **fields,
@@ -4099,13 +4128,15 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     records: Sequence[Json],
     states: Sequence[Json],
     read: Sequence[Json],
+    sheet_line: str,
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
     `waivers` are the waivers of the report: by the tool and in the source.
     `records` are the records of the words, with the syntax layer, `states`
-    are the stored annotations with their states, and `read` is what the
-    checks know of each stored reading.
+    are the stored annotations with their states, `read` is what the checks
+    know of each stored reading, and `sheet_line` is the line about the intent
+    sheet.
     """
     blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
@@ -4158,8 +4189,8 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     if in_force and without:
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
     raised, quiet = obligations_of(records, draft.paras, lexicon)
-    lines += [*reading_check_lines(read), "- Tiers T3 to T5: not in this build.", ""]
-    lines += ["## Obligations", ""]
+    lines += [*reading_check_lines(read), f"- {sheet_line}"]
+    lines += ["- Tiers T3 to T5: not in this build.", "", "## Obligations", ""]
     lines += [f"- {oblig.count_line(raised)}", f"- {oblig.silent_line(oblig.silent_counts(quiet))}"]
     lines += [
         *reading_number_lines(read, sum(1 for record in records if record["words"])),
@@ -4306,11 +4337,12 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     *,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
+    sheet: Json | None = None,
 ) -> Json:
     """Return the response of `report` with the lowest severity `note`.
 
-    `annotations` are the syntax annotations of the version, and `readings`
-    are the records of its readings.
+    `annotations` are the syntax annotations of the version, `readings` are
+    the records of its readings, and `sheet` is the record of its intent sheet.
     """
     blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
@@ -4332,9 +4364,20 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         found, log, [(waiver, left_out(waiver, records, lexicon)) for waiver in in_source]
     )
     states = stored_states(annotations or {}, plain)
+    sheet_state, sheet_line = intent.state(
+        sheet, {record["para"]: str(record["sha"]) for record in records}.get
+    )
     if form == "markdown":
         text = report_markdown(
-            handle, draft, found, waivers, lexicon, records=records, states=states, read=read
+            handle,
+            draft,
+            found,
+            waivers,
+            lexicon,
+            records=records,
+            states=states,
+            read=read,
+            sheet_line=sheet_line,
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -4390,6 +4433,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             }
             for layer in read
         ],
+        "intent_sheet": sheet_state,
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -6776,6 +6820,23 @@ def uptake_revision(paras: Sequence[str], readings: Json) -> Json:
     }
 
 
+# The intent sheet of the author of that draft: places in the two paragraphs, a referent with
+# its antecedent in the other paragraph, and an opponent.
+UPTAKE_SHEET: Json = {
+    "thesis": {
+        "gloss": "The critics of the view of Smith are right.",
+        "at": place_at(8, 16, "p02"),
+    },
+    "claims": [
+        {"id": "s1", "gloss": "For Smith, the mind is a machine.", "at": place_at(0, 8)},
+        {"gloss": "For Smith, thought is computation.", "supported_by": ["s1"]},
+    ],
+    "referents": {"O:p02:REF:13": place_at(6, 7, "p02"), "O:p02:REF:3": place_at(3, 8)},
+    "opponents": [{"id": "smith", "paras": ["p01"]}],
+    "terms": {"machine": "a thing that computes"},
+}
+
+
 def uptake_request(readings: Json, **fields: Any) -> Json:  # noqa: ANN401
     """Return a request about the first version of that draft, with readings.
 
@@ -7009,6 +7070,13 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
     b2 = B1 | {"id": "b2"}
     worked_sheet: Json = intent_put(WORKED_DRAFT, STARTING, WORKED_SHEET)["intent"]
+    uptake_sheet: Json = intent_put(UPTAKE_DRAFT, STARTING, UPTAKE_SHEET)["intent"]
+    # The sheet with the stamp of another text of the second paragraph, and with an opponent
+    # in a paragraph that the version does not have.
+    stale_sheet: Json = uptake_sheet | {
+        "paras": uptake_sheet["paras"] | {"p02": sha("another text")},
+        "opponents": [{"id": "smith", "paras": ["p01", "p07"]}],
+    }
     clause_sheet: Json = {"referents": {"O:p01:REF:2": place_at(0, 2)}}
     one_unit: Json = {"reader": B1, "units": [unit_at("u1", 0, 2)]}
     chains_only: Json = {"reader": B1, "chains": UPTAKE_READING["chains"]}
@@ -8313,6 +8381,60 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 STARTING,
                 readings=uptake_readings,
             ),
+        ),
+        ("doc_revise", "intent-sheet-of-the-version-before"): (
+            uptake_revision(UPTAKE_CHANGED, {}) | {"intent": uptake_sheet},
+            doc_revise(
+                UPTAKE_VERSION,
+                "\n\n".join(UPTAKE_CHANGED) + "\n",
+                UPTAKE_CHANGED,
+                STARTING,
+                splits=UPTAKE_SPLITS,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("doc_revise", "intent-sheet-and-a-removed-paragraph"): (
+            uptake_revision(UPTAKE_SHORTER, {}) | {"intent": uptake_sheet},
+            doc_revise(
+                UPTAKE_VERSION,
+                UPTAKE_SHORTER[0] + "\n",
+                UPTAKE_SHORTER,
+                STARTING,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("doc_revise", "intent-sheet-with-the-same-text"): (
+            uptake_revision(UPTAKE, {}) | {"intent": uptake_sheet},
+            doc_revise(
+                UPTAKE_VERSION,
+                UPTAKE_DRAFT.source,
+                UPTAKE,
+                STARTING,
+                splits=UPTAKE_SPLITS,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("doc_revise", "intent-that-is-no-record"): (
+            uptake_revision(UPTAKE, {}) | {"intent": {"schema": SCHEMA}},
+            rejected("bad-request", 'The record at "intent" has no part "claims".'),
+        ),
+        ("doc_status", "intent-sheet"): (
+            uptake_request({}) | {"intent": uptake_sheet},
+            doc_status(UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], sheet=uptake_sheet),
+        ),
+        ("doc_status", "stale-intent-sheet"): (
+            uptake_request({}) | {"intent": stale_sheet},
+            doc_status(UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], sheet=stale_sheet),
+        ),
+        ("report", "intent-sheet"): (
+            uptake_request({}, format="markdown", intent=uptake_sheet),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "markdown", sheet=uptake_sheet
+            ),
+        ),
+        ("report", "stale-intent-sheet-json"): (
+            uptake_request({}, format="json", intent=stale_sheet),
+            report(UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "json", sheet=stale_sheet),
         ),
         ("doc_revise", "reading-of-another-reader"): (
             uptake_revision(UPTAKE_CHANGED, {"b2": uptake["reading"]}),

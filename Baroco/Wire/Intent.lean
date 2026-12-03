@@ -160,4 +160,26 @@ def Cursor.storedIntent (cursor : Cursor) : Decoded StoredIntent := do
 def storedIntentJson (stored : StoredIntent) : Json :=
   Json.mkObj (stampFields stored.stamps ++ intentJson stored.intent)
 
+/-- The stored sheet in the field `intent` of a request, if the request has one. The MCP
+server reads the file `intent.json` of the version. -/
+def Fields.storedIntent (fields : Fields) : Decoded (Option StoredIntent) :=
+  (fields.optional "intent").mapM (·.storedIntent)
+
+/-- The intent sheet of a version for the checks: the part of the stored sheet that is
+current for a document with the blocks `blocks`, and the paragraphs that are stale for it. A
+version with no stored sheet has none. -/
+def currentIntent (blocks : List Block) (stored : Option StoredIntent) :
+    Option (Intent × List ParaId) :=
+  stored.map (·.current (stampOf blocks))
+
+/-- The state of the intent sheet of a version, as a response has it: `absent`, or the
+numbers of the parts of the current part and the paragraphs that are stale for the sheet. -/
+def sheetJson : Option (Intent × List ParaId) → Json
+  | none => Json.mkObj [("state", "absent")]
+  | some (intent, stale) =>
+    Json.mkObj
+      [("state", if stale.isEmpty then "current" else "stale"),
+       ("counts", intentCounts intent),
+       ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray)]
+
 end Baroco.Wire

@@ -821,6 +821,27 @@ def test_an_intent_file_that_is_no_json_object_is_a_fault(tmp_path: Path) -> Non
         store.load_intent(tmp_path, handle)
 
 
+def test_save_revision_writes_the_intent_sheet_of_the_next_version(tmp_path: Path) -> None:
+    """The next version gets the record of the sheet that the response holds."""
+    before, text, response = revised(tmp_path, "intent-sheet-of-the-version-before")
+    store.save_intent(tmp_path, before, INTENT)
+    store.save_revision(tmp_path, before, response, text)
+    record = cast("dict[str, JSON]", response["intent"])
+    assert record["thesis"] == {"gloss": "The critics of the view of Smith are right."}
+    assert store.load_intent(tmp_path, str(response["doc"])) == record
+    # The version before keeps its own record.
+    assert store.load_intent(tmp_path, before) == INTENT
+    assert not list((tmp_path / "docs").rglob("*.tmp"))
+
+
+def test_save_revision_writes_no_intent_sheet_if_the_response_has_none(tmp_path: Path) -> None:
+    """A version with no sheet has none in its next version."""
+    before, text, response = revised(tmp_path, "readings-of-the-version-before")
+    store.save_revision(tmp_path, before, response, text)
+    assert "intent" not in response
+    assert store.load_intent(tmp_path, str(response["doc"])) is None
+
+
 def test_load_readers_gives_the_record_of_each_reader_and_no_reading(tmp_path: Path) -> None:
     """The records of the readers of a version are the field `reader` of each reading."""
     text, response = opened("two-paragraphs")

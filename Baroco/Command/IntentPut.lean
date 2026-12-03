@@ -38,7 +38,7 @@ def intentPut : Wire.Handler := fun request => do
   let lexicon ← fields.lexicon
   let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
   let sent ← fields.intent
-  let before ← (fields.optional "intent").mapM (·.storedIntent)
+  let before ← fields.storedIntent
   let doc := Doc.of document.blocks lexicon (Wire.parsesOf layer)
   let refs := ((Oblig.gen doc).obligations.filter (·.kind == .ref)).map (·.key)
   let errors := sent.validate document.blocks refs

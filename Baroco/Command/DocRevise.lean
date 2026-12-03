@@ -1,7 +1,7 @@
 import Baroco.Command.Version
 import Baroco.Wire.Annotations
+import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
-import Baroco.Wire.Reading
 
 /-!
 # The subcommand `doc_revise`
@@ -33,6 +33,12 @@ paragraph with another text, and a paragraph that the new version does not
 have, is stale for a reading: the new record does not have its items, or an
 item that names one of them. The response names each reader and paragraph, so
 the reader sends these items again.
+
+The new version takes the intent sheet of the old version: the request holds
+its record in the field `intent`, and the field `intent` of the response
+holds the record for the new version. A thesis or a claim keeps its gloss and
+loses its place in a stale paragraph, and a referent with a word in a stale
+paragraph goes. The response names the stale paragraphs of the sheet.
 -/
 
 namespace Baroco.Command
@@ -63,16 +69,28 @@ private def staleReadingLines (stale : List (String × List ParaId)) : List Stri
     [s!"Stale readings: {"; ".intercalate named}. The items for these paragraphs are removed: " ++
      "send them again with reading_put."]
 
+/-- The line of text about the paragraphs that are stale for the intent sheet. There is no
+line if no paragraph is stale. -/
+private def staleIntentLines (stale : List ParaId) : List String :=
+  if stale.isEmpty then []
+  else
+    [s!"Stale paragraphs of the intent sheet: {", ".intercalate (stale.map (·.toString))}. " ++
+     "The sheet has no place in " ++
+     (if stale.length == 1 then "this paragraph" else "these paragraphs") ++
+     " now: send the sheet again with intent_put."]
+
 /-- The subcommand `doc_revise`. -/
 def docRevise : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    (["doc", "text", "packs", "lexicon", "log", "syntax", "readings"] ++ Wire.documentFields)
+    (["doc", "text", "packs", "lexicon", "log", "syntax", "readings", "intent"] ++
+      Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some old := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
   let stored ← fields.annotations document
   let readings ← fields.readings
+  let sheet ← fields.storedIntent
   let text ← (← fields.required "text").string
   let lexicon ← fields.lexicon
   let source := text.toList
@@ -101,6 +119,10 @@ def docRevise : Wire.Handler := fun request => do
     let (current, gone) := record.current (Wire.stampOf blocks)
     (Read.stamp (Wire.stampOf blocks) current, gone)
   let staleReadings := reread.map fun (record, gone) => (record.reading.reader.id, gone)
+  let carriedSheet := sheet.map fun record =>
+    let (current, gone) := record.current (Wire.stampOf blocks)
+    (current.stamped (Wire.stampOf blocks), gone)
+  let staleIntent := (carriedSheet.map (·.2)).getD []
   let found := checked.current
   let (lines, result) := (checked.reopening found).response found
   let count (change : Change) : Nat := (alignment.changes.filter (·.2 == change)).length
@@ -111,7 +133,8 @@ def docRevise : Wire.Handler := fun request => do
     version.blockLines ++
     (if alignment.removed.isEmpty then []
      else [s!"Removed: {", ".intercalate (alignment.removed.map (·.toString))}."]) ++
-    version.otherLines ++ staleLines stale ++ staleReadingLines staleReadings ++ lines
+    version.otherLines ++ staleLines stale ++ staleReadingLines staleReadings ++
+    staleIntentLines staleIntent ++ lines
   pure <| Json.mkObj <|
     version.fields summary ++
     [("removed", Json.arr (alignment.removed.map fun id => (id.toString : Json)).toArray),
@@ -120,7 +143,9 @@ def docRevise : Wire.Handler := fun request => do
         [("reader", annotation.reader), ("para", annotation.para.toString)]).toArray),
      ("readings", Json.arr (reread.map fun (record, _) => Wire.storedJson record).toArray),
      ("stale_readings", Json.arr (staleReadings.flatMap fun (reader, gone) =>
-        gone.map fun para => Json.mkObj [("reader", reader), ("para", para.toString)]).toArray)] ++
+        gone.map fun para => Json.mkObj [("reader", reader), ("para", para.toString)]).toArray),
+     ("stale_intent", Json.arr (staleIntent.map fun para => (para.toString : Json)).toArray)] ++
+    (carriedSheet.map fun (record, _) => ("intent", Wire.storedIntentJson record)).toList ++
     result
 
 end Baroco.Command

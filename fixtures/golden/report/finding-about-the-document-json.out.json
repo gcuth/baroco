@@ -499,6 +499,9 @@
     },
     "readers": [],
     "readings": [],
+    "intent_sheet": {
+      "state": "absent"
+    },
     "registers": []
   },
   "append": [

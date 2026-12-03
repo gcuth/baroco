@@ -34,6 +34,7 @@
   "stale": [],
   "readings": [],
   "stale_readings": [],
+  "stale_intent": [],
   "text": "Revised doc-4f62@v002 to doc-4f62@v003: 3 paragraphs, 35 words.\nParagraphs: 2 unchanged, 0 changed, 1 new, 2 removed.\np01: 13 words\np06 (new): 11 words\np04: 11 words\nRemoved: p03, p05.\nStyle: 1 finding from 26 rules.\nF-0001 STY-W02 error p01 [1, 2) \"delve\": Stock vocabulary (class stock).\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.",
   "records": {
     "blocks": {

@@ -33,6 +33,9 @@
       "open": 0
     }
   ],
+  "intent_sheet": {
+    "state": "absent"
+  },
   "tiers": [
     {
       "tier": "T0",
@@ -45,6 +48,6 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: stale for p02.\nTier T0: 0 findings.\nTier T2: 0 findings.\nNext: call reading_put with the items of p02 by the reader a1 again. The stored items of the paragraph were for another text.",
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: stale for p02.\nIntent sheet: none.\nTier T0: 0 findings.\nTier T2: 0 findings.\nNext: call reading_put with the items of p02 by the reader a1 again. The stored items of the paragraph were for another text.",
   "next": "reading_put"
 }

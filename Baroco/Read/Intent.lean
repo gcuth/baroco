@@ -201,4 +201,44 @@ of a paragraph of the document. -/
 def Intent.stamped (intent : Intent) (stampOf : ParaId → Option String) : StoredIntent :=
   { intent, stamps := intent.namedParas.filterMap fun para => (stampOf para).map (para, ·) }
 
+/-- The sheet without the places in the paragraphs `stale`, and without the paragraphs `gone`
+of the opponents. A thesis or a claim keeps its gloss and loses its place: the author still
+means it. A referent goes if its word or its antecedent is in a stale paragraph. An opponent
+with no paragraph goes. -/
+def Intent.without (intent : Intent) (stale gone : List ParaId) : Intent :=
+  let kept (place : Option Place) : Option Place :=
+    place.filter fun found => !stale.contains found.para
+  { intent with
+    thesis := intent.thesis.map fun thesis => { thesis with place := kept thesis.place }
+    claims := intent.claims.map fun claim => { claim with place := kept claim.place }
+    referents := intent.referents.filter fun (key, place) =>
+      !stale.contains key.para && !stale.contains place.para
+    opponents := intent.opponents.filterMap fun opponent =>
+      let paras := opponent.paras.filter (!gone.contains ·)
+      if paras.isEmpty then none else some { opponent with paras } }
+
+/-- The part of a stored sheet that is current for a document, and the paragraphs that are
+stale for the sheet, in the order of their numbers. A paragraph whose words the sheet names
+is stale if the document has no such paragraph, or if its stamp is not the stamp of the
+record. A paragraph of an opponent is stale if the document has no such paragraph. -/
+def StoredIntent.current (stored : StoredIntent) (stampOf : ParaId → Option String) :
+    Intent × List ParaId :=
+  let stale := stored.intent.namedParas.filter fun para =>
+    match stampOf para, stored.stamps.lookup para with
+    | some now, some before => now != before
+    | _, _ => true
+  let gone := (stored.intent.opponents.flatMap (·.paras)).filter fun para =>
+    (stampOf para).isNone
+  (stored.intent.without stale gone,
+   sortBy (fun first second => first.number < second.number) (stale ++ gone).eraseDups)
+
+/-- The line of text about the intent sheet of a version: no sheet, or the numbers of the
+parts of the current part of the stored sheet, with the paragraphs that are stale for it. -/
+def sheetLine : Option (Intent × List ParaId) → String
+  | none => "Intent sheet: none."
+  | some (intent, stale) =>
+    s!"Intent sheet: {intent.sizeText}" ++
+    (if stale.isEmpty then "."
+     else s!"; stale for {", ".intercalate (stale.map (·.toString))}.")
+
 end Baroco.Read

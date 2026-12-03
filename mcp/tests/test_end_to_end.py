@@ -376,6 +376,7 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
         "Layer words: absent for p02.",
         "Layer syntax: no annotation.",
         "Layer reading: no reading.",
+        "Intent sheet: none.",
         "Tier T0: 3 findings, 0 open.",
         (
             "Next: call doc_revise with the text of the draft. The next version has a current "
@@ -1292,6 +1293,59 @@ async def test_intent_put_keeps_the_sheet_of_the_author(tmp_path: Path) -> None:
     assert after is not None
     assert (after["thesis"], after["claims"]) == ({"gloss": "Another thesis."}, [])
     assert malformed.is_error
+
+
+async def test_doc_revise_takes_the_intent_sheet_to_the_next_version(tmp_path: Path) -> None:
+    """The next version has the sheet, without its places in a paragraph with another text.
+
+    The status and the report of each version say what the sheet has.
+    """
+    changed = "\n\n".join(oracle.UPTAKE_CHANGED) + "\n"
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.UPTAKE_DRAFT.source})
+        first = opened.structured_content["doc"]
+        bare = await client.call_tool("doc_status", {"doc": first})
+        await client.call_tool("intent_put", {"doc": first, **oracle.UPTAKE_SHEET})
+        status = await client.call_tool("doc_status", {"doc": first})
+        revised = await client.call_tool("doc_revise", {"doc": first, "text": changed})
+        second = revised.structured_content["doc"]
+        later = await client.call_tool("doc_status", {"doc": second})
+        report = await client.call_tool("report", {"doc": second})
+    assert bare.structured_content["intent_sheet"] == {"state": "absent"}
+    counts = {"thesis": True, "claims": 2, "referents": 2, "opponents": 1, "terms": 1}
+    assert status.structured_content["intent_sheet"] == {
+        "state": "current",
+        "counts": counts,
+        "stale": [],
+    }
+    # The second paragraph has another text: the thesis loses its place, and the two
+    # referents with a word in this paragraph are no more.
+    assert revised.structured_content["stale_intent"] == ["p02"]
+    assert "intent" not in revised.structured_content
+    (text,) = revised.content
+    assert isinstance(text, TextContent)
+    assert (
+        "Stale paragraphs of the intent sheet: p02. The sheet has no place in this paragraph "
+        "now: send the sheet again with intent_put."
+    ) in text.text.splitlines()
+    before = store.load_intent(tmp_path, first)
+    after = store.load_intent(tmp_path, second)
+    assert before is not None
+    assert after is not None
+    assert before["thesis"] == oracle.UPTAKE_SHEET["thesis"]
+    assert after["thesis"] == {"gloss": oracle.UPTAKE_SHEET["thesis"]["gloss"]}
+    assert (after["referents"], list(cast("dict[str, Any]", after["paras"]))) == ({}, ["p01"])
+    # The record of the next version has the stamps of its text, so the sheet is current.
+    assert later.structured_content["intent_sheet"] == {
+        "state": "current",
+        "counts": counts | {"referents": 0},
+        "stale": [],
+    }
+    (rendered,) = report.content
+    assert isinstance(rendered, TextContent)
+    assert (
+        "- Intent sheet: a thesis, 2 claims, 0 referents, 1 opponent, 1 term."
+    ) in rendered.text.splitlines()
 
 
 async def test_executable_has_the_version_of_the_package() -> None:

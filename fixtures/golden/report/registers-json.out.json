@@ -539,6 +539,9 @@
     },
     "readers": [],
     "readings": [],
+    "intent_sheet": {
+      "state": "absent"
+    },
     "registers": [
       {
         "word": "follow",

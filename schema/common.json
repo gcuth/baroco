@@ -566,6 +566,102 @@
           }
         }
       }
+    },
+    "intentCounts": {
+      "description": "The numbers of the parts of an intent sheet.",
+      "type": "object",
+      "required": [
+        "thesis",
+        "claims",
+        "referents",
+        "opponents",
+        "terms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "thesis": {
+          "description": "Has the sheet a thesis?",
+          "type": "boolean"
+        },
+        "claims": {
+          "$ref": "#/$defs/count"
+        },
+        "referents": {
+          "$ref": "#/$defs/count"
+        },
+        "opponents": {
+          "$ref": "#/$defs/count"
+        },
+        "terms": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "sheetState": {
+      "description": "The state of the intent sheet of a version. `absent`: the version has no sheet. `current`: the version has a sheet, and each paragraph that the sheet names has the text that the sheet names. `stale`: a paragraph whose words the sheet names has another text or is no paragraph of the version, or the version does not have a paragraph of an opponent; the sheet takes part in a check without its places in these paragraphs.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "absent"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "state",
+            "counts",
+            "stale"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "current",
+                "stale"
+              ]
+            },
+            "counts": {
+              "$ref": "#/$defs/intentCounts",
+              "description": "The numbers of the parts of the current part of the sheet."
+            },
+            "stale": {
+              "description": "The paragraphs that are stale for the sheet, in the order of their numbers.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/paraId"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "current"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stale": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "stale": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

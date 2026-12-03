@@ -95,6 +95,7 @@ def damaged : List (String × Json) :=
    "Layer words: current for each paragraph.",
    "Layer syntax: no annotation.",
    "Layer reading: no reading.",
+   "Intent sheet: none.",
    "Tier T0: 1 finding, 1 open.",
    "Next: call report to read each finding. Then record each decision with finding_set, " ++
    "or revise the draft and call doc_revise."]
@@ -112,10 +113,10 @@ def decided (status : String) : Json :=
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "tiers" =
   some "[{\"findings\":1,\"open\":0,\"tier\":\"T0\"}]"
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "next" = none
-#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 4 =
+#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 5 =
   ["Tier T0: 1 finding, 0 open.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
-#guard (lines (status "The second part of the text has no fault at all.")).drop 4 =
+#guard (lines (status "The second part of the text has no fault at all.")).drop 5 =
   ["Tier T0: 0 findings.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
 
@@ -126,6 +127,7 @@ def decided (status : String) : Json :=
    "Layer words: stale for p02; absent for p03.",
    "Layer syntax: no annotation.",
    "Layer reading: no reading.",
+   "Intent sheet: none.",
    "Next: call doc_revise with the text of the draft. The next version has a current record " ++
    "for each paragraph."]
 
@@ -314,6 +316,40 @@ def readingLines (response : Json) : List String :=
 -- A version with no reading has no tier T2.
 #guard ((lines (status short)).filter (·.startsWith "Tier T2")) = []
 #guard code (read [("b2", (reading "b1" []).2)]) = some "other-reader"
+
+/-! ## The intent sheet -/
+
+/-- The record of an intent sheet with a thesis, and with a place in the first paragraph
+whose stamp is `sha`. -/
+def sheet (sha : String) : Json :=
+  (Json.parse <|
+    "{\"schema\": \"baroco/0.1\", \"paras\": {\"p01\": \"" ++ sha ++ "\"}, " ++
+    "\"thesis\": {\"gloss\": \"A thesis.\", \"at\": {\"para\": \"p01\", \"span\": [0, 2]}}, " ++
+    "\"claims\": [], \"referents\": {}, \"opponents\": [], \"terms\": {}}").toOption.getD .null
+
+/-- The response for the short text with the record of an intent sheet. -/
+def withSheet (record : Json) : Json :=
+  respond (version short (wordRecords short) ++ [("intent", record)])
+
+-- A version with no sheet says so. The sheet is no layer that a reader must give, so it
+-- changes no next call.
+#guard field (status short) "intent_sheet" = some "{\"state\":\"absent\"}"
+#guard (lines (status short)).contains "Intent sheet: none."
+-- A stored sheet has the numbers of its parts.
+#guard field (withSheet (sheet (Wire.sha256Chars "It follows.".toList))) "intent_sheet" =
+  some ("{\"counts\":{\"claims\":0,\"opponents\":0,\"referents\":0,\"terms\":0," ++
+        "\"thesis\":true},\"stale\":[],\"state\":\"current\"}")
+#guard (lines (withSheet (sheet (Wire.sha256Chars "It follows.".toList)))).contains
+  "Intent sheet: a thesis, 0 claims, 0 referents, 0 opponents, 0 terms."
+-- A place in a paragraph with another text is stale for the sheet.
+#guard field (withSheet (sheet (String.ofList (List.replicate 64 'a')))) "intent_sheet" =
+  some ("{\"counts\":{\"claims\":0,\"opponents\":0,\"referents\":0,\"terms\":0," ++
+        "\"thesis\":true},\"stale\":[\"p01\"],\"state\":\"stale\"}")
+#guard (lines (withSheet (sheet (String.ofList (List.replicate 64 'a'))))).contains
+  "Intent sheet: a thesis, 0 claims, 0 referents, 0 opponents, 0 terms; stale for p01."
+#guard field (status short) "next" = field (withSheet (sheet (Wire.sha256Chars "It follows.".toList)))
+  "next"
+#guard code (withSheet (Json.mkObj [("schema", "baroco/0.1")])) = some "bad-request"
 
 /-! ## Rejections -/
 

@@ -131,6 +131,50 @@ def found (subject : Intent) : List (String × Option (Nat × Nat × Nat) × Str
 #guard (sheet.stamped fun para => if para.number == 1 then some "aa" else none) =
   { intent := sheet, stamps := [(⟨1⟩, "aa")] }
 
+/-! ## A stored sheet and the text that it names -/
+
+/-- A sheet that names words of three paragraphs, and an opponent in two paragraphs. -/
+def wide : Intent :=
+  { thesis := some { gloss := "A thesis.", place := place 0 2 3 }
+    claims := [{ id := some "c1", gloss := "One.", place := some (place 0 5), supportedBy := ["c2"] },
+               { id := some "c2", gloss := "Two.", place := some (place 0 2 2) },
+               { gloss := "Three." }]
+    referents := [(⟨⟨1⟩, .ref, 21⟩, place 16 17), (⟨⟨1⟩, .ref, 30⟩, place 0 1 2),
+                  (⟨⟨2⟩, .ref, 0⟩, place 28 33)]
+    opponents := [{ id := "hume", paras := [⟨2⟩, ⟨4⟩] }, { id := "kant", paras := [⟨4⟩] }]
+    terms := [("mind", "a note")] }
+
+-- A thesis and a claim keep their gloss and lose a place in a stale paragraph. A referent goes
+-- if its word or its antecedent is in a stale paragraph. The ids and the supports stay.
+#guard wide.without [⟨2⟩] [] =
+  { wide with
+    claims := [{ id := some "c1", gloss := "One.", place := some (place 0 5), supportedBy := ["c2"] },
+               { id := some "c2", gloss := "Two." }, { gloss := "Three." }]
+    referents := [(⟨⟨1⟩, .ref, 21⟩, place 16 17)] }
+#guard (wide.without [⟨3⟩] []).thesis = some { gloss := "A thesis." }
+-- An opponent loses a paragraph that the document does not have, and an opponent with no
+-- paragraph goes.
+#guard (wide.without [] [⟨4⟩]).opponents = [{ id := "hume", paras := [⟨2⟩] }]
+#guard wide.without [] [] = wide
+
+/-- The stamp of each paragraph of a document of the paragraphs 1 to 3. -/
+def stampOf (para : ParaId) : Option String :=
+  if para.number ≤ 3 then some s!"sha{para.number}" else none
+
+-- The part of a stored sheet that is current for a document: a paragraph with another stamp,
+-- and a paragraph that the document does not have, are stale for the sheet.
+#guard (wide.stamped stampOf).current stampOf = (wide.without [] [⟨4⟩], [⟨4⟩])
+#guard ({ intent := wide, stamps := [(⟨1⟩, "sha1"), (⟨2⟩, "other"), (⟨3⟩, "sha3")] }
+    : StoredIntent).current stampOf = (wide.without [⟨2⟩] [⟨4⟩], [⟨2⟩, ⟨4⟩])
+-- A paragraph of an opponent has no stamp: the sheet names no word of it, so another text of
+-- the paragraph changes nothing.
+#guard ((({ opponents := [{ id := "hume", paras := [⟨2⟩] }] } : Intent).stamped stampOf).current
+    fun para => (stampOf para).map (· ++ "x")) =
+  ({ opponents := [{ id := "hume", paras := [⟨2⟩] }] }, [])
+-- A paragraph with no stamp in the record is stale.
+#guard (({ intent := wide, stamps := [] } : StoredIntent).current stampOf).2 =
+  [⟨1⟩, ⟨2⟩, ⟨3⟩, ⟨4⟩]
+
 /-! ## The numbers of a sheet -/
 
 #guard sheet.sizeText = "a thesis, 3 claims, 1 referent, 1 opponent, 1 term"
@@ -142,5 +186,6 @@ example : (sheet.validate blocks refs).length = 0 := by decide +kernel
 example : (({ sheet with opponents := [{ id := "hume", paras := [⟨7⟩] }] } : Intent).validate
     blocks refs).map (·.check) = ["READ-INTENT-RESOLVE"] := by decide +kernel
 example : sheet.namedParas = [⟨1⟩] := by decide +kernel
+example : ((wide.stamped stampOf).current stampOf).2 = [⟨4⟩] := by decide +kernel
 
 end BarocoTest.Read.Intent

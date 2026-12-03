@@ -115,6 +115,7 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- No syntax annotation is in force.\n" ++
   "- Tier T2: no reading.\n" ++
+  "- Intent sheet: none.\n" ++
   "- Tiers T3 to T5: not in this build.\n\n" ++
   "## Obligations\n\n" ++
   "- Obligations: 2 (UNIT 1, CONN 1).\n" ++
@@ -208,6 +209,7 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "- Stale syntax annotations: s1 for p02. No check reads a stale annotation.",
    "- No syntax annotation is in force for p02.",
    "- Tier T2: no reading.",
+   "- Intent sheet: none.",
    "- Tiers T3 to T5: not in this build.", "",
    "## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
@@ -237,7 +239,7 @@ def certified : Content :=
         [(⟨1⟩, { reader := "s1", rows })] } }
 
 #guard certified.certified = ["clarity"]
-#guard ((renderMarkdown certified).splitOn "\n").drop 37 =
+#guard ((renderMarkdown certified).splitOn "\n").drop 38 =
   ["## Lexicon audit", "",
    "- Each verb has a decision on the class animate.",
    "- Each noun that looks like a nominalisation has a decision on the class nominal.",
@@ -267,13 +269,22 @@ def read : Content :=
 
 -- The section of the checks names the readers of the readings, and the paragraphs that are
 -- stale for a reading.
-#guard (((renderMarkdown read).splitOn "\n").drop 16).take 4 =
+#guard (((renderMarkdown read).splitOn "\n").drop 16).take 5 =
   ["- Tier T2: the readings of a1, b1.",
    "- Stale paragraphs of readings: a1 for p01. No check reads the items of a stale paragraph.",
+   "- Intent sheet: none.",
    "- Tiers T3 to T5: not in this build.", ""]
+-- The section of the checks says if the version has an intent sheet: the numbers of its
+-- parts, and the paragraphs that are stale for it.
+#guard ((renderMarkdown { read with
+    sheet := some ({ thesis := some { gloss := "A thesis." }, claims := [{ gloss := "One." }] },
+                   []) }).splitOn "\n").contains
+  "- Intent sheet: a thesis, 1 claim, 0 referents, 0 opponents, 0 terms."
+#guard ((renderMarkdown { read with sheet := some ({}, [⟨2⟩, ⟨4⟩]) }).splitOn "\n").contains
+  "- Intent sheet: no thesis, 0 claims, 0 referents, 0 opponents, 0 terms; stale for p02, p04."
 -- The section of the obligations has the numbers of each reading for the paragraphs that it
 -- reads, and the section of the readers has the record of each reader.
-#guard (((renderMarkdown read).splitOn "\n").drop 20).take 14 =
+#guard (((renderMarkdown read).splitOn "\n").drop 21).take 14 =
   ["## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
    "- Places where a narrow form raised no obligation: 0.",

@@ -1,5 +1,6 @@
 import Baroco.Counted
 import Baroco.Lexicon.Audit
+import Baroco.Read.Intent
 import Baroco.Read.Reading
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
@@ -60,6 +61,9 @@ structure Content where
   /-- The readings of the version, in the order of the names of their readers: the current
   part of each stored reading, and the paragraphs that are stale for it. -/
   readings : List (Read.Reading × List ParaId) := []
+  /-- The intent sheet of the version, if it has one: the current part of the stored sheet,
+  and the paragraphs that are stale for it. -/
+  sheet : Option (Read.Intent × List ParaId) := none
 
 namespace Content
 
@@ -323,7 +327,8 @@ def renderMarkdown (report : Content) : String :=
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
-    (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report).map ("- " ++ ·) ++
+    (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report ++
+      [Read.sheetLine report.sheet]).map ("- " ++ ·) ++
     ["- Tiers T3 to T5: not in this build.",
      "",
      "## Obligations",

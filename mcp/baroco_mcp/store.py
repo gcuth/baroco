@@ -226,6 +226,7 @@ def _save_version(  # noqa: PLR0913 - the files of a version
     *,
     annotations: Sequence[Mapping[str, JSON]] = (),
     readings: Sequence[Mapping[str, JSON]] = (),
+    intent: JSON = None,
 ) -> None:
     """Write the directory of a new version in one step.
 
@@ -254,6 +255,8 @@ def _save_version(  # noqa: PLR0913 - the files of a version
         path.write_bytes(str(annotation["conllu"]).encode())
     for path, record in zip(reading_paths, readings, strict=True):
         _write_record(path, record)
+    if intent is not None:
+        _write_record(temporary / "intent.json", intent)
     temporary.rename(directory)
 
 
@@ -296,7 +299,8 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
     findings log of the new version is the log of the version before, and
     then the records in the field `append` of the response. The field
     `annotations` of the response holds the syntax annotations of the new
-    version, and the field `readings` holds the records of its readings.
+    version, the field `readings` holds the records of its readings, and the
+    field `intent` holds the record of its intent sheet, if it has one.
 
     Raises:
         StoreError: The handle of the response is not a version of the document
@@ -320,7 +324,13 @@ def save_revision(root: Path, before: str, response: Mapping[str, JSON], text: s
     annotations = cast("Sequence[Mapping[str, JSON]]", response["annotations"])
     readings = cast("Sequence[Mapping[str, JSON]]", response["readings"])
     _save_version(
-        directory, text, _records(response), log, annotations=annotations, readings=readings
+        directory,
+        text,
+        _records(response),
+        log,
+        annotations=annotations,
+        readings=readings,
+        intent=response.get("intent"),
     )
 
 

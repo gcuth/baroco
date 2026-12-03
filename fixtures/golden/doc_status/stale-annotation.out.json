@@ -28,6 +28,9 @@
     }
   ],
   "open_obligations": [],
+  "intent_sheet": {
+    "state": "absent"
+  },
   "tiers": [
     {
       "tier": "T0",
@@ -40,6 +43,6 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader s1: stale for p02.\nLayer reading: no reading.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call syntax_put with a new annotation of p02 by the reader s1. The annotation of the workspace is stale: it is not a correct annotation of the words of the paragraph.",
+  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader s1: stale for p02.\nLayer reading: no reading.\nIntent sheet: none.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call syntax_put with a new annotation of p02 by the reader s1. The annotation of the workspace is stale: it is not a correct annotation of the words of the paragraph.",
   "next": "syntax_put"
 }

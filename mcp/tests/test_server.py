@@ -11,6 +11,7 @@ from mcp import Client
 from mcp.types import CallToolResult, TextContent
 
 from baroco_mcp import JSON, server, store
+from tests.golden import CASES, expected
 from tests.helpers import LEXICON, settings
 from tests.schemas import faults, load_schemas
 
@@ -914,6 +915,8 @@ print(json.dumps({
     "stale": [{"reader": "s1", "para": "p01"}],
     "readings": [{"reader": {"id": "b1"}, "units": []}],
     "stale_readings": [{"reader": "b1", "para": "p01"}],
+    "intent": {"thesis": {"gloss": "carried"}},
+    "stale_intent": ["p01"],
 }))
 """
 
@@ -948,6 +951,77 @@ async def test_doc_revise_sends_the_annotations_and_stores_those_of_the_next_ver
         "b1": {"reader": {"id": "b1"}, "units": []}
     }
     assert store.load_readings(workspace, handle) == {"b1": before}
+
+
+async def test_doc_revise_sends_the_intent_sheet_and_stores_that_of_the_next_version(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the sheet of the version, and the next version gets the new record."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        bare = await client.call_tool("doc_status", {"doc": handle})
+    sheet: dict[str, JSON] = {"thesis": {"gloss": "first"}}
+    store.save_intent(workspace, handle, sheet)
+    async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
+        result = await client.call_tool("doc_revise", {"doc": handle, "text": "A c."})
+    assert not result.is_error
+    assert result.structured_content["request"]["intent"] == sheet
+    assert result.structured_content["stale_intent"] == ["p01"]
+    assert "intent" not in result.structured_content
+    assert store.load_intent(workspace, "essay-3f9a@v002") == {"thesis": {"gloss": "carried"}}
+    assert store.load_intent(workspace, handle) == sheet
+    # A version with no sheet sends none.
+    assert "intent" not in bare.structured_content["request"]
+
+
+@pytest.mark.parametrize("name", ["doc_status", "report"])
+async def test_tools_that_read_a_version_send_its_intent_sheet(
+    stub: Stub, workspace: Path, name: str
+) -> None:
+    """The request of a tool for the drafting session has the intent sheet of the version."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    sheet: dict[str, JSON] = {"thesis": {"gloss": "first"}}
+    store.save_intent(workspace, handle, sheet)
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        result = await client.call_tool(name, {"doc": handle})
+        packet = await client.call_tool("words", {"doc": handle, "paras": ["p01"]})
+    assert result.structured_content["request"]["intent"] == sheet
+    # A tool of a blind reader does not get the sheet.
+    assert "intent" not in packet.structured_content["request"]
+
+
+WORKSPACE_FIELDS: dict[str, set[str]] = {
+    "doc_open": {"records", "append"},
+    "doc_revise": {"records", "append", "annotations", "readings", "intent"},
+    "style_check": {"append"},
+    "finding_set": {"append"},
+    "report": {"append"},
+    "lexicon": {"local"},
+    "syntax_put": {"annotation", "append"},
+    "blind_packet": {"reading"},
+    "reading_put": {"reading", "append"},
+    "intent_put": {"intent"},
+}
+"""For a subcommand: the fields of its response that are for the workspace."""
+
+
+@pytest.mark.parametrize(("subcommand", "case"), CASES, ids=[f"{s}/{c}" for s, c in CASES])
+def test_the_server_keeps_only_the_fields_for_the_workspace(subcommand: str, case: str) -> None:
+    """A tool result leaves out a field of a response only if the field is for the workspace.
+
+    The server leaves out each field with a name of `STORED`. A field with
+    such a name that is data for the client would not reach the client.
+    """
+    response = expected(subcommand, case)
+    kept = set(response) & server.STORED
+    assert kept <= WORKSPACE_FIELDS.get(subcommand, set()), (
+        f"the response of {subcommand} has a field for the client with the name of a field "
+        "for the workspace"
+    )
 
 
 # ---------------------------------------------------------------- settings

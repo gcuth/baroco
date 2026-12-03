@@ -63,6 +63,17 @@
       "additionalProperties": {
         "$ref": "urn:baroco:schema:reading"
       }
+    },
+    "intent": {
+      "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   }
 }

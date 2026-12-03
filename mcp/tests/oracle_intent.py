@@ -8,7 +8,7 @@ names one claim or one opponent, each name names something, and each place
 is a place of the document.
 """
 
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from typing import Any
 
 from tests import oracle_reading as reading
@@ -213,3 +213,69 @@ def size_text(sheet: Json) -> str:
 
     parts = [counted(name) for name in ("claim", "referent", "opponent", "term")]
     return f"{'a' if 'thesis' in sheet else 'no'} thesis, {', '.join(parts)}"
+
+
+def without(sheet: Json, stale: Sequence[str], gone: Sequence[str]) -> Json:
+    """Return a sheet without its places in stale paragraphs and without the paragraphs `gone`.
+
+    A thesis or a claim keeps its gloss and loses its place. A referent goes
+    if its word or its antecedent is in a stale paragraph. An opponent loses
+    each paragraph that the document does not have, and an opponent with no
+    paragraph goes.
+    """
+
+    def kept(item: Json) -> Json:
+        lost = "at" in item and item["at"]["para"] in stale
+        return {name: value for name, value in item.items() if not (lost and name == "at")}
+
+    found = dict(sheet)
+    if "thesis" in sheet:
+        found["thesis"] = kept(sheet["thesis"])
+    found["claims"] = [kept(claim) for claim in sheet["claims"]]
+    found["referents"] = {
+        key: at
+        for key, at in sheet["referents"].items()
+        if reading.key_parts(key)[0] not in stale and at["para"] not in stale
+    }
+    opponents = [
+        opponent | {"paras": [para for para in opponent["paras"] if para not in gone]}
+        for opponent in sheet["opponents"]
+    ]
+    found["opponents"] = [opponent for opponent in opponents if opponent["paras"]]
+    return found
+
+
+def current(record: Json, stamp_of: Callable[[str], str | None]) -> tuple[Json, list[str]]:
+    """Return the part of a stored sheet that is current, and its stale paragraphs.
+
+    A paragraph whose words the sheet names is stale if the document has no
+    such paragraph, or if its stamp is not the stamp of the record. A
+    paragraph of an opponent is stale if the document has no such paragraph.
+    """
+    sheet = {name: value for name, value in record.items() if name not in {"schema", "paras"}}
+    stale = [
+        para
+        for para in named_paras(sheet)
+        if stamp_of(para) is None or stamp_of(para) != record["paras"].get(para)
+    ]
+    gone = [
+        para
+        for opponent in sheet["opponents"]
+        for para in opponent["paras"]
+        if stamp_of(para) is None
+    ]
+    return without(sheet, stale, gone), sorted({*stale, *gone}, key=reading.para_number)
+
+
+def state(record: Json | None, stamp_of: Callable[[str], str | None]) -> tuple[Json, str]:
+    """Return the state of the sheet of a version, as a response has it and as a line of text.
+
+    A version with no stored sheet has the state `absent`. A stored sheet has
+    the numbers of the parts of its current part, and its stale paragraphs.
+    """
+    if record is None:
+        return {"state": "absent"}, "Intent sheet: none."
+    sheet, stale = current(record, stamp_of)
+    found = {"state": "stale" if stale else "current", "counts": counts(sheet), "stale": stale}
+    end = f"; stale for {', '.join(stale)}." if stale else "."
+    return found, f"Intent sheet: {size_text(sheet)}{end}"

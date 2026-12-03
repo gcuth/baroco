@@ -462,6 +462,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["in_force"][0].pop("reader"),
     ),
     (
+        "doc_revise",
+        expected("doc_revise", "intent-sheet-of-the-version-before"),
+        "no-stale-paragraphs-of-the-intent-sheet",
+        lambda r: r.pop("stale_intent"),
+    ),
+    (
+        "doc_revise",
+        expected("doc_revise", "intent-sheet-of-the-version-before"),
+        "intent-sheet-with-no-stamps",
+        lambda r: r["intent"].pop("paras"),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "intent-sheet"),
+        "current-intent-sheet-with-a-stale-paragraph",
+        lambda r: r["intent_sheet"].update(stale=["p01"]),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "stale-intent-sheet"),
+        "stale-intent-sheet-with-no-stale-paragraph",
+        lambda r: r["intent_sheet"].update(stale=[]),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "open-findings"),
+        "absent-intent-sheet-with-counts",
+        lambda r: r["intent_sheet"].update(counts={}),
+    ),
+    (
+        "report",
+        expected("report", "stale-intent-sheet-json"),
+        "no-state-of-the-intent-sheet",
+        lambda r: r["report"].pop("intent_sheet"),
+    ),
+    (
         "intent_put",
         expected("intent_put", "whole-sheet"),
         "accepted-with-no-record-for-the-workspace",

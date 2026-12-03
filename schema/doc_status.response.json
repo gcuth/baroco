@@ -10,7 +10,8 @@
     "paras",
     "tiers",
     "text",
-    "open_obligations"
+    "open_obligations",
+    "intent_sheet"
   ],
   "additionalProperties": false,
   "properties": {
@@ -159,6 +160,9 @@
           }
         }
       }
+    },
+    "intent_sheet": {
+      "$ref": "urn:baroco:schema:common#/$defs/sheetState"
     }
   }
 }

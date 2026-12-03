@@ -288,6 +288,7 @@ def document_tools(context: Context) -> list[Tool]:
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
                 "readings": store.load_readings(workspace, doc),
+                "intent": store.load_intent(workspace, doc),
                 "text": draft,
                 "packs": packs,
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
@@ -340,6 +341,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "records": store.load_layers(workspace, doc),
             "syntax": store.load_annotations(workspace, doc),
             "readings": store.load_readings(workspace, doc),
+            "intent": store.load_intent(workspace, doc),
         }
         return result(await ask(binary, "doc_status", request))
 
@@ -570,6 +572,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
                 "readings": store.load_readings(workspace, doc),
+                "intent": store.load_intent(workspace, doc),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,

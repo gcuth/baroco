@@ -33,6 +33,9 @@
       "open": 0
     }
   ],
+  "intent_sheet": {
+    "state": "absent"
+  },
   "tiers": [
     {
       "tier": "T0",
@@ -45,5 +48,5 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nTier T0: 0 findings.\nTier T2: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier."
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nIntent sheet: none.\nTier T0: 0 findings.\nTier T2: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier."
 }

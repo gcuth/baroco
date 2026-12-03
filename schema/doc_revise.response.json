@@ -22,7 +22,8 @@
     "stale",
     "in_force",
     "readings",
-    "stale_readings"
+    "stale_readings",
+    "stale_intent"
   ],
   "additionalProperties": false,
   "properties": {
@@ -160,6 +161,17 @@
             "$ref": "urn:baroco:schema:common#/$defs/paraId"
           }
         }
+      }
+    },
+    "intent": {
+      "$ref": "urn:baroco:schema:intent",
+      "description": "The record of the intent sheet for the new version, if the version before has a sheet: its current part for the new text, with the stamps of the new text. The MCP server stores the record and does not give it to the client."
+    },
+    "stale_intent": {
+      "description": "The paragraphs that are stale for the intent sheet, in the order of their numbers: a thesis or a claim lost its place in them, a referent with a word in them is no more, and an opponent lost each of them that the new version does not have.",
+      "type": "array",
+      "items": {
+        "$ref": "urn:baroco:schema:common#/$defs/paraId"
       }
     }
   }

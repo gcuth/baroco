@@ -813,17 +813,19 @@ def test_oracle_gives_the_status_of_a_version() -> None:
     ]
     assert status["tiers"] == [{"tier": "T0", "findings": 5, "open": 4}]
     assert status["next"] == "report"
-    assert status["text"].splitlines()[:5] == [
+    assert status["text"].splitlines()[:6] == [
         "Status of doc-56f3@v001: 2 paragraphs, 7 words.",
         "Layer words: current for each paragraph.",
         "Layer syntax: no annotation.",
         "Layer reading: no reading.",
+        "Intent sheet: none.",
         "Tier T0: 5 findings, 4 open.",
     ]
+    assert status["intent_sheet"] == {"state": "absent"}
     _, quiet = CASES["doc_status", "no-finding"]
     assert quiet["tiers"] == [{"tier": "T0", "findings": 0, "open": 0}]
     assert "next" not in quiet
-    assert quiet["text"].splitlines()[4:] == [
+    assert quiet["text"].splitlines()[5:] == [
         "Tier T0: 0 findings.",
         "Next: no call. No finding is open, and this build has no check of a later tier.",
     ]

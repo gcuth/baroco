@@ -29,7 +29,7 @@ open Baroco.Report
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" :: "readings" ::
-      Wire.documentFields)
+      "intent" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -67,6 +67,7 @@ def report (version : String) : Wire.Handler := fun request => do
     run
     asked
     readings
+    sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
     annotations := stored.map fun (annotation, block, current) =>
       (annotation.reader, block.id, current.isSome) }
   let summary :=

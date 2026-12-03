@@ -1,0 +1,965 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c22a@v001",
+  "source": "Smith argues that the mind is a machine. On Smith's account, it follows that thought is computation.\n\nOf course, this view has critics. I will argue below that they are right, as noted above. Is that so?\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c22ad945b26ecec86f6e50532a3ccfd418b4e7c4dc948d86957e4823f9044e68",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 100,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 102,
+        "end": 203,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        }
+      }
+    }
+  },
+  "readings": {},
+  "records": {
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Smith",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "argues",
+          "start": 6,
+          "end": 12
+        },
+        {
+          "i": 2,
+          "form": "that",
+          "start": 13,
+          "end": 17
+        },
+        {
+          "i": 3,
+          "form": "the",
+          "start": 18,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "mind",
+          "start": 22,
+          "end": 26
+        },
+        {
+          "i": 5,
+          "form": "is",
+          "start": 27,
+          "end": 29
+        },
+        {
+          "i": 6,
+          "form": "a",
+          "start": 30,
+          "end": 31
+        },
+        {
+          "i": 7,
+          "form": "machine",
+          "start": 32,
+          "end": 39
+        },
+        {
+          "i": 8,
+          "form": ".",
+          "start": 39,
+          "end": 40
+        },
+        {
+          "i": 9,
+          "form": "On",
+          "start": 41,
+          "end": 43
+        },
+        {
+          "i": 10,
+          "form": "Smith's",
+          "start": 44,
+          "end": 51
+        },
+        {
+          "i": 11,
+          "form": "account",
+          "start": 52,
+          "end": 59
+        },
+        {
+          "i": 12,
+          "form": ",",
+          "start": 59,
+          "end": 60
+        },
+        {
+          "i": 13,
+          "form": "it",
+          "start": 61,
+          "end": 63
+        },
+        {
+          "i": 14,
+          "form": "follows",
+          "start": 64,
+          "end": 71
+        },
+        {
+          "i": 15,
+          "form": "that",
+          "start": 72,
+          "end": 76
+        },
+        {
+          "i": 16,
+          "form": "thought",
+          "start": 77,
+          "end": 84
+        },
+        {
+          "i": 17,
+          "form": "is",
+          "start": 85,
+          "end": 87
+        },
+        {
+          "i": 18,
+          "form": "computation",
+          "start": 88,
+          "end": 99
+        },
+        {
+          "i": 19,
+          "form": ".",
+          "start": 99,
+          "end": 100
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Smith"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "argues"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "that"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "the"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "mind"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "is"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "a"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "machine"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "."
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "On"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "Smith"
+        },
+        {
+          "w": 11,
+          "tok": 10,
+          "form": "'s"
+        },
+        {
+          "w": 12,
+          "tok": 11,
+          "form": "account"
+        },
+        {
+          "w": 13,
+          "tok": 12,
+          "form": ","
+        },
+        {
+          "w": 14,
+          "tok": 13,
+          "form": "it"
+        },
+        {
+          "w": 15,
+          "tok": 14,
+          "form": "follows"
+        },
+        {
+          "w": 16,
+          "tok": 15,
+          "form": "that"
+        },
+        {
+          "w": 17,
+          "tok": 16,
+          "form": "thought"
+        },
+        {
+          "w": 18,
+          "tok": 17,
+          "form": "is"
+        },
+        {
+          "w": 19,
+          "tok": 18,
+          "form": "computation"
+        },
+        {
+          "w": 20,
+          "tok": 19,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Of",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "course",
+          "start": 3,
+          "end": 9
+        },
+        {
+          "i": 2,
+          "form": ",",
+          "start": 9,
+          "end": 10
+        },
+        {
+          "i": 3,
+          "form": "this",
+          "start": 11,
+          "end": 15
+        },
+        {
+          "i": 4,
+          "form": "view",
+          "start": 16,
+          "end": 20
+        },
+        {
+          "i": 5,
+          "form": "has",
+          "start": 21,
+          "end": 24
+        },
+        {
+          "i": 6,
+          "form": "critics",
+          "start": 25,
+          "end": 32
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 32,
+          "end": 33
+        },
+        {
+          "i": 8,
+          "form": "I",
+          "start": 34,
+          "end": 35
+        },
+        {
+          "i": 9,
+          "form": "will",
+          "start": 36,
+          "end": 40
+        },
+        {
+          "i": 10,
+          "form": "argue",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 11,
+          "form": "below",
+          "start": 47,
+          "end": 52
+        },
+        {
+          "i": 12,
+          "form": "that",
+          "start": 53,
+          "end": 57
+        },
+        {
+          "i": 13,
+          "form": "they",
+          "start": 58,
+          "end": 62
+        },
+        {
+          "i": 14,
+          "form": "are",
+          "start": 63,
+          "end": 66
+        },
+        {
+          "i": 15,
+          "form": "right",
+          "start": 67,
+          "end": 72
+        },
+        {
+          "i": 16,
+          "form": ",",
+          "start": 72,
+          "end": 73
+        },
+        {
+          "i": 17,
+          "form": "as",
+          "start": 74,
+          "end": 76
+        },
+        {
+          "i": 18,
+          "form": "noted",
+          "start": 77,
+          "end": 82
+        },
+        {
+          "i": 19,
+          "form": "above",
+          "start": 83,
+          "end": 88
+        },
+        {
+          "i": 20,
+          "form": ".",
+          "start": 88,
+          "end": 89
+        },
+        {
+          "i": 21,
+          "form": "Is",
+          "start": 90,
+          "end": 92
+        },
+        {
+          "i": 22,
+          "form": "that",
+          "start": 93,
+          "end": 97
+        },
+        {
+          "i": 23,
+          "form": "so",
+          "start": 98,
+          "end": 100
+        },
+        {
+          "i": 24,
+          "form": "?",
+          "start": 100,
+          "end": 101
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Of"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "course"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": ","
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "this"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "view"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "has"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "critics"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "."
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "I"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "will"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "argue"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "below"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "that"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "they"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "are"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "right"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": ","
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "as"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "noted"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "above"
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "."
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "Is"
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "that"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "so"
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "?"
+        }
+      ]
+    }
+  },
+  "intent": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+      "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+    },
+    "thesis": {
+      "gloss": "The critics of the view of Smith are right.",
+      "at": {
+        "para": "p02",
+        "span": [
+          8,
+          16
+        ]
+      }
+    },
+    "claims": [
+      {
+        "id": "s1",
+        "gloss": "For Smith, the mind is a machine.",
+        "at": {
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ]
+        }
+      },
+      {
+        "gloss": "For Smith, thought is computation.",
+        "supported_by": [
+          "s1"
+        ]
+      }
+    ],
+    "referents": {
+      "O:p02:REF:3": {
+        "para": "p01",
+        "span": [
+          3,
+          8
+        ]
+      },
+      "O:p02:REF:13": {
+        "para": "p02",
+        "span": [
+          6,
+          7
+        ]
+      }
+    },
+    "opponents": [
+      {
+        "id": "smith",
+        "paras": [
+          "p01"
+        ]
+      }
+    ],
+    "terms": {
+      "machine": "a thing that computes"
+    }
+  }
+}

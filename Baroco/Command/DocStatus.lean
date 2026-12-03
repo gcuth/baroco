@@ -1,6 +1,7 @@
 import Baroco.Command.Version
 import Baroco.Read.Check
 import Baroco.Wire.Annotations
+import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Reading
 
@@ -179,7 +180,8 @@ private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
 /-- The subcommand `doc_status`. -/
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: Wire.documentFields)
+    ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: "intent" ::
+      Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -195,6 +197,7 @@ def docStatus : Wire.Handler := fun request => do
   let found : Oblig.Asked := if readings.isEmpty then { raised := {}, bySyntax := [] }
     else Oblig.asked doc
   let read := readingStates readings found document.blocks
+  let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
@@ -237,7 +240,7 @@ def docStatus : Wire.Handler := fun request => do
     else (none, "no call. No finding is open, and this build has no check of a later tier.")
   let text :=
     [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
-    syntaxLines readers ++ readingLines read ++
+    syntaxLines readers ++ readingLines read ++ [Read.sheetLine sheet] ++
     (tiers.map fun (tier, total, unresolved) =>
       s!"Tier {tier}: {counted total "finding"}" ++
         (if total == 0 then "." else s!", {unresolved} open.")) ++
@@ -256,6 +259,7 @@ def docStatus : Wire.Handler := fun request => do
         [("reader", reading.reader.id),
          ("open", ((Oblig.inScope reading found.obligations).filter fun obligation =>
             Oblig.stateOf reading obligation == .unanswered).length)]).toArray),
+     ("intent_sheet", Wire.sheetJson sheet),
      ("tiers", Json.arr (tiers.map fun (tier, total, unresolved) => Json.mkObj
         [("tier", tier), ("findings", total), ("open", unresolved)]).toArray),
      ("text", "\n".intercalate text)] ++

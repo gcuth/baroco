@@ -1,0 +1,46 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-c22a@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 18,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    },
+    {
+      "id": "p02",
+      "kind": "para",
+      "words": 20,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    }
+  ],
+  "open_obligations": [],
+  "intent_sheet": {
+    "state": "current",
+    "counts": {
+      "thesis": true,
+      "claims": 2,
+      "referents": 2,
+      "opponents": 1,
+      "terms": 1
+    },
+    "stale": []
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 0,
+      "open": 0
+    }
+  ],
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading: no reading.\nIntent sheet: a thesis, 2 claims, 2 referents, 1 opponent, 1 term.\nTier T0: 0 findings.\nNext: no call. No finding is open, and this build has no check of a later tier."
+}
