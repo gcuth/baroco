@@ -148,6 +148,29 @@ def isPassive (rows : List Row) (clause : Row) : Bool :=
 def agentOf (rows : List Row) (clause : Row) : Option Row :=
   (children rows clause.word).find? (·.relation == .oblAgent)
 
+/-- Is the clause in the present tense: has its head, or a copula or an auxiliary of its
+head, the feature `Tense=Pres`? -/
+def isPresent (rows : List Row) (clause : Row) : Bool :=
+  let isTensed (row : Row) : Bool := row.features.get "Tense" == some "Pres"
+  isTensed clause || (children rows clause.word).any fun row =>
+    (row.relation.base == .cop || row.relation.base == .aux) && isTensed row
+
+/-- Is the word a bare plural: a common noun with the feature `Number=Plur`, and with no
+determiner, no numeral and no possessor among its dependents? An adjective does not make a
+plural less bare. -/
+def isBarePlural (rows : List Row) (row : Row) : Bool :=
+  row.upos == .noun && row.features.get "Number" == some "Plur" &&
+  !(children rows row.word).any fun child =>
+    child.relation.base == .det || child.relation.base == .nummod || child.relation == .nmodPoss
+
+/-- The bare plural subjects of the present-tense clauses of a paragraph, in the order of
+the words: `dogs` in `dogs bark`. Such a subject does not say how many things of its kind
+the clause is about. -/
+def barePluralSubjects (rows : List Row) : List Row :=
+  rows.filter fun row =>
+    row.relation.base == .nsubj && isBarePlural rows row &&
+    (headOf rows row).any (isPresent rows)
+
 /-! ## Noun phrases -/
 
 /-- Is the word a nominal: a noun, a proper noun or a pronoun? -/

@@ -1,0 +1,111 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:0",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "How many \"Critics\" does the clause speak of?",
+      "answer_type": "quantity",
+      "source": "subject"
+    },
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"doubt\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:REF:2",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "question": "What does \"this\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        14
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:7",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "question": "What does the clause with the head \"wrong\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:QUANT:10",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "question": "How many does \"few\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "few"
+    },
+    {
+      "id": "O:p01:UNIT:12",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "What does the clause with the head \"agree\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "silent": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 8 (UNIT 5, REF 1, QUANT 2).\nO:p01:UNIT:0 [0, 4) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:0 [0, 1) How many \"Critics\" does the clause speak of?\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"doubt\" say, with what force, and who says it?\nO:p01:REF:2 [2, 3) What does \"this\" refer to?\nO:p01:UNIT:4 [4, 14) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:7 [7, 8) What does the clause with the head \"wrong\" say, with what force, and who says it?\nO:p01:QUANT:10 [10, 11) How many does \"few\" say, and of which things?\nO:p01:UNIT:12 [12, 13) What does the clause with the head \"agree\" say, with what force, and who says it?\nSyntax in force: s1 for p01."
+}

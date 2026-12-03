@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `MODAL` and `QUANT`.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `MODAL` and `QUANT`, and a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -542,7 +542,7 @@ The record of an obligation (`schema/obligation.json`) has these fields:
 - `kind`, `para`, and `span`: the words that raise the question. The specification names the last field `at`; it is `span` here, as in a finding.
 - `question`: the question as text. The question of a trigger and of a clause quotes the words of the text: `Which relation does "So" signal, and between which units?`
 - `answer_type`: the name of the form of answer of the kind, from the table.
-- `source`: `sentence`, `clause` or `trigger`. For a trigger, the field `trigger` has its text, for example `on * 's account`.
+- `source`: `sentence`, `clause`, `subject` or `trigger`. For a trigger, the field `trigger` has its text, for example `on * 's account`. The source `subject` is a bare plural subject of a clause of the syntax annotation in force.
 
 The rules:
 
@@ -550,6 +550,7 @@ The rules:
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`. A reader answers such a question in a few words.
 - Quoted words raise obligations too. A reading can say that the question is for the author of the quoted words.
 - A narrow trigger raises an obligation only where the syntax annotation in force gives its first word one of the parts of speech of the trigger: `that` as a pronoun or a determiner, `before` as a conjunction. Each other place of a narrow trigger is a silent place. The response gives the number of silent places of each trigger in the field `silent`, and its text has the line `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
+- In a paragraph with a syntax annotation, a plural noun with no determiner that is the subject of a clause in the present tense raises a `QUANT` at its word: `dogs bark` does not say how many dogs. The noun has the feature `Number=Plur`. A subject with a numeral, with a possessor or with a quantifier such as `few` raises no second question.
 - In a paragraph with a syntax annotation in force, the sentences are those of the annotation, and the head of each clause raises a `UNIT` at its word. A unit that has this word answers it: the unit of the clause, or the unit of a clause that the clause is a part of. A sentence whose first word is the head of a clause (`Recall that ...`) has one `UNIT` at this word, that of the clause.
 - An annotation removes no question of a trigger that is not narrow. `syntax_put` gives the obligations that an accepted annotation adds.
 

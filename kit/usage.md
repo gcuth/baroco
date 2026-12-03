@@ -172,7 +172,7 @@ The rows are CoNLL-U text. A row has ten columns with a tab between each two of 
 5	.	.	PUNCT	_	_	4	punct	_	_
 ```
 
-The parts of speech are the 17 tags of Universal Dependencies, such as `NOUN`, `VERB`, `AUX` and `PUNCT`. The relations are the 37 universal relations, such as `nsubj`, `obj` and `obl`, and the subtypes for English, such as `nsubj:pass`, `aux:pass`, `obl:agent`, `acl:relcl`, `nmod:poss` and `compound:prt`. Give each verb and each auxiliary the feature `VerbForm`, and each finite verb the feature `Tense`.
+The parts of speech are the 17 tags of Universal Dependencies, such as `NOUN`, `VERB`, `AUX` and `PUNCT`. The relations are the 37 universal relations, such as `nsubj`, `obj` and `obl`, and the subtypes for English, such as `nsubj:pass`, `aux:pass`, `obl:agent`, `acl:relcl`, `nmod:poss` and `compound:prt`. Give each verb and each auxiliary the feature `VerbForm`, and each finite verb the feature `Tense`. Give each plural noun the feature `Number=Plur`: the server then asks how many things a plural subject with no determiner speaks of.
 
 Where a careful reader could attach a word in a second way, record the second analysis in the last column: `Alt=<head>:<relation>:live`. Write `remote` in the place of `live` for an analysis that is possible but not probable. An alternative gives one other head to one word, and the other words keep their heads: the heads must still make a tree with one root. A style finding that a live alternative removes has the flag `analysis-dependent`, and its message names the word: the text can be read in a way that has no such fault.
 
@@ -228,6 +228,7 @@ An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01
 
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`.
 - A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).` The report has the same line in its section "Obligations".
+- In a paragraph with a syntax annotation, a plural noun with no determiner that is the subject of a clause in the present tense raises a `QUANT` at its word: `dogs bark` does not say how many dogs. The noun has the feature `Number=Plur`. A subject with a numeral, with a possessor or with a quantifier such as `few` raises no second question.
 - In a paragraph with a syntax annotation, the head of each clause raises a `UNIT` at its word. A unit that has this word answers it. A sentence whose first word is the head of a clause has one `UNIT` at this word.
 
 ## Readings

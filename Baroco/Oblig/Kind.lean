@@ -192,6 +192,8 @@ inductive Origin where
   | sentence
   /-- A clause of the syntax annotation of the paragraph. -/
   | clause
+  /-- The subject of a clause of the syntax annotation of the paragraph. -/
+  | subject
   /-- A trigger of the lexicon, with its text. -/
   | trigger (text : String)
   deriving DecidableEq, Repr
@@ -202,6 +204,7 @@ namespace Origin
 def name : Origin → String
   | .sentence => "sentence"
   | .clause => "clause"
+  | .subject => "subject"
   | .trigger _ => "trigger"
 
 /-- The text of the trigger, if a trigger raised the obligation. -/

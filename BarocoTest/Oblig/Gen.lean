@@ -343,6 +343,45 @@ def annotated : List Doc :=
   (["O:p01:REF:21"], [(Kind.ref, "that", 1)])
 #guard ((gen (doc worked)).ofKinds Kind.all) = gen (doc worked)
 
+/-! ## Bare plural subjects -/
+
+/-- The document of a text of one sentence where the reader `s1` gave each word a part of
+speech, its features, a head and a relation. -/
+def featured (text : String) (rows : List (Upos × Features × Option Nat × Relation)) : Doc :=
+  let blocks := segment text.toList
+  Doc.of blocks lexicon <| blocks.map fun block =>
+    let typed : List Row := (block.words.zip rows).map fun (word, upos, features, head, relation) =>
+      { word := word.index, sentence := 0, form := word.form, lemma := word.form, upos, features
+        head, relation }
+    (block.id, { reader := "s1", rows := typed })
+
+/-- `Dogs bark.`, with a plural noun as the subject of a verb in the present tense. -/
+def dogs : Doc :=
+  featured "Dogs bark."
+    [(.noun, [("Number", "Plur")], some 1, .nsubj), (.verb, [("Tense", "Pres")], none, .root),
+     (.punct, [], some 1, .punct)]
+
+-- A bare plural subject of a clause in the present tense raises a quantity at its word. The
+-- obligation rests on the syntax annotation: the document without it raises no such thing.
+#guard ids dogs = ["O:p01:UNIT:0", "O:p01:QUANT:0", "O:p01:UNIT:1"]
+#guard ((gen dogs).obligations.filter (·.kind == .quant)).map
+    (fun obligation => (obligation.span.start, obligation.span.stop, obligation.origin.name,
+      obligation.question)) =
+  [(0, 1, "subject", "How many \"Dogs\" does the clause speak of?")]
+#guard (asked dogs).bySyntax = ["O:p01:QUANT:0", "O:p01:UNIT:1"]
+#guard ids dogs.plain = ["O:p01:UNIT:0"]
+-- A subject with a quantifier at its word, or among its dependents, has the obligation of
+-- the quantifier, and no second one.
+#guard ((gen (featured "Few dogs bark."
+    [(.adj, [], some 1, .amod), (.noun, [("Number", "Plur")], some 2, .nsubj),
+     (.verb, [("Tense", "Pres")], none, .root), (.punct, [], some 2, .punct)])).obligations.filter
+    (·.kind == .quant)).map (fun obligation => (obligation.span.start, obligation.origin.name)) =
+  [(0, "trigger")]
+#guard ((gen (featured "Few bark."
+    [(.noun, [("Number", "Plur")], some 1, .nsubj), (.verb, [("Tense", "Pres")], none, .root),
+     (.punct, [], some 1, .punct)])).obligations.filter (·.kind == .quant)).map
+    (fun obligation => (obligation.span.start, obligation.origin.name)) = [(0, "trigger")]
+
 /-! ## Modal words and quantifiers -/
 
 /-- A text with modal words and quantifiers. -/
@@ -366,6 +405,7 @@ def modal : String := "A few rules must change, and almost all of us have to agr
 
 /-! ## The kernel evaluates the generator -/
 
+example : ids dogs = ["O:p01:UNIT:0", "O:p01:QUANT:0", "O:p01:UNIT:1"] := by decide +kernel
 example : ids (doc "It must hold for every case.") =
     ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:MODAL:1", "O:p01:QUANT:4"] := by
   decide +kernel

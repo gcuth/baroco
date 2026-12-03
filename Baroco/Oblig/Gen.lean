@@ -26,6 +26,12 @@ not hide each other: the words of the connective `it follows that` also raise
 a reference for `it`. The answer to such a question is short (`expletive`),
 and a rule that left it out could hide a real question.
 
+In a paragraph with a syntax annotation in force, a bare plural subject of a
+clause in the present tense raises an obligation of the kind `QUANT` at its
+word: `dogs bark` does not say how many dogs. A subject with a trigger of the
+kind at its word, or at a word of its dependents, has the obligation of the
+trigger only.
+
 A narrow trigger raises an obligation only where the row of its first word
 has one of its parts of speech. Each other place of a narrow trigger is a
 silent place: the result lists these places, so that a report can count them
@@ -62,14 +68,16 @@ structure Raised where
 /-- The question of an obligation of a kind, as text for a reader (the specification,
 section 8.2). `quote` is the words of the text that raise the obligation. A sentence raises
 the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
-raises the kind `UNIT` too. A trigger raises each other kind. -/
+raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. A trigger
+raises each other obligation. -/
 def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
   | .unit =>
     match origin with
     | .clause =>
       s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
-    | .sentence | .trigger _ => "What does this sentence say, with what force, and who says it?"
+    | .sentence | .subject | .trigger _ =>
+      "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
   | .conn => s!"Which relation does \"{quote}\" signal, and between which units?"
@@ -80,7 +88,10 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .prom => s!"What does \"{quote}\" promise, and where does the text deliver it?"
   | .back => s!"What does \"{quote}\" point at?"
   | .modal => s!"Which kind of modality does \"{quote}\" have?"
-  | .quant => s!"How many does \"{quote}\" say, and of which things?"
+  | .quant =>
+    match origin with
+    | .subject => s!"How many \"{quote}\" does the clause speak of?"
+    | .sentence | .clause | .trigger _ => s!"How many does \"{quote}\" say, and of which things?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
@@ -101,6 +112,19 @@ private def ofSentences (para : Para) : List Obligation :=
       (if sentence.asks then [raise para .quest .sentence sentence.span] else [])
   para.sentenceWords.flatMap ofSentence ++
     heads.map fun head => raise para .unit .clause ⟨head, head + 1⟩
+
+/-- The obligations of the kind `QUANT` that the bare plural subjects of a paragraph raise,
+in a paragraph with a syntax annotation in force. `taken` has the first words of the
+obligations that the triggers of the kind raise. A subject raises nothing if such a word is
+the subject or one of its dependents: `few dogs` has the question of the word `few`. -/
+private def ofSubjects (para : Para) (taken : List Nat) : List Obligation :=
+  match para.parse with
+  | none => []
+  | some parse =>
+    (Syntax.barePluralSubjects parse.rows).filterMap fun row =>
+      let isAsked := taken.contains row.word ||
+        (Syntax.children parse.rows row.word).any (taken.contains ·.word)
+      if isAsked then none else some (raise para .quant .subject ⟨row.word, row.word + 1⟩)
 
 /-- The matches of the triggers of the kind `kind` in some words of a paragraph: each match
 has its trigger and its words. `skip` is the number of words at the start that are inside
@@ -132,7 +156,9 @@ def gen (doc : Doc) : Raised :=
   doc.paras.foldl (init := {}) fun raised para =>
     let byTrigger := (Kind.all.filter (·.hasTriggers)).map fun kind =>
       ofTriggers doc.lexicon.triggers kind para
-    let found := ofSentences para ++ byTrigger.flatMap (·.obligations)
+    let triggered := byTrigger.flatMap (·.obligations)
+    let quantified := (triggered.filter (·.kind == .quant)).map (·.span.start)
+    let found := ofSentences para ++ triggered ++ ofSubjects para quantified
     { obligations := raised.obligations ++ sortBy
         (fun first second =>
           first.span.start < second.span.start ||
@@ -154,7 +180,8 @@ structure Asked where
 def Asked.obligations (found : Asked) : List Obligation := found.raised.obligations
 
 /-- The obligations of a document, and the ids of those that rest on its syntax annotations.
-These are the units of the clauses and the obligations of the narrow triggers. The unit of a
+These are the units of the clauses, the quantities of the bare plural subjects and the
+obligations of the narrow triggers. The unit of a
 sentence and the question of a sentence are among them too if the annotation moves the start
 of the sentence. A document with no annotation in force has none of them. -/
 def asked (doc : Doc) : Asked :=

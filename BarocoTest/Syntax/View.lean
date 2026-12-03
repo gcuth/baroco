@@ -190,6 +190,59 @@ def walls : List Row :=
 -- A noun, a proper noun and a pronoun are nominals.
 #guard (man.filter (·.isNominal)).map (·.form) = ["man", "who", "cause", "events", "May"]
 
+/-! ## Bare plural subjects -/
+
+/-- The rows of one sentence: for each word its form, its part of speech, its features, its
+head and its relation. -/
+def featured (words : List (String × Upos × Features × Option Nat × Relation)) : List Row :=
+  words.zipIdx.map fun ((form, upos, features, head, relation), word) =>
+    { word, sentence := 0, form, lemma := form, upos, features, head, relation }
+
+/-- The features of a plural noun and of a verb in the present tense. -/
+def plural : Features := [("Number", "Plur")]
+@[inherit_doc plural] def present : Features := [("Tense", "Pres"), ("VerbForm", "Fin")]
+
+/-- The words of the bare plural subjects of the present-tense clauses of some rows. -/
+def bare (rows : List Row) : List Nat := (barePluralSubjects rows).map (·.word)
+
+-- `Dogs bark.` and `Big dogs bark.`: a plural noun with no determiner is the subject of a
+-- verb in the present tense. An adjective does not change this.
+#guard bare (featured [("Dogs", .noun, plural, some 1, .nsubj), ("bark", .verb, present, none, .root)])
+  = [0]
+#guard bare (featured [("Big", .adj, [], some 1, .amod), ("dogs", .noun, plural, some 2, .nsubj),
+    ("bark", .verb, present, none, .root)]) = [1]
+-- `Dogs are loyal.`, `Dogs have barked.` and `Dogs are trained.`: the copula or the auxiliary
+-- has the tense of the clause, and the subject of a passive clause is a subject.
+#guard bare (featured [("Dogs", .noun, plural, some 2, .nsubj), ("are", .aux, present, some 2, .cop),
+    ("loyal", .adj, [], none, .root)]) = [0]
+#guard bare (featured [("Dogs", .noun, plural, some 2, .nsubj), ("have", .aux, present, some 2, .aux),
+    ("barked", .verb, [("VerbForm", "Part")], none, .root)]) = [0]
+#guard bare (featured [("Dogs", .noun, plural, some 2, .nsubjPass),
+    ("are", .aux, present, some 2, .auxPass), ("trained", .verb, [("VerbForm", "Part")], none, .root)])
+  = [0]
+-- No bare plural: a determiner, a numeral or a possessor.
+#guard bare (featured [("The", .det, [], some 1, .det), ("dogs", .noun, plural, some 2, .nsubj),
+    ("bark", .verb, present, none, .root)]) = []
+#guard bare (featured [("Two", .num, [], some 1, .nummod), ("dogs", .noun, plural, some 2, .nsubj),
+    ("bark", .verb, present, none, .root)]) = []
+#guard bare (featured [("Our", .pron, [], some 1, .nmodPoss), ("dogs", .noun, plural, some 2, .nsubj),
+    ("bark", .verb, present, none, .root)]) = []
+-- No bare plural: a noun with no feature `Number=Plur`, a pronoun and a proper noun.
+#guard bare (featured [("Dogs", .noun, [], some 1, .nsubj), ("bark", .verb, present, none, .root)])
+  = []
+#guard bare (featured [("They", .pron, plural, some 1, .nsubj), ("bark", .verb, present, none, .root)])
+  = []
+#guard bare (featured [("Smiths", .propn, plural, some 1, .nsubj),
+    ("bark", .verb, present, none, .root)]) = []
+-- No subject of a clause in the present tense: a clause in the past tense, and an object.
+#guard bare (featured [("Dogs", .noun, plural, some 1, .nsubj),
+    ("barked", .verb, [("Tense", "Past"), ("VerbForm", "Fin")], none, .root)]) = []
+#guard bare (featured [("We", .pron, [], some 1, .nsubj), ("like", .verb, present, none, .root),
+    ("dogs", .noun, plural, some 1, .obj)]) = []
+-- A verb with no feature `Tense` is in no tense for this question.
+#guard bare (featured [("Dogs", .noun, plural, some 1, .nsubj), ("bark", .verb, [], none, .root)])
+  = []
+
 /-! ## The kernel evaluates the views -/
 
 /-- `It follows.` -/
@@ -200,6 +253,10 @@ def small : List Row :=
      features := [], head := none, relation := .root },
    { word := 2, sentence := 0, form := ".", lemma := ".", upos := .punct, features := [],
      head := some 1, relation := .punct }]
+
+example : bare (featured [("Dogs", .noun, plural, some 2, .nsubj),
+    ("are", .aux, present, some 2, .cop), ("loyal", .adj, [], none, .root)]) = [0] := by
+  decide +kernel
 
 example : ((clauseHeads small).map (·.word), (clauseHeads small).map fun row =>
     ((subjectOf small row).map (·.word), isPassive small row, spanOf (subtree small row.word))) =

@@ -472,6 +472,22 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "obligations",
+        expected("obligations", "bare-plural-subject"),
+        "subject-with-a-trigger",
+        lambda r: next(item for item in r["obligations"] if item["source"] == "subject").update(
+            trigger="few"
+        ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "bare-plural-subject"),
+        "reference-of-a-subject",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "REF").update(
+            source="subject"
+        ),
+    ),
+    (
+        "obligations",
         expected("obligations", "clauses"),
         "question-of-a-clause",
         lambda r: r["obligations"][1].update(kind="QUEST", id="O:p01:QUEST:1"),

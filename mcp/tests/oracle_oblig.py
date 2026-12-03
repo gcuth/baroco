@@ -63,6 +63,9 @@ TRIGGER_QUESTIONS = {
     "QUANT": 'How many does "{}" say, and of which things?',
 }
 
+SUBJECT_QUESTION = 'How many "{}" does the clause speak of?'
+"""The question of a bare plural subject, with its word."""
+
 ANY_WORD = "*"
 """The form of a trigger that is any one word with a letter or a digit."""
 
@@ -102,6 +105,8 @@ def record(para: Para, kind: str, span: tuple[int, int], source: str, trigger: s
     """Return the record of an obligation of a kind at some words of a paragraph."""
     if source == "trigger":
         question = TRIGGER_QUESTIONS[kind].format(para.quote(*span))
+    elif source == "subject":
+        question = SUBJECT_QUESTION.format(para.quote(*span))
     elif source == "clause":
         question = CLAUSE_QUESTION.format(para.quote(*span))
     else:
@@ -132,6 +137,49 @@ def of_sentences(para: Para) -> list[Json]:
         if sentence.asks:
             found.append(record(para, "QUEST", span, "sentence"))
     return found + [record(para, "UNIT", (head, head + 1), "clause") for head in heads]
+
+
+def bare_plural_subjects(rows: Sequence[syntax.Word]) -> list[int]:
+    """Return the words that are bare plural subjects of clauses in the present tense.
+
+    Such a word is a common noun with the feature `Number=Plur` and the
+    relation of a subject, with no determiner, no numeral and no possessor
+    below it. Its head, or a copula or an auxiliary of its head, has the
+    feature `Tense=Pres`.
+    """
+    found: list[int] = []
+    for row in rows:
+        if row.head is None or row.upos != "NOUN" or syntax.base(row.relation) != "nsubj":
+            continue
+        below = syntax.children(rows, row.word)
+        is_bare = row.feats.get("Number") == "Plur" and not any(
+            syntax.base(other.relation) in {"det", "nummod"} or other.relation == "nmod:poss"
+            for other in below
+        )
+        verbs = [rows[row.head]] + [
+            other
+            for other in syntax.children(rows, row.head)
+            if syntax.base(other.relation) in {"cop", "aux"}
+        ]
+        if is_bare and any(verb.feats.get("Tense") == "Pres" for verb in verbs):
+            found.append(row.word)
+    return found
+
+
+def of_subjects(para: Para, taken: Sequence[int]) -> list[Json]:
+    """Return the obligations that the bare plural subjects of a paragraph raise.
+
+    `taken` has the first words of the obligations of the kind `QUANT` that
+    the triggers raise. A subject with such a word at its place or directly
+    below it raises nothing: it has the question of the trigger.
+    """
+    rows = para.rows or []
+    return [
+        record(para, "QUANT", (word, word + 1), "subject")
+        for word in bare_plural_subjects(rows)
+        if word not in taken
+        and not any(other.word in taken for other in syntax.children(rows, word))
+    ]
 
 
 def starts_at(para: Para, place: int, forms: Sequence[str]) -> bool:
@@ -193,6 +241,7 @@ def raised(
                 found.append(record(para, kind, (start, stop), "trigger", text))
             else:
                 silent.append((start, kind, text))
+    found += of_subjects(para, [item["span"][0] for item in found if item["kind"] == "QUANT"])
     found.sort(key=lambda item: (item["span"][0], KINDS.index(item["kind"])))
     silent.sort(key=lambda item: (item[0], TRIGGER_KINDS.index(item[1])))
     return found, [(kind, text) for _, kind, text in silent]

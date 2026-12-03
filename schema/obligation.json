@@ -50,10 +50,11 @@
       ]
     },
     "source": {
-      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, or a trigger of the lexicon.",
+      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, or a trigger of the lexicon.",
       "enum": [
         "sentence",
         "clause",
+        "subject",
         "trigger"
       ]
     },
@@ -246,12 +247,29 @@
           "const": "quantity"
         },
         "source": {
-          "const": "trigger"
+          "enum": [
+            "trigger",
+            "subject"
+          ]
         }
       },
-      "required": [
-        "trigger"
-      ]
+      "if": {
+        "properties": {
+          "source": {
+            "const": "trigger"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "trigger"
+        ]
+      },
+      "else": {
+        "properties": {
+          "trigger": false
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,58 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:2",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "question": "What does \"this\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        14
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:10",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "question": "How many does \"few\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "few"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 4 (UNIT 2, REF 1, QUANT 1).\nO:p01:UNIT:0 [0, 4) What does this sentence say, with what force, and who says it?\nO:p01:REF:2 [2, 3) What does \"this\" refer to?\nO:p01:UNIT:4 [4, 14) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:10 [10, 11) How many does \"few\" say, and of which things?"
+}

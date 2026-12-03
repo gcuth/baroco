@@ -1,0 +1,73 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "s1",
+  "accepted": true,
+  "sentences": 2,
+  "rows": 14,
+  "annotation": {
+    "reader": "s1",
+    "para": "p01",
+    "conllu": "1\tCritics\tcritic\tNOUN\t_\tNumber=Plur\t2\tnsubj\t_\t_\n2\tdoubt\tdoubt\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\tthis\tthis\tPRON\t_\t_\t2\tobj\t_\t_\n4\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tThe\tthe\tDET\t_\t_\t2\tdet\t_\t_\n2\tcritics\tcritic\tNOUN\t_\tNumber=Plur\t4\tnsubj\t_\t_\n3\tare\tbe\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tcop\t_\t_\n4\twrong\twrong\tADJ\t_\t_\t0\troot\t_\t_\n5\t,\t,\tPUNCT\t_\t_\t9\tpunct\t_\t_\n6\tand\tand\tCCONJ\t_\t_\t9\tcc\t_\t_\n7\tfew\tfew\tADJ\t_\t_\t8\tamod\t_\t_\n8\treaders\treader\tNOUN\t_\tNumber=Plur\t9\tnsubj\t_\t_\n9\tagree\tagree\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\tconj\t_\t_\n10\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:QUANT:0",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "How many \"Critics\" does the clause speak of?",
+      "answer_type": "quantity",
+      "source": "subject"
+    },
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"doubt\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:7",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "question": "What does the clause with the head \"wrong\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:12",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "What does the clause with the head \"agree\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader s1: 2 sentences, 14 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 4 (UNIT 3, QUANT 1).\nO:p01:QUANT:0 [0, 1) How many \"Critics\" does the clause speak of?\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"doubt\" say, with what force, and who says it?\nO:p01:UNIT:7 [7, 8) What does the clause with the head \"wrong\" say, with what force, and who says it?\nO:p01:UNIT:12 [12, 13) What does the clause with the head \"agree\" say, with what force, and who says it?"
+}

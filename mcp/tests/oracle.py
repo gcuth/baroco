@@ -7143,6 +7143,33 @@ MODAL_SECOND: Json = MODAL_READING | {
 }
 
 
+# A draft with plural subjects. The first one is bare, the second one has a determiner, and
+# the third one has a quantifier.
+PLURALS = ["Critics doubt this. The critics are wrong, and few readers agree."]
+PLURALS_DRAFT = Draft(PLURALS[0] + "\n", PLURALS, {})
+PLURAL = "Number=Plur"
+PLURALS_ROWS = conllu(
+    [
+        row(1, "Critics", "NOUN", 2, "nsubj", lemma="critic", feats=PLURAL),
+        row(2, "doubt", "VERB", 0, "root", feats=FINITE),
+        row(3, "this", "PRON", 2, "obj"),
+        row(4, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "The", "DET", 2, "det", lemma="the"),
+        row(2, "critics", "NOUN", 4, "nsubj", lemma="critic", feats=PLURAL),
+        row(3, "are", "AUX", 4, "cop", lemma="be", feats=FINITE),
+        row(4, "wrong", "ADJ", 0, "root"),
+        row(5, ",", "PUNCT", 9, "punct"),
+        row(6, "and", "CCONJ", 9, "cc"),
+        row(7, "few", "ADJ", 8, "amod"),
+        row(8, "readers", "NOUN", 9, "nsubj", lemma="reader", feats=PLURAL),
+        row(9, "agree", "VERB", 4, "conj", feats=FINITE),
+        row(10, ".", "PUNCT", 4, "punct"),
+    ],
+)
+
+
 # The reading of the worked example by the reader `b1`: the layers L3 and L4 of appendix C.
 WORKED_UNITS = [
     unit_at("u1", 0, 5),
@@ -8800,6 +8827,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             syntax_request(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
             syntax_put(SYNTAX_DRAFT, "p01", "s1", ANNOTATED),
         ),
+        ("syntax_put", "bare-plural-subject"): (
+            syntax_request(PLURALS_DRAFT, "p01", "s1", PLURALS_ROWS, lexicon=STARTING),
+            syntax_put(PLURALS_DRAFT, "p01", "s1", PLURALS_ROWS, lexicon=STARTING),
+        ),
         ("syntax_put", "range-line-and-comment"): (
             syntax_request(SYNTAX_DRAFT, "p02", "parser", RANGED, SYNTAX_LOG),
             syntax_put(SYNTAX_DRAFT, "p02", "parser", RANGED, SYNTAX_LOG),
@@ -9819,6 +9850,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 CLAUSES_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
             ),
             obligations(CLAUSES_DRAFT, STARTING, annotations={"s1": {"p01": clause_rows("SCONJ")}}),
+        ),
+        ("obligations", "bare-plural-subject"): (
+            obligations_request(PLURALS_DRAFT, STARTING, syntax={"s1": {"p01": PLURALS_ROWS}}),
+            obligations(PLURALS_DRAFT, STARTING, annotations={"s1": {"p01": PLURALS_ROWS}}),
+        ),
+        ("obligations", "plural-subjects-with-no-annotation"): (
+            obligations_request(PLURALS_DRAFT, STARTING),
+            obligations(PLURALS_DRAFT, STARTING),
         ),
         ("obligations", "clauses-with-no-annotation"): (
             obligations_request(CLAUSES_DRAFT, STARTING),
