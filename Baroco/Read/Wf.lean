@@ -1,6 +1,5 @@
-import Baroco.Counted
+import Baroco.Read.Place
 import Baroco.Read.Reading
-import Baroco.Report.Finding
 
 /-!
 # The form of a reading: the checks `READ-WF-*`
@@ -34,20 +33,6 @@ open Baroco.Source
 open Baroco.Report
 open Baroco.Oblig
 
-/-- The number of words of each paragraph of a document. A punctuation mark is a word
-here, as in a span. -/
-private def sizesOf (blocks : List Block) : List (ParaId × Nat) :=
-  blocks.map fun block => (block.id, block.words.length)
-
-/-- Is the place a place of a document: has it a word, and are its words those of one of the
-paragraphs? -/
-private def isInside (sizes : List (ParaId × Nat)) (place : Place) : Bool :=
-  place.span.start < place.span.stop && (sizes.lookup place.para).any (place.span.stop ≤ ·)
-
-/-- A place, if it is a place of the document. -/
-private def shown (sizes : List (ParaId × Nat)) (place : Place) : Option Place :=
-  if isInside sizes place then some place else none
-
 /-- A finding of a check of the form of a reading. -/
 private def fault (reading : Reading) (check : String) (place : Option Place) (message : String)
     (evidence : List (String × Datum)) (repair : String) : Finding :=
@@ -64,7 +49,7 @@ points at the first unit with the id. -/
 private def idFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let ids := reading.ids
   (ids.filter fun id => ids.count id > 1).eraseDups.map fun id =>
-    let place := (reading.units.filter (·.id == id)).findSome? fun unit => shown sizes unit.place
+    let place := (reading.units.filter (·.id == id)).findSome? fun unit => shownPlace sizes unit.place
     fault reading "READ-WF-ID" place
       (s!"The id \"{id}\" names {ids.count id} things of the reading. An id names one chain " ++
        "or one unit.")
@@ -88,14 +73,14 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) :
     match unit.ctx with
     | .within opener =>
       if hasUnit opener then none else
-        some <| fault reading "READ-WF-RESOLVE" (shown sizes unit.place)
+        some <| fault reading "READ-WF-RESOLVE" (shownPlace sizes unit.place)
           (s!"The unit \"{unit.id}\" has the context \"{opener}\", and the reading has no " ++
            s!"unit \"{opener}\".")
           [("unit", .text unit.id), ("id", .text opener)] unitRepair
     | .root => none
   let ofAnswers := reading.answers.flatMap fun (key, answer) =>
     let named (what : String) (id : String) (repair : String) : Finding :=
-      fault reading "READ-WF-RESOLVE" (shown sizes (wordOf key))
+      fault reading "READ-WF-RESOLVE" (shownPlace sizes (wordOf key))
         (s!"The answer to {key.toString} names the {what} \"{id}\", and the reading has no " ++
          s!"such {what}.")
         [("obligation", .text key.toString), ("id", .text id)] repair
@@ -119,20 +104,9 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) :
 of the document. `named` is the evidence that names the thing. -/
 private def spanFinding (sizes : List (ParaId × Nat)) (reading : Reading) (subject : String)
     (named : String × Datum) (place : Place) : Option Finding :=
-  let span := s!"[{place.span.start}, {place.span.stop})"
-  let problem : Option String :=
-    if place.span.start ≥ place.span.stop then some s!"the span {span}, which has no word."
-    else match sizes.lookup place.para with
-      | none =>
-        some s!"the words {span} of {place.para}, and the document has no such paragraph."
-      | some size =>
-        if place.span.stop ≤ size then none
-        else some s!"the words {span} of {place.para}, and the paragraph has {counted size "word"}."
-  problem.map fun text =>
-    fault reading "READ-WF-SPAN" none s!"{subject} has {text}"
-      [named, ("para", .text place.para.toString), ("start", .count place.span.start),
-       ("stop", .count place.span.stop)]
-      "Call words for the numbers of the words of the paragraph, and correct the span."
+  (placeProblem sizes place).map fun text =>
+    fault reading "READ-WF-SPAN" none s!"{subject} has {text}" (named :: placeEvidence place)
+      placeRepair
 
 /-- The findings of `READ-WF-SPAN`: the words of a chain, of a unit or of an answer that are
 no words of a paragraph of the document. -/
@@ -170,7 +144,7 @@ private def ctxFindings (blocks : List Block) (sizes : List (ParaId × Nat)) (re
             some ("does not start before it. A supposition opens a context for the units " ++
                   "after it.")
         problem.map fun text =>
-          fault reading "READ-WF-CTX" (shown sizes unit.place) (start ++ text)
+          fault reading "READ-WF-CTX" (shownPlace sizes unit.place) (start ++ text)
             [("unit", .text unit.id), ("ctx", .text id)] repair
 
 /-! ## The record of the reader -/

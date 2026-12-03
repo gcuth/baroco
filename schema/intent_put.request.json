@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:intent_put.request",
+  "title": "Request of intent_put",
+  "description": "Give the intent sheet of the author for a version of a document. The sheet of the request is the whole sheet: it takes the place of the stored sheet. Each part is optional.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version. They raise obligations, and a referent is for an obligation of the version."
+    },
+    "intent": {
+      "description": "The record of the stored sheet, if the workspace has one. The MCP server reads the file `intent.json` of the version. The response says if the sheet of the request is another sheet.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "thesis": {
+      "description": "The thesis.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent#/$defs/thesis"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claims": {
+      "description": "The claims.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent#/$defs/claims"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "referents": {
+      "description": "The referents.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent#/$defs/referents"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "opponents": {
+      "description": "The opponents.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent#/$defs/opponents"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "terms": {
+      "description": "The terms.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent#/$defs/terms"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

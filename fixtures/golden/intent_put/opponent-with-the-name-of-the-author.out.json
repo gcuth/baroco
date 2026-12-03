@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"opponents[0].id\" must be the id of an opponent, such as \"humean\": letters, digits and the characters \"_\", \":\", \".\" and \"-\", with a letter or a digit first. The words \"author\", \"reader\", \"hypothetical\" or \"common\" are no ids of opponents."
+  }
+}

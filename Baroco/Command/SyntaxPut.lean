@@ -94,7 +94,7 @@ def syntaxPut : Wire.Handler := fun request => do
   match result.rows with
   | none =>
     let (found, lines) := Wire.rejectedFindings document.blocks result.findings
-    pure <| finish found <|
+    pure <| finish (found ++ [Wire.noAppend]) <|
       (s!"Rejected {named}: {counted result.findings.length "error"}. Correct the rows and " ++
        "send the annotation again.") :: lines
   | some typed =>

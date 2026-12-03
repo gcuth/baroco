@@ -1,0 +1,80 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": true,
+  "changed": true,
+  "counts": {
+    "thesis": true,
+    "claims": 3,
+    "referents": 1,
+    "opponents": 1,
+    "terms": 2
+  },
+  "intent": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "b687c34788899e38bd0b75b8aeaa6e39c2ce0312a90db0ffb78d6d6b7cda522d"
+    },
+    "thesis": {
+      "gloss": "Something existed before each other thing.",
+      "at": {
+        "para": "p01",
+        "span": [
+          28,
+          33
+        ]
+      }
+    },
+    "claims": [
+      {
+        "id": "c1",
+        "gloss": "Each event has a cause.",
+        "at": {
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ]
+        }
+      },
+      {
+        "id": "c2",
+        "gloss": "One thing caused each event.",
+        "supported_by": [
+          "c1"
+        ],
+        "at": {
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ]
+        }
+      },
+      {
+        "gloss": "A cause is before its effect."
+      }
+    ],
+    "referents": {
+      "O:p01:REF:21": {
+        "para": "p01",
+        "span": [
+          16,
+          17
+        ]
+      }
+    },
+    "opponents": [
+      {
+        "id": "humean",
+        "paras": [
+          "p01"
+        ]
+      }
+    ],
+    "terms": {
+      "event": "a change",
+      "first cause": "the thing that caused each event"
+    }
+  },
+  "text": "Accepted the intent sheet: a thesis, 3 claims, 1 referent, 1 opponent, 2 terms."
+}

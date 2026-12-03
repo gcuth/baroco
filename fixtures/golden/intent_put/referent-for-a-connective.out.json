@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"referents\" has the name \"O:p01:CONN:6\", which is not the id of an obligation of the kind REF, such as \"O:p03:REF:21\"."
+  }
+}

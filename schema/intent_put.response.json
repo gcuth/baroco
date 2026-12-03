@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:intent_put.response",
+  "title": "Response of intent_put",
+  "description": "The result of the validation of an intent sheet. A sheet with no error is accepted. A sheet with an error is rejected, and the workspace does not store it.",
+  "oneOf": [
+    {
+      "title": "accepted",
+      "description": "The sheet has no error. The response has its record for the workspace.",
+      "type": "object",
+      "required": [
+        "schema",
+        "accepted",
+        "changed",
+        "counts",
+        "intent",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "accepted": {
+          "const": true
+        },
+        "changed": {
+          "description": "Is the record another record than the stored record of the request? A request with no stored record gives `true`.",
+          "type": "boolean"
+        },
+        "counts": {
+          "description": "The numbers of the parts of the sheet.",
+          "type": "object",
+          "required": [
+            "thesis",
+            "claims",
+            "referents",
+            "opponents",
+            "terms"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "thesis": {
+              "description": "Has the sheet a thesis?",
+              "type": "boolean"
+            },
+            "claims": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "referents": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "opponents": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "terms": {
+              "$ref": "urn:baroco:schema:common#/$defs/count"
+            }
+          }
+        },
+        "intent": {
+          "$ref": "urn:baroco:schema:intent",
+          "description": "The record of the sheet, for the file `intent.json` of the version. The MCP server stores the record and does not give it to the client."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "rejected",
+      "description": "The sheet has an error: an id that names two things, a name that names nothing, or words that the document does not have. The findings say what to correct. They have no id, and the findings log gets no record.",
+      "type": "object",
+      "required": [
+        "schema",
+        "accepted",
+        "findings",
+        "findings_total",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "accepted": {
+          "const": false
+        },
+        "findings": {
+          "description": "The first 30 errors, in the order of the checks. The field `findings_total` counts all errors.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "urn:baroco:schema:finding"
+              }
+            ],
+            "not": {
+              "required": [
+                "id"
+              ]
+            },
+            "properties": {
+              "severity": {
+                "const": "error"
+              },
+              "readers": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        "findings_total": {
+          "$ref": "urn:baroco:schema:common#/$defs/count",
+          "description": "The number of all findings."
+        },
+        "text": {
+          "description": "The same data as text for a reader.",
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

@@ -110,7 +110,7 @@ def readingPut : Wire.Handler := fun request => do
     else formErrors
   if !errors.isEmpty then
     let (found, lines) := Wire.rejectedFindings document.blocks errors
-    pure <| finish false found <|
+    pure <| finish false (found ++ [Wire.noAppend]) <|
       (s!"Rejected {named}: {counted errors.length "error"}. Correct the sections and send " ++
        "them again.") :: lines
   else

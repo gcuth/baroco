@@ -1,0 +1,62 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {
+    "p01": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "p03": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "thesis": {
+    "gloss": "The first cause exists.",
+    "at": {
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "c1",
+      "gloss": "Each event has a cause.",
+      "at": {
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "id": "c2",
+      "gloss": "One thing caused each event.",
+      "supported_by": [
+        "c1"
+      ]
+    },
+    {
+      "gloss": "A cause is before its effect."
+    }
+  ],
+  "referents": {
+    "O:p03:REF:21": {
+      "para": "p03",
+      "span": [
+        4,
+        6
+      ]
+    }
+  },
+  "opponents": [
+    {
+      "id": "humean",
+      "paras": [
+        "p04",
+        "p05"
+      ]
+    }
+  ],
+  "terms": {
+    "supervenience": "defined in p02",
+    "first cause": "the thing that caused each event"
+  }
+}

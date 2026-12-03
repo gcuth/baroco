@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The request has the unknown field \"reader\". The fields of this subcommand are: \"lexicon\", \"syntax\", \"intent\", \"thesis\", \"claims\", \"referents\", \"opponents\", \"terms\", \"source\", \"blocks\"."
+  }
+}

@@ -773,6 +773,54 @@ def test_load_readings_reads_the_record_of_each_reader(tmp_path: Path) -> None:
     assert list(store.load_readings(tmp_path, handle)) == ["a1", "b1"]
 
 
+INTENT: dict[str, JSON] = {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "thesis": {"gloss": "A thesis."},
+    "claims": [],
+    "referents": {},
+    "opponents": [],
+    "terms": {},
+}
+
+
+def test_save_intent_writes_the_file_of_the_version(tmp_path: Path) -> None:
+    """The intent sheet of a version is its file `intent.json`. A later record replaces it."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_intent(tmp_path, handle) is None
+    store.save_intent(tmp_path, handle, INTENT)
+    path = store.version_dir(tmp_path, handle) / "intent.json"
+    assert json.loads(path.read_text(encoding="utf-8")) == INTENT
+    assert store.load_intent(tmp_path, handle) == INTENT
+    first = path.read_bytes()
+    store.save_intent(tmp_path, handle, INTENT)
+    assert path.read_bytes() == first
+    later = INTENT | {"terms": {"mind": "a note"}}
+    store.save_intent(tmp_path, handle, later)
+    assert store.load_intent(tmp_path, handle) == later
+
+
+def test_an_intent_sheet_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """An intent sheet is for a version of a document of the workspace."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_intent(tmp_path, "essay-0000@v001", INTENT)
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_intent(tmp_path, "essay-0000@v001")
+
+
+def test_an_intent_file_that_is_no_json_object_is_a_fault(tmp_path: Path) -> None:
+    """A person can damage a file: the error names the file."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    path = store.version_dir(tmp_path, handle) / "intent.json"
+    path.write_text("[1, 2", encoding="utf-8")
+    with pytest.raises(store.StoreError, match=r"intent\.json is not a JSON object"):
+        store.load_intent(tmp_path, handle)
+
+
 def test_load_readers_gives_the_record_of_each_reader_and_no_reading(tmp_path: Path) -> None:
     """The records of the readers of a version are the field `reader` of each reading."""
     text, response = opened("two-paragraphs")

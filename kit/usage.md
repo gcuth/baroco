@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, and `reading_put` takes the reading of a reader: chains, units, answers and a gist. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
+This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, and `intent_put` takes the intent sheet of the author. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
 
 ## Order of calls
 
@@ -18,6 +18,8 @@ This build has two tiers of checks. Tier T0 needs no annotation: the server cuts
 8. `doc_status` with the handle, at any time, to see what is done and which call is next.
 
 A syntax annotation is the work of a reader, paragraph by paragraph: `words` for the word table of a paragraph, and then `syntax_put` with the annotation of that paragraph. The section "Syntax annotations" says how.
+
+An uptake check shows what the text says to a reader who does not know what the author wants to say. The drafting session first gives the intent sheet with `intent_put`: the thesis, the claims and the referents that it knows to be delicate. The section "Intent sheet" says how.
 
 A blind reading is the work of a new agent that has only the handle of the document. The drafting session starts the agent and tells it to call `guide` with the topic `read-blind`, or `blind_packet` with the handle. The section "Blind reader" says how.
 
@@ -37,6 +39,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation; the obligations that an accepted annotation adds |
 | `reading_put` | `doc` (the last version); `reader` (the record of the reader); `chains`, `units`, `answers`, `gist`, `remove` (each optional) | the fact that the reading is accepted or rejected; the findings; the numbers of the obligations, and the first obligations that are still open |
 | `blind_packet` | `doc` (the last version); `paras` (optional); `level` (`words` or `syntax`); `reader` (optional) | the packet of a blind reader, as text: the record of the reader, the protocol, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; the later paragraphs and the call for the next packet |
+| `intent_put` | `doc` (the last version); `thesis`, `claims`, `referents`, `opponents`, `terms` (each optional) | the fact that the intent sheet is accepted or rejected; the findings; the numbers of the parts of the sheet |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
@@ -270,6 +273,28 @@ A blind reader has the text and nothing else, so its reading shows what the word
 - The packet of a new reader with the argument `paras` has the text from the start of the document to the last of these paragraphs. A paragraph that the reader does not read is context, and the packet has its text only.
 - A packet never has the intent sheet, another reading, a finding, an earlier version or the path of a file. It has no HTML comment of the author, and no comment of the reader of a syntax annotation.
 - Each call with no argument `reader` makes a new reader. After a revision, a new agent makes the next blind reading, with a new name.
+
+## Intent sheet
+
+The intent sheet is the statement of the author of what the text is to say. Only the side of the author gives it, and a blind reader never sees it. Give it before the blind reading, so that it says what you want to say and not what a reader found.
+
+```json
+{"thesis": {"gloss": "Something existed before each other thing.", "at": {"para": "p01", "span": [28, 33]}},
+ "claims": [{"id": "c1", "gloss": "Each event has a cause.", "at": {"para": "p01", "span": [0, 5]}},
+            {"id": "c2", "gloss": "One thing caused each event.", "supported_by": ["c1"], "at": null}],
+ "referents": {"O:p01:REF:21": {"para": "p01", "span": [16, 17]}},
+ "opponents": [{"id": "humean", "paras": ["p04", "p05"]}],
+ "terms": {"first cause": "the thing that caused each event"}}
+```
+
+- Each part is optional. The sheet of a call is the whole sheet: it takes the place of the stored sheet.
+- `thesis`: the thesis in your words (`gloss`), and the words of the text that state it (`at`), or `null`.
+- `claims`: each claim in your words. Give a claim an `id` if another claim names it in `supported_by`. Give the words of the text that make the claim in `at`, if the text has them.
+- `referents`: what a word refers to, for the words that a reader can take in more than one way. The key is the id of an obligation of the kind `REF`: call `obligations` with the kind `REF` for the ids.
+- `opponents`: somebody whose view the text gives and does not hold, with the paragraphs that give the view.
+- `terms`: a note about the sense of a term. The term is in lower case.
+
+A sheet with an error is not stored: an id that names two claims or two opponents (`READ-INTENT-ID`), a support that is no claim of the sheet, a paragraph or an obligation that the document does not have (`READ-INTENT-RESOLVE`), and words that the document does not have (`READ-INTENT-SPAN`).
 
 ## Rules for every tool
 

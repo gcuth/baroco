@@ -179,16 +179,18 @@ def findingsLines (blocks : List Block) (entries : List Entry) : List String :=
     [s!"... and {rest} more finding{if rest == 1 then "" else "s"}. Call report for all findings."])
 
 /-- The fields and the lines of text for the errors of a layer that a subcommand rejects: a
-syntax annotation, or a reading. The findings have no id, and the log gets no record,
-because the workspace does not store the layer. -/
+syntax annotation, a reading or an intent sheet. The findings have no id, and the log gets no
+record, because the workspace does not store the layer. -/
 def rejectedFindings (blocks : List Block) (errors : List Finding) :
     List (String × Json) × List String :=
   let rest := errors.length - findingLimit
   ([("findings", Json.arr ((errors.take findingLimit).map (encodeFinding blocks)).toArray),
-    ("findings_total", errors.length),
-    ("append", Json.arr #[])],
+    ("findings_total", errors.length)],
    (errors.take findingLimit).map (findingText blocks) ++
    (if rest == 0 then [] else [s!"... and {rest} more error{if rest == 1 then "" else "s"}."]))
+
+/-- The field `append` of a response that has no new record for the findings log. -/
+def noAppend : String × Json := ("append", Json.arr #[])
 
 /-- A list of names for a message: `"a", "b"`. -/
 private def quotedNames (names : List String) : String :=

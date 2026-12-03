@@ -1,0 +1,30 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "a64f529f6e94fd83",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        3
+      ],
+      "quote": "that",
+      "message": "The intent sheet has a referent for O:p01:REF:2, and the document has no such obligation.",
+      "evidence": {
+        "obligation": "O:p01:REF:2"
+      },
+      "repairs": [
+        "Call obligations with the kind REF for the ids of the obligations, and correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "text": "Rejected the intent sheet: 1 error. Correct the sheet and send it again.\nREAD-INTENT-RESOLVE error p01 [2, 3) \"that\": The intent sheet has a referent for O:p01:REF:2, and the document has no such obligation."
+}

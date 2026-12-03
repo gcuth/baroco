@@ -1,0 +1,235 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "5b4fde61b4df2e90",
+      "check": "READ-INTENT-ID",
+      "severity": "error",
+      "message": "The id \"c1\" names 2 claims of the intent sheet. An id names one claim.",
+      "evidence": {
+        "id": "c1",
+        "count": 2
+      },
+      "repairs": [
+        "Give each claim an id of its own."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5c9b25a7ef1d4b25",
+      "check": "READ-INTENT-ID",
+      "severity": "error",
+      "message": "The id \"humean\" names 2 opponents of the intent sheet. An id names one opponent.",
+      "evidence": {
+        "id": "humean",
+        "count": 2
+      },
+      "repairs": [
+        "Give each opponent an id of its own."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "c6df05f9a3f69619",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The claim \"c1\" has the support \"c9\", and the intent sheet has no claim \"c9\".",
+      "evidence": {
+        "claim": "c1",
+        "id": "c9"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f1956e0f7a610457",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The claim \"c1\" has the support \"c1\": a claim does not support the claim itself.",
+      "evidence": {
+        "claim": "c1",
+        "id": "c1"
+      },
+      "repairs": [
+        "Remove the id from the field supported_by."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "bee9e5f0dcceff3e",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 3 has the support \"c7\", and the intent sheet has no claim \"c7\".",
+      "evidence": {
+        "claim": 3,
+        "id": "c7"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7f59983de5e0bdfc",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The opponent \"humean\" has the paragraph p07, and the document has no such paragraph.",
+      "evidence": {
+        "opponent": "humean",
+        "para": "p07"
+      },
+      "repairs": [
+        "Give the ids of paragraphs of the document."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "39048d4f2801522e",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "that",
+      "message": "The intent sheet has a referent for O:p01:REF:10, and the document has no such obligation.",
+      "evidence": {
+        "obligation": "O:p01:REF:10"
+      },
+      "repairs": [
+        "Call obligations with the kind REF for the ids of the obligations, and correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3ae470dc7feef80f",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The intent sheet has a referent for O:p04:REF:0, and the document has no such obligation.",
+      "evidence": {
+        "obligation": "O:p04:REF:0"
+      },
+      "repairs": [
+        "Call obligations with the kind REF for the ids of the obligations, and correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "49c247c5cf421c74",
+      "check": "READ-INTENT-SPAN",
+      "severity": "error",
+      "message": "The thesis has the words [30, 40) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "para": "p01",
+        "start": 30,
+        "stop": 40
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7bc3e44fecd9f806",
+      "check": "READ-INTENT-SPAN",
+      "severity": "error",
+      "message": "The claim \"c1\" has the span [3, 3), which has no word.",
+      "evidence": {
+        "claim": "c1",
+        "para": "p01",
+        "start": 3,
+        "stop": 3
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4e53ac1e2f235591",
+      "check": "READ-INTENT-SPAN",
+      "severity": "error",
+      "message": "The claim 3 has the words [0, 2) of p09, and the document has no such paragraph.",
+      "evidence": {
+        "claim": 3,
+        "para": "p09",
+        "start": 0,
+        "stop": 2
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8633d8e8c53d57b7",
+      "check": "READ-INTENT-SPAN",
+      "severity": "error",
+      "message": "The referent for O:p01:REF:21 has the words [2, 5) of p02, and the document has no such paragraph.",
+      "evidence": {
+        "obligation": "O:p01:REF:21",
+        "para": "p02",
+        "start": 2,
+        "stop": 5
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 12,
+  "text": "Rejected the intent sheet: 12 errors. Correct the sheet and send it again.\nREAD-INTENT-ID error: The id \"c1\" names 2 claims of the intent sheet. An id names one claim.\nREAD-INTENT-ID error: The id \"humean\" names 2 opponents of the intent sheet. An id names one opponent.\nREAD-INTENT-RESOLVE error p01 [0, 5) \"Every event has a cause\": The claim \"c1\" has the support \"c9\", and the intent sheet has no claim \"c9\".\nREAD-INTENT-RESOLVE error p01 [0, 5) \"Every event has a cause\": The claim \"c1\" has the support \"c1\": a claim does not support the claim itself.\nREAD-INTENT-RESOLVE error: The claim 3 has the support \"c7\", and the intent sheet has no claim \"c7\".\nREAD-INTENT-RESOLVE error: The opponent \"humean\" has the paragraph p07, and the document has no such paragraph.\nREAD-INTENT-RESOLVE error p01 [10, 11) \"that\": The intent sheet has a referent for O:p01:REF:10, and the document has no such obligation.\nREAD-INTENT-RESOLVE error: The intent sheet has a referent for O:p04:REF:0, and the document has no such obligation.\nREAD-INTENT-SPAN error: The thesis has the words [30, 40) of p01, and the paragraph has 34 words.\nREAD-INTENT-SPAN error: The claim \"c1\" has the span [3, 3), which has no word.\nREAD-INTENT-SPAN error: The claim 3 has the words [0, 2) of p09, and the document has no such paragraph.\nREAD-INTENT-SPAN error: The referent for O:p01:REF:21 has the words [2, 5) of p02, and the document has no such paragraph."
+}

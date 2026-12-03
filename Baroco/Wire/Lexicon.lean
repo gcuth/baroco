@@ -30,7 +30,7 @@ private def isClassName (name : String) : Bool :=
 
 /-- Is `text` a form as the lexicon writes it: the key of a form, with no whitespace and no
 `/`? -/
-private def isForm (text : String) : Bool :=
+def isForm (text : String) : Bool :=
   !text.isEmpty && text == Source.formKey text && text.all fun c => !Source.isSpace c && c != '/'
 
 /-- What a form is, for the text of a rejection. -/

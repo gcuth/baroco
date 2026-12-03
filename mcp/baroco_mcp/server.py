@@ -7,10 +7,11 @@ in the field `records`, the new records of the findings log in the field
 `append`, the local lexicon in the field `local`, the syntax annotation of a
 paragraph in the field `annotation`, the syntax annotations of a new version
 in the field `annotations`, the record of the reading of a reader in the
-field `reading`, and the records of the readings of a new version in the
-field `readings`. The result of the tool is the field `text` for the reader,
-and the response without these seven fields as structured content. An error
-of the tool carries the text that says how to correct the input.
+field `reading`, the records of the readings of a new version in the field
+`readings`, and the record of the intent sheet in the field `intent`. The
+result of the tool is the field `text` for the reader, and the response
+without these eight fields as structured content. An error of the tool
+carries the text that says how to correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
@@ -18,7 +19,8 @@ calls cannot give the same id to two findings.
 The tools are in five groups: the tools that make a version of a document,
 the tools that only read, the tool for the lexicon, the tools that give
 findings and record decisions about them, and the tools of a reader: the
-packet of a blind reader, and the tools that take the layers of a reader.
+packet of a blind reader, and the tools that take the layers of a reader and
+the intent sheet of the author.
 """
 
 import functools
@@ -56,11 +58,12 @@ TOOLS = (
     "obligations",
     "blind_packet",
     "reading_put",
+    "intent_put",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
 STORED = frozenset(
-    {"records", "append", "local", "annotation", "annotations", "reading", "readings"}
+    {"records", "append", "local", "annotation", "annotations", "reading", "readings", "intent"}
 )
 """The fields of a response that are for the workspace and not for the client."""
 
@@ -579,7 +582,11 @@ def finding_tools(context: Context) -> list[Tool]:
 
 
 def reader_tools(context: Context) -> list[Tool]:
-    """Return the tools of a reader: the blind packet, and the tools that take its layers."""
+    """Return the tools of a reader.
+
+    These are the blind packet, the tools that take the layers of a reader,
+    and the tool that takes the intent sheet of the author.
+    """
     chosen, writing = context.settings, context.writing
     binary, workspace = chosen.binary, chosen.workspace
 
@@ -752,7 +759,61 @@ def reader_tools(context: Context) -> list[Tool]:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    return [blind_packet, syntax_put, reading_put]
+    @tool
+    async def intent_put(  # noqa: PLR0913 - the parts of an intent sheet
+        doc: str,
+        *,
+        thesis: dict[str, object] | None = None,
+        claims: list[dict[str, object]] | None = None,
+        referents: dict[str, dict[str, object]] | None = None,
+        opponents: list[dict[str, object]] | None = None,
+        terms: dict[str, str] | None = None,
+    ) -> CallToolResult:
+        """Give the intent sheet of the author, and get the result of its validation.
+
+        The sheet says what the text is to say: the thesis, the claims and
+        what supports each of them, what some words refer to, the opponents
+        whose views the text gives, and the senses of terms. Each part is
+        optional. The sheet of a call is the whole sheet: it takes the place
+        of the stored sheet. A sheet with an error is not stored: correct
+        what the findings name, and send the sheet again. Only the side of
+        the author calls this tool. A blind reader never sees the sheet.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            thesis: The thesis: `gloss` (the thesis in the words of the author) and `at`
+                (the words of the text that state it, for example
+                `{"para": "p07", "span": [0, 14]}`, or `null`).
+            claims: The claims: `gloss`, and optionally `id`, `at` and `supported_by`
+                (the ids of the claims of the sheet that support this claim).
+            referents: What some words refer to: for the id of an obligation of the kind
+                `REF`, the words of the antecedent. For example
+                `{"O:p03:REF:21": {"para": "p03", "span": [4, 6]}}`.
+            opponents: The opponents whose views the text gives: `id` (for example
+                `humean`) and `paras` (the paragraphs that give the view).
+            terms: The senses of terms: for a term in lower case, a note. For example
+                `{"supervenience": "defined in p02"}`.
+
+        """
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "syntax": store.load_annotations(workspace, doc),
+                "intent": store.load_intent(workspace, doc),
+                "thesis": cast("JSON", thesis),
+                "claims": cast("JSON", claims),
+                "referents": cast("JSON", referents),
+                "opponents": cast("JSON", opponents),
+                "terms": cast("JSON", terms),
+            }
+            response = await ask(binary, "intent_put", request)
+            if "intent" in response:
+                store.save_intent(workspace, doc, cast("Mapping[str, JSON]", response["intent"]))
+        return result(response)
+
+    return [blind_packet, syntax_put, reading_put, intent_put]
 
 
 def build_server(chosen: Settings) -> MCPServer:

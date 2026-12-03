@@ -4,9 +4,9 @@ A blind reader gets what it may see of a document from `blind_packet`, and
 nothing else (the specification, section 9.2). These tests show that a reader
 can make a reading from a packet, that a packet of a long document is a part
 of the document, that each new reader gets a new name, and that a packet
-holds nothing of the drafting session: no intent, no reading of another
-reader, no finding, no decision, no earlier version, no comment of the author
-and no path.
+holds nothing of the drafting session: no intent sheet, no reading of
+another reader, no finding, no decision, no earlier version, no comment of
+the author and no path.
 """
 
 import json
@@ -225,6 +225,7 @@ CANARIES = (
     "xcanarysyntax",
     "xcanaryreading",
     "xcanarywhy",
+    "xcanaryintent",
     "xcanarypath",
     "authorx",
     "parserx",
@@ -233,7 +234,7 @@ CANARIES = (
 
 
 async def test_a_packet_holds_nothing_of_the_drafting_session(tmp_path: Path) -> None:
-    """A packet has no comment, no earlier text, no decision, no other reading and no path.
+    """A packet has no intent, no comment, no earlier text, no decision, no reading, no path.
 
     The workspace of the test has each of these things with a word that is in
     no other place. No packet has one of the words. The packets do have the
@@ -277,6 +278,14 @@ async def test_a_packet_holds_nothing_of_the_drafting_session(tmp_path: Path) ->
         )
         revised = await client.call_tool("doc_revise", {"doc": first, "text": REVISED})
         second = content_of(revised)["doc"]
+        sheet = await client.call_tool(
+            "intent_put",
+            {
+                "doc": second,
+                "thesis": {"gloss": "xcanaryintent: the first cause exists."},
+                "referents": {"O:p01:REF:21": {"para": "p01", "span": [16, 17]}},
+            },
+        )
         report = await client.call_tool("report", {"doc": second})
         packets = [
             await client.call_tool("blind_packet", {"doc": second}),
@@ -288,6 +297,7 @@ async def test_a_packet_holds_nothing_of_the_drafting_session(tmp_path: Path) ->
     # The workspace has each thing that a packet must not hold.
     assert content_of(annotated)["accepted"] is True
     assert content_of(read)["accepted"] is True
+    assert content_of(sheet)["accepted"] is True
     stored = "".join(
         path.read_text(encoding="utf-8") for path in sorted(workspace.rglob("*")) if path.is_file()
     )

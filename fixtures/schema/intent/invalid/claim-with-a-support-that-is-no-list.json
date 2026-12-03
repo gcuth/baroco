@@ -1,0 +1,13 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {},
+  "claims": [
+    {
+      "gloss": "A claim.",
+      "supported_by": "c1"
+    }
+  ],
+  "referents": {},
+  "opponents": [],
+  "terms": {}
+}

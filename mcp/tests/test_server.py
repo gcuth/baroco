@@ -94,6 +94,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "obligations",
         "blind_packet",
         "reading_put",
+        "intent_put",
     )
     for tool in tools:
         assert tool.description
@@ -765,6 +766,92 @@ async def test_blind_packet_takes_the_last_version_only(stub: Stub, workspace: P
     assert result.is_error
     assert 'The last version is "essay-3f9a@v002"' in text_of(result)
     assert not (store.version_dir(workspace, "essay-3f9a@v001") / "readings").exists()
+
+
+# A stand-in for `baroco` that accepts each intent sheet: the record for the workspace has
+# the thesis of the request.
+SHEET = """
+import json, sys
+request = json.load(sys.stdin)
+print(json.dumps({
+    "schema": "baroco/0.1",
+    "accepted": True,
+    "text": "Accepted.",
+    "request": request,
+    "intent": {"thesis": request.get("thesis")},
+}))
+"""
+
+
+async def test_intent_put_sends_the_stored_sheet_and_stores_the_record(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the version, the stored sheet and the parts of the caller.
+
+    The record of an accepted sheet goes to the file of the version. The
+    record is not in the result.
+    """
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "x"})
+    thesis = {"gloss": "A thesis."}
+    async with Client(server.build_server(settings(stub(SHEET), workspace))) as client:
+        first = await client.call_tool("intent_put", {"doc": handle, "thesis": thesis})
+        second = await client.call_tool(
+            "intent_put",
+            {
+                "doc": handle,
+                "claims": [{"gloss": "A claim."}],
+                "referents": {"O:p01:REF:0": {"para": "p01", "span": [0, 1]}},
+                "opponents": [{"id": "humean", "paras": ["p01"]}],
+                "terms": {"mind": "a note"},
+            },
+        )
+    assert not first.is_error
+    assert text_of(first) == "Accepted."
+    request = first.structured_content["request"]
+    assert (request["source"], request["thesis"]) == ("A b.", thesis)
+    assert request["lexicon"] == store.load_lexicon(LEXICON, workspace)
+    assert request["syntax"] == {"s1": {"p01": "x"}}
+    # The first call has no stored sheet, and no part that the caller did not give.
+    assert sorted(request) == ["blocks", "lexicon", "schema", "source", "syntax", "thesis"]
+    # The record is for the workspace, and the result does not have it.
+    assert "intent" not in first.structured_content
+    # The second call has the stored sheet, and each part of the caller.
+    again = second.structured_content["request"]
+    assert again["intent"] == {"thesis": thesis}
+    assert "thesis" not in again
+    assert (again["claims"], again["terms"]) == ([{"gloss": "A claim."}], {"mind": "a note"})
+    assert again["referents"] == {"O:p01:REF:0": {"para": "p01", "span": [0, 1]}}
+    assert again["opponents"] == [{"id": "humean", "paras": ["p01"]}]
+    assert store.load_intent(workspace, handle) == {"thesis": None}
+    # A sheet writes nothing to the findings log.
+    assert len(store.load_log(workspace, handle)) == 1
+
+
+async def test_intent_put_stores_nothing_for_a_rejected_sheet(stub: Stub, workspace: Path) -> None:
+    """A sheet with an error is a result, and the workspace does not change."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(REFUSE), workspace))) as client:
+        result = await client.call_tool("intent_put", {"doc": handle})
+    assert not result.is_error
+    assert result.structured_content["accepted"] is False
+    assert store.load_intent(workspace, handle) is None
+
+
+async def test_intent_put_takes_the_last_version_only(stub: Stub, workspace: Path) -> None:
+    """An intent sheet is for the last version of a document."""
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(REVISE), workspace))) as client:
+        await client.call_tool("doc_revise", {"doc": "essay-3f9a@v001", "text": "A c."})
+    async with Client(server.build_server(settings(stub(SHEET), workspace))) as client:
+        result = await client.call_tool("intent_put", {"doc": "essay-3f9a@v001"})
+    assert result.is_error
+    assert store.load_intent(workspace, "essay-3f9a@v001") is None
 
 
 @pytest.mark.parametrize("name", ["style_check", "report"])

@@ -1,0 +1,15 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {},
+  "claims": [],
+  "referents": {},
+  "opponents": [
+    {
+      "id": "david hume",
+      "paras": [
+        "p01"
+      ]
+    }
+  ],
+  "terms": {}
+}

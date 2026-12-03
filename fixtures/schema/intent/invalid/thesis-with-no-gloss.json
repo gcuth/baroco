@@ -1,0 +1,17 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {},
+  "claims": [],
+  "referents": {},
+  "opponents": [],
+  "terms": {},
+  "thesis": {
+    "at": {
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ]
+    }
+  }
+}

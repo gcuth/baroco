@@ -6,13 +6,13 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `blind_packet` gives a blind reader what it may see of a document and nothing else, `reading_put` takes the reading of a reader, validates it and stores it, and `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings is not in this build.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `blind_packet` gives a blind reader what it may see of a document and nothing else, `reading_put` takes the reading of a reader, validates it and stores it, `intent_put` takes the intent sheet of the author, and `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings, and of the intent sheet with a reading, is not in this build.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
 Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its lemma, its part of speech, its head and its relation, as a treebank of Universal Dependencies does. `syntax_put` validates the annotation of a paragraph, and the workspace stores an accepted annotation. The style rules then read the sentences and the tree of the annotation in force for a paragraph: the rules of the pack `clarity` and some rules of the pack `tropes` need the annotation, and other rules give a narrower or a more complete result with it. A finding that a live alternative of the annotation removes has the flag `analysis-dependent`. The lexicon audit reads lemmas and lists the verbs and the nouns that need a decision on a class, and the report says whether the pack `clarity` is certified for the document.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, and the section "Blind packet" describes what a blind reader gets. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, and the section "Intent sheet" describes the statement of the author. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -26,7 +26,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
-| `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet |
+| `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
@@ -115,6 +115,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
 | `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
+| `intent_put` | `source`, `blocks`, `lexicon`, and `thesis`, `claims`, `referents`, `opponents`, `terms`, `intent` and `syntax` (optional) | the result of the validation of the intent sheet of the author: `accepted`, the findings, and for an accepted sheet its record for the workspace and the numbers of its parts |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -143,7 +144,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading` and `readings` as structured content: these seven fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading`, `readings` and `intent` as structured content: these eight fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Markdown
 
@@ -626,6 +627,36 @@ The packet never holds the intent sheet, another reading, a finding, an earlier 
 
 `mcp/tests/test_blind_packet.py` shows this with a workspace that has a word of its own in each of these places: no packet has one of the words. `blind_packet` takes the last version of a document only.
 
+## Intent sheet
+
+The intent sheet is the statement of the author of what the text is to say. The drafting session gives it with `intent_put`, before a blind reader reads the text. The comparison of the sheet with a reading then shows where the text does not say to a reader what the author wants it to say. A blind reader never sees the sheet.
+
+```json
+{"thesis": {"gloss": "Something existed before each other thing.", "at": {"para": "p01", "span": [28, 33]}},
+ "claims": [{"id": "c1", "gloss": "Each event has a cause.", "at": {"para": "p01", "span": [0, 5]}},
+            {"id": "c2", "gloss": "One thing caused each event.", "supported_by": ["c1"], "at": null}],
+ "referents": {"O:p01:REF:21": {"para": "p01", "span": [16, 17]}},
+ "opponents": [{"id": "humean", "paras": ["p04", "p05"]}],
+ "terms": {"first cause": "the thing that caused each event"}}
+```
+
+- Each part is optional: the author gives the sheet at any level of detail.
+- The thesis has a gloss, and the words of the text that state it in the field `at`, or `null`.
+- A claim has a gloss, and it can have an id, a place and the ids of the claims of the sheet that support it. An id is a letter and then letters, digits, hyphens and underscores.
+- A referent says what a word refers to: the id of an obligation of the kind `REF`, and the words of the antecedent.
+- An opponent is somebody whose view the text gives and does not hold: an id, and the paragraphs that give the view. The words `author`, `reader`, `hypothetical` and `common` are no ids of opponents.
+- A term has a note of the author about its sense. A term is one word or more in lower case, with one space between two words.
+
+The sheet of a request is the whole sheet: it takes the place of the stored sheet, and the same sheet again changes nothing. A fault of the form of a part rejects the request. A sheet with an error is a result with `accepted: false`, and the workspace does not store it:
+
+| Check | Error |
+|---|---|
+| `READ-INTENT-ID` | an id that names two claims, or two opponents |
+| `READ-INTENT-RESOLVE` | a support that is no claim of the sheet, or that is the claim itself; a paragraph of an opponent that the document does not have; a referent for an obligation that the document does not have |
+| `READ-INTENT-SPAN` | words of the thesis, of a claim or of a referent that the document does not have |
+
+A finding of a sheet rests on the layer of no reader: the sheet is the word of the author. The record of an accepted sheet is the file `intent.json` of the version. It has the stamp of each paragraph whose words the sheet names. `intent_put` takes the last version of a document only.
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
@@ -658,6 +689,7 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
                                layer L2: the annotation of a paragraph by a reader
       readings/<reader>/reading.json
                                layers L3 and L4: the reading of the version by a reader
+      intent.json              the intent sheet of the author
       findings.jsonl           the findings log: findings and decisions; it only grows
     v002/ ...                  the next version, with the same files
   lexicon/local.json           the local lexicon: the decisions for this workspace
@@ -670,7 +702,7 @@ A document has one line of versions. `doc_revise` takes the last version only, a
 
 A new version gets the annotations of the paragraphs that it keeps, with its other files. `syntax_put` writes the annotation of a paragraph by a reader to its file, if the validation accepts the annotation. The file replaces an earlier annotation of the same paragraph by the same reader, and the same annotation again changes nothing. The tool takes the last version of a document only: a later version does not get an annotation that an earlier version gets after it. The file has no stamp. An annotation repeats each word of its paragraph, so each call that reads an annotation can compare it with the words (decision D36 in `TODO.md`).
 
-`blind_packet` writes the record of an empty reading for a new reader, so that the name of the reader is in the workspace before its first reading. `reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading names. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
+`intent_put` writes the record of an accepted intent sheet to the file `intent.json`, in the place of the earlier sheet. `blind_packet` writes the record of an empty reading for a new reader, so that the name of the reader is in the workspace before its first reading. `reading_put` writes the record of an accepted reading to the file of its reader, in the place of the earlier record. The record has the stamp of each paragraph that the reading names. A new version gets the reading of each reader of the version before: `doc_revise` makes the record for the new version, without the items of the stale paragraphs.
 
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 
@@ -682,7 +714,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 
 The formats of the subcommands have their examples in the golden cases. A golden request must have the form of its schema, unless the executable rejects the request for its form: then it must break the schema. A golden response must have the form of its schema. A test also changes golden responses in one place, and the schema must reject each changed response. Thus a schema and the executable cannot disagree on a recorded case.
 
-Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second. A second test sends each example of a reading to `reading_put` as a stored reading: the executable must reject each invalid example for its form, and no valid example.
+Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second. A second test sends each example of a reading to `reading_put` as a stored reading, and each example of an intent sheet to `intent_put` as a stored sheet: the executable must reject each invalid example for its form, and no valid example.
 
 | Schema | Format |
 |---|---|
@@ -703,8 +735,10 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `obligations.request`, `obligations.response` | the subcommand `obligations` |
 | `blind_packet.request`, `blind_packet.response` | the subcommand `blind_packet` |
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
+| `intent_put.request`, `intent_put.response` | the subcommand `intent_put` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading names |
+| `intent` | the record of the intent sheet of a version: the thesis, claims, referents, opponents and terms, and the stamp of each paragraph whose words the sheet names |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |

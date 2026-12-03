@@ -1,0 +1,12 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {},
+  "claims": [
+    {
+      "id": "c1"
+    }
+  ],
+  "referents": {},
+  "opponents": [],
+  "terms": {}
+}

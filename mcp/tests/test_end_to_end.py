@@ -1235,6 +1235,65 @@ async def test_doc_revise_takes_the_readings_to_the_next_version(tmp_path: Path)
     assert old.is_error
 
 
+async def test_intent_put_keeps_the_sheet_of_the_author(tmp_path: Path) -> None:
+    """The author gives the intent sheet of the worked example, and corrects a fault.
+
+    The sheet of a call is the whole sheet. The same sheet again changes
+    nothing, and a sheet with an error changes nothing.
+    """
+    sheet = oracle.WORKED_SHEET
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        first = await client.call_tool("intent_put", {"doc": handle, **sheet})
+        again = await client.call_tool("intent_put", {"doc": handle, **sheet})
+        stored = store.load_intent(tmp_path, handle)
+        wrong = await client.call_tool(
+            "intent_put",
+            {"doc": handle, "referents": {"O:p01:REF:10": {"para": "p01", "span": [9, 10]}}},
+        )
+        kept = store.load_intent(tmp_path, handle)
+        shorter = await client.call_tool(
+            "intent_put", {"doc": handle, "thesis": {"gloss": "Another thesis."}}
+        )
+        malformed = await client.call_tool(
+            "intent_put", {"doc": handle, "terms": {"First Cause": "a note"}}
+        )
+    content = first.structured_content
+    assert (content["accepted"], content["changed"]) == (True, True)
+    assert content["counts"] == {
+        "thesis": True,
+        "claims": 3,
+        "referents": 1,
+        "opponents": 1,
+        "terms": 2,
+    }
+    assert "intent" not in content
+    (text,) = first.content
+    assert isinstance(text, TextContent)
+    assert text.text == (
+        "Accepted the intent sheet: a thesis, 3 claims, 1 referent, 1 opponent, 2 terms."
+    )
+    # The record has the sheet and the stamp of the paragraph whose words the sheet names.
+    assert stored is not None
+    assert stored["thesis"] == sheet["thesis"]
+    assert stored["referents"] == sheet["referents"]
+    assert list(cast("dict[str, Any]", stored["paras"])) == ["p01"]
+    assert again.structured_content["changed"] is False
+    # A sheet with an error is a result, and the stored sheet stays.
+    assert wrong.structured_content["accepted"] is False
+    assert [item["check"] for item in wrong.structured_content["findings"]] == [
+        "READ-INTENT-RESOLVE"
+    ]
+    assert kept == stored
+    # The sheet of a call is the whole sheet: the earlier parts are no more.
+    assert shorter.structured_content["counts"]["claims"] == 0
+    after = store.load_intent(tmp_path, handle)
+    assert after is not None
+    assert (after["thesis"], after["claims"]) == ({"gloss": "Another thesis."}, [])
+    assert malformed.is_error
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

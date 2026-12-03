@@ -1,0 +1,24 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": true,
+  "changed": true,
+  "counts": {
+    "thesis": true,
+    "claims": 0,
+    "referents": 0,
+    "opponents": 0,
+    "terms": 0
+  },
+  "intent": {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "thesis": {
+      "gloss": "A thesis."
+    },
+    "claims": [],
+    "referents": {},
+    "opponents": [],
+    "terms": {}
+  },
+  "text": "Accepted the intent sheet: a thesis, 0 claims, 0 referents, 0 opponents, 0 terms."
+}

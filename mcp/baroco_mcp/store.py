@@ -9,6 +9,7 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/p01.words.json
     docs/<doc-id>/v001/syntax/<reader>/p01.conllu
     docs/<doc-id>/v001/readings/<reader>/reading.json
+    docs/<doc-id>/v001/intent.json
     docs/<doc-id>/v001/findings.jsonl
     docs/<doc-id>/v002/...
     lexicon/local.json
@@ -22,7 +23,8 @@ written once, in one step, and no later call changes its source, its blocks
 or the records of its words. A reader adds the syntax annotation of a
 paragraph, or replaces the one that the same reader gave before. A reader has
 one reading of a version, and a later record of the reading replaces the
-earlier one. The findings log only grows.
+earlier one. A version has one intent sheet of the author, and a later sheet
+replaces the earlier one. The findings log only grows.
 """
 
 import json
@@ -406,16 +408,7 @@ def load_reading(root: Path, handle: str, reader: str) -> dict[str, JSON] | None
 
     """
     path = _reading_path(version_dir(root, handle), reader)
-    if not path.is_file():
-        return None
-    try:
-        record = json.loads(path.read_bytes())
-    except ValueError:
-        record = None
-    if not isinstance(record, dict):
-        message = f"The file {path} is not a JSON object. Remove it, and send the reading again."
-        raise StoreError(message)
-    return cast("dict[str, JSON]", record)
+    return _load_object(path) if path.is_file() else None
 
 
 def load_readings(root: Path, handle: str) -> dict[str, JSON]:
@@ -435,6 +428,49 @@ def load_readings(root: Path, handle: str) -> dict[str, JSON]:
         if is_reader_name(path.parent.name):
             found[path.parent.name] = load_reading(root, handle, path.parent.name)
     return found
+
+
+def _load_object(path: Path) -> dict[str, JSON]:
+    """Return the JSON object in a file of a layer.
+
+    Raises:
+        StoreError: The file is not a JSON object.
+
+    """
+    try:
+        record = json.loads(path.read_bytes())
+    except ValueError:
+        record = None
+    if not isinstance(record, dict):
+        message = f"The file {path} is not a JSON object. Remove it, and send the layer again."
+        raise StoreError(message)
+    return cast("dict[str, JSON]", record)
+
+
+def save_intent(root: Path, handle: str, record: Mapping[str, JSON]) -> None:
+    """Write the record of the intent sheet of a version.
+
+    `record` is the field `intent` of a response of `intent_put`. It becomes
+    the file `intent.json` of the version, and it replaces the earlier sheet.
+    To write the same record again changes nothing.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    _write_record(version_dir(root, handle) / "intent.json", record)
+
+
+def load_intent(root: Path, handle: str) -> dict[str, JSON] | None:
+    """Return the record of the intent sheet of a version, or `None` if there is none.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or the file is not a JSON object.
+
+    """
+    path = version_dir(root, handle) / "intent.json"
+    return _load_object(path) if path.is_file() else None
 
 
 def load_readers(root: Path, handle: str) -> dict[str, JSON]:

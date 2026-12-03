@@ -1,0 +1,16 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {},
+  "claims": [],
+  "referents": {
+    "O:p01:REF:06": {
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ]
+    }
+  },
+  "opponents": [],
+  "terms": {}
+}

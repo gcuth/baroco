@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
+from tests import oracle_intent as intent
 from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
 from tests import oracle_syntax as syntax
@@ -4844,11 +4845,12 @@ def blind_packet(  # noqa: PLR0913 - the fields of a request
 
 
 def fault_findings(
-    faults: Sequence[reading.Fault], places: Mapping[str, tuple[Json, str]], reader: str
+    faults: Sequence[reading.Fault], places: Mapping[str, tuple[Json, str]], reader: str | None
 ) -> list[Json]:
-    """Return the records of the findings about a reading by a reader.
+    """Return the records of the findings about a reading by a reader, or about an intent sheet.
 
-    `places` holds the record of the words and the text of each paragraph.
+    `places` holds the record of the words and the text of each paragraph. A
+    finding about an intent sheet rests on the layer of no reader.
     """
     items: list[Json] = []
     for fault in faults:
@@ -4857,7 +4859,8 @@ def fault_findings(
             para, start, stop = fault.place
             quote = quote_of(*places[para], start, stop)
             place = {"para": para, "span": [start, stop], "quote": quote}
-        readers = [reader, *(name for name in fault.readers if name != reader)]
+        own = [] if reader is None else [reader]
+        readers = [*own, *(name for name in fault.readers if name != reader)]
         items.append(
             {
                 "key": finding_key(fault.check, place, fault.evidence, readers),
@@ -4874,6 +4877,88 @@ def fault_findings(
             }
         )
     return items
+
+
+def intent_request(
+    draft: Draft,
+    lexicon: Json,
+    sheet: Json,
+    *,
+    stored: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
+    """Return a request of `intent_put` for the first version of a draft.
+
+    `sheet` has the parts of the sheet, and `stored` is the record of the stored sheet.
+    """
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record, **sheet}
+    request["lexicon"] = lexicon
+    if stored is not None:
+        request["intent"] = stored
+    return request if annotations is None else request | {"syntax": annotations}
+
+
+def intent_put(
+    draft: Draft,
+    lexicon: Json,
+    sheet: Json,
+    *,
+    stored: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
+    """Return the response of `intent_put` for the first version of a draft.
+
+    The sheet of the request is the whole sheet. A sheet with an error of its
+    form is rejected: the findings have no id. For an accepted sheet the
+    response has the record for the workspace and the numbers of its parts.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, annotations or {})
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    obligations, _ = obligations_of(records, draft.paras, lexicon)
+    refs = {item["id"] for item in obligations if item["kind"] == "REF"}
+    parts = intent.normal(sheet)
+    faults = intent.form_faults(shape, refs, parts)
+    if faults:
+        items = fault_findings(faults, places, None)
+        lines = [
+            (
+                f"Rejected the intent sheet: {plural(len(items), 'error')}. Correct the sheet "
+                "and send it again."
+            ),
+            *(finding_text(item, places) for item in items[:FINDING_LIMIT]),
+        ]
+        if len(items) > FINDING_LIMIT:
+            lines.append(f"... and {plural(len(items) - FINDING_LIMIT, 'more error')}.")
+        return {
+            "schema": SCHEMA,
+            "accepted": False,
+            "findings": items[:FINDING_LIMIT],
+            "findings_total": len(items),
+            "text": "\n".join(lines),
+        }
+    record = intent.stamped(
+        parts, lambda para: str(places[para][0]["sha"]) if para in places else None, SCHEMA
+    )
+    changed = record != stored
+    return {
+        "schema": SCHEMA,
+        "accepted": True,
+        "changed": changed,
+        "counts": intent.counts(parts),
+        "intent": record,
+        "text": (
+            f"Accepted the intent sheet{'' if changed else ', with no change'}: "
+            f"{intent.size_text(parts)}."
+        ),
+    }
 
 
 def reading_layer(
@@ -6774,6 +6859,49 @@ LONG_PARAS = [" ".join(["word"] * 199) + f" end{number}." for number in range(1,
 LONG_PARAS_DRAFT = Draft("\n\n".join(LONG_PARAS) + "\n", LONG_PARAS, {})
 
 
+# The intent sheet of the author of the worked example.
+WORKED_SHEET: Json = {
+    "thesis": {"gloss": "Something existed before each other thing.", "at": place_at(28, 33)},
+    "claims": [
+        {"id": "c1", "gloss": "Each event has a cause.", "at": place_at(0, 5)},
+        {
+            "id": "c2",
+            "gloss": "One thing caused each event.",
+            "at": place_at(7, 14),
+            "supported_by": ["c1"],
+        },
+        {"gloss": "A cause is before its effect.", "at": None},
+    ],
+    "referents": {"O:p01:REF:21": place_at(16, 17)},
+    "opponents": [{"id": "humean", "paras": ["p01"]}],
+    "terms": {"first cause": "the thing that caused each event", "event": "a change"},
+}
+# A sheet with a fault of each check: two claims and two opponents with one id, supports that
+# are no claims, a paragraph and an obligation that the document does not have, and places
+# that are no places of the document.
+FAULTY_SHEET: Json = {
+    "thesis": {"gloss": "A thesis.", "at": place_at(30, 40)},
+    "claims": [
+        {"id": "c1", "gloss": "One.", "at": place_at(0, 5), "supported_by": ["c9", "c1", "c9"]},
+        {"id": "c1", "gloss": "Two.", "at": place_at(3, 3)},
+        {"gloss": "Three.", "at": place_at(0, 2, "p09"), "supported_by": ["c7"]},
+    ],
+    "referents": {
+        "O:p01:REF:21": place_at(2, 5, "p02"),
+        "O:p01:REF:10": place_at(9, 10),
+        "O:p04:REF:0": place_at(0, 1),
+    },
+    "opponents": [
+        {"id": "humean", "paras": ["p01", "p07", "p07"]},
+        {"id": "humean", "paras": ["p01"]},
+    ],
+}
+# A sheet with more errors than a response lists.
+MANY_FAULTS_SHEET: Json = {
+    "claims": [{"gloss": f"Claim {number}.", "supported_by": ["c0"]} for number in range(32)]
+}
+
+
 # A text with tokens of letters and digits, with joiners, and with runs of `-` and of `.`.
 MIXED_TOKENS = "The v1.2 build of 3rd-party code--or part_2 of it... costs 1,000.50 at 9-5."
 
@@ -6880,6 +7008,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "units": [unit_at(f"x{number}", 40 + number, 50 + number) for number in range(32)],
     }
     b2 = B1 | {"id": "b2"}
+    worked_sheet: Json = intent_put(WORKED_DRAFT, STARTING, WORKED_SHEET)["intent"]
+    clause_sheet: Json = {"referents": {"O:p01:REF:2": place_at(0, 2)}}
     one_unit: Json = {"reader": B1, "units": [unit_at("u1", 0, 2)]}
     chains_only: Json = {"reader": B1, "chains": UPTAKE_READING["chains"]}
     second_only: Json = {
@@ -8554,6 +8684,83 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("blind_packet", "record-with-no-role"): (
             packet_request(UPTAKE_DRAFT, STARTING, readers={"b1": without(B1, "role")}),
             rejected("bad-request", 'The value at "readers.b1" has no field "role".'),
+        ),
+        ("intent_put", "whole-sheet"): (
+            intent_request(WORKED_DRAFT, STARTING, WORKED_SHEET),
+            intent_put(WORKED_DRAFT, STARTING, WORKED_SHEET),
+        ),
+        ("intent_put", "same-sheet-again"): (
+            intent_request(WORKED_DRAFT, STARTING, WORKED_SHEET, stored=worked_sheet),
+            intent_put(WORKED_DRAFT, STARTING, WORKED_SHEET, stored=worked_sheet),
+        ),
+        ("intent_put", "sheet-with-no-part"): (
+            intent_request(WORKED_DRAFT, STARTING, {}, stored=worked_sheet),
+            intent_put(WORKED_DRAFT, STARTING, {}, stored=worked_sheet),
+        ),
+        ("intent_put", "thesis-only"): (
+            intent_request(WORKED_DRAFT, STARTING, {"thesis": {"gloss": "A thesis."}}),
+            intent_put(WORKED_DRAFT, STARTING, {"thesis": {"gloss": "A thesis."}}),
+        ),
+        ("intent_put", "fault-of-each-check"): (
+            intent_request(WORKED_DRAFT, STARTING, FAULTY_SHEET),
+            intent_put(WORKED_DRAFT, STARTING, FAULTY_SHEET),
+        ),
+        ("intent_put", "more-errors-than-a-response-lists"): (
+            intent_request(WORKED_DRAFT, STARTING, MANY_FAULTS_SHEET),
+            intent_put(WORKED_DRAFT, STARTING, MANY_FAULTS_SHEET),
+        ),
+        ("intent_put", "referent-of-a-narrow-form"): (
+            intent_request(CLAUSES_DRAFT, STARTING, clause_sheet),
+            intent_put(CLAUSES_DRAFT, STARTING, clause_sheet),
+        ),
+        ("intent_put", "referent-of-a-narrow-form-with-syntax"): (
+            intent_request(CLAUSES_DRAFT, STARTING, clause_sheet, annotations=clause_layer),
+            intent_put(CLAUSES_DRAFT, STARTING, clause_sheet, annotations=clause_layer),
+        ),
+        ("intent_put", "field-of-a-reading"): (
+            intent_request(WORKED_DRAFT, STARTING, {"reader": B1}),
+            rejected(
+                "bad-request",
+                'The request has the unknown field "reader". The fields of this subcommand '
+                'are: "lexicon", "syntax", "intent", "thesis", "claims", "referents", '
+                '"opponents", "terms", "source", "blocks".',
+            ),
+        ),
+        ("intent_put", "claims-that-are-no-list"): (
+            intent_request(WORKED_DRAFT, STARTING, {"claims": {"c1": "One."}}),
+            rejected("bad-request", 'The field "claims" must be a list.'),
+        ),
+        ("intent_put", "referent-for-a-connective"): (
+            intent_request(WORKED_DRAFT, STARTING, {"referents": {"O:p01:CONN:6": place_at(0, 5)}}),
+            rejected(
+                "bad-request",
+                'The field "referents" has the name "O:p01:CONN:6", which is not the id of an '
+                'obligation of the kind REF, such as "O:p03:REF:21".',
+            ),
+        ),
+        ("intent_put", "opponent-with-the-name-of-the-author"): (
+            intent_request(
+                WORKED_DRAFT, STARTING, {"opponents": [{"id": "author", "paras": ["p01"]}]}
+            ),
+            rejected(
+                "bad-request",
+                'The field "opponents[0].id" must be the id of an opponent, such as "humean": '
+                'letters, digits and the characters "_", ":", "." and "-", with a letter or a '
+                'digit first. The words "author", "reader", "hypothetical" or "common" are no '
+                "ids of opponents.",
+            ),
+        ),
+        ("intent_put", "term-with-a-capital-letter"): (
+            intent_request(WORKED_DRAFT, STARTING, {"terms": {"First Cause": "a note"}}),
+            rejected(
+                "bad-request",
+                'The field "terms" has the name "First Cause", which is not a term: one word or '
+                "more in lower case, with one space between two words.",
+            ),
+        ),
+        ("intent_put", "stored-sheet-with-no-part"): (
+            intent_request(WORKED_DRAFT, STARTING, {}, stored={"schema": SCHEMA, "paras": {}}),
+            rejected("bad-request", 'The record at "intent" has no part "claims".'),
         ),
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),

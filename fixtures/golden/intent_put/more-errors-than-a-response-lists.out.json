@@ -1,0 +1,518 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "6355d274cba07224",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 1 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 1,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a99b253299be4194",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 2 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 2,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "cf2207145f745916",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 3 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 3,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ae5cf4489c109286",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 4 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 4,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e64cd02a58df0a00",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 5 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 5,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4298010dff346f72",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 6 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 6,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7e6efd932e2d6a90",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 7 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 7,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3c3dca7339ffe660",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 8 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 8,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f65a80e929c4ad05",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 9 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 9,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8f97617d6db66879",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 10 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 10,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "47181d54cdc786e4",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 11 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 11,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "70534359cabf6a7f",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 12 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 12,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a87fa4f301cecf3b",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 13 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 13,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3be4e0cc61873dce",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 14 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 14,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "07196bc83817e913",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 15 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 15,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "85fc08652f31cc13",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 16 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 16,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4b51b6188b440171",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 17 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 17,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "785910cdddef70a3",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 18 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 18,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ac5bcd3be6ea4603",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 19 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 19,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d69bb21257c4c358",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 20 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 20,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "be8d4f4f1c25c65a",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 21 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 21,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "c3e8e43e9ba85bcd",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 22 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 22,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d6c54743b6c6296d",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 23 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 23,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7ecbc4704f45ff92",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 24 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 24,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "dfc1ba6d8ff0dd02",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 25 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 25,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "a2e856053595f1d9",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 26 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 26,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "35daf94fc47813e2",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 27 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 27,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "9f551fb77729952a",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 28 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 28,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "cf5b7e47a6956c79",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 29 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 29,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "eb7b7caeaedae500",
+      "check": "READ-INTENT-RESOLVE",
+      "severity": "error",
+      "message": "The claim 30 has the support \"c0\", and the intent sheet has no claim \"c0\".",
+      "evidence": {
+        "claim": 30,
+        "id": "c0"
+      },
+      "repairs": [
+        "Give the claim in the field claims, or correct the id."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 32,
+  "text": "Rejected the intent sheet: 32 errors. Correct the sheet and send it again.\nREAD-INTENT-RESOLVE error: The claim 1 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 2 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 3 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 4 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 5 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 6 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 7 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 8 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 9 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 10 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 11 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 12 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 13 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 14 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 15 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 16 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 17 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 18 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 19 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 20 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 21 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 22 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 23 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 24 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 25 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 26 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 27 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 28 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 29 has the support \"c0\", and the intent sheet has no claim \"c0\".\nREAD-INTENT-RESOLVE error: The claim 30 has the support \"c0\", and the intent sheet has no claim \"c0\".\n... and 2 more errors."
+}

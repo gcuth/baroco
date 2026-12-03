@@ -1,0 +1,31 @@
+{
+  "schema": "baroco/0.1",
+  "accepted": true,
+  "changed": true,
+  "counts": {
+    "thesis": false,
+    "claims": 0,
+    "referents": 1,
+    "opponents": 0,
+    "terms": 0
+  },
+  "intent": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "c82df83ce3794c4ac4a26c36511321027ed592b9306a683efd7cfcc7e21a62fa"
+    },
+    "claims": [],
+    "referents": {
+      "O:p01:REF:2": {
+        "para": "p01",
+        "span": [
+          0,
+          2
+        ]
+      }
+    },
+    "opponents": [],
+    "terms": {}
+  },
+  "text": "Accepted the intent sheet: no thesis, 0 claims, 1 referent, 0 opponents, 0 terms."
+}

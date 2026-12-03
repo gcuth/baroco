@@ -1,5 +1,5 @@
 name = "baroco"
-version = "0.73.0"
+version = "0.74.0"
 description = "A local checker for argumentative prose, with a Lean 4 core and an MCP surface."
 license = "MIT"
 defaultTargets = ["Baroco", "baroco"]

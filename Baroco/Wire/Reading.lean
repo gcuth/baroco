@@ -435,7 +435,7 @@ def isSha256 (text : String) : Bool :=
 
 /-- The stamps in the object at a cursor: the id of a paragraph, and the SHA-256 of its text.
 The stamps are in the order of the numbers of the paragraphs, as the executable makes them. -/
-private def stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
+def Cursor.stamps (cursor : Cursor) : Decoded (List (ParaId × String)) := do
   let fields ← cursor.anyObject
   let found ← fields.fields.toList.mapM fun (name, _) => do
     let some para := ParaId.parse name
@@ -459,7 +459,7 @@ def Cursor.stored (cursor : Cursor) : Decoded Stored := do
   for name in ["chains", "units", "answers"] do
     if (fields.optional name).isNone then
       throw <| badRequest s!"The record at \"{cursor.path}\" has no section \"{name}\"."
-  pure { reading := ← fields.reading, stamps := ← stamps (← fields.required "paras") }
+  pure { reading := ← fields.reading, stamps := ← (← fields.required "paras").stamps }
 
 /-- The stamp of a paragraph of a document with the blocks `blocks`: the SHA-256 of its text.
 A paragraph that the document does not have has no stamp. -/
@@ -503,11 +503,14 @@ def currentReadings (blocks : List Block) (stored : List Stored) :
     List (Reading × List ParaId) :=
   stored.map (·.current (stampOf blocks))
 
+/-- The first fields of the record of a layer with stamps: the schema id, and the stamp of
+each paragraph in the field `paras`. -/
+def stampFields (stamps : List (ParaId × String)) : List (String × Json) :=
+  [("schema", (schemaId : Json)),
+   ("paras", Json.mkObj (stamps.map fun (para, sha) => (para.toString, (sha : Json))))]
+
 /-- The record of a stored reading. -/
 def storedJson (stored : Stored) : Json :=
-  Json.mkObj <|
-    [("schema", (schemaId : Json)),
-     ("paras", Json.mkObj (stored.stamps.map fun (para, sha) => (para.toString, (sha : Json))))] ++
-    readingJson stored.reading
+  Json.mkObj (stampFields stored.stamps ++ readingJson stored.reading)
 
 end Baroco.Wire

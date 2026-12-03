@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"terms\" has the name \"First Cause\", which is not a term: one word or more in lower case, with one space between two words."
+  }
+}
