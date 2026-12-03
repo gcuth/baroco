@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"map.steps[0].raised[0]\" must be a whole number that is not negative."
+  }
+}

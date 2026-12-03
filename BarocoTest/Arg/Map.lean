@@ -53,10 +53,49 @@ def worked : ArgMap :=
 -- A reading with no item of a map and no thesis has no layer L5.
 #guard ({} : ArgMap).isEmpty && !worked.isEmpty && !({ thesis := some "C2" } : ArgMap).isEmpty
 
+/-! ## The arguments of a map -/
+
+/-- A defeasible step that the text does not signal. -/
+def step (id : String) (prems : List String) (concl : String) : Step :=
+  { id, prems, concl, mode := .defeasible, marker := none, ctx := .root }
+
+-- The steps that argue for a proposition are the steps with a premise that conclude it.
+#guard (worked.arguing "C1").map (·.id) = ["s1"] && (worked.arguing "P1").map (·.id) = ["s3"]
+#guard worked.arguing "P2" = [] && worked.arguing "X" = []
+-- A step with no premise is a position of a holder, and no argument.
+#guard ({ steps := [step "o" [] "Q", step "a" ["P"] "Q", step "b" ["R"] "Q"] } : ArgMap).arguing
+    "Q" = [step "a" ["P"] "Q", step "b" ["R"] "Q"]
+-- The leaves under a step: its premises with no argument, and the leaves under each step
+-- that argues for one of its premises.
+#guard (worked.steps.map worked.leaves) = [["D1"], ["D1", "P2"], ["D1"]]
+#guard ({} : ArgMap).leaves (step "a" ["P", "Q", "P"] "R") = ["P", "Q"]
+#guard ({} : ArgMap).leaves (step "a" [] "R") = []
+-- A premise with two arguments has the leaves of each.
+#guard ({ steps := [step "a" ["P"] "Q", step "b" ["R", "S"] "Q", step "c" ["Q", "T"] "U"] } :
+    ArgMap).leaves (step "c" ["Q", "T"] "U") = ["P", "R", "S", "T"]
+-- The steps of a circle have no leaf, and a leaf of a step that argues for a proposition of
+-- the circle is a leaf of each of them.
+#guard ({ steps := [step "a" ["P"] "Q", step "b" ["Q"] "P"] } : ArgMap).leaves
+    (step "a" ["P"] "Q") = []
+#guard ({ steps := [step "a" ["P"] "Q", step "b" ["Q"] "P", step "d" ["U"] "P"] } :
+    ArgMap).leaves (step "a" ["P"] "Q") = ["U"]
+
+/-- A map of `2 * depth` steps: two steps argue for each proposition `P0`, `P1`, and so on,
+and each of the two has the next proposition as its premise. -/
+def doubled (depth : Nat) : ArgMap :=
+  { steps := (List.range depth).flatMap fun level =>
+      [step s!"a{level}" [s!"P{level + 1}"] s!"P{level}",
+       step s!"b{level}" [s!"P{level + 1}"] s!"P{level}"] }
+
+-- The search for the leaves takes each proposition one time: a map with 2 to the power 60
+-- paths from a step to its leaf has an answer at once.
+#guard (doubled 60).leaves (step "top" ["P0"] "T") = ["P60"]
+
 /-! ## The kernel evaluates the lists of a map -/
 
 example : (worked.ids.length, (worked.markedBy ⟨⟨1⟩, .conn, 27⟩).map (·.concl)) =
     (9, ["C2"]) := by
   decide +kernel
+example : worked.steps.map worked.leaves = [["D1"], ["D1", "P2"], ["D1"]] := by decide +kernel
 
 end BarocoTest.Arg.Map

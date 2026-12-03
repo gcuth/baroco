@@ -488,11 +488,22 @@ private def slots (cursor : Cursor) : Decoded (List (String × Arg.Slot)) := do
     let slot ← closed Arg.Slot.parse (Arg.Slot.all.map (·.name)) (← fields.required name)
     pure (name, slot)
 
+/-- The numbers of some critical questions at a cursor. The first question of a scheme has
+the number 1. -/
+private def questions (cursor : Cursor) : Decoded (List Nat) := do
+  (← cursor.array).mapM fun item => do
+    let number ← item.nat
+    if number == 0 then
+      item.mustBe "the number of a critical question: the first question has the number 1"
+    pure number
+
 /-- The step at a cursor. The field `marker` is necessary: the id of an obligation of the
 kind `CONN`, or `null` for a step that the text does not signal. A step can have a scheme,
-and the slot of the scheme that each premise fills. -/
+the slot of the scheme that each premise fills, and the critical questions of the scheme
+that the reader raises. -/
 private def step (cursor : Cursor) : Decoded Arg.Step := do
-  let fields ← cursor.object ["id", "prems", "concl", "mode", "marker", "ctx", "scheme", "slots"]
+  let fields ← cursor.object
+    ["id", "prems", "concl", "mode", "marker", "ctx", "scheme", "slots", "raised"]
   let markerCursor ← fields.required "marker"
   let markerRule := "the id of an obligation of the kind CONN, such as \"O:p01:CONN:6\", or null"
   let marker ← match markerCursor.value with
@@ -513,6 +524,9 @@ private def step (cursor : Cursor) : Decoded Arg.Step := do
       (closed Arg.Scheme.parse (Arg.Scheme.all.map (·.name)))
     slots := ← match fields.optional "slots" with
       | some found => slots found
+      | none => pure []
+    raised := ← match fields.optional "raised" with
+      | some found => questions found
       | none => pure [] }
 
 /-- The attack at a cursor. -/
@@ -541,7 +555,8 @@ private def argMap (cursor : Cursor) : Decoded Arg.ArgMap := do
     thesis := ← (fields.optional "thesis").mapM (·.id) }
 
 /-- The JSON form of an argument map. A map with no thesis has no field `thesis`, a step
-with no scheme has no field `scheme`, and a step with no slot has no field `slots`. -/
+with no scheme has no field `scheme`, and a step with no slot or with no critical question
+has no field for it. -/
 private def argMapJson (map : Arg.ArgMap) : Json :=
   Json.mkObj <|
     [("props", Json.mkObj (map.props.map fun prop =>
@@ -554,7 +569,10 @@ private def argMapJson (map : Arg.ArgMap) : Json :=
        (step.scheme.map fun scheme => ("scheme", (scheme.name : Json))).toList ++
        (if step.slots.isEmpty then [] else
          [("slots", Json.mkObj (step.slots.map fun (prop, slot) =>
-            (prop, (slot.name : Json))))])).toArray),
+            (prop, (slot.name : Json))))]) ++
+       (if step.raised.isEmpty then [] else
+         [("raised", Json.arr (step.raised.map fun (number : Nat) =>
+            (number : Json)).toArray)])).toArray),
      ("attacks", Json.arr (map.attacks.map fun attack => Json.mkObj <|
        [("id", (attack.id : Json)), ("src", attack.src), ("tgt", attack.tgt),
         ("how", attack.how.name)] ++

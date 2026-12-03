@@ -130,7 +130,7 @@ def isExemplified (frame : Frame) (prop : String) : Bool :=
 def groundOf (frame : Frame) (unit : TextUnit) (prop : String) : Ground :=
   if unit.force == .suppose || unit.ctx != .root then .supposed
   else if unit.force == .define || unit.force == .stipulate then .defined
-  else match frame.reading.map.steps.find? fun step => step.concl == prop && !step.prems.isEmpty with
+  else match (frame.reading.map.arguing prop).head? with
     | some step => .argued step.id
     | none =>
       if unit.holder == .common then .background
@@ -226,14 +226,14 @@ def stepUnit (frame : Frame) (state : RState) (unit : TextUnit) (own : List Obli
     | _ => none
   let replied := repliedTo frame unit
   let add (known new : List String) : List String := known ++ new.filter (!known.contains ·)
+  let stated := (objectionsOf frame unit).eraseDups.filter (!state.objections.contains ·)
   { defined := add state.defined defines.eraseDups
     chains := add state.chains introduces
     commits := state.commits ++ commitsOf frame unit
     path := pathAt frame unit
     questions := (add state.questions asks).filter (!answers.contains ·)
     promises := (add state.promises promises).filter (!delivers.contains ·)
-    objections := (state.objections ++ objectionsOf frame unit).filter fun (_, stated) =>
-      !replied.contains stated }
+    objections := (state.objections ++ stated).filter (!replied.contains ·.2) }
 
 /-- The state of a reader after each unit of the reading, in the order of the text: the id
 of the unit and the state after it. -/

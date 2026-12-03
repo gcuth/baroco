@@ -1,3 +1,5 @@
+import Baroco.Arg.Attack
+import Baroco.Arg.Label
 import Baroco.Arg.Map
 import Baroco.Arg.Scheme
 import Baroco.Command
@@ -61,6 +63,7 @@ import Baroco.State.Check
 import Baroco.State.Claims
 import Baroco.State.Dialectic
 import Baroco.State.Inferences
+import Baroco.State.Labels
 import Baroco.State.Pointers
 import Baroco.State.Probe
 import Baroco.State.Profile

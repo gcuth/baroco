@@ -465,6 +465,17 @@
                     "sign"
                   ]
                 }
+              },
+              "raised": {
+                "description": "The critical questions of the scheme of the step that the reader raises: the text leaves them open, and the answer matters to the conclusion. Each is the number of a question in the list of the scheme, and the first question has the number 1. A step with no scheme raises no question.",
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
               }
             }
           }

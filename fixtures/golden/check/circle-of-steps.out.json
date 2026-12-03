@@ -1,0 +1,277 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "c1",
+      "label": "undecided",
+      "with_questions": "undecided"
+    },
+    {
+      "id": "c2",
+      "label": "undecided",
+      "with_questions": "undecided"
+    },
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "undecided",
+      "with_questions": "undecided"
+    }
+  ],
+  "findings": [
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "85ce49bac4de22bb",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        17,
+        21
+      ],
+      "quote": "A clock follows rules",
+      "message": "The text does not signal the step c2 from L \"A mind is like a clock.\" to K \"A clock follows rules.\": the step has no marker.",
+      "evidence": {
+        "step": "c2"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "d079920f87b30a1e",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        23,
+        29
+      ],
+      "quote": "a mind is like a clock",
+      "message": "The text does not signal the step c1 from K \"A clock follows rules.\" to L \"A mind is like a clock.\": the step has no marker.",
+      "evidence": {
+        "step": "c1"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "85ce49bac4de22bb",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        17,
+        21
+      ],
+      "quote": "A clock follows rules",
+      "message": "The text does not signal the step c2 from L \"A mind is like a clock.\" to K \"A clock follows rules.\": the step has no marker.",
+      "evidence": {
+        "step": "c2"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "d079920f87b30a1e",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        23,
+        29
+      ],
+      "quote": "a mind is like a clock",
+      "message": "The text does not signal the step c1 from K \"A clock follows rules.\" to L \"A mind is like a clock.\": the step has no marker.",
+      "evidence": {
+        "step": "c1"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 5. Under the attacks of the map: c1 undecided, c2 undecided, s2 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 4 findings.\nF-0001 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 READ-INFER-UNMARKED note p01 [17, 21) \"A clock follows rules\": The text does not signal the step c2 from L \"A mind is like a clock.\" to K \"A clock follows rules.\": the step has no marker. Readers: b1.\nF-0003 READ-INFER-UNMARKED note p01 [23, 29) \"a mind is like a clock\": The text does not signal the step c1 from K \"A clock follows rules.\" to L \"A mind is like a clock.\": the step has no marker. Readers: b1.\nF-0004 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
+}

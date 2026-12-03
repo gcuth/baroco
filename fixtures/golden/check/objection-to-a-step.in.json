@@ -1,0 +1,731 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Kripke is a logician. Kripke says that names are rigid. So names are rigid. A clock follows rules, and a mind is like a clock. So a mind follows rules.\n\nCritics say that names are no terms. So names are not rigid.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "a6f1847cec169bf259c62aadb1121c55430b2a442aa37bb836cde5eb28379511",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 151,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 153,
+        "end": 213,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
+        },
+        "NEGC": {
+          "--": {
+            "correction": true
+          },
+          "---": {
+            "correction": true
+          },
+          ";": {
+            "correction": true
+          },
+          "but": {
+            "correction": true
+          },
+          "instead": {
+            "correction": true
+          },
+          "n't": {},
+          "never": {},
+          "no": {},
+          "not": {},
+          "rather": {
+            "correction": true
+          },
+          "–": {
+            "correction": true
+          },
+          "—": {
+            "correction": true
+          }
+        }
+      }
+    }
+  },
+  "readings": {
+    "b1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "89cc72c46e6028bb84bd4f47161445be9c3f775b4bf1f85023a57430599e4462",
+        "p02": "2ac3f4c41dcad5f6e20c653a9c6163022d31100544c4ce8056fca954f2b84537"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            4
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "E"
+          ]
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            5,
+            11
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "S"
+          ]
+        },
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            13,
+            16
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "C"
+          ]
+        },
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            17,
+            21
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "K"
+          ]
+        },
+        {
+          "id": "u5",
+          "para": "p01",
+          "span": [
+            23,
+            29
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "L"
+          ]
+        },
+        {
+          "id": "u6",
+          "para": "p01",
+          "span": [
+            31,
+            35
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root",
+          "props": [
+            "M"
+          ]
+        },
+        {
+          "id": "u7",
+          "para": "p02",
+          "span": [
+            0,
+            7
+          ],
+          "force": "report",
+          "holder": "critics",
+          "ctx": "root",
+          "endorse": "no",
+          "props": [
+            "T"
+          ]
+        },
+        {
+          "id": "u8",
+          "para": "p02",
+          "span": [
+            9,
+            13
+          ],
+          "force": "assert",
+          "holder": "critics",
+          "ctx": "root",
+          "props": [
+            "N"
+          ]
+        }
+      ],
+      "answers": {
+        "O:p01:CONN:12": {
+          "type": "inference",
+          "from": [
+            "u1",
+            "u2"
+          ],
+          "to": "u3",
+          "mode": "defeasible"
+        },
+        "O:p01:CONN:30": {
+          "type": "inference",
+          "from": [
+            "u4",
+            "u5"
+          ],
+          "to": "u6",
+          "mode": "defeasible"
+        },
+        "O:p02:QUANT:5": {
+          "force": "all",
+          "domain": "names"
+        },
+        "O:p02:CONN:8": {
+          "type": "inference",
+          "from": [
+            "u7"
+          ],
+          "to": "u8",
+          "mode": "defeasible"
+        }
+      },
+      "map": {
+        "props": {
+          "C": {
+            "gloss": "Names are rigid.",
+            "kind": "claim"
+          },
+          "E": {
+            "gloss": "Kripke is a logician.",
+            "kind": "claim"
+          },
+          "K": {
+            "gloss": "A clock follows rules.",
+            "kind": "claim"
+          },
+          "L": {
+            "gloss": "A mind is like a clock.",
+            "kind": "claim"
+          },
+          "M": {
+            "gloss": "A mind follows rules.",
+            "kind": "claim"
+          },
+          "N": {
+            "gloss": "Names are not rigid.",
+            "kind": "claim"
+          },
+          "S": {
+            "gloss": "Kripke says that names are rigid.",
+            "kind": "claim"
+          },
+          "T": {
+            "gloss": "Names are no terms.",
+            "kind": "claim"
+          }
+        },
+        "steps": [
+          {
+            "id": "o1",
+            "prems": [
+              "T"
+            ],
+            "concl": "N",
+            "mode": "defeasible",
+            "marker": "O:p02:CONN:8",
+            "ctx": "root",
+            "scheme": "sign",
+            "slots": {
+              "T": "sign"
+            }
+          },
+          {
+            "id": "s1",
+            "prems": [
+              "E",
+              "S"
+            ],
+            "concl": "C",
+            "mode": "defeasible",
+            "marker": "O:p01:CONN:12",
+            "ctx": "root",
+            "scheme": "expert",
+            "slots": {
+              "E": "expert",
+              "S": "said"
+            }
+          },
+          {
+            "id": "s2",
+            "prems": [
+              "K",
+              "L"
+            ],
+            "concl": "M",
+            "mode": "defeasible",
+            "marker": "O:p01:CONN:30",
+            "ctx": "root"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "a1",
+            "src": "o1",
+            "tgt": "s1",
+            "how": "rebut"
+          }
+        ],
+        "thesis": "C"
+      }
+    }
+  },
+  "reader": "b1",
+  "tiers": [
+    "T3"
+  ],
+  "profile": {
+    "schema": "baroco/0.1",
+    "name": "specialist",
+    "background": [],
+    "accepts": [
+      "background",
+      "defined",
+      "argued",
+      "sourced",
+      "exemplified",
+      "bare"
+    ]
+  }
+}

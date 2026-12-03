@@ -188,10 +188,87 @@ ABSENT: tuple[tuple[str, object], ...] = (
     ("scheme", None),
     ("slots", None),
     ("slots", {}),
+    ("raised", None),
+    ("raised", []),
 )
 """The fields of a step or of an attack that mean "absent": the record has none of them."""
 
 SLOT_REPAIR = "Give the proposition as a premise of the step, or remove its slot."
+
+QUESTIONS: dict[str, tuple[tuple[str, str], ...]] = {
+    "deduction": (),
+    "definition": (),
+    "example": (
+        ("Is the example true?", "undermine"),
+        ("Is the example typical of the things that the general claim is about?", "undercut"),
+        ("Are there enough examples?", "undercut"),
+        ("Are there counterexamples?", "rebut"),
+        ("Did special circumstances make the example work?", "undercut"),
+    ),
+    "practical": (
+        ("Is the action possible?", "undermine"),
+        ("Do other actions reach the goal?", "undercut"),
+        ("Is this action the best of them?", "undercut"),
+        ("Does the goal conflict with other goals?", "rebut"),
+        ("What are the side effects and the costs of the action?", "rebut"),
+    ),
+    "abduction": (
+        ("Does the explanation account for what was observed?", "undercut"),
+        ("Is another explanation better, or as good?", "rebut"),
+        ("How thorough was the search for other explanations?", "undercut"),
+        ("Is it better to wait for more evidence?", "undercut"),
+    ),
+    "track-record": (
+        ("Is the past work relevant to the new task?", "undercut"),
+        ("Can somebody else verify the record?", "undermine"),
+        ("Does the new task need something that the record does not show?", "undercut"),
+    ),
+    "expert": (
+        ("Is the source an expert?", "undermine"),
+        ("Is the source an expert in the field of the claim?", "undercut"),
+        ("What exactly did the source say?", "undermine"),
+        ("Is the source reliable and without bias?", "undercut"),
+        ("Do other experts agree?", "rebut"),
+        ("Does what the source said rest on evidence?", "undercut"),
+    ),
+    "cause": (
+        ("How strong is the causal link?", "undercut"),
+        ("Is the evidence for the causal link good enough?", "undermine"),
+        ("Can other factors interfere?", "undercut"),
+    ),
+    "analogy": (
+        ("Are the two cases alike in the respects that matter?", "undercut"),
+        ("Is there a relevant difference between the two cases?", "undercut"),
+        ("Is there another analogy with the opposite conclusion?", "rebut"),
+    ),
+    "requirement": (
+        ("Is the list of the needs complete?", "undercut"),
+        ("Is each thing that is provided shown?", "undermine"),
+        ("Do others provide the same?", "rebut"),
+    ),
+    "counterexample": (
+        ("Is the counterexample real?", "undermine"),
+        ("Is the counterexample in the scope of the general claim?", "undercut"),
+        ("Can a small change of the general claim leave the counterexample out?", "rebut"),
+    ),
+    "perception": (
+        ("Was the perceiver in a position to perceive it?", "undermine"),
+        ("Can the perception be a mistake?", "undercut"),
+    ),
+    "testimony": (
+        ("Was the witness in a position to know?", "undermine"),
+        ("Is the witness honest, with no reason to deceive?", "undercut"),
+        ("Does the testimony agree with the other evidence?", "rebut"),
+    ),
+    "sign": (
+        ("Is the sign reliable for this conclusion?", "undercut"),
+        ("Does the sign have another cause?", "rebut"),
+    ),
+    "rule": (),
+}
+"""The critical questions of each scheme (the specification, section 11.2): each question,
+and the way of the attack that it brings. A reading names a question by its number, and the
+first question of a scheme has the number 1."""
 
 
 def map_of(reading: Json) -> Json:
@@ -495,7 +572,7 @@ def resolve_faults(text: Text, reading: Json) -> list[Fault]:
             for name in named
             if name is not None and name not in units
         ]
-    return found + map_faults(text, reading)
+    return found + map_faults(text, reading) + question_faults(text, reading)
 
 
 def span_fault(text: Text, subject: str, named: tuple[str, str], place: Place) -> Fault | None:
@@ -614,6 +691,112 @@ def reader_faults(reading: Json) -> list[Fault]:
     ]
 
 
+def question_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-RESOLVE` for the critical questions that the steps raise.
+
+    A critical question is a question of the scheme of its step, so a step
+    with no scheme raises none. The number of a question is not larger than
+    the number of the questions of the scheme.
+    """
+    found: list[Fault] = []
+    for step in map_of(reading)["steps"]:
+        raised: list[int] = unique(step.get("raised", []))
+        place, name = step_place(text, step), step["id"]
+        if "scheme" not in step:
+            if raised:
+                message = (
+                    f'The step "{name}" raises a critical question, and it has no scheme: the '
+                    "critical questions are those of the scheme of a step."
+                )
+                repair = "Give the scheme of the step, or remove the field raised of the step."
+                found.append(
+                    Fault("READ-WF-RESOLVE", "error", place, message, {"step": name}, repair)
+                )
+            continue
+        count = len(QUESTIONS[step["scheme"]])
+        has = f"{count} critical question{'' if count == 1 else 's'}" if count else None
+        for number in raised:
+            if number <= count:
+                continue
+            message = (
+                f'The step "{name}" raises the critical question {number}, and the scheme '
+                f'"{step["scheme"]}" has {has or "no critical question"}.'
+            )
+            evidence = {"step": name, "question": number}
+            repair = "Give the number of a critical question of the scheme of the step."
+            found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, repair))
+    return found
+
+
+def way_fault(name: str, way: str, premise: str | None) -> tuple[str, Json, str] | None:
+    """Return what is wrong with the way of an attack and its premise: they do not agree.
+
+    An attack that undermines names a premise, and no other attack names one.
+    The result has a message, evidence and a repair.
+    """
+    if way == "undermine" and premise is None:
+        message = (
+            f'The attack "{name}" has the way "undermine", and it names no premise: an attack '
+            "that undermines denies a premise of its target."
+        )
+        repair = "Give the premise in the field on of the attack, or give the attack another way."
+        return message, {}, repair
+    if way != "undermine" and premise is not None:
+        message = (
+            f'The attack "{name}" has the way "{way}", and it names the premise "{premise}": '
+            "only an attack that undermines names a premise."
+        )
+        repair = "Remove the field on of the attack, or give the attack the way undermine."
+        return message, {"id": premise}, repair
+    return None
+
+
+def attack_fault(own: Json, attack: Json) -> tuple[str, Json, str] | None:
+    """Return what is wrong with the form of an attack: a message, evidence and a repair.
+
+    An attack that undermines denies one premise of its target, and no step
+    argues for this premise. Only such an attack names a premise. A target or
+    a premise that the map does not have is a fault of the names, and no
+    fault of the form of the attack.
+    """
+    name, way = attack["id"], attack["how"]
+    premise: str | None = attack.get("on")
+    if way != "undermine" or premise is None:
+        return way_fault(name, way, premise)
+    targets = [step for step in own["steps"] if step["id"] == attack["tgt"]]
+    if not targets or premise not in own["props"]:
+        return None
+    subject = f'The attack "{name}" denies the premise "{premise}" of the step "{attack["tgt"]}"'
+    arguing = [step["id"] for step in own["steps"] if step["concl"] == premise and step["prems"]]
+    if premise not in targets[0]["prems"]:
+        message = f"{subject}, and the step has no such premise."
+        repair = "Name a premise of the step that the attack is on, or correct the step."
+        return message, {"id": premise}, repair
+    if arguing:
+        message = (
+            f'{subject}, and the step "{arguing[0]}" argues for this premise: an attack on a '
+            "premise with an argument is an attack on the step of the argument."
+        )
+        repair = (
+            f"Give the attack the target {arguing[0]}, with the way rebut and with no field on."
+        )
+        return message, {"id": premise, "step": arguing[0]}, repair
+    return None
+
+
+def attack_faults(reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-ATTACK`: an attack that does not have the form of its way."""
+    own = map_of(reading)
+    found: list[Fault] = []
+    for attack in own["attacks"]:
+        wrong = attack_fault(own, attack)
+        if wrong is not None:
+            message, evidence, repair = wrong
+            named = {"attack": attack["id"]} | evidence
+            found.append(Fault("READ-WF-ATTACK", "error", None, message, named, repair))
+    return found
+
+
 def form_faults(text: Text, reading: Json) -> list[Fault]:
     """Return the faults of the checks `READ-WF-*` for a reading, in the order of the checks."""
     return (
@@ -621,6 +804,7 @@ def form_faults(text: Text, reading: Json) -> list[Fault]:
         + resolve_faults(text, reading)
         + span_faults(text, reading)
         + ctx_faults(text, reading)
+        + attack_faults(reading)
         + reader_faults(reading)
     )
 

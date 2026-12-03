@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:check.response",
   "title": "Response of check",
-  "description": "The findings of the checks of some tiers on the reading of one reader, and the paragraphs that the checks did not read.",
+  "description": "The findings of the checks of some tiers on the reading of one reader, the paragraphs that the checks did not read, and the labels of the steps of the argument map of the reading.",
   "type": "object",
   "required": [
     "schema",
@@ -12,6 +12,7 @@
     "checks",
     "scope",
     "blocked",
+    "steps",
     "findings",
     "findings_total",
     "append",
@@ -77,6 +78,40 @@
             "description": "The number of the obligations of the paragraph with no answer.",
             "type": "integer",
             "minimum": 1
+          }
+        }
+      }
+    },
+    "steps": {
+      "description": "The steps of the argument map of the reading, in the order of the map, each with its labels. A step is `in` if each step that attacks it is `out` and each of its premises that the map argues for has an argument that is `in`. It is `out` if a step that attacks it is `in`, or if each argument for one of its premises is `out`. Each other step is `undecided`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "with_questions"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          },
+          "label": {
+            "enum": [
+              "in",
+              "out",
+              "undecided"
+            ],
+            "description": "The label of the step under the attacks of the map."
+          },
+          "with_questions": {
+            "enum": [
+              "in",
+              "out",
+              "undecided"
+            ],
+            "description": "The label of the step under the attacks of the map and the critical questions that the reader raises: each such question is an attacker with no attacker."
           }
         }
       }

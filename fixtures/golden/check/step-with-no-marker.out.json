@@ -27,16 +27,36 @@
     "READ-COMMIT-CLASH",
     "READ-BACKGROUND",
     "ARG-SHAPE",
-    "ARG-SLOT-OPEN"
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
   ],
   "scope": [
     "p01"
   ],
   "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "out",
+      "with_questions": "out"
+    },
+    {
+      "id": "s3",
+      "label": "in",
+      "with_questions": "in"
+    }
+  ],
   "findings": [
     {
-      "key": "84826cac5fe427ff",
-      "check": "READ-INFER-UNMARKED",
+      "key": "247427e32eadedd0",
+      "check": "ARG-BARE",
       "severity": "note",
       "para": "p01",
       "span": [
@@ -44,12 +64,13 @@
         5
       ],
       "quote": "Every event has a cause",
-      "message": "The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker.",
+      "message": "The step s3 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
       "evidence": {
         "step": "s3"
       },
       "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
       ],
       "readers": [
         "b1"
@@ -58,10 +79,7 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
-    }
-  ],
-  "findings_total": 1,
-  "append": [
+    },
     {
       "key": "84826cac5fe427ff",
       "check": "READ-INFER-UNMARKED",
@@ -85,8 +103,62 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 1 finding.\nF-0001 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\"."
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "247427e32eadedd0",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s3 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s3"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "84826cac5fe427ff",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker.",
+      "evidence": {
+        "step": "s3"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: s2 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 2 findings.\nF-0001 ARG-BARE note p01 [0, 5) \"Every event has a cause\": The step s3 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
 }

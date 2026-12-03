@@ -1,0 +1,1174 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Names are rigid.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "a545e2fc94b02af81e675a7de3af491da7c97dfab766615fe2ea70223742c737",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 16,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
+        },
+        "NEGC": {
+          "--": {
+            "correction": true
+          },
+          "---": {
+            "correction": true
+          },
+          ";": {
+            "correction": true
+          },
+          "but": {
+            "correction": true
+          },
+          "instead": {
+            "correction": true
+          },
+          "n't": {},
+          "never": {},
+          "no": {},
+          "not": {},
+          "rather": {
+            "correction": true
+          },
+          "–": {
+            "correction": true
+          },
+          "—": {
+            "correction": true
+          }
+        }
+      }
+    }
+  },
+  "readings": {
+    "b1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "8d3a8b0ad73f59c67b405246170ed51ad52b7b069fc9fe67e7a57093c046dab4"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {},
+      "map": {
+        "props": {
+          "P-access": {
+            "gloss": "A premise for the slot access.",
+            "kind": "claim"
+          },
+          "P-case": {
+            "gloss": "A premise for the slot case.",
+            "kind": "claim"
+          },
+          "P-cause": {
+            "gloss": "A premise for the slot cause.",
+            "kind": "claim"
+          },
+          "P-condition": {
+            "gloss": "A premise for the slot condition.",
+            "kind": "claim"
+          },
+          "P-definition": {
+            "gloss": "A premise for the slot definition.",
+            "kind": "claim"
+          },
+          "P-effect": {
+            "gloss": "A premise for the slot effect.",
+            "kind": "claim"
+          },
+          "P-expert": {
+            "gloss": "A premise for the slot expert.",
+            "kind": "claim"
+          },
+          "P-explanation": {
+            "gloss": "A premise for the slot explanation.",
+            "kind": "claim"
+          },
+          "P-feasible": {
+            "gloss": "A premise for the slot feasible.",
+            "kind": "claim"
+          },
+          "P-general": {
+            "gloss": "A premise for the slot general.",
+            "kind": "claim"
+          },
+          "P-goal": {
+            "gloss": "A premise for the slot goal.",
+            "kind": "claim"
+          },
+          "P-instance": {
+            "gloss": "A premise for the slot instance.",
+            "kind": "claim"
+          },
+          "P-limit": {
+            "gloss": "A premise for the slot limit.",
+            "kind": "claim"
+          },
+          "P-means": {
+            "gloss": "A premise for the slot means.",
+            "kind": "claim"
+          },
+          "P-needs": {
+            "gloss": "A premise for the slot needs.",
+            "kind": "claim"
+          },
+          "P-observed": {
+            "gloss": "A premise for the slot observed.",
+            "kind": "claim"
+          },
+          "P-past-work": {
+            "gloss": "A premise for the slot past-work.",
+            "kind": "claim"
+          },
+          "P-perceived": {
+            "gloss": "A premise for the slot perceived.",
+            "kind": "claim"
+          },
+          "P-premise": {
+            "gloss": "A premise for the slot premise.",
+            "kind": "claim"
+          },
+          "P-principle": {
+            "gloss": "A premise for the slot principle.",
+            "kind": "claim"
+          },
+          "P-problem": {
+            "gloss": "A premise for the slot problem.",
+            "kind": "claim"
+          },
+          "P-provides": {
+            "gloss": "A premise for the slot provides.",
+            "kind": "claim"
+          },
+          "P-result": {
+            "gloss": "A premise for the slot result.",
+            "kind": "claim"
+          },
+          "P-rival": {
+            "gloss": "A premise for the slot rival.",
+            "kind": "claim"
+          },
+          "P-said": {
+            "gloss": "A premise for the slot said.",
+            "kind": "claim"
+          },
+          "P-self-assessment": {
+            "gloss": "A premise for the slot self-assessment.",
+            "kind": "claim"
+          },
+          "P-sign": {
+            "gloss": "A premise for the slot sign.",
+            "kind": "claim"
+          },
+          "P-similarity": {
+            "gloss": "A premise for the slot similarity.",
+            "kind": "claim"
+          },
+          "P-source": {
+            "gloss": "A premise for the slot source.",
+            "kind": "claim"
+          },
+          "P-target": {
+            "gloss": "A premise for the slot target.",
+            "kind": "claim"
+          },
+          "P-who": {
+            "gloss": "A premise for the slot who.",
+            "kind": "claim"
+          },
+          "P-witness": {
+            "gloss": "A premise for the slot witness.",
+            "kind": "claim"
+          },
+          "Y": {
+            "gloss": "Names are rigid.",
+            "kind": "claim"
+          }
+        },
+        "steps": [
+          {
+            "id": "abduction",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "abduction",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "deduction",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "deduction",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "definition",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "definition",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "example",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "example",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "expert",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "expert",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "practical",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "practical",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          },
+          {
+            "id": "track-record",
+            "prems": [
+              "P-premise",
+              "P-definition",
+              "P-general",
+              "P-instance",
+              "P-condition",
+              "P-limit",
+              "P-goal",
+              "P-problem",
+              "P-means",
+              "P-feasible",
+              "P-who",
+              "P-needs",
+              "P-provides",
+              "P-case",
+              "P-result",
+              "P-observed",
+              "P-explanation",
+              "P-rival",
+              "P-principle",
+              "P-cause",
+              "P-effect",
+              "P-source",
+              "P-target",
+              "P-similarity",
+              "P-past-work",
+              "P-self-assessment",
+              "P-expert",
+              "P-perceived",
+              "P-said",
+              "P-witness",
+              "P-access",
+              "P-sign"
+            ],
+            "concl": "Y",
+            "mode": "deductive",
+            "marker": null,
+            "ctx": "root",
+            "scheme": "track-record",
+            "slots": {
+              "P-premise": "premise",
+              "P-definition": "definition",
+              "P-general": "general",
+              "P-instance": "instance",
+              "P-condition": "condition",
+              "P-limit": "limit",
+              "P-goal": "goal",
+              "P-problem": "problem",
+              "P-means": "means",
+              "P-feasible": "feasible",
+              "P-who": "who",
+              "P-needs": "needs",
+              "P-provides": "provides",
+              "P-case": "case",
+              "P-result": "result",
+              "P-observed": "observed",
+              "P-explanation": "explanation",
+              "P-rival": "rival",
+              "P-principle": "principle",
+              "P-cause": "cause",
+              "P-effect": "effect",
+              "P-source": "source",
+              "P-target": "target",
+              "P-similarity": "similarity",
+              "P-past-work": "past-work",
+              "P-self-assessment": "self-assessment",
+              "P-expert": "expert",
+              "P-perceived": "perceived",
+              "P-said": "said",
+              "P-witness": "witness",
+              "P-access": "access",
+              "P-sign": "sign"
+            }
+          }
+        ],
+        "attacks": [],
+        "thesis": "Y"
+      }
+    }
+  },
+  "reader": "b1",
+  "tiers": [
+    "T3"
+  ],
+  "profile": {
+    "schema": "baroco/0.1",
+    "name": "specialist",
+    "background": [],
+    "accepts": [
+      "background",
+      "defined",
+      "argued",
+      "sourced",
+      "exemplified",
+      "bare"
+    ]
+  }
+}

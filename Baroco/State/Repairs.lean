@@ -74,7 +74,18 @@ def repairs : List (String × List String) :=
      "Give a step with more than six premises as two steps or more."]),
    ("ARG-SLOT-OPEN",
     ["State the premise that the scheme needs.",
-     "If the text states the premise, give it to the step with its slot."])]
+     "If the text states the premise, give it to the step with its slot."]),
+   ("ARG-CQ",
+    ["Answer the question in the text.",
+     "If the text does not answer the question, limit the conclusion to what the step " ++
+       "supports."]),
+   ("ARG-THIN",
+    ["Give more examples, or limit the general claim to the examples that the text gives.",
+     "Show a premise that the text promises to show before the step that uses it."]),
+   ("ARG-BARE",
+    ["Give a source, an example or an argument for a premise of the argument.",
+     "If the readers of the text accept the premises, say that the text takes them as " ++
+       "given."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

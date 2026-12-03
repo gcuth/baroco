@@ -27,13 +27,28 @@
     "READ-COMMIT-CLASH",
     "READ-BACKGROUND",
     "ARG-SHAPE",
-    "ARG-SLOT-OPEN"
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
   ],
   "scope": [
     "p01",
     "p02"
   ],
   "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "undecided",
+      "with_questions": "undecided"
+    },
+    {
+      "id": "s2",
+      "label": "undecided",
+      "with_questions": "undecided"
+    }
+  ],
   "findings": [
     {
       "key": "d3a3d1c3099263b1",
@@ -111,9 +126,31 @@
       "blame": "open",
       "status": "open",
       "id": "F-0003"
+    },
+    {
+      "key": "baa9b5e3fb4af626",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
     }
   ],
-  "findings_total": 3,
+  "findings_total": 4,
   "append": [
     {
       "key": "d3a3d1c3099263b1",
@@ -191,7 +228,29 @@
       "blame": "open",
       "status": "open",
       "id": "F-0003"
+    },
+    {
+      "key": "baa9b5e3fb4af626",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
     }
   ],
-  "text": "Checks of tier T3 on the reading of a1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 3 findings.\nF-0001 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0002 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent.\nF-0003 READ-INFER-UNMARKED note: The text does not signal the step s2 from S2 \"Thought is computation.\" to T1 \"The critics are right.\": the step has no marker. Readers: a1. Flags: not-independent.\nRepairs:\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-QUEST-OPEN: Answer the question in the text. If the text does not answer the question, say so, or remove the question.\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\"."
+  "text": "Checks of tier T3 on the reading of a1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: s1 undecided, s2 undecided. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 4 findings.\nF-0001 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0002 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent.\nF-0003 READ-INFER-UNMARKED note: The text does not signal the step s2 from S2 \"Thought is computation.\" to T1 \"The critics are right.\": the step has no marker. Readers: a1. Flags: not-independent.\nF-0004 ARG-BARE note: The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: a1. Flags: not-independent.\nRepairs:\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-QUEST-OPEN: Answer the question in the text. If the text does not answer the question, say so, or remove the question.\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
 }

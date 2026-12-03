@@ -263,9 +263,9 @@
         {
           "id": "a1",
           "src": "s3",
-          "tgt": "s1",
+          "tgt": "s2",
           "how": "undermine",
-          "on": "P1"
+          "on": "P2"
         }
       ],
       "thesis": "C2"

@@ -729,11 +729,15 @@ def finding_tools(context: Context) -> list[Tool]:
         objection with no reply, a reported view with no clear side of the
         author, and a proposition that the author asserts and denies. It has
         the checks of the schemes: a step that does not have the form of its
-        scheme, and a scheme with a slot that no premise fills. A note
-        lists the background terms of the profile that the text needs. An
-        obligation with no answer
-        blocks the tier for its paragraph: the result names each such
-        paragraph and has no finding at its words. Give the answers with
+        scheme, and a scheme with a slot that no premise fills. It has the
+        checks of the support of the steps: a critical question that the
+        reader raises, a step with thin support, and an argument on the word
+        of the author only. A note lists the background terms of the profile
+        that the text needs. The result has the labels of the steps of the
+        map too: each step is `in`, `out` or `undecided` under the attacks of
+        the map, and with the critical questions that the reader raises. An
+        obligation with no answer blocks the tier for its paragraph: the
+        result names each such paragraph and has no finding at its words. Give the answers with
         `reading_put` first. Read the words of each finding, and then record
         a decision with `finding_set`, or revise the text. The result lists
         30 findings at most and counts all of them.
@@ -918,7 +922,8 @@ def reader_tools(context: Context) -> list[Tool]:
             map: The argument map: `props` (for the id of a proposition, its `gloss`
                 and its `kind`), `steps` (each with `id`, `prems`, `concl`, `mode`,
                 `marker` and `ctx`, and if the reader gives them the `scheme` of the
-                step and the `slots` of its premises), `attacks` (each with `id`, `src`,
+                step, the `slots` of its premises and the critical questions of the
+                scheme that the reader raises in `raised`), `attacks` (each with `id`, `src`,
                 `tgt`, `how` and, for an attack that undermines, `on`) and `thesis` (the id of a
                 proposition). The marker of a step is the id of the obligation that
                 the reading answers with an inference, or `null` for a step that the

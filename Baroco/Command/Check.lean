@@ -28,6 +28,12 @@ The text of a response has a line for each listed finding, and then the
 repairs of each check that has a finding among them (the specification,
 section 10.2). The record of each finding has its repairs too.
 
+The field `steps` has the labels of the steps of the argument map of the
+reading: the label of each step under the attacks of the map, and its label
+with the critical questions that the reader raises (the specification,
+section 11.2). The text has one line for them, which names each step that is
+not `in`.
+
 A finding has its id from the findings log: the request holds the log, and
 the field `append` of the response holds the new records. It has the flag
 for the independence of its readers, as in the report of the version.
@@ -63,6 +69,24 @@ private def tiersOf (fields : Wire.Fields) : Wire.Decoded (List String) := do
       throw <| Wire.badRequest s!"The field \"{item.path}\" repeats the tier \"{name}\"."
   pure (checkTiers.filter names.contains)
 
+/-- The labels of some steps as a part of a sentence: each step that is not `in` with its
+label, as in `s2 out, s4 undecided; each other step is in`. -/
+private def labelText (labels : List (String × Arg.Label)) : String :=
+  let named := (labels.filter (·.2 != .accepted)).map fun (step, label) =>
+    s!"{step} {label.name}"
+  if named.isEmpty then "each step is in"
+  else ", ".intercalate named ++
+    (if named.length == labels.length then "" else "; each other step is in")
+
+/-- The line of the labels of the steps of a map. A map with no step has no such line. -/
+private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) : List String :=
+  if steps.isEmpty then [] else
+    let first := steps.map fun (step, label, _) => (step, label)
+    let second := steps.map fun (step, _, label) => (step, label)
+    [s!"Steps: {steps.length}. Under the attacks of the map: {labelText first}. With the " ++
+       "critical questions that the reader raises: " ++
+       s!"{if second == first then "the same labels" else labelText second}."]
+
 /-- The subcommand `check`. -/
 def check : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
@@ -81,7 +105,7 @@ def check : Wire.Handler := fun request => do
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let known := coherence doc (Oblig.asked doc) profile (current.map (·.1))
   let own := (known.find? (·.reader == reading.reader.id)).getD
-    { reader := reading.reader.id, findings := [], blocked := [] }
+    { reader := reading.reader.id, findings := [], blocked := [], steps := [] }
   let found := Style.placedInOrder doc own.findings ++ own.findings.filter (·.place.isNone)
   let entries := log.record blocks found
   let stillOpen := (entries.filter (·.status == .open)).length
@@ -93,6 +117,7 @@ def check : Wire.Handler := fun request => do
      scopeLine blocks reading] ++
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
+    stepsLine own.steps ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -111,6 +136,9 @@ def check : Wire.Handler := fun request => do
      ("scope", texts ((readParas blocks reading).map (·.toString))),
      ("blocked", Json.arr (own.blocked.map fun (para, count) =>
         Json.mkObj [("para", para.toString), ("open", count)]).toArray),
+     ("steps", Json.arr (own.steps.map fun (step, label, second) =>
+        Json.mkObj
+          [("id", step), ("label", label.name), ("with_questions", second.name)]).toArray),
      ("text", ("\n".intercalate lines : String))] ++
     Wire.findingsFields blocks entries entries
 

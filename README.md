@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has four tiers, and the fourth one (T3) has its first checks. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. Of the checks of the argument map (section 11.2), the tier has those of the schemes of the steps. `report` and `doc_status` give the findings of the tier for a profile.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has four tiers, and the fourth one (T3) has its first checks. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the first checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. Of the checks of the argument map (section 11.2), the tier has those of the schemes of the steps and of their support, and `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -31,7 +31,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
-| `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions |
+| `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions; the attacks that have an effect, and the labels of the steps |
 | `Baroco/State/` | the profile of a reader that a check assumes, the state of a reader after each unit of a reading, and the checks of the coherence of a text (tier T3), which read these states |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
@@ -48,7 +48,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `fixtures/` | test data |
 | `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages and the variants of set E3, and `e3.py` measures the set |
 | `scripts/` | the check script and the version script |
-| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon, schemes of argument), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
+| `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon, schemes of argument, labels of the steps), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
 
 ## Build
 
@@ -133,11 +133,11 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
 | `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax`, `readings`, `intent`, `profile` and `min_severity` (optional) | every current finding in text order, as Markdown or as JSON, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the numbers of each reading, the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
-| `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
+| `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `map`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
 | `intent_put` | `source`, `blocks`, `lexicon`, and `thesis`, `claims`, `referents`, `opponents`, `terms`, `intent` and `syntax` (optional) | the result of the validation of the intent sheet of the author: `accepted`, the findings, and for an accepted sheet its record for the workspace and the numbers of its parts |
 | `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
-| `check` | `source`, `blocks`, `lexicon`, `reader`, `tiers`, `profile`, and `readings`, `syntax` and `log` (optional) | the findings of the checks of tier T3 on the reading of the reader `reader`, for the profile in `profile`; the paragraphs that an open obligation blocks |
+| `check` | `source`, `blocks`, `lexicon`, `reader`, `tiers`, `profile`, and `readings`, `syntax` and `log` (optional) | the findings of the checks of tier T3 on the reading of the reader `reader`, for the profile in `profile`; the paragraphs that an open obligation blocks; the labels of the steps of the argument map |
 | `reader_state` | `source`, `blocks`, `lexicon`, `reader`, `profile`, `at`, and `readings` and `syntax` (optional) | the state of a reader after the unit `at` of the reading of the reader `reader`, for the profile in `profile`: the state, what the unit added to it, and what the unit removed from it |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
@@ -654,7 +654,7 @@ The field `map` has the argument map of the reading: what the text argues, in th
 
 - A proposition has an id, a gloss and a kind: `claim`, `definition`, `observation`, `value` or `other`. A proposition with no kind is a claim. A unit names the propositions that it expresses in its field `props`.
 - A step offers its premises as reasons to accept its conclusion. Its mode is `deductive` or `defeasible`. Its marker is the obligation of the kind `CONN` that the reading answers with an inference: the connective signals the step. A step that the text does not signal has `"marker": null`, so the field is necessary. Two steps can have one marker. The context of a step is `root`, or the id of a unit with the force `suppose`.
-- An attack says that the step `src` attacks the step `tgt`. It denies the conclusion of the target (`rebut`), it denies that the premises support the conclusion (`undercut`), or it denies a premise (`undermine`): the field `on` then names the premise.
+- An attack says that the step `src` attacks the step `tgt`. It denies the conclusion of the target (`rebut`), it denies that the premises support the conclusion (`undercut`), or it denies a premise (`undermine`): the field `on` then names the premise. Only an attack that undermines has the field `on`. Its premise is a premise of the target that no step argues for: to deny a premise that a step argues for, give an attack on that step.
 - The thesis is one proposition.
 - In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
 - The specification gives an attack no id. An attack has one here, so that a call can replace it and remove it as each other item.
@@ -679,7 +679,54 @@ A step can have a scheme: the pattern of reasoning that it follows (`Baroco/Arg/
 | `sign` | from a sign of something | `sign` | `general` |
 | `rule` | from a rule and its condition | `condition` | `general` |
 
-A slot for a proposition that is no premise of its step is an error of the form of the reading (`READ-WF-RESOLVE`). The checks `ARG-SHAPE` and `ARG-SLOT-OPEN` of tier T3 read the schemes (see "Coherence checks").
+A scheme has critical questions, and each question brings an attack: on a premise (`undermine`), on the inference (`undercut`) or on the conclusion (`rebut`). A reader raises a question about a step in the field `raised` of the step, by the number of the question: `"raised": [2, 5]`. The reader raises a question that the text leaves open and whose answer matters to the conclusion.
+
+| Scheme | Number | Critical question | The attack that it brings |
+|---|---|---|---|
+| `example` | 1 | Is the example true? | `undermine` |
+| `example` | 2 | Is the example typical of the things that the general claim is about? | `undercut` |
+| `example` | 3 | Are there enough examples? | `undercut` |
+| `example` | 4 | Are there counterexamples? | `rebut` |
+| `example` | 5 | Did special circumstances make the example work? | `undercut` |
+| `practical` | 1 | Is the action possible? | `undermine` |
+| `practical` | 2 | Do other actions reach the goal? | `undercut` |
+| `practical` | 3 | Is this action the best of them? | `undercut` |
+| `practical` | 4 | Does the goal conflict with other goals? | `rebut` |
+| `practical` | 5 | What are the side effects and the costs of the action? | `rebut` |
+| `abduction` | 1 | Does the explanation account for what was observed? | `undercut` |
+| `abduction` | 2 | Is another explanation better, or as good? | `rebut` |
+| `abduction` | 3 | How thorough was the search for other explanations? | `undercut` |
+| `abduction` | 4 | Is it better to wait for more evidence? | `undercut` |
+| `track-record` | 1 | Is the past work relevant to the new task? | `undercut` |
+| `track-record` | 2 | Can somebody else verify the record? | `undermine` |
+| `track-record` | 3 | Does the new task need something that the record does not show? | `undercut` |
+| `expert` | 1 | Is the source an expert? | `undermine` |
+| `expert` | 2 | Is the source an expert in the field of the claim? | `undercut` |
+| `expert` | 3 | What exactly did the source say? | `undermine` |
+| `expert` | 4 | Is the source reliable and without bias? | `undercut` |
+| `expert` | 5 | Do other experts agree? | `rebut` |
+| `expert` | 6 | Does what the source said rest on evidence? | `undercut` |
+| `cause` | 1 | How strong is the causal link? | `undercut` |
+| `cause` | 2 | Is the evidence for the causal link good enough? | `undermine` |
+| `cause` | 3 | Can other factors interfere? | `undercut` |
+| `analogy` | 1 | Are the two cases alike in the respects that matter? | `undercut` |
+| `analogy` | 2 | Is there a relevant difference between the two cases? | `undercut` |
+| `analogy` | 3 | Is there another analogy with the opposite conclusion? | `rebut` |
+| `requirement` | 1 | Is the list of the needs complete? | `undercut` |
+| `requirement` | 2 | Is each thing that is provided shown? | `undermine` |
+| `requirement` | 3 | Do others provide the same? | `rebut` |
+| `counterexample` | 1 | Is the counterexample real? | `undermine` |
+| `counterexample` | 2 | Is the counterexample in the scope of the general claim? | `undercut` |
+| `counterexample` | 3 | Can a small change of the general claim leave the counterexample out? | `rebut` |
+| `perception` | 1 | Was the perceiver in a position to perceive it? | `undermine` |
+| `perception` | 2 | Can the perception be a mistake? | `undercut` |
+| `testimony` | 1 | Was the witness in a position to know? | `undermine` |
+| `testimony` | 2 | Is the witness honest, with no reason to deceive? | `undercut` |
+| `testimony` | 3 | Does the testimony agree with the other evidence? | `rebut` |
+| `sign` | 1 | Is the sign reliable for this conclusion? | `undercut` |
+| `sign` | 2 | Does the sign have another cause? | `rebut` |
+
+A slot for a proposition that is no premise of its step is an error of the form of the reading (`READ-WF-RESOLVE`), and so is a critical question that the scheme of its step does not have. The checks `ARG-SHAPE`, `ARG-SLOT-OPEN` and `ARG-CQ` of tier T3 read the schemes (see "Coherence checks").
 
 A reader can send a reading in more than one call. An item of a call takes the place of the stored item with its id: a chain, a unit, the answer to an obligation, or a proposition, a step or an attack of the map. The gist and the thesis of a call take the place of the stored ones, and the record of the reader is that of the last call. The field `remove` names stored chains, units and items of the map to remove, by id, and obligations whose stored answers to remove. The stored reading has its chains in the order of their ids, its units in the order of their words, its answers in the order of the obligations, and the items of its map in the order of their ids, so the same call a second time changes nothing: the response has `changed: false`.
 
@@ -688,16 +735,17 @@ A reading with an error is rejected: the response has `accepted: false`, its fin
 | Check | The reading must be such that |
 |---|---|
 | `READ-WF-ID` | each id names one chain, one unit or one item of the map |
-| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has; a unit, a step, an attack and the thesis name propositions and steps that the map has; the marker of a step is an obligation that the reading answers with an inference |
+| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has; a unit, a step, an attack and the thesis name propositions and steps that the map has; the marker of a step is an obligation that the reading answers with an inference; a slot of a step is for one of its premises; a critical question that a step raises is a question of its scheme |
 | `READ-WF-SPAN` | the words of a chain, of a unit and of an answer have a word and are words of a paragraph of the document |
 | `READ-WF-CTX` | the context of a unit is `root`, or a unit with the force `suppose` that starts before the unit; the context of a step is `root`, or a unit with the force `suppose` |
+| `READ-WF-ATTACK` | an attack that undermines names the premise that it denies in `on`: a premise of its target that no step with a premise concludes. No other attack names a premise |
 | `READ-WF-READER` | a reader with the independence `fresh` saw only `text`, `words` and `syntax` |
 | `READ-COVER` | two units share words only if one of them is inside the other |
 | `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
 | `OBL-ORDER` | each word of an order of scope, and of each alternative of it, is the first word of a scope-bearing item of the obligation |
 | `OBL-SENSE` | each sense that an answer to a `TERM` names, and each sense of an alternative of it, is a sense that the lexicon gives to the term of the obligation |
 
-The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the four other checks.
+The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the four other checks. `READ-WF-ATTACK` has the rules of ASPIC+ for an attack on a premise: an attack on a premise with an argument is an attack on the step of the argument, so the reader gives it as an attack on that step.
 
 A reading with no error is accepted. The response then has:
 
@@ -813,6 +861,9 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 | `READ-BACKGROUND` | note | no fault: the background terms of the profile that the text needs. Without such a term in the profile, the checks give a finding more | the document as a whole |
 | `ARG-SHAPE` | warn | the form of a step is not correct: a premise has no slot of the scheme of the step, a premise has a slot that the scheme does not have, or the step has more than six premises | the unit that draws the conclusion of the step |
 | `ARG-SLOT-OPEN` | warn | a step of the author has a scheme, and no premise fills a slot that the scheme needs: the argument needs a premise that the text does not state | the unit that draws the conclusion of the step |
+| `ARG-CQ` | warn | the reader raises a critical question of the scheme of a step of the author, and the text leaves it open | the unit that draws the conclusion of the step |
+| `ARG-THIN` | warn | a step of the author has thin support: it goes from one example or from two examples to a general claim, or the text only promises to show one of its premises | the unit that draws the conclusion of the step |
+| `ARG-BARE` | note | an argument of the author rests on the word of the author only: no premise under its last step has a source, an example or a definition, and none is an example, common knowledge or a supposition | the unit that draws the conclusion of the last step of the argument |
 
 - The checks of the references and of the pointers read the first answer to each obligation of the kinds `REF`, `PROM`, `BACK` and `QUEST`. A mention is before a word if it starts before the word in the order of the text: the word of a reference is a mention of its own chain, and this mention does not count. The specification also names a check `READ-REF-RIVAL` for a reference with a live rival. This build has no finding with this id: an answer with a live alternative has the finding `DIFF-REF` of tier T2, at the same word and for the same reader, and one fact has one finding.
 - The checks of the claims read the commitments of the author at the end of the text (`reader_state` shows them). A claim is a proposition that a unit of the author with the force `assert` expresses in no supposition. It has no ground if each commitment of the author to it rests on the word of the author or on a supposition: a definition, an argument, a source, an example and what people in general hold are grounds. The thesis is the thesis of the map, and each proposition of the thesis unit of the gist. A reading with no gist and no map says nothing about the thesis, and it has no finding of `READ-THESIS-NONE`.
@@ -821,6 +872,9 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 - The checks of the dialectic read the state of the reader at the end of the text: the objections with no reply, and the commitments of the author. A commitment under a supposition is no commitment outright, so to suppose a proposition and then to deny it is no clash. The author denies a proposition with a unit of the force `deny`, and with a reported view that the author rejects (`endorse: no`). The specification gives `READ-ATTR-UNCLEAR` a second case, an extent that readers contest: this case is the finding `DIFF-ATTR` of tier T2.
 - The background probe (`Baroco/State/Probe.lean`) takes one background term out of the profile, runs the checks again, and looks for a finding that was not there. It does this for each background term that the document uses. The finding lists the terms that the text needs, in the order of their first uses: an author reads it to see what the text asks of its reader, and the owner reads it to write the background list of a profile. `mcp/tests/test_acceptance_coherence.py` holds the condition of milestone M4 for the probe: it lists the technical terms of a fixture exactly.
 - The checks of the schemes read the steps with a scheme (`Baroco/State/Schemes.lean`). `ARG-SLOT-OPEN` is for the steps of the author: a step whose conclusion only a unit of another holder expresses is a position of an opponent, and an open slot of it is no fault of the text. A step with no scheme has no check of its slots.
+- The checks of the support of the steps (`Baroco/State/Labels.lean`) read the steps of the author with a premise that the text presents as defeasible. A step that the text presents as necessary is as good as its premises: the checks of the claims read its premises, and the logic reads its form. A leaf under a step is a proposition that the step rests on and that no step argues for. A leaf is the word of the author if only the author holds it, each time on the ground `bare`, or if no unit expresses it; a supposition, a view of another holder and a leaf that a unit gives as an example (the force `exemplify`) are no word of the author. `ARG-BARE` is for the last step of an argument: a step whose conclusion is no premise of another step that rests on this word only. `ARG-THIN` reads the premises with the slot `case` of a step with the scheme `example`, and the premises that only units with the force `promise` express. The source of the port also takes a step on the word of the author as a step with thin support: here such a step has the note `ARG-BARE` and no second finding.
+- The labels of the steps (`Baroco/Arg/Attack.lean`, `Baroco/Arg/Label.lean`) are the grounded labelling of Dung (1995) in the form of Caminada (2006), a port from StoryLangLib after ASPIC+. A step is `in` if each step that attacks it is `out`, and if each of its premises that the map argues for has an argument that is `in`. It is `out` if a step that attacks it is `in`, or if each argument for one of its premises is `out`. Each other step is `undecided`: two steps that attack each other, and the steps of a circle. The source builds a step on the first step that concludes one of its premises; here a premise with two arguments stands while one of them stands. The first labelling has the attacks of the map. The second one has an attacker with no attacker for each critical question that the reader raises. The labels are in the response and are no findings.
+- A step is strict if the text presents it as necessary and it has a certificate of its validity: an attack that rebuts or undercuts has no effect on such a step, and a step that the logic refutes is `out` from the start (the specification, section 11.2). The certificates come with tier T4. In this build no step has one, so each step is defeasible for the attacks.
 - The checks of the terms read the answers to the obligations of the kind `TERM`. The first two checks read the first use of each term that has an answer. A term is defined at a use if the state of the reader at the words of the use has the term: a unit that defines a term in the sentence of its first use is in time.
 - A definition uses a term if the words of its unit have the term. The term that the unit defines does not count, and a term with no definition in the text does not count.
 - The definition of a unit is its gloss: the glosses of the propositions that the unit expresses, or its words if it expresses no proposition of the map. Two units can define one term only if the lexicon gives senses to the term: each use of such a term has an obligation.
@@ -828,7 +882,7 @@ Tier T3 checks the coherence of a text for a reader with a profile. `check` runs
 - A finding rests on the reading. It rests on a syntax annotation too if the check read what only the annotation gives: an obligation that the document with no annotation does not raise, or the lemmas of the words of a definition.
 - A finding has its repairs from one table (`Baroco/State/Repairs.lean`): each finding of a check has the same repairs. The record of a finding has them, an item of the report ends with them, and the text of `check` gives the repairs of each check that has a listed finding, after the lines of the findings. A finding also has an id of the findings log, and the flag for the independence of its readers: two fresh readers whose readings give one finding at the same words corroborate each other. The profile is not in the key of a finding, so a decision about a finding stays when the profile changes.
 
-The response has the fields `reader`, `profile`, `tiers`, `checks` (the checks of the tiers, so that a response with no finding says what it covers), `scope` (the paragraphs that the reading reads), `blocked`, the first 30 findings in `findings`, their number in `findings_total`, and the new records of the findings log in `append`.
+The response has the fields `reader`, `profile`, `tiers`, `checks` (the checks of the tiers, so that a response with no finding says what it covers), `scope` (the paragraphs that the reading reads), `blocked`, `steps` (each step of the map with its label under the attacks of the map in `label`, and its label with the critical questions of the reader in `with_questions`), the first 30 findings in `findings`, their number in `findings_total`, and the new records of the findings log in `append`.
 
 ```
 Checks of tier T3 on the reading of b1, for the profile sceptic.
@@ -843,7 +897,13 @@ Repairs:
 - READ-TERM-CIRC: Define one of the terms with words that the reader knows before the definition.
 ```
 
-Each check has two golden cases with a finding at least, and two with none (`mcp/tests/test_coherence_fixtures.py`).
+The text of a response for a reading with a map has a line for the labels of the steps, which names each step that is not `in`:
+
+```
+Steps: 3. Under the attacks of the map: s1 out; each other step is in. With the critical questions that the reader raises: o1 out; each other step is in.
+```
+
+Each check has two golden cases with a finding at least, and two with none (`mcp/tests/test_coherence_fixtures.py`). Four golden cases read each line of the tables of the schemes: a step with a premise for each slot, and a step with no premise that raises each critical question, for each scheme.
 
 A reading with a fault of its form has no part in the tier (`bad-reading`).
 

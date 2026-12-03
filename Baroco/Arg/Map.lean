@@ -17,7 +17,8 @@ and 11.1). It says what the text argues, in the words of the reader:
   kind `CONN` that the reader answers with an inference. A step that the text
   does not signal has no marker. A step is in a context, as a unit is. A step
   can have a scheme, and then each premise fills a slot of the scheme
-  (`Baroco/Arg/Scheme.lean`);
+  (`Baroco/Arg/Scheme.lean`). The reader can raise critical questions of
+  the scheme: the questions that the text leaves open;
 * an attack says that one step attacks another one, in one of the three ways
   of ASPIC+: it rebuts the conclusion, it undercuts the inference, or it
   undermines a premise. An attack that undermines names the premise;
@@ -96,7 +97,17 @@ structure Step where
   scheme : Option Scheme := none
   /-- The slot of the scheme that each premise fills: the id of the premise, and the slot. -/
   slots : List (String × Slot) := []
+  /-- The critical questions of the scheme that the reader raises: the text leaves them
+  open, and the answer matters to the conclusion. Each is the number of a question in the
+  list of the scheme, and the first question has the number 1. -/
+  raised : List Nat := []
   deriving DecidableEq, Repr
+
+/-- The critical question with the number `number` of the scheme of a step, with the way of
+the attack that it brings. The first question has the number 1. A step with no scheme has no
+question. -/
+def Step.question? (step : Step) (number : Nat) : Option (String × How) :=
+  if number == 0 then none else step.scheme.bind fun scheme => scheme.questions[number - 1]?
 
 /-- An attack of a map: one step attacks another step. -/
 structure Attack where
@@ -144,6 +155,29 @@ def step? (map : ArgMap) (id : String) : Option Step := map.steps.find? (·.id =
 /-- The steps that have the obligation with the key `key` as their marker. -/
 def markedBy (map : ArgMap) (key : Key) : List Step :=
   map.steps.filter (·.marker == some key)
+
+/-- The steps that argue for a proposition: the steps with a premise that conclude it. A
+step with no premise is a position of a holder, and no argument. -/
+def arguing (map : ArgMap) (prop : String) : List Step :=
+  map.steps.filter fun step => step.concl == prop && !step.prems.isEmpty
+
+/-- The propositions under the propositions `todo`, with those of `seen`: each of them, and
+the premises of each step that argues for one of them. Each round takes one proposition, and
+a step gives its premises one time, so the search ends before `fuel` does if `fuel` is not
+smaller than the number of the propositions of `todo` and of the premises of the steps. -/
+private def below (map : ArgMap) : Nat → List String → List String → List String
+  | 0, _, seen => seen
+  | _ + 1, [], seen => seen
+  | fuel + 1, prop :: rest, seen =>
+    if seen.contains prop then below map fuel rest seen
+    else below map fuel ((map.arguing prop).flatMap (·.prems) ++ rest) (prop :: seen)
+
+/-- The leaves under a step: the propositions that the step rests on and that no step argues
+for. A leaf is a premise of the step, or a premise of a step that argues for a proposition
+that the step rests on. -/
+def leaves (map : ArgMap) (step : Step) : List String :=
+  let fuel := step.prems.length + (map.steps.map (·.prems.length)).sum
+  (below map fuel step.prems []).reverse.filter fun prop => (map.arguing prop).isEmpty
 
 end ArgMap
 

@@ -12,12 +12,17 @@ sure that each name names something (the specification, section 7.4):
   chains that the reading has. A unit, a step, an attack and the thesis name
   propositions and steps that the map has. The marker of a step names an
   obligation that the reading answers with an inference: this is one
-  direction of the two-way grounding of the specification, section 8.3;
+  direction of the two-way grounding of the specification, section 8.3. A
+  slot of a step is the slot of one of its premises, and a critical question
+  that a step raises is a question of its scheme;
 * `READ-WF-SPAN`: the words of a chain, of a unit and of an answer are words
   of a paragraph of the document;
 * `READ-WF-CTX`: the context of a unit is the root, or a supposition that
   starts before the unit, so the contexts are a tree. The context of a step
   is the root or a supposition;
+* `READ-WF-ATTACK`: an attack has the form of its way, after ASPIC+. An
+  attack that undermines names the premise that it denies: a premise of its
+  target that no step argues for. No other attack names a premise;
 * `READ-WF-READER`: a reader with the independence `fresh` saw only what a
   blind packet holds.
 
@@ -138,6 +143,77 @@ private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Lis
       [("thesis", .text id)] propRepair
   ofUnits ++ ofSteps ++ ofAttacks ++ ofThesis
 
+/-- The findings of `READ-WF-RESOLVE` for the critical questions that the steps raise: a
+step with a question and with no scheme, and a number that is no number of a question of the
+scheme. -/
+private def questionFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
+  reading.map.steps.flatMap fun step =>
+    let place := stepPlace sizes step
+    match step.scheme with
+    | none =>
+      if step.raised.isEmpty then [] else
+        [fault reading "READ-WF-RESOLVE" place
+          (s!"The step \"{step.id}\" raises a critical question, and it has no scheme: the " ++
+           "critical questions are those of the scheme of a step.")
+          [("step", .text step.id)]
+          "Give the scheme of the step, or remove the field raised of the step."]
+    | some scheme =>
+      let count := scheme.questions.length
+      let has := if count == 0 then "no critical question" else counted count "critical question"
+      (step.raised.eraseDups.filter (· > count)).map fun number =>
+        fault reading "READ-WF-RESOLVE" place
+          (s!"The step \"{step.id}\" raises the critical question {number}, and the scheme " ++
+           s!"\"{scheme.name}\" has {has}.")
+          [("step", .text step.id), ("question", .count number)]
+          "Give the number of a critical question of the scheme of the step."
+
+/-- The findings of `READ-WF-ATTACK`: an attack that undermines and names no premise, or a
+premise that its target does not have, or a premise that a step argues for; and an attack
+that names a premise and does not undermine. An attack on a premise with an argument is an
+attack on the step of the argument. A target or a premise that the map does not have is a
+finding of `READ-WF-RESOLVE`, and no finding of this check. -/
+private def attackFindings (reading : Reading) : List Finding :=
+  let map := reading.map
+  map.attacks.flatMap fun attack =>
+    let wrong (message : String) (evidence : List (String × Datum)) (repair : String) :=
+      [fault reading "READ-WF-ATTACK" none message (("attack", .text attack.id) :: evidence)
+        repair]
+    match attack.on, attack.how == .undermine with
+    | none, false => []
+    | none, true =>
+      wrong
+        (s!"The attack \"{attack.id}\" has the way \"{attack.how.name}\", and it names no " ++
+         "premise: an attack that undermines denies a premise of its target.")
+        [] "Give the premise in the field on of the attack, or give the attack another way."
+    | some id, false =>
+      wrong
+        (s!"The attack \"{attack.id}\" has the way \"{attack.how.name}\", and it names the " ++
+         s!"premise \"{id}\": only an attack that undermines names a premise.")
+        [("id", .text id)]
+        ("Remove the field on of the attack, or give the attack the way " ++
+         s!"{Arg.How.undermine.name}.")
+    | some id, true =>
+      match map.step? attack.tgt with
+      | none => []
+      | some target =>
+        if (map.prop? id).isNone then []
+        else if !target.prems.contains id then
+          wrong
+            (s!"The attack \"{attack.id}\" denies the premise \"{id}\" of the step " ++
+             s!"\"{target.id}\", and the step has no such premise.")
+            [("id", .text id)]
+            "Name a premise of the step that the attack is on, or correct the step."
+        else match (map.arguing id).head? with
+          | none => []
+          | some arguer =>
+            wrong
+              (s!"The attack \"{attack.id}\" denies the premise \"{id}\" of the step " ++
+               s!"\"{target.id}\", and the step \"{arguer.id}\" argues for this premise: an " ++
+               "attack on a premise with an argument is an attack on the step of the argument.")
+              [("id", .text id), ("step", .text arguer.id)]
+              (s!"Give the attack the target {arguer.id}, with the way {Arg.How.rebut.name} " ++
+               "and with no field on.")
+
 /-- The findings of `READ-WF-RESOLVE`: a context, an answer or the gist that names a unit or
 a chain that the reading does not have, and the names of the map that name nothing. -/
 private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
@@ -170,7 +246,7 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) :
             (s!"The gist names the unit \"{id}\", and the reading has no such unit.")
             [("gist", .text id)] unitRepair
     | none => []
-  ofUnits ++ ofAnswers ++ ofGist ++ mapFindings sizes reading
+  ofUnits ++ ofAnswers ++ ofGist ++ mapFindings sizes reading ++ questionFindings sizes reading
 
 /-! ## Spans -/
 
@@ -253,7 +329,7 @@ private def readerFindings (reading : Reading) : List Finding :=
 def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
-    ctxFindings blocks sizes reading ++ readerFindings reading
+    ctxFindings blocks sizes reading ++ attackFindings reading ++ readerFindings reading
 
 /-- The readings that are well-formed. Only such a reading takes part in a comparison, only
 its live alternatives are findings, and a style rule reads only such a reading. -/

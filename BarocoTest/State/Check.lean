@@ -51,7 +51,8 @@ def places (result : Coherence) : List (String × Option ParaId) :=
    "READ-PROM-UNPAID", "READ-BACK-MISSING", "READ-QUEST-OPEN", "READ-CLAIM-BARE",
    "READ-THESIS-NONE", "READ-ORPHAN", "READ-INFER-UNMARKED", "READ-MARK-NOINFER",
    "READ-PREM-LATE", "READ-SUPP-OPEN", "READ-SUPP-LEAK", "READ-OBJ-OPEN", "READ-ATTR-UNCLEAR",
-   "READ-COMMIT-CLASH", "READ-BACKGROUND", "ARG-SHAPE", "ARG-SLOT-OPEN"]
+   "READ-COMMIT-CLASH", "READ-BACKGROUND", "ARG-SHAPE", "ARG-SLOT-OPEN", "ARG-CQ", "ARG-THIN",
+   "ARG-BARE"]
 
 /-! ## A paragraph with an open obligation -/
 
@@ -74,6 +75,32 @@ def places (result : Coherence) : List (String × Option ParaId) :=
 #guard blockedParas doc (asked doc) { reading true with units := [], answers := [] } = []
 #guard blockedParas doc (asked doc) { reading false with units := [unit "u2" 0 4 2] } =
   [(⟨1⟩, 1), (⟨2⟩, 1)]
+
+/-! ## The labels of the steps -/
+
+/-- The reading with a map: a step from an example to a general claim, with a question of
+the reader, and a position that attacks it. -/
+def argued : Reading :=
+  { reading true with
+    map := { props := ["E", "C", "N"].map fun id => { id, gloss := id }
+             steps := [{ id := "s1", prems := ["E"], concl := "C", mode := .defeasible
+                         marker := none, ctx := .root, scheme := some .example
+                         slots := [("E", .case)], raised := [3] },
+                       { id := "s2", prems := [], concl := "N", mode := .defeasible
+                         marker := none, ctx := .root }]
+             attacks := [{ id := "a1", src := "s2", tgt := "s1", how := .rebut }] } }
+
+-- The result has the label of each step under the attacks of the map, and its label with
+-- the critical questions that the reader raises. A reading with no map has no step.
+#guard (known [reading true]).map (·.steps) = [[]]
+#guard (known [argued]).map (·.steps) =
+  [[("s1", .out, .out), ("s2", .accepted, .accepted)]]
+#guard (known [{ argued with map := { argued.map with attacks := [] } }]).map (·.steps) =
+  [[("s1", .accepted, .out), ("s2", .accepted, .accepted)]]
+-- The checks of the support of the steps are checks of the tier.
+#guard ((known [{ argued with map := { argued.map with attacks := [] } }]).map places).map
+    (·.filter (·.1.startsWith "ARG-")) =
+  [[("ARG-CQ", none), ("ARG-THIN", none), ("ARG-BARE", none)]]
 
 /-! ## The readings of a version -/
 

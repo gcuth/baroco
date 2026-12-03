@@ -296,7 +296,7 @@ def after(
     """
     ended = closed(subject, obligations, unit)
     replied = replied_to(subject, unit)
-    stated = [*state["objections"], *objections_of(subject, unit)]
+    stated = joined(state["objections"], reading.unique(objections_of(subject, unit)))
     return {
         "defined": joined(state["defined"], defined_by(subject, obligations, unit)),
         "chains": joined(state["chains"], introduced_by(subject, unit)),
@@ -527,6 +527,18 @@ REPAIRS: dict[str, tuple[str, ...]] = {
     "ARG-SLOT-OPEN": (
         "State the premise that the scheme needs.",
         "If the text states the premise, give it to the step with its slot.",
+    ),
+    "ARG-CQ": (
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports.",
+    ),
+    "ARG-THIN": (
+        "Give more examples, or limit the general claim to the examples that the text gives.",
+        "Show a premise that the text promises to show before the step that uses it.",
+    ),
+    "ARG-BARE": (
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given.",
     ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
@@ -1262,8 +1274,7 @@ def scheme_faults(walk: Walk) -> list[reading.Fault]:
     for step in steps:
         name: str | None = step.get("scheme")
         slots: dict[str, str] = step.get("slots") or {}
-        marker = step["marker"]
-        own = [walk.by_syntax[marker]] if marker in walk.by_syntax else []
+        own = marker_readers(walk, step)
         faults: list[str] = []
         for prop in reading.unique(step["prems"]) if name else []:
             if prop not in slots:
@@ -1300,6 +1311,200 @@ def scheme_faults(walk: Walk) -> list[reading.Fault]:
     return [*shape, *slot]
 
 
+def marker_readers(walk: Walk, step: Json) -> list[str]:
+    """Return the reader of the syntax annotation that the marker of a step rests on, if any."""
+    marker = step["marker"]
+    return [walk.by_syntax[marker]] if marker in walk.by_syntax else []
+
+
+def arguers(subject: Json, prop: str) -> list[Json]:
+    """Return the steps that argue for a proposition: the steps with a premise that conclude it."""
+    steps: list[Json] = reading.map_of(subject)["steps"]
+    return [step for step in steps if step["concl"] == prop and step["prems"]]
+
+
+def raised_by(step: Json) -> list[int]:
+    """Return the critical questions that a reader raises about a step, each one time.
+
+    A number that is no number of a question of the scheme of the step names
+    nothing.
+    """
+    count = len(reading.QUESTIONS[step["scheme"]]) if "scheme" in step else 0
+    return [number for number in reading.unique(step.get("raised", [])) if 1 <= number <= count]
+
+
+def labels_of(subject: Json, *, questions: bool) -> dict[str, str]:
+    """Return the label of each step of the map of a reading, in the order of the steps.
+
+    The labelling is the grounded one. A step is `in` if each step that
+    attacks it is `out`, and if each of its premises that the map argues for
+    has an argument that is `in`. A step is `out` if a step that attacks it is
+    `in`, or if each argument for one of its premises is `out`. Each other
+    step is `undecided`. With `questions`, a critical question that the
+    reader raises is an attacker with no attacker: its step is `out`.
+    """
+    own = reading.map_of(subject)
+    steps: list[Json] = own["steps"]
+    names = [step["id"] for step in steps]
+    attackers = {
+        name: [
+            item["src"] for item in own["attacks"] if item["tgt"] == name and item["src"] in names
+        ]
+        for name in names
+    }
+    asked = {step["id"] for step in steps if questions and raised_by(step)}
+    needed = {
+        step["id"]: [
+            [found["id"] for found in arguers(subject, prop)]
+            for prop in reading.unique(step["prems"])
+            if arguers(subject, prop)
+        ]
+        for step in steps
+    }
+    labels = dict.fromkeys(names, "undecided")
+    changed = True
+    while changed:
+        changed = False
+        for name in names:
+            if labels[name] != "undecided":
+                continue
+            against = [labels[other] for other in attackers[name]]
+            support = [[labels[other] for other in group] for group in needed[name]]
+            stands = name not in asked and all(label == "out" for label in against)
+            if stands and all("in" in group for group in support):
+                labels[name] = "in"
+            elif (
+                name in asked or "in" in against or any(set(group) == {"out"} for group in support)
+            ):
+                labels[name] = "out"
+            changed = changed or labels[name] != "undecided"
+    return labels
+
+
+def leaves_of(subject: Json, step: Json) -> set[str]:
+    """Return the leaves under a step.
+
+    A leaf is a proposition that the step rests on and that no step argues
+    for: a premise of the step, or a premise of a step that argues for a
+    proposition that the step rests on.
+    """
+    seen: set[str] = set()
+
+    def visit(props: Sequence[str]) -> None:
+        for prop in props:
+            if prop not in seen:
+                seen.add(prop)
+                for found in arguers(subject, prop):
+                    visit(found["prems"])
+
+    visit(step["prems"])
+    return {prop for prop in seen if not arguers(subject, prop)}
+
+
+def is_weighed(walk: Walk, step: Json) -> bool:
+    """Say whether the checks of the support read a step.
+
+    They read a step of the author with a premise that the text presents as
+    defeasible.
+    """
+    return step["mode"] == "defeasible" and bool(step["prems"]) and not is_opposed(walk, step)
+
+
+def question_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of `ARG-CQ`: a critical question about a step of the author."""
+    found: list[reading.Fault] = []
+    for step in reading.map_of(walk.subject)["steps"]:
+        if is_opposed(walk, step):
+            continue
+        for number in raised_by(step):
+            question, _ = reading.QUESTIONS[step["scheme"]][number - 1]
+            message = (
+                f"The reader raises a critical question about the step {step['id']}, which has "
+                f"the scheme {step['scheme']}, and the text does not answer it: {question}"
+            )
+            evidence = {"step": step["id"], "question": number}
+            readers = marker_readers(walk, step)
+            place = step_place(walk, step)
+            found.append(fault("ARG-CQ", "warn", place, message, evidence, annotators=readers))
+    return found
+
+
+def thin_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of `ARG-THIN`: a step with thin support.
+
+    The step goes from one example or from two examples to a general claim,
+    or the text only promises to show one of its premises: no step argues for
+    the premise, and each unit that expresses it is a promise.
+    """
+    found: list[reading.Fault] = []
+    for step in reading.map_of(walk.subject)["steps"]:
+        if not is_weighed(walk, step):
+            continue
+        prems: list[str] = reading.unique(step["prems"])
+        slots: dict[str, str] = step.get("slots") or {}
+        cases = sum(1 for prop in prems if slots.get(prop) == "case")
+        reasons: list[str] = []
+        if step.get("scheme") == "example" and cases in {1, 2}:
+            examples = "1 example" if cases == 1 else f"{cases} examples"
+            reasons.append(f"it goes from {examples} to a general claim")
+        for prop in prems:
+            forces = {unit["force"] for unit in stating(walk, prop)}
+            if forces == {"promise"} and not arguers(walk.subject, prop):
+                reasons.append(f"the text only promises to show its premise {prop}")
+        if reasons:
+            message = f"The step {step['id']} has thin support: {'; '.join(reasons)}."
+            readers = marker_readers(walk, step)
+            place = step_place(walk, step)
+            found.append(
+                fault("ARG-THIN", "warn", place, message, {"step": step["id"]}, annotators=readers)
+            )
+    return found
+
+
+def word_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of `ARG-BARE`: an argument on the word of the author only.
+
+    A leaf is the word of the author if only the author holds it, each time
+    on the ground `bare`, and no unit gives it as an example; a leaf that no
+    unit expresses is such a leaf too. A step rests on this word only if each
+    leaf under it is such a leaf.
+    The finding is for the last step of an argument: a step whose conclusion
+    is no premise of another such step.
+    """
+    last: Json = walk.steps[-1][1] if walk.steps else empty()
+
+    def is_word(prop: str) -> bool:
+        if any(unit["force"] == "exemplify" for unit in stating(walk, prop)):
+            return False
+        return all(
+            commit["holder"] == "author" and commit["ground"] == "bare"
+            for commit in last["commits"]
+            if commit["polarity"] and commit["prop"] == prop
+        )
+
+    bare = [
+        step
+        for step in reading.map_of(walk.subject)["steps"]
+        if is_weighed(walk, step) and all(is_word(prop) for prop in leaves_of(walk.subject, step))
+    ]
+    used = {prop for step in bare for prop in step["prems"]}
+    found: list[reading.Fault] = []
+    for step in bare:
+        if step["concl"] in used:
+            continue
+        message = (
+            f"The step {step['id']} rests on the word of the author only: no premise under it "
+            "has a source, an example or a definition, and none is an example, common knowledge "
+            "or a supposition."
+        )
+        readers = marker_readers(walk, step)
+        place = step_place(walk, step)
+        found.append(
+            fault("ARG-BARE", "note", place, message, {"step": step["id"]}, annotators=readers)
+        )
+    return found
+
+
 def text_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of the checks that give a fault of the text."""
     return [
@@ -1313,6 +1518,9 @@ def text_faults(walk: Walk) -> list[reading.Fault]:
         *supposition_faults(walk),
         *dialectic_faults(walk),
         *scheme_faults(walk),
+        *question_faults(walk),
+        *thin_faults(walk),
+        *word_faults(walk),
     ]
 
 

@@ -1,0 +1,103 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "e0ed01bcd28e0da9",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "So",
+      "message": "The step \"s1\" raises the critical question 7, and the scheme \"expert\" has 6 critical questions.",
+      "evidence": {
+        "step": "s1",
+        "question": 7
+      },
+      "repairs": [
+        "Give the number of a critical question of the scheme of the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "22c2befcac2b1783",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "quote": "So",
+      "message": "The step \"s1\" raises the critical question 9, and the scheme \"expert\" has 6 critical questions.",
+      "evidence": {
+        "step": "s1",
+        "question": 9
+      },
+      "repairs": [
+        "Give the number of a critical question of the scheme of the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3bbdca76787d1623",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        30,
+        31
+      ],
+      "quote": "So",
+      "message": "The step \"s2\" raises a critical question, and it has no scheme: the critical questions are those of the scheme of a step.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give the scheme of the step, or remove the field raised of the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "744e3dd131bbf3b2",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The step \"s3\" raises the critical question 1, and the scheme \"deduction\" has no critical question.",
+      "evidence": {
+        "step": "s3",
+        "question": 1
+      },
+      "repairs": [
+        "Give the number of a critical question of the scheme of the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 4,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 4 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [12, 13) \"So\": The step \"s1\" raises the critical question 7, and the scheme \"expert\" has 6 critical questions.\nREAD-WF-RESOLVE error p01 [12, 13) \"So\": The step \"s1\" raises the critical question 9, and the scheme \"expert\" has 6 critical questions.\nREAD-WF-RESOLVE error p01 [30, 31) \"So\": The step \"s2\" raises a critical question, and it has no scheme: the critical questions are those of the scheme of a step.\nREAD-WF-RESOLVE error: The step \"s3\" raises the critical question 1, and the scheme \"deduction\" has no critical question."
+}

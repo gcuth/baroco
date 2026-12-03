@@ -27,7 +27,10 @@
     "READ-COMMIT-CLASH",
     "READ-BACKGROUND",
     "ARG-SHAPE",
-    "ARG-SLOT-OPEN"
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
   ],
   "scope": [
     "p01",
@@ -37,6 +40,28 @@
     {
       "para": "p02",
       "open": 2
+    }
+  ],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "undecided",
+      "with_questions": "undecided"
+    },
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s4",
+      "label": "undecided",
+      "with_questions": "undecided"
     }
   ],
   "findings": [
@@ -98,5 +123,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p02 (2 open obligations). Give each answer with reading_put, and call check again.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 1 finding.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p02 (2 open obligations). Give each answer with reading_put, and call check again.\nSteps: 4. Under the attacks of the map: o1 undecided, s4 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 1 finding.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later."
 }

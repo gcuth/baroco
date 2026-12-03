@@ -1,0 +1,86 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "927672939a218c89",
+      "check": "READ-WF-ATTACK",
+      "severity": "error",
+      "message": "The attack \"a1\" has the way \"undermine\", and it names no premise: an attack that undermines denies a premise of its target.",
+      "evidence": {
+        "attack": "a1"
+      },
+      "repairs": [
+        "Give the premise in the field on of the attack, or give the attack another way."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ea6593f2eeb35045",
+      "check": "READ-WF-ATTACK",
+      "severity": "error",
+      "message": "The attack \"a2\" has the way \"rebut\", and it names the premise \"E\": only an attack that undermines names a premise.",
+      "evidence": {
+        "attack": "a2",
+        "id": "E"
+      },
+      "repairs": [
+        "Remove the field on of the attack, or give the attack the way undermine."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5fef12e88e80e5a2",
+      "check": "READ-WF-ATTACK",
+      "severity": "error",
+      "message": "The attack \"a3\" denies the premise \"K\" of the step \"s1\", and the step has no such premise.",
+      "evidence": {
+        "attack": "a3",
+        "id": "K"
+      },
+      "repairs": [
+        "Name a premise of the step that the attack is on, or correct the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b2e13ad9496ddc5b",
+      "check": "READ-WF-ATTACK",
+      "severity": "error",
+      "message": "The attack \"a4\" denies the premise \"C\" of the step \"s3\", and the step \"s1\" argues for this premise: an attack on a premise with an argument is an attack on the step of the argument.",
+      "evidence": {
+        "attack": "a4",
+        "id": "C",
+        "step": "s1"
+      },
+      "repairs": [
+        "Give the attack the target s1, with the way rebut and with no field on."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 4,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 4 errors. Correct the sections and send them again.\nREAD-WF-ATTACK error: The attack \"a1\" has the way \"undermine\", and it names no premise: an attack that undermines denies a premise of its target.\nREAD-WF-ATTACK error: The attack \"a2\" has the way \"rebut\", and it names the premise \"E\": only an attack that undermines names a premise.\nREAD-WF-ATTACK error: The attack \"a3\" denies the premise \"K\" of the step \"s1\", and the step has no such premise.\nREAD-WF-ATTACK error: The attack \"a4\" denies the premise \"C\" of the step \"s3\", and the step \"s1\" argues for this premise: an attack on a premise with an argument is an attack on the step of the argument."
+}

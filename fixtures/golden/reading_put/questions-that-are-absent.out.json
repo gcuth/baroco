@@ -1,0 +1,292 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "89cc72c46e6028bb84bd4f47161445be9c3f775b4bf1f85023a57430599e4462",
+      "p02": "2ac3f4c41dcad5f6e20c653a9c6163022d31100544c4ce8056fca954f2b84537"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          4
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "E"
+        ]
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          5,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "S"
+        ]
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          13,
+          16
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "C"
+        ]
+      },
+      {
+        "id": "u4",
+        "para": "p01",
+        "span": [
+          17,
+          21
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "K"
+        ]
+      },
+      {
+        "id": "u5",
+        "para": "p01",
+        "span": [
+          23,
+          29
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "L"
+        ]
+      },
+      {
+        "id": "u6",
+        "para": "p01",
+        "span": [
+          31,
+          35
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "M"
+        ]
+      },
+      {
+        "id": "u7",
+        "para": "p02",
+        "span": [
+          0,
+          7
+        ],
+        "force": "report",
+        "holder": "critics",
+        "ctx": "root",
+        "endorse": "no",
+        "props": [
+          "T"
+        ]
+      },
+      {
+        "id": "u8",
+        "para": "p02",
+        "span": [
+          9,
+          13
+        ],
+        "force": "assert",
+        "holder": "critics",
+        "ctx": "root",
+        "props": [
+          "N"
+        ]
+      }
+    ],
+    "answers": {
+      "O:p01:CONN:12": {
+        "type": "inference",
+        "from": [
+          "u1",
+          "u2"
+        ],
+        "to": "u3",
+        "mode": "defeasible"
+      },
+      "O:p01:CONN:30": {
+        "type": "inference",
+        "from": [
+          "u4",
+          "u5"
+        ],
+        "to": "u6",
+        "mode": "defeasible"
+      },
+      "O:p02:QUANT:5": {
+        "force": "all",
+        "domain": "names"
+      },
+      "O:p02:CONN:8": {
+        "type": "inference",
+        "from": [
+          "u7"
+        ],
+        "to": "u8",
+        "mode": "defeasible"
+      }
+    },
+    "map": {
+      "props": {
+        "C": {
+          "gloss": "Names are rigid.",
+          "kind": "claim"
+        },
+        "E": {
+          "gloss": "Kripke is a logician.",
+          "kind": "claim"
+        },
+        "K": {
+          "gloss": "A clock follows rules.",
+          "kind": "claim"
+        },
+        "L": {
+          "gloss": "A mind is like a clock.",
+          "kind": "claim"
+        },
+        "M": {
+          "gloss": "A mind follows rules.",
+          "kind": "claim"
+        },
+        "N": {
+          "gloss": "Names are not rigid.",
+          "kind": "claim"
+        },
+        "S": {
+          "gloss": "Kripke says that names are rigid.",
+          "kind": "claim"
+        },
+        "T": {
+          "gloss": "Names are no terms.",
+          "kind": "claim"
+        }
+      },
+      "steps": [
+        {
+          "id": "o1",
+          "prems": [
+            "T"
+          ],
+          "concl": "N",
+          "mode": "defeasible",
+          "marker": "O:p02:CONN:8",
+          "ctx": "root",
+          "scheme": "sign",
+          "slots": {
+            "T": "sign"
+          }
+        },
+        {
+          "id": "s1",
+          "prems": [
+            "E",
+            "S"
+          ],
+          "concl": "C",
+          "mode": "defeasible",
+          "marker": "O:p01:CONN:12",
+          "ctx": "root",
+          "scheme": "expert",
+          "slots": {
+            "E": "expert",
+            "S": "said"
+          }
+        },
+        {
+          "id": "s2",
+          "prems": [
+            "K",
+            "L"
+          ],
+          "concl": "M",
+          "mode": "defeasible",
+          "marker": "O:p01:CONN:30",
+          "ctx": "root"
+        }
+      ],
+      "attacks": [],
+      "thesis": "C"
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 8,
+    "answers": 4,
+    "props": 8,
+    "steps": 3,
+    "attacks": 0,
+    "thesis": true,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 7,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CONN",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "QUANT",
+      "total": 1,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 8 units, 4 answers, a map with 8 propositions, 3 steps and 0 attacks.\nThe reading has units or answers for each paragraph.\nObligations: 11 (UNIT 7, CONN 3, QUANT 1). Open: 0.\nReading: 0 findings."
+}

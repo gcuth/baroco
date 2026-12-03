@@ -194,6 +194,12 @@ def mapped : Reading :=
               { unit "u3" 15 26 with props := ["P2"] }, { unit "u4" 28 33 with props := ["C2"] }]
     map }
 
+/-- The reading of the worked example with the attack `a1` of the first step on the second
+one, with the way `how` and the premise `on`. -/
+def attacked (how : Arg.How) (on : Option String) : Reading :=
+  { mapped with
+    map := { map with attacks := [{ id := "a1", src := "s1", tgt := "s2", how, on }] } }
+
 /-- A step of the tests that the text does not signal, with the fields `step`. -/
 def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
   { id, prems, concl, mode := .defeasible, marker := none, ctx := .root }
@@ -246,6 +252,28 @@ def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
     "The step \"s3\" gives a slot to the proposition \"P9\", which is no premise of the step.")]
 #guard found { mapped with map := { map with steps := map.steps ++
     [{ unmarked "s3" ["P1"] "P2" with scheme := some .example, slots := [("P1", .case)] }] } } = []
+-- A critical question that a step raises is a question of the scheme of the step: the
+-- scheme `expert` has six questions.
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with scheme := some .expert, raised := [1, 6] }] } } = []
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with scheme := some .expert, raised := [6, 7, 9, 7] }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" raises the critical question 7, and the scheme \"expert\" has 6 critical " ++
+    "questions."),
+   ("READ-WF-RESOLVE", none,
+    "The step \"s3\" raises the critical question 9, and the scheme \"expert\" has 6 critical " ++
+    "questions.")]
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with scheme := some .deduction, raised := [1] }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" raises the critical question 1, and the scheme \"deduction\" has no " ++
+    "critical question.")]
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with raised := [1, 2] }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" raises a critical question, and it has no scheme: the critical questions " ++
+    "are those of the scheme of a step.")]
 -- A step that the text does not signal has no marker, and two steps can have one marker.
 #guard found { mapped with map := { map with steps := map.steps ++
     [unmarked "s3" ["P1"] "P2",
@@ -265,6 +293,47 @@ def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
     map := { map with steps := map.steps ++ [{ unmarked "s3" ["P1"] "P2" with ctx := .within "u3" }] } } = []
 -- A map with no step and no unit that names it is a list of propositions: it is well-formed.
 #guard validate blocks { reader := reading.reader, map := { props := map.props, thesis := some "C2" } } = []
+
+/-! ## The form of an attack -/
+
+-- An attack that rebuts or undercuts names no premise, and an attack that undermines names
+-- a premise of its target that no step argues for: the second step has the premise `P2`.
+#guard found (attacked .rebut none) = [] && found (attacked .undercut none) = []
+#guard found (attacked .undermine (some "P2")) = []
+-- An attack that undermines and names no premise.
+#guard found (attacked .undermine none) =
+  [("READ-WF-ATTACK", none,
+    "The attack \"a1\" has the way \"undermine\", and it names no premise: an attack that " ++
+    "undermines denies a premise of its target.")]
+-- An attack that names a premise and does not undermine.
+#guard found (attacked .rebut (some "P2")) =
+  [("READ-WF-ATTACK", none,
+    "The attack \"a1\" has the way \"rebut\", and it names the premise \"P2\": only an attack " ++
+    "that undermines names a premise.")]
+-- A proposition that is no premise of the target.
+#guard found (attacked .undermine (some "P1")) =
+  [("READ-WF-ATTACK", none,
+    "The attack \"a1\" denies the premise \"P1\" of the step \"s2\", and the step has no such " ++
+    "premise.")]
+-- A premise that a step argues for: the first step concludes the premise `C1` of the second
+-- one. An attack on such a premise is an attack on the step of its argument.
+#guard found (attacked .undermine (some "C1")) =
+  [("READ-WF-ATTACK", none,
+    "The attack \"a1\" denies the premise \"C1\" of the step \"s2\", and the step \"s1\" " ++
+    "argues for this premise: an attack on a premise with an argument is an attack on the " ++
+    "step of the argument.")]
+#guard ((validate blocks (attacked .undermine (some "C1"))).map fun finding =>
+    (finding.evidence, finding.repairs)) =
+  [([("attack", .text "a1"), ("id", .text "C1"), ("step", .text "s1")],
+    ["Give the attack the target s1, with the way rebut and with no field on."])]
+-- A position with no premise is no argument for the premise.
+#guard found { attacked .undermine (some "P2") with
+    map := { (attacked .undermine (some "P2")).map with
+             steps := map.steps ++ [unmarked "s3" [] "P2"] } } = []
+-- A target or a premise that the map does not have is a fault of the names only.
+#guard (found { mapped with map := { map with
+    attacks := [{ id := "a1", src := "s1", tgt := "s2", how := .undermine, on := some "P8" }] } }).map
+    (·.1) = ["READ-WF-RESOLVE"]
 
 /-! ## The record of the reader -/
 

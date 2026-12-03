@@ -27,31 +27,51 @@
     "READ-COMMIT-CLASH",
     "READ-BACKGROUND",
     "ARG-SHAPE",
-    "ARG-SLOT-OPEN"
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
   ],
   "scope": [
     "p01",
     "p02"
   ],
   "blocked": [],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in"
+    }
+  ],
   "findings": [
     {
-      "key": "b0c226d4290ea69b",
-      "check": "ARG-SHAPE",
-      "severity": "warn",
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
       "para": "p01",
       "span": [
-        31,
-        35
+        13,
+        16
       ],
-      "quote": "a mind follows rules",
-      "message": "The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most.",
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
       "evidence": {
-        "step": "s2"
+        "step": "s1"
       },
       "repairs": [
-        "Give each premise of the step the slot that it fills in the scheme of the step.",
-        "Give a step with more than six premises as two steps or more."
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
       ],
       "readers": [
         "b1"
@@ -60,10 +80,33 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
-    }
-  ],
-  "findings_total": 1,
-  "append": [
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
     {
       "key": "b0c226d4290ea69b",
       "check": "ARG-SHAPE",
@@ -88,8 +131,89 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0003"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 1 finding.\nF-0001 ARG-SHAPE warn p01 [31, 35) \"a mind follows rules\": The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most. Readers: b1.\nRepairs:\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more."
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "b0c226d4290ea69b",
+      "check": "ARG-SHAPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give each premise of the step the slot that it fills in the scheme of the step.",
+        "Give a step with more than six premises as two steps or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 3 findings.\nF-0001 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0003 ARG-SHAPE warn p01 [31, 35) \"a mind follows rules\": The form of the step s2 is not correct: the step has 7 premises, and a step has 6 at most. Readers: b1.\nRepairs:\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more.\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
 }

@@ -1,0 +1,1261 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "analogy",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "cause",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "counterexample",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "perception",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "requirement",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "rule",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "sign",
+      "label": "in",
+      "with_questions": "out"
+    },
+    {
+      "id": "testimony",
+      "label": "in",
+      "with_questions": "out"
+    }
+  ],
+  "findings": [
+    {
+      "key": "8920218e36988894",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step analogy has the scheme analogy, and no premise fills the slots source, target and similarity: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "analogy",
+        "slots": [
+          "source",
+          "target",
+          "similarity"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "10e579cd266a2946",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step cause has the scheme cause, and no premise fills the slot cause: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "cause",
+        "slots": [
+          "cause"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "53fe44407be6eddf",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step counterexample has the scheme counterexample, and no premise fills the slots case and general: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "counterexample",
+        "slots": [
+          "case",
+          "general"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "1e861af47f1c61a8",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step perception has the scheme perception, and no premise fills the slot perceived: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "perception",
+        "slots": [
+          "perceived"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "5c0fb3adfd1b068b",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step requirement has the scheme requirement, and no premise fills the slots needs and provides: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "requirement",
+        "slots": [
+          "needs",
+          "provides"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "eb8b7d40a8a678ca",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step rule has the scheme rule, and no premise fills the slot condition: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "rule",
+        "slots": [
+          "condition"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "3c44a89c3c46e92d",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step sign has the scheme sign, and no premise fills the slot sign: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "sign",
+        "slots": [
+          "sign"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "94d61780faf8aa27",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step testimony has the scheme testimony, and no premise fills the slot said: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "testimony",
+        "slots": [
+          "said"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "08b7071155eb403b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Are the two cases alike in the respects that matter?",
+      "evidence": {
+        "step": "analogy",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "cdb0693233a211da",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there a relevant difference between the two cases?",
+      "evidence": {
+        "step": "analogy",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "0c97116a74030d65",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there another analogy with the opposite conclusion?",
+      "evidence": {
+        "step": "analogy",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "9d2f2d79d321311c",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: How strong is the causal link?",
+      "evidence": {
+        "step": "cause",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "64afc32bb2de3d98",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Is the evidence for the causal link good enough?",
+      "evidence": {
+        "step": "cause",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "9aafab5dfb7ffff9",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Can other factors interfere?",
+      "evidence": {
+        "step": "cause",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "846ae41722e49f01",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample real?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "7b916d910094113b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample in the scope of the general claim?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "04335c2f35cf69b3",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Can a small change of the general claim leave the counterexample out?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "437929df2f8e99ab",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Was the perceiver in a position to perceive it?",
+      "evidence": {
+        "step": "perception",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "e364166ac7120450",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Can the perception be a mistake?",
+      "evidence": {
+        "step": "perception",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "ebf1f5d5ead81015",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is the list of the needs complete?",
+      "evidence": {
+        "step": "requirement",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "009cc55c19cfba84",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is each thing that is provided shown?",
+      "evidence": {
+        "step": "requirement",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "2e34f26f65c54826",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Do others provide the same?",
+      "evidence": {
+        "step": "requirement",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "2d8f9e4beda1dc84",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Is the sign reliable for this conclusion?",
+      "evidence": {
+        "step": "sign",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "62d53046bfc7f70a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Does the sign have another cause?",
+      "evidence": {
+        "step": "sign",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0024"
+    },
+    {
+      "key": "bf6728a89538a6c8",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Was the witness in a position to know?",
+      "evidence": {
+        "step": "testimony",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0025"
+    },
+    {
+      "key": "72472d92615c73e5",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Is the witness honest, with no reason to deceive?",
+      "evidence": {
+        "step": "testimony",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0026"
+    },
+    {
+      "key": "3d7061d06a1d86fb",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Does the testimony agree with the other evidence?",
+      "evidence": {
+        "step": "testimony",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0027"
+    }
+  ],
+  "findings_total": 27,
+  "append": [
+    {
+      "key": "8920218e36988894",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step analogy has the scheme analogy, and no premise fills the slots source, target and similarity: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "analogy",
+        "slots": [
+          "source",
+          "target",
+          "similarity"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "10e579cd266a2946",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step cause has the scheme cause, and no premise fills the slot cause: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "cause",
+        "slots": [
+          "cause"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "53fe44407be6eddf",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step counterexample has the scheme counterexample, and no premise fills the slots case and general: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "counterexample",
+        "slots": [
+          "case",
+          "general"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "1e861af47f1c61a8",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step perception has the scheme perception, and no premise fills the slot perceived: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "perception",
+        "slots": [
+          "perceived"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "5c0fb3adfd1b068b",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step requirement has the scheme requirement, and no premise fills the slots needs and provides: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "requirement",
+        "slots": [
+          "needs",
+          "provides"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "eb8b7d40a8a678ca",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step rule has the scheme rule, and no premise fills the slot condition: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "rule",
+        "slots": [
+          "condition"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "3c44a89c3c46e92d",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step sign has the scheme sign, and no premise fills the slot sign: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "sign",
+        "slots": [
+          "sign"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "94d61780faf8aa27",
+      "check": "ARG-SLOT-OPEN",
+      "severity": "warn",
+      "message": "The step testimony has the scheme testimony, and no premise fills the slot said: the argument needs a premise that the text does not state.",
+      "evidence": {
+        "step": "testimony",
+        "slots": [
+          "said"
+        ]
+      },
+      "repairs": [
+        "State the premise that the scheme needs.",
+        "If the text states the premise, give it to the step with its slot."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "08b7071155eb403b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Are the two cases alike in the respects that matter?",
+      "evidence": {
+        "step": "analogy",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "cdb0693233a211da",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there a relevant difference between the two cases?",
+      "evidence": {
+        "step": "analogy",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "0c97116a74030d65",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there another analogy with the opposite conclusion?",
+      "evidence": {
+        "step": "analogy",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "9d2f2d79d321311c",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: How strong is the causal link?",
+      "evidence": {
+        "step": "cause",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "64afc32bb2de3d98",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Is the evidence for the causal link good enough?",
+      "evidence": {
+        "step": "cause",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "9aafab5dfb7ffff9",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Can other factors interfere?",
+      "evidence": {
+        "step": "cause",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "846ae41722e49f01",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample real?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "7b916d910094113b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample in the scope of the general claim?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "04335c2f35cf69b3",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Can a small change of the general claim leave the counterexample out?",
+      "evidence": {
+        "step": "counterexample",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "437929df2f8e99ab",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Was the perceiver in a position to perceive it?",
+      "evidence": {
+        "step": "perception",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "e364166ac7120450",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Can the perception be a mistake?",
+      "evidence": {
+        "step": "perception",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "ebf1f5d5ead81015",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is the list of the needs complete?",
+      "evidence": {
+        "step": "requirement",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "009cc55c19cfba84",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is each thing that is provided shown?",
+      "evidence": {
+        "step": "requirement",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "2e34f26f65c54826",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Do others provide the same?",
+      "evidence": {
+        "step": "requirement",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "2d8f9e4beda1dc84",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Is the sign reliable for this conclusion?",
+      "evidence": {
+        "step": "sign",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "62d53046bfc7f70a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Does the sign have another cause?",
+      "evidence": {
+        "step": "sign",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0024"
+    },
+    {
+      "key": "bf6728a89538a6c8",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Was the witness in a position to know?",
+      "evidence": {
+        "step": "testimony",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0025"
+    },
+    {
+      "key": "72472d92615c73e5",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Is the witness honest, with no reason to deceive?",
+      "evidence": {
+        "step": "testimony",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0026"
+    },
+    {
+      "key": "3d7061d06a1d86fb",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "message": "The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Does the testimony agree with the other evidence?",
+      "evidence": {
+        "step": "testimony",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0027"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 8. Under the attacks of the map: each step is in. With the critical questions that the reader raises: analogy out, cause out, counterexample out, perception out, requirement out, sign out, testimony out; each other step is in.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 27 findings.\nF-0001 ARG-SLOT-OPEN warn: The step analogy has the scheme analogy, and no premise fills the slots source, target and similarity: the argument needs a premise that the text does not state. Readers: b1.\nF-0002 ARG-SLOT-OPEN warn: The step cause has the scheme cause, and no premise fills the slot cause: the argument needs a premise that the text does not state. Readers: b1.\nF-0003 ARG-SLOT-OPEN warn: The step counterexample has the scheme counterexample, and no premise fills the slots case and general: the argument needs a premise that the text does not state. Readers: b1.\nF-0004 ARG-SLOT-OPEN warn: The step perception has the scheme perception, and no premise fills the slot perceived: the argument needs a premise that the text does not state. Readers: b1.\nF-0005 ARG-SLOT-OPEN warn: The step requirement has the scheme requirement, and no premise fills the slots needs and provides: the argument needs a premise that the text does not state. Readers: b1.\nF-0006 ARG-SLOT-OPEN warn: The step rule has the scheme rule, and no premise fills the slot condition: the argument needs a premise that the text does not state. Readers: b1.\nF-0007 ARG-SLOT-OPEN warn: The step sign has the scheme sign, and no premise fills the slot sign: the argument needs a premise that the text does not state. Readers: b1.\nF-0008 ARG-SLOT-OPEN warn: The step testimony has the scheme testimony, and no premise fills the slot said: the argument needs a premise that the text does not state. Readers: b1.\nF-0009 ARG-CQ warn: The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Are the two cases alike in the respects that matter? Readers: b1.\nF-0010 ARG-CQ warn: The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there a relevant difference between the two cases? Readers: b1.\nF-0011 ARG-CQ warn: The reader raises a critical question about the step analogy, which has the scheme analogy, and the text does not answer it: Is there another analogy with the opposite conclusion? Readers: b1.\nF-0012 ARG-CQ warn: The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: How strong is the causal link? Readers: b1.\nF-0013 ARG-CQ warn: The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Is the evidence for the causal link good enough? Readers: b1.\nF-0014 ARG-CQ warn: The reader raises a critical question about the step cause, which has the scheme cause, and the text does not answer it: Can other factors interfere? Readers: b1.\nF-0015 ARG-CQ warn: The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample real? Readers: b1.\nF-0016 ARG-CQ warn: The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Is the counterexample in the scope of the general claim? Readers: b1.\nF-0017 ARG-CQ warn: The reader raises a critical question about the step counterexample, which has the scheme counterexample, and the text does not answer it: Can a small change of the general claim leave the counterexample out? Readers: b1.\nF-0018 ARG-CQ warn: The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Was the perceiver in a position to perceive it? Readers: b1.\nF-0019 ARG-CQ warn: The reader raises a critical question about the step perception, which has the scheme perception, and the text does not answer it: Can the perception be a mistake? Readers: b1.\nF-0020 ARG-CQ warn: The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is the list of the needs complete? Readers: b1.\nF-0021 ARG-CQ warn: The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Is each thing that is provided shown? Readers: b1.\nF-0022 ARG-CQ warn: The reader raises a critical question about the step requirement, which has the scheme requirement, and the text does not answer it: Do others provide the same? Readers: b1.\nF-0023 ARG-CQ warn: The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Is the sign reliable for this conclusion? Readers: b1.\nF-0024 ARG-CQ warn: The reader raises a critical question about the step sign, which has the scheme sign, and the text does not answer it: Does the sign have another cause? Readers: b1.\nF-0025 ARG-CQ warn: The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Was the witness in a position to know? Readers: b1.\nF-0026 ARG-CQ warn: The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Is the witness honest, with no reason to deceive? Readers: b1.\nF-0027 ARG-CQ warn: The reader raises a critical question about the step testimony, which has the scheme testimony, and the text does not answer it: Does the testimony agree with the other evidence? Readers: b1.\nRepairs:\n- ARG-SLOT-OPEN: State the premise that the scheme needs. If the text states the premise, give it to the step with its slot.\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports."
+}

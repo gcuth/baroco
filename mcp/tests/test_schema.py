@@ -897,6 +897,30 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r.pop("profile"),
     ),
     (
+        "check",
+        expected("check", "terms"),
+        "no-steps",
+        lambda r: r.pop("steps"),
+    ),
+    (
+        "check",
+        expected("check", "objection-to-a-step"),
+        "step-with-a-label-of-no-list",
+        lambda r: r["steps"][0].update(label="defeated"),
+    ),
+    (
+        "check",
+        expected("check", "objection-to-a-step"),
+        "step-with-one-label",
+        lambda r: r["steps"][0].pop("with_questions"),
+    ),
+    (
+        "check",
+        expected("check", "objection-to-a-step"),
+        "step-with-no-id",
+        lambda r: r["steps"][0].pop("id"),
+    ),
+    (
         "reader_state",
         expected("reader_state", "last-unit"),
         "argument-with-no-step",

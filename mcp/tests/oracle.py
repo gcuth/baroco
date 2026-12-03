@@ -5542,9 +5542,9 @@ def coherence_layer(
     the texts of the paragraphs, and `stored` has the record of the reading of
     each reader. The result has an item for each reader with a well-formed
     reading, in the order of the names: the record of the reader, the
-    paragraphs that an open obligation blocks, and the findings of the checks
-    outside these paragraphs. Each finding has the flag for the independence
-    of its readers.
+    paragraphs that an open obligation blocks, the findings of the checks
+    outside these paragraphs, and the labels of the steps of the map. Each
+    finding has the flag for the independence of its readers.
     """
     places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
     shape = reading.Text(
@@ -5591,7 +5591,20 @@ def coherence_layer(
         ]
         name = source["reader"]["id"]
         findings = fault_findings(faults, places, name)
-        found.append({"reader": source["reader"], "blocked": blocked, "findings": findings})
+        first = rstate.labels_of(source, questions=False)
+        second = rstate.labels_of(source, questions=True)
+        labelled = [
+            {"id": step, "label": label, "with_questions": second[step]}
+            for step, label in first.items()
+        ]
+        found.append(
+            {
+                "reader": source["reader"],
+                "blocked": blocked,
+                "findings": findings,
+                "steps": labelled,
+            }
+        )
     marked = flagged(found, [item for layer in found for item in layer["findings"]])
     return [
         layer
@@ -5644,6 +5657,7 @@ def check(  # noqa: PLR0913 - the fields of a request
             if closed
             else []
         ),
+        *steps_line(own["steps"]),
         f"Checks: {', '.join(rstate.CHECKS)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
@@ -5656,11 +5670,37 @@ def check(  # noqa: PLR0913 - the fields of a request
         "checks": list(rstate.CHECKS),
         "scope": scope,
         "blocked": own["blocked"],
+        "steps": own["steps"],
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
         "append": new,
         "text": "\n".join(lines + finding_lines(found, places) + repair_lines(found)),
     }
+
+
+def steps_line(steps: Sequence[Json]) -> list[str]:
+    """Return the line of a response of `check` about the labels of the steps of a map.
+
+    The line names each step that is not `in`: under the attacks of the map,
+    and with the critical questions that the reader raises. A map with no step
+    has no such line.
+    """
+
+    def named(field: str) -> str:
+        others = [f"{step['id']} {step[field]}" for step in steps if step[field] != "in"]
+        if not others:
+            return "each step is in"
+        return ", ".join(others) + ("" if len(others) == len(steps) else "; each other step is in")
+
+    if not steps:
+        return []
+    same = all(step["label"] == step["with_questions"] for step in steps)
+    second = "the same labels" if same else named("with_questions")
+    line = (
+        f"Steps: {len(steps)}. Under the attacks of the map: {named('label')}. With the critical "
+        f"questions that the reader raises: {second}."
+    )
+    return [line]
 
 
 def repair_lines(found: Sequence[Json]) -> list[str]:
@@ -7784,7 +7824,7 @@ WORKED_MAP_UNITS: list[Json] = [
     for unit, prop in zip(WORKED_UNITS, ["P1", "C1", "P2", "C2"], strict=True)
 ]
 # A second part of the map: a definition, a step that the text does not signal, and an attack
-# of this step on the first step.
+# of this step on a premise of the second step. No step argues for this premise.
 WORKED_MAP_MORE: Json = {
     "props": {"D1": {"gloss": "An event is a change.", "kind": "definition"}},
     "steps": [
@@ -7797,7 +7837,7 @@ WORKED_MAP_MORE: Json = {
             "ctx": "root",
         }
     ],
-    "attacks": [{"id": "a1", "src": "s3", "tgt": "s1", "how": "undermine", "on": "P1"}],
+    "attacks": [{"id": "a1", "src": "s3", "tgt": "s2", "how": "undermine", "on": "P2"}],
 }
 WORKED_READING: Json = {
     "reader": B1,
@@ -9689,30 +9729,47 @@ def closed_list(names: Sequence[str]) -> str:
     return f"{', '.join(quoted[:-1])} or {quoted[-1]}"
 
 
+def with_steps(*more: Json, **changes: Json) -> Json:
+    """Return the reading with schemes, with other steps.
+
+    The step with each id has the fields `changes[id]` too, and the steps
+    `more` are after the steps of the reading.
+    """
+    steps = [step | changes.get(step["id"], {}) for step in SCHEMED_STEPS]
+    return SCHEMED_READING | {"map": SCHEMED_READING["map"] | {"steps": [*steps, *more]}}
+
+
+def with_map(sent: Json, **fields: object) -> Json:
+    """Return a reading with the fields `fields` in its map."""
+    return sent | {"map": sent["map"] | fields}
+
+
+def with_units(sent: Json, **changes: Json) -> Json:
+    """Return a reading with the fields `changes[id]` in the unit with each id."""
+    return sent | {"units": [unit | changes.get(unit["id"], {}) for unit in sent["units"]]}
+
+
+def checked(sent: Json, draft: Draft = SCHEMED_DRAFT) -> tuple[Json, Json]:
+    """Return the case of the checks of tier T3 on a reading of a draft, for a specialist."""
+    readings: Json = {"b1": reading_put(draft, STARTING, sent)["reading"]}
+    fields = ASKED | {"profile": SPECIALIST}
+    return (
+        readers_request(draft, STARTING, readings, **fields),
+        check(draft, STARTING, readings, "b1", SPECIALIST),
+    )
+
+
+def put(sent: Json) -> tuple[Json, Json]:
+    """Return the case of a call of `reading_put` with a reading of the draft with schemes."""
+    return (
+        reading_request(SCHEMED_DRAFT, STARTING, sent),
+        reading_put(SCHEMED_DRAFT, STARTING, sent),
+    )
+
+
 def scheme_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the schemes of the steps."""
     own: Json = SCHEMED_READING["map"]
-
-    def with_steps(**changes: Json) -> Json:
-        """Return the reading with the fields `changes[id]` in the step with each id."""
-        steps = [step | changes.get(step["id"], {}) for step in SCHEMED_STEPS]
-        return SCHEMED_READING | {"map": own | {"steps": steps}}
-
-    def checked(sent: Json) -> tuple[Json, Json]:
-        """Return the case of the checks of tier T3 on a reading, for a specialist."""
-        readings: Json = {"b1": reading_put(SCHEMED_DRAFT, STARTING, sent)["reading"]}
-        fields = ASKED | {"profile": SPECIALIST}
-        return (
-            readers_request(SCHEMED_DRAFT, STARTING, readings, **fields),
-            check(SCHEMED_DRAFT, STARTING, readings, "b1", SPECIALIST),
-        )
-
-    def put(sent: Json) -> tuple[Json, Json]:
-        """Return the case of a call of `reading_put` with a reading."""
-        return (
-            reading_request(SCHEMED_DRAFT, STARTING, sent),
-            reading_put(SCHEMED_DRAFT, STARTING, sent),
-        )
 
     # The step from a similar case names the two cases and not what makes them alike.
     open_slot = with_steps(s2={"scheme": "analogy", "slots": {"K": "source", "L": "target"}})
@@ -9720,8 +9777,7 @@ def scheme_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     no_fit = with_steps(s1={"slots": {"E": "goal"}})
     # The second step has seven premises: five of them are no propositions of a unit.
     more = {f"K{number}": {"gloss": f"Reason {number}."} for number in range(1, 6)}
-    many = with_steps(s2={"prems": ["K", "L", *more]})
-    many = many | {"map": many["map"] | {"props": own["props"] | more}}
+    many = with_map(with_steps(s2={"prems": ["K", "L", *more]}), props=own["props"] | more)
     # The step of the critics does not say who the source is: it is no step of the author.
     position = with_steps(o1={"scheme": "expert", "slots": {"T": "said"}})
     return {
@@ -9751,6 +9807,162 @@ def scheme_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("check", "step-that-does-not-fit-its-scheme"): checked(no_fit),
         ("check", "step-with-seven-premises"): checked(many),
         ("check", "position-with-an-open-slot"): checked(position),
+    }
+
+
+def unsignalled(name: str, prems: Sequence[str], concl: str, **more: object) -> Json:
+    """Return a step that the text presents as defeasible and does not signal."""
+    step: Json = {"id": name, "prems": list(prems), "concl": concl, "mode": "defeasible"}
+    return step | {"marker": None, "ctx": "root"} | more
+
+
+def label_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the labels of the steps, and of the checks of their support."""
+    own: Json = SCHEMED_READING["map"]
+    rebuttal: Json = {"id": "a1", "src": "o1", "tgt": "s1", "how": "rebut"}
+    # The reader raises two questions about the step from what an expert said, one of them
+    # two times, and a question about the step of the critics.
+    asked = with_steps(s1={"raised": [2, 5, 2]}, o1={"raised": [1]})
+    # The step of the critics rebuts the step of the author. The question about the step of
+    # the critics takes it out, so the step of the author is in again.
+    defended = with_map(with_steps(o1={"raised": [1]}), attacks=[rebuttal])
+    # A general claim from one example, and from two examples. In the second reading, the
+    # units give the examples as examples: the step does not rest on the word of the author
+    # only.
+    one = with_steps(s2={"prems": ["K"], "scheme": "example", "slots": {"K": "case"}})
+    two = with_units(
+        with_steps(s2={"scheme": "example", "slots": {"K": "case", "L": "case"}}),
+        u4={"force": "exemplify"},
+        u5={"force": "exemplify"},
+    )
+    # The text only promises to show a premise of the second step.
+    promised = with_units(SCHEMED_READING, u4={"force": "promise"})
+    # The author reports what Kripke says and agrees with it, and people in general know what
+    # a clock does: the two arguments do not rest on the word of the author only.
+    grounded = with_units(
+        SCHEMED_READING,
+        u2={"force": "report", "holder": "kripke", "endorse": "yes"},
+        u4={"holder": "common"},
+    )
+    # Two steps argue for one proposition, and a step has this proposition as its premise.
+    # The critics attack one of the two steps, and then the two of them.
+    props = own["props"] | {"Z": {"gloss": "A mind is a machine."}}
+    forked = with_map(
+        with_steps(
+            unsignalled("s4", ["L"], "M"), unsignalled("s5", ["M"], "Z"), s2={"prems": ["K"]}
+        ),
+        props=props,
+        attacks=[rebuttal | {"tgt": "s2"}],
+    )
+    felled = with_map(
+        forked, attacks=[rebuttal | {"tgt": "s2"}, rebuttal | {"id": "a2", "tgt": "s4"}]
+    )
+    # Two steps that need each other, and a step that needs the two of them.
+    circle = with_steps(unsignalled("c1", ["K"], "L"), unsignalled("c2", ["L"], "K"))
+    # A step with the conclusion of the first step as a premise, for the attacks on a premise.
+    longer = with_map(with_steps(unsignalled("s3", ["C", "M"], "Z")), props=props)
+    undermining: Json = {"src": "o1", "tgt": "s1", "how": "undermine"}
+    # Four attacks with a fault of their form: an attack that undermines and names no premise,
+    # an attack that rebuts and names a premise, an attack on a proposition that is no premise
+    # of its target, and an attack on a premise that a step argues for. The last attack is on
+    # a premise with no argument.
+    wrong = [
+        undermining | {"id": "a1"},
+        rebuttal | {"id": "a2", "on": "E"},
+        undermining | {"id": "a3", "on": "K"},
+        undermining | {"id": "a4", "tgt": "s3", "on": "C"},
+    ]
+    sound = undermining | {"id": "a5", "on": "E"}
+    zero = reading_request(SCHEMED_DRAFT, STARTING, with_steps(s1={"raised": [2, 0]}))
+    no_number = reading_request(SCHEMED_DRAFT, STARTING, with_steps(s1={"raised": ["2"]}))
+    return {
+        ("reading_put", "critical-questions"): put(asked),
+        ("reading_put", "questions-that-are-absent"): put(
+            with_steps(s1={"raised": []}, o1={"raised": None})
+        ),
+        ("reading_put", "question-of-no-scheme"): put(
+            with_steps(
+                unsignalled("s3", ["K"], "L", scheme="deduction", raised=[1]),
+                s1={"raised": [6, 7, 9, 7]},
+                s2={"raised": [1, 2]},
+            )
+        ),
+        ("reading_put", "question-with-the-number-zero"): (
+            zero,
+            rejected(
+                "bad-request",
+                'The field "map.steps[0].raised[1]" must be the number of a critical question: '
+                "the first question has the number 1.",
+            ),
+        ),
+        ("reading_put", "question-that-is-no-number"): (
+            no_number,
+            rejected(
+                "bad-request",
+                'The field "map.steps[0].raised[0]" must be a whole number that is not negative.',
+            ),
+        ),
+        ("reading_put", "attacks-with-a-wrong-form"): put(
+            with_map(longer, attacks=[*wrong, sound])
+        ),
+        ("reading_put", "attack-on-a-premise-with-no-argument"): put(
+            with_map(longer, attacks=[sound])
+        ),
+        ("check", "critical-questions"): checked(asked),
+        ("check", "question-about-an-objection"): checked(defended),
+        ("check", "objection-to-a-step"): checked(with_map(SCHEMED_READING, attacks=[rebuttal])),
+        ("check", "general-claim-from-one-example"): checked(one),
+        ("check", "general-claim-from-two-examples"): checked(two),
+        ("check", "premise-that-the-text-promises"): checked(promised),
+        ("check", "arguments-with-a-ground"): checked(grounded),
+        ("check", "premise-with-two-arguments"): checked(forked),
+        ("check", "premise-with-no-argument-left"): checked(felled),
+        ("check", "circle-of-steps"): checked(circle),
+        **table_cases(),
+    }
+
+
+TABLE_DRAFT = Draft("Names are rigid.\n", ["Names are rigid."], {})
+"""A draft of one sentence, for the readings with a step for each scheme."""
+
+
+def table_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases that read each line of the tables of the schemes.
+
+    A step with a premise for each slot has a fault of its form for each slot
+    that its scheme does not have. A step with no premise has an open slot for
+    each slot that its scheme needs, and it raises each critical question of
+    its scheme. A response lists 30 findings at most, so the schemes are in
+    two parts.
+    """
+    names = list(rstate.SCHEMES)
+    half = 7
+    slots = {f"P-{slot}": slot for slot in SLOT_NAMES}
+    props = {"Y": {"gloss": "Names are rigid."}} | {
+        name: {"gloss": f"A premise for the slot {slot}."} for name, slot in slots.items()
+    }
+
+    def table(steps: Sequence[Json]) -> tuple[Json, Json]:
+        sent: Json = {
+            "reader": B1,
+            "units": [unit_at("u1", 0, 3)],
+            "map": {"props": props, "steps": list(steps), "thesis": "Y"},
+        }
+        return checked(sent, TABLE_DRAFT)
+
+    def full(scheme: str) -> Json:
+        step = unsignalled(scheme, list(slots), "Y", scheme=scheme, slots=slots)
+        return step | {"mode": "deductive"}
+
+    def empty(scheme: str) -> Json:
+        raised = list(range(1, len(reading.QUESTIONS[scheme]) + 1))
+        return unsignalled(scheme, [], "Y", scheme=scheme, raised=raised)
+
+    return {
+        ("check", "first-schemes-with-each-slot"): table([full(name) for name in names[:half]]),
+        ("check", "last-schemes-with-each-slot"): table([full(name) for name in names[half:]]),
+        ("check", "first-schemes-with-no-premise"): table([empty(name) for name in names[:half]]),
+        ("check", "last-schemes-with-no-premise"): table([empty(name) for name in names[half:]]),
     }
 
 
@@ -12566,6 +12778,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **second_cases(),
         **probe_cases(),
         **scheme_cases(),
+        **label_cases(),
     } | map_cases(whole)
 
 

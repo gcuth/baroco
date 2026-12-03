@@ -277,6 +277,14 @@ def objecting (reply concede : Bool) : Reading :=
 #guard (last (frame { objecting false false with
     units := [{ unit "u1" 0 5 with props := ["C"] }, { unit "u2" 5 10 with props := ["N"] }] })).objections
   = []
+-- Two attacks of one step on two steps with one conclusion are one objection: the unit
+-- states it one time.
+#guard (last (frame { objecting false false with
+    map := { (objecting false false).map with
+      steps := (objecting false false).map.steps ++ [step "s2" [] "C"]
+      attacks := [{ id := "a1", src := "o1", tgt := "s1", how := .rebut },
+                  { id := "a2", src := "o1", tgt := "s2", how := .rebut }] } })).objections
+  = [("C", "u2")]
 -- An attack that undermines is against the premise that it names.
 #guard (last (frame { objecting false false with
     map := { (objecting false false).map with

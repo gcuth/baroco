@@ -237,6 +237,34 @@ def argMap : Arg.ArgMap :=
     "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
     "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", " ++
     "\"scheme\": \"track-record\", \"slots\": {\"P1\": \"past-work\"}}], \"attacks\": []}}")
+-- A step can raise critical questions of its scheme, each by its number. A step that raises
+-- no question has no field for them.
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"scheme\": \"expert\", " ++
+    "\"raised\": [2, 5]}]}")).map (fun map => map.steps.map (·.raised)) == .ok [[2, 5]]
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"raised\": null}]}")).map
+    (fun map => map.steps.map (·.raised)) == .ok [[]]
+#guard encode
+    { reader := reading.reader
+      map :=
+        { steps := [{ id := "s1", prems := ["P1"], concl := "C1", mode := .defeasible
+                      marker := none, ctx := .root, scheme := some .expert, raised := [2, 5] }] } } =
+  compact ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {}, " ++
+    "\"map\": {\"props\": {}, " ++
+    "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", " ++
+    "\"scheme\": \"expert\", \"raised\": [2, 5]}], \"attacks\": []}}")
+-- The number of a critical question is a whole number, and the first question has the
+-- number 1.
+#guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"raised\": [1, 0]}]}") ==
+  .error ("bad-request: The field \"map.steps[0].raised[1]\" must be the number of a critical " ++
+          "question: the first question has the number 1.")
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"raised\": [\"2\"]}]}")).toOption.isNone
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+    "\"mode\": \"defeasible\", \"marker\": null, \"ctx\": \"root\", \"raised\": 2}]}")).toOption.isNone
 -- The scheme and each slot are words of closed lists, and a slot is for the id of a
 -- proposition.
 #guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"C1\", " ++

@@ -5,6 +5,7 @@ import Baroco.Read.Wf
 import Baroco.State.Claims
 import Baroco.State.Dialectic
 import Baroco.State.Inferences
+import Baroco.State.Labels
 import Baroco.State.Pointers
 import Baroco.State.Probe
 import Baroco.State.Schemes
@@ -33,6 +34,9 @@ of a version.
 
 The checks of the tier are the checks of the table of repairs
 (`Baroco.State.Repairs`).
+
+The result has the labels of the steps of the map too (`Baroco.State.Labels`):
+they say which steps stand, and they are no findings.
 -/
 
 namespace Baroco.State
@@ -54,6 +58,10 @@ structure Coherence where
   /-- The paragraphs that the tier does not read, in the order of the text: each with the
   number of its obligations with no answer. -/
   blocked : List (ParaId × Nat)
+  /-- The steps of the map of the reading, in their order: the id of a step, its label under
+  the attacks of the map, and its label with the critical questions that the reader
+  raises. -/
+  steps : List (String × Arg.Label × Arg.Label)
   deriving DecidableEq, Repr
 
 /-- The paragraphs that a reading reads and that have an obligation with no answer, in the
@@ -69,7 +77,8 @@ def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId 
 /-- The findings of the checks that give a fault of the text, for a walk. -/
 def faultFindings (walk : Walk) : List Finding :=
   termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk ++
-    suppositionFindings walk ++ dialecticFindings walk ++ schemeFindings walk
+    suppositionFindings walk ++ dialecticFindings walk ++ schemeFindings walk ++
+    supportFindings walk
 
 /-- The findings of each check of tier T3 for a walk: the faults, and the background terms
 that the text needs. -/
@@ -85,6 +94,7 @@ def coherenceOf (doc : Doc) (found : Asked) (profile : Profile) (reading : Readi
     { profile, reading, obligations := found.obligations, order := doc.blocks.map (·.id) }
   { reader := reading.reader.id
     blocked
+    steps := labelsOf reading
     findings := (walkFindings (Walk.of doc frame found.bySyntax)).filter fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 

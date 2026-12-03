@@ -296,16 +296,16 @@ def read : Content :=
 #guard ((renderMarkdown { read with coherence := some ("sceptic", []) }).splitOn "\n").contains
   "- Tier T3: the profile sceptic; no well-formed reading."
 #guard (((renderMarkdown { read with
-    coherence := some ("sceptic", [{ reader := "a1", findings := [], blocked := [] },
-                                   { reader := "b1", findings := [], blocked := [] }])
+    coherence := some ("sceptic", [{ reader := "a1", findings := [], blocked := [], steps := [] },
+                                   { reader := "b1", findings := [], blocked := [], steps := [] }])
     }).splitOn "\n").drop 19).take 2 =
   ["- Tier T3: the profile sceptic; the readings of a1, b1.",
    "- Tiers T4 and T5: not in this build."]
 #guard (((renderMarkdown { read with
     coherence := some ("sceptic",
-      [{ reader := "a1", findings := [], blocked := [(⟨2⟩, 1)] },
-       { reader := "b1", findings := [], blocked := [] },
-       { reader := "b2", findings := [], blocked := [(⟨1⟩, 2), (⟨3⟩, 1)] }])
+      [{ reader := "a1", findings := [], blocked := [(⟨2⟩, 1)], steps := [] },
+       { reader := "b1", findings := [], blocked := [], steps := [] },
+       { reader := "b2", findings := [], blocked := [(⟨1⟩, 2), (⟨3⟩, 1)], steps := [] }])
     }).splitOn "\n").drop 19).take 3 =
   ["- Tier T3: the profile sceptic; the readings of a1, b1, b2.",
    "- Paragraphs that tier T3 does not read: a1 for p02 (1 open obligation); b2 for p01 " ++

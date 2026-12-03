@@ -27,13 +27,38 @@
     "READ-COMMIT-CLASH",
     "READ-BACKGROUND",
     "ARG-SHAPE",
-    "ARG-SLOT-OPEN"
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE"
   ],
   "scope": [
     "p01",
     "p02"
   ],
   "blocked": [],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s4",
+      "label": "out",
+      "with_questions": "out"
+    }
+  ],
   "findings": [
     {
       "key": "30d0583e71c32cb4",
@@ -361,5 +386,5 @@
       "id": "F-0006"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN.\nFound: 6 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-COMMIT-CLASH error p01 [5, 12) \"For example, a clock follows rules\": The author is committed to R \"Each machine follows rules.\" and to its denial: the unit u1 asserts it, and the unit u2 denies it. Readers: b1.\nF-0003 READ-OBJ-OPEN warn p02 [6, 12) \"Critics say that it is one\": The unit u7 states an objection to B \"Nobody made the mind.\", and the author gives no reply to it. Readers: b1.\nF-0004 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0005 READ-CLAIM-BARE warn p02 [31, 35) \"Nobody made the mind\": The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0006 READ-PREM-LATE note p02 [31, 35) \"Nobody made the mind\": The premise B \"Nobody made the mind.\" of the step s2 is first in the text here, after the unit u5 that draws the conclusion of the step: p01 [27, 38) \"So if the mind is a machine, it follows rules\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- READ-PREM-LATE: State the premise before the conclusion. Say at the conclusion that a reason comes later.\n- READ-OBJ-OPEN: Reply to the objection, or grant its point. If the text leaves the objection open, say so.\n- READ-COMMIT-CLASH: Remove one of the two claims. If the two claims use a word in two senses, name the senses."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 4. Under the attacks of the map: s4 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 6 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-COMMIT-CLASH error p01 [5, 12) \"For example, a clock follows rules\": The author is committed to R \"Each machine follows rules.\" and to its denial: the unit u1 asserts it, and the unit u2 denies it. Readers: b1.\nF-0003 READ-OBJ-OPEN warn p02 [6, 12) \"Critics say that it is one\": The unit u7 states an objection to B \"Nobody made the mind.\", and the author gives no reply to it. Readers: b1.\nF-0004 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0005 READ-CLAIM-BARE warn p02 [31, 35) \"Nobody made the mind\": The author asserts B \"Nobody made the mind.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0006 READ-PREM-LATE note p02 [31, 35) \"Nobody made the mind\": The premise B \"Nobody made the mind.\" of the step s2 is first in the text here, after the unit u5 that draws the conclusion of the step: p01 [27, 38) \"So if the mind is a machine, it follows rules\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- READ-PREM-LATE: State the premise before the conclusion. Say at the conclusion that a reason comes later.\n- READ-OBJ-OPEN: Reply to the objection, or grant its point. If the text leaves the objection open, say so.\n- READ-COMMIT-CLASH: Remove one of the two claims. If the two claims use a word in two senses, name the senses."
 }

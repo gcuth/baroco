@@ -43,15 +43,19 @@ def profile (background : List String := []) : Json :=
               ("background", Json.arr (background.map fun (term : String) => (term : Json)).toArray),
               ("accepts", Json.arr #["defined", "argued"])]
 
+/-- The readings of a request: the reading of the reader `b1` in the form of the store. -/
+def readings (subject : Read.Reading) : Json :=
+  Json.mkObj
+    [("b1", Wire.storedJson (Read.stamp (Wire.stampOf (segment text.toList)) subject))]
+
 /-- The response to a request for the checks of tier T3 on a reading, with the fields
 `more`. -/
 def ask (pronoun : Bool := true) (more : List (String × Json) := []) : Json :=
   let parts := layout text.toList
-  let stored := Wire.storedJson (Read.stamp (Wire.stampOf (segment text.toList)) (reading pronoun))
   let common : List (String × Json) :=
     [("schema", "baroco/0.1"), ("source", text), ("lexicon", lexicon),
      ("blocks", Wire.encodeBlocks text.toList parts (Wire.lastId parts)),
-     ("readings", Json.mkObj [("b1", stored)]),
+     ("readings", readings (reading pronoun)),
      ("reader", "b1"), ("tiers", Json.arr #["T3"]), ("profile", profile)]
   let request := Json.mkObj (common.filter (fun (name, _) => !more.any (·.1 == name)) ++ more)
   (Json.parse (Wire.respond Command.check request.compress).stdout).toOption.getD .null
@@ -101,6 +105,47 @@ def code (response : Json) : Option String :=
    "F-0001 READ-BACKGROUND note: The text needs these background terms of the profile " ++
      "sceptic: \"machine\" and \"device\". A reader who does not know such a term has a " ++
      "finding at its first use. Readers: b1."]
+
+/-! ## The labels of the steps -/
+
+/-- The reading with a map: a step from an example to a general claim, with a question of
+the reader and, with `objection`, a position that attacks it. -/
+def argued (objection : Bool) (more : List Arg.Step := []) : Read.Reading :=
+  { reading true with
+    map := { props := ["E", "C", "N"].map fun id => { id, gloss := id }
+             steps := [{ id := "s1", prems := ["E"], concl := "C", mode := .defeasible
+                         marker := none, ctx := .root, scheme := some .example
+                         slots := [("E", .case)], raised := [3] }] ++ more
+             attacks := if objection then
+               [{ id := "a1", src := "s2", tgt := "s1", how := .rebut }] else [] } }
+
+/-- A position with no premise. -/
+def position : Arg.Step :=
+  { id := "s2", prems := [], concl := "N", mode := .defeasible, marker := none, ctx := .root }
+
+-- A reading with no map has no step, and the text has no line for the steps.
+#guard field ask "steps" = some "[]"
+#guard !(lines ask).any (·.startsWith "Steps:")
+-- The response has the label of each step under the attacks of the map, and its label with
+-- the critical questions that the reader raises. The line of the text names each step that
+-- is not in.
+#guard field (ask true [("readings", readings (argued true [position]))]) "steps" =
+  some ("[{\"id\":\"s1\",\"label\":\"out\",\"with_questions\":\"out\"}," ++
+        "{\"id\":\"s2\",\"label\":\"in\",\"with_questions\":\"in\"}]")
+#guard ((lines (ask true [("readings", readings (argued true [position]))])).drop 2).take 1 =
+  ["Steps: 2. Under the attacks of the map: s1 out; each other step is in. With the critical " ++
+   "questions that the reader raises: the same labels."]
+#guard ((lines (ask true [("readings", readings (argued false [position]))])).drop 2).take 1 =
+  ["Steps: 2. Under the attacks of the map: each step is in. With the critical questions " ++
+   "that the reader raises: s1 out; each other step is in."]
+#guard ((lines (ask true [("readings", readings (argued false))])).drop 2).take 1 =
+  ["Steps: 1. Under the attacks of the map: each step is in. With the critical questions " ++
+   "that the reader raises: s1 out."]
+-- The checks of the support of the steps are checks of the tier.
+#guard (((((ask true [("readings", readings (argued false))]).getObjVal? "findings" >>=
+    (·.getArr?)).toOption.getD #[]).toList.filterMap fun item =>
+      (item.getObjValAs? String "check").toOption).filter (·.startsWith "ARG-")) =
+  ["ARG-CQ", "ARG-THIN", "ARG-BARE"]
 
 /-! ## A paragraph with an open obligation -/
 
