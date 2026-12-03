@@ -320,6 +320,11 @@ def annotated : List Doc :=
 #guard (addedBySyntax joined).map (·.id) = ["O:p01:QUEST:0", "O:p01:UNIT:1"]
 -- A sentence with no clause adds nothing, and so does a document with no annotation.
 #guard addedBySyntax fragment = [] && addedBySyntax (doc worked) = []
+-- The obligations of a document for the checks of its readings: each obligation, and the
+-- ids of those that rest on a syntax annotation.
+#guard (asked conditional).obligations = (gen conditional).obligations
+#guard (asked conditional).bySyntax = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
+#guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 8
 
 /-! ## The kinds of a result -/
 

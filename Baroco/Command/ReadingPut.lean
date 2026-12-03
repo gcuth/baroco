@@ -133,7 +133,7 @@ def readingPut : Wire.Handler := fun request => do
     let record := stamp stampOf merged
     let changed := before != some record
     let scope := merged.scope
-    let asked := obligations.filter fun obligation => scope.contains obligation.para
+    let asked := inScope merged obligations
     let numbers := tally asked merged
     let unanswered := asked.filter fun obligation => stateOf merged obligation == .unanswered
     let read := (document.blocks.filter fun block => scope.contains block.id).map (·.id.toString)

@@ -88,6 +88,12 @@ def left (document : Doc) (subject : Reading) : List String :=
     (finding.evidence, finding.repairs, finding.readers)) =
   [([("obligation", .text "O:p01:REF:21"), ("kind", .text "REF")],
     ["Give an answer with the id of the obligation, or a reason for no answer."], ["b1"])]
+-- The check asks for the paragraphs that the reading reads only. A reading of the first
+-- paragraph has no open obligation in the second one.
+#guard found doc { reading with units := reading.units.take 4, answers := reading.answers.take 4 } = []
+#guard (found doc { reading with units := reading.units.take 4, answers := reading.answers.take 3 }).map
+    (fun item => (item.1, item.2.2.1)) = [("OBL-OPEN", some (1, 27, 28))]
+#guard found doc { reader := reading.reader } = []
 -- The obligations with no answer are in the order of the text.
 #guard (found doc { reading with answers := [] }).map (fun item => (item.1, item.2.2.1)) =
   [("OBL-OPEN", some (1, 6, 7)), ("OBL-OPEN", some (1, 15, 16)), ("OBL-OPEN", some (1, 21, 22)),
@@ -164,7 +170,8 @@ def tagged (tags : List Upos) : Doc :=
 -- An open obligation of a narrow form rests on the reading and on the annotation that gave
 -- the form its part of speech.
 #guard ((dischargeFindings (tagged [.pron, .verb, .pron, .pron, .verb, .punct])
-    { reader := reading.reader }).map fun finding => (finding.place.map (·.span.start), finding.readers)) =
+    { reader := reading.reader, units := [unit "u1" 0 5] }).map fun finding =>
+      (finding.place.map (·.span.start), finding.readers)) =
   [(some 2, ["b1", "s1"]), (some 3, ["b1"])]
 
 /-! ## The numbers of a reading -/
@@ -187,17 +194,22 @@ def samples : List (List TextUnit) :=
   [[], reading.units, reading.units.take 2, [unit "u1" 4 8], [unit "u1" 0 34, unit "u2" 0 3 2],
    [unit "u1" 5 6], [unit "u1" 33 34, unit "u2" 2 3 2]]
 
+/-- The obligations of the kind `UNIT` of a document in the paragraphs that a reading with
+some units reads, and that the units do not answer. -/
+def openUnits (document : Doc) (units : List TextUnit) : List String :=
+  let subject : Reading := { reader := reading.reader, units }
+  ((inScope subject (gen document).obligations).filter fun obligation =>
+    obligation.kind == .unit && stateOf subject obligation == .unanswered).map (·.id)
+
 -- The check `READ-COVER` has a finding of a gap exactly when an obligation of the kind `UNIT`
--- is open.
+-- is open in a paragraph that the reading reads.
 #guard samples.all fun units =>
-  (gapFindings doc { reader := reading.reader, units }).isEmpty ==
-  (left doc { reader := reading.reader, units }).all fun id => (id.splitOn ":UNIT:").length != 2
+  (gapFindings doc { reader := reading.reader, units }).isEmpty == (openUnits doc units).isEmpty
 #guard samples.all fun units =>
   (gapFindings (tagged [.pron, .verb, .sconj, .pron, .verb, .punct])
     { reader := reading.reader, units }).isEmpty ==
-  ((gen (tagged [.pron, .verb, .sconj, .pron, .verb, .punct])).obligations.filter
-    (·.kind == .unit)).all fun obligation =>
-      stateOf { reader := reading.reader, units } obligation == .answered
+  (openUnits (tagged [.pron, .verb, .sconj, .pron, .verb, .punct]) units).isEmpty
+#guard openUnits doc [unit "u1" 4 8] = ["O:p01:UNIT:15", "O:p01:UNIT:27"]
 
 /-! ## The kernel evaluates the discharge -/
 

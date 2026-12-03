@@ -256,7 +256,7 @@ Accept (§18): the M3 threshold; a blind reader started from the kit completes a
 - [x] **M3.11** (v0.69.0) `reading_put` subcommand and tool; storage with stamps; the same content twice changes nothing. A test sends each example file of `fixtures/schema/reading` through the subcommand: the decoder and the schema must agree on each one.
 - [x] **M3.11a** (v0.70.0) `doc_revise` takes the readings to the next version: the items of a changed paragraph are stale by their stamps, and the response names the readers and the paragraphs.
 - [x] **M3.11b** (v0.71.0) The scope of a reading (D64): the paragraphs with a unit or an answer. `reading_put` counts and lists the obligations of these paragraphs, and names them.
-- [ ] **M3.11c** `Read/Check.lean`: the findings of a stored reading for a document (tier T2): `READ-COVER`, `OBL-OPEN`, `OBL-ANTE` and `OBL-UNKNOWN` in its scope; the findings of its form if it is not well-formed.
+- [x] **M3.11c** (v0.71.1) `Read/Check.lean`: the findings of a stored reading for a document (tier T2): `READ-COVER`, `OBL-OPEN`, `OBL-ANTE` and `OBL-UNKNOWN` in its scope; the findings of its form if it is not well-formed.
 - [ ] **M3.11d** `report` and `doc_status` read the readings: the findings of tier T2, the state of the reading of each reader for each paragraph, the numbers of `na` answers for each kind, the readers with their records, and the next call.
 - [ ] **M3.12** `blind_packet` subcommand and tool (§9.2): new reader id; a test proves that the packet holds no intent sheet, reading, finding, earlier version or path.
 - [ ] **M3.13** `intent_put` (`Read/Intent.lean`, §9.3).

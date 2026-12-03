@@ -13,8 +13,9 @@ with a reason from the closed list of the kind (the specification, sections
 
 The findings:
 
-* `OBL-OPEN`, an error: an obligation with no answer. The check `READ-COVER`
-  reports an open obligation of the kind `UNIT`, so this check does not.
+* `OBL-OPEN`, an error: an obligation with no answer, in a paragraph that the
+  reading reads. The check `READ-COVER` reports an open obligation of the
+  kind `UNIT`, so this check does not.
 * `OBL-UNKNOWN`, a warning: an answer to no obligation of the document. The
   id can be wrong, or a later syntax annotation removed the obligation.
 * `OBL-ANTE`, an error: the antecedent of a reference does not start before
@@ -25,6 +26,10 @@ rests on that annotation too.
 
 `tally` gives the numbers for a report: for each kind, the obligations, the
 reasons for no answer, and the obligations with no answer.
+
+A reader can read a part of a document: the reading reads the paragraphs in
+which it has a unit or an answer, and only an obligation of these paragraphs
+can be open for it.
 
 The functions of the findings take the obligations of the document, so that a
 caller computes them one time.
@@ -65,20 +70,26 @@ def stateOf (reading : Reading) (obligation : Obligation) : State :=
     | some (.given ..) => .answered
     | none => .unanswered
 
+/-- The obligations among `obligations` that a reading must answer: those of the paragraphs
+that it reads. -/
+def inScope (reading : Reading) (obligations : List Obligation) : List Obligation :=
+  let scope := reading.scope
+  obligations.filter fun obligation => scope.contains obligation.para
+
 /-- A finding of the discharge of an obligation. -/
 private def fault (check : String) (severity : Severity) (readers : List String)
     (place : Option Place) (message : String) (evidence : List (String × Datum))
     (repair : String) : Finding :=
   { check, severity, place, message, evidence, repairs := [repair], readers }
 
-/-- The findings of `OBL-OPEN`: each obligation of a kind other than `UNIT` with no answer, in
-the order of the text. `obligations` are the obligations of the document. -/
-def openFindings (doc : Doc) (reading : Reading) (obligations : List Obligation) :
-    List Finding :=
-  let added := (addedBySyntax doc).map (·.id)
-  (obligations.filter fun obligation =>
+/-- The findings of `OBL-OPEN`: each obligation of a kind other than `UNIT` with no answer,
+in a paragraph that the reading reads, in the order of the text. `found` has the obligations
+of the document. -/
+def openFindings (doc : Doc) (reading : Reading) (found : Asked) : List Finding :=
+  ((inScope reading found.obligations).filter fun obligation =>
     obligation.kind != .unit && stateOf reading obligation == .unanswered).map fun obligation =>
-      let rests := if added.contains obligation.id then (doc.readerOf obligation.para).toList
+      let rests := if found.bySyntax.contains obligation.id then
+          (doc.readerOf obligation.para).toList
         else []
       fault "OBL-OPEN" .error (reading.reader.id :: rests).eraseDups
         (some ⟨obligation.para, obligation.span⟩)
@@ -136,9 +147,9 @@ def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation)
 obligations with no answer, the antecedents that are not before their words, and the answers
 to no obligation. -/
 def dischargeFindings (doc : Doc) (reading : Reading) : List Finding :=
-  let obligations := (gen doc).obligations
-  openFindings doc reading obligations ++ anteFindings doc reading obligations ++
-    unknownFindings doc reading obligations
+  let found := asked doc
+  openFindings doc reading found ++ anteFindings doc reading found.obligations ++
+    unknownFindings doc reading found.obligations
 
 /-- The numbers of a reading for one kind of obligation. -/
 structure Tally where

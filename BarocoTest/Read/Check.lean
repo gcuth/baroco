@@ -1,0 +1,91 @@
+import Baroco.Read.Check
+
+/-!
+# Tests for `Baroco.Read.Check`
+-/
+
+namespace BarocoTest.Read.Check
+
+open Baroco
+open Baroco.Source
+open Baroco.Oblig
+open Baroco.Read
+open Baroco.Report
+
+/-- The lexicon of the tests: the triggers that the worked example needs. -/
+def lexicon : Lexicon :=
+  { classes := []
+    triggers := [{ kind := .ref, forms := ["it"] }, { kind := .conn, forms := ["so"] },
+                 { kind := .conn, forms := ["if"] }, { kind := .conn, forms := ["therefore"] }] }
+
+/-- The document of the tests: the paragraph of the worked example of the specification,
+appendix C, and a second paragraph. -/
+def doc : Doc :=
+  Doc.of (segment ("Every event has a cause. So there is something that caused every event. " ++
+    "If something caused every event, it existed before anything else. " ++
+    "Therefore something existed before anything else.\n\nSo it follows.").toList) lexicon
+
+/-- A place of a paragraph. -/
+def place (start stop : Nat) (para : Nat := 1) : Place := ⟨⟨para⟩, ⟨start, stop⟩⟩
+
+/-- A unit that the author asserts in the root context. -/
+def unit (id : String) (start stop : Nat) (para : Nat := 1) : TextUnit :=
+  { id, place := place start stop para, force := .assert, holder := .author, ctx := .root }
+
+/-- The reading of the first paragraph by the reader `b1`. -/
+def reading : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    units := [unit "u1" 0 5, unit "u2" 7 14, unit "u3" 15 26, unit "u4" 28 33]
+    answers :=
+      [(⟨⟨1⟩, .conn, 6⟩, .given (.inference ["u1"] "u2" .deductive)),
+       (⟨⟨1⟩, .conn, 15⟩,
+        .given (.relation .condition [.words (place 16 20)] (.words (place 21 26)))),
+       (⟨⟨1⟩, .ref, 21⟩, .given (.reference (.bound (place 16 17)))),
+       (⟨⟨1⟩, .conn, 27⟩, .given (.inference ["u2", "u3"] "u4" .deductive))] }
+
+/-- The check and the first word of each finding of a reading of the document. -/
+def found (subject : Reading) : List (String × Option (Nat × Nat)) :=
+  (readingFindings doc (asked doc) subject).map fun finding =>
+    (finding.check, finding.place.map fun at_ => (at_.para.number, at_.span.start))
+
+/-! ## The findings of a reading -/
+
+-- The reading answers each obligation of the paragraph that it reads. The second paragraph
+-- is not its matter.
+#guard found reading = []
+-- A reading with no unit and no answer has no finding.
+#guard found { reader := reading.reader } = []
+-- A sentence with no unit, an obligation with no answer and an answer to no obligation are
+-- findings of the reading, each from its check.
+#guard found { reading with
+    units := reading.units.take 3
+    answers := reading.answers.take 3 ++ [(⟨⟨1⟩, .ref, 3⟩, .given (.reference .generic))] } =
+  [("READ-COVER", some (1, 27)), ("OBL-OPEN", some (1, 27)), ("OBL-UNKNOWN", some (1, 3))]
+-- A unit in the second paragraph makes the reading read it: its obligations are then open.
+#guard found { reading with units := reading.units ++ [unit "u5" 0 3 2] } =
+  [("OBL-OPEN", some (2, 0)), ("OBL-OPEN", some (2, 1))]
+
+-- A stored reading can have a fault that `reading_put` does not accept, if a person changed
+-- its file: units that overlap, or an antecedent after its word. The checks report them.
+#guard found { reading with units := reading.units ++ [unit "u5" 3 9] } =
+  [("READ-COVER", some (1, 3)), ("READ-COVER", some (1, 7))]
+#guard (found { reading with
+    answers := reading.answers.map fun (key, answer) =>
+      if key.kind == .ref then (key, .given (.reference (.bound (place 30 31)))) else (key, answer)
+    }) = [("OBL-ANTE", some (1, 21))]
+
+-- A reading that is not well-formed has the findings of its form only: the other checks
+-- read a well-formed reading.
+#guard found { reading with units := reading.units.take 3 } =
+  [("READ-WF-RESOLVE", some (1, 27))]
+#guard (found { reading with units := [unit "u1" 0 5, unit "u1" 30 40] }).map (·.1) =
+  ["READ-WF-ID", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE",
+   "READ-WF-SPAN"]
+
+/-! ## The kernel evaluates the checks -/
+
+example : found { reading with units := reading.units ++ [unit "u5" 0 3 2] } =
+    [("OBL-OPEN", some (2, 0)), ("OBL-OPEN", some (2, 1))] := by
+  decide +kernel
+
+end BarocoTest.Read.Check

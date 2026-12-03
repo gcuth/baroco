@@ -139,13 +139,30 @@ def gen (doc : Doc) : Raised :=
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }
 
-/-- The obligations that the syntax annotations of a document add: the document without its
-annotations raises no obligation with their ids. They are the units of the clauses and the
-obligations of the narrow triggers. The unit of a sentence and the question of a sentence are
-also new if the annotation moves the start of the sentence. -/
-def addedBySyntax (doc : Doc) : List Obligation :=
+/-- The obligations of a document for the checks of its readings. -/
+structure Asked where
+  /-- Each obligation of the document, in text order. -/
+  obligations : List Obligation
+  /-- The ids of the obligations that rest on a syntax annotation: the document without its
+  annotations raises no obligation with these ids. -/
+  bySyntax : List String
+  deriving DecidableEq, Repr
+
+/-- The obligations of a document, and the ids of those that rest on its syntax annotations.
+These are the units of the clauses and the obligations of the narrow triggers. The unit of a
+sentence and the question of a sentence are among them too if the annotation moves the start
+of the sentence. -/
+def asked (doc : Doc) : Asked :=
+  let obligations := (gen doc).obligations
   let before := (gen doc.plain).obligations.map (·.id)
-  (gen doc).obligations.filter fun obligation => !before.contains obligation.id
+  { obligations
+    bySyntax := (obligations.filter fun obligation => !before.contains obligation.id).map (·.id) }
+
+/-- The obligations that the syntax annotations of a document add: the document without its
+annotations raises no obligation with their ids. -/
+def addedBySyntax (doc : Doc) : List Obligation :=
+  let found := asked doc
+  found.obligations.filter fun obligation => found.bySyntax.contains obligation.id
 
 /-- The obligations and the silent places of the kinds `kinds`. -/
 def Raised.ofKinds (raised : Raised) (kinds : List Kind) : Raised :=

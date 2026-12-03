@@ -44,7 +44,7 @@ def reading (units : List TextUnit) : Reading :=
 some units. -/
 def found (document : Doc) (units : List TextUnit) :
     List ((Nat × Nat × Nat) × List String × String) :=
-  (coverFindings document (reading units)).filterMap fun finding =>
+  (overlapFindings (reading units) ++ gapFindings document (reading units)).filterMap fun finding =>
     finding.place.map fun place =>
       ((place.para.number, place.span.start, place.span.stop), finding.readers, finding.message)
 
@@ -53,16 +53,24 @@ def units : List TextUnit :=
   [unit "u1" 0 5, unit "u2" 7 14, unit "u3" 15 26, unit "u4" 28 33, unit "u5" 0 2 2]
 
 -- Each sentence has a unit: the reading covers the document.
-#guard coverFindings doc (reading units) = []
+#guard found doc units = []
 -- A sentence with no unit is a finding at the words of the sentence.
 #guard found doc (units.filter (·.id != "u2")) =
   [((1, 6, 15), ["b1"], "No unit has a word of this sentence. Each sentence has one unit at least.")]
-#guard (found doc []).map (·.1) = [(1, 0, 6), (1, 6, 15), (1, 15, 27), (1, 27, 34), (2, 0, 3)]
 -- Each finding is an error of the check `READ-COVER`.
-#guard (coverFindings doc (reading [])).all fun finding =>
+#guard (gapFindings doc (reading [unit "u1" 0 5])).all fun finding =>
   finding.check == "READ-COVER" && finding.severity == .error
--- A unit with one word of a sentence is a unit of the sentence.
-#guard (found doc [unit "u1" 4 8]).map (·.1) = [(1, 15, 27), (1, 27, 34), (2, 0, 3)]
+-- A unit with one word of a sentence is a unit of the sentence. The check asks for the
+-- paragraphs that the reading reads only: this reading has no unit in the second paragraph.
+#guard (found doc [unit "u1" 4 8]).map (·.1) = [(1, 15, 27), (1, 27, 34)]
+#guard (found doc [unit "u1" 4 8, unit "u2" 28 33, unit "u3" 0 1 2]).map (·.1) = [(1, 15, 27)]
+-- A reading with no unit and no answer reads no paragraph, so it has no gap.
+#guard found doc [] = []
+-- An answer in a paragraph is enough for the reading to read it: each sentence then needs a
+-- unit.
+#guard (gapFindings doc { reading [] with
+    answers := [(⟨⟨2⟩, .ref, 0⟩, .given (.reference .generic))] }).map
+    (fun finding => finding.place.map (·.para.number)) = [some 2]
 
 /-! ## Clauses -/
 
@@ -97,10 +105,12 @@ def conditional : Doc :=
 #guard found conditional [unit "u1" 1 5, unit "u2" 6 11] = []
 -- A sentence with no unit is one finding: the report does not name its clauses too. The
 -- document has the same finding without the annotation, so it rests on the reading only.
-#guard found conditional [] =
-  [((1, 0, 12), ["b1"], "No unit has a word of this sentence. Each sentence has one unit at least.")]
+#guard (gapFindings conditional { reading [] with
+    answers := [(⟨⟨1⟩, .ref, 6⟩, .given (.reference .generic))] }).map
+    (fun finding => (finding.place.map (·.span), finding.readers, finding.message)) =
+  [(some ⟨0, 12⟩, ["b1"], "No unit has a word of this sentence. Each sentence has one unit at least.")]
 -- A reader who gave the annotation and the reading is named once.
-#guard (coverFindings conditional { reading [unit "u1" 6 11] with
+#guard (gapFindings conditional { reading [unit "u1" 6 11] with
     reader := { id := "s1", role := .author, independence := .shared, saw := [] } }).map
     (·.readers) = [["s1"]]
 
