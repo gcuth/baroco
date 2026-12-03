@@ -29,6 +29,15 @@ reader could take says that the text is open at this place.
 
 The rate of agreement of a kind is the number of obligations with answers
 that agree, of the obligations that the two readers answer.
+
+The structure of two readings has rules too:
+
+* units: two units align if they share one half of the longer unit at least.
+  Aligned units agree if they have the same force and the same holder. The
+  comparison is for the paragraphs that the two readers read. Two readers can
+  cut a sentence into units in different ways, so a unit with no aligned unit
+  is counted, and it is no disagreement.
+* thesis: the two thesis units align, or the two readers can name no thesis.
 -/
 
 namespace Baroco.Source
@@ -237,5 +246,76 @@ def rates (compared : List Compared) : List Rate :=
   (Kind.all.filter hasRule).map fun kind =>
     let ofKind := compared.filter fun item => item.obligation.kind == kind && item.isCompared
     { kind, both := ofKind.length, agreed := (ofKind.filter (·.agrees)).length }
+
+/-! ## Units -/
+
+/-- The share of the longer of two places that aligned places have in common: one half. -/
+def unitShare : Nat × Nat := (1, 2)
+
+/-- Do two places align: do they share one half of the longer one at least? -/
+def aligns (first second : Place) : Bool := first.sharesPart unitShare.1 unitShare.2 second
+
+/-- The unit that aligns best with a place: of the units that align with it, the one that
+shares the most words with it, and the first of them in the order of the list. -/
+def bestAligned (place : Place) (units : List TextUnit) : Option TextUnit :=
+  (units.filter fun unit => aligns place unit.place).foldl (init := none) fun best unit =>
+    match best with
+    | some found =>
+      if unit.place.span.shared place.span > found.place.span.shared place.span then some unit
+      else some found
+    | none => some unit
+
+/-- Two aligned units of two readings. -/
+structure UnitPair where
+  /-- The unit of the first reading. -/
+  first : TextUnit
+  /-- The unit of the second reading. -/
+  second : TextUnit
+  deriving DecidableEq, Repr
+
+/-- The parts in which the two units of a pair differ, by name: `force`, `holder`. -/
+def UnitPair.differ (pair : UnitPair) : List String :=
+  (if pair.first.force == pair.second.force then [] else ["force"]) ++
+  (if pair.first.holder == pair.second.holder then [] else ["holder"])
+
+/-- The comparison of the units of two readings. -/
+structure UnitDiff where
+  /-- The pairs of aligned units, in the order of the units of the first reading. -/
+  pairs : List UnitPair
+  /-- The units of the first reading with no aligned unit of the second one. -/
+  firstOnly : List TextUnit
+  /-- The units of the second reading with no aligned unit of the first one. -/
+  secondOnly : List TextUnit
+  deriving DecidableEq, Repr
+
+/-- The comparison of the units of two readings, for the paragraphs that the two readers
+read. Each unit of a reading is in a pair with the unit of the other reading that aligns best
+with it, if one aligns with it. -/
+def compareUnits (first second : Reading) : UnitDiff :=
+  let common := first.scope.filter second.scope.contains
+  let mine := first.units.filter fun unit => common.contains unit.place.para
+  let theirs := second.units.filter fun unit => common.contains unit.place.para
+  let fromFirst : List UnitPair := mine.filterMap fun unit =>
+    (bestAligned unit.place theirs).map fun partner => { first := unit, second := partner }
+  let fromSecond : List UnitPair := theirs.filterMap fun unit =>
+    (bestAligned unit.place mine).map fun partner => { first := partner, second := unit }
+  { pairs := fromFirst ++ fromSecond.filter (!fromFirst.contains ·)
+    firstOnly := mine.filter fun unit => (bestAligned unit.place theirs).isNone
+    secondOnly := theirs.filter fun unit => (bestAligned unit.place mine).isNone }
+
+/-! ## The thesis -/
+
+/-- What a reading says about the thesis of the text: the words of the unit that states it,
+or no words if the reader can name no thesis. A reading with no gist says nothing. -/
+def Reading.thesisPlace (reading : Reading) : Option (Option Place) :=
+  reading.gist.map fun gist =>
+    gist.thesis.bind fun id => (reading.units.find? (·.id == id)).map (·.place)
+
+/-- Do two sides agree about the thesis: do the two places align, or do the two sides name
+no thesis? -/
+def thesisAgrees : Option Place → Option Place → Bool
+  | some first, some second => aligns first second
+  | none, none => true
+  | _, _ => false
 
 end Baroco.Read

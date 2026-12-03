@@ -215,11 +215,88 @@ def compared : List (String × Option (List String) × Bool × Bool) :=
 #guard ((compareAnswers order obligations first first).filter (·.isContested)).map
     (·.obligation.id) = ["O:p01:BACK:14"]
 
+/-! ## The units of two readings -/
+
+/-- A unit of the first paragraph that the author asserts. -/
+def unit (id : String) (start stop : Nat) (para : Nat := 1) : TextUnit :=
+  { id, place := place start stop para, force := .assert, holder := .author, ctx := .root }
+
+-- Two places align if they share one half of the longer one at least.
+#guard aligns (place 0 10) (place 5 12) && !aligns (place 0 10) (place 6 12)
+#guard aligns (place 0 4) (place 0 8) && !aligns (place 0 3) (place 0 8)
+#guard !aligns (place 0 10) (place 0 10 2)
+
+-- The unit that aligns best with a place shares the most words with it. Of two such units,
+-- it is the first one.
+#guard (bestAligned (place 0 10) [unit "v1" 0 5, unit "v2" 0 9, unit "v3" 4 12]).map (·.id) =
+  some "v2"
+#guard (bestAligned (place 0 10) [unit "v1" 0 6, unit "v2" 4 10]).map (·.id) = some "v1"
+#guard (bestAligned (place 0 10) [unit "v1" 0 4, unit "v2" 0 10 2]).map (·.id) = none
+
+/-- The units of the first reader: three sentences of the first paragraph, and a unit of the
+third paragraph. -/
+def firstUnits : Reading :=
+  { reader := reader "b1"
+    units := [unit "u1" 0 6, unit "u2" 6 14, { unit "u3" 14 20 with force := .suppose },
+              unit "u4" 0 5 3] }
+
+/-- The units of the second reader. The second sentence is two units, the third one is the
+view of an opponent, and the reader reads the second paragraph and not the third one. -/
+def secondUnits : Reading :=
+  { reader := reader "b2"
+    units := [unit "v1" 0 6, unit "v2" 6 9, unit "v3" 9 14,
+              { unit "v4" 14 20 with force := .report, holder := .named "smith" },
+              unit "v5" 0 4 2] }
+
+/-- The comparison of the units of the two readers: the ids of each pair with the parts that
+differ, and the ids of the units with no aligned unit. -/
+def unitDiff (first second : Reading) :
+    List (String × String × List String) × List String × List String :=
+  let found := compareUnits first second
+  (found.pairs.map fun pair => (pair.first.id, pair.second.id, pair.differ),
+   found.firstOnly.map (·.id), found.secondOnly.map (·.id))
+
+-- Aligned units agree if they have the same force and the same holder. The comparison is
+-- for the paragraphs that the two readers read: the units of another paragraph are no part
+-- of it. A unit with no aligned unit is in no pair.
+#guard unitDiff firstUnits secondUnits =
+  ([("u1", "v1", []), ("u2", "v3", []), ("u3", "v4", ["force", "holder"])], [], ["v2"])
+-- The comparison finds the same pairs from the two sides.
+#guard unitDiff secondUnits firstUnits =
+  ([("v1", "u1", []), ("v3", "u2", []), ("v4", "u3", ["force", "holder"])], ["v2"], [])
+#guard unitDiff firstUnits firstUnits =
+  ([("u1", "u1", []), ("u2", "u2", []), ("u3", "u3", []), ("u4", "u4", [])], [], [])
+-- A unit inside another unit can align with a unit that the outer unit aligns with too.
+#guard unitDiff { reader := reader "b1", units := [unit "u1" 0 10, unit "u2" 0 6] }
+    { reader := reader "b2", units := [unit "v1" 0 10] } =
+  ([("u1", "v1", []), ("u2", "v1", [])], [], [])
+#guard unitDiff { reader := reader "b1" } secondUnits = ([], [], [])
+
+/-! ## The thesis of two readings -/
+
+/-- A reading with the units of the first reader and a gist with a thesis. -/
+def withThesis (thesis : Option String) : Reading :=
+  { firstUnits with gist := some { thesis, supports := [], unargued := [] } }
+
+-- A reading with a gist says where the thesis is, or that the reader can name none. A
+-- reading with no gist says nothing about the thesis.
+#guard (withThesis (some "u2")).thesisPlace = some (some (place 6 14))
+#guard (withThesis none).thesisPlace = some none
+#guard firstUnits.thesisPlace = none
+-- Two readers agree if their thesis units align, or if the two can name no thesis.
+#guard thesisAgrees (some (place 6 14)) (some (place 9 14))
+#guard !thesisAgrees (some (place 6 14)) (some (place 14 20))
+#guard thesisAgrees none none && !thesisAgrees (some (place 6 14)) none
+
 /-! ## The kernel evaluates the comparison -/
 
 example : (compareAnswers order obligations first second).map (·.isContested) =
     [true, false, false, true, false, true] := by decide +kernel
 example : (rates (compareAnswers order obligations first second)).map (·.agreed) =
     [1, 1, 0, 0] := by decide +kernel
+example : (compareUnits firstUnits secondUnits).pairs.map (·.differ) =
+    [[], [], ["force", "holder"]] := by decide +kernel
+example : thesisAgrees (withThesis (some "u2")).thesisPlace.join (some (place 9 14)) := by
+  decide +kernel
 
 end BarocoTest.Read.Diff
