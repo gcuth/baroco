@@ -1,0 +1,35 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "c2d77142bbc0ce3d",
+      "check": "READ-WF-ID",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The id \"u1\" names 2 things of the reading. An id names one chain, one unit or one item of the map.",
+      "evidence": {
+        "id": "u1",
+        "count": 2
+      },
+      "repairs": [
+        "Give each chain, each unit and each item of the map an id of its own."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-ID error p01 [0, 5) \"Every event has a cause\": The id \"u1\" names 2 things of the reading. An id names one chain, one unit or one item of the map."
+}

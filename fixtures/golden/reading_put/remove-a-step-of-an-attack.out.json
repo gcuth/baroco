@@ -1,0 +1,29 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "71d059c10c521afb",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The attack \"a1\" names the step \"s3\", and the reading has no such step.",
+      "evidence": {
+        "attack": "a1",
+        "id": "s3"
+      },
+      "repairs": [
+        "Give the step in the field map.steps, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error: The attack \"a1\" names the step \"s3\", and the reading has no such step."
+}

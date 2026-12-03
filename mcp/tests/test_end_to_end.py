@@ -1374,6 +1374,86 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     assert malformed.is_error
 
 
+async def test_reading_put_keeps_the_argument_map_of_a_reader(tmp_path: Path) -> None:
+    """A reader sends the map of the worked example in two calls, and corrects a fault.
+
+    The record of the workspace has the map. A step that names a proposition
+    of no map is an error, and the stored reading stays. A map with no step
+    for an inference is a finding of the report.
+    """
+    reader = oracle.B1
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        await client.call_tool("reading_put", {"doc": handle, **oracle.WORKED_READING})
+        first = await client.call_tool(
+            "reading_put",
+            {
+                "doc": handle,
+                "reader": reader,
+                "units": oracle.WORKED_MAP_UNITS,
+                "map": oracle.WORKED_MAP | {"steps": oracle.WORKED_MAP["steps"][1:]},
+            },
+        )
+        open_step = await client.call_tool("report", {"doc": handle})
+        second = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": reader, "map": oracle.WORKED_MAP}
+        )
+        stored = store.load_reading(tmp_path, handle, "b1")
+        wrong = await client.call_tool(
+            "reading_put",
+            {
+                "doc": handle,
+                "reader": reader,
+                "map": {
+                    "steps": [
+                        {
+                            "id": "s9",
+                            "prems": ["P9"],
+                            "concl": "C2",
+                            "mode": "deductive",
+                            "marker": None,
+                            "ctx": "root",
+                        }
+                    ]
+                },
+            },
+        )
+        done = await client.call_tool("report", {"doc": handle})
+    # The first call has the step of one inference only: the report names the other one.
+    assert first.structured_content["accepted"] is True
+    assert first.structured_content["counts"]["steps"] == 1
+    (text,) = open_step.content
+    assert isinstance(text, TextContent)
+    assert any(
+        line.startswith("- F-")
+        and 'READ-INFER-NOSTEP error, words [27, 28) "Therefore".' in line
+        and " Readers: b1. " in line
+        for line in text.text.splitlines()
+    )
+    # The second call has the two steps, and the record is that of the oracle.
+    whole = oracle.reading_put(
+        oracle.WORKED_DRAFT,
+        oracle.STARTING,
+        oracle.WORKED_READING | {"units": oracle.WORKED_MAP_UNITS, "map": oracle.WORKED_MAP},
+    )
+    assert second.structured_content["counts"] == whole["counts"]
+    assert stored == whole["reading"]
+    (text,) = second.content
+    assert isinstance(text, TextContent)
+    assert text.text.splitlines()[0] == (
+        "Accepted the reading of the reader b1: 1 chain, 4 units, 11 answers, a map with "
+        "4 propositions, 2 steps and 0 attacks, a gist."
+    )
+    # A map with an error is a result, and the stored reading stays.
+    assert wrong.structured_content["accepted"] is False
+    assert [item["check"] for item in wrong.structured_content["findings"]] == ["READ-WF-RESOLVE"]
+    assert store.load_reading(tmp_path, handle, "b1") == stored
+    (text,) = done.content
+    assert isinstance(text, TextContent)
+    assert "READ-INFER-NOSTEP" not in text.text
+
+
 async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> None:
     """A reading with an open obligation is in the status, in the report and in the log.
 

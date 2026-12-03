@@ -14,8 +14,11 @@ mentions of chains in it, the answers to its obligations and each answer
 that names words of it. An item of another paragraph that names a removed
 item goes too: a unit in the context of a removed supposition, an answer
 that names a removed unit or a removed chain, and a gist whose thesis is
-removed. So the part that stays is a well-formed reading again. The removed
-answers leave their obligations open, and the reader answers them again.
+removed. A step of the map goes if its marker is the obligation of a removed
+answer, or if its context is a removed unit, and an attack goes if one of its
+steps is removed. A proposition is in no paragraph: it stays. So the part
+that stays is a well-formed reading again. The removed answers leave their
+obligations open, and the reader answers them again.
 -/
 
 namespace Baroco.Read
@@ -49,7 +52,8 @@ private def settled : Nat → List TextUnit → List TextUnit
 
 /-- The reading without the items of the paragraphs `stale`, and without each item that
 names a removed item. A chain goes if each of its mentions is removed. A gist goes if its
-thesis is removed. -/
+thesis is removed. A step goes if the answer to its marker or the unit of its context is
+removed, and an attack goes with each of its two steps. -/
 def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
   let gone (place : Place) : Bool := stale.contains place.para
   let chains := reading.chains.filterMap fun chain =>
@@ -58,11 +62,20 @@ def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
   let units := settled reading.units.length (reading.units.filter (!gone ·.place))
   let hasUnit (id : String) : Bool := units.any (·.id == id)
   let hasChain (id : String) : Bool := chains.any (·.id == id)
+  let answers := reading.answers.filter fun (key, answer) =>
+    !stale.contains key.para && answer.bodies.all fun body =>
+      body.places.all (!gone ·) && body.units.all hasUnit && body.chains.all hasChain
+  let steps := reading.map.steps.filter fun step =>
+    step.marker.all (fun key => answers.any (·.1 == key)) &&
+    (match step.ctx with
+     | .root => true
+     | .within opener => hasUnit opener)
+  let hasStep (id : String) : Bool := steps.any (·.id == id)
   { reading with
-    chains, units
-    answers := reading.answers.filter fun (key, answer) =>
-      !stale.contains key.para && answer.bodies.all fun body =>
-        body.places.all (!gone ·) && body.units.all hasUnit && body.chains.all hasChain
+    chains, units, answers
+    map := { reading.map with
+      steps
+      attacks := reading.map.attacks.filter fun attack => hasStep attack.src && hasStep attack.tgt }
     gist := reading.gist.bind fun gist =>
       if gist.thesis.all hasUnit then
         some { gist with supports := gist.supports.filter hasUnit

@@ -241,7 +241,7 @@ An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01
 
 ## Readings
 
-A reading says what a reader takes the text to say. It has chains (the things that the text refers to, with the places of their mentions), units (words of one paragraph that do one thing), an answer to each obligation, and a gist. Report what a careful reader takes the words to say. Do not repair the text.
+A reading says what a reader takes the text to say. It has chains (the things that the text refers to, with the places of their mentions), units (words of one paragraph that do one thing), an answer to each obligation, an argument map, and a gist. Report what a careful reader takes the words to say. Do not repair the text.
 
 1. Call `obligations` for the questions, and `words` for the numbers of the words.
 2. Call `reading_put` with the record of the reader and some sections. Send the units before the answers that name them, or in the same call.
@@ -287,9 +287,27 @@ An answer has the form of the kind of its obligation:
 
 The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only. For a `SCOPE`, answer `{"na": "other-sense"}` if fewer than two of its items bear scope in the sentence. For a `NEGC`, give this answer if the words after the negation do not correct a denial, as in `not only ... but also`. For a `TERM`, give it if the word is not the technical term there.
 
-`doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads. Its section "Readers" has the record of each reader.
+The argument `map` has the argument map of the reading: what the text argues, in your words.
 
-An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit or of a chain that the reading does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`), and a sense that the lexicon does not give to the term of its obligation (`OBL-SENSE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
+```json
+"map": {"props": {"P1": {"gloss": "Each event has some cause.", "kind": "claim"},
+                  "C1": {"gloss": "One thing caused each event."}},
+        "steps": [{"id": "s1", "prems": ["P1"], "concl": "C1", "mode": "deductive",
+                   "marker": "O:p01:CONN:6", "ctx": "root"}],
+        "attacks": [{"id": "a1", "src": "s2", "tgt": "s1", "how": "undercut"}],
+        "thesis": "C1"}
+```
+
+- A proposition has an id, a gloss and a kind: `claim`, `definition`, `observation`, `value` or `other`. A proposition with no kind is a claim. A unit names the propositions that it expresses in its field `props`.
+- A step offers its premises as reasons to accept its conclusion. Its mode is `deductive` or `defeasible`. Its marker is the obligation of the kind `CONN` that the reading answers with an inference: the connective signals the step. A step that the text does not signal has `"marker": null`, so the field is necessary. Two steps can have one marker. The context of a step is `root`, or the id of a unit with the force `suppose`.
+- An attack says that the step `src` attacks the step `tgt`. It denies the conclusion of the target (`rebut`), it denies that the premises support the conclusion (`undercut`), or it denies a premise (`undermine`): the field `on` then names the premise.
+- The thesis is one proposition.
+- In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
+- A proposition, a step or an attack takes the place of the stored item with its id, and the thesis takes the place of the stored thesis. Send the answer of the type `inference` before the step that has its obligation as the marker, or in the same call.
+
+`doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads, and an inference with no step in a reading with a map (`READ-INFER-NOSTEP`). Its section "Readers" has the record of each reader.
+
+An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit, of a chain, of a proposition or of a step that the reading does not have, or a marker of a step that is no inference of the reading (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`), and a sense that the lexicon does not give to the term of its obligation (`OBL-SENSE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
 
 ## Blind reader
 

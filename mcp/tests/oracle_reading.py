@@ -165,8 +165,60 @@ def normal_answer(answer: Json) -> Json:
 
 
 def normal_unit(unit: Json) -> Json:
-    """Return a unit as the executable writes it: with no endorsement that is `null`."""
-    return {name: value for name, value in unit.items() if value is not None}
+    """Return a unit as the executable writes it.
+
+    A unit has no endorsement that is `null`, and no empty list of
+    propositions.
+    """
+    return {
+        name: value
+        for name, value in unit.items()
+        if value is not None and (name, value) != ("props", [])
+    }
+
+
+EMPTY_MAP: Json = {"props": {}, "steps": [], "attacks": []}
+"""A map with no item and no thesis: a reading with such a map has no layer L5."""
+
+
+def map_of(reading: Json) -> Json:
+    """Return the map of a reading, with each section: a reading with no map has an empty one."""
+    return EMPTY_MAP | (reading.get("map") or {})
+
+
+def merged_map(old: Json, sent: Json, remove: Sequence[str]) -> Json:
+    """Return a stored map with the map of a call.
+
+    A proposition, a step or an attack of the call takes the place of the
+    stored item with its id, and the ids in `remove` name stored items that
+    go. The thesis of the call takes the place of the stored thesis. A
+    proposition of the call has its gloss with no space at its two ends, and
+    the kind `claim` if the call gives no kind. The items are then in the
+    order of their ids.
+    """
+    sent_props: dict[str, Json] = sent.get("props") or {}
+    old_props: dict[str, Json] = old["props"]
+    new_props: dict[str, Json] = {
+        name: {"gloss": str(prop["gloss"]).strip(" "), "kind": prop.get("kind") or "claim"}
+        for name, prop in sent_props.items()
+    }
+    props = {
+        name: prop
+        for name, prop in old_props.items()
+        if name not in remove and name not in new_props
+    } | new_props
+    found: Json = {"props": {name: props[name] for name in sorted(props)}}
+    for section in ("steps", "attacks"):
+        given: list[Json] = sent.get(section) or []
+        new: list[Json] = [
+            {name: value for name, value in item.items() if (name, value) != ("on", None)}
+            for item in given
+        ]
+        ids = [item["id"] for item in new]
+        kept = [item for item in old[section] if item["id"] not in remove and item["id"] not in ids]
+        found[section] = sorted(kept + new, key=lambda item: item["id"])
+    thesis = sent.get("thesis") or old.get("thesis")
+    return found | ({"thesis": thesis} if thesis else {})
 
 
 def unit_order(unit: Json) -> tuple[int, int, int, str]:
@@ -187,7 +239,8 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
     of the call takes the place of the stored item with its id, and the ids in
     `remove` name stored items that go. The chains are then in the order of
     their ids, the units in the order of their words, and the answers in the
-    order of the obligations.
+    order of the obligations. A reading with a map that is not empty has the
+    field `map`.
     """
     old: Json = stored or {"chains": [], "units": [], "answers": {}}
     chains: list[Json] = sent.get("chains") or []
@@ -208,12 +261,17 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
         key: answer for key, answer in old_answers.items() if stays(key, list(answers))
     } | answers
     gist = sent.get("gist") or old.get("gist")
-    return {
-        "reader": sent["reader"],
-        "chains": sorted(all_chains, key=lambda chain: chain["id"]),
-        "units": sorted(all_units, key=unit_order),
-        "answers": {key: all_answers[key] for key in sorted(all_answers, key=answer_order)},
-    } | ({"gist": gist} if gist else {})
+    own = merged_map(map_of(old), sent.get("map") or {}, remove)
+    return (
+        {
+            "reader": sent["reader"],
+            "chains": sorted(all_chains, key=lambda chain: chain["id"]),
+            "units": sorted(all_units, key=unit_order),
+            "answers": {key: all_answers[key] for key in sorted(all_answers, key=answer_order)},
+        }
+        | ({"map": own} if own != EMPTY_MAP else {})
+        | ({"gist": gist} if gist else {})
+    )
 
 
 # ---------------------------------------------------------------- the form of a reading
@@ -245,8 +303,15 @@ def first_word(key: str) -> Place:
 
 
 def id_faults(text: Text, reading: Json) -> list[Fault]:
-    """Return the faults of `READ-WF-ID`: an id that names more than one chain or unit."""
+    """Return the faults of `READ-WF-ID`: an id that names more than one thing of a reading.
+
+    The things are the chains, the units, and the items of the map: its
+    propositions, its steps and its attacks.
+    """
+    own = map_of(reading)
     ids = [chain["id"] for chain in reading["chains"]] + [unit["id"] for unit in reading["units"]]
+    ids += [*own["props"], *(step["id"] for step in own["steps"])]
+    ids += [attack["id"] for attack in own["attacks"]]
     found: list[Fault] = []
     for name in unique([item for item in ids if ids.count(item) > 1]):
         places = [shown(text, place_of(unit)) for unit in reading["units"] if unit["id"] == name]
@@ -256,9 +321,9 @@ def id_faults(text: Text, reading: Json) -> list[Fault]:
                 "error",
                 next((place for place in places if place), None),
                 f'The id "{name}" names {ids.count(name)} things of the reading. An id names '
-                "one chain or one unit.",
+                "one chain, one unit or one item of the map.",
                 {"id": name, "count": ids.count(name)},
-                "Give each chain and each unit an id of its own.",
+                "Give each chain, each unit and each item of the map an id of its own.",
             )
         )
     return found
@@ -266,6 +331,95 @@ def id_faults(text: Text, reading: Json) -> list[Fault]:
 
 UNIT_REPAIR = "Give the unit in the field units, or correct the id."
 CHAIN_REPAIR = "Give the chain in the field chains, or correct the id."
+PROP_REPAIR = "Give the proposition in the field map.props, or correct the id."
+STEP_REPAIR = "Give the step in the field map.steps, or correct the id."
+MARKER_REPAIR = (
+    "Give an answer of the type inference to the obligation, or give the step the marker null."
+)
+
+
+def step_place(text: Text, step: Json) -> Place | None:
+    """Return the words of a step: the first word of its marker, if the text signals the step."""
+    return shown(text, first_word(step["marker"])) if step["marker"] else None
+
+
+def is_inference(reading: Json, key: str) -> bool:
+    """Say whether a reading answers an obligation with an inference."""
+    answer = reading["answers"].get(key)
+    return answer is not None and answer.get("type") == "inference"
+
+
+def map_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-RESOLVE` for the map of a reading.
+
+    A unit, a step, an attack and the thesis name propositions and steps that
+    the map has. The context of a step is a unit of the reading. The marker
+    of a step is an obligation that the reading answers with an inference.
+    """
+    own = map_of(reading)
+    props, steps = set(own["props"]), {step["id"] for step in own["steps"]}
+    units = {unit["id"] for unit in reading["units"]}
+
+    def no_prop(subject: str, named: tuple[str, str], place: Place | None, name: str) -> Fault:
+        return Fault(
+            "READ-WF-RESOLVE",
+            "error",
+            place,
+            f'{subject} names the proposition "{name}", and the reading has no such proposition.',
+            {named[0]: named[1], "id": name},
+            PROP_REPAIR,
+        )
+
+    found = [
+        no_prop(f'The unit "{unit["id"]}"', ("unit", unit["id"]), shown(text, place_of(unit)), name)
+        for unit in reading["units"]
+        for name in unique(unit.get("props", []))
+        if name not in props
+    ]
+    for step in own["steps"]:
+        place, name = step_place(text, step), step["id"]
+        subject = f'The step "{name}"'
+        found += [
+            no_prop(subject, ("step", name), place, prop)
+            for prop in unique([*step["prems"], step["concl"]])
+            if prop not in props
+        ]
+        ctx = step["ctx"]
+        if ctx != "root" and ctx not in units:
+            message = f'{subject} has the context "{ctx}", and the reading has no unit "{ctx}".'
+            evidence = {"step": name, "id": ctx}
+            found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, UNIT_REPAIR))
+        marker = step["marker"]
+        if marker and not is_inference(reading, marker):
+            message = (
+                f"{subject} has the marker {marker}, and the reading has no answer of the type "
+                "inference to this obligation."
+            )
+            evidence = {"step": name, "obligation": marker}
+            found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, MARKER_REPAIR))
+    for attack in own["attacks"]:
+        subject = f'The attack "{attack["id"]}"'
+        found += [
+            Fault(
+                "READ-WF-RESOLVE",
+                "error",
+                None,
+                f'{subject} names the step "{name}", and the reading has no such step.',
+                {"attack": attack["id"], "id": name},
+                STEP_REPAIR,
+            )
+            for name in unique([attack["src"], attack["tgt"]])
+            if name not in steps
+        ]
+        if "on" in attack and attack["on"] not in props:
+            found.append(no_prop(subject, ("attack", attack["id"]), None, attack["on"]))
+    thesis = own.get("thesis")
+    if thesis and thesis not in props:
+        message = f'The map names the thesis "{thesis}", and the reading has no such proposition.'
+        found.append(
+            Fault("READ-WF-RESOLVE", "error", None, message, {"thesis": thesis}, PROP_REPAIR)
+        )
+    return found
 
 
 def resolve_faults(text: Text, reading: Json) -> list[Fault]:
@@ -318,7 +472,7 @@ def resolve_faults(text: Text, reading: Json) -> list[Fault]:
             for name in named
             if name is not None and name not in units
         ]
-    return found
+    return found + map_faults(text, reading)
 
 
 def span_fault(text: Text, subject: str, named: tuple[str, str], place: Place) -> Fault | None:
@@ -394,6 +548,22 @@ def ctx_faults(text: Text, reading: Json) -> list[Fault]:
                 shown(text, place_of(unit)),
                 start + problem,
                 {"unit": unit["id"], "ctx": opener["id"]},
+                "Give the context root, or the id of the supposition that is open.",
+            )
+        )
+    for step in map_of(reading)["steps"]:
+        openers = [other for other in reading["units"] if other["id"] == step["ctx"]]
+        if step["ctx"] == "root" or not openers or openers[0]["force"] == "suppose":
+            continue
+        found.append(
+            Fault(
+                "READ-WF-CTX",
+                "error",
+                step_place(text, step),
+                f'The step "{step["id"]}" has the context "{step["ctx"]}", and the unit '
+                f'"{step["ctx"]}" has the force "{openers[0]["force"]}". Only a unit with the '
+                'force "suppose" opens a context.',
+                {"step": step["id"], "ctx": step["ctx"]},
                 "Give the context root, or the id of the supposition that is open.",
             )
         )
@@ -729,6 +899,32 @@ def open_faults(
     ]
 
 
+def step_faults(obligations: Sequence[Json], reading: Json) -> list[Fault]:
+    """Return the faults of `READ-INFER-NOSTEP`: an inference with no step in the map.
+
+    In a reading with a map, each obligation that the reading answers with an
+    inference is the marker of one step at least. A reading with no map has
+    no layer L5, and so no such fault.
+    """
+    own = map_of(reading)
+    if own == EMPTY_MAP:
+        return []
+    markers = {step["marker"] for step in own["steps"]}
+    return [
+        Fault(
+            "READ-INFER-NOSTEP",
+            "error",
+            (item["para"], item["span"][0], item["span"][1]),
+            f"The answer to {item['id']} is an inference, and no step of the map has this "
+            "obligation as its marker. Each inference of a reading with a map has a step.",
+            {"obligation": item["id"]},
+            "Give a step with this marker in the field map.steps.",
+        )
+        for item in obligations
+        if is_inference(reading, item["id"]) and item["id"] not in markers
+    ]
+
+
 def reading_faults(
     text: Text,
     views: Sequence[tuple[oblig.Para, oblig.Para, str | None]],
@@ -740,8 +936,8 @@ def reading_faults(
 
     A reading that is not well-formed has the faults of its form only. A
     well-formed reading has those of the units that overlap, of the gaps, of
-    the open obligations, of the antecedents, of the orders, of the senses and
-    of the answers to no obligation.
+    the open obligations, of the inferences with no step, of the antecedents,
+    of the orders, of the senses and of the answers to no obligation.
     """
     form = form_faults(text, reading)
     if form:
@@ -750,6 +946,7 @@ def reading_faults(
         overlap_faults(reading)
         + gap_faults(views, reading)
         + open_faults(obligations, by_syntax, reading)
+        + step_faults(obligations, reading)
         + ante_faults(text, obligations, reading)
         + order_faults(obligations, reading)
         + sense_faults(obligations, reading)
@@ -793,7 +990,9 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
     A unit in the context of a removed supposition goes, and so does an answer
     that names a removed unit or chain, or words of a removed paragraph. A
     chain goes if each of its mentions is removed, and a gist goes if its
-    thesis is removed.
+    thesis is removed. A step of the map goes if the answer to its marker or
+    the unit of its context is removed, and an attack goes with each of its
+    two steps. A proposition stays.
     """
     chains = [
         chain | {"mentions": [item for item in chain["mentions"] if item["para"] not in stale]}
@@ -826,6 +1025,24 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
             key: answer for key, answer in reading["answers"].items() if stays(key, answer)
         },
     }
+    if "map" in reading:
+        own = map_of(reading)
+        steps = [
+            step
+            for step in own["steps"]
+            if (step["marker"] is None or step["marker"] in result["answers"])
+            and (step["ctx"] == "root" or step["ctx"] in unit_ids)
+        ]
+        step_ids = {step["id"] for step in steps}
+        attacks = [
+            attack
+            for attack in own["attacks"]
+            if attack["src"] in step_ids and attack["tgt"] in step_ids
+        ]
+        left = own | {"steps": steps, "attacks": attacks}
+        result = {name: value for name, value in result.items() if name != "map"}
+        if left != EMPTY_MAP:
+            result["map"] = left
     gist = reading.get("gist")
     if gist and (gist["thesis"] is None or gist["thesis"] in unit_ids):
         result["gist"] = gist | {

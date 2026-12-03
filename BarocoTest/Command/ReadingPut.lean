@@ -114,7 +114,9 @@ def whole : Json := put [("chains", chains), ("units", units), ("answers", answe
 
 #guard field whole "accepted" = some "true" && field whole "changed" = some "true"
 #guard field whole "reader" = some "\"b1\""
-#guard field whole "counts" = some "{\"answers\":4,\"chains\":1,\"gist\":true,\"units\":4}"
+#guard field whole "counts" =
+  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"gist\":true,\"props\":0,\"steps\":0," ++
+        "\"thesis\":false,\"units\":4}")
 #guard field whole "obligations" =
   some ("[{\"kind\":\"UNIT\",\"na\":0,\"open\":0,\"total\":4}," ++
         "{\"kind\":\"REF\",\"na\":0,\"open\":0,\"total\":1}," ++
@@ -217,6 +219,54 @@ def part : Json :=
   ["The reading has no unit and no answer.", "Obligations: 0. Open: 0.", "Reading: 0 findings."]
 #guard field (put [] none [] three) "scope" = some "[]"
 
+/-! ## A reading with a map -/
+
+/-- The map of the worked example: a step for each of its two inferences. -/
+def argMap : Json :=
+  json ("{\"props\": {\"P1\": {\"gloss\": \"Each event has some cause.\"}, " ++
+        "\"C1\": {\"gloss\": \"One thing caused each event.\"}, " ++
+        "\"P2\": {\"gloss\": \"The cause of each event was before each other thing.\"}, " ++
+        "\"C2\": {\"gloss\": \"One thing was before each other thing.\"}}, " ++
+        "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", " ++
+        "\"mode\": \"deductive\", \"marker\": \"O:p01:CONN:6\", \"ctx\": \"root\"}, " ++
+        "{\"id\": \"s2\", \"prems\": [\"C1\", \"P2\"], \"concl\": \"C2\", " ++
+        "\"mode\": \"deductive\", \"marker\": \"O:p01:CONN:27\", \"ctx\": \"root\"}], " ++
+        "\"thesis\": \"C2\"}")
+
+/-- The response to a call with the map, for the stored reading of the worked example. -/
+def mapped : Json := put [("map", argMap)] (record whole)
+
+-- A call can send the map of a reading. The response has the numbers of its items, and the
+-- record for the workspace has the map.
+#guard field mapped "accepted" = some "true" && field mapped "changed" = some "true"
+#guard field mapped "counts" =
+  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"gist\":true,\"props\":4,\"steps\":2," ++
+        "\"thesis\":true,\"units\":4}")
+#guard (lines mapped).head? =
+  some ("Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a map with " ++
+        "4 propositions, 2 steps and 0 attacks, a gist.")
+#guard (((record mapped).bind fun found => (found.getObjVal? "map").toOption).bind fun map =>
+    (map.getObjVal? "thesis").toOption) == some (Json.str "C2")
+-- A reading with no map has no field for it in its record.
+#guard ((record whole).bind fun found => (found.getObjVal? "map").toOption).isNone
+-- The same map a second time changes nothing.
+#guard field (put [("map", argMap)] (record mapped)) "changed" = some "false"
+-- A call can remove a step by its id, and the other items stay.
+#guard field (put [("remove", json "[\"s2\"]")] (record mapped)) "counts" =
+  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"gist\":true,\"props\":4,\"steps\":1," ++
+        "\"thesis\":true,\"units\":4}")
+-- A map that names a proposition that the reading does not have rejects the call.
+#guard (items (put [("map", json ("{\"steps\": [{\"id\": \"s3\", \"prems\": [\"P9\"], " ++
+    "\"concl\": \"C2\", \"mode\": \"deductive\", \"marker\": null, \"ctx\": \"root\"}]}"))]
+    (record mapped)) "findings").map (fun item => (item.getObjValAs? String "check").toOption) =
+  [some "READ-WF-RESOLVE"]
+-- The marker of a step is an obligation that the reading answers with an inference.
+#guard (lines (put [("map", json ("{\"steps\": [{\"id\": \"s3\", \"prems\": [\"P1\"], " ++
+    "\"concl\": \"C2\", \"mode\": \"deductive\", \"marker\": \"O:p01:CONN:15\", " ++
+    "\"ctx\": \"root\"}]}"))] (record mapped))).drop 1 =
+  ["READ-WF-RESOLVE error p01 [15, 16) \"If\": The step \"s3\" has the marker O:p01:CONN:15, " ++
+   "and the reading has no answer of the type inference to this obligation."]
+
 /-! ## A reading with an error -/
 
 /-- A call whose answer names a unit that the reading does not have. -/
@@ -298,8 +348,8 @@ def other : Option Json :=
         "reader \"b2\". Give the stored reading of the same reader, or no stored reading.")
 #guard rejection (put [("remove", json "[\"u1\", \"the unit\"]")]) =
   some ("bad-request",
-        "The field \"remove[1]\" must be the id of a chain or of a unit, or the id of an " ++
-        "obligation, such as \"O:p01:REF:21\".")
+        "The field \"remove[1]\" must be the id of a chain, of a unit or of an item of the " ++
+        "map, or the id of an obligation, such as \"O:p01:REF:21\".")
 #guard (rejection (put [("remove", json "[\"O:p01:UNIT:0\"]")])).map (·.1) = some "bad-request"
 #guard (rejection (put [("units", json "[{\"id\": \"u1\"}]")])).map (·.1) = some "bad-request"
 #guard (rejection (put [("notes", "x")])).map (·.1) = some "bad-request"

@@ -7,13 +7,17 @@ import Baroco.Read.Reading
 A reading names things by id, and it names words by place. These checks make
 sure that each name names something (the specification, section 7.4):
 
-* `READ-WF-ID`: each id names one chain or one unit;
+* `READ-WF-ID`: each id names one chain, one unit or one item of the map;
 * `READ-WF-RESOLVE`: a context, an answer and the gist name units and
-  chains that the reading has;
+  chains that the reading has. A unit, a step, an attack and the thesis name
+  propositions and steps that the map has. The marker of a step names an
+  obligation that the reading answers with an inference: this is one
+  direction of the two-way grounding of the specification, section 8.3;
 * `READ-WF-SPAN`: the words of a chain, of a unit and of an answer are words
   of a paragraph of the document;
 * `READ-WF-CTX`: the context of a unit is the root, or a supposition that
-  starts before the unit, so the contexts are a tree;
+  starts before the unit, so the contexts are a tree. The context of a step
+  is the root or a supposition;
 * `READ-WF-READER`: a reader with the independence `fresh` saw only what a
   blind packet holds.
 
@@ -45,17 +49,17 @@ private def wordOf (key : Key) : Place := ⟨key.para, ⟨key.word, key.word + 1
 
 /-! ## Ids -/
 
-/-- The findings of `READ-WF-ID`: an id that names more than one chain or unit. The finding
-points at the first unit with the id. -/
+/-- The findings of `READ-WF-ID`: an id that names more than one chain, unit or item of the
+map. The finding points at the first unit with the id. -/
 private def idFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let ids := reading.ids
   (ids.filter fun id => ids.count id > 1).eraseDups.map fun id =>
     let place := (reading.units.filter (·.id == id)).findSome? fun unit => shownPlace sizes unit.place
     fault reading "READ-WF-ID" place
-      (s!"The id \"{id}\" names {ids.count id} things of the reading. An id names one chain " ++
-       "or one unit.")
+      (s!"The id \"{id}\" names {ids.count id} things of the reading. An id names one chain, " ++
+       "one unit or one item of the map.")
       [("id", .text id), ("count", .count (ids.count id))]
-      "Give each chain and each unit an id of its own."
+      "Give each chain, each unit and each item of the map an id of its own."
 
 /-! ## Names that name nothing -/
 
@@ -65,8 +69,71 @@ private def unitRepair : String := "Give the unit in the field units, or correct
 /-- The repair for the name of a chain that the reading does not have. -/
 private def chainRepair : String := "Give the chain in the field chains, or correct the id."
 
+/-- The repair for the name of a proposition that the map does not have. -/
+private def propRepair : String :=
+  "Give the proposition in the field map.props, or correct the id."
+
+/-- The words of a step: the first word of its marker, if the text signals the step. -/
+private def stepPlace (sizes : List (ParaId × Nat)) (step : Arg.Step) : Option Place :=
+  step.marker.bind fun key => shownPlace sizes (wordOf key)
+
+/-- The findings of `READ-WF-RESOLVE` for the map: a unit, a step, an attack or the thesis
+that names a proposition or a step that the map does not have; a step whose context is no
+unit of the reading; and a step whose marker is no obligation that the reading answers with
+an inference. -/
+private def mapFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
+  let map := reading.map
+  let hasProp (id : String) : Bool := map.props.any (·.id == id)
+  let hasStep (id : String) : Bool := map.steps.any (·.id == id)
+  let noProp (subject : String) (named : String × Datum) (place : Option Place) (id : String) :
+      Finding :=
+    fault reading "READ-WF-RESOLVE" place
+      (s!"{subject} names the proposition \"{id}\", and the reading has no such proposition.")
+      [named, ("id", .text id)] propRepair
+  let ofUnits := reading.units.flatMap fun unit =>
+    (unit.props.eraseDups.filter (!hasProp ·)).map
+      (noProp s!"The unit \"{unit.id}\"" ("unit", .text unit.id) (shownPlace sizes unit.place))
+  let ofSteps := map.steps.flatMap fun step =>
+    let place := stepPlace sizes step
+    (((step.prems ++ [step.concl]).eraseDups.filter (!hasProp ·)).map
+      (noProp s!"The step \"{step.id}\"" ("step", .text step.id) place)) ++
+    (match step.ctx with
+     | .within opener =>
+       if reading.units.any (·.id == opener) then [] else
+         [fault reading "READ-WF-RESOLVE" place
+           (s!"The step \"{step.id}\" has the context \"{opener}\", and the reading has no " ++
+            s!"unit \"{opener}\".")
+           [("step", .text step.id), ("id", .text opener)] unitRepair]
+     | .root => []) ++
+    (match step.marker with
+     | some key =>
+       match (reading.answers.lookup key).bind (·.body) with
+       | some (.inference ..) => []
+       | _ =>
+         [fault reading "READ-WF-RESOLVE" place
+           (s!"The step \"{step.id}\" has the marker {key.toString}, and the reading has no " ++
+            "answer of the type inference to this obligation.")
+           [("step", .text step.id), ("obligation", .text key.toString)]
+           ("Give an answer of the type inference to the obligation, or give the step the " ++
+            "marker null.")]
+     | none => [])
+  let ofAttacks := map.attacks.flatMap fun attack =>
+    (([attack.src, attack.tgt].eraseDups.filter (!hasStep ·)).map fun id =>
+      fault reading "READ-WF-RESOLVE" none
+        (s!"The attack \"{attack.id}\" names the step \"{id}\", and the reading has no such " ++
+         "step.")
+        [("attack", .text attack.id), ("id", .text id)]
+        "Give the step in the field map.steps, or correct the id.") ++
+    ((attack.on.toList.filter (!hasProp ·)).map
+      (noProp s!"The attack \"{attack.id}\"" ("attack", .text attack.id) none))
+  let ofThesis := (map.thesis.toList.filter (!hasProp ·)).map fun id =>
+    fault reading "READ-WF-RESOLVE" none
+      (s!"The map names the thesis \"{id}\", and the reading has no such proposition.")
+      [("thesis", .text id)] propRepair
+  ofUnits ++ ofSteps ++ ofAttacks ++ ofThesis
+
 /-- The findings of `READ-WF-RESOLVE`: a context, an answer or the gist that names a unit or
-a chain that the reading does not have. -/
+a chain that the reading does not have, and the names of the map that name nothing. -/
 private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
   let hasUnit (id : String) : Bool := reading.units.any (·.id == id)
   let hasChain (id : String) : Bool := reading.chains.any (·.id == id)
@@ -97,7 +164,7 @@ private def resolveFindings (sizes : List (ParaId × Nat)) (reading : Reading) :
             (s!"The gist names the unit \"{id}\", and the reading has no such unit.")
             [("gist", .text id)] unitRepair
     | none => []
-  ofUnits ++ ofAnswers ++ ofGist
+  ofUnits ++ ofAnswers ++ ofGist ++ mapFindings sizes reading
 
 /-! ## Spans -/
 
@@ -125,12 +192,22 @@ private def spanFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Li
 
 /-- The findings of `READ-WF-CTX`: a unit whose context is a unit that is no supposition, or
 a supposition that does not start before the unit. A supposition opens a context for the
-units after it, so the contexts are a tree. -/
+units after it, so the contexts are a tree. The context of a step is a supposition too. -/
 private def ctxFindings (blocks : List Block) (sizes : List (ParaId × Nat)) (reading : Reading) :
     List Finding :=
   let order := blocks.map (·.id)
   let repair := "Give the context root, or the id of the supposition that is open."
-  reading.units.filterMap fun unit =>
+  let ofSteps := reading.map.steps.filterMap fun step =>
+    match step.ctx with
+    | .root => none
+    | .within id =>
+      ((reading.units.find? (·.id == id)).filter (·.force != .suppose)).map fun opener =>
+        fault reading "READ-WF-CTX" (stepPlace sizes step)
+          (s!"The step \"{step.id}\" has the context \"{id}\", and the unit \"{id}\" has the " ++
+           s!"force \"{opener.force.name}\". Only a unit with the force " ++
+           s!"\"{Force.suppose.name}\" opens a context.")
+          [("step", .text step.id), ("ctx", .text id)] repair
+  (· ++ ofSteps) <| reading.units.filterMap fun unit =>
     match unit.ctx with
     | .root => none
     | .within id =>

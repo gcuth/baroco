@@ -52,6 +52,10 @@
     "chains": 0,
     "units": 1,
     "answers": 1,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
     "gist": false
   },
   "obligations": [

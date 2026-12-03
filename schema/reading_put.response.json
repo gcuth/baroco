@@ -67,6 +67,10 @@
             "chains",
             "units",
             "answers",
+            "props",
+            "steps",
+            "attacks",
+            "thesis",
             "gist"
           ],
           "additionalProperties": false,
@@ -79,6 +83,22 @@
             },
             "answers": {
               "$ref": "urn:baroco:schema:common#/$defs/count"
+            },
+            "props": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of propositions of the map."
+            },
+            "steps": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of steps of the map."
+            },
+            "attacks": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of attacks of the map."
+            },
+            "thesis": {
+              "description": "Does the map have a thesis?",
+              "type": "boolean"
             },
             "gist": {
               "description": "Does the reading have a gist?",

@@ -1,4 +1,4 @@
-import Baroco.Read.Answer
+import Baroco.Arg.Map
 import Baroco.Read.Reader
 import Baroco.Sort
 
@@ -8,26 +8,27 @@ import Baroco.Sort
 A reading is what one reader says about the text of a version (the
 specification, section 7.4): the chains of the things that the text refers to
 (layer L3), the units of the discourse and the answers to the obligations
-(layer L4), and a gist.
+(layer L4), the argument map (layer L5, `Baroco/Arg/Map.lean`), and a gist.
 
 A chain is one thing with the places where the text mentions it. A unit is
 some words of one paragraph that do one thing: they assert, suppose, define,
 ask. A unit has a force, a holder and a context. The context is the root, or
-the supposition that opened it.
+the supposition that opened it. A unit can express propositions of the map.
 
 A reader can send a reading in more than one call. The server merges the
-sections of a call into the stored reading by id: a chain, a unit or an
-answer takes the place of the stored item with its id. A call can also name
-ids to remove. The sections of the result are in a fixed order, so the same
-call a second time changes nothing.
+sections of a call into the stored reading by id: a chain, a unit, an answer,
+a proposition, a step or an attack takes the place of the stored item with
+its id. The gist and the thesis of a call take the place of the stored ones.
+A call can also name ids to remove. The sections of the result are in a fixed
+order, so the same call a second time changes nothing.
 
 A reader can read a part of a document. The reading reads the paragraphs in
 which it has a unit or an answer (`scope`), and the checks of the reading ask
 for each answer in these paragraphs only.
 
-Each id of a chain or of a unit names one thing in a reading. The merge does
-not make this sure: two items with one id stay two items, and a check
-reports them.
+Each id of a chain, of a unit or of an item of the map names one thing in a
+reading. The merge does not make this sure: two items with one id stay two
+items, and a check reports them.
 -/
 
 namespace Baroco.Read
@@ -152,29 +153,6 @@ def parse (name : String) : Option Force := all.find? (·.name == name)
 
 end Force
 
-/-- The context of a unit. -/
-inductive Ctx where
-  /-- No supposition is open. -/
-  | root
-  /-- The supposition of a unit is open: the id of that unit. -/
-  | within (unit : String)
-  deriving DecidableEq, Repr
-
-namespace Ctx
-
-/-- The name on the wire of the context with no supposition. No unit has this id. -/
-def rootName : String := "root"
-
-/-- The name of a context on the wire. -/
-def name : Ctx → String
-  | .root => rootName
-  | .within unit => unit
-
-/-- The context with the name `name`. -/
-def parse (name : String) : Ctx := if name == rootName then .root else .within name
-
-end Ctx
-
 /-- A unit of the discourse: some words of one paragraph that do one thing. -/
 structure TextUnit where
   /-- The id of the unit, such as `u1`. -/
@@ -189,6 +167,8 @@ structure TextUnit where
   ctx : Ctx
   /-- For a unit that reports a view: the endorsement of the author. -/
   endorse : Option Endorse := none
+  /-- The propositions of the map that the unit expresses, each by its id. -/
+  props : List String := []
   deriving DecidableEq, Repr
 
 /-- The gist of a text for a reader. -/
@@ -211,15 +191,17 @@ structure Reading where
   units : List TextUnit := []
   /-- The answers, each with the key of its obligation. -/
   answers : List (Key × Answer) := []
+  /-- The argument map. A reading with an empty map has no layer L5. -/
+  map : Arg.ArgMap := {}
   /-- The gist, if the reader gave one. -/
   gist : Option Gist := none
   deriving DecidableEq, Repr
 
 namespace Reading
 
-/-- The ids of the chains and of the units of a reading. -/
+/-- The ids of the chains, of the units and of the items of the map of a reading. -/
 def ids (reading : Reading) : List String :=
-  reading.chains.map (·.id) ++ reading.units.map (·.id)
+  reading.chains.map (·.id) ++ reading.units.map (·.id) ++ reading.map.ids
 
 /-- The paragraphs that a reading reads: those in which it has a unit or the answer to an
 obligation, in the order of their numbers. Within such a paragraph, the reading answers each
@@ -248,9 +230,10 @@ private def kept {α : Type} (key : α → String) (stored sent : List α) (remo
     !remove.contains (key item) && !sent.any fun other => key other == key item
 
 /-- The stored reading with the sections of a call: the reading `sent`, and the ids `remove`
-of the chains, of the units and of the answers that the call removes. An item of the call
-takes the place of the stored item with its id. The gist of the call takes the place of the
-stored gist, if the call has one. The record of the reader is that of the call. -/
+of the chains, of the units, of the answers and of the items of the map that the call
+removes. An item of the call takes the place of the stored item with its id. The gist and the
+thesis of the call take the place of the stored ones, if the call has them. The record of the
+reader is that of the call. -/
 def merged (stored sent : Reading) (remove : List String := []) : Reading :=
   { reader := sent.reader
     chains := sortBy (fun first second => first.id < second.id)
@@ -258,6 +241,14 @@ def merged (stored sent : Reading) (remove : List String := []) : Reading :=
     units := sortBy unitBefore (kept (·.id) stored.units sent.units remove ++ sent.units)
     answers := sortBy (fun first second => first.1.isBefore second.1)
       (kept (·.1.toString) stored.answers sent.answers remove ++ sent.answers)
+    map :=
+      { props := sortBy (fun first second => first.id < second.id)
+          (kept (·.id) stored.map.props sent.map.props remove ++ sent.map.props)
+        steps := sortBy (fun first second => first.id < second.id)
+          (kept (·.id) stored.map.steps sent.map.steps remove ++ sent.map.steps)
+        attacks := sortBy (fun first second => first.id < second.id)
+          (kept (·.id) stored.map.attacks sent.map.attacks remove ++ sent.map.attacks)
+        thesis := sent.map.thesis <|> stored.map.thesis }
     gist := sent.gist <|> stored.gist }
 
 /-- The reading after a call: the stored reading, if the reader has one, with the sections

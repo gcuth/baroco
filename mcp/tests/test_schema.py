@@ -410,6 +410,42 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "reading_put",
+        expected("reading_put", "map"),
+        "numbers-with-no-steps",
+        lambda r: r["counts"].pop("steps"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "map"),
+        "record-with-a-step-with-no-marker-field",
+        lambda r: r["reading"]["map"]["steps"][0].pop("marker"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "map"),
+        "record-with-a-marker-of-another-kind",
+        lambda r: r["reading"]["map"]["steps"][0].update(marker="O:p01:REF:21"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "map"),
+        "record-with-a-proposition-with-no-gloss",
+        lambda r: r["reading"]["map"]["props"]["P1"].pop("gloss"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "more-of-a-map"),
+        "record-with-an-attack-with-no-id",
+        lambda r: r["reading"]["map"]["attacks"][0].pop("id"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "map"),
+        "record-with-a-unit-with-a-proposition-that-is-no-id",
+        lambda r: r["reading"]["units"][0].update(props=["P 1"]),
+    ),
+    (
+        "reading_put",
         expected("reading_put", "senses-of-a-term"),
         "record-with-a-sense-and-a-unit",
         lambda r: r["reading"]["answers"]["O:p03:TERM:1"].update(unit="u1"),

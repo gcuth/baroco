@@ -752,6 +752,7 @@ def reader_tools(context: Context) -> list[Tool]:
         chains: list[dict[str, object]] | None = None,
         units: list[dict[str, object]] | None = None,
         answers: dict[str, dict[str, object]] | None = None,
+        map: dict[str, object] | None = None,  # noqa: A002 - the name in the specification
         gist: dict[str, object] | None = None,
         remove: list[str] | None = None,
     ) -> CallToolResult:
@@ -759,14 +760,15 @@ def reader_tools(context: Context) -> list[Tool]:
 
         A reading says what a reader takes the text to say: chains of the
         things that the text refers to, units of the discourse, an answer to
-        each obligation, and a gist. Get the obligations from the tool
-        `obligations`. Send the sections in one call or in more calls: the
-        server merges them into the stored reading of the reader by id. A
-        chain, a unit or an answer takes the place of the stored item with
-        its id. The result says if the reading is accepted. A reading with an
-        error is not stored: correct what the findings name, and send the
-        sections again. The result of an accepted reading has the numbers of
-        the obligations and the first obligations that are still open.
+        each obligation, an argument map, and a gist. Get the obligations
+        from the tool `obligations`. Send the sections in one call or in more
+        calls: the server merges them into the stored reading of the reader
+        by id. A chain, a unit, an answer or an item of the map takes the
+        place of the stored item with its id. The result says if the reading
+        is accepted. A reading with an error is not stored: correct what the
+        findings name, and send the sections again. The result of an accepted
+        reading has the numbers of the obligations and the first obligations
+        that are still open.
 
         Args:
             doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
@@ -782,14 +784,23 @@ def reader_tools(context: Context) -> list[Tool]:
                 `suppose`, `question`, `report`), `holder` (`author`, `reader`,
                 `hypothetical`, `common`, or the id of an opponent or a source) and
                 `ctx` (`root`, or the id of the supposition that is open). A unit
-                with the force `report` also has `endorse`.
+                with the force `report` also has `endorse`. A unit can name the
+                propositions of the map that it expresses, in `props`.
             answers: Answers: for the id of an obligation, the answer of the form of
                 its kind, or `{"na": "<reason>"}`. For example
                 `{"O:p01:REF:21": {"type": "bound", "ante": {"para": "p01", "span": [16, 17]}}}`.
+            map: The argument map: `props` (for the id of a proposition, its `gloss`
+                and its `kind`), `steps` (each with `id`, `prems`, `concl`, `mode`,
+                `marker` and `ctx`), `attacks` (each with `id`, `src`, `tgt`, `how`
+                and, for an attack that undermines, `on`) and `thesis` (the id of a
+                proposition). The marker of a step is the id of the obligation that
+                the reading answers with an inference, or `null` for a step that the
+                text does not signal. For example
+                `{"props": {"P1": {"gloss": "Each event has some cause."}}, "thesis": "P1"}`.
             gist: The gist: `thesis` (the id of a unit, or `null`), `supports` and
                 `unargued` (lists of ids of units).
-            remove: The ids of stored chains and units to remove, and the ids of
-                obligations whose stored answers to remove.
+            remove: The ids of stored chains, units and items of the map to remove, and
+                the ids of obligations whose stored answers to remove.
 
         """
         async with writing:
@@ -810,6 +821,7 @@ def reader_tools(context: Context) -> list[Tool]:
                 "chains": cast("JSON", chains),
                 "units": cast("JSON", units),
                 "answers": cast("JSON", answers),
+                "map": cast("JSON", map),
                 "gist": cast("JSON", gist),
                 "remove": cast("JSON", remove),
             }

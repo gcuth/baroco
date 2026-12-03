@@ -74,6 +74,10 @@
     "chains": 0,
     "units": 4,
     "answers": 0,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
     "gist": false
   },
   "obligations": [

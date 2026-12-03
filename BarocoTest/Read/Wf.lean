@@ -59,17 +59,17 @@ def found (subject : Reading) : List (String × Option (Nat × Nat × Nat) × St
 
 #guard found { reading with units := reading.units ++ [unit "u1" 0 3 2], answers := [] } =
   [("READ-WF-ID", some (1, 0, 5),
-    "The id \"u1\" names 2 things of the reading. An id names one chain or one unit.")]
+    "The id \"u1\" names 2 things of the reading. An id names one chain, one unit or one item of the map.")]
 -- A chain and a unit do not share an id. A finding about a chain has no place.
 #guard found { reader := reading.reader, units := [unit "e1" 0 5]
                chains := [{ id := "e1", label := "x", kind := .other, mentions := [] },
                           { id := "e1", label := "y", kind := .other, mentions := [] }] } =
   [("READ-WF-ID", some (1, 0, 5),
-    "The id \"e1\" names 3 things of the reading. An id names one chain or one unit.")]
+    "The id \"e1\" names 3 things of the reading. An id names one chain, one unit or one item of the map.")]
 #guard ((validate blocks { reader := reading.reader, units := [unit "e1" 0 5, unit "e1" 6 9] }).map
     fun finding => (finding.evidence, finding.repairs)) =
   [([("id", .text "e1"), ("count", .count 2)],
-    ["Give each chain and each unit an id of its own."])]
+    ["Give each chain, each unit and each item of the map an id of its own."])]
 
 /-! ## Each id resolves -/
 
@@ -172,6 +172,89 @@ def supposed (opener : TextUnit) (inner : Ctx) : Reading :=
                 units := [{ unit "u1" 0 2 2 with force := .suppose },
                           { unit "u2" 28 33 with ctx := .within "u1" }] }).map (·.1) =
   ["READ-WF-CTX"]
+
+/-! ## The argument map -/
+
+/-- The map of the worked example: two steps, each with the connective that signals it. -/
+def map : Arg.ArgMap :=
+  { props := [{ id := "P1", gloss := "Each event has some cause." },
+              { id := "C1", gloss := "One thing caused each event." },
+              { id := "P2", gloss := "What caused each event was before each other thing." },
+              { id := "C2", gloss := "One thing was before each other thing." }]
+    steps := [{ id := "s1", prems := ["P1"], concl := "C1", mode := .deductive
+                marker := some ⟨⟨1⟩, .conn, 6⟩, ctx := .root },
+              { id := "s2", prems := ["C1", "P2"], concl := "C2", mode := .deductive
+                marker := some ⟨⟨1⟩, .conn, 27⟩, ctx := .root }]
+    thesis := some "C2" }
+
+/-- The reading of the worked example with its map: each unit expresses a proposition. -/
+def mapped : Reading :=
+  { reading with
+    units := [{ unit "u1" 0 5 with props := ["P1"] }, { unit "u2" 7 14 with props := ["C1"] },
+              { unit "u3" 15 26 with props := ["P2"] }, { unit "u4" 28 33 with props := ["C2"] }]
+    map }
+
+/-- A step of the tests that the text does not signal, with the fields `step`. -/
+def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
+  { id, prems, concl, mode := .defeasible, marker := none, ctx := .root }
+
+-- A reading with a map that names what the reading has is well-formed.
+#guard validate blocks mapped = []
+-- An id names one thing: a proposition with the id of a unit, and two steps with one id.
+#guard (found { mapped with map := { map with props := map.props ++ [{ id := "u1", gloss := "x" }] } }).map
+    (·.1) = ["READ-WF-ID"]
+#guard (found { mapped with map := { map with steps := map.steps ++ [unmarked "s1" ["P1"] "C1"] } }).map
+    (·.2.2) =
+  ["The id \"s1\" names 2 things of the reading. An id names one chain, one unit or one item " ++
+   "of the map."]
+-- A unit, a step, an attack and the thesis name propositions and steps of the map.
+#guard found { mapped with units := [{ unit "u1" 0 5 with props := ["P1", "P9"] }] ++ mapped.units.drop 1 } =
+  [("READ-WF-RESOLVE", some (1, 0, 5),
+    "The unit \"u1\" names the proposition \"P9\", and the reading has no such proposition.")]
+#guard found { mapped with map := { map with steps := map.steps ++ [unmarked "s3" ["P7", "P1"] "C9"] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" names the proposition \"P7\", and the reading has no such proposition."),
+   ("READ-WF-RESOLVE", none,
+    "The step \"s3\" names the proposition \"C9\", and the reading has no such proposition.")]
+#guard found { mapped with map := { map with
+    attacks := [{ id := "a1", src := "s2", tgt := "s9", how := .undermine, on := some "P8" }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The attack \"a1\" names the step \"s9\", and the reading has no such step."),
+   ("READ-WF-RESOLVE", none,
+    "The attack \"a1\" names the proposition \"P8\", and the reading has no such proposition.")]
+#guard found { mapped with map := { map with
+    attacks := [{ id := "a1", src := "s2", tgt := "s1", how := .undermine, on := some "P1" }] } } = []
+#guard found { mapped with map := { map with thesis := some "C7" } } =
+  [("READ-WF-RESOLVE", none,
+    "The map names the thesis \"C7\", and the reading has no such proposition.")]
+-- The marker of a step is an obligation that the reading answers with an inference. The
+-- finding is at the word of the marker.
+#guard found { mapped with map := { map with steps := [{ map.steps.headD (unmarked "s1" [] "C1") with
+    marker := some ⟨⟨1⟩, .conn, 15⟩ }] ++ map.steps.drop 1 } } =
+  [("READ-WF-RESOLVE", some (1, 15, 16),
+    "The step \"s1\" has the marker O:p01:CONN:15, and the reading has no answer of the type " ++
+    "inference to this obligation.")]
+#guard (found { mapped with answers := mapped.answers.filter (·.1 != ⟨⟨1⟩, .conn, 6⟩) }).map
+    (fun item => (item.1, item.2.1)) = [("READ-WF-RESOLVE", some (1, 6, 7))]
+-- A step that the text does not signal has no marker, and two steps can have one marker.
+#guard found { mapped with map := { map with steps := map.steps ++
+    [unmarked "s3" ["P1"] "P2",
+     { unmarked "s4" ["P2"] "C1" with marker := some ⟨⟨1⟩, .conn, 6⟩ }] } } = []
+-- The context of a step is the root, or a unit of the reading that is a supposition.
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with ctx := .within "u9" }] } } =
+  [("READ-WF-RESOLVE", none,
+    "The step \"s3\" has the context \"u9\", and the reading has no unit \"u9\".")]
+#guard found { mapped with map := { map with steps := map.steps ++
+    [{ unmarked "s3" ["P1"] "P2" with ctx := .within "u3" }] } } =
+  [("READ-WF-CTX", none,
+    "The step \"s3\" has the context \"u3\", and the unit \"u3\" has the force \"assert\". Only " ++
+    "a unit with the force \"suppose\" opens a context.")]
+#guard found { mapped with
+    units := mapped.units.map (fun unit => if unit.id == "u3" then { unit with force := .suppose } else unit)
+    map := { map with steps := map.steps ++ [{ unmarked "s3" ["P1"] "P2" with ctx := .within "u3" }] } } = []
+-- A map with no step and no unit that names it is a list of propositions: it is well-formed.
+#guard validate blocks { reader := reading.reader, map := { props := map.props, thesis := some "C2" } } = []
 
 /-! ## The record of the reader -/
 

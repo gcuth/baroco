@@ -93,6 +93,17 @@
         }
       ]
     },
+    "map": {
+      "description": "The argument map of layer L5. A proposition, a step or an attack takes the place of the stored item with its id, and the thesis takes the place of the stored thesis.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:reading#/$defs/map"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "gist": {
       "description": "The gist. It takes the place of the stored gist.",
       "oneOf": [
@@ -105,7 +116,7 @@
       ]
     },
     "remove": {
-      "description": "The ids of the stored chains and units that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays.",
+      "description": "The ids of the stored chains, units and items of the map that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays.",
       "type": [
         "array",
         "null"

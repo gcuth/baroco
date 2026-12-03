@@ -96,6 +96,10 @@
     "chains": 0,
     "units": 3,
     "answers": 6,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
     "gist": false
   },
   "obligations": [

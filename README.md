@@ -597,7 +597,7 @@ Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 
 ## Readings
 
-A reading is what one reader says about the text of a version: the chains of the things that the text refers to (layer L3), the units of the discourse and the answers to the obligations (layer L4), and a gist. `reading_put` takes sections of a reading, merges them into the stored reading of the reader, and validates the result.
+A reading is what one reader says about the text of a version: the chains of the things that the text refers to (layer L3), the units of the discourse and the answers to the obligations (layer L4), the argument map (layer L5), and a gist. `reading_put` takes sections of a reading, merges them into the stored reading of the reader, and validates the result.
 
 ```json
 {"reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
@@ -636,16 +636,34 @@ An answer has the form of the kind of its obligation, or it is a reason for no a
 
 The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
 
-A reader can send a reading in more than one call. An item of a call takes the place of the stored item with its id: a chain, a unit, or the answer to an obligation. The gist of a call takes the place of the stored gist, and the record of the reader is that of the last call. The field `remove` names stored chains and units to remove, by id, and obligations whose stored answers to remove. The stored reading has its chains in the order of their ids, its units in the order of their words, and its answers in the order of the obligations, so the same call a second time changes nothing: the response has `changed: false`.
+The field `map` has the argument map of the reading: what the text argues, in the words of the reader.
+
+```json
+"map": {"props": {"P1": {"gloss": "Each event has some cause.", "kind": "claim"},
+                  "C1": {"gloss": "One thing caused each event."}},
+        "steps": [{"id": "s1", "prems": ["P1"], "concl": "C1", "mode": "deductive",
+                   "marker": "O:p01:CONN:6", "ctx": "root"}],
+        "attacks": [{"id": "a1", "src": "s2", "tgt": "s1", "how": "undercut"}],
+        "thesis": "C1"}
+```
+
+- A proposition has an id, a gloss and a kind: `claim`, `definition`, `observation`, `value` or `other`. A proposition with no kind is a claim. A unit names the propositions that it expresses in its field `props`.
+- A step offers its premises as reasons to accept its conclusion. Its mode is `deductive` or `defeasible`. Its marker is the obligation of the kind `CONN` that the reading answers with an inference: the connective signals the step. A step that the text does not signal has `"marker": null`, so the field is necessary. Two steps can have one marker. The context of a step is `root`, or the id of a unit with the force `suppose`.
+- An attack says that the step `src` attacks the step `tgt`. It denies the conclusion of the target (`rebut`), it denies that the premises support the conclusion (`undercut`), or it denies a premise (`undermine`): the field `on` then names the premise.
+- The thesis is one proposition.
+- In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
+- The specification gives an attack no id. An attack has one here, so that a call can replace it and remove it as each other item.
+
+A reader can send a reading in more than one call. An item of a call takes the place of the stored item with its id: a chain, a unit, the answer to an obligation, or a proposition, a step or an attack of the map. The gist and the thesis of a call take the place of the stored ones, and the record of the reader is that of the last call. The field `remove` names stored chains, units and items of the map to remove, by id, and obligations whose stored answers to remove. The stored reading has its chains in the order of their ids, its units in the order of their words, its answers in the order of the obligations, and the items of its map in the order of their ids, so the same call a second time changes nothing: the response has `changed: false`.
 
 A reading with an error is rejected: the response has `accepted: false`, its findings say what to correct, and the workspace keeps the stored reading. These findings have no id, and the findings log gets no record.
 
 | Check | The reading must be such that |
 |---|---|
-| `READ-WF-ID` | each id names one chain or one unit |
-| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has |
+| `READ-WF-ID` | each id names one chain, one unit or one item of the map |
+| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has; a unit, a step, an attack and the thesis name propositions and steps that the map has; the marker of a step is an obligation that the reading answers with an inference |
 | `READ-WF-SPAN` | the words of a chain, of a unit and of an answer have a word and are words of a paragraph of the document |
-| `READ-WF-CTX` | the context of a unit is `root`, or a unit with the force `suppose` that starts before the unit |
+| `READ-WF-CTX` | the context of a unit is `root`, or a unit with the force `suppose` that starts before the unit; the context of a step is `root`, or a unit with the force `suppose` |
 | `READ-WF-READER` | a reader with the independence `fresh` saw only `text`, `words` and `syntax` |
 | `READ-COVER` | two units share words only if one of them is inside the other |
 | `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
@@ -657,14 +675,14 @@ The checks `READ-WF-*` come first. If they have a finding, the response has no f
 A reading with no error is accepted. The response then has:
 
 - `reading`: the record for the workspace (`schema/reading.json`), which the MCP server writes to `readings/<reader>/reading.json` of the version and does not return;
-- `changed`, and `counts`: the numbers of chains, units and answers, and the fact that the reading has a gist;
+- `changed`, and `counts`: the numbers of chains, units and answers, the numbers of propositions, steps and attacks of the map, and the facts that the map has a thesis and that the reading has a gist;
 - `scope`: the paragraphs that the reading reads, which are those in which it has a unit or the answer to an obligation. A reader can read a part of a document, so the numbers and the open obligations are those of these paragraphs. A mention of a chain, and the words that an answer names, can be in another paragraph;
 - `obligations`: for each kind with an obligation in these paragraphs, the number of obligations, of reasons for no answer (`na`) and of open obligations;
 - `open` and `open_total`: the first 30 obligations of these paragraphs that the reading does not answer, in the order of the text, and their number. A reader sends a reading in more than one call, so an open obligation is no finding here;
 - `findings`: the warnings about the reading, each with its id from the findings log. `OBL-UNKNOWN` is an answer to no obligation of the document: the id can be wrong, or a later syntax annotation removed the obligation;
 - `stale`: the paragraphs of the stored reading whose text is another text now.
 
-The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading names: a paragraph with a unit, a mention or an answer, or with words that an answer names. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. The obligations of the removed answers are then open again.
+The record of a stored reading has, in the field `paras`, the SHA-256 of the text of each paragraph that the reading names: a paragraph with a unit, a mention or an answer, or with words that an answer names. A paragraph with another stamp is stale. `reading_put` removes the items of a stale paragraph before the merge: its units, the mentions of chains in it, the answers to its obligations, and each answer that names words of it. An item that names a removed item goes too: a unit in the context of a removed supposition, an answer that names a removed unit or chain, a chain whose mentions are all removed, and a gist whose thesis is removed. A step of the map goes if the answer to its marker is removed, or the unit of its context, and an attack goes with each of its two steps. A proposition is in no paragraph, so it stays. The obligations of the removed answers are then open again.
 
 `report` and `doc_status` read the readings of a version. The findings of a reading are findings of tier T2, and each has its id and its decision from the findings log, as the findings of the style rules have:
 
@@ -672,6 +690,7 @@ The record of a stored reading has, in the field `paras`, the SHA-256 of the tex
 |---|---|
 | `READ-COVER` | a sentence with no unit, or the head of a clause that is in no unit, in a paragraph that the reading reads |
 | `OBL-OPEN` | an obligation with no answer, in a paragraph that the reading reads |
+| `READ-INFER-NOSTEP` | an inference with no step, in a reading with a map: no step has the obligation as its marker |
 | `OBL-UNKNOWN` | an answer to no obligation of the document (a warning) |
 
 A reading in a file that a person changed can also have the findings that reject a reading in `reading_put`. If such a reading is not well-formed, it has the findings of the checks `READ-WF-*` only. The item of a finding in the Markdown report names the readers on whose layers the finding rests: `Readers: b1, s1.` An open obligation that only a syntax annotation raises rests on the annotation too.

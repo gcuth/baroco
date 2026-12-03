@@ -104,6 +104,49 @@ def stored : Reading := Reading.merge none sent
     unit "u2" 0 5, unit "u2" 0 5] }).units.map fun item => (item.id, item.place.para.number)) =
   [("u2", 1), ("u2", 1), ("u3", 1), ("u4", 1), ("u5", 2)]
 
+/-! ## The map of a reading -/
+
+/-- A step that the text does not signal. -/
+def step (id : String) (prems : List String) (concl : String) : Baroco.Arg.Step :=
+  { id, prems, concl, mode := .deductive, marker := none, ctx := .root }
+
+/-- A call with a map whose sections are not in order. -/
+def mapped : Reading :=
+  { reader
+    map := { props := [{ id := "P2", gloss := "second" }, { id := "P1", gloss := "first" }]
+             steps := [step "s2" ["P2"] "P1", step "s1" ["P1"] "P2"]
+             attacks := [{ id := "a2", src := "s1", tgt := "s2", how := .rebut },
+                         { id := "a1", src := "s2", tgt := "s1", how := .undercut }]
+             thesis := some "P1" } }
+
+/-- The ids of the propositions, of the steps and of the attacks of a reading, and its
+thesis. -/
+def mapIds (reading : Reading) : List String × List String × List String × Option String :=
+  (reading.map.props.map (·.id), reading.map.steps.map (·.id), reading.map.attacks.map (·.id),
+   reading.map.thesis)
+
+-- The items of a map are in the order of their ids, and the ids of a reading have them.
+#guard mapIds (Reading.merge none mapped) =
+  (["P1", "P2"], ["s1", "s2"], ["a1", "a2"], some "P1")
+#guard (stored.merged mapped).ids =
+  ["e1", "e2", "u1", "u2", "u3", "P1", "P2", "s1", "s2", "a1", "a2"]
+-- An item of a call takes the place of the stored item with its id, and a new item is added.
+-- The thesis of a call takes the place of the stored thesis; a call with no thesis keeps it.
+#guard (fun reading : Reading => (mapIds reading, reading.map.props.map (·.gloss)))
+    ((Reading.merge none mapped).merged
+      { reader, map := { props := [{ id := "P1", gloss := "changed" }, { id := "P3", gloss := "third" }]
+                         steps := [step "s3" ["P3"] "P1"], thesis := some "P3" } }) =
+  ((["P1", "P2", "P3"], ["s1", "s2", "s3"], ["a1", "a2"], some "P3"),
+   ["changed", "second", "third"])
+#guard mapIds ((Reading.merge none mapped).merged { reader, units := [unit "u9" 0 2] }) =
+  (["P1", "P2"], ["s1", "s2"], ["a1", "a2"], some "P1")
+-- A call can remove items of the map by their ids.
+#guard mapIds ((Reading.merge none mapped).merged { reader } ["P2", "s1", "a2"]) =
+  (["P1"], ["s2"], ["a1"], some "P1")
+-- A unit of a call has its propositions, in place of those of the stored unit.
+#guard ((stored.merged { reader, units := [{ unit "u1" 0 5 with props := ["P1", "P2"] }] }).units.map
+    (·.props)) = [["P1", "P2"], [], []]
+
 /-! ## The paragraphs that a reading reads -/
 
 /-- A reading with units in two paragraphs and an answer in a third one. -/

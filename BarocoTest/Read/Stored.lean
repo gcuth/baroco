@@ -95,6 +95,44 @@ def nested : Reading :=
 #guard ids (nested.without [⟨1⟩]) = ([], [], [])
 #guard ids (nested.without [⟨3⟩]) = ([], ["u1", "u2"], [])
 
+/-! ## The map of a reading with stale paragraphs -/
+
+/-- The reading of the tests with a map. One step has the connective of the third paragraph
+as its marker, one step is in the context of the supposition of the second paragraph, and one
+step has no marker. -/
+def mapped : Reading :=
+  { reading with
+    units := reading.units.map fun unit => { unit with props := ["P1"] }
+    map := { props := [{ id := "P1", gloss := "first" }, { id := "P2", gloss := "second" }]
+             steps := [{ id := "s1", prems := ["P1"], concl := "P2", mode := .deductive
+                         marker := some ⟨⟨3⟩, .conn, 4⟩, ctx := .root },
+                       { id := "s2", prems := ["P2"], concl := "P1", mode := .defeasible
+                         marker := none, ctx := .within "u2" },
+                       { id := "s3", prems := ["P1"], concl := "P2", mode := .defeasible
+                         marker := none, ctx := .root }]
+             attacks := [{ id := "a1", src := "s3", tgt := "s1", how := .rebut },
+                         { id := "a2", src := "s3", tgt := "s2", how := .undercut },
+                         { id := "a3", src := "s3", tgt := "s3", how := .undercut }]
+             thesis := some "P2" } }
+
+/-- The ids of the steps and of the attacks of a reading. -/
+def mapIds (subject : Reading) : List String × List String :=
+  (subject.map.steps.map (·.id), subject.map.attacks.map (·.id))
+
+-- With no stale paragraph, the map stays.
+#guard (mapped.without []).map = mapped.map
+-- A step goes if the answer to its marker is removed, and an attack goes with its step. A
+-- proposition is in no paragraph: it stays, and the thesis stays.
+#guard mapIds (mapped.without [⟨3⟩]) = (["s2", "s3"], ["a2", "a3"])
+#guard (mapped.without [⟨3⟩]).map.props = mapped.map.props &&
+  (mapped.without [⟨3⟩]).map.thesis = some "P2"
+-- A step goes if the unit of its context is removed. The unit `u3` of the third paragraph is
+-- in this context too: it goes, and the answer that names it goes, and so does the step with
+-- the marker of this answer.
+#guard mapIds (mapped.without [⟨2⟩]) = (["s3"], ["a3"])
+-- A unit that stays keeps its propositions.
+#guard ((mapped.without [⟨2⟩]).units.map (·.props)).eraseDups = [["P1"]]
+
 /-! ## Stamps -/
 
 /-- The stamp of a paragraph of a document of three paragraphs, of which the paragraphs with

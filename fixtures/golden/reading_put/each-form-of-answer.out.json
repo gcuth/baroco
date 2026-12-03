@@ -219,6 +219,10 @@
     "chains": 2,
     "units": 5,
     "answers": 13,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
     "gist": true
   },
   "obligations": [

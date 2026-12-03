@@ -14,8 +14,11 @@ reader. A report and the status of a document read them.
   case of a file that a person changed.
 * A well-formed reading has the findings of the units that overlap and of the
   sentences and the clauses with no unit (`READ-COVER`), of the obligations
-  with no answer (`OBL-OPEN`), of the antecedents that are not before their
-  words (`OBL-ANTE`), and of the answers to no obligation (`OBL-UNKNOWN`).
+  with no answer (`OBL-OPEN`), of the inferences with no step in a map
+  (`READ-INFER-NOSTEP`), of the antecedents that are not before their words
+  (`OBL-ANTE`), of the orders of scope and of the senses that name nothing of
+  their obligation (`OBL-ORDER`, `OBL-SENSE`), and of the answers to no
+  obligation (`OBL-UNKNOWN`).
 
 A reader can read a part of a document. A gap and an open obligation are
 findings in the paragraphs that the reading reads only.
@@ -32,11 +35,35 @@ namespace Baroco.Read
 open Baroco.Oblig
 open Baroco.Report
 
+/-- The findings of `READ-INFER-NOSTEP`: an obligation that a reading with a map answers with
+an inference, and that no step of the map has as its marker. Each inference of such a reading
+has a step: this is the other direction of the two-way grounding of the specification,
+section 8.3. A reading with no map has no layer L5, and so no such finding.
+`obligations` are the obligations of the document. -/
+def stepFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
+  if reading.map.isEmpty then [] else
+    obligations.filterMap fun obligation =>
+      match (reading.answers.lookup obligation.key).bind (·.body) with
+      | some (.inference ..) =>
+        if !(reading.map.markedBy obligation.key).isEmpty then none else
+          some {
+            check := "READ-INFER-NOSTEP"
+            severity := .error
+            place := some ⟨obligation.para, obligation.span⟩
+            message :=
+              s!"The answer to {obligation.id} is an inference, and no step of the map has " ++
+              "this obligation as its marker. Each inference of a reading with a map has a step."
+            evidence := [("obligation", .text obligation.id)]
+            repairs := ["Give a step with this marker in the field map.steps."]
+            readers := [reading.reader.id] }
+      | _ => none
+
 /-- The findings of a reading of a document. `found` has the obligations of the document. -/
 def readingFindings (doc : Doc) (found : Asked) (reading : Reading) : List Finding :=
   match validate doc.blocks reading with
   | [] =>
     overlapFindings reading ++ gapFindings doc reading ++ openFindings doc reading found ++
+      stepFindings reading found.obligations ++
       anteFindings doc reading found.obligations ++ orderFindings reading found.obligations ++
       senseFindings reading found.obligations ++ unknownFindings doc reading found.obligations
   | faults => faults

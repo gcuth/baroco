@@ -1,0 +1,35 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "e2109f2705649962",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step \"s1\" has the marker O:p01:CONN:6, and the reading has no answer of the type inference to this obligation.",
+      "evidence": {
+        "step": "s1",
+        "obligation": "O:p01:CONN:6"
+      },
+      "repairs": [
+        "Give an answer of the type inference to the obligation, or give the step the marker null."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [6, 7) \"So\": The step \"s1\" has the marker O:p01:CONN:6, and the reading has no answer of the type inference to this obligation."
+}

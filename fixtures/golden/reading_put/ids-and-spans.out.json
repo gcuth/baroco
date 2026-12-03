@@ -13,13 +13,13 @@
         5
       ],
       "quote": "Every event has a cause",
-      "message": "The id \"u1\" names 2 things of the reading. An id names one chain or one unit.",
+      "message": "The id \"u1\" names 2 things of the reading. An id names one chain, one unit or one item of the map.",
       "evidence": {
         "id": "u1",
         "count": 2
       },
       "repairs": [
-        "Give each chain and each unit an id of its own."
+        "Give each chain, each unit and each item of the map an id of its own."
       ],
       "readers": [
         "b1"
@@ -38,13 +38,13 @@
         9
       ],
       "quote": "a cause. So there is",
-      "message": "The id \"u2\" names 2 things of the reading. An id names one chain or one unit.",
+      "message": "The id \"u2\" names 2 things of the reading. An id names one chain, one unit or one item of the map.",
       "evidence": {
         "id": "u2",
         "count": 2
       },
       "repairs": [
-        "Give each chain and each unit an id of its own."
+        "Give each chain, each unit and each item of the map an id of its own."
       ],
       "readers": [
         "b1"
@@ -161,5 +161,5 @@
   ],
   "findings_total": 7,
   "append": [],
-  "text": "Rejected the reading of the reader b1: 7 errors. Correct the sections and send them again.\nREAD-WF-ID error p01 [0, 5) \"Every event has a cause\": The id \"u1\" names 2 things of the reading. An id names one chain or one unit.\nREAD-WF-ID error p01 [3, 9) \"a cause. So there is\": The id \"u2\" names 2 things of the reading. An id names one chain or one unit.\nREAD-WF-SPAN error: The chain \"u1\" has the words [33, 35) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u3\" has the span [5, 5), which has no word.\nREAD-WF-SPAN error: The unit \"u2\" has the words [30, 40) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u4\" has the words [0, 2) of p09, and the document has no such paragraph.\nREAD-WF-SPAN error: The answer to O:p01:REF:21 has the words [40, 41) of p01, and the paragraph has 34 words."
+  "text": "Rejected the reading of the reader b1: 7 errors. Correct the sections and send them again.\nREAD-WF-ID error p01 [0, 5) \"Every event has a cause\": The id \"u1\" names 2 things of the reading. An id names one chain, one unit or one item of the map.\nREAD-WF-ID error p01 [3, 9) \"a cause. So there is\": The id \"u2\" names 2 things of the reading. An id names one chain, one unit or one item of the map.\nREAD-WF-SPAN error: The chain \"u1\" has the words [33, 35) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u3\" has the span [5, 5), which has no word.\nREAD-WF-SPAN error: The unit \"u2\" has the words [30, 40) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The unit \"u4\" has the words [0, 2) of p09, and the document has no such paragraph.\nREAD-WF-SPAN error: The answer to O:p01:REF:21 has the words [40, 41) of p01, and the paragraph has 34 words."
 }

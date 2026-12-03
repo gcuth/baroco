@@ -5601,6 +5601,25 @@ def with_kinds(numbers: Sequence[tuple[str, int]]) -> str:
     return f"{total} ({named})" if total else "0"
 
 
+def size_text(merged: Json) -> str:
+    """Return the numbers of the items of a reading, as text.
+
+    A reading with a map has the numbers of its propositions, of its steps and
+    of its attacks too.
+    """
+    own = reading.map_of(merged)
+    size = (
+        f"{plural(len(merged['chains']), 'chain')}, {plural(len(merged['units']), 'unit')}, "
+        f"{plural(len(merged['answers']), 'answer')}"
+    )
+    if "map" in merged:
+        size += (
+            f", a map with {plural(len(own['props']), 'proposition')}, "
+            f"{plural(len(own['steps']), 'step')} and {plural(len(own['attacks']), 'attack')}"
+        )
+    return size + (", a gist" if "gist" in merged else "")
+
+
 def reading_put(  # noqa: PLR0913 - the fields of a request
     draft: Draft,
     lexicon: Json,
@@ -5680,10 +5699,8 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
     warnings = fault_findings(reading.unknown_faults(shape, obligations, merged), places, reader)
     current, new = recorded(warnings, list(log))
     undecided = sum(1 for item in current if item["status"] == "open")
-    size = (
-        f"{plural(len(merged['chains']), 'chain')}, {plural(len(merged['units']), 'unit')}, "
-        f"{plural(len(merged['answers']), 'answer')}" + (", a gist" if "gist" in merged else "")
-    )
+    own = reading.map_of(merged)
+    size = size_text(merged)
     lines = [f"Accepted {named}{'' if record != stored else ', with no change'}: {size}."]
     if stale:
         these = "this paragraph" if len(stale) == 1 else "these paragraphs"
@@ -5716,6 +5733,10 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
             "chains": len(merged["chains"]),
             "units": len(merged["units"]),
             "answers": len(merged["answers"]),
+            "props": len(own["props"]),
+            "steps": len(own["steps"]),
+            "attacks": len(own["attacks"]),
+            "thesis": "thesis" in own,
             "gist": "gist" in merged,
         },
         "obligations": numbers,
@@ -7406,6 +7427,61 @@ WORKED_ANSWERS: Json = {
     "O:p01:SCOPE:27": {"order": [28, 31]},
 }
 WORKED_GIST: Json = {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}
+# The argument map of the worked example (the specification, appendix C): the connective `So`
+# signals the first step, and the connective `Therefore` signals the second one. The first
+# proposition has no kind in the call.
+WORKED_MAP: Json = {
+    "props": {
+        "P1": {"gloss": "Each event has some cause."},
+        "C1": {"gloss": "One thing caused each event.", "kind": "claim"},
+        "P2": {
+            "gloss": " The thing that caused each event was before each other thing. ",
+            "kind": "claim",
+        },
+        "C2": {"gloss": "One thing was before each other thing.", "kind": "claim"},
+    },
+    "steps": [
+        {
+            "id": "s2",
+            "prems": ["C1", "P2"],
+            "concl": "C2",
+            "mode": "deductive",
+            "marker": "O:p01:CONN:27",
+            "ctx": "root",
+        },
+        {
+            "id": "s1",
+            "prems": ["P1"],
+            "concl": "C1",
+            "mode": "deductive",
+            "marker": "O:p01:CONN:6",
+            "ctx": "root",
+        },
+    ],
+    "attacks": [],
+    "thesis": "C2",
+}
+# The units of the worked example, each with the proposition that it expresses.
+WORKED_MAP_UNITS: list[Json] = [
+    unit | {"props": [prop]}
+    for unit, prop in zip(WORKED_UNITS, ["P1", "C1", "P2", "C2"], strict=True)
+]
+# A second part of the map: a definition, a step that the text does not signal, and an attack
+# of this step on the first step.
+WORKED_MAP_MORE: Json = {
+    "props": {"D1": {"gloss": "An event is a change.", "kind": "definition"}},
+    "steps": [
+        {
+            "id": "s3",
+            "prems": ["D1"],
+            "concl": "P1",
+            "mode": "defeasible",
+            "marker": None,
+            "ctx": "root",
+        }
+    ],
+    "attacks": [{"id": "a1", "src": "s3", "tgt": "s1", "how": "undermine", "on": "P1"}],
+}
 WORKED_READING: Json = {
     "reader": B1,
     "chains": WORKED_CHAINS,
@@ -7490,6 +7566,35 @@ UPTAKE_READING: Json = {
         "O:p02:CONN:23": {"type": "none"},
     },
     "gist": {"thesis": "c2", "supports": [], "unargued": ["c1"]},
+}
+# A map for the reading of that draft by the author. The connective of the first paragraph
+# signals the first step, and the text does not signal the second step.
+UPTAKE_MAP: Json = {
+    "props": {
+        "S1": {"gloss": "The mind is a machine."},
+        "S2": {"gloss": "Thought is computation."},
+        "T1": {"gloss": "The critics are right.", "kind": "value"},
+    },
+    "steps": [
+        {
+            "id": "s1",
+            "prems": ["S1"],
+            "concl": "S2",
+            "mode": "deductive",
+            "marker": "O:p01:CONN:14",
+            "ctx": "root",
+        },
+        {
+            "id": "s2",
+            "prems": ["S2"],
+            "concl": "T1",
+            "mode": "defeasible",
+            "marker": None,
+            "ctx": "root",
+        },
+    ],
+    "attacks": [{"id": "k9", "src": "s2", "tgt": "s1", "how": "rebut"}],
+    "thesis": "T1",
 }
 # The first version of the draft with a trigger of each kind, and two revisions of it: one
 # with another text of the second paragraph, and one without the first paragraph.
@@ -7720,6 +7825,250 @@ def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN40
 def without(request: Json, field: str) -> Json:
     """Return a request without one of its fields."""
     return {name: value for name, value in request.items() if name != field}
+
+
+def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the argument map of a reading.
+
+    `whole` is the response for the reading of the worked example with no map.
+    """
+    # The reading of the worked example with its map, in one call and in two calls, and the
+    # readings of the draft with a trigger of each kind by the author with a map.
+    with_map = reading_put(
+        WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    )
+    more_map = reading_put(
+        WORKED_DRAFT, STARTING, {"reader": B1, "map": WORKED_MAP_MORE}, stored=with_map["reading"]
+    )
+    naming_nothing: Json = {
+        "reader": B1,
+        "units": [WORKED_MAP_UNITS[0] | {"props": ["P1", "P9"]}],
+        "map": {
+            "steps": [
+                {
+                    "id": "s3",
+                    "prems": ["P7", "P1"],
+                    "concl": "C9",
+                    "mode": "defeasible",
+                    "marker": "O:p01:CONN:15",
+                    "ctx": "u9",
+                },
+                {
+                    "id": "s4",
+                    "prems": ["P1"],
+                    "concl": "C1",
+                    "mode": "defeasible",
+                    "marker": None,
+                    "ctx": "u2",
+                },
+            ],
+            "attacks": [{"id": "a2", "src": "s9", "tgt": "s1", "how": "undermine", "on": "P8"}],
+            "thesis": "C7",
+        },
+    }
+    mapped_readings: Json = {
+        "a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING | {"map": UPTAKE_MAP})["reading"]
+    }
+    no_step_readings: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {"map": UPTAKE_MAP | {"steps": UPTAKE_MAP["steps"][1:], "attacks": []}},
+        )["reading"]
+    }
+    return {
+        ("reading_put", "map"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP},
+            ),
+            with_map,
+        ),
+        ("reading_put", "map-in-a-later-call"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "units": WORKED_MAP_UNITS, "map": WORKED_MAP},
+                stored=whole["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "units": WORKED_MAP_UNITS, "map": WORKED_MAP},
+                stored=whole["reading"],
+            ),
+        ),
+        ("reading_put", "more-of-a-map"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "map": WORKED_MAP_MORE},
+                stored=with_map["reading"],
+            ),
+            more_map,
+        ),
+        ("reading_put", "map-the-same-again"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "map": WORKED_MAP},
+                stored=more_map["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "map": WORKED_MAP},
+                stored=more_map["reading"],
+            ),
+        ),
+        ("reading_put", "remove-items-of-a-map"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["a1", "s3", "D1"]},
+                stored=more_map["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["a1", "s3", "D1"]},
+                stored=more_map["reading"],
+            ),
+        ),
+        ("reading_put", "remove-a-step-of-an-attack"): (
+            reading_request(
+                WORKED_DRAFT, STARTING, {"reader": B1, "remove": ["s3"]}, stored=more_map["reading"]
+            ),
+            reading_put(
+                WORKED_DRAFT, STARTING, {"reader": B1, "remove": ["s3"]}, stored=more_map["reading"]
+            ),
+        ),
+        ("reading_put", "remove-the-inference-of-a-step"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["O:p01:CONN:6"]},
+                stored=with_map["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "remove": ["O:p01:CONN:6"]},
+                stored=with_map["reading"],
+            ),
+        ),
+        ("reading_put", "map-that-names-nothing"): (
+            reading_request(WORKED_DRAFT, STARTING, naming_nothing, stored=with_map["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, naming_nothing, stored=with_map["reading"]),
+        ),
+        ("reading_put", "proposition-with-the-id-of-a-unit"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "map": {"props": {"u1": {"gloss": "A unit is no proposition."}}}},
+                stored=with_map["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "map": {"props": {"u1": {"gloss": "A unit is no proposition."}}}},
+                stored=with_map["reading"],
+            ),
+        ),
+        ("reading_put", "step-with-no-marker-field"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {
+                    "reader": B1,
+                    "map": {
+                        "steps": [
+                            {
+                                "id": "s1",
+                                "prems": [],
+                                "concl": "P1",
+                                "mode": "deductive",
+                                "ctx": "root",
+                            }
+                        ]
+                    },
+                },
+            ),
+            rejected("bad-request", 'The value at "map.steps[0]" has no field "marker".'),
+        ),
+        ("reading_put", "marker-of-another-kind"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {
+                    "reader": B1,
+                    "map": {
+                        "steps": [
+                            {
+                                "id": "s1",
+                                "prems": [],
+                                "concl": "P1",
+                                "mode": "deductive",
+                                "marker": "O:p01:REF:21",
+                                "ctx": "root",
+                            }
+                        ]
+                    },
+                },
+            ),
+            rejected(
+                "bad-request",
+                'The field "map.steps[0].marker" must be the id of an obligation of the kind '
+                'CONN, such as "O:p01:CONN:6", or null.',
+            ),
+        ),
+        ("reading_put", "proposition-with-no-word"): (
+            reading_request(
+                WORKED_DRAFT, STARTING, {"reader": B1, "map": {"props": {"P1": {"gloss": " "}}}}
+            ),
+            rejected(
+                "bad-request",
+                'The field "map.props.P1.gloss" must say in some words what the proposition says.',
+            ),
+        ),
+        ("reading_put", "attack-of-no-way"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {
+                    "reader": B1,
+                    "map": {"attacks": [{"id": "a1", "src": "s2", "tgt": "s1", "how": "defeat"}]},
+                },
+            ),
+            rejected(
+                "bad-request",
+                'The field "map.attacks[0].how" must be "rebut", "undercut" or "undermine".',
+            ),
+        ),
+        ("doc_revise", "reading-with-a-map"): (
+            uptake_revision(UPTAKE_SHORTER, mapped_readings),
+            doc_revise(
+                UPTAKE_VERSION,
+                UPTAKE_SHORTER[0] + "\n",
+                UPTAKE_SHORTER,
+                STARTING,
+                readings=mapped_readings,
+            ),
+        ),
+        ("report", "inference-with-no-step"): (
+            uptake_request(no_step_readings, format="markdown"),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=no_step_readings,
+            ),
+        ),
+    }
 
 
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
@@ -9700,8 +10049,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reading_request(WORKED_DRAFT, STARTING, {"reader": B1, "remove": ["u1", "the unit"]}),
             rejected(
                 "bad-request",
-                'The field "remove[1]" must be the id of a chain or of a unit, or the id of an '
-                'obligation, such as "O:p01:REF:21".',
+                'The field "remove[1]" must be the id of a chain, of a unit or of an item of the '
+                'map, or the id of an obligation, such as "O:p01:REF:21".',
             ),
         ),
         ("reading_put", "no-reader"): (
@@ -10487,7 +10836,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "no such paragraph. The paragraphs are: p01.",
             ),
         ),
-    }
+    } | map_cases(whole)
 
 
 def file_text(value: Json) -> str:

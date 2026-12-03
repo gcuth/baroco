@@ -43,8 +43,8 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Read
 
-/-- The ids in the field `remove` of a request: each is the id of a chain or of a unit, or
-the id of an obligation whose answer the call removes. -/
+/-- The ids in the field `remove` of a request: each is the id of a chain, of a unit or of an
+item of the map, or the id of an obligation whose answer the call removes. -/
 private def removed (fields : Wire.Fields) : Wire.Decoded (List String) :=
   match fields.optional "remove" with
   | none => pure []
@@ -52,18 +52,27 @@ private def removed (fields : Wire.Fields) : Wire.Decoded (List String) :=
     (← cursor.array).mapM fun item => do
       let text ← item.string
       unless Wire.isId text || (Key.parse text).any (·.kind != .unit) do
-        item.mustBe s!"the id of a chain or of a unit, or {Wire.answerKeyRule}"
+        item.mustBe s!"the id of a chain, of a unit or of an item of the map, or {Wire.answerKeyRule}"
       pure text
 
-/-- The numbers of the items of a reading, as text: `1 chain, 4 units, 4 answers, a gist`. -/
+/-- The numbers of the items of a reading, as text: `1 chain, 4 units, 4 answers, a gist`. A
+reading with a map has the numbers of the map too: `a map with 4 propositions, 2 steps and
+0 attacks`. -/
 private def sizeText (reading : Reading) : String :=
+  let map := reading.map
   s!"{counted reading.chains.length "chain"}, {counted reading.units.length "unit"}, " ++
-  s!"{counted reading.answers.length "answer"}{if reading.gist.isSome then ", a gist" else ""}"
+  s!"{counted reading.answers.length "answer"}" ++
+  (if map.isEmpty then "" else
+    s!", a map with {counted map.props.length "proposition"}, " ++
+    s!"{counted map.steps.length "step"} and {counted map.attacks.length "attack"}") ++
+  (if reading.gist.isSome then ", a gist" else "")
 
 /-- The numbers of the items of a reading, as a response has them. -/
 private def sizeJson (reading : Reading) : Json :=
   Json.mkObj [("chains", reading.chains.length), ("units", reading.units.length),
-    ("answers", reading.answers.length), ("gist", reading.gist.isSome)]
+    ("answers", reading.answers.length), ("props", reading.map.props.length),
+    ("steps", reading.map.steps.length), ("attacks", reading.map.attacks.length),
+    ("thesis", reading.map.thesis.isSome), ("gist", reading.gist.isSome)]
 
 /-- The line of text with the numbers of the obligations: all of them, the open ones, and
 the reasons for no answer if the reading has one. -/

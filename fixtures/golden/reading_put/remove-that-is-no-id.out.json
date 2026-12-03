@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"remove[1]\" must be the id of a chain or of a unit, or the id of an obligation, such as \"O:p01:REF:21\"."
+    "message": "The field \"remove[1]\" must be the id of a chain, of a unit or of an item of the map, or the id of an obligation, such as \"O:p01:REF:21\"."
   }
 }

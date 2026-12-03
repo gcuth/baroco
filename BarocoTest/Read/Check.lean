@@ -82,6 +82,34 @@ def found (subject : Reading) : List (String × Option (Nat × Nat)) :=
   ["READ-WF-ID", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE",
    "READ-WF-SPAN"]
 
+/-! ## The inferences of a reading with a map -/
+
+/-- The reading with a map that has a step for the first inference only. -/
+def mapped : Reading :=
+  { reading with
+    map := { props := [{ id := "P1", gloss := "first" }, { id := "C1", gloss := "second" }]
+             steps := [{ id := "s1", prems := ["P1"], concl := "C1", mode := .deductive
+                         marker := some ⟨⟨1⟩, .conn, 6⟩, ctx := .root }] } }
+
+-- In a reading with a map, each inference has a step. The second inference has none.
+#guard found mapped = [("READ-INFER-NOSTEP", some (1, 27))]
+#guard ((readingFindings doc (asked doc) mapped).map fun finding =>
+    (toString finding.severity, finding.readers, finding.message, finding.repairs)) =
+  [("error", ["b1"],
+    "The answer to O:p01:CONN:27 is an inference, and no step of the map has this obligation " ++
+    "as its marker. Each inference of a reading with a map has a step.",
+    ["Give a step with this marker in the field map.steps."])]
+-- A step for each inference discharges the two, and a relation that is no inference needs no
+-- step.
+#guard found { mapped with map := { mapped.map with steps := mapped.map.steps ++
+    [{ id := "s2", prems := ["C1"], concl := "P1", mode := .deductive
+       marker := some ⟨⟨1⟩, .conn, 27⟩, ctx := .root }] } } = []
+-- A reading with no map has no layer L5: its inferences need no step.
+#guard found reading = [] && stepFindings reading (asked doc).obligations = []
+-- A map with a thesis only is a map.
+#guard (found { reading with map := { props := [{ id := "C2", gloss := "x" }], thesis := some "C2" } }).map
+    (·.1) = ["READ-INFER-NOSTEP", "READ-INFER-NOSTEP"]
+
 /-! ## The readings of a version and their comparisons -/
 
 /-- A second reader of the first paragraph: the word `it` is the first sentence, or as a live

@@ -1,0 +1,210 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "10d87cb2c5e3d3d0",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The unit \"u1\" names the proposition \"P9\", and the reading has no such proposition.",
+      "evidence": {
+        "unit": "u1",
+        "id": "P9"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b16bbfa32a398165",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "If",
+      "message": "The step \"s3\" names the proposition \"P7\", and the reading has no such proposition.",
+      "evidence": {
+        "step": "s3",
+        "id": "P7"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f570ea5eaaaf74dc",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "If",
+      "message": "The step \"s3\" names the proposition \"C9\", and the reading has no such proposition.",
+      "evidence": {
+        "step": "s3",
+        "id": "C9"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7dd68004205f70ed",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "If",
+      "message": "The step \"s3\" has the context \"u9\", and the reading has no unit \"u9\".",
+      "evidence": {
+        "step": "s3",
+        "id": "u9"
+      },
+      "repairs": [
+        "Give the unit in the field units, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1a7f9e2edaa15671",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "quote": "If",
+      "message": "The step \"s3\" has the marker O:p01:CONN:15, and the reading has no answer of the type inference to this obligation.",
+      "evidence": {
+        "step": "s3",
+        "obligation": "O:p01:CONN:15"
+      },
+      "repairs": [
+        "Give an answer of the type inference to the obligation, or give the step the marker null."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "bf29e1e6b1ef3f6c",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The attack \"a2\" names the step \"s9\", and the reading has no such step.",
+      "evidence": {
+        "attack": "a2",
+        "id": "s9"
+      },
+      "repairs": [
+        "Give the step in the field map.steps, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "9410f040035146c0",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The attack \"a2\" names the proposition \"P8\", and the reading has no such proposition.",
+      "evidence": {
+        "attack": "a2",
+        "id": "P8"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0be3d6d862de828c",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The map names the thesis \"C7\", and the reading has no such proposition.",
+      "evidence": {
+        "thesis": "C7"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0b8ecbc4de5dde88",
+      "check": "READ-WF-CTX",
+      "severity": "error",
+      "message": "The step \"s4\" has the context \"u2\", and the unit \"u2\" has the force \"assert\". Only a unit with the force \"suppose\" opens a context.",
+      "evidence": {
+        "step": "s4",
+        "ctx": "u2"
+      },
+      "repairs": [
+        "Give the context root, or the id of the supposition that is open."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 9,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 9 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [0, 5) \"Every event has a cause\": The unit \"u1\" names the proposition \"P9\", and the reading has no such proposition.\nREAD-WF-RESOLVE error p01 [15, 16) \"If\": The step \"s3\" names the proposition \"P7\", and the reading has no such proposition.\nREAD-WF-RESOLVE error p01 [15, 16) \"If\": The step \"s3\" names the proposition \"C9\", and the reading has no such proposition.\nREAD-WF-RESOLVE error p01 [15, 16) \"If\": The step \"s3\" has the context \"u9\", and the reading has no unit \"u9\".\nREAD-WF-RESOLVE error p01 [15, 16) \"If\": The step \"s3\" has the marker O:p01:CONN:15, and the reading has no answer of the type inference to this obligation.\nREAD-WF-RESOLVE error: The attack \"a2\" names the step \"s9\", and the reading has no such step.\nREAD-WF-RESOLVE error: The attack \"a2\" names the proposition \"P8\", and the reading has no such proposition.\nREAD-WF-RESOLVE error: The map names the thesis \"C7\", and the reading has no such proposition.\nREAD-WF-CTX error: The step \"s4\" has the context \"u2\", and the unit \"u2\" has the force \"assert\". Only a unit with the force \"suppose\" opens a context."
+}

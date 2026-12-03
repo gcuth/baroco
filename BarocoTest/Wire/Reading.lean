@@ -150,6 +150,93 @@ def unitOf (force holder ctx : String) (more : String := "") : String :=
   .error "bad-request: The field \"units[0].para\" must be a paragraph id such as \"p01\"."
 #guard (units ((unitOf "assert" "author" "root").replace "\"ctx\"" "\"context\"")).toOption.isNone
 
+/-! ## The argument map -/
+
+/-- The map of the worked example, as JSON text. The first proposition has no kind, and the
+third step is not signalled in the text. -/
+def mapText : String :=
+  "{\"props\": {\"P1\": {\"gloss\": \" Each event has some cause. \"}, " ++
+  "\"C1\": {\"gloss\": \"One thing caused each event.\", \"kind\": \"claim\"}, " ++
+  "\"D1\": {\"gloss\": \"An event is a change.\", \"kind\": \"definition\"}}, " ++
+  "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"C1\", \"mode\": \"deductive\", " ++
+  "\"marker\": \"O:p01:CONN:6\", \"ctx\": \"root\"}, " ++
+  "{\"id\": \"s2\", \"prems\": [], \"concl\": \"P1\", \"mode\": \"defeasible\", " ++
+  "\"marker\": null, \"ctx\": \"u2\"}], " ++
+  "\"attacks\": [{\"id\": \"a1\", \"src\": \"s2\", \"tgt\": \"s1\", \"how\": \"undermine\", " ++
+  "\"on\": \"P1\"}, {\"id\": \"a2\", \"src\": \"s1\", \"tgt\": \"s2\", \"how\": \"rebut\"}], " ++
+  "\"thesis\": \"C1\"}"
+
+/-- The map of a reading with the reader `b1` and the map with the JSON text `text`. -/
+def mapOf (text : String) : Except String Arg.ArgMap :=
+  (decode ("{\"reader\": " ++ b1 ++ ", \"map\": " ++ text ++ "}")).map (·.map)
+
+/-- That map, as a value. The propositions are in the order of their ids. -/
+def argMap : Arg.ArgMap :=
+  { props := [{ id := "C1", gloss := "One thing caused each event." },
+              { id := "D1", gloss := "An event is a change.", kind := .definition },
+              { id := "P1", gloss := "Each event has some cause." }]
+    steps := [{ id := "s1", prems := ["P1"], concl := "C1", mode := .deductive
+                marker := some ⟨⟨1⟩, .conn, 6⟩, ctx := .root },
+              { id := "s2", prems := [], concl := "P1", mode := .defeasible, marker := none
+                ctx := .within "u2" }]
+    attacks := [{ id := "a1", src := "s2", tgt := "s1", how := .undermine, on := some "P1" },
+                { id := "a2", src := "s1", tgt := "s2", how := .rebut }]
+    thesis := some "C1" }
+
+-- The decoder gives the map. A proposition with no kind is a claim, and a gloss has no space
+-- at its two ends.
+#guard mapOf mapText == .ok argMap
+-- The record has the kind of each proposition, and the marker `null` of a step that the text
+-- does not signal. The map is the same after a round trip.
+#guard (decode (encode { reader := reading.reader, map := argMap })).map (·.map) == .ok argMap
+#guard encode
+    { reader := reading.reader
+      map :=
+        { props := [{ id := "P1", gloss := "x" }]
+          steps := [{ id := "s1", prems := ["P1"], concl := "P1", mode := .deductive
+                      marker := none, ctx := .root }] } } =
+  compact ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {}, " ++
+    "\"map\": {\"props\": {\"P1\": {\"gloss\": \"x\", \"kind\": \"claim\"}}, " ++
+    "\"steps\": [{\"id\": \"s1\", \"prems\": [\"P1\"], \"concl\": \"P1\", " ++
+    "\"mode\": \"deductive\", \"marker\": null, \"ctx\": \"root\"}], \"attacks\": []}}")
+-- Each section of a map can be absent, and a reading with an empty map has no field for it.
+#guard mapOf "{}" == .ok {} && mapOf "{\"thesis\": \"C2\"}" == .ok { thesis := some "C2" }
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"map\": null}")).map (·.map.isEmpty) == .ok true
+-- A step says if the text signals it: the field `marker` is necessary, and it is the id of
+-- an obligation of the kind `CONN`, or `null`.
+#guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"P1\", " ++
+    "\"mode\": \"deductive\", \"ctx\": \"root\"}]}") ==
+  .error "bad-request: The value at \"map.steps[0]\" has no field \"marker\"."
+#guard mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"P1\", " ++
+    "\"mode\": \"deductive\", \"marker\": \"O:p01:REF:21\", \"ctx\": \"root\"}]}") ==
+  .error ("bad-request: The field \"map.steps[0].marker\" must be the id of an obligation of " ++
+          "the kind CONN, such as \"O:p01:CONN:6\", or null.")
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": [], \"concl\": \"P1\", " ++
+    "\"mode\": \"certain\", \"marker\": null, \"ctx\": \"root\"}]}")).toOption.isNone
+#guard (mapOf ("{\"steps\": [{\"id\": \"s1\", \"prems\": \"P1\", \"concl\": \"P1\", " ++
+    "\"mode\": \"deductive\", \"marker\": null, \"ctx\": \"root\"}]}")).toOption.isNone
+-- A proposition has an id and a gloss with a word, and its kind is of the closed list.
+#guard mapOf "{\"props\": {\"P 1\": {\"gloss\": \"x\"}}}" ==
+  .error ("bad-request: The field \"map.props\" has the name \"P 1\", which is not " ++ idRule ++ ".")
+#guard mapOf "{\"props\": {\"P1\": {\"gloss\": \"  \"}}}" ==
+  .error ("bad-request: The field \"map.props.P1.gloss\" must say in some words what the " ++
+          "proposition says.")
+#guard mapOf "{\"props\": {\"P1\": {\"gloss\": \"x\", \"kind\": \"fact\"}}}" ==
+  .error ("bad-request: The field \"map.props.P1.kind\" must be \"claim\", \"definition\", " ++
+          "\"observation\", \"value\" or \"other\".")
+-- An attack has an id, two steps and a way of the closed list.
+#guard mapOf "{\"attacks\": [{\"src\": \"s2\", \"tgt\": \"s1\", \"how\": \"rebut\"}]}" ==
+  .error "bad-request: The value at \"map.attacks[0]\" has no field \"id\"."
+#guard mapOf ("{\"attacks\": [{\"id\": \"a1\", \"src\": \"s2\", \"tgt\": \"s1\", " ++
+    "\"how\": \"defeat\"}]}") ==
+  .error ("bad-request: The field \"map.attacks[0].how\" must be \"rebut\", \"undercut\" or " ++
+          "\"undermine\".")
+#guard (mapOf "{\"theses\": []}").toOption.isNone && (mapOf "[]").toOption.isNone
+-- A unit names the propositions that it expresses.
+#guard (units (unitOf "assert" "author" "root" ", \"props\": [\"P1\", \"C1\"]")).map
+    (·.map (·.props)) == .ok [["P1", "C1"]]
+#guard (units (unitOf "assert" "author" "root" ", \"props\": \"P1\"")).toOption.isNone
+
 /-! ## The record of a reader, chains and the gist -/
 
 #guard decode ("{\"reader\": " ++ b1.replace "blind" "critic" ++ "}") ==

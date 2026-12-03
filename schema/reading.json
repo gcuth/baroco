@@ -45,6 +45,16 @@
     "answers": {
       "$ref": "#/$defs/answers"
     },
+    "map": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/map"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "gist": {
       "oneOf": [
         {
@@ -245,6 +255,16 @@
         },
         "endorse": {
           "description": "For a unit with the force `report`: does the author endorse the view?"
+        },
+        "props": {
+          "description": "The propositions of the map that the unit expresses, each by its id.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/id"
+          }
         }
       },
       "if": {
@@ -277,6 +297,170 @@
           "endorse": {
             "type": "null"
           }
+        }
+      }
+    },
+    "map": {
+      "description": "The argument map of a reading (layer L5): what the text argues, in the words of the reader. Each section can be absent.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "props": {
+          "description": "The propositions: for the id of a proposition, its gloss and its kind. A unit of the reading can express a proposition.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "gloss"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "gloss": {
+                "description": "What the proposition says, in the words of the reader.",
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "kind": {
+                "description": "The kind of the proposition. A proposition with no kind is a claim.",
+                "enum": [
+                  "claim",
+                  "definition",
+                  "observation",
+                  "value",
+                  "other",
+                  null
+                ]
+              }
+            }
+          }
+        },
+        "steps": {
+          "description": "The steps: each offers premises as reasons to accept a conclusion.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "prems",
+              "concl",
+              "mode",
+              "marker",
+              "ctx"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "prems": {
+                "description": "The premises, each by the id of its proposition.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "concl": {
+                "$ref": "#/$defs/id",
+                "description": "The conclusion, by the id of its proposition."
+              },
+              "mode": {
+                "description": "`deductive`: the text presents the conclusion as necessary. `defeasible`: the text presents support.",
+                "enum": [
+                  "deductive",
+                  "defeasible"
+                ]
+              },
+              "marker": {
+                "description": "The obligation of the kind `CONN` whose connective signals the step: the reading answers it with an inference. The value `null` says that the text does not signal the step.",
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^O:p(0[0-9]|[1-9][0-9]+):CONN:(0|[1-9][0-9]*)$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "ctx": {
+                "description": "The context of the step: `root`, or the id of the unit with the force `suppose` that opened the context.",
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+                "not": {
+                  "const": "outside"
+                }
+              }
+            }
+          }
+        },
+        "attacks": {
+          "description": "The attacks: each says that one step attacks another step.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "src",
+              "tgt",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "src": {
+                "$ref": "#/$defs/id",
+                "description": "The step that attacks."
+              },
+              "tgt": {
+                "$ref": "#/$defs/id",
+                "description": "The step that the attack is on."
+              },
+              "how": {
+                "description": "`rebut`: the attacker denies the conclusion of the target. `undercut`: it denies that the premises support the conclusion. `undermine`: it denies a premise.",
+                "enum": [
+                  "rebut",
+                  "undercut",
+                  "undermine"
+                ]
+              },
+              "on": {
+                "description": "For an attack that undermines: the premise that it denies, by the id of its proposition.",
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/id"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "thesis": {
+          "description": "The thesis, by the id of its proposition.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },

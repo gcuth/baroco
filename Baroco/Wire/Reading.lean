@@ -7,8 +7,14 @@ import Baroco.Wire.Reader
 
 `schema/reading.json` describes the format (the specification, section 7.4).
 A reading has the record of its reader and the sections `chains`, `units`,
-`answers` and `gist`. A request of `reading_put` has the same fields, so the
-decoder reads them from the fields of an object.
+`answers`, `map` and `gist`. A request of `reading_put` has the same fields,
+so the decoder reads them from the fields of an object.
+
+The section `map` is the argument map: the propositions as an object by id,
+the steps and the attacks as lists, and the thesis. A step says if the text
+signals it, so its field `marker` is necessary: the id of an obligation of
+the kind `CONN`, or `null`. The record of a reading with an empty map has no
+field `map`.
 
 The section `answers` is an object: the id of an obligation, and the answer.
 The form of an answer is the form of the kind in the id. The decoder gives
@@ -162,15 +168,18 @@ private def chainJson (chain : Chain) : Json :=
   Json.mkObj [("id", chain.id), ("label", chain.label), ("kind", chain.kind.name),
     ("mentions", Json.arr (chain.mentions.map placeJson).toArray)]
 
+/-- The context at a cursor: `root`, or the id of the unit that opened the context. -/
+private def context (cursor : Cursor) : Decoded Ctx := do
+  let name ← cursor.string
+  unless name == Ctx.rootName || isId name do
+    cursor.mustBe "\"root\", or the id of the unit that opened the context"
+  pure (Ctx.parse name)
+
 /-- The unit at a cursor. A unit that reports a view has the endorsement of the author, and
 no other unit has one. -/
 private def textUnit (cursor : Cursor) : Decoded TextUnit := do
-  let fields ← cursor.object ["id", "para", "span", "force", "holder", "ctx", "endorse"]
+  let fields ← cursor.object ["id", "para", "span", "force", "holder", "ctx", "endorse", "props"]
   let force ← closed Force.parse (Force.all.map (·.name)) (← fields.required "force")
-  let ctx ← fields.required "ctx"
-  let context ← ctx.string
-  unless context == Ctx.rootName || isId context do
-    ctx.mustBe "\"root\", or the id of the unit that opened the context"
   let endorsement ← match fields.optional "endorse", force == .report with
     | some found, true => some <$> endorse found
     | none, false => pure none
@@ -187,15 +196,20 @@ private def textUnit (cursor : Cursor) : Decoded TextUnit := do
                span := ← (← fields.required "span").span }
     force
     holder := ← holder (← fields.required "holder")
-    ctx := Ctx.parse context
-    endorse := endorsement }
+    ctx := ← context (← fields.required "ctx")
+    endorse := endorsement
+    props := ← match fields.optional "props" with
+      | some found => ids found
+      | none => pure [] }
 
 /-- The JSON form of a unit. -/
 private def textUnitJson (unit : TextUnit) : Json :=
   Json.mkObj <|
     [("id", (unit.id : Json)), ("para", unit.place.para.toString), ("span", spanJson unit.place.span),
      ("force", unit.force.name), ("holder", unit.holder.name), ("ctx", unit.ctx.name)] ++
-    (unit.endorse.map fun value => ("endorse", (value.name : Json))).toList
+    (unit.endorse.map fun value => ("endorse", (value.name : Json))).toList ++
+    (if unit.props.isEmpty then [] else
+      [("props", Json.arr (unit.props.map Json.str).toArray)])
 
 /-- An id at a cursor, or nothing for `null`. -/
 private def optionalId (cursor : Cursor) : Decoded (Option String) :=
@@ -440,10 +454,94 @@ private def answers (cursor : Cursor) : Decoded (List (Key × Answer)) := do
     pure (key, ← answer key.kind (← fields.required name))
   pure (sortBy (fun first second => first.1.isBefore second.1) found)
 
+/-! ## The argument map -/
+
+/-- The propositions in the object at a cursor: for the id of a proposition, its gloss and
+its kind. A proposition with no kind is a claim. -/
+private def propositions (cursor : Cursor) : Decoded (List Arg.Proposition) := do
+  let fields ← cursor.anyObject
+  fields.fields.toList.mapM fun (name, _) => do
+    unless isId name do
+      throw <| badRequest <|
+        s!"The field \"{cursor.path}\" has the name \"{name}\", which is not {idRule}."
+    let own ← (← fields.required name).object ["gloss", "kind"]
+    let glossCursor ← own.required "gloss"
+    let gloss := (← glossCursor.string).trimAscii.toString
+    if gloss.isEmpty then
+      throw <| badRequest <|
+        s!"The field \"{glossCursor.path}\" must say in some words what the proposition says."
+    pure {
+      id := name, gloss
+      kind := ← match own.optional "kind" with
+        | some found => closed Arg.PropKind.parse (Arg.PropKind.all.map (·.name)) found
+        | none => pure .claim }
+
+/-- The step at a cursor. The field `marker` is necessary: the id of an obligation of the
+kind `CONN`, or `null` for a step that the text does not signal. -/
+private def step (cursor : Cursor) : Decoded Arg.Step := do
+  let fields ← cursor.object ["id", "prems", "concl", "mode", "marker", "ctx"]
+  let markerCursor ← fields.required "marker"
+  let markerRule := "the id of an obligation of the kind CONN, such as \"O:p01:CONN:6\", or null"
+  let marker ← match markerCursor.value with
+    | .null => pure none
+    | .str text =>
+      match (Key.parse text).filter (·.kind == .conn) with
+      | some key => pure (some key)
+      | none => markerCursor.mustBe markerRule
+    | _ => markerCursor.mustBe markerRule
+  pure {
+    id := ← (← fields.required "id").id
+    prems := ← ids (← fields.required "prems")
+    concl := ← (← fields.required "concl").id
+    mode := ← closed Mode.parse (Mode.all.map (·.name)) (← fields.required "mode")
+    marker
+    ctx := ← context (← fields.required "ctx") }
+
+/-- The attack at a cursor. -/
+private def attack (cursor : Cursor) : Decoded Arg.Attack := do
+  let fields ← cursor.object ["id", "src", "tgt", "how", "on"]
+  pure {
+    id := ← (← fields.required "id").id
+    src := ← (← fields.required "src").id
+    tgt := ← (← fields.required "tgt").id
+    how := ← closed Arg.How.parse (Arg.How.all.map (·.name)) (← fields.required "how")
+    on := ← (fields.optional "on").mapM (·.id) }
+
+/-- The argument map at a cursor: each section that the object has. -/
+private def argMap (cursor : Cursor) : Decoded Arg.ArgMap := do
+  let fields ← cursor.object ["props", "steps", "attacks", "thesis"]
+  pure {
+    props := ← match fields.optional "props" with
+      | some found => propositions found
+      | none => pure []
+    steps := ← match fields.optional "steps" with
+      | some found => do (← found.array).mapM step
+      | none => pure []
+    attacks := ← match fields.optional "attacks" with
+      | some found => do (← found.array).mapM attack
+      | none => pure []
+    thesis := ← (fields.optional "thesis").mapM (·.id) }
+
+/-- The JSON form of an argument map. A map with no thesis has no field `thesis`. -/
+private def argMapJson (map : Arg.ArgMap) : Json :=
+  Json.mkObj <|
+    [("props", Json.mkObj (map.props.map fun prop =>
+       (prop.id, Json.mkObj [("gloss", (prop.gloss : Json)), ("kind", prop.kind.name)]))),
+     ("steps", Json.arr (map.steps.map fun step => Json.mkObj
+       [("id", (step.id : Json)), ("prems", Json.arr (step.prems.map Json.str).toArray),
+        ("concl", step.concl), ("mode", step.mode.name),
+        ("marker", (step.marker.map fun key => (key.toString : Json)).getD .null),
+        ("ctx", step.ctx.name)]).toArray),
+     ("attacks", Json.arr (map.attacks.map fun attack => Json.mkObj <|
+       [("id", (attack.id : Json)), ("src", attack.src), ("tgt", attack.tgt),
+        ("how", attack.how.name)] ++
+       (attack.on.map fun id => ("on", (id : Json))).toList).toArray)] ++
+    (map.thesis.map fun id => ("thesis", (id : Json))).toList
+
 /-! ## A reading -/
 
 /-- The fields of a reading: the record of the reader and the sections. -/
-def readingFields : List String := ["reader", "chains", "units", "answers", "gist"]
+def readingFields : List String := ["reader", "chains", "units", "answers", "map", "gist"]
 
 /-- The reading in the fields of an object: the record of the reader, and each section that
 the object has. -/
@@ -459,15 +557,20 @@ def Fields.reading (fields : Fields) : Decoded Reading := do
     answers := ← match fields.optional "answers" with
       | some found => answers found
       | none => pure []
+    map := ← match fields.optional "map" with
+      | some found => argMap found
+      | none => pure {}
     gist := ← (fields.optional "gist").mapM gist }
 
-/-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`. -/
+/-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`,
+and a reading with an empty map has no field `map`. -/
 def readingJson (reading : Reading) : List (String × Json) :=
   [("reader", readerJson reading.reader),
    ("chains", Json.arr (reading.chains.map chainJson).toArray),
    ("units", Json.arr (reading.units.map textUnitJson).toArray),
    ("answers", Json.mkObj (reading.answers.map fun (key, found) =>
       (key.toString, answerJson found)))] ++
+  (if reading.map.isEmpty then [] else [("map", argMapJson reading.map)]) ++
   (reading.gist.map fun found => ("gist", gistJson found)).toList
 
 /-! ## A stored reading -/
