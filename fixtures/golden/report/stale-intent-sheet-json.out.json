@@ -503,7 +503,8 @@
         "MODAL": 0,
         "QUANT": 0,
         "NEGC": 0,
-        "TERM": 0
+        "TERM": 0,
+        "RANGE": 0
       },
       "silent": [
         {

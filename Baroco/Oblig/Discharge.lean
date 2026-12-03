@@ -140,7 +140,7 @@ def unknownFindings (doc : Doc) (reading : Reading) (obligations : List Obligati
 that the reference is cataphoric. -/
 private def antecedent : Body → Option Place
   | .reference (.bound ante) false => some ante
-  | .reference (.discourse range) false => some range
+  | .reference (.discourse words) false => some words
   | _ => none
 
 /-- The findings of `OBL-ANTE`: an answer, or an alternative of it, whose antecedent does not

@@ -55,8 +55,10 @@ KINDS = (
     "QUANT",
     "NEGC",
     "TERM",
+    "RANGE",
 )
-"""The kinds of this build, in the order of the specification."""
+"""The kinds of this build, in the order of the specification. The kind `RANGE` is the last
+one: the specification does not have it."""
 
 LEXICON_KINDS = (
     "REF",
@@ -69,6 +71,7 @@ LEXICON_KINDS = (
     "MODAL",
     "QUANT",
     "NEGC",
+    "RANGE",
 )
 """The kinds with forms in the lexicon."""
 
@@ -92,6 +95,7 @@ ANSWER_TYPES = {
     "QUANT": "quantity",
     "NEGC": "denial",
     "TERM": "sense",
+    "RANGE": "scale",
 }
 
 SENTENCE_QUESTIONS = {
@@ -121,6 +125,9 @@ SCOPE_QUESTION = "Which takes scope over which: {}?"
 
 NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and where?"
 """The question of a denial, with the names of its negation and of its correction form."""
+
+RANGE_QUESTION = 'Which scale joins the two ends of the range in "{}"?'
+"""The question of a range, with the words from its start form to its end form."""
 
 TERM_QUESTION = 'In which sense does the text use the term "{}"?'
 """The question of the first use of a technical term, with its word."""
@@ -385,6 +392,36 @@ def of_denials(
     return found, silent
 
 
+def of_ranges(
+    para: Para, triggers: Mapping[str, Sequence[Trigger]]
+) -> tuple[list[Json], list[tuple[int, str, str]]]:
+    """Return the obligations of the kind `RANGE` of a paragraph, and their silent places.
+
+    The forms of the kind are start forms and end forms. A start form raises
+    an obligation if the next form of the kind in the text is an end form in
+    its sentence. The obligation has the words from the start form to the end
+    form, and its trigger is the start form.
+    """
+    forms: list[tuple[int, int, str, bool]] = []
+    silent: list[tuple[int, str, str]] = []
+    for start, stop, (text, properties) in places(para, triggers.get("RANGE", [])):
+        if raises(para, start, properties):
+            forms.append((start, stop, text, properties.get("end") is True))
+        else:
+            silent.append((start, "RANGE", text))
+    found: list[Json] = []
+    for (start, _, text, ends), (other, end, _, closes) in pairwise(forms):
+        together = any(
+            sentence.start <= start and other < sentence.stop for sentence in para.sentences
+        )
+        if closes and not ends and together:
+            question = RANGE_QUESTION.format(para.quote(start, end))
+            found.append(
+                fields(para, "RANGE", (start, end), "trigger", question) | {"trigger": text}
+            )
+    return found, silent
+
+
 def of_terms(
     para: Para,
     technical: Collection[str],
@@ -442,7 +479,8 @@ def raised(
             else:
                 silent.append((start, kind, text))
     found += of_subjects(para, [item["span"][0] for item in found if item["kind"] == "QUANT"])
-    for more, quiet in (of_scopes(para, triggers), of_denials(para, triggers)):
+    pairs = (of_scopes(para, triggers), of_denials(para, triggers), of_ranges(para, triggers))
+    for more, quiet in pairs:
         found += more
         silent += quiet
     found.sort(key=lambda item: (item["span"][0], KINDS.index(item["kind"])))

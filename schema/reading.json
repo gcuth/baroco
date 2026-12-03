@@ -1730,8 +1730,90 @@
         },
         "^O:p(0[0-9]|[1-9][0-9]+):TERM:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/TERM"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):RANGE:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/RANGE"
         }
       }
+    },
+    "RANGEBody": {
+      "description": "The body of an answer to an obligation of the kind `RANGE`: the scale that joins the two ends of the range.",
+      "type": "object",
+      "required": [
+        "scale"
+      ],
+      "properties": {
+        "scale": {
+          "description": "The scale that joins the two ends of the range, in some words of the reader: for example `time` for `from 1990 to 2000`. The value `null` says that no scale joins them: the two ends are two things, and the words give no range.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "RANGE": {
+      "description": "The answer to an obligation of the kind `RANGE`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/RANGEBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/RANGEBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
     }
   }
 }

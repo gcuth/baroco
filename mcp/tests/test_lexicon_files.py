@@ -155,11 +155,14 @@ APPENDIX_B = {
     "MODAL": "must, may, might, can, could, should, ought, have to, has to, necessarily, possibly",
     "QUANT": "every, all, each, any, no, most, many, few, several, a few, almost all",
     "NEGC": "not, n't, never, no, but, rather, instead, \u2014, \u2013, ---, --, ;",
+    "RANGE": "from, to",
 }
 """The starting triggers of the specification, appendix B, for the kinds of this build. The
 kind `SCOPE` has the word `not` as a clitic too: the tokenizer makes the word `n't` of it.
 The appendix has no forms for the kind `NEGC`: its forms are the negations, and the
-correction forms of the specification, section 8.2 and appendix A (`STY-S01`)."""
+correction forms of the specification, section 8.2 and appendix A (`STY-S01`). It has none
+for the kind `RANGE`: its forms are the two words of the pattern of the rule `STY-S08` of
+appendix A."""
 
 CORRECTIONS = ["but", "rather", "instead", "\u2014", "\u2013", "---", "--", ";"]
 """The correction forms of the kind `NEGC`: each other form of the kind is a negation."""
@@ -217,6 +220,17 @@ def test_triggers_file_marks_the_correction_forms() -> None:
         if "correction" in properties
     }
     assert marked == {("NEGC", form): True for form in CORRECTIONS}
+
+
+def test_triggers_file_marks_the_end_forms() -> None:
+    """The end form of a range, and no other form, has the property `end`."""
+    marked = {
+        (kind, form): properties["end"]
+        for kind, forms in TRIGGERS.items()
+        for form, properties in forms.items()
+        if "end" in properties
+    }
+    assert marked == {("RANGE", "to"): True}
 
 
 def test_each_connective_names_the_relations_that_it_can_signal() -> None:

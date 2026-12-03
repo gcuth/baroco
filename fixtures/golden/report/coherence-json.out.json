@@ -860,7 +860,8 @@
         "MODAL": 0,
         "QUANT": 0,
         "NEGC": 0,
-        "TERM": 5
+        "TERM": 5,
+        "RANGE": 0
       },
       "silent": []
     },

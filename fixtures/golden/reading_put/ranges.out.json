@@ -1,0 +1,128 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "e4c1ee5f4984c0914b05aab7619892c299c25be4854c1f9cd0d48dc3864c48ff"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          11,
+          18
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          18,
+          26
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:RANGE:6": {
+        "scale": null
+      },
+      "O:p01:RANGE:13": {
+        "scale": "time",
+        "alts": [
+          {
+            "scale": null,
+            "status": "live"
+          }
+        ]
+      },
+      "O:p01:RANGE:18": {
+        "na": "other-sense"
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 3,
+    "answers": 3,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "RANGE",
+      "total": 3,
+      "na": 1,
+      "open": 0
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:REF:11",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "open_total": 1,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 3 answers.\nThe reading has units or answers for 1 of 2 paragraphs: p01.\nObligations: 7 (UNIT 3, REF 1, RANGE 3). Open: 1 (REF 1). Reasons for no answer: 1 (RANGE 1).\nO:p01:REF:11 [11, 12) What does \"It\" refer to?\nReading: 0 findings."
+}

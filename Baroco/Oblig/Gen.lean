@@ -48,6 +48,11 @@ of the negation, or it is the first word of the next sentence, and no other
 form of the kind is between the two. The obligation is at the words from the
 negation to the correction form.
 
+The start form of a range with an end form after it raises an obligation of
+the kind `RANGE`: `from ... to ...`. The end form is in the sentence of the
+start form, and no other form of the kind is between the two. The obligation
+is at the words from the start form to the end form.
+
 A word with the register `technical` in the lexicon is a use of a technical
 term. The first use of each term in the document raises an obligation of the
 kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
@@ -95,8 +100,8 @@ section 8.2). `quote` is the words of the text that raise the obligation. A sent
 the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
 raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. For the kind
 `SCOPE`, `quote` is the list of the scope-bearing items of the sentence. For the kind `NEGC`,
-`quote` names the negation and the correction form. A trigger raises each other
-obligation. -/
+`quote` names the negation and the correction form, and for the kind `RANGE` it has the words
+of the obligation. A trigger raises each other obligation. -/
 def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
   | .unit =>
@@ -129,6 +134,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
       let named := if before.isEmpty then last
         else s!"{", ".intercalate before.reverse} or {last}"
       s!"In which sense does the text use the term \"{quote}\": {named}?"
+  | .range => s!"Which scale joins the two ends of the range in \"{quote}\"?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=
@@ -208,33 +214,39 @@ private def ofScopes (triggers : List Trigger) (para : Para) : Raised :=
       else (forms.find? fun form => form.kind == .scope).map fun form =>
         { kind := .scope, para := para.block.id, span, trigger := form.text } }
 
-/-- The obligations of the kind `NEGC` of a paragraph, and the silent places of the narrow
-forms of this kind. The matches of the forms of the kind are negations and correction forms,
-in text order. A negation raises an obligation if the next match is a correction form in its
-sentence, or a correction form at the first word of the next sentence. -/
-private def ofDenials (triggers : List Trigger) (para : Para) : Raised :=
-  let (found, quiet) := ((occurrences triggers [.negc] 0 para.words).map
+/-- The obligations of a kind whose forms are of two sorts, and the silent places of the
+narrow forms of this kind: a negation and a correction form for the kind `NEGC`, and a start
+form and an end form for the kind `RANGE`. The matches of the forms of the kind are in text
+order. A form of the first sort raises an obligation if the next match is a form of the
+second sort in its sentence. For the kind `NEGC`, the second form can be the first word of
+the next sentence too. The obligation has the words from the first form to the second
+one. -/
+private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Raised :=
+  let isSecond (form : Trigger) : Bool := if kind == .negc then form.correction else form.closing
+  let (found, quiet) := ((occurrences triggers [kind] 0 para.words).map
     fun (form, _, span) => (form, span)).partition
       fun (form, span) => form.raises (para.rowOf span.start)
   let sentences := para.sentenceWords.map (·.span)
   let sentenceOf (word : Nat) : Option Nat :=
     sentences.findIdx? fun sentence => sentence.start ≤ word && word < sentence.stop
-  let isCorrected (negation correction : Span) : Bool :=
-    match sentenceOf negation.start, sentenceOf correction.start with
-    | some first, some second =>
-      first == second ||
-        (second == first + 1 && sentences.any (·.start == correction.start))
+  let isPaired (first second : Span) : Bool :=
+    match sentenceOf first.start, sentenceOf second.start with
+    | some one, some other =>
+      one == other ||
+        (kind == .negc && other == one + 1 && sentences.any (·.start == second.start))
     | _, _ => false
   let quoted (span : Span) : String := ((para.block.quote span).map String.ofList).getD ""
-  { obligations := (found.zip (found.drop 1)).filterMap fun ((form, negation), (next, correction)) =>
-      if form.correction || !next.correction || !isCorrected negation correction then none
-      else some {
-        kind := .negc, para := para.block.id, span := ⟨negation.start, correction.stop⟩
-        origin := .trigger form.text
-        question := question .negc (.trigger form.text)
-          s!"\"{quoted negation}\", before \"{quoted correction}\"," }
+  { obligations := (found.zip (found.drop 1)).filterMap fun ((form, first), (next, second)) =>
+      if isSecond form || !isSecond next || !isPaired first second then none
+      else
+        let span : Span := ⟨first.start, second.stop⟩
+        some {
+          kind, para := para.block.id, span, origin := .trigger form.text
+          question := question kind (.trigger form.text) <|
+            if kind == .negc then s!"\"{quoted first}\", before \"{quoted second}\","
+            else quoted span }
     silent := quiet.map fun (form, span) =>
-      { kind := .negc, para := para.block.id, span, trigger := form.text } }
+      { kind, para := para.block.id, span, trigger := form.text } }
 
 /-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
 row of the word comes first, and then the form of the word. -/
@@ -286,12 +298,13 @@ def gen (doc : Doc) : Raised :=
     let byTrigger := (Kind.all.filter (·.raisesAtTrigger)).map fun kind =>
       ofTriggers doc.lexicon.triggers kind para
     let scopes := ofScopes doc.lexicon.triggers para
-    let denials := ofDenials doc.lexicon.triggers para
+    let denials := ofPairs .negc doc.lexicon.triggers para
+    let ranges := ofPairs .range doc.lexicon.triggers para
     let triggered := byTrigger.flatMap (·.obligations)
     let quantified := (triggered.filter (·.kind == .quant)).map (·.span.start)
     let (terms, seen) := ofTerms doc.lexicon para known
     let found := ofSentences para ++ triggered ++ ofSubjects para quantified ++
-      scopes.obligations ++ denials.obligations ++ terms
+      scopes.obligations ++ denials.obligations ++ terms ++ ranges.obligations
     let isBefore (start other : Nat) (kind otherKind : Kind) : Bool :=
       start < other || (start == other && kind.rank < otherKind.rank)
     ({ obligations := raised.obligations ++ sortBy
@@ -301,7 +314,8 @@ def gen (doc : Doc) : Raised :=
        silent := raised.silent ++ sortBy
          (fun first second =>
            isBefore first.span.start second.span.start first.kind second.kind)
-         (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent) }, seen)
+         (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent ++
+           ranges.silent) }, seen)
 
 /-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where

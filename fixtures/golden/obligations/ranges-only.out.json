@@ -1,0 +1,47 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:RANGE:6",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        6,
+        9
+      ],
+      "question": "Which scale joins the two ends of the range in \"from startups to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    },
+    {
+      "id": "O:p01:RANGE:13",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "question": "Which scale joins the two ends of the range in \"from 1990 to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    },
+    {
+      "id": "O:p01:RANGE:18",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        18,
+        23
+      ],
+      "question": "Which scale joins the two ends of the range in \"From here we go to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 3 (RANGE 3).\nO:p01:RANGE:6 [6, 9) Which scale joins the two ends of the range in \"from startups to\"?\nO:p01:RANGE:13 [13, 16) Which scale joins the two ends of the range in \"from 1990 to\"?\nO:p01:RANGE:18 [18, 23) Which scale joins the two ends of the range in \"From here we go to\"?"
+}

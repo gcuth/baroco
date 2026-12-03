@@ -152,7 +152,7 @@ LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
     '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
-    '"NEGC" or "TERM"'
+    '"NEGC", "TERM" or "RANGE"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -10297,6 +10297,73 @@ SLOT_NAMES = (
 """The names of the slots of the schemes, in the order of the closed list of the executable."""
 
 
+# A draft with ranges. In the first paragraph, three start forms have an end form after them
+# in their sentence: two ranges, and words that give no range. In the second paragraph, the
+# end form is in the next sentence. The reader `b1` finds no scale for the first range, and
+# gives the scale of the second one with a second answer that is live.
+RANGES = [
+    (
+        "The tool helps a firm, from startups to banks. It grew from 1990 to 2000. From here "
+        "we go to the gain."
+    ),
+    "We start from one place. Then we go to the next.",
+]
+RANGES_DRAFT = Draft("\n\n".join(RANGES) + "\n", RANGES, {})
+RANGES_HANDLE = f"doc-{sha(RANGES_DRAFT.source)[:4]}@v001"
+RANGES_READING: Json = {
+    "reader": B1,
+    "units": [unit_at("u1", 0, 11), unit_at("u2", 11, 18), unit_at("u3", 18, 26)],
+    "answers": {
+        "O:p01:RANGE:6": {"scale": None},
+        "O:p01:RANGE:13": {"scale": " time ", "alts": [{"scale": None, "status": "live"}]},
+        "O:p01:RANGE:18": {"na": "other-sense"},
+    },
+}
+
+
+def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the kind `RANGE`: its obligations, and the answers of a reading."""
+    stored: Json = {"b1": reading_put(RANGES_DRAFT, STARTING, RANGES_READING)["reading"]}
+
+    def answered(answer: Json) -> Json:
+        return reading_request(
+            RANGES_DRAFT, STARTING, {"reader": B1, "answers": {"O:p01:RANGE:6": answer}}
+        )
+
+    return {
+        ("obligations", "ranges"): (
+            obligations_request(RANGES_DRAFT, STARTING),
+            obligations(RANGES_DRAFT, STARTING),
+        ),
+        ("obligations", "ranges-only"): (
+            obligations_request(RANGES_DRAFT, STARTING, kinds=["RANGE"]),
+            obligations(RANGES_DRAFT, STARTING, kinds=["RANGE"]),
+        ),
+        ("reading_put", "ranges"): (
+            reading_request(RANGES_DRAFT, STARTING, RANGES_READING),
+            reading_put(RANGES_DRAFT, STARTING, RANGES_READING),
+        ),
+        ("reading_put", "range-with-no-scale"): (
+            answered({}),
+            rejected("bad-request", 'The value at "answers.O:p01:RANGE:6" has no field "scale".'),
+        ),
+        ("reading_put", "range-with-a-scale-of-spaces"): (
+            answered({"scale": "  "}),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:RANGE:6.scale" must say in some words which scale joins '
+                "the two ends of the range, or it must be null.",
+            ),
+        ),
+        ("report", "ranges"): (
+            obligations_request(
+                RANGES_DRAFT, STARTING, doc=RANGES_HANDLE, format="markdown", readings=stored
+            ),
+            report(RANGES_HANDLE, RANGES_DRAFT, STARTING, [], "markdown", readings=stored),
+        ),
+    }
+
+
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
 
@@ -10994,7 +11061,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, RANGE.",
             ),
         ),
         ("lexicon", "weak-form-of-another-kind"): (
@@ -11019,6 +11086,22 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "bad-request",
                 'The field "lexicon.base.trigger.NEGC.not.correction" must be true: a negation '
                 "has no such field.",
+            ),
+        ),
+        ("lexicon", "end-form-of-another-kind"): (
+            with_trigger({"NEGC": {"but": {"correction": True, "end": True}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.NEGC.but.end" is for a form of the kind RANGE '
+                "only.",
+            ),
+        ),
+        ("lexicon", "end-form-with-the-value-false"): (
+            with_trigger({"RANGE": {"from": {"end": False}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.RANGE.from.end" must be true: a start form has '
+                "no such field.",
             ),
         ),
         ("lexicon", "weak-form-with-the-value-false"): (
@@ -12644,6 +12727,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
         ),
         **denial_cases(),
+        **range_cases(),
         **actor_cases(),
         **label_rule_cases(),
         ("reading_put", "order-that-names-no-item"): (
@@ -13090,7 +13174,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
-                '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC" or "TERM".',
+                '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM" or '
+                '"RANGE".',
             ),
         ),
         ("diff", "no-second-side"): (

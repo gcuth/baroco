@@ -17,7 +17,8 @@ sentence with two of them or more raises one obligation. Such a form can be
 
 The forms of the kind `NEGC` are of two sorts: a negation, such as `not`, and
 a correction form, such as `but`. A negation with a correction form after it
-raises one obligation.
+raises one obligation. The forms of the kind `RANGE` are of two sorts too:
+the start form `from`, and an end form, such as `to`.
 
 A form of a trigger is the key of a form. The form `*` is any one word with
 a letter or a digit, as in `on * 's account`.
@@ -50,6 +51,9 @@ structure Trigger where
   /-- For a form of the kind `NEGC`: is the form a correction form, such as `but`? Each other
   form of the kind is a negation. -/
   correction : Bool := false
+  /-- For a form of the kind `RANGE`: is the form an end form, such as `to`? Each other form
+  of the kind is a start form. -/
+  closing : Bool := false
   deriving DecidableEq, Repr
 
 namespace Trigger

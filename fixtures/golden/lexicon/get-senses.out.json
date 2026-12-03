@@ -437,7 +437,13 @@
       "—": {
         "correction": true
       }
+    },
+    "RANGE": {
+      "from": {},
+      "to": {
+        "end": true
+      }
     }
   },
-  "text": "The lexicon has 0 classes, 3 registers and 0 drops.\nRegisters: premise (technical), smith (proper), supervenience (technical).\nSenses: supervenience (strong, weak).\nTriggers: REF 24, CONN 42, ATTR 15, STANCE 14, PROM 8, BACK 7, SCOPE 16, MODAL 11, QUANT 11, NEGC 12."
+  "text": "The lexicon has 0 classes, 3 registers and 0 drops.\nRegisters: premise (technical), smith (proper), supervenience (technical).\nSenses: supervenience (strong, weak).\nTriggers: REF 24, CONN 42, ATTR 15, STANCE 14, PROM 8, BACK 7, SCOPE 16, MODAL 11, QUANT 11, NEGC 12, RANGE 2."
 }

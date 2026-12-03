@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The value at \"answers.O:p01:RANGE:6\" has no field \"scale\"."
+  }
+}

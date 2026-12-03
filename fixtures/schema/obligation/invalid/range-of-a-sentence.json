@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:RANGE:6",
+  "kind": "RANGE",
+  "para": "p01",
+  "span": [
+    6,
+    9
+  ],
+  "question": "Which scale joins the two ends of the range in \"from startups to\"?",
+  "answer_type": "scale",
+  "source": "sentence"
+}

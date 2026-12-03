@@ -299,6 +299,9 @@ inductive Body where
   | background
   /-- `TERM`: one of the senses that the lexicon gives to the term, by its id. -/
   | sense (id : String)
+  /-- `RANGE`: the scale that joins the two ends of the range, in the words of the reader.
+  With no scale, the two ends are two things and no range. -/
+  | range (scale : Option String)
   deriving DecidableEq, Repr
 
 /-- The kind of obligation that a body answers. -/
@@ -315,6 +318,7 @@ def Body.kind : Body → Kind
   | .quantity .. => .quant
   | .denial _ => .negc
   | .defined _ | .background | .sense _ => .term
+  | .range _ => .range
 
 /-- The units that a side of a relation names. -/
 private def unitOf : Target → List String
@@ -340,7 +344,7 @@ def units : Body → List String
   | .denial claim => claim.toList
   | .defined unit => [unit]
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
-  | .modality _ | .quantity .. | .background | .sense _ => []
+  | .modality _ | .quantity .. | .background | .sense _ | .range _ => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -350,13 +354,13 @@ def chains : Body → List String
 /-- The places that a body names. -/
 def places : Body → List Place
   | .reference (.bound ante) _ => [ante]
-  | .reference (.discourse range) _ => [range]
+  | .reference (.discourse words) _ => [words]
   | .relation _ source target => source.flatMap wordsOf ++ wordsOf target
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
-  | .defined _ | .background | .sense _ => []
+  | .defined _ | .background | .sense _ | .range _ => []
 
 end Body
 

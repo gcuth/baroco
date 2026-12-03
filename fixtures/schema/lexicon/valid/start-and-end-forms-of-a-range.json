@@ -1,0 +1,18 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "RANGE": {
+      "from": {},
+      "to": {
+        "end": true
+      },
+      "through": {
+        "end": true,
+        "narrow": [
+          "ADP"
+        ]
+      }
+    }
+  }
+}

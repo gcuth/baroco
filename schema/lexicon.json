@@ -589,6 +589,48 @@
               }
             }
           }
+        },
+        "RANGE": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              },
+              "end": {
+                "description": "An end form of a range, such as `to`. A start form with an end form after it in its sentence raises an obligation. A form of the kind that is a start form, such as `from`, does not have the field.",
+                "const": true
+              }
+            }
+          }
         }
       }
     }

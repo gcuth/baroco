@@ -381,6 +381,9 @@ def forms : List (String × String × Answer) :=
     .given (.quantity .kind "dinosaurs")),
    ("O:p01:NEGC:3", "{\"claim\": \"u2\"}", .given (.denial (some "u2"))),
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
+   ("O:p01:RANGE:3", "{\"scale\": \"the size of a firm\"}",
+    .given (.range (some "the size of a firm"))),
+   ("O:p01:RANGE:3", "{\"scale\": null}", .given (.range none)),
    ("O:p01:TERM:3", "{\"type\": \"defined\", \"unit\": \"u2\"}", .given (.defined "u2")),
    ("O:p01:TERM:3", "{\"type\": \"background\"}", .given .background),
    ("O:p01:TERM:3", "{\"type\": \"sense\", \"sense\": \"sense-2\"}", .given (.sense "sense-2")),
@@ -489,6 +492,16 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": \"nobody else\"}").toOption.isNone
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": 2}").toOption.isNone
 #guard answerTo "O:p01:NEGC:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+-- The answer to a range names the scale that joins its two ends, in some words, or it says
+-- with `null` that no scale joins them.
+#guard answerTo "O:p01:RANGE:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:RANGE:3\" has no field \"scale\"."
+#guard answerTo "O:p01:RANGE:3" "{\"scale\": \"  \"}" ==
+  .error ("bad-request: The field \"answers.O:p01:RANGE:3.scale\" must say in some words " ++
+          "which scale joins the two ends of the range, or it must be null.")
+#guard answerTo "O:p01:RANGE:3" "{\"scale\": \" time \"}" == .ok (.given (.range (some "time")))
+#guard (answerTo "O:p01:RANGE:3" "{\"scale\": 2}").toOption.isNone
+#guard answerTo "O:p01:RANGE:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
 
 -- The answer to a term has a type: the unit that defines the term, or `background`.
 #guard answerTo "O:p01:TERM:3" "{\"type\": \"common\"}" ==

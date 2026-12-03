@@ -396,8 +396,9 @@ def reading_tools(context: Context) -> list[Tool]:
         reporting verb an `ATTR`, a word of assurance a `STANCE`, a forward
         reference a `PROM` and a back reference a `BACK`. A modal word raises
         a `MODAL`, a quantifier a `QUANT`, a sentence with two scope-bearing
-        words a `SCOPE`, a negation with a correction after it a `NEGC`, and
-        the first use of a technical term a `TERM`. In a paragraph with a
+        words a `SCOPE`, a negation with a correction after it a `NEGC`, the
+        word `from` with the word `to` after it a `RANGE`, and the first use
+        of a technical term a `TERM`. In a paragraph with a
         syntax annotation, the head of each clause raises a `UNIT` too. Each
         obligation has its id, its words as a span of word numbers, and its
         question. The result also counts the places where a narrow form, such
@@ -683,7 +684,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 `a`, the result has the live alternatives of this one reading.
             kinds: The kinds of items, for example `["REF", "THESIS"]`: `REF`, `CONN`,
                 `ATTR`, `QUEST`, `SCOPE`, `MODAL`, `UNIT`, `STEP`, `THESIS`, and `STANCE`,
-                `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM` for answers with a live
+                `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `RANGE` for answers with a live
                 alternative. Without this argument, the comparison has each kind.
 
         """

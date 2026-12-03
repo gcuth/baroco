@@ -23,7 +23,7 @@ answers agree (the specification, section 9.4):
 
 A reason for no answer agrees with the same reason, and it does not agree with
 an answer. The specification gives no rule for the kinds `STANCE`, `PROM`,
-`BACK`, `QUANT`, `NEGC` and `TERM`: their answers are not compared.
+`BACK`, `QUANT`, `NEGC`, `TERM` and `RANGE`: their answers are not compared.
 
 An obligation is contested if the two answers do not agree, or if one of them
 has a live alternative: a reader who names a second reading that a careful
@@ -123,7 +123,7 @@ def refView (order : List ParaId) (reading : Reading) (word : Place) : Body → 
       | some place => .words place
       | none => .nothing
   | .reference (.bound ante) _ => some (.words ante)
-  | .reference (.discourse range) _ => some (.words range)
+  | .reference (.discourse words) _ => some (.words words)
   | .reference .expletive _ => some .expletive
   | .reference .generic _ => some .generic
   | _ => none
@@ -180,12 +180,12 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
     match a, b with
     | .modality left, .modality right => some (part (left == right) "modality")
     | _, _ => none
-  | .unit | .stance | .prom | .back | .quant | .negc | .term => none
+  | .unit | .stance | .prom | .back | .quant | .negc | .term | .range => none
 
 /-- Has the kind a rule of agreement for its answers? -/
 def hasRule : Kind → Bool
   | .ref | .conn | .attr | .quest | .scope | .modal => true
-  | .unit | .stance | .prom | .back | .quant | .negc | .term => false
+  | .unit | .stance | .prom | .back | .quant | .negc | .term | .range => false
 
 /-- The parts in which two answers to one obligation differ, by name: no part if the answers
 agree. A reason for no answer agrees with the same reason only. There is no result for a kind

@@ -1,0 +1,12 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "NEGC": {
+      "but": {
+        "correction": true,
+        "end": true
+      }
+    }
+  }
+}

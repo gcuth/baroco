@@ -238,6 +238,21 @@
           "status": "live"
         }
       ]
+    },
+    "O:p01:RANGE:6": {
+      "scale": "the size of a firm",
+      "alts": [
+        {
+          "scale": null,
+          "status": "live"
+        }
+      ]
+    },
+    "O:p02:RANGE:3": {
+      "scale": null
+    },
+    "O:p120:RANGE:2": {
+      "na": "other-sense"
     }
   },
   "gist": {

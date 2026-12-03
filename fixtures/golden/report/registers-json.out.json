@@ -562,7 +562,8 @@
         "MODAL": 0,
         "QUANT": 0,
         "NEGC": 0,
-        "TERM": 1
+        "TERM": 1,
+        "RANGE": 0
       },
       "silent": []
     },

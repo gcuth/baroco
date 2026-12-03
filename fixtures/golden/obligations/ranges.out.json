@@ -1,0 +1,139 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        11
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:RANGE:6",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        6,
+        9
+      ],
+      "question": "Which scale joins the two ends of the range in \"from startups to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    },
+    {
+      "id": "O:p01:UNIT:11",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        11,
+        18
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:11",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:RANGE:13",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "question": "Which scale joins the two ends of the range in \"from 1990 to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    },
+    {
+      "id": "O:p01:UNIT:18",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        18,
+        26
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:RANGE:18",
+      "kind": "RANGE",
+      "para": "p01",
+      "span": [
+        18,
+        23
+      ],
+      "question": "Which scale joins the two ends of the range in \"From here we go to\"?",
+      "answer_type": "scale",
+      "source": "trigger",
+      "trigger": "from"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:UNIT:6",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        6,
+        13
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:CONN:6",
+      "kind": "CONN",
+      "para": "p02",
+      "span": [
+        6,
+        7
+      ],
+      "question": "Which relation does \"Then\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "then"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "one",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 10 (UNIT 5, REF 1, CONN 1, RANGE 3).\nO:p01:UNIT:0 [0, 11) What does this sentence say, with what force, and who says it?\nO:p01:RANGE:6 [6, 9) Which scale joins the two ends of the range in \"from startups to\"?\nO:p01:UNIT:11 [11, 18) What does this sentence say, with what force, and who says it?\nO:p01:REF:11 [11, 12) What does \"It\" refer to?\nO:p01:RANGE:13 [13, 16) Which scale joins the two ends of the range in \"from 1990 to\"?\nO:p01:UNIT:18 [18, 26) What does this sentence say, with what force, and who says it?\nO:p01:RANGE:18 [18, 23) Which scale joins the two ends of the range in \"From here we go to\"?\nO:p02:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:6 [6, 13) What does this sentence say, with what force, and who says it?\nO:p02:CONN:6 [6, 7) Which relation does \"Then\" signal, and between which units?\nPlaces where a narrow form raised no obligation: 1 (REF one 1)."
+}

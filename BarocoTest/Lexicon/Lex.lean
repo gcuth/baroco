@@ -408,7 +408,8 @@ def triggersOf (text : String) :
 -- The kind is a kind that has trigger forms.
 #guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
-          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC.")
+          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, " ++
+          "RANGE.")
 #guard (triggersOf (request (withTriggers "{\"DEF\": {}}") "null" "null")).isOk = false
 -- A form of a trigger is a key, and the form `*` is not the first form.
 #guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =
@@ -466,6 +467,24 @@ def triggersOf (text : String) :
     "null" "null") =
   .error ("The field \"lexicon.base.trigger.NEGC.not.correction\" must be true: a negation " ++
           "has no such field.")
+-- A form of the kind `RANGE` is a start form, or it is an end form. Only a form of this
+-- kind has the property, and a start form does not have the field.
+#guard (decode (request (withTriggers "{\"RANGE\": {\"from\": {}, \"to\": {\"end\": true}}}")
+    "null" "null")).map (fun lexicon =>
+      (lexicon.triggers.filter (·.closing)).map (·.text)) = .ok ["to"]
+#guard triggersOf (request (withTriggers "{\"NEGC\": {\"but\": {\"end\": true}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.NEGC.but.end\" is for a form of the kind RANGE " ++
+          "only.")
+#guard triggersOf (request (withTriggers "{\"RANGE\": {\"from\": {\"end\": false}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.RANGE.from.end\" must be true: a start form " ++
+          "has no such field.")
+-- The JSON form of the triggers has each property of a form again.
+#guard (decode (request (withTriggers ("{\"RANGE\": {\"from\": {}, \"to\": {\"end\": true}}, " ++
+    "\"NEGC\": {\"but\": {\"correction\": true}}}")) "null" "null")).map
+    (fun lexicon => (triggersJson lexicon.triggers).compress) =
+  .ok "{\"NEGC\":{\"but\":{\"correction\":true}},\"RANGE\":{\"from\":{},\"to\":{\"end\":true}}}"
 -- A request can have the document `triggers`, after the base document.
 #guard (decode ("{\"lexicon\": {\"base\": " ++ withTriggers "{\"REF\": {\"it\": {}}}" ++
     ", \"triggers\": " ++ withTriggers "{\"REF\": {\"it\": {\"narrow\": [\"PRON\"]}}}" ++

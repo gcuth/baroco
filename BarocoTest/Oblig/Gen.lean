@@ -57,7 +57,10 @@ def lexicon : Lexicon :=
        { kind := .negc, forms := ["rather"], correction := true },
        { kind := .negc, forms := ["instead"], correction := true },
        { kind := .negc, forms := ["—"], correction := true },
-       { kind := .negc, forms := [";"], correction := true }] }
+       { kind := .negc, forms := [";"], correction := true },
+       { kind := .range, forms := ["from"] },
+       { kind := .range, forms := ["to"], closing := true },
+       { kind := .range, forms := ["through"], closing := true, narrow := [.adp] }] }
 
 /-- The document of a text, with no syntax annotation. -/
 def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
@@ -131,7 +134,8 @@ def worked : String :=
    "Which kind of modality does \"so\" have?",
    "How many does \"so\" say, and of which things?",
    "Was the claim that the text denies with so put forward, and where?",
-   "In which sense does the text use the term \"so\"?"]
+   "In which sense does the text use the term \"so\"?",
+   "Which scale joins the two ends of the range in \"so\"?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
   ["What does this sentence say, with what force, and who says it?",
@@ -508,6 +512,41 @@ def denials (document : Doc) : List (Nat × Nat) :=
     [.pron, .adv, .verb, .punct, .cconj, .pron, .verb, .punct]) = [(1, 5)]
 -- A correction form raises no obligation of its own, and no silent place.
 #guard ids (doc "But it works.") = ["O:p01:UNIT:0", "O:p01:REF:1"]
+
+/-! ## Ranges -/
+
+/-- The words of each obligation of the kind `RANGE` of a document. -/
+def ranges (document : Doc) : List (Nat × Nat) :=
+  (ofKind .range document).map fun (start, stop, _) => (start, stop)
+
+-- The start form of a range raises an obligation if an end form follows it in its sentence.
+-- The obligation has the words from the start form to the end form, and its question has
+-- these words.
+#guard ofKind .range (doc "The tool helps each firm, from startups to banks.") =
+  [(6, 9, "Which scale joins the two ends of the range in \"from startups to\"?")]
+#guard ((gen (doc "It grew from 1990 to 2000.")).obligations.filter (·.kind == .range)).map
+    (fun obligation => (obligation.id, obligation.origin.name, obligation.origin.triggerText)) =
+  [("O:p01:RANGE:2", "trigger", some "from")]
+-- An end form in the next sentence, or in the next paragraph, ends no range.
+#guard ranges (doc "We start from here. To end, we go.") = []
+#guard ranges (doc "We start from here.\n\nWe go to the end.") = []
+-- A start form alone and an end form alone raise nothing.
+#guard ranges (doc "We start from here.") = [] && ranges (doc "We go to the end.") = []
+-- Of two start forms before an end form, the second one has the end. Of two end forms after
+-- a start form, the first one is the end.
+#guard ranges (doc "Apart from what we took from the first to the last, we go to it.") =
+  [(5, 9)]
+-- A word after the start form that is no word of a range raises the question too: the
+-- reader says that the words give no range.
+#guard ranges (doc "From here it is easy to go.") = [(0, 6)]
+-- A narrow end form ends a range only where the row of its word has one of its parts of
+-- speech. Each other place of it is a silent place.
+#guard ranges (doc "We count from two through nine.") = [] &&
+  silent (doc "We count from two through nine.") = [("RANGE", 4, "through")]
+#guard ranges (tagged "We count from two through nine."
+    [.pron, .verb, .adp, .num, .adp, .num, .punct]) = [(2, 5)]
+-- An end form raises no obligation of its own, and no silent place.
+#guard ids (doc "We go to the end.") = ["O:p01:UNIT:0"]
 
 /-! ## Technical terms -/
 

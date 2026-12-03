@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"answers.O:p01:RANGE:6.scale\" must say in some words which scale joins the two ends of the range, or it must be null."
+  }
+}

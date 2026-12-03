@@ -195,7 +195,7 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
     (((reading.chains.find? (·.id == id)).map fun chain => s!" \"{chain.label}\"").getD "") ++
     (if cataphoric then ", cataphoric" else "")
   | .reference (.bound ante) _ => s!"bound by {placeText blocks ante}"
-  | .reference (.discourse range) _ => s!"the part of the text {placeText blocks range}"
+  | .reference (.discourse words) _ => s!"the part of the text {placeText blocks words}"
   | .reference .expletive _ => "expletive"
   | .reference .generic _ => "generic"
   | .inference premises conclusion mode =>
@@ -234,6 +234,8 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .defined unit => s!"the sense that the unit {unit} defines"
   | .background => "a background term"
   | .sense id => s!"the sense {id}"
+  | .range scale =>
+    (scale.map fun gloss => s!"a range on the scale \"{gloss}\"").getD "two ends with no scale"
 
 /-- An answer to an obligation as text. -/
 def Answer.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :

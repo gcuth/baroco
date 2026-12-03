@@ -169,10 +169,11 @@ private def triggerForms (text : String) : Option (List String) :=
 connective, the relations that it can signal in the field `types`; for a narrow trigger, its
 parts of speech in the field `narrow`; for a weak form of the kind `SCOPE`, the field `weak`
 with the value `true`; for a correction form of the kind `NEGC`, the field `correction` with
-the value `true`. -/
+the value `true`; for an end form of the kind `RANGE`, the field `end` with the value
+`true`. -/
 private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
     (cursor : Cursor) : Decoded Trigger := do
-  let fields ← cursor.object ["types", "narrow", "weak", "correction"]
+  let fields ← cursor.object ["types", "narrow", "weak", "correction", "end"]
   let types ← match fields.optional "types" with
     | none => pure []
     | some typesCursor => do
@@ -205,7 +206,8 @@ private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
       pure true
   let weak ← mark "weak" .scope "a form that is not weak"
   let correction ← mark "correction" .negc "a negation"
-  pure { kind, forms, types, narrow, weak, correction }
+  let closing ← mark "end" .range "a start form"
+  pure { kind, forms, types, narrow, weak, correction, closing }
 
 /-- The triggers in the object at a cursor: for each kind, for each trigger, its
 properties. -/
@@ -243,7 +245,8 @@ def triggersJson (all : List Trigger) : Lean.Json :=
           (if item.narrow.isEmpty then [] else
             [("narrow", Lean.Json.arr (item.narrow.map fun upos => (upos.name : Lean.Json)).toArray)]) ++
           (if item.weak then [("weak", (true : Lean.Json))] else []) ++
-          (if item.correction then [("correction", (true : Lean.Json))] else [])))
+          (if item.correction then [("correction", (true : Lean.Json))] else []) ++
+          (if item.closing then [("end", (true : Lean.Json))] else [])))
 
 /-- The JSON form of a member of a class. -/
 def memberJson : Member → Lean.Json

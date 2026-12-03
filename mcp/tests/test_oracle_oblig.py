@@ -242,6 +242,7 @@ def test_the_lines_of_a_result() -> None:
         "QUANT": 0,
         "NEGC": 0,
         "TERM": 0,
+        "RANGE": 0,
     }
 
 

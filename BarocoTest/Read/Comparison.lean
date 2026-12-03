@@ -428,6 +428,11 @@ def supportItems (sheet : Intent) (reading : Reading) :
   "a denial of a claim that the unit u1 puts forward"
 #guard (Answer.given (.denial none)).summary blocks first (obligation .negc 4 8) =
   "a denial of a claim that nobody puts forward"
+-- The text of the answer to a range has its scale.
+#guard (Answer.given (.range (some "time"))).summary blocks first (obligation .range 4 8) =
+  "a range on the scale \"time\""
+#guard (Answer.given (.range none)).summary blocks first (obligation .range 4 8) =
+  "two ends with no scale"
 
 /-! ## A technical term -/
 

@@ -351,6 +351,16 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .negc => do
     let fields ← cursor.object ("claim" :: more)
     pure (.denial (← optionalId (← fields.required "claim")))
+  | .range => do
+    let fields ← cursor.object ("scale" :: more)
+    let scale ← fields.required "scale"
+    if scale.value == .null then pure (.range none) else
+      let gloss := (← scale.string).trimAscii.toString
+      if gloss.isEmpty then
+        throw <| badRequest <|
+          s!"The field \"{scale.path}\" must say in some words which scale joins the two " ++
+          "ends of the range, or it must be null."
+      pure (.range (some gloss))
   | .term => do
     let (field, type) ← typeOf cursor
     match type with
@@ -370,7 +380,7 @@ private def bodyFields : Body → List (String × Json)
     (match referent with
      | .chain id => [("chain", (id : Json))]
      | .bound ante => [("ante", placeJson ante)]
-     | .discourse range => [("range", placeJson range)]
+     | .discourse words => [("range", placeJson words)]
      | .expletive | .generic => []) ++
     (if cataphoric then [("cataphoric", (true : Json))] else [])
   | .inference premises conclusion mode =>
@@ -400,6 +410,7 @@ private def bodyFields : Body → List (String × Json)
   | .defined unit => [("type", ("defined" : Json)), ("unit", unit)]
   | .background => [("type", ("background" : Json))]
   | .sense id => [("type", ("sense" : Json)), ("sense", id)]
+  | .range scale => [("scale", (scale.map Json.str).getD .null)]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
 with its alternatives. -/

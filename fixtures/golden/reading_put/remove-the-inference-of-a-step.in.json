@@ -458,6 +458,12 @@
           "—": {
             "correction": true
           }
+        },
+        "RANGE": {
+          "from": {},
+          "to": {
+            "end": true
+          }
         }
       }
     }
