@@ -1,7 +1,6 @@
 import Baroco.Counted
 import Baroco.Lexicon.Audit
-import Baroco.Read.Intent
-import Baroco.Read.Reading
+import Baroco.Read.Comparison
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
 
@@ -64,6 +63,9 @@ structure Content where
   /-- The intent sheet of the version, if it has one: the current part of the stored sheet,
   and the paragraphs that are stale for it. -/
   sheet : Option (Read.Intent × List ParaId) := none
+  /-- The comparisons of the version: the intent sheet with each reading, and each two
+  readings. -/
+  comparisons : List Read.Comparison := []
 
 namespace Content
 
@@ -339,6 +341,11 @@ def renderMarkdown (report : Content) : String :=
       s!"- Reading of {reading.reader.id}: {report.scopeText reading}. " ++
       tallyText (report.tally reading)) ++
     ["", "## Readers", ""] ++ readerLines report ++
+    ["", "## Comparisons", ""] ++
+    (if report.comparisons.isEmpty then ["None."]
+     else report.comparisons.map fun comparison =>
+       s!"- Comparison of {comparison.sidesText}: " ++
+       s!"{comparison.agreementText Read.itemKinds}.") ++
     ["", "## Waivers", ""] ++ waivers ++
     ["", "## Lexicon overrides", ""] ++ overrides ++
     ["", "## Registers", ""] ++ registers ++

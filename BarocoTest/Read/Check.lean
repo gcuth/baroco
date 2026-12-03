@@ -82,10 +82,62 @@ def found (subject : Reading) : List (String × Option (Nat × Nat)) :=
   ["READ-WF-ID", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE", "READ-WF-RESOLVE",
    "READ-WF-SPAN"]
 
+/-! ## The readings of a version and their comparisons -/
+
+/-- A second reader of the first paragraph: the word `it` is the first sentence, or as a live
+alternative the thing that caused each event; and the first connective gives an explanation. -/
+def other : Reading :=
+  { reading with
+    reader := { id := "b2", role := .blind, independence := .fresh, saw := [.text, .words] }
+    answers :=
+      [(⟨⟨1⟩, .conn, 6⟩, .given (.relation .explanation [.unit "u1"] (.unit "u2"))),
+       (⟨⟨1⟩, .conn, 15⟩,
+        .given (.relation .condition [.words (place 16 20)] (.words (place 21 26)))),
+       (⟨⟨1⟩, .ref, 21⟩, .given (.reference (.discourse (place 0 5)))
+          [{ body := .reference (.bound (place 16 17)), status := .live }]),
+       (⟨⟨1⟩, .conn, 27⟩, .given (.inference ["u2", "u3"] "u4" .deductive))] }
+
+/-- The sheet of the author: the word `it` is the thing that caused each event. -/
+def sheet : Intent := { referents := [(⟨⟨1⟩, .ref, 21⟩, place 16 17)] }
+
+/-- The check, the readers and the first word of each finding of the readings of a version
+and of their comparisons. -/
+def all (intent : Option Intent) (readings : List Reading) :
+    List (String × List String × Option (Nat × Nat)) :=
+  (uptake doc (asked doc) intent readings).findings.map fun finding =>
+    (finding.check, finding.readers,
+     finding.place.map fun at_ => (at_.para.number, at_.span.start))
+
+-- One reading with no fault and no live alternative has no finding, and a version with one
+-- reading and no sheet has no comparison.
+#guard all none [reading] = []
+#guard (uptake doc (asked doc) none [reading]).comparisons = []
+-- The findings: those of each reading, then the live alternatives of each reading, and then
+-- those of each comparison. A live alternative rests on its reading alone.
+#guard all none [reading, other] =
+  [("DIFF-REF", ["b2"], some (1, 21)),
+   ("DIFF-CONN", ["b1", "b2"], some (1, 6)), ("DIFF-REF", ["b1", "b2"], some (1, 21))]
+#guard ((uptake doc (asked doc) none [reading, other]).comparisons.map fun item =>
+    (item.first, item.second)) = [("b1", "b2")]
+-- With an intent sheet, each reading has a comparison with the sheet too.
+#guard all (some sheet) [reading, other] =
+  [("DIFF-REF", ["b2"], some (1, 21)),
+   ("DIFF-REF", ["b2"], some (1, 21)),
+   ("DIFF-CONN", ["b1", "b2"], some (1, 6)), ("DIFF-REF", ["b1", "b2"], some (1, 21))]
+#guard ((uptake doc (asked doc) (some sheet) [reading, other]).comparisons.map fun item =>
+    (item.first, item.second)) = [("intent", "b1"), ("intent", "b2"), ("b1", "b2")]
+-- A reading that is not well-formed has the findings of its form only: it has no live
+-- alternative and no comparison.
+#guard all (some sheet) [reading, { other with units := other.units.take 3 }] =
+  [("READ-WF-RESOLVE", ["b2"], some (1, 27))]
+
 /-! ## The kernel evaluates the checks -/
 
 example : found { reading with units := reading.units ++ [unit "u5" 0 3 2] } =
     [("OBL-OPEN", some (2, 0)), ("OBL-OPEN", some (2, 1))] := by
+  decide +kernel
+
+example : (all none [reading, other]).map (·.1) = ["DIFF-REF", "DIFF-CONN", "DIFF-REF"] := by
   decide +kernel
 
 end BarocoTest.Read.Check

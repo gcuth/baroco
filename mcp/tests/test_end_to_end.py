@@ -1370,6 +1370,8 @@ async def test_diff_compares_the_intent_sheet_and_two_readings(tmp_path: Path) -
             {"doc": handle, "finding": finding["id"], "status": "reading-error"},
         )
         decided = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        report = await client.call_tool("report", {"doc": handle, "format": "json"})
+        status = await client.call_tool("doc_status", {"doc": handle})
         corrected = {"O:p02:REF:3": {"type": "discourse", "range": oracle.place_at(3, 8)}}
         await client.call_tool(
             "reading_put", {"doc": handle, "reader": blind["reader"], "answers": corrected}
@@ -1380,19 +1382,20 @@ async def test_diff_compares_the_intent_sheet_and_two_readings(tmp_path: Path) -
     (problem,) = early.content
     assert isinstance(problem, TextContent)
     assert "The version has no intent sheet." in problem.text
-    # The two readers do not agree in six places.
+    # The two readers do not agree in six places, and the reader `a1` has a live alternative:
+    # this finding rests on its reading alone.
     content = readers.structured_content
     assert (content["a"], content["b"]) == ("a1", "b1")
-    assert [item["check"] for item in content["findings"]] == [
-        "DIFF-ATTR",
-        "DIFF-ATTR",
-        "DIFF-REF",
-        "DIFF-QUEST",
-        "DIFF-UNIT",
-        "DIFF-THESIS",
+    assert [(item["check"], item["readers"]) for item in content["findings"]] == [
+        ("DIFF-ATTR", ["a1", "b1"]),
+        ("DIFF-ATTR", ["a1", "b1"]),
+        ("DIFF-UNIT", ["a1", "b1"]),
+        ("DIFF-REF", ["a1", "b1"]),
+        ("DIFF-REF", ["a1"]),
+        ("DIFF-THESIS", ["a1", "b1"]),
+        ("DIFF-QUEST", ["a1", "b1"]),
     ]
     assert {"kind": "CONN", "compared": 2, "agreed": 2} in content["rates"]
-    assert all(item["readers"] == ["a1", "b1"] for item in content["findings"])
     # The sheet is the first side, and its findings rest on the reading of the reader only.
     content = sheet.structured_content
     assert (content["a"], content["b"]) == ("intent", "b1")
@@ -1411,6 +1414,31 @@ async def test_diff_compares_the_intent_sheet_and_two_readings(tmp_path: Path) -
     (text,) = decided.content
     assert isinstance(text, TextContent)
     assert "Contested: 2 findings; 1 open." in text.text.splitlines()
+    # The report has the findings of each comparison of the version, with the same ids and
+    # decisions, and the agreement of each comparison.
+    details = report.structured_content["report"]
+    listed = {
+        item["id"]: item["status"] for group in details["paragraphs"] for item in group["findings"]
+    }
+    known = {item["id"] for item in readers.structured_content["findings"]} | {
+        item["id"] for item in again
+    }
+    assert known <= set(listed)
+    assert listed[finding["id"]] == "reading-error"
+    assert [(item["a"], item["b"]) for item in details["comparisons"]] == [
+        ("intent", "a1"),
+        ("intent", "b1"),
+        ("a1", "b1"),
+    ]
+    compared = [
+        item
+        for group in details["paragraphs"]
+        for item in group["findings"]
+        if item["check"].startswith("DIFF-")
+    ]
+    tiers = {item["tier"]: item for item in status.structured_content["tiers"]}
+    assert tiers["T2"]["findings"] == len(compared)
+    assert tiers["T2"]["open"] == len(compared) - 1
     # With the corrected answer, the reader and the sheet agree about the word.
     assert [item["check"] for item in later.structured_content["findings"]] == ["DIFF-THESIS"]
     assert {"kind": "REF", "compared": 2, "agreed": 2} in later.structured_content["rates"]

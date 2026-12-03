@@ -498,6 +498,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["report"].pop("intent_sheet"),
     ),
     (
+        "report",
+        expected("report", "comparisons-json"),
+        "no-comparisons",
+        lambda r: r["report"].pop("comparisons"),
+    ),
+    (
+        "report",
+        expected("report", "comparisons-json"),
+        "comparison-with-the-intent-sheet-as-the-second-side",
+        lambda r: r["report"]["comparisons"][0].update(b="intent"),
+    ),
+    (
         "diff",
         expected("diff", "two-readings"),
         "rate-of-a-kind-with-no-rule",

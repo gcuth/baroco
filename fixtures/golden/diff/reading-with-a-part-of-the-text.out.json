@@ -40,7 +40,7 @@
   },
   "findings": [
     {
-      "key": "a4c20063bc253b4c",
+      "key": "44385b4dffca5ea7",
       "check": "DIFF-REF",
       "severity": "warn",
       "para": "p02",
@@ -61,8 +61,7 @@
         "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
       ],
       "readers": [
-        "a1",
-        "b1"
+        "a1"
       ],
       "flags": [],
       "blame": "open",
@@ -73,7 +72,7 @@
   "findings_total": 1,
   "append": [
     {
-      "key": "a4c20063bc253b4c",
+      "key": "44385b4dffca5ea7",
       "check": "DIFF-REF",
       "severity": "warn",
       "para": "p02",
@@ -94,8 +93,7 @@
         "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
       ],
       "readers": [
-        "a1",
-        "b1"
+        "a1"
       ],
       "flags": [],
       "blame": "open",

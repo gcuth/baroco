@@ -1,4 +1,5 @@
 import Baroco.Report.Render
+import Baroco.Wire.Comparison
 import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Reading
@@ -77,6 +78,8 @@ def encodeReport (report : Content) : Json :=
          ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray),
          ("obligations", tallyJson (report.tally reading))]),
     ("intent_sheet", sheetJson report.sheet),
+    ("comparisons", Json.arr (report.comparisons.map fun comparison =>
+      Json.mkObj (comparisonFields comparison)).toArray),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

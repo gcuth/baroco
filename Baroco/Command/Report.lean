@@ -40,12 +40,14 @@ def report (version : String) : Wire.Handler := fun request => do
   let doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
   let asked := Oblig.asked doc
   let readings := Wire.currentReadings document.blocks (← fields.readings)
+  let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
+  let uptake := Read.uptake doc asked (sheet.map (·.1)) (readings.map (·.1))
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    readings := readings.flatMap fun (reading, _) => Read.readingFindings doc asked reading
+    readings := uptake.findings
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
@@ -67,7 +69,8 @@ def report (version : String) : Wire.Handler := fun request => do
     run
     asked
     readings
-    sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
+    sheet
+    comparisons := uptake.comparisons
     annotations := stored.map fun (annotation, block, current) =>
       (annotation.reader, block.id, current.isSome) }
   let summary :=

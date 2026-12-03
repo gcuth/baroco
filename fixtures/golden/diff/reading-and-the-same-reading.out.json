@@ -40,7 +40,7 @@
   },
   "findings": [
     {
-      "key": "29f8acd9d4fe67c7",
+      "key": "44385b4dffca5ea7",
       "check": "DIFF-REF",
       "severity": "warn",
       "para": "p02",
@@ -53,8 +53,6 @@
       "evidence": {
         "about": "the answer to O:p02:REF:3",
         "a": "the chain v1 \"the view of Smith\"",
-        "b": "the chain v1 \"the view of Smith\"",
-        "differ": [],
         "alternatives": [
           "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
         ]
@@ -74,7 +72,7 @@
   "findings_total": 1,
   "append": [
     {
-      "key": "29f8acd9d4fe67c7",
+      "key": "44385b4dffca5ea7",
       "check": "DIFF-REF",
       "severity": "warn",
       "para": "p02",
@@ -87,8 +85,6 @@
       "evidence": {
         "about": "the answer to O:p02:REF:3",
         "a": "the chain v1 \"the view of Smith\"",
-        "b": "the chain v1 \"the view of Smith\"",
-        "differ": [],
         "alternatives": [
           "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
         ]

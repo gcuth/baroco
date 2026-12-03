@@ -79,7 +79,8 @@
             "obligations",
             "readers",
             "readings",
-            "intent_sheet"
+            "intent_sheet",
+            "comparisons"
           ],
           "additionalProperties": false,
           "properties": {
@@ -471,6 +472,34 @@
             },
             "intent_sheet": {
               "$ref": "urn:baroco:schema:common#/$defs/sheetState"
+            },
+            "comparisons": {
+              "description": "The comparisons of the version: the intent sheet with each reading, and then each two readings, in the order of the names of the readers. A reading that is not well-formed takes no part in a comparison.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "a",
+                  "b",
+                  "rates",
+                  "unaligned"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "a": {
+                    "$ref": "urn:baroco:schema:common#/$defs/side"
+                  },
+                  "b": {
+                    "$ref": "urn:baroco:schema:common#/$defs/reader"
+                  },
+                  "rates": {
+                    "$ref": "urn:baroco:schema:common#/$defs/rates"
+                  },
+                  "unaligned": {
+                    "$ref": "urn:baroco:schema:common#/$defs/unaligned"
+                  }
+                }
+              }
             }
           }
         },

@@ -50,10 +50,10 @@
     },
     {
       "tier": "T2",
-      "findings": 10,
-      "open": 10
+      "findings": 11,
+      "open": 11
     }
   ],
-  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nLayer reading of the reader b1: open for p02; absent for p01.\nIntent sheet: none.\nTier T0: 0 findings.\nTier T2: 10 findings, 10 open.\nNext: call reading_put with the rest of the reading of p02 by the reader b1: an obligation of the paragraph has no answer.",
+  "text": "Status of doc-c22a@v001: 2 paragraphs, 38 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader a1: current for each paragraph.\nLayer reading of the reader b1: open for p02; absent for p01.\nIntent sheet: none.\nTier T0: 0 findings.\nTier T2: 11 findings, 11 open.\nNext: call reading_put with the rest of the reading of p02 by the reader b1: an obligation of the paragraph has no answer.",
   "next": "reading_put"
 }

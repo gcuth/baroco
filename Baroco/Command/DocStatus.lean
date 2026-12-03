@@ -125,12 +125,13 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        then .stale
        else .absent))
 
-/-- The tier of a finding. Tier T2 has the findings of the readings. Tier T1 has the findings
+/-- The tier of a finding. Tier T2 has the findings of the readings and of their
+comparisons. Tier T1 has the findings
 of the validation of an annotation and the findings of the rules that need the syntax layer.
 Each other finding of this build is of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needsSyntax := (Style.rules.find? (·.id == finding.check)).any (·.needs.contains .syntax)
-  if finding.check.startsWith "READ-" || finding.check.startsWith "OBL-" then "T2"
+  if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) then "T2"
   else if finding.check.startsWith "SYN-" || needsSyntax then "T1"
   else "T0"
 
@@ -203,7 +204,7 @@ def docStatus : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    readings := readings.flatMap fun (reading, _) => Read.readingFindings doc found reading
+    readings := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
   let entries := run.entries

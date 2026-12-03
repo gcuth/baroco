@@ -824,71 +824,6 @@
       "id": "F-0002"
     },
     {
-      "key": "d52ac96f59f93f68",
-      "check": "DIFF-REF",
-      "severity": "warn",
-      "para": "p02",
-      "span": [
-        3,
-        4
-      ],
-      "quote": "this",
-      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:REF:3. The reader a1: the chain v1 \"the view of Smith\". The reader b1: the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: referent. The reader a1 has a live alternative: the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
-      "evidence": {
-        "about": "the answer to O:p02:REF:3",
-        "a": "the chain v1 \"the view of Smith\"",
-        "b": "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
-        "differ": [
-          "referent"
-        ],
-        "alternatives": [
-          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
-        ]
-      },
-      "repairs": [
-        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
-      ],
-      "readers": [
-        "a1",
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0003"
-    },
-    {
-      "key": "dfce830c5b3a5f9c",
-      "check": "DIFF-QUEST",
-      "severity": "warn",
-      "para": "p02",
-      "span": [
-        21,
-        25
-      ],
-      "quote": "Is that so?",
-      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:QUEST:21. The reader a1: an open question, with no answer. The reader b1: a rhetorical question that asserts u4. Differences: type.",
-      "evidence": {
-        "about": "the answer to O:p02:QUEST:21",
-        "a": "an open question, with no answer",
-        "b": "a rhetorical question that asserts u4",
-        "differ": [
-          "type"
-        ]
-      },
-      "repairs": [
-        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
-      ],
-      "readers": [
-        "a1",
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0004"
-    },
-    {
       "key": "d07423dcc5e4e6bf",
       "check": "DIFF-UNIT",
       "severity": "warn",
@@ -914,6 +849,66 @@
       "readers": [
         "a1",
         "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "92f04b56b850e601",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:REF:3. The reader a1: the chain v1 \"the view of Smith\". The reader b1: the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: referent.",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "b": "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
+        "differ": [
+          "referent"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "44385b4dffca5ea7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1"
       ],
       "flags": [],
       "blame": "open",
@@ -950,6 +945,37 @@
       "blame": "open",
       "status": "open",
       "id": "F-0006"
+    },
+    {
+      "key": "dfce830c5b3a5f9c",
+      "check": "DIFF-QUEST",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:QUEST:21. The reader a1: an open question, with no answer. The reader b1: a rhetorical question that asserts u4. Differences: type.",
+      "evidence": {
+        "about": "the answer to O:p02:QUEST:21",
+        "a": "an open question, with no answer",
+        "b": "a rhetorical question that asserts u4",
+        "differ": [
+          "type"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
     },
     {
       "finding": "F-0002",

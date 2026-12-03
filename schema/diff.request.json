@@ -74,26 +74,10 @@
       ]
     },
     "a": {
-      "description": "A side of the comparison: the name of a reader with a reading of the version, or the word `intent` for the intent sheet.",
-      "anyOf": [
-        {
-          "const": "intent"
-        },
-        {
-          "$ref": "urn:baroco:schema:common#/$defs/reader"
-        }
-      ]
+      "$ref": "urn:baroco:schema:common#/$defs/side"
     },
     "b": {
-      "description": "A side of the comparison: the name of a reader with a reading of the version, or the word `intent` for the intent sheet.",
-      "anyOf": [
-        {
-          "const": "intent"
-        },
-        {
-          "$ref": "urn:baroco:schema:common#/$defs/reader"
-        }
-      ]
+      "$ref": "urn:baroco:schema:common#/$defs/side"
     },
     "kinds": {
       "description": "The kinds of items of the comparison: one kind or more, each named once. `REF`, `CONN`, `ATTR` and `QUEST` are the answers with a rule of agreement, `UNIT` is the units, and `THESIS` is the thesis. `STANCE`, `PROM` and `BACK` have no rule: an item of these kinds is an answer with a live alternative. Without this field, or with `null`, the comparison has each kind.",

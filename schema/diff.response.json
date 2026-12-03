@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:diff.response",
   "title": "Response of diff",
-  "description": "The comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item.",
+  "description": "The comparison of two sides of a version: the agreement for each kind of item, and the findings of the check `DIFF-<KIND>`: one for each item in which the two sides differ, and one for each answer of a reader of the comparison with a live alternative.",
   "type": "object",
   "required": [
     "schema",
@@ -21,73 +21,23 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "a": {
-      "description": "The first side. If a side of the request is the intent sheet, it is the first side.",
-      "anyOf": [
-        {
-          "const": "intent"
-        },
-        {
-          "$ref": "urn:baroco:schema:common#/$defs/reader"
-        }
-      ]
+      "$ref": "urn:baroco:schema:common#/$defs/side",
+      "description": "The first side. If a side of the request is the intent sheet, it is the first side."
     },
     "b": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
       "description": "The second side: a reader."
     },
     "rates": {
-      "description": "The agreement of the two sides for each kind of the request that has a rule of agreement, in the order `REF`, `CONN`, `ATTR`, `QUEST`, `UNIT`, `THESIS`.",
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "kind",
-          "compared",
-          "agreed"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "kind": {
-            "enum": [
-              "REF",
-              "CONN",
-              "ATTR",
-              "QUEST",
-              "UNIT",
-              "THESIS"
-            ]
-          },
-          "compared": {
-            "$ref": "urn:baroco:schema:common#/$defs/count",
-            "description": "The number of items that a rule compares: the two sides say something about each of them."
-          },
-          "agreed": {
-            "$ref": "urn:baroco:schema:common#/$defs/count",
-            "description": "The number of them in which the two sides agree."
-          }
-        }
-      }
+      "$ref": "urn:baroco:schema:common#/$defs/rates",
+      "description": "The agreement for each kind of the request that has a rule of agreement."
     },
     "unaligned": {
-      "description": "The number of units of each side with no aligned unit of the other side, in the paragraphs that the two readers read. For the intent sheet: the number of claims with a place in a paragraph that the reader reads, and with no aligned unit of the reader. Such a unit is no disagreement.",
-      "type": "object",
-      "required": [
-        "a",
-        "b"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "a": {
-          "$ref": "urn:baroco:schema:common#/$defs/count"
-        },
-        "b": {
-          "$ref": "urn:baroco:schema:common#/$defs/count"
-        }
-      }
+      "$ref": "urn:baroco:schema:common#/$defs/unaligned"
     },
     "findings": {
       "$ref": "urn:baroco:schema:common#/$defs/findings",
-      "description": "The first 30 findings of the comparison: one for each contested item, with its id and its decision from the findings log."
+      "description": "The first 30 findings of the comparison, in text order, each with its id and its decision from the findings log: the items in which the two sides differ, and the answers of the readers of the comparison with a live alternative. A finding of a live alternative rests on the reading of its reader alone."
     },
     "findings_total": {
       "$ref": "urn:baroco:schema:common#/$defs/count",

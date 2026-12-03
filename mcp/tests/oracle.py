@@ -3289,6 +3289,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     with_layer, remarks = parsed(records, draft.paras, annotations or {})
     about_source = source_findings(draft.source) + faults
     read = reading_layer(with_layer, draft.paras, lexicon, readings or {})
+    compared, _ = comparison_layer(with_layer, draft.paras, lexicon, readings or {}, sheet)
     every = current_findings(
         with_layer,
         draft.paras,
@@ -3297,14 +3298,16 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         waivers,
         remarks=remarks,
         about_source=about_source,
-        of_readings=[item for layer in read for item in layer["findings"]],
+        of_readings=[*(item for layer in read for item in layer["findings"]), *compared],
     )
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
     has_layer = any("reader" in record for record in with_layer)
     needing = {rule["id"] for rule in catalogue() if rule.get("needs") == "syntax"}
     second_tier = needing | {item["check"] for item in found if item["check"].startswith("SYN-")}
-    third_tier = {item["check"] for item in found if item["check"].startswith(("READ-", "OBL-"))}
+    third_tier = {
+        item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))
+    }
     of_tiers = (
         ("T0", [item for item in found if item["check"] not in second_tier | third_tier], True),
         ("T1", [item for item in found if item["check"] in second_tier], has_layer),
@@ -4130,6 +4133,7 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     states: Sequence[Json],
     read: Sequence[Json],
     sheet_line: str,
+    comparisons: Sequence[Json],
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
@@ -4199,6 +4203,10 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
         "## Readers",
         "",
         *reader_lines(read, states),
+        "",
+        "## Comparisons",
+        "",
+        *(comparison_lines(comparisons) or ["None."]),
     ]
     lines += ["", "## Waivers", ""]
     lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
@@ -4258,6 +4266,15 @@ def reader_line(reader: Json) -> str:
         f"- {reader['id']}: role {reader['role']}, independence {reader['independence']}; "
         f"saw {saw}."
     )
+
+
+def comparison_lines(comparisons: Sequence[Json]) -> list[str]:
+    """Return the list item of a report for each comparison: its two sides and the agreement."""
+    return [
+        f"- Comparison of {compare.sides_text(comparison)}: "
+        f"{compare.agreement_text(comparison['items'], compare.ITEM_KINDS)}."
+        for comparison in comparisons
+    ]
 
 
 def reading_check_lines(read: Sequence[Json]) -> list[str]:
@@ -4350,6 +4367,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     records, remarks = parsed(plain, draft.paras, annotations or {})
     about_source = source_findings(draft.source) + faults
     read = reading_layer(records, draft.paras, lexicon, readings or {})
+    compared, comparisons = comparison_layer(records, draft.paras, lexicon, readings or {}, sheet)
     every = current_findings(
         records,
         draft.paras,
@@ -4358,7 +4376,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         in_source,
         remarks=remarks,
         about_source=about_source,
-        of_readings=[item for layer in read for item in layer["findings"]],
+        of_readings=[*(item for layer in read for item in layer["findings"]), *compared],
     )
     found, new = recorded(every, log)
     waivers = waivers_of(
@@ -4379,6 +4397,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             states=states,
             read=read,
             sheet_line=sheet_line,
+            comparisons=comparisons,
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -4435,6 +4454,15 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             for layer in read
         ],
         "intent_sheet": sheet_state,
+        "comparisons": [
+            {
+                "a": comparison["first"],
+                "b": comparison["second"],
+                "rates": compare.rates(comparison["items"]),
+                "unaligned": {"a": comparison["first_only"], "b": comparison["second_only"]},
+            }
+            for comparison in comparisons
+        ],
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -5029,8 +5057,9 @@ def diff(  # noqa: PLR0913 - the fields of a request
 
     `readings` are the records of the readings of the version, `sides` names
     the two sides, and `sheet` is the record of the intent sheet. The response
-    has the agreement for each kind, and the findings of the contested items
-    with their ids from the log.
+    has the agreement for each kind, and the findings with their ids from the
+    log: the items in which the two sides differ, and the answers of the two
+    readers with a live alternative.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     places = {
@@ -5059,22 +5088,19 @@ def diff(  # noqa: PLR0913 - the fields of a request
     chosen = [kind for kind in compare.KINDS if kinds is None or kind in kinds]
     items = [item for item in whole["items"] if item["kind"] in chosen]
     comparison: Json = whole | {"items": items}
-    found, new = recorded(fault_findings(compare.faults(comparison), places, None), list(log))
+    live = [
+        fault
+        for name in reading.unique([side for side in sides if side != compare.SHEET])
+        for fault in compare.live_faults(place_text, obligations, current[name])
+        if fault.check.removeprefix("DIFF-") in chosen
+    ]
+    every = fault_findings([*compare.faults(comparison), *live], places, None)
+    found, new = recorded(in_text_order(every, records), list(log))
     rates = [rate for rate in compare.rates(items) if rate["kind"] in chosen]
     first, second = comparison["first"], comparison["second"]
-    if first == compare.SHEET:
-        named = f"the intent sheet and the reading of {second}"
-    elif first == second:
-        named = f"the reading of {first} and the same reading"
-    else:
-        named = f"the readings of {first} and {second}"
-    compared = [rate for rate in rates if rate["compared"]]
-    agreement = ", ".join(
-        f"{rate['kind']} {rate['agreed']} of {rate['compared']}" for rate in compared
-    )
     lines = [
-        f"Comparison of {named}.",
-        f"Agreement: {agreement}." if compared else "Agreement: no item that a rule compares.",
+        f"Comparison of {compare.sides_text(comparison)}.",
+        f"Agreement: {compare.agreement_text(items, chosen)}.",
     ]
     alone: tuple[int, int] = (comparison["first_only"], comparison["second_only"])
     if sum(alone) and "UNIT" in chosen:
@@ -5099,6 +5125,44 @@ def diff(  # noqa: PLR0913 - the fields of a request
         "append": new,
         "text": "\n".join(lines + finding_lines(found, places)),
     }
+
+
+def comparison_layer(
+    records: Sequence[Json],
+    texts: Sequence[str],
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    sheet: Json | None,
+) -> tuple[list[Json], list[Json]]:
+    """Return the findings of the live alternatives and of the comparisons of a version.
+
+    `stored` has the record of the reading of each reader, and `sheet` is the
+    record of the intent sheet. A reading that is not well-formed has no live
+    alternative and takes no part in a comparison. The second result has the
+    comparisons of the version: the intent sheet with each reading, and each
+    two readings.
+    """
+    places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    obligations, _ = obligations_of(records, texts, lexicon)
+
+    def place_text(place: reading.Place) -> str:
+        para, start, stop = place
+        return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
+
+    current = [reading.current(stored[name], stamps.get)[0] for name in sorted(stored)]
+    sound = [source for source in current if not reading.form_faults(shape, source)]
+    author = None if sheet is None else intent.current(sheet, stamps.get)[0]
+    comparisons = compare.comparisons_of(shape, place_text, obligations, author, sound)
+    faults = [
+        fault for source in sound for fault in compare.live_faults(place_text, obligations, source)
+    ]
+    faults += [fault for comparison in comparisons for fault in compare.faults(comparison)]
+    return fault_findings(faults, places, None), comparisons
 
 
 def reading_layer(
@@ -9031,6 +9095,46 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("intent_put", "stored-sheet-with-no-part"): (
             intent_request(WORKED_DRAFT, STARTING, {}, stored={"schema": SCHEMA, "paras": {}}),
             rejected("bad-request", 'The record at "intent" has no part "claims".'),
+        ),
+        ("doc_status", "comparisons"): (
+            uptake_request(both_readings) | {"intent": uptake_sheet},
+            doc_status(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                readings=both_readings,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("report", "comparisons"): (
+            uptake_request(both_readings, format="markdown", intent=uptake_sheet),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=both_readings,
+                sheet=uptake_sheet,
+            ),
+        ),
+        ("report", "comparisons-json"): (
+            uptake_request(both_readings, format="json"),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "json", readings=both_readings
+            ),
+        ),
+        ("report", "live-alternative-of-one-reading"): (
+            uptake_request({"a1": uptake["reading"]}, format="markdown"),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings={"a1": uptake["reading"]},
+            ),
         ),
         ("diff", "two-readings"): (
             diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1"),

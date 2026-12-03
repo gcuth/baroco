@@ -2,6 +2,7 @@ import Baroco.Counted
 import Baroco.Oblig.Gen
 import Baroco.Read.Comparison
 import Baroco.Wire.Annotations
+import Baroco.Wire.Comparison
 import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
@@ -17,9 +18,11 @@ the comparison then gives the live alternatives of its reading.
 
 The response has the agreement for each kind of item: the number of items
 that a rule compares, and the number of them in which the sides agree. Each
-contested item is a finding of the check `DIFF-<KIND>`, with what each side
-says. A finding has its id from the findings log: the request holds the log,
-and the field `append` of the response holds the new records.
+item in which the sides differ is a finding of the check `DIFF-<KIND>`, with
+what each side says. An answer of a reader with a live alternative is a
+finding too: it rests on the reading of this reader alone. A finding has its
+id from the findings log: the request holds the log, and the field `append`
+of the response holds the new records.
 
 The request can name kinds. The response then has the items of these kinds
 only.
@@ -38,6 +41,11 @@ private inductive Side where
   | sheet (intent : Intent)
   /-- The reading of a reader. -/
   | reading (reading : Reading)
+
+/-- The reading of a side, if the side is a reading. -/
+private def Side.reader : Side → Option Reading
+  | .sheet _ => none
+  | .reading found => some found
 
 /-- The kinds of items that a request can name: the kinds with a rule, and each other kind
 of obligation with an answer, for its live alternatives. -/
@@ -86,14 +94,6 @@ private def kindsOf (fields : Wire.Fields) : Wire.Decoded (List String) :=
         throw <| Wire.badRequest s!"The field \"{item.path}\" repeats the kind \"{name}\"."
     pure (diffKinds.filter names.contains)
 
-/-- The two sides of a comparison in a sentence: `the intent sheet and the reading of b1`. -/
-private def sidesText (comparison : Comparison) : String :=
-  if comparison.first == sheetName then
-    s!"the intent sheet and the reading of {comparison.second}"
-  else if comparison.first == comparison.second then
-    s!"the reading of {comparison.first} and the same reading"
-  else s!"the readings of {comparison.first} and {comparison.second}"
-
 /-- The subcommand `diff`. -/
 def diff : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
@@ -109,7 +109,8 @@ def diff : Wire.Handler := fun request => do
   let first ← side fields "a" readings sheet
   let second ← side fields "b" readings sheet
   let blocks := document.blocks
-  let obligations := (Oblig.gen (Doc.of blocks lexicon (Wire.parsesOf layer))).obligations
+  let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
+  let obligations := (Oblig.gen doc).obligations
   let whole ← match first, second with
     | .sheet _, .sheet _ =>
       throw <| Wire.badRequest <|
@@ -119,14 +120,11 @@ def diff : Wire.Handler := fun request => do
       pure (compareSheet blocks obligations intent reading)
     | .reading one, .reading other => pure (compareReadings blocks obligations one other)
   let comparison := whole.ofKinds kinds
-  let entries := log.record blocks comparison.findings
+  let readers := (first.reader.toList ++ second.reader.toList).eraseDups
+  let open_ := (readers.flatMap (liveFindings blocks obligations)).filter fun finding =>
+    kinds.any fun kind => finding.check == s!"DIFF-{kind}"
+  let entries := log.record blocks (Style.placedInOrder doc (comparison.findings ++ open_))
   let stillOpen := (entries.filter (·.status == .open)).length
-  let rates := comparison.rates.filter fun (kind, _, _) => kinds.contains kind
-  let compared := rates.filter (·.2.1 > 0)
-  let agreement :=
-    if compared.isEmpty then "Agreement: no item that a rule compares."
-    else "Agreement: " ++ ", ".intercalate (compared.map fun (kind, both, agreed) =>
-      s!"{kind} {agreed} of {both}") ++ "."
   let unaligned :=
     if comparison.firstOnly + comparison.secondOnly == 0 || !kinds.contains Kind.unit.name
     then []
@@ -136,16 +134,13 @@ def diff : Wire.Handler := fun request => do
       [s!"Units with no aligned unit: {comparison.firstOnly} of {comparison.first}, " ++
        s!"{comparison.secondOnly} of {comparison.second}."]
   let lines :=
-    [s!"Comparison of {sidesText comparison}.", agreement] ++ unaligned ++
+    [s!"Comparison of {comparison.sidesText}.",
+     s!"Agreement: {comparison.agreementText kinds}."] ++ unaligned ++
     [s!"Contested: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
     Wire.findingsLines blocks entries
   pure <| Json.mkObj <|
-    [("a", (comparison.first : Json)), ("b", (comparison.second : Json)),
-     ("rates", Json.arr (rates.map fun (kind, both, agreed) => Json.mkObj
-        [("kind", kind), ("compared", both), ("agreed", agreed)]).toArray),
-     ("unaligned", Json.mkObj [("a", comparison.firstOnly), ("b", comparison.secondOnly)]),
-     ("text", "\n".intercalate lines)] ++
+    Wire.comparisonFields comparison kinds ++ [("text", ("\n".intercalate lines : Json))] ++
     Wire.findingsFields blocks entries entries
 
 end Baroco.Command

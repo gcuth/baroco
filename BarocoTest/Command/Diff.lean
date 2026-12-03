@@ -81,16 +81,28 @@ def rejection (response : Json) : Option (String × String) :=
         "{\"agreed\":3,\"compared\":4,\"kind\":\"UNIT\"}," ++
         "{\"agreed\":0,\"compared\":1,\"kind\":\"THESIS\"}]")
 #guard field (ask "b1" "b2") "unaligned" = some "{\"a\":0,\"b\":0}"
+-- The findings are in text order: the items in which the two readers differ, and the answer
+-- of a reader with a live alternative.
 #guard checks (ask "b1" "b2") =
-  ["DIFF-CONN", "DIFF-REF", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"]
+  ["DIFF-UNIT", "DIFF-CONN", "DIFF-THESIS", "DIFF-REF", "DIFF-REF", "DIFF-QUEST"]
 #guard field (ask "b1" "b2") "findings_total" = some "6"
-#guard (lines (ask "b1" "b2")).take 4 =
+#guard (lines (ask "b1" "b2")).take 3 =
   ["Comparison of the readings of b1 and b2.",
    "Agreement: REF 2 of 3, CONN 0 of 1, ATTR 1 of 1, QUEST 0 of 1, UNIT 3 of 4, THESIS 0 of 1.",
-   "Contested: 6 findings.",
-   "F-0001 DIFF-CONN warn p01 [9, 10) \"So\": The reader b1 and the reader b2 do not agree " ++
-     "about the answer to O:p01:CONN:9. The reader b1: inference from u1 to u2, deductive. " ++
-     "The reader b2: explanation from the unit v1 to the unit v2. Differences: relation."]
+   "Contested: 6 findings."]
+#guard (lines (ask "b1" "b2")).contains
+  ("F-0002 DIFF-CONN warn p01 [9, 10) \"So\": The reader b1 and the reader b2 do not agree " ++
+   "about the answer to O:p01:CONN:9. The reader b1: inference from u1 to u2, deductive. " ++
+   "The reader b2: explanation from the unit v1 to the unit v2. Differences: relation.")
+-- The finding of a live alternative rests on the reading of its reader alone.
+#guard (lines (ask "b1" "b2")).contains
+  ("F-0005 DIFF-REF warn p02 [0, 1) \"This\": The reader b1 has a live alternative for the " ++
+   "answer to O:p02:REF:0: the part of the text p01 [2, 8) \"that the mind is a machine\"; or " ++
+   "the chain m1 \"the mind\".")
+#guard (((ask "b1" "b2").getObjVal? "findings" >>= (·.getArr?)).toOption.getD #[]).toList.map
+    (fun item => (item.getObjVal? "readers").toOption.map (·.compress)) =
+  [some "[\"b1\",\"b2\"]", some "[\"b1\",\"b2\"]", some "[\"b1\",\"b2\"]",
+   some "[\"b1\",\"b2\"]", some "[\"b1\"]", some "[\"b1\",\"b2\"]"]
 -- Each finding is new, so the response has its record for the findings log. With the log of
 -- these records, the same request has no new record.
 #guard ((ask "b1" "b2").getObjVal? "append" >>= (·.getArr?)).toOption.map (·.size) = some 6
@@ -102,15 +114,16 @@ def rejection (response : Json) : Option (String × String) :=
   some ("[{\"agreed\":2,\"compared\":3,\"kind\":\"REF\"}," ++
         "{\"agreed\":0,\"compared\":1,\"kind\":\"THESIS\"}]")
 #guard checks (ask "b1" "b2" [("kinds", Json.arr #["THESIS", "REF"])]) =
-  ["DIFF-REF", "DIFF-REF", "DIFF-THESIS"]
+  ["DIFF-THESIS", "DIFF-REF", "DIFF-REF"]
 #guard (lines (ask "b1" "b2" [("kinds", Json.arr #["CONN"])])).take 2 =
   ["Comparison of the readings of b1 and b2.", "Agreement: CONN 0 of 1."]
 #guard (lines (ask "b1" "b2" [("kinds", Json.arr #["PROM"])])).take 3 =
   ["Comparison of the readings of b1 and b2.", "Agreement: no item that a rule compares.",
    "Contested: 0 findings."]
 
--- A reading against itself has its live alternatives.
+-- A reading agrees with itself: the findings are its live alternatives.
 #guard checks (ask "b1" "b1") = ["DIFF-REF"]
+#guard checks (ask "b2" "b2") = []
 #guard (lines (ask "b1" "b1")).head? = some "Comparison of the reading of b1 and the same reading."
 
 /-! ## The intent sheet and a reading -/
@@ -122,7 +135,7 @@ def withSheet (a b : String) : Json := ask a b [("intent", sheetRecord)]
   (some "\"intent\"", some "\"b1\"")
 -- The sheet is the first side, in each order of the request.
 #guard withSheet "b1" "intent" == withSheet "intent" "b1"
-#guard checks (withSheet "intent" "b1") = ["DIFF-REF", "DIFF-REF", "DIFF-UNIT", "DIFF-UNIT"]
+#guard checks (withSheet "intent" "b1") = ["DIFF-UNIT", "DIFF-REF", "DIFF-UNIT", "DIFF-REF"]
 #guard (lines (withSheet "intent" "b1")).take 4 =
   ["Comparison of the intent sheet and the reading of b1.",
    "Agreement: REF 1 of 2, UNIT 0 of 2, THESIS 1 of 1.",

@@ -72,10 +72,9 @@ def second : Reading :=
        (⟨⟨2⟩, .ref, 6⟩, .given (.reference (.chain "c1")))]
     gist := some { thesis := some "v3", supports := [], unargued := [] } }
 
-/-- For each item of a comparison: its kind, its topic, the parts that differ, and the
-answer to "is it contested?". -/
-def outline (comparison : Comparison) : List (String × String × Option (List String) × Bool) :=
-  comparison.items.map fun item => (item.kind, item.topic, item.differ, item.isContested)
+/-- For each item of a comparison: its kind, its topic and the parts that differ. -/
+def outline (comparison : Comparison) : List (String × String × List String) :=
+  comparison.items.map fun item => (item.kind, item.topic, item.differ)
 
 /-! ## Two readings -/
 
@@ -83,20 +82,20 @@ def outline (comparison : Comparison) : List (String × String × Option (List S
 def both : Comparison := compareReadings blocks obligations first second
 
 #guard (both.first, both.second) = ("b1", "b2")
--- The items are the answers in the order of the obligations, then the pairs of aligned
--- units, and then the thesis.
+-- The items are the answers that the two readers give and that a rule compares, in the order
+-- of the obligations, then the pairs of aligned units, and then the thesis.
 #guard outline both =
-  [("ATTR", "the answer to O:p01:ATTR:1", some [], false),
-   ("CONN", "the answer to O:p01:CONN:9", some ["relation"], true),
-   ("REF", "the answer to O:p01:REF:10", some ["referent"], true),
-   ("REF", "the answer to O:p02:REF:0", some [], true),
-   ("QUEST", "the answer to O:p02:QUEST:5", some ["type"], true),
-   ("REF", "the answer to O:p02:REF:6", some [], false),
-   ("UNIT", "the units u1 and v1", some ["force", "holder"], true),
-   ("UNIT", "the units u2 and v2", some [], false),
-   ("UNIT", "the units u3 and v3", some [], false),
-   ("UNIT", "the units u4 and v4", some [], false),
-   ("THESIS", "the thesis", some ["thesis"], true)]
+  [("ATTR", "the answer to O:p01:ATTR:1", []),
+   ("CONN", "the answer to O:p01:CONN:9", ["relation"]),
+   ("REF", "the answer to O:p01:REF:10", ["referent"]),
+   ("REF", "the answer to O:p02:REF:0", []),
+   ("QUEST", "the answer to O:p02:QUEST:5", ["type"]),
+   ("REF", "the answer to O:p02:REF:6", []),
+   ("UNIT", "the units u1 and v1", ["force", "holder"]),
+   ("UNIT", "the units u2 and v2", []),
+   ("UNIT", "the units u3 and v3", []),
+   ("UNIT", "the units u4 and v4", []),
+   ("THESIS", "the thesis", ["thesis"])]
 -- An item points at the words of its obligation, of the unit of the first side, or of the
 -- thesis of the first side.
 #guard both.items.map (·.place) =
@@ -105,43 +104,36 @@ def both : Comparison := compareReadings blocks obligations first second
    some (place 0 4 2), some (place 5 8 2), some (place 9 12)]
 -- What each side says is text with the words of the places.
 #guard (both.items.map fun item => (item.first, item.second)).take 5 =
-  [(some "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\"",
-    some "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\""),
-   (some "inference from u1 to u2, deductive", some "explanation from the unit v1 to the unit v2"),
-   (some "the chain m1 \"the mind\"", some "the chain s1 \"Smith\""),
-   (some "the part of the text p01 [2, 8) \"that the mind is a machine\"",
-    some "the part of the text p01 [0, 8) \"Smith argues that the mind is a machine\""),
-   (some "an open question, with no answer", some "a rhetorical question that asserts v2")]
+  [("the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\"",
+    "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\""),
+   ("inference from u1 to u2, deductive", "explanation from the unit v1 to the unit v2"),
+   ("the chain m1 \"the mind\"", "the chain s1 \"Smith\""),
+   ("the part of the text p01 [2, 8) \"that the mind is a machine\"",
+    "the part of the text p01 [0, 8) \"Smith argues that the mind is a machine\""),
+   ("an open question, with no answer", "a rhetorical question that asserts v2")]
 #guard ((both.items.drop 6).map fun item => (item.first, item.second)).take 1 =
-  [(some ("the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
-          "force report, the holder smith and the endorsement neutral"),
-    some ("the unit v1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
-          "force assert and the holder author"))]
+  [("the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
+      "force report, the holder smith and the endorsement neutral",
+    "the unit v1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
+      "force assert and the holder author")]
 #guard (both.items.getLast?.map fun item => (item.first, item.second)) =
-  some (some "p01 [9, 12) \"So it thinks\"", some "p02 [0, 4) \"This view has critics\"")
--- A live alternative of a side is with its item.
-#guard both.items.map (·.firstAlts) =
-  [[], [], [], ["the chain m1 \"the mind\""], [], [], [], [], [], [], []]
-#guard both.items.all (·.secondAlts.isEmpty)
+  some ("p01 [9, 12) \"So it thinks\"", "p02 [0, 4) \"This view has critics\"")
 
--- The agreement for each kind: the items that a rule compares, and those that agree.
+-- The agreement for each kind: the items, and those in which the sides agree.
 #guard both.rates =
   [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("UNIT", 4, 3),
    ("THESIS", 1, 0)]
 #guard both.contested.map (·.topic) =
-  ["the answer to O:p01:CONN:9", "the answer to O:p01:REF:10", "the answer to O:p02:REF:0",
-   "the answer to O:p02:QUEST:5", "the units u1 and v1", "the thesis"]
+  ["the answer to O:p01:CONN:9", "the answer to O:p01:REF:10", "the answer to O:p02:QUEST:5",
+   "the units u1 and v1", "the thesis"]
 #guard (both.firstOnly, both.secondOnly) = (0, 0)
 
--- A reading agrees with itself. Its live alternatives stay contested.
+-- A reading agrees with itself in each item.
+#guard (compareReadings blocks obligations first first).contested = []
 #guard (compareReadings blocks obligations first first).rates.all fun (_, compared, agreed) =>
   compared == agreed
-#guard (compareReadings blocks obligations first first).contested.map (·.topic) =
-  ["the answer to O:p02:REF:0"]
--- An obligation that only one reader answers is an item if its answer has a live
--- alternative, and no rule compares it.
-#guard outline (compareReadings blocks obligations first { reader := reader "b2" }) =
-  [("REF", "the answer to O:p02:REF:0", none, true)]
+-- An obligation that only one reader answers is no item.
+#guard outline (compareReadings blocks obligations first { reader := reader "b2" }) = []
 -- A reader with no gist says nothing about the thesis, and units with no aligned unit are
 -- counted.
 #guard (compareReadings blocks obligations first
@@ -170,29 +162,25 @@ def sheet : Intent :=
 def withFirst : Comparison := compareSheet blocks obligations sheet first
 
 #guard (withFirst.first, withFirst.second) = ("intent", "b1")
--- The items: the referents and the live alternatives in the order of the obligations, the
--- claims with a place and an aligned unit, the paragraphs of the opponents, and the thesis.
+-- The items: the referents in the order of the obligations, the claims with a place and an
+-- aligned unit, the paragraphs of the opponents, and the thesis.
 #guard outline withFirst =
-  [("REF", "the answer to O:p01:REF:10", some [], false),
-   ("REF", "the answer to O:p02:REF:0", none, true),
-   ("REF", "the answer to O:p02:REF:6", some ["referent"], true),
-   ("UNIT", "the claim \"c1\"", some ["endorse"], true),
-   ("UNIT", "the view of the opponent \"critics\" in p02", some ["holder"], true),
-   ("THESIS", "the thesis", some [], false)]
+  [("REF", "the answer to O:p01:REF:10", []),
+   ("REF", "the answer to O:p02:REF:6", ["referent"]),
+   ("UNIT", "the claim \"c1\"", ["endorse"]),
+   ("UNIT", "the view of the opponent \"critics\" in p02", ["holder"]),
+   ("THESIS", "the thesis", [])]
 #guard (withFirst.items.map fun item => (item.first, item.second)) =
-  [(some "p01 [3, 5) \"the mind\"", some "the chain m1 \"the mind\""),
-   (none, some "the part of the text p01 [2, 8) \"that the mind is a machine\""),
-   (some "p02 [0, 2) \"This view\"", some "the chain k1 \"the critics\""),
-   (some "a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
-    some ("the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
-          "force report, the holder smith and the endorsement neutral")),
-   (some "the view of the opponent \"critics\"", some "2 units with the holder author"),
-   (some "p01 [9, 12) \"So it thinks\"", some "p01 [9, 12) \"So it thinks\"")]
+  [("p01 [3, 5) \"the mind\"", "the chain m1 \"the mind\""),
+   ("p02 [0, 2) \"This view\"", "the chain k1 \"the critics\""),
+   ("a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
+    "the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the " ++
+      "force report, the holder smith and the endorsement neutral"),
+   ("the view of the opponent \"critics\"", "2 units with the holder author"),
+   ("p01 [9, 12) \"So it thinks\"", "p01 [9, 12) \"So it thinks\"")]
 -- The item of an opponent points at the words of the units of the reader in the paragraph.
-#guard (withFirst.items.map (·.place)).drop 3 =
+#guard (withFirst.items.map (·.place)).drop 2 =
   [some (place 0 8), some (place 0 8 2), some (place 9 12)]
-#guard withFirst.items.map (·.secondAlts) =
-  [[], ["the chain m1 \"the mind\""], [], [], [], []]
 -- The third claim has a place and no aligned unit.
 #guard (withFirst.firstOnly, withFirst.secondOnly) = (1, 0)
 #guard withFirst.rates =
@@ -202,11 +190,11 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 -- The second reader takes the first sentence as a claim of the author, and the word `it` as
 -- Smith. Its thesis is another sentence.
 #guard outline (compareSheet blocks obligations sheet second) =
-  [("REF", "the answer to O:p01:REF:10", some ["referent"], true),
-   ("REF", "the answer to O:p02:REF:6", some ["referent"], true),
-   ("UNIT", "the claim \"c1\"", some [], false),
-   ("UNIT", "the view of the opponent \"critics\" in p02", some ["holder"], true),
-   ("THESIS", "the thesis", some ["thesis"], true)]
+  [("REF", "the answer to O:p01:REF:10", ["referent"]),
+   ("REF", "the answer to O:p02:REF:6", ["referent"]),
+   ("UNIT", "the claim \"c1\"", []),
+   ("UNIT", "the view of the opponent \"critics\" in p02", ["holder"]),
+   ("THESIS", "the thesis", ["thesis"])]
 
 -- A claim that the author holds: the unit of the reader is no supposition, no question and
 -- no quotation; a reported view has the endorsement of the author; another unit has the
@@ -225,13 +213,13 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard (outline (compareSheet blocks obligations sheet
     { first with units := first.units ++ [{ unit "u5" 5 6 2 with holder := .named "critics" }] })
   ).filter (·.1 == "UNIT") =
-  [("UNIT", "the claim \"c1\"", some ["endorse"], true),
-   ("UNIT", "the claim 3", some ["holder"], true),
-   ("UNIT", "the view of the opponent \"critics\" in p02", some [], false)]
+  [("UNIT", "the claim \"c1\"", ["endorse"]),
+   ("UNIT", "the claim 3", ["holder"]),
+   ("UNIT", "the view of the opponent \"critics\" in p02", [])]
 -- A reason for no answer does not agree with a referent of the sheet.
 #guard (outline (compareSheet blocks obligations sheet
     { first with answers := [(⟨⟨1⟩, .ref, 10⟩, .na .otherSense)] })).head? =
-  some ("REF", "the answer to O:p01:REF:10", some ["answer"], true)
+  some ("REF", "the answer to O:p01:REF:10", ["answer"])
 -- The sheet says nothing about a paragraph that the reader does not read, and a sheet with no
 -- part has no item.
 #guard outline (compareSheet blocks obligations sheet
@@ -241,17 +229,18 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 
 /-! ## The findings of a comparison -/
 
-/-- The check, the place, the readers and the message of each finding of a comparison. -/
-def found (comparison : Comparison) :
+/-- The check, the place, the readers and the message of each finding of a list. -/
+def found (findings : List Report.Finding) :
     List (String × Option (Nat × Nat × Nat) × List String × String) :=
-  comparison.findings.map fun finding =>
+  findings.map fun finding =>
     (finding.check,
      finding.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)),
      finding.readers, finding.message)
 
--- A contested item is a finding of the check `DIFF-<KIND>`. It names the two sides, what each
--- of them says, and the parts that differ. It rests on the readings of the two readers.
-#guard found both =
+-- An item in which the sides differ is a finding of the check `DIFF-<KIND>`. It names the two
+-- sides, what each of them says, and the parts that differ. It rests on the readings of the
+-- two readers.
+#guard found both.findings =
   [("DIFF-CONN", some (1, 9, 10), ["b1", "b2"],
     "The reader b1 and the reader b2 do not agree about the answer to O:p01:CONN:9. The " ++
     "reader b1: inference from u1 to u2, deductive. The reader b2: explanation from the unit " ++
@@ -260,9 +249,6 @@ def found (comparison : Comparison) :
     "The reader b1 and the reader b2 do not agree about the answer to O:p01:REF:10. The " ++
     "reader b1: the chain m1 \"the mind\". The reader b2: the chain s1 \"Smith\". " ++
     "Differences: referent."),
-   ("DIFF-REF", some (2, 0, 1), ["b1", "b2"],
-    "The reader b1 has a live alternative for the answer to O:p02:REF:0: the part of the " ++
-    "text p01 [2, 8) \"that the mind is a machine\"; or the chain m1 \"the mind\"."),
    ("DIFF-QUEST", some (2, 5, 9), ["b1", "b2"],
     "The reader b1 and the reader b2 do not agree about the answer to O:p02:QUEST:5. The " ++
     "reader b1: an open question, with no answer. The reader b2: a rhetorical question that " ++
@@ -285,21 +271,15 @@ def found (comparison : Comparison) :
         ("a", .text "inference from u1 to u2, deductive"),
         ("b", .text "explanation from the unit v1 to the unit v2"),
         ("differ", .texts ["relation"])]
-#guard ((both.findings.drop 2).head?.map (·.evidence)) =
-  some [("about", .text "the answer to O:p02:REF:0"),
-        ("a", .text "the part of the text p01 [2, 8) \"that the mind is a machine\""),
-        ("b", .text "the part of the text p01 [0, 8) \"Smith argues that the mind is a machine\""),
-        ("differ", .texts []),
-        ("alternatives", .texts ["the chain m1 \"the mind\""])]
 #guard (both.findings.head?.map (·.repairs)) =
   some ["Read the words again. If a reading is wrong, correct the reading, or set the status " ++
         "reading-error. If the words can say the two things, revise the text."]
 
 -- A finding of the comparison with the intent sheet rests on the reading of the reader only:
 -- the sheet is the word of the author.
-#guard (found withFirst).map (fun item => (item.1, item.2.2.1)) =
-  [("DIFF-REF", ["b1"]), ("DIFF-REF", ["b1"]), ("DIFF-UNIT", ["b1"]), ("DIFF-UNIT", ["b1"])]
-#guard ((found withFirst).map (·.2.2.2)).drop 1 =
+#guard (found withFirst.findings).map (fun item => (item.1, item.2.2.1)) =
+  [("DIFF-REF", ["b1"]), ("DIFF-UNIT", ["b1"]), ("DIFF-UNIT", ["b1"])]
+#guard (found withFirst.findings).map (·.2.2.2) =
   ["The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:6. The " ++
    "intent sheet: p02 [0, 2) \"This view\". The reader b1: the chain k1 \"the critics\". " ++
    "Differences: referent.",
@@ -314,17 +294,7 @@ def found (comparison : Comparison) :
   some ["Read the words again. If the reading is wrong, correct the reading, or set the " ++
         "status reading-error. If the words do not say what the intent sheet says, revise " ++
         "the text."]
--- An item with a difference and a live alternative says the two things.
-#guard ((found (compareReadings blocks obligations first
-    { second with answers := [(⟨⟨2⟩, .ref, 0⟩, .given (.reference .generic))] })).map (·.2.2.2)
-  ).head? =
-  some ("The reader b1 and the reader b2 do not agree about the answer to O:p02:REF:0. The " ++
-        "reader b1: the part of the text p01 [2, 8) \"that the mind is a machine\". The " ++
-        "reader b2: generic. Differences: referent. The reader b1 has a live alternative: " ++
-        "the chain m1 \"the mind\".")
--- A reading against itself: the findings are its live alternatives, and they rest on one
--- reader.
-#guard (found (compareReadings blocks obligations first first)).map (·.2.2.1) = [["b1"]]
+#guard (compareReadings blocks obligations first first).findings = []
 
 -- The items of some kinds only.
 #guard (both.ofKinds ["REF", "THESIS"]).items.map (·.kind) = ["REF", "REF", "REF", "THESIS"]
@@ -332,13 +302,79 @@ def found (comparison : Comparison) :
   [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("UNIT", 0, 0),
    ("THESIS", 1, 0)]
 
+/-! ## The live alternatives of a reading -/
+
+-- An answer with a live alternative is a finding of its reading alone: the reader says that
+-- the words can say a second thing. The finding has the answer and each live alternative.
+#guard found (liveFindings blocks obligations first) =
+  [("DIFF-REF", some (2, 0, 1), ["b1"],
+    "The reader b1 has a live alternative for the answer to O:p02:REF:0: the part of the " ++
+    "text p01 [2, 8) \"that the mind is a machine\"; or the chain m1 \"the mind\".")]
+#guard ((liveFindings blocks obligations first).map fun finding =>
+    (finding.severity, finding.evidence, finding.repairs)) =
+  [(.warn,
+    [("about", .text "the answer to O:p02:REF:0"),
+     ("a", .text "the part of the text p01 [2, 8) \"that the mind is a machine\""),
+     ("alternatives", .texts ["the chain m1 \"the mind\""])],
+    ["Read the words again. If a reading is wrong, correct the reading, or set the status " ++
+     "reading-error. If the words can say the two things, revise the text."])]
+-- A remote alternative is no finding, and a reading with no alternative has none.
+#guard liveFindings blocks obligations second = []
+#guard liveFindings blocks obligations
+    { first with answers := [(⟨⟨1⟩, .ref, 10⟩, .given (.reference .generic)
+        [{ body := .reference .expletive, status := .remote }])] } = []
+-- A kind with no rule of agreement can have a live alternative too.
+#guard (found (liveFindings blocks (obligations ++ [obligation .back 4 5 2])
+    { first with answers := [(⟨⟨2⟩, .back, 4⟩, .given (.pointer none)
+        [{ body := .pointer (some (.unit "u1")), status := .live },
+         { body := .pointer (some (.words (place 0 2))), status := .live }])] })).map
+    (fun item => (item.1, item.2.2.2)) =
+  [("DIFF-BACK",
+    "The reader b1 has a live alternative for the answer to O:p02:BACK:4: a pointer at " ++
+    "nothing; or a pointer at the unit u1; or a pointer at p01 [0, 2) \"Smith argues\".")]
+
+/-! ## A comparison as text -/
+
+#guard both.sidesText = "the readings of b1 and b2"
+#guard withFirst.sidesText = "the intent sheet and the reading of b1"
+#guard (compareReadings blocks obligations first first).sidesText =
+  "the reading of b1 and the same reading"
+-- The agreement names the kinds with an item, and the number of the items in which the sides
+-- agree.
+#guard both.agreementText itemKinds =
+  "REF 2 of 3, CONN 0 of 1, ATTR 1 of 1, QUEST 0 of 1, UNIT 3 of 4, THESIS 0 of 1"
+#guard both.agreementText ["THESIS", "CONN"] = "CONN 0 of 1, THESIS 0 of 1"
+#guard withFirst.agreementText itemKinds = "REF 1 of 2, UNIT 0 of 2, THESIS 1 of 1"
+#guard (compareReadings blocks obligations first { reader := reader "b2" }).agreementText
+    itemKinds = "no item that a rule compares"
+
+/-! ## The comparisons of a version -/
+
+/-- The names of the two sides of each comparison of a version. -/
+def sides (intent : Option Intent) (readings : List Reading) : List (String × String) :=
+  (comparisonsOf blocks obligations intent readings).map fun item => (item.first, item.second)
+
+-- The intent sheet with each reading, and then each two readings.
+#guard sides (some sheet) [first, second] = [("intent", "b1"), ("intent", "b2"), ("b1", "b2")]
+#guard sides none [first, second, { second with reader := reader "b3" }] =
+  [("b1", "b2"), ("b1", "b3"), ("b2", "b3")]
+-- One reading with no sheet has no comparison, and a sheet with no reading has none.
+#guard sides none [first] = [] && sides (some sheet) [] = []
+-- A reading that is not well-formed takes no part in a comparison.
+#guard sides (some sheet) [first, { second with units := [unit "v1" 0 99] }] = [("intent", "b1")]
+#guard (wellFormed blocks [first, { second with units := [unit "v1" 0 99] }]).map (·.reader.id) =
+  ["b1"]
+
 /-! ## The kernel evaluates a comparison -/
 
 example : both.rates = [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0),
     ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
-example : (withFirst.contested.map (·.topic)).length = 4 := by decide +kernel
+example : (withFirst.contested.map (·.topic)).length = 3 := by decide +kernel
 example : both.findings.map (·.check) =
-    ["DIFF-CONN", "DIFF-REF", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by
+    ["DIFF-CONN", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by decide +kernel
+example : (liveFindings blocks obligations first).map (·.check) = ["DIFF-REF"] := by
+  decide +kernel
+example : (comparisonsOf blocks obligations (some sheet) [first, second]).length = 3 := by
   decide +kernel
 
 end BarocoTest.Read.Comparison

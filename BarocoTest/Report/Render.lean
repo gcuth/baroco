@@ -122,6 +122,8 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
   "## Readers\n\n" ++
   "None.\n\n" ++
+  "## Comparisons\n\n" ++
+  "None.\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n" ++
   "- STY-W02 in p01 (comment in the source, 2 hits left out): it is a term\n" ++
@@ -217,6 +219,7 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "## Readers", "",
    "- s1: syntax annotations; the reader has no record.",
    "- s2: syntax annotations; the reader has no record.", "",
+   "## Comparisons", "", "None.", "",
    "## Waivers", "", "None.", "",
    "## Lexicon overrides", "",
    "- The class animate has \"argue\": the reader b1 added it.", "",
@@ -239,7 +242,7 @@ def certified : Content :=
         [(⟨1⟩, { reader := "s1", rows })] } }
 
 #guard certified.certified = ["clarity"]
-#guard ((renderMarkdown certified).splitOn "\n").drop 38 =
+#guard ((renderMarkdown certified).splitOn "\n").drop 42 =
   ["## Lexicon audit", "",
    "- Each verb has a decision on the class animate.",
    "- Each noun that looks like a nominalisation has a decision on the class nominal.",
@@ -295,6 +298,25 @@ def read : Content :=
    "- b1: role blind, independence fresh; saw text.",
    "- s1: syntax annotations; the reader has no record.",
    "- s2: syntax annotations; the reader has no record.", ""]
+
+/-- The report of the readings with two comparisons: the intent sheet with the reading of
+`b1`, and the readings of `a1` and `b1`. -/
+def compared : Content :=
+  { read with
+    comparisons :=
+      [{ first := "intent", second := "b1"
+         items := [{ kind := "REF", place := none, topic := "x", first := "a", second := "b",
+                     differ := [] },
+                   { kind := "THESIS", place := none, topic := "the thesis", first := "a",
+                     second := "b", differ := ["thesis"] }] },
+       { first := "a1", second := "b1", items := [] }] }
+
+-- The section of the comparisons has the agreement of each comparison of the version, with
+-- the names of its two sides.
+#guard ((((renderMarkdown compared).splitOn "\n").dropWhile (· != "## Comparisons")).take 5) =
+  ["## Comparisons", "",
+   "- Comparison of the intent sheet and the reading of b1: REF 1 of 1, THESIS 0 of 1.",
+   "- Comparison of the readings of a1 and b1: no item that a rule compares.", ""]
 
 -- The numbers of a reading name the kinds with an open obligation, and the kinds with a
 -- reason for no answer with the number of obligations of the kind.

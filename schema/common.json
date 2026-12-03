@@ -665,6 +665,67 @@
           }
         }
       ]
+    },
+    "side": {
+      "description": "A side of a comparison: the name of a reader, or the word `intent` for the intent sheet.",
+      "anyOf": [
+        {
+          "const": "intent"
+        },
+        {
+          "$ref": "#/$defs/reader"
+        }
+      ]
+    },
+    "rates": {
+      "description": "The agreement of the two sides of a comparison for each kind with a rule of agreement, in the order `REF`, `CONN`, `ATTR`, `QUEST`, `UNIT`, `THESIS`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "compared",
+          "agreed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "REF",
+              "CONN",
+              "ATTR",
+              "QUEST",
+              "UNIT",
+              "THESIS"
+            ]
+          },
+          "compared": {
+            "$ref": "#/$defs/count",
+            "description": "The number of items of the kind: the two sides say something about each of them, and a rule compares it."
+          },
+          "agreed": {
+            "$ref": "#/$defs/count",
+            "description": "The number of them in which the two sides agree."
+          }
+        }
+      }
+    },
+    "unaligned": {
+      "description": "The number of units of each side with no aligned unit of the other side, in the paragraphs that the two readers read. For the intent sheet: the number of claims with a place in a paragraph that the reader reads, and with no aligned unit of the reader. Such a unit is no disagreement.",
+      "type": "object",
+      "required": [
+        "a",
+        "b"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/count"
+        },
+        "b": {
+          "$ref": "#/$defs/count"
+        }
+      }
     }
   }
 }

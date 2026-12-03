@@ -1,5 +1,6 @@
 import Baroco.Read.Diff
 import Baroco.Read.Intent
+import Baroco.Read.Wf
 
 /-!
 # A comparison: two readings, or the intent sheet and a reading
@@ -11,8 +12,7 @@ about it as text, and with the parts in which the two sides differ.
 
 The comparison of two readings has an item for each obligation that the two
 readers answer and that has a rule of agreement, for each pair of aligned
-units, and for the thesis (`Baroco/Read/Diff.lean` has the rules). An
-obligation with a live alternative is an item too.
+units, and for the thesis (`Baroco/Read/Diff.lean` has the rules).
 
 The comparison of the intent sheet with a reading shows where the text does
 not say to a reader what the author wants it to say:
@@ -31,6 +31,18 @@ not say to a reader what the author wants it to say:
 The comparison does not read the support of a claim or the terms of a sheet:
 a reading has the steps of an argument and the senses of terms from a later
 layer.
+
+A place where the text is open has a finding of the check `DIFF-<KIND>`:
+
+* an item in which the two sides differ is a finding of the comparison. It
+  rests on the readings of the two sides; the intent sheet is the word of the
+  author and no reading.
+* an answer with a live alternative is a finding of its reading alone: the
+  reader says that a careful reader could take the words in a second way.
+  The finding does not depend on the other readers of the version.
+
+The comparisons of a version are the intent sheet with each reading, and
+each two readings.
 -/
 
 namespace Baroco.Read
@@ -50,34 +62,16 @@ structure Item where
   place : Option Place
   /-- The name of the thing in a sentence, such as `the answer to O:p01:REF:21`. -/
   topic : String
-  /-- What the first side says, if it says something. -/
-  first : Option String
-  /-- What the second side says, if it says something. -/
-  second : Option String
-  /-- The parts in which the two sides differ, by name: no part if they agree. There is no
-  result if a side says nothing, or if no rule compares what the sides say. -/
-  differ : Option (List String)
-  /-- The live alternatives of the first side. -/
-  firstAlts : List String := []
-  /-- The live alternatives of the second side. -/
-  secondAlts : List String := []
+  /-- What the first side says. -/
+  first : String
+  /-- What the second side says. -/
+  second : String
+  /-- The parts in which the two sides differ, by name: no part if they agree. -/
+  differ : List String
   deriving DecidableEq, Repr
 
-namespace Item
-
-/-- Does a rule compare what the two sides say? -/
-def isCompared (item : Item) : Bool := item.differ.isSome
-
-/-- Do the two sides agree? -/
-def agrees (item : Item) : Bool := item.differ == some []
-
-/-- Has a side a live alternative? -/
-def isOpen (item : Item) : Bool := !item.firstAlts.isEmpty || !item.secondAlts.isEmpty
-
-/-- Is the item contested: do the sides differ, or has a side a live alternative? -/
-def isContested (item : Item) : Bool := (item.isCompared && !item.agrees) || item.isOpen
-
-end Item
+/-- Do the two sides of an item agree? -/
+def Item.agrees (item : Item) : Bool := item.differ.isEmpty
 
 /-- A comparison of two sides. -/
 structure Comparison where
@@ -95,24 +89,43 @@ structure Comparison where
   deriving DecidableEq, Repr
 
 /-- The kinds of the items of a comparison, in the order of a result. -/
-def itemKinds : List String := (Kind.all.filter hasRule).map (·.name) ++ [Kind.unit.name, thesisKind]
+def itemKinds : List String :=
+  (Kind.all.filter hasRule).map (·.name) ++ [Kind.unit.name, thesisKind]
 
-/-- The agreement of the two sides for each kind: the kind, the number of items that a rule
-compares, and the number of them in which the sides agree. -/
-def Comparison.rates (comparison : Comparison) : List (String × Nat × Nat) :=
+namespace Comparison
+
+/-- The agreement of the two sides for each kind: the kind, the number of its items, and the
+number of them in which the sides agree. -/
+def rates (comparison : Comparison) : List (String × Nat × Nat) :=
   itemKinds.map fun kind =>
-    let ofKind := comparison.items.filter fun item => item.kind == kind && item.isCompared
+    let ofKind := comparison.items.filter (·.kind == kind)
     (kind, ofKind.length, (ofKind.filter (·.agrees)).length)
 
-/-- The contested items of a comparison. -/
-def Comparison.contested (comparison : Comparison) : List Item :=
-  comparison.items.filter (·.isContested)
+/-- The contested items of a comparison: those in which the two sides differ. -/
+def contested (comparison : Comparison) : List Item := comparison.items.filter (!·.agrees)
 
 /-- The comparison with the items of the kinds `kinds` only. -/
-def Comparison.ofKinds (comparison : Comparison) (kinds : List String) : Comparison :=
+def ofKinds (comparison : Comparison) (kinds : List String) : Comparison :=
   { comparison with items := comparison.items.filter fun item => kinds.contains item.kind }
 
-/-! ## The findings of a comparison -/
+/-- The two sides of a comparison in a sentence: `the intent sheet and the reading of b1`. -/
+def sidesText (comparison : Comparison) : String :=
+  if comparison.first == sheetName then
+    s!"the intent sheet and the reading of {comparison.second}"
+  else if comparison.first == comparison.second then
+    s!"the reading of {comparison.first} and the same reading"
+  else s!"the readings of {comparison.first} and {comparison.second}"
+
+/-- The agreement of a comparison for the kinds `kinds`, as text: for each kind with an
+item, the number of the items in which the sides agree, as in `REF 2 of 3, UNIT 4 of 5`. -/
+def agreementText (comparison : Comparison) (kinds : List String) : String :=
+  let compared := comparison.rates.filter fun (kind, both, _) => kinds.contains kind && both > 0
+  if compared.isEmpty then "no item that a rule compares"
+  else ", ".intercalate (compared.map fun (kind, both, agreed) => s!"{kind} {agreed} of {both}")
+
+end Comparison
+
+/-! ## The findings -/
 
 /-- The name of a side in a sentence: `the intent sheet`, or `the reader b1`. `atStart` gives
 the name a capital letter. -/
@@ -120,57 +133,36 @@ private def sideName (name : String) (atStart : Bool := false) : String :=
   let article := if atStart then "The" else "the"
   if name == sheetName then s!"{article} intent sheet" else s!"{article} reader {name}"
 
-/-- The repair of a finding of a comparison, by the order of the triage: the reading first,
-and then the text. -/
-private def repairOf (comparison : Comparison) : String :=
-  if comparison.first == sheetName then
-    "Read the words again. If the reading is wrong, correct the reading, or set the status " ++
-    "reading-error. If the words do not say what the intent sheet says, revise the text."
-  else
-    "Read the words again. If a reading is wrong, correct the reading, or set the status " ++
-    "reading-error. If the words can say the two things, revise the text."
+/-- The repair of a finding about two readings, by the order of the triage: the reading
+first, and then the text. -/
+private def readingsRepair : String :=
+  "Read the words again. If a reading is wrong, correct the reading, or set the status " ++
+  "reading-error. If the words can say the two things, revise the text."
 
-/-- The message of the finding of a contested item. -/
-private def messageOf (comparison : Comparison) (item : Item) : String :=
+/-- The repair of a finding about the intent sheet and a reading. -/
+private def sheetRepair : String :=
+  "Read the words again. If the reading is wrong, correct the reading, or set the status " ++
+  "reading-error. If the words do not say what the intent sheet says, revise the text."
+
+/-- The findings of a comparison: one finding of the check `DIFF-<KIND>` for each item in
+which the two sides differ. A finding is a warning: it is a sign that the text is open at
+this place, and the triage says if a reading or the text is at fault. It rests on the
+readings of the two sides; the intent sheet is the word of the author and no reading. -/
+def Comparison.findings (comparison : Comparison) : List Finding :=
   let first := sideName comparison.first true
   let second := sideName comparison.second true
-  let differs := item.isCompared && !item.agrees
-  let alternative (side : String) (primary : Option String) (alts : List String) :
-      List String :=
-    if alts.isEmpty then []
-    else if differs then [s!"{side} has a live alternative: {"; or ".intercalate alts}."]
-    else
-      [s!"{side} has a live alternative for {item.topic}: " ++
-       s!"{"; or ".intercalate (primary.toList ++ alts)}."]
-  " ".intercalate <|
-    (if differs then
-      [s!"{first} and {sideName comparison.second} do not agree about {item.topic}.",
-       s!"{first}: {item.first.getD "nothing"}.", s!"{second}: {item.second.getD "nothing"}.",
-       s!"Differences: {", ".intercalate (item.differ.getD [])}."]
-     else []) ++
-    alternative first item.first item.firstAlts ++
-    (if comparison.first == comparison.second then []
-     else alternative second item.second item.secondAlts)
-
-/-- The findings of a comparison: one finding of the check `DIFF-<KIND>` for each contested
-item. A finding is a warning: it is a sign that the text is open at this place, and the
-triage says if a reading or the text is at fault. It rests on the readings of the two
-sides; the intent sheet is the word of the author and no reading. -/
-def Comparison.findings (comparison : Comparison) : List Finding :=
   comparison.contested.map fun item =>
-    let alts := item.firstAlts ++
-      (if comparison.first == comparison.second then [] else item.secondAlts)
     { check := s!"DIFF-{item.kind}"
       severity := .warn
       place := item.place
-      message := messageOf comparison item
+      message :=
+        s!"{first} and {sideName comparison.second} do not agree about {item.topic}. " ++
+        s!"{first}: {item.first}. {second}: {item.second}. " ++
+        s!"Differences: {", ".intercalate item.differ}."
       evidence :=
-        [("about", .text item.topic)] ++
-        (item.first.map fun text => ("a", Datum.text text)).toList ++
-        (item.second.map fun text => ("b", Datum.text text)).toList ++
-        (item.differ.map fun parts => ("differ", Datum.texts parts)).toList ++
-        (if alts.isEmpty then [] else [("alternatives", .texts alts)])
-      repairs := [repairOf comparison]
+        [("about", .text item.topic), ("a", .text item.first), ("b", .text item.second),
+         ("differ", .texts item.differ)]
+      repairs := [if comparison.first == sheetName then sheetRepair else readingsRepair]
       readers := ([comparison.first, comparison.second].filter (· != sheetName)).eraseDups }
 
 /-! ## What a side says, as text -/
@@ -241,44 +233,65 @@ private def thesisText (blocks : List Block) : Option Place → String
   | some place => placeText blocks place
   | none => "no thesis"
 
-/-! ## Two readings -/
+/-! ## The live alternatives of a reading -/
 
-/-- The item of the answers of two readers to an obligation. -/
-private def answerItem (blocks : List Block) (first second : Reading) (compared : Compared) :
-    Item :=
-  let obligation := compared.obligation
-  { kind := obligation.kind.name
-    place := some ⟨obligation.para, obligation.span⟩
-    topic := s!"the answer to {obligation.id}"
-    first := compared.first.map (·.summary blocks first)
-    second := compared.second.map (·.summary blocks second)
-    differ := compared.differ
-    firstAlts := (compared.first.map (·.liveAlts blocks first)).getD []
-    secondAlts := (compared.second.map (·.liveAlts blocks second)).getD [] }
+/-- The findings of the live alternatives of a reading: one finding of the check
+`DIFF-<KIND>` for each obligation whose answer has a live alternative. The reader says that
+a careful reader could take the words in a second way, so the text is open at this place.
+The finding rests on this reading alone. -/
+def liveFindings (blocks : List Block) (obligations : List Obligation) (reading : Reading) :
+    List Finding :=
+  obligations.filterMap fun obligation =>
+    (reading.answers.lookup obligation.key).bind fun answer =>
+      let alts := answer.liveAlts blocks reading
+      let primary := answer.summary blocks reading
+      let topic := s!"the answer to {obligation.id}"
+      if alts.isEmpty then none
+      else some {
+        check := s!"DIFF-{obligation.kind.name}"
+        severity := .warn
+        place := some ⟨obligation.para, obligation.span⟩
+        message :=
+          s!"{sideName reading.reader.id true} has a live alternative for {topic}: " ++
+          s!"{"; or ".intercalate (primary :: alts)}."
+        evidence := [("about", .text topic), ("a", .text primary), ("alternatives", .texts alts)]
+        repairs := [readingsRepair]
+        readers := [reading.reader.id] }
+
+/-! ## Two readings -/
 
 /-- The comparison of two readings of a document with the blocks `blocks` and the obligations
 `obligations`. -/
 def compareReadings (blocks : List Block) (obligations : List Obligation)
     (first second : Reading) : Comparison :=
   let order := blocks.map (·.id)
-  let answers := ((compareAnswers order obligations first second).filter fun compared =>
-    compared.isCompared || compared.isOpen).map (answerItem blocks first second)
+  let answers := (compareAnswers order obligations first second).filterMap fun compared =>
+    match compared.first, compared.second, compared.differ with
+    | some one, some other, some differ =>
+      some ({
+        kind := compared.obligation.kind.name
+        place := some ⟨compared.obligation.para, compared.obligation.span⟩
+        topic := s!"the answer to {compared.obligation.id}"
+        first := one.summary blocks first
+        second := other.summary blocks second
+        differ } : Item)
+    | _, _, _ => none
   let units := compareUnits first second
   let pairs := units.pairs.map fun pair =>
     ({ kind := Kind.unit.name
        place := some pair.first.place
        topic := s!"the units {pair.first.id} and {pair.second.id}"
-       first := some (pair.first.summary blocks)
-       second := some (pair.second.summary blocks)
-       differ := some pair.differ } : Item)
+       first := pair.first.summary blocks
+       second := pair.second.summary blocks
+       differ := pair.differ } : Item)
   let thesis := match first.thesisPlace, second.thesisPlace with
     | some one, some other =>
       [({ kind := thesisKind
           place := one <|> other
           topic := "the thesis"
-          first := some (thesisText blocks one)
-          second := some (thesisText blocks other)
-          differ := some (if thesisAgrees one other then [] else ["thesis"]) } : Item)]
+          first := thesisText blocks one
+          second := thesisText blocks other
+          differ := if thesisAgrees one other then [] else ["thesis"] } : Item)]
     | _, _ => []
   { first := first.reader.id, second := second.reader.id
     items := answers ++ pairs ++ thesis
@@ -317,30 +330,27 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
       [({ kind := thesisKind
           place := some place
           topic := "the thesis"
-          first := some (placeText blocks place)
-          second := some (thesisText blocks found)
-          differ := some (if thesisAgrees (some place) found then [] else ["thesis"]) } : Item)]
+          first := placeText blocks place
+          second := thesisText blocks found
+          differ := if thesisAgrees (some place) found then [] else ["thesis"] } : Item)]
     | _, _ => []
-  let answers := obligations.filterMap fun obligation =>
-    (reading.answers.lookup obligation.key).bind fun answer =>
+  let referents := obligations.filterMap fun obligation =>
+    match sheet.referents.lookup obligation.key, reading.answers.lookup obligation.key with
+    | some place, some answer =>
       let word : Place := ⟨obligation.para, ⟨obligation.span.start, obligation.span.start + 1⟩⟩
-      let referent := sheet.referents.lookup obligation.key
-      let differ := referent.bind fun place =>
-        match answer with
+      let differ : Option (List String) := match answer with
         | .na _ => some ["answer"]
         | .given body _ =>
           (refView order reading word body).map fun view =>
             if (RefView.words place).agrees view then [] else ["referent"]
-      let alts := answer.liveAlts blocks reading
-      if differ.isNone && alts.isEmpty then none
-      else some ({
-        kind := obligation.kind.name
-        place := some ⟨obligation.para, obligation.span⟩
-        topic := s!"the answer to {obligation.id}"
-        first := referent.map (placeText blocks)
-        second := some (answer.summary blocks reading)
-        differ
-        secondAlts := alts } : Item)
+      differ.map fun parts =>
+        ({ kind := obligation.kind.name
+           place := some ⟨obligation.para, obligation.span⟩
+           topic := s!"the answer to {obligation.id}"
+           first := placeText blocks place
+           second := answer.summary blocks reading
+           differ := parts } : Item)
+    | _, _ => none
   let placed := sheet.claims.zipIdx.filterMap fun (claim, index) =>
     (claim.place.filter fun place => scope.contains place.para).map fun place =>
       (claim, index, place)
@@ -349,9 +359,9 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
       ({ kind := Kind.unit.name
          place := some place
          topic := claimName claim index
-         first := some s!"a claim of the author at {placeText blocks place}"
-         second := some (unit.summary blocks)
-         differ := some (claimDifferences unit) } : Item)
+         first := s!"a claim of the author at {placeText blocks place}"
+         second := unit.summary blocks
+         differ := claimDifferences unit } : Item)
   let opponents := sheet.opponents.flatMap fun opponent =>
     opponent.paras.eraseDups.filterMap fun para =>
       let units := reading.units.filter (·.place.para == para)
@@ -361,13 +371,36 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
         kind := Kind.unit.name
         place := some ⟨para, ⟨start, stop⟩⟩
         topic := s!"the view of the opponent \"{opponent.id}\" in {para}"
-        first := some s!"the view of the opponent \"{opponent.id}\""
-        second := some (s!"{counted units.length "unit"} with the " ++
-          (if holders.length == 1 then "holder " else "holders ") ++ ", ".intercalate holders)
-        differ := some (if holders.any (· != Holder.author.name) then [] else ["holder"]) } : Item)
+        first := s!"the view of the opponent \"{opponent.id}\""
+        second := s!"{counted units.length "unit"} with the " ++
+          (if holders.length == 1 then "holder " else "holders ") ++ ", ".intercalate holders
+        differ := if holders.any (· != Holder.author.name) then [] else ["holder"] } : Item)
       | _, _ => none
   { first := sheetName, second := reading.reader.id
-    items := answers ++ claims ++ opponents ++ thesis
+    items := referents ++ claims ++ opponents ++ thesis
     firstOnly := placed.length - claims.length }
+
+/-! ## The comparisons of a version -/
+
+/-- The comparison of each two readings of a list, in the order of the list. -/
+private def pairsOf (blocks : List Block) (obligations : List Obligation) :
+    List Reading → List Comparison
+  | [] => []
+  | first :: rest =>
+    rest.map (compareReadings blocks obligations first) ++ pairsOf blocks obligations rest
+
+/-- The readings that are well-formed: only such a reading takes part in a comparison, and
+only its live alternatives are findings. -/
+def wellFormed (blocks : List Block) (readings : List Reading) : List Reading :=
+  readings.filter fun reading => (validate blocks reading).isEmpty
+
+/-- The comparisons of a version: the intent sheet with each well-formed reading, and then
+each two well-formed readings, in the order of the list. `readings` are in the order of the
+names of their readers. -/
+def comparisonsOf (blocks : List Block) (obligations : List Obligation) (sheet : Option Intent)
+    (readings : List Reading) : List Comparison :=
+  let sound := wellFormed blocks readings
+  (sheet.toList.flatMap fun intent => sound.map (compareSheet blocks obligations intent)) ++
+    pairsOf blocks obligations sound
 
 end Baroco.Read

@@ -9,8 +9,9 @@ specification, section 9.4, and no rule about tokens or triggers.
 The rules: where the answers of two readers to one obligation agree (`REF`,
 `CONN`, `ATTR`, `QUEST`); which units of two readers align, and where aligned
 units agree; where two readers agree about the thesis; where a reading agrees
-with the intent sheet of the author; which items are contested; and the
-finding of each contested item.
+with the intent sheet of the author; the finding of each item in which the two
+sides differ; the finding of each answer with a live alternative, which rests
+on its reading alone; and the comparisons of a version.
 """
 
 from collections.abc import Callable, Sequence
@@ -232,14 +233,8 @@ def unit_summary(place_text: PlaceText, unit: Json) -> str:
     return f"{start} and the holder {unit['holder']}"
 
 
-def item_of(  # noqa: PLR0913 - the fields of an item
-    kind: str,
-    place: Place | None,
-    topic: str,
-    sides: tuple[str | None, str | None],
-    differ: list[str] | None,
-    *,
-    alts: tuple[list[str], list[str]] = ([], []),
+def item_of(
+    kind: str, place: Place | None, topic: str, sides: tuple[str, str], differ: list[str]
 ) -> Json:
     """Return one item of a comparison: a thing that the two sides speak about."""
     return {
@@ -249,14 +244,7 @@ def item_of(  # noqa: PLR0913 - the fields of an item
         "first": sides[0],
         "second": sides[1],
         "differ": differ,
-        "first_alts": alts[0],
-        "second_alts": alts[1],
     }
-
-
-def is_contested(item: Json) -> bool:
-    """Say whether an item is contested: the sides differ, or a side has a live alternative."""
-    return bool(item["differ"]) or bool(item["first_alts"]) or bool(item["second_alts"])
 
 
 # ---------------------------------------------------------------- two readings
@@ -339,25 +327,19 @@ def compare_readings(
     items: list[Json] = []
     for obligation in obligations:
         kind = obligation["kind"]
-        answers = (first["answers"].get(obligation["id"]), second["answers"].get(obligation["id"]))
-        differ = (
-            answer_differences(text, (first, second), obligation, (answers[0], answers[1]))
-            if answers[0] is not None and answers[1] is not None
-            else None
-        )
-        alts = (
-            live_alts(place_text, first, kind, answers[0]),
-            live_alts(place_text, second, kind, answers[1]),
-        )
-        if differ is None and not alts[0] and not alts[1]:
+        one = first["answers"].get(obligation["id"])
+        other = second["answers"].get(obligation["id"])
+        if one is None or other is None:
             continue
-        said = tuple(
-            None if answer is None else answer_summary(place_text, source, kind, answer)
-            for source, answer in zip((first, second), answers, strict=True)
+        differ = answer_differences(text, (first, second), obligation, (one, other))
+        if differ is None:
+            continue
+        said = (
+            answer_summary(place_text, first, kind, one),
+            answer_summary(place_text, second, kind, other),
         )
         place = (obligation["para"], obligation["span"][0], obligation["span"][1])
-        topic = f"the answer to {obligation['id']}"
-        items.append(item_of(kind, place, topic, (said[0], said[1]), differ, alts=alts))
+        items.append(item_of(kind, place, f"the answer to {obligation['id']}", said, differ))
     pairs, first_only, second_only = unit_pairs(first, second)
     for one, other in pairs:
         differ = [name for name in ("force", "holder") if one[name] != other[name]]
@@ -393,40 +375,36 @@ def claim_differences(unit: Json) -> list[str]:
     return [] if unit["holder"] == "author" else ["holder"]
 
 
-def sheet_answers(
+def sheet_referents(
     text: reading.Text,
     place_text: PlaceText,
     obligations: Sequence[Json],
     sheet: Json,
     source: Json,
 ) -> list[Json]:
-    """Return the items about the answers of a reading: the referents and the alternatives."""
+    """Return the items about the referents of a sheet that a reading answers."""
     items: list[Json] = []
     for obligation in obligations:
         answer = source["answers"].get(obligation["id"])
-        if answer is None:
-            continue
-        kind = obligation["kind"]
         referent = sheet["referents"].get(obligation["id"])
-        differ: list[str] | None = None
-        if referent is not None and "na" in answer:
-            differ = ["answer"]
-        elif referent is not None:
+        if answer is None or referent is None:
+            continue
+        if "na" in answer:
+            differ: list[str] | None = ["answer"]
+        else:
             word = (obligation["para"], obligation["span"][0], obligation["span"][0] + 1)
             view = ref_view(text, source, word, answer)
             wanted = ("words", reading.place_of(referent))
             differ = None if view is None else [] if views_agree(wanted, view) else ["referent"]
-        alts = live_alts(place_text, source, kind, answer)
-        if differ is None and not alts:
+        if differ is None:
             continue
         said = (
-            None if referent is None else place_text(reading.place_of(referent)),
-            answer_summary(place_text, source, kind, answer),
+            place_text(reading.place_of(referent)),
+            answer_summary(place_text, source, obligation["kind"], answer),
         )
         place = (obligation["para"], obligation["span"][0], obligation["span"][1])
-        items.append(
-            item_of(kind, place, f"the answer to {obligation['id']}", said, differ, alts=([], alts))
-        )
+        topic = f"the answer to {obligation['id']}"
+        items.append(item_of(obligation["kind"], place, topic, said, differ))
     return items
 
 
@@ -439,12 +417,12 @@ def compare_sheet(
 ) -> Json:
     """Return the comparison of the intent sheet with a reading.
 
-    The items are the referents and the live alternatives, the claims with a
-    place and an aligned unit, the paragraphs of the opponents, and the thesis.
+    The items are the referents, the claims with a place and an aligned unit,
+    the paragraphs of the opponents, and the thesis.
     The number counts the claims with a place in a paragraph that the reader
     reads and with no aligned unit.
     """
-    items = sheet_answers(text, place_text, obligations, sheet, source)
+    items = sheet_referents(text, place_text, obligations, sheet, source)
     scope = reading.scope_of(source)
     placed = 0
     for number, claim in enumerate(sheet["claims"], 1):
@@ -496,13 +474,31 @@ def compare_sheet(
 
 
 def rates(items: Sequence[Json]) -> list[Json]:
-    """Return the agreement for each kind: the items that a rule compares, and those that agree."""
+    """Return the agreement for each kind: the number of its items, and of those that agree."""
     found: list[Json] = []
     for kind in ITEM_KINDS:
-        compared = [item for item in items if item["kind"] == kind and item["differ"] is not None]
+        compared = [item for item in items if item["kind"] == kind]
         agreed = sum(1 for item in compared if not item["differ"])
         found.append({"kind": kind, "compared": len(compared), "agreed": agreed})
     return found
+
+
+def agreement_text(items: Sequence[Json], kinds: Sequence[str]) -> str:
+    """Return the agreement of some items for some kinds as text, as in `REF 2 of 3`."""
+    compared = [rate for rate in rates(items) if rate["kind"] in kinds and rate["compared"]]
+    if not compared:
+        return "no item that a rule compares"
+    return ", ".join(f"{rate['kind']} {rate['agreed']} of {rate['compared']}" for rate in compared)
+
+
+def sides_text(comparison: Json) -> str:
+    """Return the two sides of a comparison in a sentence."""
+    first, second = comparison["first"], comparison["second"]
+    if first == SHEET:
+        return f"the intent sheet and the reading of {second}"
+    if first == second:
+        return f"the reading of {first} and the same reading"
+    return f"the readings of {first} and {second}"
 
 
 def side_name(name: str, *, at_start: bool = False) -> str:
@@ -511,77 +507,108 @@ def side_name(name: str, *, at_start: bool = False) -> str:
     return f"{article} intent sheet" if name == SHEET else f"{article} reader {name}"
 
 
-def message_of(comparison: Json, item: Json) -> str:
-    """Return the message of the finding of a contested item."""
-    first = side_name(comparison["first"], at_start=True)
-    second = side_name(comparison["second"], at_start=True)
-    differs = bool(item["differ"])
-    parts: list[str] = []
-    if differs:
-        parts += [
-            f"{first} and {side_name(comparison['second'])} do not agree about {item['topic']}.",
-            f"{first}: {item['first'] or 'nothing'}.",
-            f"{second}: {item['second'] or 'nothing'}.",
-            f"Differences: {', '.join(item['differ'])}.",
-        ]
-    sides = [(first, item["first"], item["first_alts"])]
-    if comparison["first"] != comparison["second"]:
-        sides.append((second, item["second"], item["second_alts"]))
-    for name, primary, alts in sides:
-        if not alts:
-            continue
-        if differs:
-            parts.append(f"{name} has a live alternative: {'; or '.join(alts)}.")
-        else:
-            readings = [*([primary] if primary else []), *alts]
-            parts.append(
-                f"{name} has a live alternative for {item['topic']}: {'; or '.join(readings)}."
-            )
-    return " ".join(parts)
+READINGS_REPAIR = (
+    "Read the words again. If a reading is wrong, correct the reading, or set the status "
+    "reading-error. If the words can say the two things, revise the text."
+)
+"""The repair of a finding about the readings of readers."""
+SHEET_REPAIR = (
+    "Read the words again. If the reading is wrong, correct the reading, or set the status "
+    "reading-error. If the words do not say what the intent sheet says, revise the text."
+)
+"""The repair of a finding about the intent sheet and a reading."""
 
 
 def faults(comparison: Json) -> list[reading.Fault]:
-    """Return the findings of a comparison: one for each contested item.
+    """Return the findings of a comparison: one for each item in which the two sides differ.
 
     A finding is a warning of the check `DIFF-<KIND>`. It rests on the
     readings of the two sides; the intent sheet is no reading.
     """
-    same = comparison["first"] == comparison["second"]
-    if comparison["first"] == SHEET:
-        repair = (
-            "Read the words again. If the reading is wrong, correct the reading, or set the "
-            "status reading-error. If the words do not say what the intent sheet says, revise "
-            "the text."
-        )
-    else:
-        repair = (
-            "Read the words again. If a reading is wrong, correct the reading, or set the "
-            "status reading-error. If the words can say the two things, revise the text."
-        )
-    readers = [
+    first = side_name(comparison["first"], at_start=True)
+    second = side_name(comparison["second"], at_start=True)
+    readers = tuple(
         name
         for name in reading.unique([comparison["first"], comparison["second"]])
         if name != SHEET
-    ]
+    )
     found: list[reading.Fault] = []
     for item in comparison["items"]:
-        if not is_contested(item):
+        if not item["differ"]:
             continue
-        alts = item["first_alts"] + ([] if same else item["second_alts"])
-        evidence: Json = {"about": item["topic"]}
-        evidence |= {} if item["first"] is None else {"a": item["first"]}
-        evidence |= {} if item["second"] is None else {"b": item["second"]}
-        evidence |= {} if item["differ"] is None else {"differ": item["differ"]}
-        evidence |= {"alternatives": alts} if alts else {}
+        message = (
+            f"{first} and {side_name(comparison['second'])} do not agree about {item['topic']}. "
+            f"{first}: {item['first']}. {second}: {item['second']}. "
+            f"Differences: {', '.join(item['differ'])}."
+        )
+        evidence = {
+            "about": item["topic"],
+            "a": item["first"],
+            "b": item["second"],
+            "differ": item["differ"],
+        }
+        repair = SHEET_REPAIR if comparison["first"] == SHEET else READINGS_REPAIR
         found.append(
             reading.Fault(
-                f"DIFF-{item['kind']}",
-                "warn",
-                item["place"],
-                message_of(comparison, item),
-                evidence,
-                repair,
-                tuple(readers),
+                f"DIFF-{item['kind']}", "warn", item["place"], message, evidence, repair, readers
             )
         )
+    return found
+
+
+def live_faults(
+    place_text: PlaceText, obligations: Sequence[Json], source: Json
+) -> list[reading.Fault]:
+    """Return the findings of the live alternatives of a reading.
+
+    An answer with a live alternative is a finding of its reading alone: the
+    reader says that a careful reader could take the words in a second way.
+    """
+    name = source["reader"]["id"]
+    found: list[reading.Fault] = []
+    for obligation in obligations:
+        kind = obligation["kind"]
+        answer = source["answers"].get(obligation["id"])
+        alts = live_alts(place_text, source, kind, answer)
+        if answer is None or not alts:
+            continue
+        primary = answer_summary(place_text, source, kind, answer)
+        topic = f"the answer to {obligation['id']}"
+        message = (
+            f"{side_name(name, at_start=True)} has a live alternative for {topic}: "
+            f"{'; or '.join([primary, *alts])}."
+        )
+        place = (obligation["para"], obligation["span"][0], obligation["span"][1])
+        evidence = {"about": topic, "a": primary, "alternatives": alts}
+        found.append(
+            reading.Fault(
+                f"DIFF-{kind}", "warn", place, message, evidence, READINGS_REPAIR, (name,)
+            )
+        )
+    return found
+
+
+def comparisons_of(
+    text: reading.Text,
+    place_text: PlaceText,
+    obligations: Sequence[Json],
+    sheet: Json | None,
+    readings: Sequence[Json],
+) -> list[Json]:
+    """Return the comparisons of a version.
+
+    These are the intent sheet with each reading, and then each two readings.
+    `readings` are the well-formed readings of the version, in the order of
+    the names of their readers.
+    """
+    found: list[Json] = []
+    if sheet is not None:
+        found += [
+            compare_sheet(text, place_text, obligations, sheet, source) for source in readings
+        ]
+    for place, first in enumerate(readings):
+        found += [
+            compare_readings(text, place_text, obligations, first, second)
+            for second in readings[place + 1 :]
+        ]
     return found

@@ -550,6 +550,7 @@
     "intent_sheet": {
       "state": "absent"
     },
+    "comparisons": [],
     "registers": [
       {
         "word": "follow",
