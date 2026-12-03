@@ -351,7 +351,7 @@ A step of the argument map can have a scheme: the pattern of reasoning that it f
 A blind reader has the text and nothing else, so its reading shows what the words say to a careful reader. The drafting session does not make this reading: it starts a new agent, and gives it the handle of the document and the task to read as a blind reader. The new agent has no other text about the document, and it calls only `guide`, `blind_packet`, `words`, `obligations` and `reading_put`. The topic `read-blind` of `guide` is its protocol.
 
 1. `blind_packet` with the handle. The result is the packet: the record of the reader with a new name such as `b1`, the protocol, and the first paragraphs of the document with their word tables and their obligations. Without the argument `paras`, these are the paragraphs from the start that have about 500 words together.
-2. `reading_put` with the record of the reader and the reading of these paragraphs, until no obligation of them is open.
+2. `reading_put` with the record of the reader and the reading of these paragraphs: the chains, the units with their propositions, the answers and the argument map. The reader sends sections until no obligation of the paragraphs is open.
 3. `blind_packet` again for the later paragraphs, as the packet says: with the name of the reader in the argument `reader` and the next paragraphs in the argument `paras`. This packet starts at its first paragraph, because the reader has the text before it.
 
 - The level `syntax` adds the rows of the syntax annotation in force for each paragraph that the reader reads. The ids of the rows start at 1 in each sentence: they are not the numbers of the words.

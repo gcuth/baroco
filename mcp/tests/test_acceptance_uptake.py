@@ -85,11 +85,13 @@ async def read_as_a_blind_reader(ask: Ask, handle: str) -> None:
 
     The reader has the handle and nothing else. It does what the protocol
     text says: it gets a packet, gives a unit for each sentence and an answer
-    to each other obligation of the packet, gets the next packet as the
-    packet says, and gives the gist after the last paragraph.
+    to each other obligation of the packet, gives each unit a proposition of
+    the argument map, gets the next packet as the packet says, and gives the
+    gist and the thesis of the map after the last paragraph.
     """
     forms = await ask("guide", {"topic": "usage", "section": "Readings"})
     assert '| `STANCE` | `{"support": [<unit ids>]}`' in forms
+    assert '"map": {"props": {"P1": {"gloss": "Each event has some cause."' in forms
     packet = await ask("blind_packet", {"doc": handle})
     units: list[Json] = []
     while True:
@@ -106,10 +108,19 @@ async def read_as_a_blind_reader(ask: Ask, handle: str) -> None:
             for name, para, kind, start, stop, question in OBLIGATION.findall(packet)
         ]
         assert obligations
-        given, answers = complete_reading(obligations)
+        bare, answers = complete_reading(obligations)
+        given = [unit | {"props": [f"P_{unit['id']}"]} for unit in bare]
+        props = {name: {"gloss": "What the unit says."} for unit in given for name in unit["props"]}
         units += given
         result = await ask(
-            "reading_put", {"doc": handle, "reader": reader, "units": given, "answers": answers}
+            "reading_put",
+            {
+                "doc": handle,
+                "reader": reader,
+                "units": given,
+                "answers": answers,
+                "map": {"props": props},
+            },
         )
         assert result.startswith(f"Accepted the reading of the reader {reader['id']}: ")
         assert re.search(r"^Obligations: \d+ \(.+\)\. Open: 0\.$", result, flags=re.MULTILINE)
@@ -121,7 +132,10 @@ async def read_as_a_blind_reader(ask: Ask, handle: str) -> None:
             {"doc": handle, "reader": following[1], "paras": following[2].split(", ")},
         )
     gist = {"thesis": units[0]["id"], "supports": [units[1]["id"]], "unargued": []}
-    result = await ask("reading_put", {"doc": handle, "reader": reader, "gist": gist})
+    thesis = {"thesis": units[0]["props"][0]}
+    result = await ask(
+        "reading_put", {"doc": handle, "reader": reader, "gist": gist, "map": thesis}
+    )
     assert result.startswith(f"Accepted the reading of the reader {reader['id']}: ")
 
 
@@ -190,6 +204,10 @@ async def test_a_blind_reader_completes_a_document_of_1000_words(tmp_path: Path)
     stored = store.load_reading(workspace, handle, "b1")
     assert stored is not None
     assert cast("Json", stored["gist"])["thesis"] == "u_p01_0"
+    # The reading has the argument map: a proposition for each unit, and the thesis.
+    own = cast("Json", stored["map"])
+    assert own["thesis"] == "P_u_p01_0"
+    assert len(own["props"]) == len(cast("list[Json]", stored["units"]))
 
 
 async def test_the_checks_of_the_tier_read_a_draft_of_5000_words_in_time(tmp_path: Path) -> None:
