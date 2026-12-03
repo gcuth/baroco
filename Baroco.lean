@@ -58,7 +58,10 @@ import Baroco.Source.Token
 import Baroco.State.Profile
 import Baroco.State.RState
 import Baroco.State.Render
+import Baroco.State.Repairs
 import Baroco.State.Step
+import Baroco.State.Terms
+import Baroco.State.Walk
 import Baroco.Style.Citation
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative

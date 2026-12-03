@@ -243,6 +243,16 @@ private def termOf (lexicon : Lexicon) (para : Para) (word : Word) : Option Stri
   | some lemma => some (formKey lemma)
   | none => if lexicon.isTerm word.form then some word.key else none
 
+/-- The keys of the technical terms that the words of a place use, in the order of the
+words. A term that the words use two times is in the list two times. -/
+def termsOf (doc : Doc) (place : Place) : List String :=
+  match doc.paras.find? (·.block.id == place.para) with
+  | some para =>
+    (para.words.filter fun word =>
+      place.span.start ≤ word.index && word.index < place.span.stop).filterMap
+      (termOf doc.lexicon para)
+  | none => []
+
 /-- The obligations of the kind `TERM` of a paragraph: the first use of each technical term
 that is not among the terms `known`, which the paragraphs before this one use, and each use
 of a term that has senses in the lexicon. The result has the terms that the document uses to
