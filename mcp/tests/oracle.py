@@ -9749,13 +9749,15 @@ def with_units(sent: Json, **changes: Json) -> Json:
     return sent | {"units": [unit | changes.get(unit["id"], {}) for unit in sent["units"]]}
 
 
-def checked(sent: Json, draft: Draft = SCHEMED_DRAFT) -> tuple[Json, Json]:
-    """Return the case of the checks of tier T3 on a reading of a draft, for a specialist."""
+def checked(
+    sent: Json, draft: Draft = SCHEMED_DRAFT, profile: Json = SPECIALIST
+) -> tuple[Json, Json]:
+    """Return the case of the checks of tier T3 on a reading of a draft, for a profile."""
     readings: Json = {"b1": reading_put(draft, STARTING, sent)["reading"]}
-    fields = ASKED | {"profile": SPECIALIST}
+    fields = ASKED | {"profile": profile}
     return (
         readers_request(draft, STARTING, readings, **fields),
-        check(draft, STARTING, readings, "b1", SPECIALIST),
+        check(draft, STARTING, readings, "b1", profile),
     )
 
 
@@ -9919,6 +9921,61 @@ def label_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("check", "premise-with-no-argument-left"): checked(felled),
         ("check", "circle-of-steps"): checked(circle),
         **table_cases(),
+        **thesis_cases(forked, felled, circle),
+    }
+
+
+def thesis_cases(
+    forked: Json, felled: Json, circle: Json
+) -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the status of the thesis.
+
+    `forked` has two arguments for a proposition, with an attack on one of
+    them; `felled` has an attack on each of the two; `circle` has two steps
+    that need each other.
+    """
+    own: Json = SCHEMED_READING["map"]
+    rebuttal: Json = {"id": "a1", "src": "o1", "tgt": "s1", "how": "rebut"}
+    # The step of the thesis has a premise that no unit of the text states.
+    unstated = with_map(
+        with_steps(
+            s1={"prems": ["E", "S", "X"], "slots": {"E": "expert", "S": "said", "X": "access"}}
+        ),
+        props=own["props"] | {"X": {"gloss": "Kripke read each paper about names."}},
+    )
+    # The text only supposes what the map gives as the thesis.
+    supposed = with_map(with_units(SCHEMED_READING, u4={"force": "suppose"}), thesis="K")
+    # The text supposes that a clock follows rules, draws a conclusion under the supposition,
+    # and then draws the conditional outside it. A reader who accepts no word of the author
+    # has the conditional.
+    conditional = with_map(
+        with_units(
+            with_steps(unsignalled("s3", ["M"], "Z", mode="deductive"), s2={"ctx": "u4"}),
+            u4={"force": "suppose"},
+            u5={"ctx": "u4"},
+            u6={"ctx": "u4"},
+        ),
+        props=own["props"] | {"Z": {"gloss": "If a clock follows rules, a mind follows rules."}},
+        thesis="Z",
+    )
+    # The text presents the first step as necessary, and the reader raises two questions about
+    # it: one about its inference, and one about a premise.
+    necessary = with_steps(s1={"mode": "deductive", "raised": [2, 1]})
+    # The critics attack the two steps of the author, and the gist has the conclusion of the
+    # second step as the thesis: the reading has two propositions of the thesis.
+    both = with_map(SCHEMED_READING, attacks=[rebuttal, rebuttal | {"id": "a2", "tgt": "s2"}])
+    both = both | {"gist": {"thesis": "u6", "supports": ["u4", "u5"], "unargued": []}}
+    return {
+        ("check", "thesis-with-a-premise-that-no-unit-states"): checked(unstated),
+        ("check", "thesis-that-the-text-only-supposes"): checked(supposed),
+        ("check", "conclusion-of-a-supposition-for-a-sceptic"): checked(
+            conditional, profile=SCEPTIC
+        ),
+        ("check", "necessary-step-with-a-question"): checked(necessary),
+        ("check", "thesis-of-the-map-and-thesis-of-the-gist"): checked(both),
+        ("check", "thesis-with-an-argument-that-stands"): checked(with_map(forked, thesis="Z")),
+        ("check", "thesis-with-no-argument-that-stands"): checked(with_map(felled, thesis="Z")),
+        ("check", "thesis-in-a-circle"): checked(with_map(circle, thesis="M")),
     }
 
 
@@ -9945,7 +10002,7 @@ def table_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     def table(steps: Sequence[Json]) -> tuple[Json, Json]:
         sent: Json = {
             "reader": B1,
-            "units": [unit_at("u1", 0, 3)],
+            "units": [unit_at("u1", 0, 3, props=["Y"])],
             "map": {"props": props, "steps": list(steps), "thesis": "Y"},
         }
         return checked(sent, TABLE_DRAFT)

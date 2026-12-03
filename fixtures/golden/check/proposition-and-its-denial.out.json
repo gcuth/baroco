@@ -30,7 +30,9 @@
     "ARG-SLOT-OPEN",
     "ARG-CQ",
     "ARG-THIN",
-    "ARG-BARE"
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
   ],
   "scope": [
     "p01",
@@ -167,9 +169,62 @@
       "blame": "open",
       "status": "open",
       "id": "F-0004"
+    },
+    {
+      "key": "e738bf0f0fc0c2c2",
+      "check": "ARG-STRICT-UNPROVED",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        36,
+        43
+      ],
+      "quote": "So the mind is not a machine",
+      "message": "The text presents the step s4 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 has an effect on it.",
+      "evidence": {
+        "step": "s4"
+      },
+      "repairs": [
+        "If the conclusion is not necessary, present the step as probable.",
+        "If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "0f14a74b1f236d52",
+      "check": "ARG-THESIS-OUT",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        36,
+        43
+      ],
+      "quote": "So the mind is not a machine",
+      "message": "The thesis N \"The mind is not a machine.\" is not established: the only step that concludes it, s4, is undecided.",
+      "evidence": {
+        "prop": "N",
+        "status": "undecided"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
     }
   ],
-  "findings_total": 4,
+  "findings_total": 6,
   "append": [
     {
       "key": "30d0583e71c32cb4",
@@ -278,7 +333,60 @@
       "blame": "open",
       "status": "open",
       "id": "F-0004"
+    },
+    {
+      "key": "e738bf0f0fc0c2c2",
+      "check": "ARG-STRICT-UNPROVED",
+      "severity": "note",
+      "para": "p02",
+      "span": [
+        36,
+        43
+      ],
+      "quote": "So the mind is not a machine",
+      "message": "The text presents the step s4 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 has an effect on it.",
+      "evidence": {
+        "step": "s4"
+      },
+      "repairs": [
+        "If the conclusion is not necessary, present the step as probable.",
+        "If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "0f14a74b1f236d52",
+      "check": "ARG-THESIS-OUT",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        36,
+        43
+      ],
+      "quote": "So the mind is not a machine",
+      "message": "The thesis N \"The mind is not a machine.\" is not established: the only step that concludes it, s4, is undecided.",
+      "evidence": {
+        "prop": "N",
+        "status": "undecided"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 4. Under the attacks of the map: o1 undecided, s4 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 4 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0003 READ-COMMIT-CLASH error p02 [31, 35) \"Nobody made the mind\": The author is committed to M \"The mind is a machine.\" and to its denial: the unit u10 asserts it, and the unit u7 denies it. Readers: b1.\nF-0004 READ-SUPP-LEAK error p02 [31, 35) \"Nobody made the mind\": The author asserts M \"The mind is a machine.\" here, outside the supposition of the unit s3, and the text has it only inside that supposition: p01 [13, 20) \"Suppose that the mind is a machine\". Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-SUPP-LEAK: State the conditional that the supposition supports. Mark where the supposition ends.\n- READ-COMMIT-CLASH: Remove one of the two claims. If the two claims use a word in two senses, name the senses."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 4. Under the attacks of the map: o1 undecided, s4 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 6 findings.\nF-0001 READ-TERM-LATE warn p01 [1, 2) \"machine\": The text uses the term \"machine\" here, and it defines the term later, in the unit d9: p02 [22, 30) \"A machine is a device that someone made\". Readers: b1.\nF-0002 READ-PROM-UNPAID warn p02 [16, 17) \"below\": No unit delivers what the text promises here. Readers: b1.\nF-0003 READ-COMMIT-CLASH error p02 [31, 35) \"Nobody made the mind\": The author is committed to M \"The mind is a machine.\" and to its denial: the unit u10 asserts it, and the unit u7 denies it. Readers: b1.\nF-0004 READ-SUPP-LEAK error p02 [31, 35) \"Nobody made the mind\": The author asserts M \"The mind is a machine.\" here, outside the supposition of the unit s3, and the text has it only inside that supposition: p01 [13, 20) \"Suppose that the mind is a machine\". Readers: b1.\nF-0005 ARG-STRICT-UNPROVED note p02 [36, 43) \"So the mind is not a machine\": The text presents the step s4 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 has an effect on it. Readers: b1.\nF-0006 ARG-THESIS-OUT warn p02 [36, 43) \"So the mind is not a machine\": The thesis N \"The mind is not a machine.\" is not established: the only step that concludes it, s4, is undecided. Readers: b1.\nRepairs:\n- READ-TERM-LATE: Move the definition before the first use of the term. Say at the first use that the definition comes later.\n- READ-PROM-UNPAID: Deliver what the text promises, or remove the promise. If another part of the work delivers it, say where.\n- READ-SUPP-LEAK: State the conditional that the supposition supports. Mark where the supposition ends.\n- READ-COMMIT-CLASH: Remove one of the two claims. If the two claims use a word in two senses, name the senses.\n- ARG-STRICT-UNPROVED: If the conclusion is not necessary, present the step as probable. If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
 }

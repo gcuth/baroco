@@ -39,13 +39,6 @@ def isOpposed (walk : Walk) (step : Arg.Step) : Bool :=
 
 end Walk
 
-/-- Some names in a message: `a and b`, or `a, b and c`. -/
-private def joined (names : List String) : String :=
-  match names.reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
-
 /-- The faults of the form of a step, as parts of a sentence: a premise with no slot or with
 a slot that the scheme does not have, and more premises than a step can have. -/
 private def shapeFaults (step : Arg.Step) : List String :=

@@ -30,7 +30,9 @@
     "ARG-SLOT-OPEN",
     "ARG-CQ",
     "ARG-THIN",
-    "ARG-BARE"
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
   ],
   "scope": [
     "p01"
@@ -75,9 +77,636 @@
   ],
   "findings": [
     {
-      "key": "b96924673484a1c2",
+      "key": "a8cb3c2c27f9e920",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed?",
+      "evidence": {
+        "step": "abduction",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "7797fd6d679e501b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good?",
+      "evidence": {
+        "step": "abduction",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4c93747610963f52",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations?",
+      "evidence": {
+        "step": "abduction",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "efdb9d6326a103dc",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence?",
+      "evidence": {
+        "step": "abduction",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "75a80b638bd0ab14",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true?",
+      "evidence": {
+        "step": "example",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "eb90476aa3284f1a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about?",
+      "evidence": {
+        "step": "example",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "14fd264460ca6b04",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples?",
+      "evidence": {
+        "step": "example",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "6247207797e2d907",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples?",
+      "evidence": {
+        "step": "example",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "b22fec79aeec1087",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work?",
+      "evidence": {
+        "step": "example",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "7b6bd806933a44a0",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert?",
+      "evidence": {
+        "step": "expert",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "cc0f149144a6486b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
+      "evidence": {
+        "step": "expert",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "6eb13ec861878dd9",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say?",
+      "evidence": {
+        "step": "expert",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "c512105ecfc9156f",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias?",
+      "evidence": {
+        "step": "expert",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "6d2261718f2ce5c5",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree?",
+      "evidence": {
+        "step": "expert",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "97f8b6a8d01d04b2",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence?",
+      "evidence": {
+        "step": "expert",
+        "question": 6
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "44fb308a4e640ef7",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible?",
+      "evidence": {
+        "step": "practical",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "aa6c2b7e6df71800",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal?",
+      "evidence": {
+        "step": "practical",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "8d94610bca12cd78",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them?",
+      "evidence": {
+        "step": "practical",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "05eb407f6e13800a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals?",
+      "evidence": {
+        "step": "practical",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "150cd2b756f3a906",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action?",
+      "evidence": {
+        "step": "practical",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "e47a91e17f76ed23",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task?",
+      "evidence": {
+        "step": "track-record",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "65db8df3f2e63e9d",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record?",
+      "evidence": {
+        "step": "track-record",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "6dcc1d90033ce1cd",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show?",
+      "evidence": {
+        "step": "track-record",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "dc89f34fa6c8bd10",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step abduction has the scheme abduction, and no premise fills the slots observed and rival: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "abduction",
@@ -96,12 +725,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0024"
     },
     {
-      "key": "b902c5d3d1403663",
+      "key": "f36bc427341a744f",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step definition has the scheme definition, and no premise fills the slot definition: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "definition",
@@ -119,12 +754,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0025"
     },
     {
-      "key": "17b0d8ba036796b7",
+      "key": "43e4644c8cf6df29",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step example has the scheme example, and no premise fills the slot case: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "example",
@@ -142,12 +783,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0026"
     },
     {
-      "key": "c48c73dd0a405bc6",
+      "key": "48b29c5815f7928c",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step expert has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "expert",
@@ -166,12 +813,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0027"
     },
     {
-      "key": "f5ce23a489ae364a",
+      "key": "c904056537f9c8f6",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step practical has the scheme practical, and no premise fills the slots goal and means: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "practical",
@@ -190,12 +843,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0005"
+      "id": "F-0028"
     },
     {
-      "key": "25aa86ba90059ece",
+      "key": "8c0e1aaa8bfe8e25",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step track-record has the scheme track-record, and no premise fills the slot past-work: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "track-record",
@@ -206,489 +865,6 @@
       "repairs": [
         "State the premise that the scheme needs.",
         "If the text states the premise, give it to the step with its slot."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0006"
-    },
-    {
-      "key": "7e074c2472268a82",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed?",
-      "evidence": {
-        "step": "abduction",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0007"
-    },
-    {
-      "key": "f0d18b59ede5688a",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good?",
-      "evidence": {
-        "step": "abduction",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0008"
-    },
-    {
-      "key": "00a26cacb19e0508",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations?",
-      "evidence": {
-        "step": "abduction",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0009"
-    },
-    {
-      "key": "d86240fdf5d79e85",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence?",
-      "evidence": {
-        "step": "abduction",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0010"
-    },
-    {
-      "key": "75a699fbfb4440cc",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true?",
-      "evidence": {
-        "step": "example",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0011"
-    },
-    {
-      "key": "8a82e51966254a2f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about?",
-      "evidence": {
-        "step": "example",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0012"
-    },
-    {
-      "key": "46108cbf1b2c2169",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples?",
-      "evidence": {
-        "step": "example",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0013"
-    },
-    {
-      "key": "2180034f866958b4",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples?",
-      "evidence": {
-        "step": "example",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0014"
-    },
-    {
-      "key": "3eec727a9663b40f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work?",
-      "evidence": {
-        "step": "example",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0015"
-    },
-    {
-      "key": "a228be651423bf57",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert?",
-      "evidence": {
-        "step": "expert",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0016"
-    },
-    {
-      "key": "4b5fd698e745e535",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
-      "evidence": {
-        "step": "expert",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0017"
-    },
-    {
-      "key": "ca118f2dcc17a2d5",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say?",
-      "evidence": {
-        "step": "expert",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0018"
-    },
-    {
-      "key": "052afbded639aba6",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias?",
-      "evidence": {
-        "step": "expert",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0019"
-    },
-    {
-      "key": "8a693ff1d7ec9065",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree?",
-      "evidence": {
-        "step": "expert",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0020"
-    },
-    {
-      "key": "8608042a9d593606",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence?",
-      "evidence": {
-        "step": "expert",
-        "question": 6
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0021"
-    },
-    {
-      "key": "cde3088dbce06de2",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible?",
-      "evidence": {
-        "step": "practical",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0022"
-    },
-    {
-      "key": "2f1580998ea81e46",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal?",
-      "evidence": {
-        "step": "practical",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0023"
-    },
-    {
-      "key": "d362db74c0f4b69d",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them?",
-      "evidence": {
-        "step": "practical",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0024"
-    },
-    {
-      "key": "9f3e63be2f01a081",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals?",
-      "evidence": {
-        "step": "practical",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0025"
-    },
-    {
-      "key": "786d1de8135e9f5f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action?",
-      "evidence": {
-        "step": "practical",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0026"
-    },
-    {
-      "key": "4459e2313164eb27",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task?",
-      "evidence": {
-        "step": "track-record",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0027"
-    },
-    {
-      "key": "bdd1bd005205b085",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record?",
-      "evidence": {
-        "step": "track-record",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0028"
-    },
-    {
-      "key": "40471e330ebbdb20",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show?",
-      "evidence": {
-        "step": "track-record",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
       ],
       "readers": [
         "b1"
@@ -702,9 +878,636 @@
   "findings_total": 29,
   "append": [
     {
-      "key": "b96924673484a1c2",
+      "key": "a8cb3c2c27f9e920",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed?",
+      "evidence": {
+        "step": "abduction",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "7797fd6d679e501b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good?",
+      "evidence": {
+        "step": "abduction",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4c93747610963f52",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations?",
+      "evidence": {
+        "step": "abduction",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "efdb9d6326a103dc",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence?",
+      "evidence": {
+        "step": "abduction",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "75a80b638bd0ab14",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true?",
+      "evidence": {
+        "step": "example",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "eb90476aa3284f1a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about?",
+      "evidence": {
+        "step": "example",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "14fd264460ca6b04",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples?",
+      "evidence": {
+        "step": "example",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "6247207797e2d907",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples?",
+      "evidence": {
+        "step": "example",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "b22fec79aeec1087",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work?",
+      "evidence": {
+        "step": "example",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "7b6bd806933a44a0",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert?",
+      "evidence": {
+        "step": "expert",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "cc0f149144a6486b",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
+      "evidence": {
+        "step": "expert",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "6eb13ec861878dd9",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say?",
+      "evidence": {
+        "step": "expert",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "c512105ecfc9156f",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias?",
+      "evidence": {
+        "step": "expert",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "6d2261718f2ce5c5",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree?",
+      "evidence": {
+        "step": "expert",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "97f8b6a8d01d04b2",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence?",
+      "evidence": {
+        "step": "expert",
+        "question": 6
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "44fb308a4e640ef7",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible?",
+      "evidence": {
+        "step": "practical",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0016"
+    },
+    {
+      "key": "aa6c2b7e6df71800",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal?",
+      "evidence": {
+        "step": "practical",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
+    },
+    {
+      "key": "8d94610bca12cd78",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them?",
+      "evidence": {
+        "step": "practical",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0018"
+    },
+    {
+      "key": "05eb407f6e13800a",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals?",
+      "evidence": {
+        "step": "practical",
+        "question": 4
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0019"
+    },
+    {
+      "key": "150cd2b756f3a906",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action?",
+      "evidence": {
+        "step": "practical",
+        "question": 5
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0020"
+    },
+    {
+      "key": "e47a91e17f76ed23",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task?",
+      "evidence": {
+        "step": "track-record",
+        "question": 1
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0021"
+    },
+    {
+      "key": "65db8df3f2e63e9d",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record?",
+      "evidence": {
+        "step": "track-record",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0022"
+    },
+    {
+      "key": "6dcc1d90033ce1cd",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show?",
+      "evidence": {
+        "step": "track-record",
+        "question": 3
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0023"
+    },
+    {
+      "key": "dc89f34fa6c8bd10",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step abduction has the scheme abduction, and no premise fills the slots observed and rival: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "abduction",
@@ -723,12 +1526,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0024"
     },
     {
-      "key": "b902c5d3d1403663",
+      "key": "f36bc427341a744f",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step definition has the scheme definition, and no premise fills the slot definition: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "definition",
@@ -746,12 +1555,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0025"
     },
     {
-      "key": "17b0d8ba036796b7",
+      "key": "43e4644c8cf6df29",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step example has the scheme example, and no premise fills the slot case: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "example",
@@ -769,12 +1584,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0026"
     },
     {
-      "key": "c48c73dd0a405bc6",
+      "key": "48b29c5815f7928c",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step expert has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "expert",
@@ -793,12 +1614,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0027"
     },
     {
-      "key": "f5ce23a489ae364a",
+      "key": "c904056537f9c8f6",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step practical has the scheme practical, and no premise fills the slots goal and means: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "practical",
@@ -817,12 +1644,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0005"
+      "id": "F-0028"
     },
     {
-      "key": "25aa86ba90059ece",
+      "key": "8c0e1aaa8bfe8e25",
       "check": "ARG-SLOT-OPEN",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The step track-record has the scheme track-record, and no premise fills the slot past-work: the argument needs a premise that the text does not state.",
       "evidence": {
         "step": "track-record",
@@ -840,491 +1673,8 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0006"
-    },
-    {
-      "key": "7e074c2472268a82",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed?",
-      "evidence": {
-        "step": "abduction",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0007"
-    },
-    {
-      "key": "f0d18b59ede5688a",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good?",
-      "evidence": {
-        "step": "abduction",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0008"
-    },
-    {
-      "key": "00a26cacb19e0508",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations?",
-      "evidence": {
-        "step": "abduction",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0009"
-    },
-    {
-      "key": "d86240fdf5d79e85",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence?",
-      "evidence": {
-        "step": "abduction",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0010"
-    },
-    {
-      "key": "75a699fbfb4440cc",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true?",
-      "evidence": {
-        "step": "example",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0011"
-    },
-    {
-      "key": "8a82e51966254a2f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about?",
-      "evidence": {
-        "step": "example",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0012"
-    },
-    {
-      "key": "46108cbf1b2c2169",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples?",
-      "evidence": {
-        "step": "example",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0013"
-    },
-    {
-      "key": "2180034f866958b4",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples?",
-      "evidence": {
-        "step": "example",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0014"
-    },
-    {
-      "key": "3eec727a9663b40f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work?",
-      "evidence": {
-        "step": "example",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0015"
-    },
-    {
-      "key": "a228be651423bf57",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert?",
-      "evidence": {
-        "step": "expert",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0016"
-    },
-    {
-      "key": "4b5fd698e745e535",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
-      "evidence": {
-        "step": "expert",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0017"
-    },
-    {
-      "key": "ca118f2dcc17a2d5",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say?",
-      "evidence": {
-        "step": "expert",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0018"
-    },
-    {
-      "key": "052afbded639aba6",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias?",
-      "evidence": {
-        "step": "expert",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0019"
-    },
-    {
-      "key": "8a693ff1d7ec9065",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree?",
-      "evidence": {
-        "step": "expert",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0020"
-    },
-    {
-      "key": "8608042a9d593606",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence?",
-      "evidence": {
-        "step": "expert",
-        "question": 6
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0021"
-    },
-    {
-      "key": "cde3088dbce06de2",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible?",
-      "evidence": {
-        "step": "practical",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0022"
-    },
-    {
-      "key": "2f1580998ea81e46",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal?",
-      "evidence": {
-        "step": "practical",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0023"
-    },
-    {
-      "key": "d362db74c0f4b69d",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them?",
-      "evidence": {
-        "step": "practical",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0024"
-    },
-    {
-      "key": "9f3e63be2f01a081",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals?",
-      "evidence": {
-        "step": "practical",
-        "question": 4
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0025"
-    },
-    {
-      "key": "786d1de8135e9f5f",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action?",
-      "evidence": {
-        "step": "practical",
-        "question": 5
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0026"
-    },
-    {
-      "key": "4459e2313164eb27",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task?",
-      "evidence": {
-        "step": "track-record",
-        "question": 1
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0027"
-    },
-    {
-      "key": "bdd1bd005205b085",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record?",
-      "evidence": {
-        "step": "track-record",
-        "question": 2
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0028"
-    },
-    {
-      "key": "40471e330ebbdb20",
-      "check": "ARG-CQ",
-      "severity": "warn",
-      "message": "The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show?",
-      "evidence": {
-        "step": "track-record",
-        "question": 3
-      },
-      "repairs": [
-        "Answer the question in the text.",
-        "If the text does not answer the question, limit the conclusion to what the step supports."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
       "id": "F-0029"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 7. Under the attacks of the map: each step is in. With the critical questions that the reader raises: abduction out, example out, expert out, practical out, track-record out; each other step is in.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 29 findings.\nF-0001 ARG-SLOT-OPEN warn: The step abduction has the scheme abduction, and no premise fills the slots observed and rival: the argument needs a premise that the text does not state. Readers: b1.\nF-0002 ARG-SLOT-OPEN warn: The step definition has the scheme definition, and no premise fills the slot definition: the argument needs a premise that the text does not state. Readers: b1.\nF-0003 ARG-SLOT-OPEN warn: The step example has the scheme example, and no premise fills the slot case: the argument needs a premise that the text does not state. Readers: b1.\nF-0004 ARG-SLOT-OPEN warn: The step expert has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state. Readers: b1.\nF-0005 ARG-SLOT-OPEN warn: The step practical has the scheme practical, and no premise fills the slots goal and means: the argument needs a premise that the text does not state. Readers: b1.\nF-0006 ARG-SLOT-OPEN warn: The step track-record has the scheme track-record, and no premise fills the slot past-work: the argument needs a premise that the text does not state. Readers: b1.\nF-0007 ARG-CQ warn: The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed? Readers: b1.\nF-0008 ARG-CQ warn: The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good? Readers: b1.\nF-0009 ARG-CQ warn: The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations? Readers: b1.\nF-0010 ARG-CQ warn: The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence? Readers: b1.\nF-0011 ARG-CQ warn: The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true? Readers: b1.\nF-0012 ARG-CQ warn: The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about? Readers: b1.\nF-0013 ARG-CQ warn: The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples? Readers: b1.\nF-0014 ARG-CQ warn: The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples? Readers: b1.\nF-0015 ARG-CQ warn: The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work? Readers: b1.\nF-0016 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert? Readers: b1.\nF-0017 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim? Readers: b1.\nF-0018 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say? Readers: b1.\nF-0019 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias? Readers: b1.\nF-0020 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree? Readers: b1.\nF-0021 ARG-CQ warn: The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence? Readers: b1.\nF-0022 ARG-CQ warn: The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible? Readers: b1.\nF-0023 ARG-CQ warn: The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal? Readers: b1.\nF-0024 ARG-CQ warn: The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them? Readers: b1.\nF-0025 ARG-CQ warn: The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals? Readers: b1.\nF-0026 ARG-CQ warn: The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action? Readers: b1.\nF-0027 ARG-CQ warn: The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task? Readers: b1.\nF-0028 ARG-CQ warn: The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record? Readers: b1.\nF-0029 ARG-CQ warn: The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show? Readers: b1.\nRepairs:\n- ARG-SLOT-OPEN: State the premise that the scheme needs. If the text states the premise, give it to the step with its slot.\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 7. Under the attacks of the map: each step is in. With the critical questions that the reader raises: abduction out, example out, expert out, practical out, track-record out; each other step is in.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 29 findings.\nF-0001 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Does the explanation account for what was observed? Readers: b1.\nF-0002 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is another explanation better, or as good? Readers: b1.\nF-0003 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: How thorough was the search for other explanations? Readers: b1.\nF-0004 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step abduction, which has the scheme abduction, and the text does not answer it: Is it better to wait for more evidence? Readers: b1.\nF-0005 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example true? Readers: b1.\nF-0006 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Is the example typical of the things that the general claim is about? Readers: b1.\nF-0007 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there enough examples? Readers: b1.\nF-0008 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Are there counterexamples? Readers: b1.\nF-0009 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step example, which has the scheme example, and the text does not answer it: Did special circumstances make the example work? Readers: b1.\nF-0010 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert? Readers: b1.\nF-0011 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim? Readers: b1.\nF-0012 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: What exactly did the source say? Readers: b1.\nF-0013 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Is the source reliable and without bias? Readers: b1.\nF-0014 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Do other experts agree? Readers: b1.\nF-0015 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step expert, which has the scheme expert, and the text does not answer it: Does what the source said rest on evidence? Readers: b1.\nF-0016 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is the action possible? Readers: b1.\nF-0017 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Do other actions reach the goal? Readers: b1.\nF-0018 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Is this action the best of them? Readers: b1.\nF-0019 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: Does the goal conflict with other goals? Readers: b1.\nF-0020 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step practical, which has the scheme practical, and the text does not answer it: What are the side effects and the costs of the action? Readers: b1.\nF-0021 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Is the past work relevant to the new task? Readers: b1.\nF-0022 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Can somebody else verify the record? Readers: b1.\nF-0023 ARG-CQ warn p01 [0, 3) \"Names are rigid\": The reader raises a critical question about the step track-record, which has the scheme track-record, and the text does not answer it: Does the new task need something that the record does not show? Readers: b1.\nF-0024 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step abduction has the scheme abduction, and no premise fills the slots observed and rival: the argument needs a premise that the text does not state. Readers: b1.\nF-0025 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step definition has the scheme definition, and no premise fills the slot definition: the argument needs a premise that the text does not state. Readers: b1.\nF-0026 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step example has the scheme example, and no premise fills the slot case: the argument needs a premise that the text does not state. Readers: b1.\nF-0027 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step expert has the scheme expert, and no premise fills the slots expert and said: the argument needs a premise that the text does not state. Readers: b1.\nF-0028 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step practical has the scheme practical, and no premise fills the slots goal and means: the argument needs a premise that the text does not state. Readers: b1.\nF-0029 ARG-SLOT-OPEN warn p01 [0, 3) \"Names are rigid\": The step track-record has the scheme track-record, and no premise fills the slot past-work: the argument needs a premise that the text does not state. Readers: b1.\nRepairs:\n- ARG-SLOT-OPEN: State the premise that the scheme needs. If the text states the premise, give it to the step with its slot.\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports."
 }

@@ -85,7 +85,16 @@ def repairs : List (String × List String) :=
    ("ARG-BARE",
     ["Give a source, an example or an argument for a premise of the argument.",
      "If the readers of the text accept the premises, say that the text takes them as " ++
-       "given."])]
+       "given."]),
+   ("ARG-STRICT-UNPROVED",
+    ["If the conclusion is not necessary, present the step as probable.",
+     "If the conclusion is necessary, state each premise that it needs: a step that the " ++
+       "checks of the logic prove is strict, and such an attack has no effect on it."]),
+   ("ARG-THESIS-OUT",
+    ["Support what the finding names: give a ground for the premise, or reply to the " ++
+       "attack on the step.",
+     "If the argument does not support the thesis, limit the thesis to what the argument " ++
+       "supports."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

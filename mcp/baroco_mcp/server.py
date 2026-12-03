@@ -732,7 +732,10 @@ def finding_tools(context: Context) -> list[Tool]:
         scheme, and a scheme with a slot that no premise fills. It has the
         checks of the support of the steps: a critical question that the
         reader raises, a step with thin support, and an argument on the word
-        of the author only. A note lists the background terms of the profile
+        of the author only. It has the check of the thesis: a thesis that the
+        text does not establish for the reader of the profile, under the
+        attacks of the map or with the critical questions of the reader. A
+        note lists the background terms of the profile
         that the text needs. The result has the labels of the steps of the
         map too: each step is `in`, `out` or `undecided` under the attacks of
         the map, and with the critical questions that the reader raises. An

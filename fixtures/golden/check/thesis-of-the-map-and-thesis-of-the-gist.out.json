@@ -1,0 +1,385 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "out",
+      "with_questions": "out"
+    },
+    {
+      "id": "s2",
+      "label": "out",
+      "with_questions": "out"
+    }
+  ],
+  "findings": [
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "456ddac18fa0a3b3",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "902821c701abb091",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The thesis M \"A mind follows rules.\" is not established: the only step that concludes it, s2, is out.",
+      "evidence": {
+        "prop": "M",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "eb0dbe3fdf110ec4",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "C"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "3d837689b40e7e3d",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to M \"A mind follows rules.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "M"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "findings_total": 6,
+  "append": [
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "456ddac18fa0a3b3",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "902821c701abb091",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The thesis M \"A mind follows rules.\" is not established: the only step that concludes it, s2, is out.",
+      "evidence": {
+        "prop": "M",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "eb0dbe3fdf110ec4",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "C"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "3d837689b40e7e3d",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to M \"A mind follows rules.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "M"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: s1 out, s2 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 6 findings.\nF-0001 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 ARG-THESIS-OUT error p01 [13, 16) \"names are rigid\": The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out. Readers: b1.\nF-0003 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0004 ARG-THESIS-OUT error p01 [31, 35) \"a mind follows rules\": The thesis M \"A mind follows rules.\" is not established: the only step that concludes it, s2, is out. Readers: b1.\nF-0005 READ-OBJ-OPEN warn p02 [9, 13) \"names are not rigid\": The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it. Readers: b1.\nF-0006 READ-OBJ-OPEN warn p02 [9, 13) \"names are not rigid\": The unit u8 states an objection to M \"A mind follows rules.\", and the author gives no reply to it. Readers: b1.\nRepairs:\n- READ-OBJ-OPEN: Reply to the objection, or grant its point. If the text leaves the objection open, say so.\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
+}

@@ -196,12 +196,55 @@ def disputed : Reading :=
 -- The labels of the steps: under the attacks of the map, and with the questions of the
 -- reader. The objection has no attacker, so it is in, and the step of the author is out with
 -- the step that needs it.
-#guard (labelsOf disputed).map (fun (id, label, second) => (id, label.name, second.name)) =
+#guard (labelsOf (walk disputed)).map (fun (id, label, second) => (id, label.name, second.name)) =
   [("s1", "out", "out"), ("s2", "in", "in"), ("s3", "out", "out")]
-#guard (labelsOf { disputed with map := { disputed.map with attacks := [] } }).map
+#guard (labelsOf (walk { disputed with map := { disputed.map with attacks := [] } })).map
     (fun (id, label, second) => (id, label.name, second.name)) =
   [("s1", "in", "out"), ("s2", "in", "in"), ("s3", "in", "out")]
-#guard labelsOf (reading []) = []
+#guard labelsOf (walk (reading [])) = []
+
+/-! ## A step that the text presents as necessary -/
+
+/-- A reading where the text presents the step of the author as necessary, with the attack
+`attack` of the position of the critics on it, and the questions `raised`. -/
+def necessary (how : Arg.How) (raised : List Nat := []) (on : Option String := none) : Reading :=
+  reading [{ expert raised with mode := .deductive }, step "o1" [] "N"]
+    (units ++ [critics ["N"]]) [{ id := "a1", src := "o1", tgt := "s1", how, on }]
+
+-- An attack on the conclusion or on the inference of a step with no certificate has an
+-- effect: a note at the unit that draws the conclusion.
+#guard (unprovedFindings (walk (necessary .rebut))).map shown =
+  [("ARG-STRICT-UNPROVED", "note", "12-16", [("step", .text "s1")])]
+#guard (unprovedFindings (walk (necessary .rebut))).map (·.message) =
+  ["The text presents the step s1 as necessary, and the step has no certificate of its " ++
+   "validity. The labelling takes it as defeasible, so the attack a1 has an effect on it."]
+#guard ((unprovedFindings (walk (necessary .undercut))).map (·.check)) = ["ARG-STRICT-UNPROVED"]
+-- An attack on a premise has an effect on a strict step too, so it is no finding. A critical
+-- question is an attack of its own way: the second question of the scheme is about the
+-- inference, and the first one is about a premise.
+#guard unprovedFindings (walk (necessary .undermine [] (some "E"))) = []
+#guard unprovedFindings (walk (necessary .undermine [1] (some "E"))) = []
+#guard (unprovedFindings (walk (necessary .undermine [2, 1, 2] (some "E")))).map (·.message) =
+  ["The text presents the step s1 as necessary, and the step has no certificate of its " ++
+   "validity. The labelling takes it as defeasible, so the critical question 2 of the " ++
+   "reader has an effect on it."]
+#guard (unprovedFindings (walk (necessary .rebut [2, 5]))).map (·.message) =
+  ["The text presents the step s1 as necessary, and the step has no certificate of its " ++
+   "validity. The labelling takes it as defeasible, so the attack a1, the critical question " ++
+   "2 of the reader and the critical question 5 of the reader have an effect on it."]
+-- A step that the text presents as defeasible, and a step with no attack, have no finding.
+#guard unprovedFindings (walk disputed) = []
+#guard unprovedFindings (walk { necessary .rebut with
+    map := { (necessary .rebut).map with attacks := [] } }) = []
+-- A step with a verdict of the logic has no finding: a valid step is strict, and a step that
+-- the logic refutes has the findings of the logic.
+#guard unprovedFindings { walk (necessary .rebut) with verdicts := { valid := ["s1"] } } = []
+#guard unprovedFindings { walk (necessary .rebut) with verdicts := { invalid := ["s1"] } } = []
+-- The labels read the verdicts: an attack that rebuts has no effect on a strict step.
+#guard (labelsOf (walk (necessary .rebut))).map (fun (id, label, _) => (id, label.name)) =
+  [("s1", "out"), ("o1", "in")]
+#guard ((labelsOf { walk (necessary .rebut) with verdicts := { valid := ["s1"] } }).map
+    fun (id, label, _) => (id, label.name)) = [("s1", "in"), ("o1", "in")]
 
 /-! ## The kernel evaluates the checks -/
 

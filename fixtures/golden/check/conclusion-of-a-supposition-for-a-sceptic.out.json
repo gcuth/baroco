@@ -1,0 +1,276 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s3",
+      "label": "in",
+      "with_questions": "in"
+    }
+  ],
+  "findings": [
+    {
+      "key": "2ca6489d55058aef",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "quote": "Kripke is a logician",
+      "message": "The author asserts E \"Kripke is a logician.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "E"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b2e3e94a031a2717",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        5,
+        11
+      ],
+      "quote": "Kripke says that names are rigid",
+      "message": "The author asserts S \"Kripke says that names are rigid.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "S"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "36c787253d5c6d0e",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The text does not signal the step s3 from M \"A mind follows rules.\" to Z \"If a clock follows rules, a mind follows rules.\": the step has no marker.",
+      "evidence": {
+        "step": "s3"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "2ca6489d55058aef",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        4
+      ],
+      "quote": "Kripke is a logician",
+      "message": "The author asserts E \"Kripke is a logician.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "E"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b2e3e94a031a2717",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        5,
+        11
+      ],
+      "quote": "Kripke says that names are rigid",
+      "message": "The author asserts S \"Kripke says that names are rigid.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "S"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "1c3103b29ec1e7e7",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "36c787253d5c6d0e",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The text does not signal the step s3 from M \"A mind follows rules.\" to Z \"If a clock follows rules, a mind follows rules.\": the step has no marker.",
+      "evidence": {
+        "step": "s3"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 4. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 4 findings.\nF-0001 READ-CLAIM-BARE warn p01 [0, 4) \"Kripke is a logician\": The author asserts E \"Kripke is a logician.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0002 READ-CLAIM-BARE warn p01 [5, 11) \"Kripke says that names are rigid\": The author asserts S \"Kripke says that names are rigid.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0003 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0004 READ-INFER-UNMARKED note p01 [31, 35) \"a mind follows rules\": The text does not signal the step s3 from M \"A mind follows rules.\" to Z \"If a clock follows rules, a mind follows rules.\": the step has no marker. Readers: b1.\nRepairs:\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
+}

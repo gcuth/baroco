@@ -1,3 +1,4 @@
+import Baroco.Arg.Label
 import Baroco.Doc
 import Baroco.Report.Finding
 import Baroco.State.Repairs
@@ -40,6 +41,9 @@ structure Walk where
   /-- The ids of the obligations that rest on a syntax annotation: the document with no
   annotation raises no obligation with these ids. -/
   bySyntax : List String := []
+  /-- The verdicts of the logic for the steps of the map (the specification, section 11.2).
+  They come with tier T4: in this build no step has a verdict. -/
+  verdicts : Arg.Verdicts := {}
 
 namespace Walk
 
@@ -83,6 +87,13 @@ end Walk
 /-- Some terms in a message: `"a" and "b"`, or `"a", "b" and "c"`. -/
 def quoted (terms : List String) : String :=
   match (terms.map fun term => s!"\"{term}\"").reverse with
+  | [] => ""
+  | [only] => only
+  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
+
+/-- Some names in a message: `a and b`, or `a, b and c`. -/
+def joined (names : List String) : String :=
+  match names.reverse with
   | [] => ""
   | [only] => only
   | last :: before => s!"{", ".intercalate before.reverse} and {last}"

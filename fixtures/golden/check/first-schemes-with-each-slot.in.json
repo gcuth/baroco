@@ -476,7 +476,10 @@
           ],
           "force": "assert",
           "holder": "author",
-          "ctx": "root"
+          "ctx": "root",
+          "props": [
+            "Y"
+          ]
         }
       ],
       "answers": {},

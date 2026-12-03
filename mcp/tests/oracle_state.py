@@ -540,6 +540,23 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Give a source, an example or an argument for a premise of the argument.",
         "If the readers of the text accept the premises, say that the text takes them as given.",
     ),
+    "ARG-STRICT-UNPROVED": (
+        "If the conclusion is not necessary, present the step as probable.",
+        (
+            "If the conclusion is necessary, state each premise that it needs: a step that the "
+            "checks of the logic prove is strict, and such an attack has no effect on it."
+        ),
+    ),
+    "ARG-THESIS-OUT": (
+        (
+            "Support what the finding names: give a ground for the premise, or reply to the "
+            "attack on the step."
+        ),
+        (
+            "If the argument does not support the thesis, limit the thesis to what the argument "
+            "supports."
+        ),
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -735,10 +752,14 @@ def reached(uses: Mapping[str, Sequence[str]], term: str) -> list[str]:
     return found
 
 
+def and_list(names: Sequence[str]) -> str:
+    """Return some names for a message: `a and b`, or `a, b and c`."""
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
 def named(terms: Sequence[str]) -> str:
     """Return some terms for a message: `"a" and "b"`, or `"a", "b" and "c"`."""
-    quoted = [f'"{term}"' for term in terms]
-    return quoted[0] if len(quoted) == 1 else f"{', '.join(quoted[:-1])} and {quoted[-1]}"
+    return and_list([f'"{term}"' for term in terms])
 
 
 def circle_faults(walk: Walk) -> list[reading.Fault]:
@@ -1297,14 +1318,9 @@ def scheme_faults(walk: Walk) -> list[reading.Fault]:
         missing = [item for item in SCHEMES[name][1] if item not in filled] if name else []
         if missing and not is_opposed(walk, step):
             many = "slot" if len(missing) == 1 else "slots"
-            listed = (
-                missing[0]
-                if len(missing) == 1
-                else (f"{', '.join(missing[:-1])} and {missing[-1]}")
-            )
             message = (
                 f"The step {step['id']} has the scheme {name}, and no premise fills the {many} "
-                f"{listed}: the argument needs a premise that the text does not state."
+                f"{and_list(missing)}: the argument needs a premise that the text does not state."
             )
             evidence = {"step": step["id"], "slots": missing}
             slot.append(fault("ARG-SLOT-OPEN", "warn", place, message, evidence, annotators=own))
@@ -1505,6 +1521,239 @@ def word_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def strict_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of `ARG-STRICT-UNPROVED`.
+
+    The text presents a step as necessary, and no step has a certificate of
+    its validity in this build. So an attack on the conclusion or on the
+    inference of such a step has an effect on it: an attack of the map that
+    rebuts or undercuts, and a critical question of the reader that brings
+    such an attack.
+    """
+    own = reading.map_of(walk.subject)
+    names = {step["id"] for step in own["steps"]}
+    found: list[reading.Fault] = []
+    for step in own["steps"]:
+        if step["mode"] != "deductive":
+            continue
+        effects = [
+            f"the attack {attack['id']}"
+            for attack in own["attacks"]
+            if attack["tgt"] == step["id"] and attack["how"] != "undermine"
+            if attack["src"] in names
+        ]
+        effects += [
+            f"the critical question {number} of the reader"
+            for number in raised_by(step)
+            if reading.QUESTIONS[step["scheme"]][number - 1][1] != "undermine"
+        ]
+        if not effects:
+            continue
+        message = (
+            f"The text presents the step {step['id']} as necessary, and the step has no "
+            "certificate of its validity. The labelling takes it as defeasible, so "
+            f"{and_list(effects)} {'has' if len(effects) == 1 else 'have'} an effect on it."
+        )
+        readers = marker_readers(walk, step)
+        place = step_place(walk, step)
+        evidence = {"step": step["id"]}
+        found.append(
+            fault("ARG-STRICT-UNPROVED", "note", place, message, evidence, annotators=readers)
+        )
+    return found
+
+
+GROUND_TEXT = {
+    "background": "what people in general hold",
+    "defined": "a definition",
+    "sourced": "a source",
+    "exemplified": "an example",
+    "bare": "the word of the author",
+    "supposed": "a supposition",
+}
+"""The sort of the ground of a proposition with no argument, in a message."""
+
+
+def grounds_of(walk: Walk, prop: str) -> list[str]:
+    """Return the sorts of ground that the text gives for a proposition, each one time.
+
+    They are the grounds of the commitments to it of the author and of people
+    in general, at the end of the text.
+    """
+    last: Json = walk.steps[-1][1] if walk.steps else empty()
+    return reading.unique(
+        [
+            commit["ground"]
+            for commit in last["commits"]
+            if commit["prop"] == prop and commit["polarity"]
+            if commit["holder"] in {"author", "common"}
+        ]
+    )
+
+
+def is_accepted(walk: Walk, prop: str) -> bool:
+    """Say whether the profile accepts a ground that the text gives for a proposition."""
+    return any(ground in walk.profile["accepts"] for ground in grounds_of(walk, prop))
+
+
+def established(walk: Walk, labels: Mapping[str, str]) -> set[str]:
+    """Return the propositions of the steps that the text establishes under some labels.
+
+    A premise with no argument holds if the text has it inside a supposition,
+    or if the profile accepts one of its grounds. A proposition with an
+    argument is established if a step that argues for it is `in`, with each
+    premise established. The result is the smallest such set.
+    """
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+
+    def is_granted(prop: str) -> bool:
+        return any(
+            unit["force"] == "suppose" or unit["ctx"] != "root" for unit in stating(walk, prop)
+        )
+
+    known = {
+        prop
+        for step in steps
+        for prop in step["prems"]
+        if not arguers(walk.subject, prop) and (is_granted(prop) or is_accepted(walk, prop))
+    }
+    grew = True
+    while grew:
+        grew = False
+        for step in steps:
+            ready = step["prems"] and all(prop in known for prop in step["prems"])
+            if ready and labels[step["id"]] == "in" and step["concl"] not in known:
+                known.add(step["concl"])
+                grew = True
+    return known
+
+
+def has_thesis(walk: Walk, labels: Mapping[str, str], known: Collection[str], prop: str) -> bool:
+    """Say whether the text establishes a proposition as its thesis.
+
+    A thesis with no argument needs a ground that the profile accepts: a
+    supposition is none. A thesis with an argument needs a step in the root
+    context that is `in`, with each premise established.
+    """
+    steps = arguers(walk.subject, prop)
+    if not steps:
+        return is_accepted(walk, prop)
+    return any(
+        step["ctx"] == "root"
+        and labels[step["id"]] == "in"
+        and all(premise in known for premise in step["prems"])
+        for step in steps
+    )
+
+
+def next_below(
+    walk: Walk,
+    labels: Mapping[str, str],
+    known: Collection[str],
+    seen: Sequence[str],
+    steps: Sequence[Json],
+) -> str | None:
+    """Return the next proposition on the way to the fault of some steps, if there is one.
+
+    The steps do not establish their conclusion. If one of them is `in`, the
+    fault is below a premise of such a step that is not established. If none
+    is `in`, it is below a premise with arguments of which none is `in`. The
+    way does not go to a proposition of `seen`.
+    """
+    live = [step for step in steps if labels[step["id"]] == "in"]
+    for step in live or steps:
+        for prop in step["prems"]:
+            if prop in seen:
+                continue
+            found = arguers(walk.subject, prop)
+            fallen = bool(found) and not any(labels[item["id"]] == "in" for item in found)
+            if (prop not in known) if live else fallen:
+                return str(prop)
+    return None
+
+
+def thesis_reason(walk: Walk, labels: Mapping[str, str], known: Collection[str], prop: str) -> str:
+    """Return why the text does not establish a thesis, as the end of a sentence.
+
+    The reason names the propositions that the thesis rests on, down to the
+    first one with a fault of its own, and that fault: a ground that the
+    profile does not accept, no ground, steps that are not `in`, or a circle.
+    """
+    steps = arguers(walk.subject, prop)
+    if steps and not any(step["ctx"] == "root" for step in steps):
+        return "the text argues for it only under a supposition"
+    current = [step for step in steps if step["ctx"] == "root"]
+    chain: list[str] = []
+    while current:
+        following = next_below(walk, labels, known, [prop, *chain], current)
+        if following is None:
+            break
+        chain.append(following)
+        current = arguers(walk.subject, following)
+    last = chain[-1] if chain else "it"
+    if not current:
+        grounds = [GROUND_TEXT[ground] for ground in grounds_of(walk, chain[-1] if chain else prop)]
+        ground = f"the ground of {last}" if chain else "its ground"
+        reason = (
+            f"the profile {walk.profile['name']} does not accept {ground}: {and_list(grounds)}"
+            if grounds
+            else f"the author does not assert {last}"
+        )
+    elif any(labels[step["id"]] == "in" for step in current):
+        reason = f"the argument for {last} is a circle"
+    elif len(current) == 1:
+        only = current[0]["id"]
+        reason = f"the only step that concludes {last}, {only}, is {labels[only]}"
+    else:
+        said = ", ".join(f"{step['id']} is {labels[step['id']]}" for step in current)
+        reason = f"no step that concludes {last} is in: {said}"
+    if not chain:
+        return reason
+    rests = ", which rests on ".join(prop_text(walk.subject, item) for item in chain)
+    return f"it rests on {rests}, and {reason}"
+
+
+def out_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of `ARG-THESIS-OUT`: a thesis that the text does not establish.
+
+    The thesis is `out`, an error, if it is not established under the attacks
+    of the map, and not established if each undecided step is taken as `in`.
+    It is `undecided`, a warning, if the second is the case. It is
+    `questioned`, a warning, if only the critical questions of the reader take
+    it out. The reason of the result `out` is one that no undecided step can
+    change. The finding is at the first unit of the author that expresses the
+    thesis.
+    """
+    subject = walk.subject
+    first = labels_of(subject, questions=False)
+    second = labels_of(subject, questions=True)
+    lenient = {step: "out" if label == "out" else "in" for step, label in first.items()}
+    known, questioned = established(walk, first), established(walk, second)
+    found: list[reading.Fault] = []
+    for prop in reading.unique(thesis_props(subject)):
+        units = [unit for unit in stating(walk, prop) if unit["holder"] == "author"]
+        place = reading.place_of(units[0]) if units else None
+        stated = f"the thesis {prop_text(subject, prop)} is not established"
+        if not has_thesis(walk, first, known, prop):
+            possible = established(walk, lenient)
+            is_open = has_thesis(walk, lenient, possible, prop)
+            reason = (
+                thesis_reason(walk, first, known, prop)
+                if is_open
+                else thesis_reason(walk, lenient, possible, prop)
+            )
+            evidence = {"prop": prop, "status": "undecided" if is_open else "out"}
+            message = f"T{stated[1:]}: {reason}."
+            severity = "warn" if is_open else "error"
+            found.append(fault("ARG-THESIS-OUT", severity, place, message, evidence))
+        elif not has_thesis(walk, second, questioned, prop):
+            reason = thesis_reason(walk, second, questioned, prop)
+            evidence = {"prop": prop, "status": "questioned"}
+            message = f"With the critical questions that the reader raises, {stated}: {reason}."
+            found.append(fault("ARG-THESIS-OUT", "warn", place, message, evidence))
+    return found
+
+
 def text_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of the checks that give a fault of the text."""
     return [
@@ -1521,6 +1770,8 @@ def text_faults(walk: Walk) -> list[reading.Fault]:
         *question_faults(walk),
         *thin_faults(walk),
         *word_faults(walk),
+        *strict_faults(walk),
+        *out_faults(walk),
     ]
 
 

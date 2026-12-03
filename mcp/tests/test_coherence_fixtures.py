@@ -149,3 +149,24 @@ def test_a_document_lists_each_check_of_the_tier_with_its_severity(document: str
         for item in findings:
             assert isinstance(item, dict)
             assert str(item["severity"]) in listed[str(item["check"])].split()
+
+
+def test_the_worked_example_has_the_findings_of_appendix_c_that_the_tier_gives() -> None:
+    """The worked example has the two findings of the specification, appendix C, of this tier.
+
+    For a sceptic, the two premises rest on the word of the author, and the
+    text does not establish its thesis. In the appendix, the thesis is out
+    because the logic refutes the first step: the checks of the logic are not
+    in this build, so a reader who accepts the word of the author has no
+    finding here.
+    """
+    found = RESULTS["worked-example"]["findings"]
+    assert isinstance(found, list)
+    listed = [item for item in found if isinstance(item, dict)]
+    assert [(item["check"], item["severity"], item["span"]) for item in listed] == [
+        ("READ-CLAIM-BARE", "warn", [0, 5]),
+        ("READ-CLAIM-BARE", "warn", [15, 26]),
+        ("ARG-THESIS-OUT", "error", [28, 33]),
+    ]
+    assert len(listed) == len(found)
+    assert RESULTS["worked-example-for-a-specialist"]["findings"] == []

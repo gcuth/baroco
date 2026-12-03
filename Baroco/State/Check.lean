@@ -9,6 +9,7 @@ import Baroco.State.Labels
 import Baroco.State.Pointers
 import Baroco.State.Probe
 import Baroco.State.Schemes
+import Baroco.State.Status
 import Baroco.State.Suppositions
 import Baroco.State.Terms
 
@@ -78,7 +79,7 @@ def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId 
 def faultFindings (walk : Walk) : List Finding :=
   termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk ++
     suppositionFindings walk ++ dialecticFindings walk ++ schemeFindings walk ++
-    supportFindings walk
+    supportFindings walk ++ thesisOutFindings walk
 
 /-- The findings of each check of tier T3 for a walk: the faults, and the background terms
 that the text needs. -/
@@ -92,10 +93,11 @@ def coherenceOf (doc : Doc) (found : Asked) (profile : Profile) (reading : Readi
   let blocked := blockedParas doc found reading
   let frame : Frame :=
     { profile, reading, obligations := found.obligations, order := doc.blocks.map (·.id) }
+  let walk := Walk.of doc frame found.bySyntax
   { reader := reading.reader.id
     blocked
-    steps := labelsOf reading
-    findings := (walkFindings (Walk.of doc frame found.bySyntax)).filter fun finding =>
+    steps := labelsOf walk
+    findings := (walkFindings walk).filter fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 
 /-- What tier T3 knows of a version of a document, for a profile: the result of each

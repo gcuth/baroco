@@ -30,7 +30,9 @@
     "ARG-SLOT-OPEN",
     "ARG-CQ",
     "ARG-THIN",
-    "ARG-BARE"
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
   ],
   "scope": [
     "p01"
@@ -104,9 +106,36 @@
       "blame": "open",
       "status": "open",
       "id": "F-0002"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: the only step that concludes it, s2, is out.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
     }
   ],
-  "findings_total": 2,
+  "findings_total": 3,
   "append": [
     {
       "key": "247427e32eadedd0",
@@ -158,7 +187,34 @@
       "blame": "open",
       "status": "open",
       "id": "F-0002"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: the only step that concludes it, s2, is out.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: s2 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 2 findings.\nF-0001 ARG-BARE note p01 [0, 5) \"Every event has a cause\": The step s3 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: s2 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 3 findings.\nF-0001 ARG-BARE note p01 [0, 5) \"Every event has a cause\": The step s3 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1.\nF-0003 ARG-THESIS-OUT error p01 [28, 33) \"something existed before anything else\": The thesis C2 \"One thing was before each other thing.\" is not established: the only step that concludes it, s2, is out. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
 }

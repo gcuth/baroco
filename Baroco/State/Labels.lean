@@ -16,6 +16,12 @@ The checks of this module read how well the steps of the argument map stand
 * `ARG-BARE`, a note: a step rests on the word of the author only. No leaf
   under it has a source, an example or a definition, and none is an example,
   common knowledge or a supposition.
+* `ARG-STRICT-UNPROVED`, a note: the text presents a step as necessary, the
+  step has no certificate of its validity, and an attack on its conclusion
+  or on its inference has an effect on it. A step with a certificate is
+  strict, and such an attack has no effect on it (`Baroco/Arg/Attack.lean`).
+  A step with no attack of this sort has no finding: the labelling reads it
+  as it reads a strict step.
 
 The checks read the steps of the author: a weak point of a position of an
 opponent is no fault of the text. The last two checks read the steps with a
@@ -121,15 +127,46 @@ def wordFindings (walk : Walk) : List Finding :=
        "a supposition.")
       [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
 
+/-- The attacks that have an effect on a step because it has no certificate, as parts of a
+sentence: the attacks of the map that rebut or undercut it, and the critical questions of
+the reader that bring such an attack. -/
+private def effects (walk : Walk) (step : Arg.Step) : List String :=
+  let map := walk.frame.reading.map
+  ((map.attacks.filter fun attack =>
+    attack.tgt == step.id && attack.how != .undermine && (map.step? attack.src).isSome).map
+      (s!"the attack {·.id}")) ++
+  (step.raised.eraseDups.filterMap fun number =>
+    match step.question? number with
+    | some (_, how) =>
+      if how == .undermine then none else some s!"the critical question {number} of the reader"
+    | none => none)
+
+/-- The findings of `ARG-STRICT-UNPROVED`: a step that the text presents as necessary, with
+no verdict of the logic, and with an attack that has an effect on it for this reason. A step
+that the logic refutes has the findings of the logic. -/
+def unprovedFindings (walk : Walk) : List Finding :=
+  walk.frame.reading.map.steps.filterMap fun step =>
+    let isOpen := step.mode == .deductive && !step.isStrict walk.verdicts &&
+      !walk.verdicts.invalid.contains step.id
+    match (if isOpen then effects walk step else []) with
+    | [] => none
+    | found =>
+      some <| walk.fault "ARG-STRICT-UNPROVED" .note (walk.placeOf step)
+        (s!"The text presents the step {step.id} as necessary, and the step has no " ++
+         "certificate of its validity. The labelling takes it as defeasible, so " ++
+         s!"{joined found} {if found.length == 1 then "has" else "have"} an effect on it.")
+        [("step", .text step.id)] (walk.annotators (walk.markerOf step).toList)
+
 /-- The findings of the checks of the support of the steps. -/
 def supportFindings (walk : Walk) : List Finding :=
-  questionFindings walk ++ thinFindings walk ++ wordFindings walk
+  questionFindings walk ++ thinFindings walk ++ wordFindings walk ++ unprovedFindings walk
 
-/-- The labels of the steps of a reading, in the order of the steps: the id of a step, its
-label under the attacks of the map, and its label with the critical questions that the
-reader raises. -/
-def labelsOf (reading : Reading) : List (String × Arg.Label × Arg.Label) :=
-  (reading.map.labels.zip reading.map.labelsWithQuestions).map fun ((step, label), (_, second)) =>
-    (step, label, second)
+/-- The labels of the steps of the reading of a walk, in the order of the steps: the id of a
+step, its label under the attacks of the map, and its label with the critical questions that
+the reader raises. -/
+def labelsOf (walk : Walk) : List (String × Arg.Label × Arg.Label) :=
+  let map := walk.frame.reading.map
+  ((map.labels walk.verdicts).zip (map.labelsWithQuestions walk.verdicts)).map
+    fun ((step, label), (_, second)) => (step, label, second)
 
 end Baroco.State

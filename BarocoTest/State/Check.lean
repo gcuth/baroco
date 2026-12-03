@@ -52,7 +52,7 @@ def places (result : Coherence) : List (String × Option ParaId) :=
    "READ-THESIS-NONE", "READ-ORPHAN", "READ-INFER-UNMARKED", "READ-MARK-NOINFER",
    "READ-PREM-LATE", "READ-SUPP-OPEN", "READ-SUPP-LEAK", "READ-OBJ-OPEN", "READ-ATTR-UNCLEAR",
    "READ-COMMIT-CLASH", "READ-BACKGROUND", "ARG-SHAPE", "ARG-SLOT-OPEN", "ARG-CQ", "ARG-THIN",
-   "ARG-BARE"]
+   "ARG-BARE", "ARG-STRICT-UNPROVED", "ARG-THESIS-OUT"]
 
 /-! ## A paragraph with an open obligation -/
 

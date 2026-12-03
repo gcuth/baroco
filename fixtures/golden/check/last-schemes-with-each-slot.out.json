@@ -30,7 +30,9 @@
     "ARG-SLOT-OPEN",
     "ARG-CQ",
     "ARG-THIN",
-    "ARG-BARE"
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
   ],
   "scope": [
     "p01"
@@ -80,161 +82,15 @@
   ],
   "findings": [
     {
-      "key": "2e13427133c5a735",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "analogy"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0001"
-    },
-    {
-      "key": "e706246ad8b5f202",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "cause"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0002"
-    },
-    {
-      "key": "384c38d44497bd4c",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "counterexample"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0003"
-    },
-    {
-      "key": "7c02870627118b32",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "perception"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0004"
-    },
-    {
-      "key": "8e3a7a0588520c65",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "requirement"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0005"
-    },
-    {
-      "key": "e5e6a0bb4cfe535b",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "rule"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0006"
-    },
-    {
-      "key": "7996912782465ad3",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "sign"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0007"
-    },
-    {
-      "key": "b45f68a4110d8d2f",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "testimony"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0008"
-    },
-    {
-      "key": "e99fa0f37d6f065d",
+      "key": "2233c1b57d5a8642",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step analogy is not correct: the premise P-premise has the slot premise, and the scheme analogy has no such slot; the premise P-definition has the slot definition, and the scheme analogy has no such slot; the premise P-general has the slot general, and the scheme analogy has no such slot; the premise P-instance has the slot instance, and the scheme analogy has no such slot; the premise P-condition has the slot condition, and the scheme analogy has no such slot; the premise P-limit has the slot limit, and the scheme analogy has no such slot; the premise P-goal has the slot goal, and the scheme analogy has no such slot; the premise P-problem has the slot problem, and the scheme analogy has no such slot; the premise P-means has the slot means, and the scheme analogy has no such slot; the premise P-feasible has the slot feasible, and the scheme analogy has no such slot; the premise P-who has the slot who, and the scheme analogy has no such slot; the premise P-needs has the slot needs, and the scheme analogy has no such slot; the premise P-provides has the slot provides, and the scheme analogy has no such slot; the premise P-case has the slot case, and the scheme analogy has no such slot; the premise P-result has the slot result, and the scheme analogy has no such slot; the premise P-observed has the slot observed, and the scheme analogy has no such slot; the premise P-explanation has the slot explanation, and the scheme analogy has no such slot; the premise P-rival has the slot rival, and the scheme analogy has no such slot; the premise P-principle has the slot principle, and the scheme analogy has no such slot; the premise P-cause has the slot cause, and the scheme analogy has no such slot; the premise P-effect has the slot effect, and the scheme analogy has no such slot; the premise P-past-work has the slot past-work, and the scheme analogy has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme analogy has no such slot; the premise P-expert has the slot expert, and the scheme analogy has no such slot; the premise P-perceived has the slot perceived, and the scheme analogy has no such slot; the premise P-said has the slot said, and the scheme analogy has no such slot; the premise P-witness has the slot witness, and the scheme analogy has no such slot; the premise P-access has the slot access, and the scheme analogy has no such slot; the premise P-sign has the slot sign, and the scheme analogy has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "analogy"
@@ -249,12 +105,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0009"
+      "id": "F-0001"
     },
     {
-      "key": "fb028a954afe5bba",
+      "key": "4a18efaa9402d988",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step cause is not correct: the premise P-premise has the slot premise, and the scheme cause has no such slot; the premise P-definition has the slot definition, and the scheme cause has no such slot; the premise P-instance has the slot instance, and the scheme cause has no such slot; the premise P-goal has the slot goal, and the scheme cause has no such slot; the premise P-problem has the slot problem, and the scheme cause has no such slot; the premise P-means has the slot means, and the scheme cause has no such slot; the premise P-feasible has the slot feasible, and the scheme cause has no such slot; the premise P-who has the slot who, and the scheme cause has no such slot; the premise P-needs has the slot needs, and the scheme cause has no such slot; the premise P-provides has the slot provides, and the scheme cause has no such slot; the premise P-case has the slot case, and the scheme cause has no such slot; the premise P-result has the slot result, and the scheme cause has no such slot; the premise P-observed has the slot observed, and the scheme cause has no such slot; the premise P-explanation has the slot explanation, and the scheme cause has no such slot; the premise P-rival has the slot rival, and the scheme cause has no such slot; the premise P-principle has the slot principle, and the scheme cause has no such slot; the premise P-source has the slot source, and the scheme cause has no such slot; the premise P-target has the slot target, and the scheme cause has no such slot; the premise P-similarity has the slot similarity, and the scheme cause has no such slot; the premise P-past-work has the slot past-work, and the scheme cause has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme cause has no such slot; the premise P-expert has the slot expert, and the scheme cause has no such slot; the premise P-perceived has the slot perceived, and the scheme cause has no such slot; the premise P-said has the slot said, and the scheme cause has no such slot; the premise P-witness has the slot witness, and the scheme cause has no such slot; the premise P-access has the slot access, and the scheme cause has no such slot; the premise P-sign has the slot sign, and the scheme cause has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "cause"
@@ -269,12 +131,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0010"
+      "id": "F-0002"
     },
     {
-      "key": "4b26a7a9641210ce",
+      "key": "ca46ba48516956bb",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step counterexample is not correct: the premise P-premise has the slot premise, and the scheme counterexample has no such slot; the premise P-definition has the slot definition, and the scheme counterexample has no such slot; the premise P-instance has the slot instance, and the scheme counterexample has no such slot; the premise P-condition has the slot condition, and the scheme counterexample has no such slot; the premise P-limit has the slot limit, and the scheme counterexample has no such slot; the premise P-goal has the slot goal, and the scheme counterexample has no such slot; the premise P-problem has the slot problem, and the scheme counterexample has no such slot; the premise P-means has the slot means, and the scheme counterexample has no such slot; the premise P-feasible has the slot feasible, and the scheme counterexample has no such slot; the premise P-who has the slot who, and the scheme counterexample has no such slot; the premise P-needs has the slot needs, and the scheme counterexample has no such slot; the premise P-provides has the slot provides, and the scheme counterexample has no such slot; the premise P-result has the slot result, and the scheme counterexample has no such slot; the premise P-observed has the slot observed, and the scheme counterexample has no such slot; the premise P-explanation has the slot explanation, and the scheme counterexample has no such slot; the premise P-rival has the slot rival, and the scheme counterexample has no such slot; the premise P-principle has the slot principle, and the scheme counterexample has no such slot; the premise P-cause has the slot cause, and the scheme counterexample has no such slot; the premise P-effect has the slot effect, and the scheme counterexample has no such slot; the premise P-source has the slot source, and the scheme counterexample has no such slot; the premise P-target has the slot target, and the scheme counterexample has no such slot; the premise P-similarity has the slot similarity, and the scheme counterexample has no such slot; the premise P-past-work has the slot past-work, and the scheme counterexample has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme counterexample has no such slot; the premise P-expert has the slot expert, and the scheme counterexample has no such slot; the premise P-perceived has the slot perceived, and the scheme counterexample has no such slot; the premise P-said has the slot said, and the scheme counterexample has no such slot; the premise P-witness has the slot witness, and the scheme counterexample has no such slot; the premise P-access has the slot access, and the scheme counterexample has no such slot; the premise P-sign has the slot sign, and the scheme counterexample has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "counterexample"
@@ -289,12 +157,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0011"
+      "id": "F-0003"
     },
     {
-      "key": "d7f9b52c4d89a212",
+      "key": "3fd7413d6a0a08ba",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step perception is not correct: the premise P-premise has the slot premise, and the scheme perception has no such slot; the premise P-definition has the slot definition, and the scheme perception has no such slot; the premise P-general has the slot general, and the scheme perception has no such slot; the premise P-instance has the slot instance, and the scheme perception has no such slot; the premise P-limit has the slot limit, and the scheme perception has no such slot; the premise P-goal has the slot goal, and the scheme perception has no such slot; the premise P-problem has the slot problem, and the scheme perception has no such slot; the premise P-means has the slot means, and the scheme perception has no such slot; the premise P-feasible has the slot feasible, and the scheme perception has no such slot; the premise P-who has the slot who, and the scheme perception has no such slot; the premise P-needs has the slot needs, and the scheme perception has no such slot; the premise P-provides has the slot provides, and the scheme perception has no such slot; the premise P-case has the slot case, and the scheme perception has no such slot; the premise P-result has the slot result, and the scheme perception has no such slot; the premise P-observed has the slot observed, and the scheme perception has no such slot; the premise P-explanation has the slot explanation, and the scheme perception has no such slot; the premise P-rival has the slot rival, and the scheme perception has no such slot; the premise P-principle has the slot principle, and the scheme perception has no such slot; the premise P-cause has the slot cause, and the scheme perception has no such slot; the premise P-effect has the slot effect, and the scheme perception has no such slot; the premise P-source has the slot source, and the scheme perception has no such slot; the premise P-target has the slot target, and the scheme perception has no such slot; the premise P-similarity has the slot similarity, and the scheme perception has no such slot; the premise P-past-work has the slot past-work, and the scheme perception has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme perception has no such slot; the premise P-expert has the slot expert, and the scheme perception has no such slot; the premise P-said has the slot said, and the scheme perception has no such slot; the premise P-witness has the slot witness, and the scheme perception has no such slot; the premise P-sign has the slot sign, and the scheme perception has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "perception"
@@ -309,12 +183,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0012"
+      "id": "F-0004"
     },
     {
-      "key": "b1d9aa9cc9101a20",
+      "key": "7cd53755702d205a",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step requirement is not correct: the premise P-premise has the slot premise, and the scheme requirement has no such slot; the premise P-definition has the slot definition, and the scheme requirement has no such slot; the premise P-instance has the slot instance, and the scheme requirement has no such slot; the premise P-condition has the slot condition, and the scheme requirement has no such slot; the premise P-goal has the slot goal, and the scheme requirement has no such slot; the premise P-problem has the slot problem, and the scheme requirement has no such slot; the premise P-means has the slot means, and the scheme requirement has no such slot; the premise P-feasible has the slot feasible, and the scheme requirement has no such slot; the premise P-who has the slot who, and the scheme requirement has no such slot; the premise P-case has the slot case, and the scheme requirement has no such slot; the premise P-result has the slot result, and the scheme requirement has no such slot; the premise P-observed has the slot observed, and the scheme requirement has no such slot; the premise P-explanation has the slot explanation, and the scheme requirement has no such slot; the premise P-rival has the slot rival, and the scheme requirement has no such slot; the premise P-principle has the slot principle, and the scheme requirement has no such slot; the premise P-cause has the slot cause, and the scheme requirement has no such slot; the premise P-effect has the slot effect, and the scheme requirement has no such slot; the premise P-source has the slot source, and the scheme requirement has no such slot; the premise P-target has the slot target, and the scheme requirement has no such slot; the premise P-similarity has the slot similarity, and the scheme requirement has no such slot; the premise P-past-work has the slot past-work, and the scheme requirement has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme requirement has no such slot; the premise P-expert has the slot expert, and the scheme requirement has no such slot; the premise P-perceived has the slot perceived, and the scheme requirement has no such slot; the premise P-said has the slot said, and the scheme requirement has no such slot; the premise P-witness has the slot witness, and the scheme requirement has no such slot; the premise P-access has the slot access, and the scheme requirement has no such slot; the premise P-sign has the slot sign, and the scheme requirement has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "requirement"
@@ -329,12 +209,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0013"
+      "id": "F-0005"
     },
     {
-      "key": "c8929568e3723ca3",
+      "key": "8dfb4652d4576a71",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step rule is not correct: the premise P-premise has the slot premise, and the scheme rule has no such slot; the premise P-definition has the slot definition, and the scheme rule has no such slot; the premise P-instance has the slot instance, and the scheme rule has no such slot; the premise P-limit has the slot limit, and the scheme rule has no such slot; the premise P-goal has the slot goal, and the scheme rule has no such slot; the premise P-problem has the slot problem, and the scheme rule has no such slot; the premise P-means has the slot means, and the scheme rule has no such slot; the premise P-feasible has the slot feasible, and the scheme rule has no such slot; the premise P-who has the slot who, and the scheme rule has no such slot; the premise P-needs has the slot needs, and the scheme rule has no such slot; the premise P-provides has the slot provides, and the scheme rule has no such slot; the premise P-case has the slot case, and the scheme rule has no such slot; the premise P-result has the slot result, and the scheme rule has no such slot; the premise P-observed has the slot observed, and the scheme rule has no such slot; the premise P-explanation has the slot explanation, and the scheme rule has no such slot; the premise P-rival has the slot rival, and the scheme rule has no such slot; the premise P-principle has the slot principle, and the scheme rule has no such slot; the premise P-cause has the slot cause, and the scheme rule has no such slot; the premise P-effect has the slot effect, and the scheme rule has no such slot; the premise P-source has the slot source, and the scheme rule has no such slot; the premise P-target has the slot target, and the scheme rule has no such slot; the premise P-similarity has the slot similarity, and the scheme rule has no such slot; the premise P-past-work has the slot past-work, and the scheme rule has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme rule has no such slot; the premise P-expert has the slot expert, and the scheme rule has no such slot; the premise P-perceived has the slot perceived, and the scheme rule has no such slot; the premise P-said has the slot said, and the scheme rule has no such slot; the premise P-witness has the slot witness, and the scheme rule has no such slot; the premise P-access has the slot access, and the scheme rule has no such slot; the premise P-sign has the slot sign, and the scheme rule has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "rule"
@@ -349,12 +235,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0014"
+      "id": "F-0006"
     },
     {
-      "key": "ddcb8bf33e6887e9",
+      "key": "8114d727f5d58301",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step sign is not correct: the premise P-premise has the slot premise, and the scheme sign has no such slot; the premise P-definition has the slot definition, and the scheme sign has no such slot; the premise P-instance has the slot instance, and the scheme sign has no such slot; the premise P-condition has the slot condition, and the scheme sign has no such slot; the premise P-limit has the slot limit, and the scheme sign has no such slot; the premise P-goal has the slot goal, and the scheme sign has no such slot; the premise P-problem has the slot problem, and the scheme sign has no such slot; the premise P-means has the slot means, and the scheme sign has no such slot; the premise P-feasible has the slot feasible, and the scheme sign has no such slot; the premise P-who has the slot who, and the scheme sign has no such slot; the premise P-needs has the slot needs, and the scheme sign has no such slot; the premise P-provides has the slot provides, and the scheme sign has no such slot; the premise P-case has the slot case, and the scheme sign has no such slot; the premise P-result has the slot result, and the scheme sign has no such slot; the premise P-observed has the slot observed, and the scheme sign has no such slot; the premise P-explanation has the slot explanation, and the scheme sign has no such slot; the premise P-rival has the slot rival, and the scheme sign has no such slot; the premise P-principle has the slot principle, and the scheme sign has no such slot; the premise P-cause has the slot cause, and the scheme sign has no such slot; the premise P-effect has the slot effect, and the scheme sign has no such slot; the premise P-source has the slot source, and the scheme sign has no such slot; the premise P-target has the slot target, and the scheme sign has no such slot; the premise P-similarity has the slot similarity, and the scheme sign has no such slot; the premise P-past-work has the slot past-work, and the scheme sign has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme sign has no such slot; the premise P-expert has the slot expert, and the scheme sign has no such slot; the premise P-perceived has the slot perceived, and the scheme sign has no such slot; the premise P-said has the slot said, and the scheme sign has no such slot; the premise P-witness has the slot witness, and the scheme sign has no such slot; the premise P-access has the slot access, and the scheme sign has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "sign"
@@ -369,12 +261,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0015"
+      "id": "F-0007"
     },
     {
-      "key": "9974e5736b486187",
+      "key": "75223262e176bcbd",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step testimony is not correct: the premise P-premise has the slot premise, and the scheme testimony has no such slot; the premise P-definition has the slot definition, and the scheme testimony has no such slot; the premise P-general has the slot general, and the scheme testimony has no such slot; the premise P-instance has the slot instance, and the scheme testimony has no such slot; the premise P-condition has the slot condition, and the scheme testimony has no such slot; the premise P-limit has the slot limit, and the scheme testimony has no such slot; the premise P-goal has the slot goal, and the scheme testimony has no such slot; the premise P-problem has the slot problem, and the scheme testimony has no such slot; the premise P-means has the slot means, and the scheme testimony has no such slot; the premise P-feasible has the slot feasible, and the scheme testimony has no such slot; the premise P-who has the slot who, and the scheme testimony has no such slot; the premise P-needs has the slot needs, and the scheme testimony has no such slot; the premise P-provides has the slot provides, and the scheme testimony has no such slot; the premise P-case has the slot case, and the scheme testimony has no such slot; the premise P-result has the slot result, and the scheme testimony has no such slot; the premise P-observed has the slot observed, and the scheme testimony has no such slot; the premise P-explanation has the slot explanation, and the scheme testimony has no such slot; the premise P-rival has the slot rival, and the scheme testimony has no such slot; the premise P-principle has the slot principle, and the scheme testimony has no such slot; the premise P-cause has the slot cause, and the scheme testimony has no such slot; the premise P-effect has the slot effect, and the scheme testimony has no such slot; the premise P-source has the slot source, and the scheme testimony has no such slot; the premise P-target has the slot target, and the scheme testimony has no such slot; the premise P-similarity has the slot similarity, and the scheme testimony has no such slot; the premise P-past-work has the slot past-work, and the scheme testimony has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme testimony has no such slot; the premise P-expert has the slot expert, and the scheme testimony has no such slot; the premise P-perceived has the slot perceived, and the scheme testimony has no such slot; the premise P-sign has the slot sign, and the scheme testimony has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "testimony"
@@ -389,167 +287,248 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "1f96ed1750f05f55",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The thesis Y \"Names are rigid.\" is not established: it rests on P-premise \"A premise for the slot premise.\", and the author does not assert P-premise.",
+      "evidence": {
+        "prop": "Y",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "5bdd9ee0c53073fa",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "analogy"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "84067388e02891c7",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "cause"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "830c68a92ec9955a",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "counterexample"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "b1362427e9fac82a",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "perception"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "94b09f128ba6bf58",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "requirement"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "b8a0f868a591ea2b",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "rule"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "a63e1481f9579411",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "sign"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
       "id": "F-0016"
+    },
+    {
+      "key": "4a06c5b6b19080ad",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "testimony"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
     }
   ],
-  "findings_total": 16,
+  "findings_total": 17,
   "append": [
     {
-      "key": "2e13427133c5a735",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "analogy"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0001"
-    },
-    {
-      "key": "e706246ad8b5f202",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "cause"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0002"
-    },
-    {
-      "key": "384c38d44497bd4c",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "counterexample"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0003"
-    },
-    {
-      "key": "7c02870627118b32",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "perception"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0004"
-    },
-    {
-      "key": "8e3a7a0588520c65",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "requirement"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0005"
-    },
-    {
-      "key": "e5e6a0bb4cfe535b",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "rule"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0006"
-    },
-    {
-      "key": "7996912782465ad3",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "sign"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0007"
-    },
-    {
-      "key": "b45f68a4110d8d2f",
-      "check": "READ-INFER-UNMARKED",
-      "severity": "note",
-      "message": "The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
-      "evidence": {
-        "step": "testimony"
-      },
-      "repairs": [
-        "Signal the inference with a connective, such as \"so\" or \"because\"."
-      ],
-      "readers": [
-        "b1"
-      ],
-      "flags": [],
-      "blame": "open",
-      "status": "open",
-      "id": "F-0008"
-    },
-    {
-      "key": "e99fa0f37d6f065d",
+      "key": "2233c1b57d5a8642",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step analogy is not correct: the premise P-premise has the slot premise, and the scheme analogy has no such slot; the premise P-definition has the slot definition, and the scheme analogy has no such slot; the premise P-general has the slot general, and the scheme analogy has no such slot; the premise P-instance has the slot instance, and the scheme analogy has no such slot; the premise P-condition has the slot condition, and the scheme analogy has no such slot; the premise P-limit has the slot limit, and the scheme analogy has no such slot; the premise P-goal has the slot goal, and the scheme analogy has no such slot; the premise P-problem has the slot problem, and the scheme analogy has no such slot; the premise P-means has the slot means, and the scheme analogy has no such slot; the premise P-feasible has the slot feasible, and the scheme analogy has no such slot; the premise P-who has the slot who, and the scheme analogy has no such slot; the premise P-needs has the slot needs, and the scheme analogy has no such slot; the premise P-provides has the slot provides, and the scheme analogy has no such slot; the premise P-case has the slot case, and the scheme analogy has no such slot; the premise P-result has the slot result, and the scheme analogy has no such slot; the premise P-observed has the slot observed, and the scheme analogy has no such slot; the premise P-explanation has the slot explanation, and the scheme analogy has no such slot; the premise P-rival has the slot rival, and the scheme analogy has no such slot; the premise P-principle has the slot principle, and the scheme analogy has no such slot; the premise P-cause has the slot cause, and the scheme analogy has no such slot; the premise P-effect has the slot effect, and the scheme analogy has no such slot; the premise P-past-work has the slot past-work, and the scheme analogy has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme analogy has no such slot; the premise P-expert has the slot expert, and the scheme analogy has no such slot; the premise P-perceived has the slot perceived, and the scheme analogy has no such slot; the premise P-said has the slot said, and the scheme analogy has no such slot; the premise P-witness has the slot witness, and the scheme analogy has no such slot; the premise P-access has the slot access, and the scheme analogy has no such slot; the premise P-sign has the slot sign, and the scheme analogy has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "analogy"
@@ -564,12 +543,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0009"
+      "id": "F-0001"
     },
     {
-      "key": "fb028a954afe5bba",
+      "key": "4a18efaa9402d988",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step cause is not correct: the premise P-premise has the slot premise, and the scheme cause has no such slot; the premise P-definition has the slot definition, and the scheme cause has no such slot; the premise P-instance has the slot instance, and the scheme cause has no such slot; the premise P-goal has the slot goal, and the scheme cause has no such slot; the premise P-problem has the slot problem, and the scheme cause has no such slot; the premise P-means has the slot means, and the scheme cause has no such slot; the premise P-feasible has the slot feasible, and the scheme cause has no such slot; the premise P-who has the slot who, and the scheme cause has no such slot; the premise P-needs has the slot needs, and the scheme cause has no such slot; the premise P-provides has the slot provides, and the scheme cause has no such slot; the premise P-case has the slot case, and the scheme cause has no such slot; the premise P-result has the slot result, and the scheme cause has no such slot; the premise P-observed has the slot observed, and the scheme cause has no such slot; the premise P-explanation has the slot explanation, and the scheme cause has no such slot; the premise P-rival has the slot rival, and the scheme cause has no such slot; the premise P-principle has the slot principle, and the scheme cause has no such slot; the premise P-source has the slot source, and the scheme cause has no such slot; the premise P-target has the slot target, and the scheme cause has no such slot; the premise P-similarity has the slot similarity, and the scheme cause has no such slot; the premise P-past-work has the slot past-work, and the scheme cause has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme cause has no such slot; the premise P-expert has the slot expert, and the scheme cause has no such slot; the premise P-perceived has the slot perceived, and the scheme cause has no such slot; the premise P-said has the slot said, and the scheme cause has no such slot; the premise P-witness has the slot witness, and the scheme cause has no such slot; the premise P-access has the slot access, and the scheme cause has no such slot; the premise P-sign has the slot sign, and the scheme cause has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "cause"
@@ -584,12 +569,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0010"
+      "id": "F-0002"
     },
     {
-      "key": "4b26a7a9641210ce",
+      "key": "ca46ba48516956bb",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step counterexample is not correct: the premise P-premise has the slot premise, and the scheme counterexample has no such slot; the premise P-definition has the slot definition, and the scheme counterexample has no such slot; the premise P-instance has the slot instance, and the scheme counterexample has no such slot; the premise P-condition has the slot condition, and the scheme counterexample has no such slot; the premise P-limit has the slot limit, and the scheme counterexample has no such slot; the premise P-goal has the slot goal, and the scheme counterexample has no such slot; the premise P-problem has the slot problem, and the scheme counterexample has no such slot; the premise P-means has the slot means, and the scheme counterexample has no such slot; the premise P-feasible has the slot feasible, and the scheme counterexample has no such slot; the premise P-who has the slot who, and the scheme counterexample has no such slot; the premise P-needs has the slot needs, and the scheme counterexample has no such slot; the premise P-provides has the slot provides, and the scheme counterexample has no such slot; the premise P-result has the slot result, and the scheme counterexample has no such slot; the premise P-observed has the slot observed, and the scheme counterexample has no such slot; the premise P-explanation has the slot explanation, and the scheme counterexample has no such slot; the premise P-rival has the slot rival, and the scheme counterexample has no such slot; the premise P-principle has the slot principle, and the scheme counterexample has no such slot; the premise P-cause has the slot cause, and the scheme counterexample has no such slot; the premise P-effect has the slot effect, and the scheme counterexample has no such slot; the premise P-source has the slot source, and the scheme counterexample has no such slot; the premise P-target has the slot target, and the scheme counterexample has no such slot; the premise P-similarity has the slot similarity, and the scheme counterexample has no such slot; the premise P-past-work has the slot past-work, and the scheme counterexample has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme counterexample has no such slot; the premise P-expert has the slot expert, and the scheme counterexample has no such slot; the premise P-perceived has the slot perceived, and the scheme counterexample has no such slot; the premise P-said has the slot said, and the scheme counterexample has no such slot; the premise P-witness has the slot witness, and the scheme counterexample has no such slot; the premise P-access has the slot access, and the scheme counterexample has no such slot; the premise P-sign has the slot sign, and the scheme counterexample has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "counterexample"
@@ -604,12 +595,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0011"
+      "id": "F-0003"
     },
     {
-      "key": "d7f9b52c4d89a212",
+      "key": "3fd7413d6a0a08ba",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step perception is not correct: the premise P-premise has the slot premise, and the scheme perception has no such slot; the premise P-definition has the slot definition, and the scheme perception has no such slot; the premise P-general has the slot general, and the scheme perception has no such slot; the premise P-instance has the slot instance, and the scheme perception has no such slot; the premise P-limit has the slot limit, and the scheme perception has no such slot; the premise P-goal has the slot goal, and the scheme perception has no such slot; the premise P-problem has the slot problem, and the scheme perception has no such slot; the premise P-means has the slot means, and the scheme perception has no such slot; the premise P-feasible has the slot feasible, and the scheme perception has no such slot; the premise P-who has the slot who, and the scheme perception has no such slot; the premise P-needs has the slot needs, and the scheme perception has no such slot; the premise P-provides has the slot provides, and the scheme perception has no such slot; the premise P-case has the slot case, and the scheme perception has no such slot; the premise P-result has the slot result, and the scheme perception has no such slot; the premise P-observed has the slot observed, and the scheme perception has no such slot; the premise P-explanation has the slot explanation, and the scheme perception has no such slot; the premise P-rival has the slot rival, and the scheme perception has no such slot; the premise P-principle has the slot principle, and the scheme perception has no such slot; the premise P-cause has the slot cause, and the scheme perception has no such slot; the premise P-effect has the slot effect, and the scheme perception has no such slot; the premise P-source has the slot source, and the scheme perception has no such slot; the premise P-target has the slot target, and the scheme perception has no such slot; the premise P-similarity has the slot similarity, and the scheme perception has no such slot; the premise P-past-work has the slot past-work, and the scheme perception has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme perception has no such slot; the premise P-expert has the slot expert, and the scheme perception has no such slot; the premise P-said has the slot said, and the scheme perception has no such slot; the premise P-witness has the slot witness, and the scheme perception has no such slot; the premise P-sign has the slot sign, and the scheme perception has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "perception"
@@ -624,12 +621,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0012"
+      "id": "F-0004"
     },
     {
-      "key": "b1d9aa9cc9101a20",
+      "key": "7cd53755702d205a",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step requirement is not correct: the premise P-premise has the slot premise, and the scheme requirement has no such slot; the premise P-definition has the slot definition, and the scheme requirement has no such slot; the premise P-instance has the slot instance, and the scheme requirement has no such slot; the premise P-condition has the slot condition, and the scheme requirement has no such slot; the premise P-goal has the slot goal, and the scheme requirement has no such slot; the premise P-problem has the slot problem, and the scheme requirement has no such slot; the premise P-means has the slot means, and the scheme requirement has no such slot; the premise P-feasible has the slot feasible, and the scheme requirement has no such slot; the premise P-who has the slot who, and the scheme requirement has no such slot; the premise P-case has the slot case, and the scheme requirement has no such slot; the premise P-result has the slot result, and the scheme requirement has no such slot; the premise P-observed has the slot observed, and the scheme requirement has no such slot; the premise P-explanation has the slot explanation, and the scheme requirement has no such slot; the premise P-rival has the slot rival, and the scheme requirement has no such slot; the premise P-principle has the slot principle, and the scheme requirement has no such slot; the premise P-cause has the slot cause, and the scheme requirement has no such slot; the premise P-effect has the slot effect, and the scheme requirement has no such slot; the premise P-source has the slot source, and the scheme requirement has no such slot; the premise P-target has the slot target, and the scheme requirement has no such slot; the premise P-similarity has the slot similarity, and the scheme requirement has no such slot; the premise P-past-work has the slot past-work, and the scheme requirement has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme requirement has no such slot; the premise P-expert has the slot expert, and the scheme requirement has no such slot; the premise P-perceived has the slot perceived, and the scheme requirement has no such slot; the premise P-said has the slot said, and the scheme requirement has no such slot; the premise P-witness has the slot witness, and the scheme requirement has no such slot; the premise P-access has the slot access, and the scheme requirement has no such slot; the premise P-sign has the slot sign, and the scheme requirement has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "requirement"
@@ -644,12 +647,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0013"
+      "id": "F-0005"
     },
     {
-      "key": "c8929568e3723ca3",
+      "key": "8dfb4652d4576a71",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step rule is not correct: the premise P-premise has the slot premise, and the scheme rule has no such slot; the premise P-definition has the slot definition, and the scheme rule has no such slot; the premise P-instance has the slot instance, and the scheme rule has no such slot; the premise P-limit has the slot limit, and the scheme rule has no such slot; the premise P-goal has the slot goal, and the scheme rule has no such slot; the premise P-problem has the slot problem, and the scheme rule has no such slot; the premise P-means has the slot means, and the scheme rule has no such slot; the premise P-feasible has the slot feasible, and the scheme rule has no such slot; the premise P-who has the slot who, and the scheme rule has no such slot; the premise P-needs has the slot needs, and the scheme rule has no such slot; the premise P-provides has the slot provides, and the scheme rule has no such slot; the premise P-case has the slot case, and the scheme rule has no such slot; the premise P-result has the slot result, and the scheme rule has no such slot; the premise P-observed has the slot observed, and the scheme rule has no such slot; the premise P-explanation has the slot explanation, and the scheme rule has no such slot; the premise P-rival has the slot rival, and the scheme rule has no such slot; the premise P-principle has the slot principle, and the scheme rule has no such slot; the premise P-cause has the slot cause, and the scheme rule has no such slot; the premise P-effect has the slot effect, and the scheme rule has no such slot; the premise P-source has the slot source, and the scheme rule has no such slot; the premise P-target has the slot target, and the scheme rule has no such slot; the premise P-similarity has the slot similarity, and the scheme rule has no such slot; the premise P-past-work has the slot past-work, and the scheme rule has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme rule has no such slot; the premise P-expert has the slot expert, and the scheme rule has no such slot; the premise P-perceived has the slot perceived, and the scheme rule has no such slot; the premise P-said has the slot said, and the scheme rule has no such slot; the premise P-witness has the slot witness, and the scheme rule has no such slot; the premise P-access has the slot access, and the scheme rule has no such slot; the premise P-sign has the slot sign, and the scheme rule has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "rule"
@@ -664,12 +673,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0014"
+      "id": "F-0006"
     },
     {
-      "key": "ddcb8bf33e6887e9",
+      "key": "8114d727f5d58301",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step sign is not correct: the premise P-premise has the slot premise, and the scheme sign has no such slot; the premise P-definition has the slot definition, and the scheme sign has no such slot; the premise P-instance has the slot instance, and the scheme sign has no such slot; the premise P-condition has the slot condition, and the scheme sign has no such slot; the premise P-limit has the slot limit, and the scheme sign has no such slot; the premise P-goal has the slot goal, and the scheme sign has no such slot; the premise P-problem has the slot problem, and the scheme sign has no such slot; the premise P-means has the slot means, and the scheme sign has no such slot; the premise P-feasible has the slot feasible, and the scheme sign has no such slot; the premise P-who has the slot who, and the scheme sign has no such slot; the premise P-needs has the slot needs, and the scheme sign has no such slot; the premise P-provides has the slot provides, and the scheme sign has no such slot; the premise P-case has the slot case, and the scheme sign has no such slot; the premise P-result has the slot result, and the scheme sign has no such slot; the premise P-observed has the slot observed, and the scheme sign has no such slot; the premise P-explanation has the slot explanation, and the scheme sign has no such slot; the premise P-rival has the slot rival, and the scheme sign has no such slot; the premise P-principle has the slot principle, and the scheme sign has no such slot; the premise P-cause has the slot cause, and the scheme sign has no such slot; the premise P-effect has the slot effect, and the scheme sign has no such slot; the premise P-source has the slot source, and the scheme sign has no such slot; the premise P-target has the slot target, and the scheme sign has no such slot; the premise P-similarity has the slot similarity, and the scheme sign has no such slot; the premise P-past-work has the slot past-work, and the scheme sign has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme sign has no such slot; the premise P-expert has the slot expert, and the scheme sign has no such slot; the premise P-perceived has the slot perceived, and the scheme sign has no such slot; the premise P-said has the slot said, and the scheme sign has no such slot; the premise P-witness has the slot witness, and the scheme sign has no such slot; the premise P-access has the slot access, and the scheme sign has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "sign"
@@ -684,12 +699,18 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0015"
+      "id": "F-0007"
     },
     {
-      "key": "9974e5736b486187",
+      "key": "75223262e176bcbd",
       "check": "ARG-SHAPE",
       "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
       "message": "The form of the step testimony is not correct: the premise P-premise has the slot premise, and the scheme testimony has no such slot; the premise P-definition has the slot definition, and the scheme testimony has no such slot; the premise P-general has the slot general, and the scheme testimony has no such slot; the premise P-instance has the slot instance, and the scheme testimony has no such slot; the premise P-condition has the slot condition, and the scheme testimony has no such slot; the premise P-limit has the slot limit, and the scheme testimony has no such slot; the premise P-goal has the slot goal, and the scheme testimony has no such slot; the premise P-problem has the slot problem, and the scheme testimony has no such slot; the premise P-means has the slot means, and the scheme testimony has no such slot; the premise P-feasible has the slot feasible, and the scheme testimony has no such slot; the premise P-who has the slot who, and the scheme testimony has no such slot; the premise P-needs has the slot needs, and the scheme testimony has no such slot; the premise P-provides has the slot provides, and the scheme testimony has no such slot; the premise P-case has the slot case, and the scheme testimony has no such slot; the premise P-result has the slot result, and the scheme testimony has no such slot; the premise P-observed has the slot observed, and the scheme testimony has no such slot; the premise P-explanation has the slot explanation, and the scheme testimony has no such slot; the premise P-rival has the slot rival, and the scheme testimony has no such slot; the premise P-principle has the slot principle, and the scheme testimony has no such slot; the premise P-cause has the slot cause, and the scheme testimony has no such slot; the premise P-effect has the slot effect, and the scheme testimony has no such slot; the premise P-source has the slot source, and the scheme testimony has no such slot; the premise P-target has the slot target, and the scheme testimony has no such slot; the premise P-similarity has the slot similarity, and the scheme testimony has no such slot; the premise P-past-work has the slot past-work, and the scheme testimony has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme testimony has no such slot; the premise P-expert has the slot expert, and the scheme testimony has no such slot; the premise P-perceived has the slot perceived, and the scheme testimony has no such slot; the premise P-sign has the slot sign, and the scheme testimony has no such slot; the step has 32 premises, and a step has 6 at most.",
       "evidence": {
         "step": "testimony"
@@ -704,8 +725,235 @@
       "flags": [],
       "blame": "open",
       "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "1f96ed1750f05f55",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The thesis Y \"Names are rigid.\" is not established: it rests on P-premise \"A premise for the slot premise.\", and the author does not assert P-premise.",
+      "evidence": {
+        "prop": "Y",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "5bdd9ee0c53073fa",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "analogy"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "84067388e02891c7",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "cause"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    },
+    {
+      "key": "830c68a92ec9955a",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "counterexample"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0012"
+    },
+    {
+      "key": "b1362427e9fac82a",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "perception"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0013"
+    },
+    {
+      "key": "94b09f128ba6bf58",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "requirement"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0014"
+    },
+    {
+      "key": "b8a0f868a591ea2b",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "rule"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0015"
+    },
+    {
+      "key": "a63e1481f9579411",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "sign"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
       "id": "F-0016"
+    },
+    {
+      "key": "4a06c5b6b19080ad",
+      "check": "READ-INFER-UNMARKED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "quote": "Names are rigid",
+      "message": "The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker.",
+      "evidence": {
+        "step": "testimony"
+      },
+      "repairs": [
+        "Signal the inference with a connective, such as \"so\" or \"because\"."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0017"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 8. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 16 findings.\nF-0001 READ-INFER-UNMARKED note: The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0002 READ-INFER-UNMARKED note: The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0003 READ-INFER-UNMARKED note: The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0004 READ-INFER-UNMARKED note: The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0005 READ-INFER-UNMARKED note: The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0006 READ-INFER-UNMARKED note: The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0007 READ-INFER-UNMARKED note: The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0008 READ-INFER-UNMARKED note: The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0009 ARG-SHAPE warn: The form of the step analogy is not correct: the premise P-premise has the slot premise, and the scheme analogy has no such slot; the premise P-definition has the slot definition, and the scheme analogy has no such slot; the premise P-general has the slot general, and the scheme analogy has no such slot; the premise P-instance has the slot instance, and the scheme analogy has no such slot; the premise P-condition has the slot condition, and the scheme analogy has no such slot; the premise P-limit has the slot limit, and the scheme analogy has no such slot; the premise P-goal has the slot goal, and the scheme analogy has no such slot; the premise P-problem has the slot problem, and the scheme analogy has no such slot; the premise P-means has the slot means, and the scheme analogy has no such slot; the premise P-feasible has the slot feasible, and the scheme analogy has no such slot; the premise P-who has the slot who, and the scheme analogy has no such slot; the premise P-needs has the slot needs, and the scheme analogy has no such slot; the premise P-provides has the slot provides, and the scheme analogy has no such slot; the premise P-case has the slot case, and the scheme analogy has no such slot; the premise P-result has the slot result, and the scheme analogy has no such slot; the premise P-observed has the slot observed, and the scheme analogy has no such slot; the premise P-explanation has the slot explanation, and the scheme analogy has no such slot; the premise P-rival has the slot rival, and the scheme analogy has no such slot; the premise P-principle has the slot principle, and the scheme analogy has no such slot; the premise P-cause has the slot cause, and the scheme analogy has no such slot; the premise P-effect has the slot effect, and the scheme analogy has no such slot; the premise P-past-work has the slot past-work, and the scheme analogy has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme analogy has no such slot; the premise P-expert has the slot expert, and the scheme analogy has no such slot; the premise P-perceived has the slot perceived, and the scheme analogy has no such slot; the premise P-said has the slot said, and the scheme analogy has no such slot; the premise P-witness has the slot witness, and the scheme analogy has no such slot; the premise P-access has the slot access, and the scheme analogy has no such slot; the premise P-sign has the slot sign, and the scheme analogy has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0010 ARG-SHAPE warn: The form of the step cause is not correct: the premise P-premise has the slot premise, and the scheme cause has no such slot; the premise P-definition has the slot definition, and the scheme cause has no such slot; the premise P-instance has the slot instance, and the scheme cause has no such slot; the premise P-goal has the slot goal, and the scheme cause has no such slot; the premise P-problem has the slot problem, and the scheme cause has no such slot; the premise P-means has the slot means, and the scheme cause has no such slot; the premise P-feasible has the slot feasible, and the scheme cause has no such slot; the premise P-who has the slot who, and the scheme cause has no such slot; the premise P-needs has the slot needs, and the scheme cause has no such slot; the premise P-provides has the slot provides, and the scheme cause has no such slot; the premise P-case has the slot case, and the scheme cause has no such slot; the premise P-result has the slot result, and the scheme cause has no such slot; the premise P-observed has the slot observed, and the scheme cause has no such slot; the premise P-explanation has the slot explanation, and the scheme cause has no such slot; the premise P-rival has the slot rival, and the scheme cause has no such slot; the premise P-principle has the slot principle, and the scheme cause has no such slot; the premise P-source has the slot source, and the scheme cause has no such slot; the premise P-target has the slot target, and the scheme cause has no such slot; the premise P-similarity has the slot similarity, and the scheme cause has no such slot; the premise P-past-work has the slot past-work, and the scheme cause has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme cause has no such slot; the premise P-expert has the slot expert, and the scheme cause has no such slot; the premise P-perceived has the slot perceived, and the scheme cause has no such slot; the premise P-said has the slot said, and the scheme cause has no such slot; the premise P-witness has the slot witness, and the scheme cause has no such slot; the premise P-access has the slot access, and the scheme cause has no such slot; the premise P-sign has the slot sign, and the scheme cause has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0011 ARG-SHAPE warn: The form of the step counterexample is not correct: the premise P-premise has the slot premise, and the scheme counterexample has no such slot; the premise P-definition has the slot definition, and the scheme counterexample has no such slot; the premise P-instance has the slot instance, and the scheme counterexample has no such slot; the premise P-condition has the slot condition, and the scheme counterexample has no such slot; the premise P-limit has the slot limit, and the scheme counterexample has no such slot; the premise P-goal has the slot goal, and the scheme counterexample has no such slot; the premise P-problem has the slot problem, and the scheme counterexample has no such slot; the premise P-means has the slot means, and the scheme counterexample has no such slot; the premise P-feasible has the slot feasible, and the scheme counterexample has no such slot; the premise P-who has the slot who, and the scheme counterexample has no such slot; the premise P-needs has the slot needs, and the scheme counterexample has no such slot; the premise P-provides has the slot provides, and the scheme counterexample has no such slot; the premise P-result has the slot result, and the scheme counterexample has no such slot; the premise P-observed has the slot observed, and the scheme counterexample has no such slot; the premise P-explanation has the slot explanation, and the scheme counterexample has no such slot; the premise P-rival has the slot rival, and the scheme counterexample has no such slot; the premise P-principle has the slot principle, and the scheme counterexample has no such slot; the premise P-cause has the slot cause, and the scheme counterexample has no such slot; the premise P-effect has the slot effect, and the scheme counterexample has no such slot; the premise P-source has the slot source, and the scheme counterexample has no such slot; the premise P-target has the slot target, and the scheme counterexample has no such slot; the premise P-similarity has the slot similarity, and the scheme counterexample has no such slot; the premise P-past-work has the slot past-work, and the scheme counterexample has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme counterexample has no such slot; the premise P-expert has the slot expert, and the scheme counterexample has no such slot; the premise P-perceived has the slot perceived, and the scheme counterexample has no such slot; the premise P-said has the slot said, and the scheme counterexample has no such slot; the premise P-witness has the slot witness, and the scheme counterexample has no such slot; the premise P-access has the slot access, and the scheme counterexample has no such slot; the premise P-sign has the slot sign, and the scheme counterexample has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0012 ARG-SHAPE warn: The form of the step perception is not correct: the premise P-premise has the slot premise, and the scheme perception has no such slot; the premise P-definition has the slot definition, and the scheme perception has no such slot; the premise P-general has the slot general, and the scheme perception has no such slot; the premise P-instance has the slot instance, and the scheme perception has no such slot; the premise P-limit has the slot limit, and the scheme perception has no such slot; the premise P-goal has the slot goal, and the scheme perception has no such slot; the premise P-problem has the slot problem, and the scheme perception has no such slot; the premise P-means has the slot means, and the scheme perception has no such slot; the premise P-feasible has the slot feasible, and the scheme perception has no such slot; the premise P-who has the slot who, and the scheme perception has no such slot; the premise P-needs has the slot needs, and the scheme perception has no such slot; the premise P-provides has the slot provides, and the scheme perception has no such slot; the premise P-case has the slot case, and the scheme perception has no such slot; the premise P-result has the slot result, and the scheme perception has no such slot; the premise P-observed has the slot observed, and the scheme perception has no such slot; the premise P-explanation has the slot explanation, and the scheme perception has no such slot; the premise P-rival has the slot rival, and the scheme perception has no such slot; the premise P-principle has the slot principle, and the scheme perception has no such slot; the premise P-cause has the slot cause, and the scheme perception has no such slot; the premise P-effect has the slot effect, and the scheme perception has no such slot; the premise P-source has the slot source, and the scheme perception has no such slot; the premise P-target has the slot target, and the scheme perception has no such slot; the premise P-similarity has the slot similarity, and the scheme perception has no such slot; the premise P-past-work has the slot past-work, and the scheme perception has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme perception has no such slot; the premise P-expert has the slot expert, and the scheme perception has no such slot; the premise P-said has the slot said, and the scheme perception has no such slot; the premise P-witness has the slot witness, and the scheme perception has no such slot; the premise P-sign has the slot sign, and the scheme perception has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0013 ARG-SHAPE warn: The form of the step requirement is not correct: the premise P-premise has the slot premise, and the scheme requirement has no such slot; the premise P-definition has the slot definition, and the scheme requirement has no such slot; the premise P-instance has the slot instance, and the scheme requirement has no such slot; the premise P-condition has the slot condition, and the scheme requirement has no such slot; the premise P-goal has the slot goal, and the scheme requirement has no such slot; the premise P-problem has the slot problem, and the scheme requirement has no such slot; the premise P-means has the slot means, and the scheme requirement has no such slot; the premise P-feasible has the slot feasible, and the scheme requirement has no such slot; the premise P-who has the slot who, and the scheme requirement has no such slot; the premise P-case has the slot case, and the scheme requirement has no such slot; the premise P-result has the slot result, and the scheme requirement has no such slot; the premise P-observed has the slot observed, and the scheme requirement has no such slot; the premise P-explanation has the slot explanation, and the scheme requirement has no such slot; the premise P-rival has the slot rival, and the scheme requirement has no such slot; the premise P-principle has the slot principle, and the scheme requirement has no such slot; the premise P-cause has the slot cause, and the scheme requirement has no such slot; the premise P-effect has the slot effect, and the scheme requirement has no such slot; the premise P-source has the slot source, and the scheme requirement has no such slot; the premise P-target has the slot target, and the scheme requirement has no such slot; the premise P-similarity has the slot similarity, and the scheme requirement has no such slot; the premise P-past-work has the slot past-work, and the scheme requirement has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme requirement has no such slot; the premise P-expert has the slot expert, and the scheme requirement has no such slot; the premise P-perceived has the slot perceived, and the scheme requirement has no such slot; the premise P-said has the slot said, and the scheme requirement has no such slot; the premise P-witness has the slot witness, and the scheme requirement has no such slot; the premise P-access has the slot access, and the scheme requirement has no such slot; the premise P-sign has the slot sign, and the scheme requirement has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0014 ARG-SHAPE warn: The form of the step rule is not correct: the premise P-premise has the slot premise, and the scheme rule has no such slot; the premise P-definition has the slot definition, and the scheme rule has no such slot; the premise P-instance has the slot instance, and the scheme rule has no such slot; the premise P-limit has the slot limit, and the scheme rule has no such slot; the premise P-goal has the slot goal, and the scheme rule has no such slot; the premise P-problem has the slot problem, and the scheme rule has no such slot; the premise P-means has the slot means, and the scheme rule has no such slot; the premise P-feasible has the slot feasible, and the scheme rule has no such slot; the premise P-who has the slot who, and the scheme rule has no such slot; the premise P-needs has the slot needs, and the scheme rule has no such slot; the premise P-provides has the slot provides, and the scheme rule has no such slot; the premise P-case has the slot case, and the scheme rule has no such slot; the premise P-result has the slot result, and the scheme rule has no such slot; the premise P-observed has the slot observed, and the scheme rule has no such slot; the premise P-explanation has the slot explanation, and the scheme rule has no such slot; the premise P-rival has the slot rival, and the scheme rule has no such slot; the premise P-principle has the slot principle, and the scheme rule has no such slot; the premise P-cause has the slot cause, and the scheme rule has no such slot; the premise P-effect has the slot effect, and the scheme rule has no such slot; the premise P-source has the slot source, and the scheme rule has no such slot; the premise P-target has the slot target, and the scheme rule has no such slot; the premise P-similarity has the slot similarity, and the scheme rule has no such slot; the premise P-past-work has the slot past-work, and the scheme rule has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme rule has no such slot; the premise P-expert has the slot expert, and the scheme rule has no such slot; the premise P-perceived has the slot perceived, and the scheme rule has no such slot; the premise P-said has the slot said, and the scheme rule has no such slot; the premise P-witness has the slot witness, and the scheme rule has no such slot; the premise P-access has the slot access, and the scheme rule has no such slot; the premise P-sign has the slot sign, and the scheme rule has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0015 ARG-SHAPE warn: The form of the step sign is not correct: the premise P-premise has the slot premise, and the scheme sign has no such slot; the premise P-definition has the slot definition, and the scheme sign has no such slot; the premise P-instance has the slot instance, and the scheme sign has no such slot; the premise P-condition has the slot condition, and the scheme sign has no such slot; the premise P-limit has the slot limit, and the scheme sign has no such slot; the premise P-goal has the slot goal, and the scheme sign has no such slot; the premise P-problem has the slot problem, and the scheme sign has no such slot; the premise P-means has the slot means, and the scheme sign has no such slot; the premise P-feasible has the slot feasible, and the scheme sign has no such slot; the premise P-who has the slot who, and the scheme sign has no such slot; the premise P-needs has the slot needs, and the scheme sign has no such slot; the premise P-provides has the slot provides, and the scheme sign has no such slot; the premise P-case has the slot case, and the scheme sign has no such slot; the premise P-result has the slot result, and the scheme sign has no such slot; the premise P-observed has the slot observed, and the scheme sign has no such slot; the premise P-explanation has the slot explanation, and the scheme sign has no such slot; the premise P-rival has the slot rival, and the scheme sign has no such slot; the premise P-principle has the slot principle, and the scheme sign has no such slot; the premise P-cause has the slot cause, and the scheme sign has no such slot; the premise P-effect has the slot effect, and the scheme sign has no such slot; the premise P-source has the slot source, and the scheme sign has no such slot; the premise P-target has the slot target, and the scheme sign has no such slot; the premise P-similarity has the slot similarity, and the scheme sign has no such slot; the premise P-past-work has the slot past-work, and the scheme sign has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme sign has no such slot; the premise P-expert has the slot expert, and the scheme sign has no such slot; the premise P-perceived has the slot perceived, and the scheme sign has no such slot; the premise P-said has the slot said, and the scheme sign has no such slot; the premise P-witness has the slot witness, and the scheme sign has no such slot; the premise P-access has the slot access, and the scheme sign has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0016 ARG-SHAPE warn: The form of the step testimony is not correct: the premise P-premise has the slot premise, and the scheme testimony has no such slot; the premise P-definition has the slot definition, and the scheme testimony has no such slot; the premise P-general has the slot general, and the scheme testimony has no such slot; the premise P-instance has the slot instance, and the scheme testimony has no such slot; the premise P-condition has the slot condition, and the scheme testimony has no such slot; the premise P-limit has the slot limit, and the scheme testimony has no such slot; the premise P-goal has the slot goal, and the scheme testimony has no such slot; the premise P-problem has the slot problem, and the scheme testimony has no such slot; the premise P-means has the slot means, and the scheme testimony has no such slot; the premise P-feasible has the slot feasible, and the scheme testimony has no such slot; the premise P-who has the slot who, and the scheme testimony has no such slot; the premise P-needs has the slot needs, and the scheme testimony has no such slot; the premise P-provides has the slot provides, and the scheme testimony has no such slot; the premise P-case has the slot case, and the scheme testimony has no such slot; the premise P-result has the slot result, and the scheme testimony has no such slot; the premise P-observed has the slot observed, and the scheme testimony has no such slot; the premise P-explanation has the slot explanation, and the scheme testimony has no such slot; the premise P-rival has the slot rival, and the scheme testimony has no such slot; the premise P-principle has the slot principle, and the scheme testimony has no such slot; the premise P-cause has the slot cause, and the scheme testimony has no such slot; the premise P-effect has the slot effect, and the scheme testimony has no such slot; the premise P-source has the slot source, and the scheme testimony has no such slot; the premise P-target has the slot target, and the scheme testimony has no such slot; the premise P-similarity has the slot similarity, and the scheme testimony has no such slot; the premise P-past-work has the slot past-work, and the scheme testimony has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme testimony has no such slot; the premise P-expert has the slot expert, and the scheme testimony has no such slot; the premise P-perceived has the slot perceived, and the scheme testimony has no such slot; the premise P-sign has the slot sign, and the scheme testimony has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 8. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 17 findings.\nF-0001 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step analogy is not correct: the premise P-premise has the slot premise, and the scheme analogy has no such slot; the premise P-definition has the slot definition, and the scheme analogy has no such slot; the premise P-general has the slot general, and the scheme analogy has no such slot; the premise P-instance has the slot instance, and the scheme analogy has no such slot; the premise P-condition has the slot condition, and the scheme analogy has no such slot; the premise P-limit has the slot limit, and the scheme analogy has no such slot; the premise P-goal has the slot goal, and the scheme analogy has no such slot; the premise P-problem has the slot problem, and the scheme analogy has no such slot; the premise P-means has the slot means, and the scheme analogy has no such slot; the premise P-feasible has the slot feasible, and the scheme analogy has no such slot; the premise P-who has the slot who, and the scheme analogy has no such slot; the premise P-needs has the slot needs, and the scheme analogy has no such slot; the premise P-provides has the slot provides, and the scheme analogy has no such slot; the premise P-case has the slot case, and the scheme analogy has no such slot; the premise P-result has the slot result, and the scheme analogy has no such slot; the premise P-observed has the slot observed, and the scheme analogy has no such slot; the premise P-explanation has the slot explanation, and the scheme analogy has no such slot; the premise P-rival has the slot rival, and the scheme analogy has no such slot; the premise P-principle has the slot principle, and the scheme analogy has no such slot; the premise P-cause has the slot cause, and the scheme analogy has no such slot; the premise P-effect has the slot effect, and the scheme analogy has no such slot; the premise P-past-work has the slot past-work, and the scheme analogy has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme analogy has no such slot; the premise P-expert has the slot expert, and the scheme analogy has no such slot; the premise P-perceived has the slot perceived, and the scheme analogy has no such slot; the premise P-said has the slot said, and the scheme analogy has no such slot; the premise P-witness has the slot witness, and the scheme analogy has no such slot; the premise P-access has the slot access, and the scheme analogy has no such slot; the premise P-sign has the slot sign, and the scheme analogy has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0002 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step cause is not correct: the premise P-premise has the slot premise, and the scheme cause has no such slot; the premise P-definition has the slot definition, and the scheme cause has no such slot; the premise P-instance has the slot instance, and the scheme cause has no such slot; the premise P-goal has the slot goal, and the scheme cause has no such slot; the premise P-problem has the slot problem, and the scheme cause has no such slot; the premise P-means has the slot means, and the scheme cause has no such slot; the premise P-feasible has the slot feasible, and the scheme cause has no such slot; the premise P-who has the slot who, and the scheme cause has no such slot; the premise P-needs has the slot needs, and the scheme cause has no such slot; the premise P-provides has the slot provides, and the scheme cause has no such slot; the premise P-case has the slot case, and the scheme cause has no such slot; the premise P-result has the slot result, and the scheme cause has no such slot; the premise P-observed has the slot observed, and the scheme cause has no such slot; the premise P-explanation has the slot explanation, and the scheme cause has no such slot; the premise P-rival has the slot rival, and the scheme cause has no such slot; the premise P-principle has the slot principle, and the scheme cause has no such slot; the premise P-source has the slot source, and the scheme cause has no such slot; the premise P-target has the slot target, and the scheme cause has no such slot; the premise P-similarity has the slot similarity, and the scheme cause has no such slot; the premise P-past-work has the slot past-work, and the scheme cause has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme cause has no such slot; the premise P-expert has the slot expert, and the scheme cause has no such slot; the premise P-perceived has the slot perceived, and the scheme cause has no such slot; the premise P-said has the slot said, and the scheme cause has no such slot; the premise P-witness has the slot witness, and the scheme cause has no such slot; the premise P-access has the slot access, and the scheme cause has no such slot; the premise P-sign has the slot sign, and the scheme cause has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0003 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step counterexample is not correct: the premise P-premise has the slot premise, and the scheme counterexample has no such slot; the premise P-definition has the slot definition, and the scheme counterexample has no such slot; the premise P-instance has the slot instance, and the scheme counterexample has no such slot; the premise P-condition has the slot condition, and the scheme counterexample has no such slot; the premise P-limit has the slot limit, and the scheme counterexample has no such slot; the premise P-goal has the slot goal, and the scheme counterexample has no such slot; the premise P-problem has the slot problem, and the scheme counterexample has no such slot; the premise P-means has the slot means, and the scheme counterexample has no such slot; the premise P-feasible has the slot feasible, and the scheme counterexample has no such slot; the premise P-who has the slot who, and the scheme counterexample has no such slot; the premise P-needs has the slot needs, and the scheme counterexample has no such slot; the premise P-provides has the slot provides, and the scheme counterexample has no such slot; the premise P-result has the slot result, and the scheme counterexample has no such slot; the premise P-observed has the slot observed, and the scheme counterexample has no such slot; the premise P-explanation has the slot explanation, and the scheme counterexample has no such slot; the premise P-rival has the slot rival, and the scheme counterexample has no such slot; the premise P-principle has the slot principle, and the scheme counterexample has no such slot; the premise P-cause has the slot cause, and the scheme counterexample has no such slot; the premise P-effect has the slot effect, and the scheme counterexample has no such slot; the premise P-source has the slot source, and the scheme counterexample has no such slot; the premise P-target has the slot target, and the scheme counterexample has no such slot; the premise P-similarity has the slot similarity, and the scheme counterexample has no such slot; the premise P-past-work has the slot past-work, and the scheme counterexample has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme counterexample has no such slot; the premise P-expert has the slot expert, and the scheme counterexample has no such slot; the premise P-perceived has the slot perceived, and the scheme counterexample has no such slot; the premise P-said has the slot said, and the scheme counterexample has no such slot; the premise P-witness has the slot witness, and the scheme counterexample has no such slot; the premise P-access has the slot access, and the scheme counterexample has no such slot; the premise P-sign has the slot sign, and the scheme counterexample has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0004 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step perception is not correct: the premise P-premise has the slot premise, and the scheme perception has no such slot; the premise P-definition has the slot definition, and the scheme perception has no such slot; the premise P-general has the slot general, and the scheme perception has no such slot; the premise P-instance has the slot instance, and the scheme perception has no such slot; the premise P-limit has the slot limit, and the scheme perception has no such slot; the premise P-goal has the slot goal, and the scheme perception has no such slot; the premise P-problem has the slot problem, and the scheme perception has no such slot; the premise P-means has the slot means, and the scheme perception has no such slot; the premise P-feasible has the slot feasible, and the scheme perception has no such slot; the premise P-who has the slot who, and the scheme perception has no such slot; the premise P-needs has the slot needs, and the scheme perception has no such slot; the premise P-provides has the slot provides, and the scheme perception has no such slot; the premise P-case has the slot case, and the scheme perception has no such slot; the premise P-result has the slot result, and the scheme perception has no such slot; the premise P-observed has the slot observed, and the scheme perception has no such slot; the premise P-explanation has the slot explanation, and the scheme perception has no such slot; the premise P-rival has the slot rival, and the scheme perception has no such slot; the premise P-principle has the slot principle, and the scheme perception has no such slot; the premise P-cause has the slot cause, and the scheme perception has no such slot; the premise P-effect has the slot effect, and the scheme perception has no such slot; the premise P-source has the slot source, and the scheme perception has no such slot; the premise P-target has the slot target, and the scheme perception has no such slot; the premise P-similarity has the slot similarity, and the scheme perception has no such slot; the premise P-past-work has the slot past-work, and the scheme perception has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme perception has no such slot; the premise P-expert has the slot expert, and the scheme perception has no such slot; the premise P-said has the slot said, and the scheme perception has no such slot; the premise P-witness has the slot witness, and the scheme perception has no such slot; the premise P-sign has the slot sign, and the scheme perception has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0005 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step requirement is not correct: the premise P-premise has the slot premise, and the scheme requirement has no such slot; the premise P-definition has the slot definition, and the scheme requirement has no such slot; the premise P-instance has the slot instance, and the scheme requirement has no such slot; the premise P-condition has the slot condition, and the scheme requirement has no such slot; the premise P-goal has the slot goal, and the scheme requirement has no such slot; the premise P-problem has the slot problem, and the scheme requirement has no such slot; the premise P-means has the slot means, and the scheme requirement has no such slot; the premise P-feasible has the slot feasible, and the scheme requirement has no such slot; the premise P-who has the slot who, and the scheme requirement has no such slot; the premise P-case has the slot case, and the scheme requirement has no such slot; the premise P-result has the slot result, and the scheme requirement has no such slot; the premise P-observed has the slot observed, and the scheme requirement has no such slot; the premise P-explanation has the slot explanation, and the scheme requirement has no such slot; the premise P-rival has the slot rival, and the scheme requirement has no such slot; the premise P-principle has the slot principle, and the scheme requirement has no such slot; the premise P-cause has the slot cause, and the scheme requirement has no such slot; the premise P-effect has the slot effect, and the scheme requirement has no such slot; the premise P-source has the slot source, and the scheme requirement has no such slot; the premise P-target has the slot target, and the scheme requirement has no such slot; the premise P-similarity has the slot similarity, and the scheme requirement has no such slot; the premise P-past-work has the slot past-work, and the scheme requirement has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme requirement has no such slot; the premise P-expert has the slot expert, and the scheme requirement has no such slot; the premise P-perceived has the slot perceived, and the scheme requirement has no such slot; the premise P-said has the slot said, and the scheme requirement has no such slot; the premise P-witness has the slot witness, and the scheme requirement has no such slot; the premise P-access has the slot access, and the scheme requirement has no such slot; the premise P-sign has the slot sign, and the scheme requirement has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0006 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step rule is not correct: the premise P-premise has the slot premise, and the scheme rule has no such slot; the premise P-definition has the slot definition, and the scheme rule has no such slot; the premise P-instance has the slot instance, and the scheme rule has no such slot; the premise P-limit has the slot limit, and the scheme rule has no such slot; the premise P-goal has the slot goal, and the scheme rule has no such slot; the premise P-problem has the slot problem, and the scheme rule has no such slot; the premise P-means has the slot means, and the scheme rule has no such slot; the premise P-feasible has the slot feasible, and the scheme rule has no such slot; the premise P-who has the slot who, and the scheme rule has no such slot; the premise P-needs has the slot needs, and the scheme rule has no such slot; the premise P-provides has the slot provides, and the scheme rule has no such slot; the premise P-case has the slot case, and the scheme rule has no such slot; the premise P-result has the slot result, and the scheme rule has no such slot; the premise P-observed has the slot observed, and the scheme rule has no such slot; the premise P-explanation has the slot explanation, and the scheme rule has no such slot; the premise P-rival has the slot rival, and the scheme rule has no such slot; the premise P-principle has the slot principle, and the scheme rule has no such slot; the premise P-cause has the slot cause, and the scheme rule has no such slot; the premise P-effect has the slot effect, and the scheme rule has no such slot; the premise P-source has the slot source, and the scheme rule has no such slot; the premise P-target has the slot target, and the scheme rule has no such slot; the premise P-similarity has the slot similarity, and the scheme rule has no such slot; the premise P-past-work has the slot past-work, and the scheme rule has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme rule has no such slot; the premise P-expert has the slot expert, and the scheme rule has no such slot; the premise P-perceived has the slot perceived, and the scheme rule has no such slot; the premise P-said has the slot said, and the scheme rule has no such slot; the premise P-witness has the slot witness, and the scheme rule has no such slot; the premise P-access has the slot access, and the scheme rule has no such slot; the premise P-sign has the slot sign, and the scheme rule has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0007 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step sign is not correct: the premise P-premise has the slot premise, and the scheme sign has no such slot; the premise P-definition has the slot definition, and the scheme sign has no such slot; the premise P-instance has the slot instance, and the scheme sign has no such slot; the premise P-condition has the slot condition, and the scheme sign has no such slot; the premise P-limit has the slot limit, and the scheme sign has no such slot; the premise P-goal has the slot goal, and the scheme sign has no such slot; the premise P-problem has the slot problem, and the scheme sign has no such slot; the premise P-means has the slot means, and the scheme sign has no such slot; the premise P-feasible has the slot feasible, and the scheme sign has no such slot; the premise P-who has the slot who, and the scheme sign has no such slot; the premise P-needs has the slot needs, and the scheme sign has no such slot; the premise P-provides has the slot provides, and the scheme sign has no such slot; the premise P-case has the slot case, and the scheme sign has no such slot; the premise P-result has the slot result, and the scheme sign has no such slot; the premise P-observed has the slot observed, and the scheme sign has no such slot; the premise P-explanation has the slot explanation, and the scheme sign has no such slot; the premise P-rival has the slot rival, and the scheme sign has no such slot; the premise P-principle has the slot principle, and the scheme sign has no such slot; the premise P-cause has the slot cause, and the scheme sign has no such slot; the premise P-effect has the slot effect, and the scheme sign has no such slot; the premise P-source has the slot source, and the scheme sign has no such slot; the premise P-target has the slot target, and the scheme sign has no such slot; the premise P-similarity has the slot similarity, and the scheme sign has no such slot; the premise P-past-work has the slot past-work, and the scheme sign has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme sign has no such slot; the premise P-expert has the slot expert, and the scheme sign has no such slot; the premise P-perceived has the slot perceived, and the scheme sign has no such slot; the premise P-said has the slot said, and the scheme sign has no such slot; the premise P-witness has the slot witness, and the scheme sign has no such slot; the premise P-access has the slot access, and the scheme sign has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0008 ARG-SHAPE warn p01 [0, 3) \"Names are rigid\": The form of the step testimony is not correct: the premise P-premise has the slot premise, and the scheme testimony has no such slot; the premise P-definition has the slot definition, and the scheme testimony has no such slot; the premise P-general has the slot general, and the scheme testimony has no such slot; the premise P-instance has the slot instance, and the scheme testimony has no such slot; the premise P-condition has the slot condition, and the scheme testimony has no such slot; the premise P-limit has the slot limit, and the scheme testimony has no such slot; the premise P-goal has the slot goal, and the scheme testimony has no such slot; the premise P-problem has the slot problem, and the scheme testimony has no such slot; the premise P-means has the slot means, and the scheme testimony has no such slot; the premise P-feasible has the slot feasible, and the scheme testimony has no such slot; the premise P-who has the slot who, and the scheme testimony has no such slot; the premise P-needs has the slot needs, and the scheme testimony has no such slot; the premise P-provides has the slot provides, and the scheme testimony has no such slot; the premise P-case has the slot case, and the scheme testimony has no such slot; the premise P-result has the slot result, and the scheme testimony has no such slot; the premise P-observed has the slot observed, and the scheme testimony has no such slot; the premise P-explanation has the slot explanation, and the scheme testimony has no such slot; the premise P-rival has the slot rival, and the scheme testimony has no such slot; the premise P-principle has the slot principle, and the scheme testimony has no such slot; the premise P-cause has the slot cause, and the scheme testimony has no such slot; the premise P-effect has the slot effect, and the scheme testimony has no such slot; the premise P-source has the slot source, and the scheme testimony has no such slot; the premise P-target has the slot target, and the scheme testimony has no such slot; the premise P-similarity has the slot similarity, and the scheme testimony has no such slot; the premise P-past-work has the slot past-work, and the scheme testimony has no such slot; the premise P-self-assessment has the slot self-assessment, and the scheme testimony has no such slot; the premise P-expert has the slot expert, and the scheme testimony has no such slot; the premise P-perceived has the slot perceived, and the scheme testimony has no such slot; the premise P-sign has the slot sign, and the scheme testimony has no such slot; the step has 32 premises, and a step has 6 at most. Readers: b1.\nF-0009 ARG-THESIS-OUT error p01 [0, 3) \"Names are rigid\": The thesis Y \"Names are rigid.\" is not established: it rests on P-premise \"A premise for the slot premise.\", and the author does not assert P-premise. Readers: b1.\nF-0010 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step analogy from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0011 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step cause from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0012 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step counterexample from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0013 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step perception from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0014 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step requirement from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0015 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step rule from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0016 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step sign from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nF-0017 READ-INFER-UNMARKED note p01 [0, 3) \"Names are rigid\": The text does not signal the step testimony from P-premise \"A premise for the slot premise.\", P-definition \"A premise for the slot definition.\", P-general \"A premise for the slot general.\", P-instance \"A premise for the slot instance.\", P-condition \"A premise for the slot condition.\", P-limit \"A premise for the slot limit.\", P-goal \"A premise for the slot goal.\", P-problem \"A premise for the slot problem.\", P-means \"A premise for the slot means.\", P-feasible \"A premise for the slot feasible.\", P-who \"A premise for the slot who.\", P-needs \"A premise for the slot needs.\", P-provides \"A premise for the slot provides.\", P-case \"A premise for the slot case.\", P-result \"A premise for the slot result.\", P-observed \"A premise for the slot observed.\", P-explanation \"A premise for the slot explanation.\", P-rival \"A premise for the slot rival.\", P-principle \"A premise for the slot principle.\", P-cause \"A premise for the slot cause.\", P-effect \"A premise for the slot effect.\", P-source \"A premise for the slot source.\", P-target \"A premise for the slot target.\", P-similarity \"A premise for the slot similarity.\", P-past-work \"A premise for the slot past-work.\", P-self-assessment \"A premise for the slot self-assessment.\", P-expert \"A premise for the slot expert.\", P-perceived \"A premise for the slot perceived.\", P-said \"A premise for the slot said.\", P-witness \"A premise for the slot witness.\", P-access \"A premise for the slot access.\", P-sign \"A premise for the slot sign.\" to Y \"Names are rigid.\": the step has no marker. Readers: b1.\nRepairs:\n- READ-INFER-UNMARKED: Signal the inference with a connective, such as \"so\" or \"because\".\n- ARG-SHAPE: Give each premise of the step the slot that it fills in the scheme of the step. Give a step with more than six premises as two steps or more.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
 }

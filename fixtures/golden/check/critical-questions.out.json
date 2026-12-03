@@ -30,7 +30,9 @@
     "ARG-SLOT-OPEN",
     "ARG-CQ",
     "ARG-THIN",
-    "ARG-BARE"
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
   ],
   "scope": [
     "p01",
@@ -136,6 +138,33 @@
       "id": "F-0003"
     },
     {
+      "key": "1cb161c82a35ce29",
+      "check": "ARG-THESIS-OUT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "With the critical questions that the reader raises, the thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "questioned"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
       "key": "4050272c31b0ed2c",
       "check": "ARG-BARE",
       "severity": "note",
@@ -159,10 +188,10 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0005"
     }
   ],
-  "findings_total": 4,
+  "findings_total": 5,
   "append": [
     {
       "key": "1c3103b29ec1e7e7",
@@ -245,6 +274,33 @@
       "id": "F-0003"
     },
     {
+      "key": "1cb161c82a35ce29",
+      "check": "ARG-THESIS-OUT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "With the critical questions that the reader raises, the thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "questioned"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
       "key": "4050272c31b0ed2c",
       "check": "ARG-BARE",
       "severity": "note",
@@ -268,8 +324,8 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0005"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: each step is in. With the critical questions that the reader raises: o1 out, s1 out; each other step is in.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE.\nFound: 4 findings.\nF-0001 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 ARG-CQ warn p01 [13, 16) \"names are rigid\": The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim? Readers: b1.\nF-0003 ARG-CQ warn p01 [13, 16) \"names are rigid\": The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Do other experts agree? Readers: b1.\nF-0004 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nRepairs:\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports.\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: each step is in. With the critical questions that the reader raises: o1 out, s1 out; each other step is in.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 5 findings.\nF-0001 ARG-BARE note p01 [13, 16) \"names are rigid\": The step s1 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0002 ARG-CQ warn p01 [13, 16) \"names are rigid\": The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim? Readers: b1.\nF-0003 ARG-CQ warn p01 [13, 16) \"names are rigid\": The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Do other experts agree? Readers: b1.\nF-0004 ARG-THESIS-OUT warn p01 [13, 16) \"names are rigid\": With the critical questions that the reader raises, the thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out. Readers: b1.\nF-0005 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nRepairs:\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports.\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
 }
