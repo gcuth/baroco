@@ -1,0 +1,275 @@
+{
+  "rule": "STY-T08",
+  "cases": [
+    {
+      "name": "a label with a part of a compound",
+      "text": "The complexity trap grows.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 3 det",
+            "complexity complexity NOUN 3 compound",
+            "trap trap NOUN 4 nsubj",
+            "grows grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "The complexity trap"
+        }
+      ]
+    },
+    {
+      "name": "a label with a nominal modifier",
+      "text": "We face the paradox of choice.",
+      "syntax": {
+        "p01": [
+          [
+            "We we PRON 2 nsubj",
+            "face face VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 4 det",
+            "paradox paradox NOUN 2 obj",
+            "of of ADP 6 case",
+            "choice choice NOUN 4 nmod",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            2,
+            6
+          ],
+          "quote": "the paradox of choice"
+        }
+      ]
+    },
+    {
+      "name": "a label with an adjective",
+      "text": "A digital divide grows.",
+      "syntax": {
+        "p01": [
+          [
+            "A a DET 3 det",
+            "digital digital ADJ 3 amod",
+            "divide divide NOUN 4 nsubj",
+            "grows grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "A digital divide"
+        }
+      ]
+    },
+    {
+      "name": "a label that recurs with no definition",
+      "text": "The complexity trap grows. These complexity traps grow.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 3 det",
+            "complexity complexity NOUN 3 compound",
+            "trap trap NOUN 4 nsubj",
+            "grows grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "These this DET 3 det",
+            "complexity complexity NOUN 3 compound",
+            "traps trap NOUN 4 nsubj",
+            "grow grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "The complexity trap",
+          "severity": "error"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            8
+          ],
+          "quote": "These complexity traps",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a label that recurs with a definition",
+      "text": "The complexity trap grows. These complexity traps grow.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 3 det",
+            "complexity complexity NOUN 3 compound",
+            "trap trap NOUN 4 nsubj",
+            "grows grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ],
+          [
+            "These this DET 3 det",
+            "complexity complexity NOUN 3 compound",
+            "traps trap NOUN 4 nsubj",
+            "grow grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "define",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "The complexity trap",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            5,
+            8
+          ],
+          "quote": "These complexity traps",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a noun of the class alone",
+      "text": "It is a trap.",
+      "syntax": {
+        "p01": [
+          [
+            "It it PRON 4 nsubj",
+            "is be AUX 4 cop Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "a a DET 4 det",
+            "trap trap NOUN 0 root",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a verb with the form of such a noun",
+      "text": "They divide the large group.",
+      "syntax": {
+        "p01": [
+          [
+            "They they PRON 2 nsubj",
+            "divide divide VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            "the the DET 5 det",
+            "large large ADJ 5 amod",
+            "group group NOUN 2 obj",
+            ". . PUNCT 2 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a head that is a declared term",
+      "text": "The quantum vacuum grows.",
+      "syntax": {
+        "p01": [
+          [
+            "The the DET 3 det",
+            "quantum quantum NOUN 3 compound",
+            "vacuum vacuum NOUN 4 nsubj",
+            "grows grow VERB 0 root Mood=Ind|Tense=Pres|VerbForm=Fin",
+            ". . PUNCT 4 punct"
+          ]
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a label and no annotation",
+      "text": "The complexity trap grows.",
+      "hits": []
+    }
+  ],
+  "register": {
+    "vacuum": "technical"
+  }
+}

@@ -27,8 +27,9 @@ def lexicon : Lexicon :=
                 ("person", ["we", "she", "who", "author"]),
                 ("copula-verb", ["mark", "represent"]),
                 ("copula-substitute", [.phrase ["serves", "as"]]),
-                ("plain-ly", ["only", "early"]), ("animate", ["assume", "believe"])]
-    register := [("supervenience", .technical), ("base", .plain)] }
+                ("plain-ly", ["only", "early"]), ("animate", ["assume", "believe"]),
+                ("problem-noun", ["paradox", "trap", "divide", "vacuum"])]
+    register := [("supervenience", .technical), ("base", .plain), ("vacuum", .technical)] }
 
 /-- The document of one paragraph for each list of sentences. A sentence is a list of rows,
 and a row has the form, the lemma, the part of speech, the id of the head and the relation
@@ -367,6 +368,74 @@ def actor (kind : Read.ChainKind) (answers : List (Oblig.Key × Read.Answer) := 
     fun finding => (finding.check, finding.readers)) = [("STY-S12", ["b1", "s1"])]
 #guard Style.findings [Pack.styS12] (doc [assuming]) = []
 #guard Pack.styS12.needs = [.words, .syntax, .reading] && Pack.styP02.reads .reading
+
+/-! ## A label that the text coins -/
+
+/-- A sentence with the label `the complexity trap`, and a sentence with the same label in
+the plural. -/
+def trapped : List (List String) :=
+  [["The the DET 3 det", "complexity complexity NOUN 3 compound", "trap trap NOUN 4 nsubj",
+    "grows grow VERB 0 root", ". . PUNCT 4 punct"],
+   ["These this DET 3 det", "complexity complexity NOUN 3 compound", "traps trap NOUN 4 nsubj",
+    "grow grow VERB 0 root", ". . PUNCT 4 punct"]]
+
+/-- A reading of the reader `b1` with a unit of a force at some words of the first
+paragraph. -/
+def defining (force : Read.Force) (start stop : Nat) : Read.Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    units := [{ id := "u1", place := ⟨⟨1⟩, ⟨start, stop⟩⟩, force, holder := .author
+                ctx := .root }] }
+
+/-- The words and the reason of each hit of the rule of the labels. -/
+def labels (view : Doc) : List (Nat × Nat × Option Style.Severity × String) :=
+  (coinedLabels view).map fun hit => (hit.span.start, hit.span.stop, hit.severity, hit.why)
+
+-- A noun of the class with a word that says what the label is about: a part of a compound,
+-- an adjective, or a nominal modifier. The hit is the noun phrase.
+#guard labels (doc [trapped.take 1]) = [(0, 3, none, "the label \"complexity trap\"")]
+#guard labels (doc [[["We we PRON 2 nsubj", "face face VERB 0 root", "the the DET 4 det",
+    "paradox paradox NOUN 2 obj", "of of ADP 6 case", "choice choice NOUN 4 nmod",
+    ". . PUNCT 2 punct"]]]) = [(2, 6, none, "the label \"paradox of choice\"")]
+#guard labels (doc [[["A a DET 3 det", "digital digital ADJ 3 amod", "divide divide NOUN 4 nsubj",
+    "grows grow VERB 0 root", ". . PUNCT 4 punct"]]]) =
+  [(0, 3, none, "the label \"digital divide\"")]
+-- A noun of the class alone is no label, and a verb with the form of such a noun is none.
+#guard coinedLabels (doc [[["It it PRON 4 nsubj", "is be AUX 4 cop", "a a DET 4 det",
+    "trap trap NOUN 0 root", ". . PUNCT 4 punct"]]]) = []
+#guard coinedLabels (doc [[["They they PRON 2 nsubj", "divide divide VERB 0 root",
+    "the the DET 5 det", "large large ADJ 5 amod", "group group NOUN 2 obj",
+    ". . PUNCT 2 punct"]]]) = []
+-- A head that is a declared term is no label, and a paragraph with no parse has no hit.
+#guard coinedLabels (doc [[["The the DET 3 det", "quantum quantum NOUN 3 compound",
+    "vacuum vacuum NOUN 4 nsubj", "grows grow VERB 0 root", ". . PUNCT 4 punct"]]]) = []
+#guard coinedLabels (doc [bare "The complexity trap grows ."]) = []
+-- The name of a label has the lemmas of its words with no determiner: the plural is the
+-- same label. Without a reading, each of the two is a hit with the reaction of the rule.
+#guard labels (doc [trapped]) =
+  [(0, 3, none, "the label \"complexity trap\""), (5, 8, none, "the label \"complexity trap\"")]
+-- In the view of a reader, a label that recurs is a ban if no unit defines it.
+#guard labels ((doc [trapped]).readBy (defining .assert 0 5)) =
+  [(0, 3, some .ban, "the label \"complexity trap\" recurs, and no unit defines it"),
+   (5, 8, some .ban, "the label \"complexity trap\" recurs, and no unit defines it")]
+-- A unit that defines or stipulates, with the head of one of the labels, defines the label.
+#guard labels ((doc [trapped]).readBy (defining .define 0 5)) = labels (doc [trapped])
+#guard labels ((doc [trapped]).readBy (defining .stipulate 5 10)) = labels (doc [trapped])
+-- A unit that defines at other words defines another thing.
+#guard (labels ((doc [trapped]).readBy (defining .define 3 5))).map (·.2.2.1) =
+  [some .ban, some .ban]
+-- A label that is one time in the text has the reaction of the rule for each reader, and so
+-- has a label in a second paragraph with no parse.
+#guard labels ((doc [trapped.take 1]).readBy (defining .assert 0 5)) = labels (doc [trapped.take 1])
+#guard labels ((doc [trapped.take 1, bare "The complexity trap grows ."]).readBy
+    (defining .assert 0 5)) = labels (doc [trapped.take 1])
+-- A finding of the ban rests on the reading and on the annotation, and the warning of the
+-- words is no finding while each reader has the ban.
+#guard ((Style.findings [Pack.styT08] (doc [trapped]) [defining .assert 0 5]).map
+    fun finding => (finding.severity, finding.readers)) =
+  [(.error, ["b1", "s1"]), (.error, ["b1", "s1"])]
+#guard ((Style.findings [Pack.styT08] (doc [trapped]) [defining .define 0 5]).map
+    fun finding => (finding.severity, finding.readers)) = [(.warn, ["s1"]), (.warn, ["s1"])]
+#guard Pack.styT08.needs = [.words, .syntax] && Pack.styT08.reads .reading
 
 /-! ## A subject that starts late -/
 

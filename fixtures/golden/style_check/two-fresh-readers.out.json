@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 4 findings from 36 rules.\nF-0001 STY-T05 warn p02 [0, 2) \"Of course\": Asserted obviousness (class obvious).\nF-0002 STY-T05 error p02 [0, 2) \"Of course\": Asserted obviousness (class obvious, and nothing in the text supports the claim). Readers: a1. Flags: not-independent.\nF-0003 STY-S03 error p02 [21, 25) \"Is that so?\": Question answered at once (a rhetorical question). Readers: b1. Flags: corroborated.\nF-0004 STY-S03 error p02 [21, 25) \"Is that so?\": Question answered at once (a rhetorical question). Readers: b2. Flags: corroborated.\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-E01, STY-E04.",
+  "text": "Style: 4 findings from 36 rules.\nF-0001 STY-T05 warn p02 [0, 2) \"Of course\": Asserted obviousness (class obvious).\nF-0002 STY-T05 error p02 [0, 2) \"Of course\": Asserted obviousness (class obvious, and nothing in the text supports the claim). Readers: a1. Flags: not-independent.\nF-0003 STY-S03 error p02 [21, 25) \"Is that so?\": Question answered at once (a rhetorical question). Readers: b1. Flags: corroborated.\nF-0004 STY-S03 error p02 [21, 25) \"Is that so?\": Question answered at once (a rhetorical question). Readers: b2. Flags: corroborated.\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-E01, STY-E04.",
   "findings": [
     {
       "key": "34aa860199fd48b4",
@@ -464,6 +464,14 @@
       "pack": "tropes",
       "title": "Vague attribution",
       "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T08",
+      "pack": "tropes",
+      "title": "Coined label",
+      "severity": "warn",
       "status": "not-run",
       "needs": "syntax"
     },

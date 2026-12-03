@@ -198,6 +198,15 @@ def styT07 : Rule :=
       vagueAttributions
     with needs := [.words, .syntax, .markdown] }
 
+/-- `STY-T08`: coined label. The rule needs a syntax annotation: it finds a noun phrase with
+a head of the class `problem-noun` and a word that says what the label is about. A reading
+makes the hit a ban where the label recurs and no unit of the reader defines it. -/
+def styT08 : Rule :=
+  { warned "STY-T08" "Coined label"
+      "Say in plain words what the label names, or define the label at its first use."
+      coinedLabels
+    with needs := [.words, .syntax], refines := [.reading], built := [.reading] }
+
 /-- `STY-T09`: hype and filler. -/
 def styT09 : Rule :=
   banned "STY-T09" "Hype or filler" "Remove the words, or give the fact that they stand for."
@@ -228,7 +237,7 @@ def tropes : Pack :=
   { name := "tropes"
     rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS01,
               styS02, styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03,
-              styT01, styT02, styT03, styT04, styT05, styT06, styT07, styT09, styT10, styC01,
-              styC02, styC07] }
+              styT01, styT02, styT03, styT04, styT05, styT06, styT07, styT08, styT09, styT10,
+              styC01, styC02, styC07] }
 
 end Baroco.Style.Pack

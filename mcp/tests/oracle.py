@@ -1426,6 +1426,78 @@ def inanimate_actors(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+LABEL_RELATIONS = ("amod", "compound", "nmod")
+"""The relations of a dependent of a noun that says what a label is about."""
+
+
+def labels_of(record: Json, lexicon: Json) -> list[tuple[int, tuple[int, int], str]]:
+    """Return the labels of a paragraph with a syntax annotation in force.
+
+    A label is a noun phrase whose head is a noun of the class `problem-noun`
+    with a dependent that says what the label is about. A head that is a
+    declared term is no label. Each label has the number of its head, the
+    words of its noun phrase, and its name: the lemmas of the words of the
+    phrase with no determiner.
+    """
+    registers = registers_of(lexicon)
+    rows: Sequence[syntax.Word] = record.get("rows", [])
+    found: list[tuple[int, tuple[int, int], str]] = []
+    for head in rows:
+        is_term = "technical" in {registers.get(key(head.form)), registers.get(key(head.lemma))}
+        about = [
+            child
+            for child in syntax.children(rows, head.word)
+            if syntax.base(child.relation) in LABEL_RELATIONS
+        ]
+        if head.upos not in {"NOUN", "PROPN"} or is_term or not about:
+            continue
+        if not in_class(lexicon, "problem-noun", head):
+            continue
+        phrase = syntax.noun_phrase(rows, head)
+        name = " ".join(key(word.lemma) for word in phrase if syntax.base(word.relation) != "det")
+        found.append((head.word, syntax.span_of(phrase), name))
+    return found
+
+
+def coined_labels(*, undefined: bool) -> Detector:
+    """Return a detector of the labels that a text coins.
+
+    In the view of a reader, a label is undefined if it recurs and no unit
+    defines it: it is two times or more in the paragraphs with an annotation,
+    and no unit of the reader with the force `define` or `stipulate` has the
+    head of one of them. The detector for `undefined` gives these labels, with
+    a reason of their own, and the other detector gives each other label.
+    """
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        found = [
+            (number, record["para"], *label)
+            for number, record in enumerate(records)
+            for label in labels_of(record, lexicon)
+        ]
+        units: list[Json] | None = records[0].get("units") if records else None
+        defining = [unit for unit in units or [] if unit["force"] in {"define", "stipulate"}]
+        hits: list[Hit] = []
+        for number, _, _, span, name in found:
+            same = [(para, head) for _, para, head, _, other in found if other == name]
+            defined = any(
+                unit["para"] == para and unit["span"][0] <= head < unit["span"][1]
+                for unit in defining
+                for para, head in same
+            )
+            banned = units is not None and len(same) > 1 and not defined
+            if banned == undefined:
+                why = (
+                    f'the label "{name}" recurs, and no unit defines it'
+                    if banned
+                    else f'the label "{name}"'
+                )
+                hits.append((number, *span, why))
+        return hits
+
+    return find
+
+
 def late_subjects(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of a sentence where 12 words or more come before the subject of its root.
 
@@ -2408,8 +2480,8 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
     """Return the records of a version as the reader of a reading reads the version.
 
     Each record gets, in the field `answers`, the answers of the reading
-    `source` to the obligations of its paragraph, and in the field `chains`
-    the chains of the reading.
+    `source` to the obligations of its paragraph, in the field `chains` the
+    chains of the reading, and in the field `units` its units.
     """
     return [
         record
@@ -2420,6 +2492,7 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
                 if reading.key_parts(name)[0] == record["para"]
             },
             "chains": source["chains"],
+            "units": source["units"],
         }
         for record in records
     ]
@@ -2677,6 +2750,19 @@ def rules_of_the_build() -> list[Json]:
             "repair": "Name the source, or give a citation of it.",
             "find": vague_attributions,
             "needs": "syntax",
+        },
+        {
+            "id": "STY-T08",
+            "title": "Coined label",
+            "severity": "warn",
+            "repair": (
+                "Say in plain words what the label names, or define the label at its first use."
+            ),
+            "find": coined_labels(undefined=False),
+            "strong": ("ban", coined_labels(undefined=True)),
+            "needs": "syntax",
+            "refines": ["reading"],
+            "built": ["reading"],
         },
         {
             "id": "STY-T09",
@@ -10325,6 +10411,81 @@ def actor_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft for the rule of the coined labels: a label in the two sentences of the first
+# paragraph, and another label one time in the second paragraph.
+LABELS = [
+    "The complexity trap grows. These complexity traps grow.",
+    "We face the paradox of choice.",
+]
+LABELS_DRAFT = Draft("\n\n".join(LABELS) + "\n", LABELS, {})
+LABELS_ROWS = {
+    "p01": conllu(
+        [
+            row(1, "The", "DET", 3, "det"),
+            row(2, "complexity", "NOUN", 3, "compound"),
+            row(3, "trap", "NOUN", 4, "nsubj"),
+            row(4, "grows", "VERB", 0, "root", lemma="grow", feats=FINITE),
+            row(5, ".", "PUNCT", 4, "punct"),
+        ],
+        [
+            row(1, "These", "DET", 3, "det", lemma="this"),
+            row(2, "complexity", "NOUN", 3, "compound"),
+            row(3, "traps", "NOUN", 4, "nsubj", lemma="trap"),
+            row(4, "grow", "VERB", 0, "root", feats=FINITE),
+            row(5, ".", "PUNCT", 4, "punct"),
+        ],
+    ),
+    "p02": conllu(
+        [
+            row(1, "We", "PRON", 2, "nsubj"),
+            row(2, "face", "VERB", 0, "root", feats=FINITE),
+            row(3, "the", "DET", 4, "det"),
+            row(4, "paradox", "NOUN", 2, "obj"),
+            row(5, "of", "ADP", 6, "case"),
+            row(6, "choice", "NOUN", 4, "nmod"),
+            row(7, ".", "PUNCT", 2, "punct"),
+        ]
+    ),
+}
+
+
+def label_rule_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rule `STY-T08`, which a reading refines.
+
+    The reader `b1` gives no unit that defines the label of the first
+    paragraph, and the reader `b2` gives the first sentence as its definition.
+    """
+    annotations = {"s1": LABELS_ROWS}
+    lexicon: Json = STARTING | {"base": lexicon_of(**{"problem-noun": ["paradox", "trap"]})["base"]}
+    units = [unit_at("u1", 0, 5), unit_at("u2", 5, 10), unit_at("u3", 0, 7, "p02")]
+    plain: Json = {"reader": B1, "units": units}
+    defining: Json = {
+        "reader": B1 | {"id": "b2"},
+        "units": [units[0] | {"force": "define"}, *units[1:]],
+    }
+
+    def stored(sent: Json) -> Json:
+        record: Json = reading_put(LABELS_DRAFT, lexicon, sent, annotations=annotations)["reading"]
+        return record
+
+    def checked_with(readings: Json | None) -> tuple[Json, Json]:
+        fields: Json = {"syntax": annotations} | (
+            {} if readings is None else {"readings": readings}
+        )
+        return obligations_request(LABELS_DRAFT, lexicon, **fields), style_check(
+            LABELS_DRAFT.source, LABELS, lexicon, annotations=annotations, readings=readings
+        )
+
+    return {
+        ("style_check", "labels"): checked_with(None),
+        ("style_check", "labels-that-no-unit-defines"): checked_with({"b1": stored(plain)}),
+        ("style_check", "labels-that-a-unit-defines"): checked_with({"b2": stored(defining)}),
+        ("style_check", "labels-for-two-readers"): checked_with(
+            {"b1": stored(plain), "b2": stored(defining)}
+        ),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12484,6 +12645,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **denial_cases(),
         **actor_cases(),
+        **label_rule_cases(),
         ("reading_put", "order-that-names-no-item"): (
             reading_request(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
             reading_put(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),

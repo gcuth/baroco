@@ -327,6 +327,16 @@
         "status": "run"
       },
       {
+        "id": "STY-T08",
+        "pack": "tropes",
+        "title": "Coined label",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "reading"
+        ]
+      },
+      {
         "id": "STY-T09",
         "pack": "tropes",
         "title": "Hype or filler",

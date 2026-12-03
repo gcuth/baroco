@@ -416,6 +416,73 @@ def nounStacks (doc : Doc) : List Hit :=
                 { para := para.block.id, span, why := s!"{run.length} nouns in a row" }
             else none
 
+/-! ## A label that the text coins -/
+
+/-- The name of the class of the lexicon with the nouns that make a label for a problem,
+such as `paradox` and `trap`. -/
+def problemNounClass : String := "problem-noun"
+
+/-- The relations of a dependent of a noun that says what a label is about: an adjective, a
+part of a compound, and a nominal modifier. -/
+def labelRelations : List Relation := [.amod, .compound, .nmod]
+
+/-- The labels of a paragraph with the rows `rows`: each noun of the class `problem-noun`
+with a dependent that says what the label is about, as in `the complexity trap`. Each label
+has its head, the words of its noun phrase, and its name: the lemmas of the words of the
+phrase with no determiner, so that `the complexity trap` and `these complexity traps` are
+one label. A head whose form or lemma has the register `technical` is a declared term, and
+it is no label. -/
+def labelsOf (lexicon : Lexicon) (rows : List Row) : List (Row × Span × String) :=
+  rows.filterMap fun head =>
+    let isLabel := (head.upos == .noun || head.upos == .propn) &&
+      rowInClass lexicon problemNounClass head &&
+      !lexicon.isTerm head.form && !lexicon.isTerm head.lemma &&
+      (children rows head.word).any fun row => labelRelations.contains row.relation.base
+    let phrase := nounPhrase rows head
+    let name := " ".intercalate <|
+      (phrase.filter fun row => row.relation.base != .det).map (formKey ·.lemma)
+    if isLabel then (spanOf phrase).map (head, ·, name) else none
+
+/-- The reason of the hit of a label. -/
+def labelReason (name : String) : String := s!"the label \"{name}\""
+
+/-- The reason of the hit of a label that recurs, in the view of a reader who finds no unit
+that defines it. -/
+def undefinedLabelReason (name : String) : String :=
+  s!"the label \"{name}\" recurs, and no unit defines it"
+
+/--
+The hits of coined labels: a noun phrase whose head is a noun of the class
+`problem-noun` that is no declared term, with a word that says what the label
+is about, as in `the complexity trap` and `the paradox of choice`. A noun of
+the class alone is no label: the rule is for a name that the text coins.
+
+In the view of a reader, the hit is a ban with a reason of its own if the
+label recurs and no unit defines it: the label is two times or more in the
+paragraphs with an annotation, and no unit of the reading with the force
+`define` or `stipulate` has the head of one of them.
+
+The hit is the noun phrase. A paragraph with no annotation gives no hit.
+-/
+def coinedLabels (doc : Doc) : List Hit :=
+  let found := doc.paras.flatMap fun para =>
+    match para.parse with
+    | none => []
+    | some parse =>
+      (labelsOf doc.lexicon parse.rows).map fun (head, span, name) =>
+        (para.block.id, head.word, span, name)
+  let isDefined (name : String) : Bool :=
+    doc.reading.any fun reading => reading.units.any fun unit =>
+      (unit.force == .define || unit.force == .stipulate) &&
+        found.any fun (para, word, _, other) =>
+          other == name && unit.place.para == para && unit.place.span.start ≤ word &&
+            word < unit.place.span.stop
+  found.map fun (para, _, span, name) =>
+    let recurs := (found.filter (·.2.2.2 == name)).length ≥ 2
+    if doc.reading.isSome && recurs && !isDefined name then
+      { para, span, why := undefinedLabelReason name, severity := some .ban }
+    else { para, span, why := labelReason name }
+
 /-! ## A dash or a colon between two clauses -/
 
 /-- Is the form a dash: one or more of the characters `-`, `–` and `—`, and no other

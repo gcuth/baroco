@@ -380,6 +380,14 @@
         "needs": "syntax"
       },
       {
+        "id": "STY-T08",
+        "pack": "tropes",
+        "title": "Coined label",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "syntax"
+      },
+      {
         "id": "STY-T09",
         "pack": "tropes",
         "title": "Hype or filler",
