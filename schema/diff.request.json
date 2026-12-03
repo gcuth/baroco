@@ -112,7 +112,8 @@
           "STANCE",
           "PROM",
           "BACK",
-          "QUANT"
+          "QUANT",
+          "NEGC"
         ]
       }
     }

@@ -14,6 +14,12 @@
         },
         "QUANT": {
           "no": {}
+        },
+        "NEGC": {
+          "not": {},
+          "but": {
+            "correction": true
+          }
         }
       }
     }

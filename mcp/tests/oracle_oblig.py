@@ -17,10 +17,16 @@ A sentence with two scope-bearing items or more raises a `SCOPE`, unless each
 of its items is weak. An item is a place where forms of the kinds `SCOPE`,
 `MODAL` and `QUANT` match the words, with the most words. It is weak if each
 form that raises an obligation there is weak.
+
+A negation with a correction form after it raises a `NEGC`. The two are forms
+of the kind `NEGC`, and no other form of the kind is between them. The
+correction form is in the sentence of the negation, or it is the first word
+of the next sentence.
 """
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from tests import oracle_syntax as syntax
@@ -42,10 +48,22 @@ KINDS = (
     "SCOPE",
     "MODAL",
     "QUANT",
+    "NEGC",
 )
 """The kinds of this build, in the order of the specification."""
 
-LEXICON_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "SCOPE", "MODAL", "QUANT")
+LEXICON_KINDS = (
+    "REF",
+    "CONN",
+    "ATTR",
+    "STANCE",
+    "PROM",
+    "BACK",
+    "SCOPE",
+    "MODAL",
+    "QUANT",
+    "NEGC",
+)
 """The kinds with forms in the lexicon."""
 
 TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT")
@@ -66,6 +84,7 @@ ANSWER_TYPES = {
     "SCOPE": "order",
     "MODAL": "modality",
     "QUANT": "quantity",
+    "NEGC": "denial",
 }
 
 SENTENCE_QUESTIONS = {
@@ -92,6 +111,9 @@ SUBJECT_QUESTION = 'How many "{}" does the clause speak of?'
 
 SCOPE_QUESTION = "Which takes scope over which: {}?"
 """The question of a sentence with scope-bearing items, with the list of its items."""
+
+NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and where?"
+"""The question of a denial, with the names of its negation and of its correction form."""
 
 ANY_WORD = "*"
 """The form of a trigger that is any one word with a letter or a digit."""
@@ -308,6 +330,46 @@ def of_scopes(
     return found, silent
 
 
+def of_denials(
+    para: Para, triggers: Mapping[str, Sequence[Trigger]]
+) -> tuple[list[Json], list[tuple[int, str, str]]]:
+    """Return the obligations of the kind `NEGC` of a paragraph, and their silent places.
+
+    The forms of the kind are negations and correction forms. A negation
+    raises an obligation if the next form of the kind in the text is a
+    correction form, in its sentence or at the first word of the next
+    sentence. The obligation has the words from the negation to the
+    correction form, and its trigger is the negation.
+    """
+    forms: list[tuple[int, int, str, bool]] = []
+    silent: list[tuple[int, str, str]] = []
+    for start, stop, (text, properties) in places(para, triggers.get("NEGC", [])):
+        if raises(para, start, properties):
+            forms.append((start, stop, text, properties.get("correction") is True))
+        else:
+            silent.append((start, "NEGC", text))
+
+    def number_of(word: int) -> int:
+        """Return the number of the sentence of a word, or -1 for a word of no sentence."""
+        numbers = [
+            number
+            for number, sentence in enumerate(para.sentences)
+            if sentence.start <= word < sentence.stop
+        ]
+        return numbers[0] if numbers else -1
+
+    found: list[Json] = []
+    for (start, stop, text, corrects), (other, end, _, follows) in pairwise(forms):
+        first, second = number_of(start), number_of(other)
+        opens = second == first + 1 and para.sentences[second].start == other
+        if corrects or not follows or first < 0 or second < 0 or not (first == second or opens):
+            continue
+        named = f'"{para.quote(start, stop)}", before "{para.quote(other, end)}",'
+        question = NEGC_QUESTION.format(named)
+        found.append(fields(para, "NEGC", (start, end), "trigger", question) | {"trigger": text})
+    return found, silent
+
+
 def raised(
     para: Para, triggers: Mapping[str, Sequence[Trigger]]
 ) -> tuple[list[Json], list[tuple[str, str]]]:
@@ -327,9 +389,9 @@ def raised(
             else:
                 silent.append((start, kind, text))
     found += of_subjects(para, [item["span"][0] for item in found if item["kind"] == "QUANT"])
-    scopes, quiet = of_scopes(para, triggers)
-    found += scopes
-    silent += quiet
+    for more, quiet in (of_scopes(para, triggers), of_denials(para, triggers)):
+        found += more
+        silent += quiet
     found.sort(key=lambda item: (item["span"][0], KINDS.index(item["kind"])))
     silent.sort(key=lambda item: (item[0], KINDS.index(item[1])))
     return found, [(kind, text) for _, kind, text in silent]

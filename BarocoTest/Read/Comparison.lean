@@ -332,6 +332,14 @@ def ordering (id : String) (answer : Answer) : Reading :=
     "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order " ++
     "\"argues\" (1), \"a\" (6); or the order \"a\" (6), \"argues\" (1).")]
 
+/-! ## A denial -/
+
+-- The text of the answer to a denial says who puts the denied claim forward.
+#guard (Answer.given (.denial (some "u1"))).summary blocks first (obligation .negc 4 8) =
+  "a denial of a claim that the unit u1 puts forward"
+#guard (Answer.given (.denial none)).summary blocks first (obligation .negc 4 8) =
+  "a denial of a claim that nobody puts forward"
+
 /-! ## The live alternatives of a reading -/
 
 -- An answer with a live alternative is a finding of its reading alone: the reader says that

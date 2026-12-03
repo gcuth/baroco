@@ -1,0 +1,14 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "CONN": {
+      "but": {
+        "types": [
+          "contrast"
+        ],
+        "correction": true
+      }
+    }
+  }
+}

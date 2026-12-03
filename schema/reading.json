@@ -1239,6 +1239,84 @@
         }
       ]
     },
+    "NEGCBody": {
+      "description": "The body of an answer to an obligation of the kind `NEGC`: who puts forward the claim that the text denies.",
+      "type": "object",
+      "required": [
+        "claim"
+      ],
+      "properties": {
+        "claim": {
+          "description": "The id of the unit that puts the denied claim forward. The value `null` says that no unit of the text does: nobody puts the claim forward.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "NEGC": {
+      "description": "The answer to an obligation of the kind `NEGC`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/NEGCBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/NEGCBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
     "answers": {
       "description": "The answers: the id of an obligation, and the answer of the form of its kind. The units of the reading answer an obligation of the kind `UNIT`, so it has no answer here.",
       "type": "object",
@@ -1273,6 +1351,9 @@
         },
         "^O:p(0[0-9]|[1-9][0-9]+):QUANT:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/QUANT"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):NEGC:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/NEGC"
         }
       }
     }

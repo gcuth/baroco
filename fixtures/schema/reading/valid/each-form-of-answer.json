@@ -195,6 +195,22 @@
     },
     "O:p02:MODAL:9": {
       "na": "other-sense"
+    },
+    "O:p01:NEGC:6": {
+      "claim": "u1",
+      "alts": [
+        {
+          "claim": null,
+          "status": "live",
+          "why": "the first sentence reports no such claim"
+        }
+      ]
+    },
+    "O:p02:NEGC:3": {
+      "claim": null
+    },
+    "O:p120:NEGC:2": {
+      "na": "other-sense"
     }
   },
   "gist": {

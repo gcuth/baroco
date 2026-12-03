@@ -330,6 +330,9 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
         s!"The field \"{domain.path}\" must say in some words which things the word speaks of."
     pure (.quantity (← closed Quantity.parse (Quantity.all.map (·.name))
       (← fields.required "force")) gloss)
+  | .negc => do
+    let fields ← cursor.object ("claim" :: more)
+    pure (.denial (← optionalId (← fields.required "claim")))
 
 /-- The fields of the JSON form of the body of an answer. -/
 private def bodyFields : Body → List (String × Json)
@@ -364,6 +367,7 @@ private def bodyFields : Body → List (String × Json)
   | .order words => [("order", Json.arr (words.map fun (word : Nat) => (word : Json)).toArray)]
   | .modality which => [("modality", (which.name : Json))]
   | .quantity force domain => [("force", (force.name : Json)), ("domain", domain)]
+  | .denial claim => [("claim", optionalIdJson claim)]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
 with its alternatives. -/

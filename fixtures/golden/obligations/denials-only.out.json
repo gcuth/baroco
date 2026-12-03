@@ -1,0 +1,47 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:NEGC:11",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        11,
+        16
+      ],
+      "question": "Was the claim that the text denies with \"not\", before \"but\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "not"
+    },
+    {
+      "id": "O:p01:NEGC:21",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        21,
+        24
+      ],
+      "question": "Was the claim that the text denies with \"n’t\", before \"—\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "n't"
+    },
+    {
+      "id": "O:p01:NEGC:30",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        30,
+        34
+      ],
+      "question": "Was the claim that the text denies with \"not\", before \"Rather\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "not"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 3 (NEGC 3).\nO:p01:NEGC:11 [11, 16) Was the claim that the text denies with \"not\", before \"but\", put forward, and where?\nO:p01:NEGC:21 [21, 24) Was the claim that the text denies with \"n’t\", before \"—\", put forward, and where?\nO:p01:NEGC:30 [30, 34) Was the claim that the text denies with \"not\", before \"Rather\", put forward, and where?"
+}

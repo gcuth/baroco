@@ -29,6 +29,8 @@ kind. This module has the forms.
   item by its first word.
 * `MODAL`: the kind of modality of the word.
 * `QUANT`: how many things the word speaks of, and of which domain.
+* `NEGC`: the unit that puts forward the claim that the text denies, if a
+  unit of the text does.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -285,6 +287,9 @@ inductive Body where
   /-- `QUANT`: how many things the word speaks of, and the domain of these things in the
   words of the reader. -/
   | quantity (force : Quantity) (domain : String)
+  /-- `NEGC`: the unit that puts forward the claim that the text denies. With no unit, nobody
+  puts the claim forward in the text. -/
+  | denial (claim : Option String)
   deriving DecidableEq, Repr
 
 /-- The kind of obligation that a body answers. -/
@@ -299,6 +304,7 @@ def Body.kind : Body → Kind
   | .order _ => .scope
   | .modality _ => .modal
   | .quantity .. => .quant
+  | .denial _ => .negc
 
 /-- The units that a side of a relation names. -/
 private def unitOf : Target → List String
@@ -321,6 +327,7 @@ def units : Body → List String
   | .rhetorical asserts => [asserts]
   | .promise _ (.unit id) => [id]
   | .pointer (some target) => unitOf target
+  | .denial claim => claim.toList
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
   | .modality _ | .quantity .. => []
 
@@ -337,7 +344,7 @@ def places : Body → List Place
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
-  | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. => []
+  | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _ => []
 
 end Body
 

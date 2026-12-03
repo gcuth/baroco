@@ -1,0 +1,23 @@
+{
+  "id": "O:p01:NEGC:11",
+  "kind": "NEGC",
+  "para": "p01",
+  "span": [
+    11,
+    16
+  ],
+  "question": "Was the claim that the text denies with \"not\", before \"but\", put forward, and where?",
+  "answer_type": "denial",
+  "source": "trigger",
+  "trigger": "not",
+  "items": [
+    [
+      11,
+      12
+    ],
+    [
+      15,
+      16
+    ]
+  ]
+}

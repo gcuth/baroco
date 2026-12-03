@@ -15,6 +15,10 @@ scope-bearing forms, as the modal words and the quantifiers are too: a
 sentence with two of them or more raises one obligation. Such a form can be
 `weak`, as the form `a` is: a sentence with weak forms only raises nothing.
 
+The forms of the kind `NEGC` are of two sorts: a negation, such as `not`, and
+a correction form, such as `but`. A negation with a correction form after it
+raises one obligation.
+
 A form of a trigger is the key of a form. The form `*` is any one word with
 a letter or a digit, as in `on * 's account`.
 
@@ -43,6 +47,9 @@ structure Trigger where
   /-- For a form of the kind `SCOPE`: is the form weak? A weak form, such as `a`, counts
   only in a sentence that has a scope-bearing form that is not weak. -/
   weak : Bool := false
+  /-- For a form of the kind `NEGC`: is the form a correction form, such as `but`? Each other
+  form of the kind is a negation. -/
+  correction : Bool := false
   deriving DecidableEq, Repr
 
 namespace Trigger

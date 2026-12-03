@@ -150,7 +150,8 @@ LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
-    '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL" or "QUANT"'
+    '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT" '
+    'or "NEGC"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -901,16 +902,31 @@ def without_comments(text: str, begin: int, end: int) -> str:
     ).decode()
 
 
+def word_bytes(record: Json, number: int) -> tuple[int, int]:
+    """Return the first byte of a word of a paragraph, and the byte after its last byte.
+
+    A token is one word, or the two words of a contraction. The first word of
+    a contraction has the first bytes of the token, and the second word has
+    the last ones.
+    """
+    words = record["words"]
+    token = record["tokens"][words[number]["tok"]]
+    size = len(str(words[number]["form"]).encode())
+    is_first = number == 0 or words[number - 1]["tok"] != words[number]["tok"]
+    is_last = number + 1 == len(words) or words[number + 1]["tok"] != words[number]["tok"]
+    return (
+        token["start"] if is_first else token["end"] - size,
+        token["end"] if is_last else token["start"] + size,
+    )
+
+
 def quote_of(record: Json, text: str, start: int, stop: int) -> str:
     """Return the text of the words `start` to `stop` of a paragraph, cut from the paragraph.
 
-    The quote has the text between the words, and no HTML comment.
+    The quote has the text from the first byte of the first word to the last
+    byte of the last word, and no HTML comment.
     """
-    tokens = record["tokens"]
-    first, last = record["words"][start], record["words"][stop - 1]
-    if first["tok"] == last["tok"] and stop - start == 1:
-        return str(first["form"])
-    return without_comments(text, tokens[first["tok"]]["start"], tokens[last["tok"]]["end"])
+    return without_comments(text, word_bytes(record, start)[0], word_bytes(record, stop - 1)[1])
 
 
 def short_quote(record: Json, text: str, start: int, stop: int) -> str:
@@ -5802,9 +5818,13 @@ CLITICS_DRAFT = Draft(
     CLITICS[0] + "\n", CLITICS, {"p01": {2: ("does", "n\u2019t"), 7: ("can", "not")}}
 )
 
-# Scope-bearing forms of two kinds: a weak form and a form of two words of the kind `SCOPE`,
-# and a quantifier.
-BEARING: Json = {"SCOPE": {"a": {"weak": True}, "no one": {}}, "QUANT": {"no": {}}}
+# Forms of the kinds that a sentence raises: a weak form and a form of two words of the kind
+# `SCOPE`, a quantifier, and a negation and a correction form of the kind `NEGC`.
+BEARING: Json = {
+    "SCOPE": {"a": {"weak": True}, "no one": {}},
+    "QUANT": {"no": {}},
+    "NEGC": {"not": {}, "but": {"correction": True}},
+}
 
 # A text with a hit of each rule that reads a pattern of words, and with the words of each
 # pattern in places where they give no hit.
@@ -7163,6 +7183,35 @@ MODAL_SECOND: Json = MODAL_READING | {
 }
 
 
+# A draft with denials. In the first paragraph, three negations have a correction form after
+# them: `but` and a dash in their sentences, and `Rather` at the start of the next sentence.
+# The second paragraph has correction forms with no negation before them, and a negation with
+# no correction form after it. The reader `b1` finds the denied claim of the first denial in
+# the first sentence, and no unit that puts forward the claim of the second one.
+DENIALS = [
+    (
+        "Critics say that the mind is a machine. It is not a machine, but a process. It "
+        "doesn\u2019t compute \u2014 it grows. The claim is not new. Rather, it is old."
+    ),
+    "Instead, we ask what is so; the answer is never short.",
+]
+DENIALS_DRAFT = Draft("\n\n".join(DENIALS) + "\n", DENIALS, {"p01": {20: ("does", "n\u2019t")}})
+DENIALS_HANDLE = f"doc-{sha(DENIALS_DRAFT.source)[:4]}@v001"
+DENIALS_READING: Json = {
+    "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+    "units": [
+        unit_at("u1", 0, 8, force="report", holder="critics", endorse="no"),
+        unit_at("u2", 9, 18),
+        unit_at("u3", 19, 26),
+    ],
+    "answers": {
+        "O:p01:NEGC:11": {"claim": "u1"},
+        "O:p01:NEGC:21": {"claim": None, "alts": [{"claim": "u1", "status": "live"}]},
+        "O:p01:NEGC:30": {"na": "other-sense"},
+    },
+}
+
+
 # A draft with plural subjects. The first one is bare, the second one has a determiner, and
 # the third one has a quantifier.
 PLURALS = ["Critics doubt this. The critics are wrong, and few readers agree."]
@@ -8059,7 +8108,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC.",
             ),
         ),
         ("lexicon", "weak-form-of-another-kind"): (
@@ -8068,6 +8117,22 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "bad-request",
                 'The field "lexicon.base.trigger.QUANT.some.weak" is for a form of the kind SCOPE '
                 "only.",
+            ),
+        ),
+        ("lexicon", "correction-form-of-another-kind"): (
+            with_trigger({"CONN": {"but": {"types": ["contrast"], "correction": True}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.CONN.but.correction" is for a form of the kind '
+                "NEGC only.",
+            ),
+        ),
+        ("lexicon", "correction-form-with-the-value-false"): (
+            with_trigger({"NEGC": {"not": {"correction": False}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.NEGC.not.correction" must be true: a negation '
+                "has no such field.",
             ),
         ),
         ("lexicon", "weak-form-with-the-value-false"): (
@@ -9486,6 +9551,45 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'or "kind".',
             ),
         ),
+        ("reading_put", "denials"): (
+            reading_request(DENIALS_DRAFT, STARTING, DENIALS_READING),
+            reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING),
+        ),
+        ("reading_put", "denial-of-the-claim-of-no-unit"): (
+            reading_request(
+                DENIALS_DRAFT,
+                STARTING,
+                DENIALS_READING | {"answers": {"O:p01:NEGC:11": {"claim": "u9"}}},
+            ),
+            reading_put(
+                DENIALS_DRAFT,
+                STARTING,
+                DENIALS_READING | {"answers": {"O:p01:NEGC:11": {"claim": "u9"}}},
+            ),
+        ),
+        ("reading_put", "denial-with-no-claim"): (
+            reading_request(
+                DENIALS_DRAFT, STARTING, {"reader": B1, "answers": {"O:p01:NEGC:11": {}}}
+            ),
+            rejected("bad-request", 'The value at "answers.O:p01:NEGC:11" has no field "claim".'),
+        ),
+        ("report", "denials"): (
+            obligations_request(
+                DENIALS_DRAFT,
+                STARTING,
+                doc=DENIALS_HANDLE,
+                format="markdown",
+                readings={"b1": reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING)["reading"]},
+            ),
+            report(
+                DENIALS_HANDLE,
+                DENIALS_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings={"b1": reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING)["reading"]},
+            ),
+        ),
         ("reading_put", "order-that-names-no-item"): (
             reading_request(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
             reading_put(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
@@ -9922,7 +10026,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
-                '"UNIT", "THESIS", "STANCE", "PROM", "BACK" or "QUANT".',
+                '"UNIT", "THESIS", "STANCE", "PROM", "BACK", "QUANT" or "NEGC".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -9967,6 +10071,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 CLAUSES_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
             ),
             obligations(CLAUSES_DRAFT, STARTING, annotations={"s1": {"p01": clause_rows("SCONJ")}}),
+        ),
+        ("obligations", "denials"): (
+            obligations_request(DENIALS_DRAFT, STARTING),
+            obligations(DENIALS_DRAFT, STARTING),
+        ),
+        ("obligations", "denials-only"): (
+            obligations_request(DENIALS_DRAFT, STARTING, kinds=["NEGC"]),
+            obligations(DENIALS_DRAFT, STARTING, kinds=["NEGC"]),
         ),
         ("obligations", "negation-as-a-clitic"): (
             obligations_request(CLITICS_DRAFT, STARTING),

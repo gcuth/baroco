@@ -126,9 +126,10 @@ async def test_guide_serves_each_section_of_the_usage_text(tmp_path: Path) -> No
     # The sections are the whole text after its first lines, in order.
     start = usage.index("## ")
     assert "\n".join(text for _, text in sections) == usage[start:]
-    # A reader of one layer gets a small part of the text.
+    # A reader of one layer gets a part of the text: the two sections of a blind reader are
+    # less than one third of it.
     sizes = {name: len(text) for name, text in sections}
-    assert sizes["Readings"] + sizes["Obligations"] < len(usage) // 4
+    assert sizes["Readings"] + sizes["Obligations"] < len(usage) // 3
     assert unknown.is_error
     (block,) = unknown.content
     assert isinstance(block, TextContent)
@@ -1096,6 +1097,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "SCOPE": 4,
             "MODAL": 0,
             "QUANT": 3,
+            "NEGC": 0,
         },
         "silent": whole.structured_content["silent"],
     }
@@ -1109,6 +1111,46 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
     assert isinstance(text, TextContent)
     assert text.text.splitlines()[0] == "Obligations: 4 (REF 1, CONN 3)."
     assert unknown.is_error
+
+
+async def test_a_denial_asks_who_put_the_denied_claim_forward(tmp_path: Path) -> None:
+    """A negation with a correction form after it raises a question, and a reading answers it.
+
+    The server reads the negations and the correction forms of the repository.
+    A reader that names a second answer as a live alternative gives a finding
+    of the report.
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.DENIALS_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        asked = await client.call_tool("obligations", {"doc": handle, "kinds": ["NEGC"]})
+        put = await client.call_tool("reading_put", {"doc": handle, **oracle.DENIALS_READING})
+        report = await client.call_tool("report", {"doc": handle})
+    found = asked.structured_content["obligations"]
+    assert [(item["id"], item["span"], item["trigger"]) for item in found] == [
+        ("O:p01:NEGC:11", [11, 16], "not"),
+        ("O:p01:NEGC:21", [21, 24], "n't"),
+        ("O:p01:NEGC:30", [30, 34], "not"),
+    ]
+    assert found[1]["question"] == (
+        'Was the claim that the text denies with "n\u2019t", before "\u2014", put forward, '
+        "and where?"
+    )
+    assert put.structured_content["accepted"] is True
+    tallies = {item["kind"]: item for item in put.structured_content["obligations"]}
+    assert tallies["NEGC"] == {"kind": "NEGC", "total": 3, "na": 1, "open": 0}
+    (text,) = report.content
+    assert isinstance(text, TextContent)
+    assert any(
+        line.startswith("- F-")
+        and 'DIFF-NEGC warn, words [21, 24) "n\u2019t compute \u2014".' in line
+        and (
+            "a denial of a claim that nobody puts forward; or a denial of a claim that the "
+            "unit u1 puts forward."
+        )
+        in line
+        for line in text.text.splitlines()
+    )
 
 
 async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:

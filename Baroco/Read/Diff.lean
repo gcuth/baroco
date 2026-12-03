@@ -23,7 +23,7 @@ answers agree (the specification, section 9.4):
 
 A reason for no answer agrees with the same reason, and it does not agree with
 an answer. The specification gives no rule for the kinds `STANCE`, `PROM`,
-`BACK` and `QUANT`: their answers are not compared.
+`BACK`, `QUANT` and `NEGC`: their answers are not compared.
 
 An obligation is contested if the two answers do not agree, or if one of them
 has a live alternative: a reader who names a second reading that a careful
@@ -172,12 +172,12 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
     match a, b with
     | .modality left, .modality right => some (part (left == right) "modality")
     | _, _ => none
-  | .unit | .stance | .prom | .back | .quant => none
+  | .unit | .stance | .prom | .back | .quant | .negc => none
 
 /-- Has the kind a rule of agreement for its answers? -/
 def hasRule : Kind → Bool
   | .ref | .conn | .attr | .quest | .scope | .modal => true
-  | .unit | .stance | .prom | .back | .quant => false
+  | .unit | .stance | .prom | .back | .quant | .negc => false
 
 /-- The parts in which two answers to one obligation differ, by name: no part if the answers
 agree. A reason for no answer agrees with the same reason only. There is no result for a kind

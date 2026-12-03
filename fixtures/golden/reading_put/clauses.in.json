@@ -449,6 +449,36 @@
           "most": {},
           "no": {},
           "several": {}
+        },
+        "NEGC": {
+          "--": {
+            "correction": true
+          },
+          "---": {
+            "correction": true
+          },
+          ";": {
+            "correction": true
+          },
+          "but": {
+            "correction": true
+          },
+          "instead": {
+            "correction": true
+          },
+          "n't": {},
+          "never": {},
+          "no": {},
+          "not": {},
+          "rather": {
+            "correction": true
+          },
+          "–": {
+            "correction": true
+          },
+          "—": {
+            "correction": true
+          }
         }
       }
     }

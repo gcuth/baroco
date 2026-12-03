@@ -531,6 +531,48 @@
               }
             }
           }
+        },
+        "NEGC": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              },
+              "correction": {
+                "description": "A correction form, such as `but`. A negation with a correction form after it raises an obligation. A form of the kind that is a negation, such as `not`, does not have the field.",
+                "const": true
+              }
+            }
+          }
         }
       }
     }

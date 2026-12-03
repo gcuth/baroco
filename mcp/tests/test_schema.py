@@ -410,6 +410,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "reading_put",
+        expected("reading_put", "denials"),
+        "record-with-a-denial-of-no-claim",
+        lambda r: r["reading"]["answers"]["O:p01:NEGC:11"].pop("claim"),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "denials"),
+        "record-with-a-claim-that-is-a-number",
+        lambda r: r["reading"]["answers"]["O:p01:NEGC:21"].update(claim=1),
+    ),
+    (
+        "reading_put",
         expected("reading_put", "whole-reading"),
         "record-with-an-order-of-one-item",
         lambda r: r["reading"]["answers"]["O:p01:SCOPE:0"].update(order=[0]),
@@ -514,6 +526,20 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "order-of-a-trigger",
         lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").update(
             source="trigger", trigger="every"
+        ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "denials"),
+        "denial-with-no-trigger",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "NEGC").pop("trigger"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "denials"),
+        "denial-with-the-answer-of-a-relation",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "NEGC").update(
+            answer_type="relation"
         ),
     ),
     (

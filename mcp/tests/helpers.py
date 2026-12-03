@@ -73,6 +73,7 @@ def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
         "BACK": {"target": None},
         "MODAL": {"modality": "other"},
         "QUANT": {"force": "some", "domain": "things"},
+        "NEGC": {"claim": None},
     }
     return answers[obligation["kind"]]
 

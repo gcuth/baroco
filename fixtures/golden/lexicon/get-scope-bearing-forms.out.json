@@ -13,7 +13,13 @@
     },
     "QUANT": {
       "no": {}
+    },
+    "NEGC": {
+      "not": {},
+      "but": {
+        "correction": true
+      }
     }
   },
-  "text": "The lexicon has 0 classes, 0 registers and 0 drops.\nTriggers: SCOPE 2, QUANT 1."
+  "text": "The lexicon has 0 classes, 0 registers and 0 drops.\nTriggers: SCOPE 2, QUANT 1, NEGC 2."
 }

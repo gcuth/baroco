@@ -1,0 +1,229 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:9",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        9,
+        19
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:9",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:SCOPE:9",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        9,
+        19
+      ],
+      "question": "Which takes scope over which: \"not\" (11), \"a\" (12), \"a\" (16)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          16,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "O:p01:NEGC:11",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        11,
+        16
+      ],
+      "question": "Was the claim that the text denies with \"not\", before \"but\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "not"
+    },
+    {
+      "id": "O:p01:CONN:15",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "question": "Which relation does \"but\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "but"
+    },
+    {
+      "id": "O:p01:UNIT:19",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        19,
+        27
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:19",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:NEGC:21",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        21,
+        24
+      ],
+      "question": "Was the claim that the text denies with \"n’t\", before \"—\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "n't"
+    },
+    {
+      "id": "O:p01:REF:24",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:27",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        27,
+        33
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:NEGC:30",
+      "kind": "NEGC",
+      "para": "p01",
+      "span": [
+        30,
+        34
+      ],
+      "question": "Was the claim that the text denies with \"not\", before \"Rather\", put forward, and where?",
+      "answer_type": "denial",
+      "source": "trigger",
+      "trigger": "not"
+    },
+    {
+      "id": "O:p01:UNIT:33",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        33,
+        39
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:35",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        35,
+        36
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        14
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:CONN:6",
+      "kind": "CONN",
+      "para": "p02",
+      "span": [
+        6,
+        7
+      ],
+      "question": "Which relation does \"so\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "that",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 16 (UNIT 6, REF 4, CONN 2, SCOPE 1, NEGC 3).\nO:p01:UNIT:0 [0, 9) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:9 [9, 19) What does this sentence say, with what force, and who says it?\nO:p01:REF:9 [9, 10) What does \"It\" refer to?\nO:p01:SCOPE:9 [9, 19) Which takes scope over which: \"not\" (11), \"a\" (12), \"a\" (16)?\nO:p01:NEGC:11 [11, 16) Was the claim that the text denies with \"not\", before \"but\", put forward, and where?\nO:p01:CONN:15 [15, 16) Which relation does \"but\" signal, and between which units?\nO:p01:UNIT:19 [19, 27) What does this sentence say, with what force, and who says it?\nO:p01:REF:19 [19, 20) What does \"It\" refer to?\nO:p01:NEGC:21 [21, 24) Was the claim that the text denies with \"n’t\", before \"—\", put forward, and where?\nO:p01:REF:24 [24, 25) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 33) What does this sentence say, with what force, and who says it?\nO:p01:NEGC:30 [30, 34) Was the claim that the text denies with \"not\", before \"Rather\", put forward, and where?\nO:p01:UNIT:33 [33, 39) What does this sentence say, with what force, and who says it?\nO:p01:REF:35 [35, 36) What does \"it\" refer to?\nO:p02:UNIT:0 [0, 14) What does this sentence say, with what force, and who says it?\nO:p02:CONN:6 [6, 7) Which relation does \"so\" signal, and between which units?\nPlaces where a narrow form raised no obligation: 1 (REF that 1)."
+}

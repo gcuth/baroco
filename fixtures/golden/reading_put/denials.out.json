@@ -1,0 +1,239 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "8f035bd32e645197247857fb546c15e24da546a2d75c8d8168b7a8503d6878b4"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          8
+        ],
+        "force": "report",
+        "holder": "critics",
+        "ctx": "root",
+        "endorse": "no"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          9,
+          18
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          19,
+          26
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:NEGC:11": {
+        "claim": "u1"
+      },
+      "O:p01:NEGC:21": {
+        "claim": null,
+        "alts": [
+          {
+            "claim": "u1",
+            "status": "live"
+          }
+        ]
+      },
+      "O:p01:NEGC:30": {
+        "na": "other-sense"
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 3,
+    "answers": 3,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 5,
+      "na": 0,
+      "open": 2
+    },
+    {
+      "kind": "REF",
+      "total": 4,
+      "na": 0,
+      "open": 4
+    },
+    {
+      "kind": "CONN",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "SCOPE",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "NEGC",
+      "total": 3,
+      "na": 1,
+      "open": 0
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:REF:9",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:SCOPE:9",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        9,
+        19
+      ],
+      "question": "Which takes scope over which: \"not\" (11), \"a\" (12), \"a\" (16)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          16,
+          17
+        ]
+      ]
+    },
+    {
+      "id": "O:p01:CONN:15",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "question": "Which relation does \"but\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "but"
+    },
+    {
+      "id": "O:p01:REF:19",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:REF:24",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:27",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        27,
+        33
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:33",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        33,
+        39
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:35",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        35,
+        36
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "open_total": 8,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 3 answers.\nThe reading has units or answers for 1 of 2 paragraphs: p01.\nObligations: 14 (UNIT 5, REF 4, CONN 1, SCOPE 1, NEGC 3). Open: 8 (UNIT 2, REF 4, CONN 1, SCOPE 1). Reasons for no answer: 1 (NEGC 1).\nO:p01:REF:9 [9, 10) What does \"It\" refer to?\nO:p01:SCOPE:9 [9, 19) Which takes scope over which: \"not\" (11), \"a\" (12), \"a\" (16)?\nO:p01:CONN:15 [15, 16) Which relation does \"but\" signal, and between which units?\nO:p01:REF:19 [19, 20) What does \"It\" refer to?\nO:p01:REF:24 [24, 25) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 33) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:33 [33, 39) What does this sentence say, with what force, and who says it?\nO:p01:REF:35 [35, 36) What does \"it\" refer to?\nReading: 0 findings."
+}

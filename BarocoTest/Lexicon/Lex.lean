@@ -373,7 +373,7 @@ def triggersOf (text : String) :
 -- The kind is a kind that has trigger forms.
 #guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
-          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT.")
+          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC.")
 #guard (triggersOf (request (withTriggers "{\"DEF\": {}}") "null" "null")).isOk = false
 -- A form of a trigger is a key, and the form `*` is not the first form.
 #guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =
@@ -417,6 +417,20 @@ def triggersOf (text : String) :
           "weak has no such field.")
 #guard (triggersOf (request (withTriggers "{\"SCOPE\": {\"a\": {\"weak\": 1}}}") "null"
     "null")).isOk = false
+-- A form of the kind `NEGC` is a negation, or it is a correction form. Only a form of this
+-- kind has the property, and a negation does not have the field.
+#guard (decode (request (withTriggers
+    "{\"NEGC\": {\"but\": {\"correction\": true}, \"not\": {}, \";\": {\"correction\": true}}}")
+    "null" "null")).map (fun lexicon =>
+      (lexicon.triggers.filter (·.correction)).map (·.text)) = .ok [";", "but"]
+#guard triggersOf (request (withTriggers "{\"CONN\": {\"but\": {\"correction\": true}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.CONN.but.correction\" is for a form of the kind " ++
+          "NEGC only.")
+#guard triggersOf (request (withTriggers "{\"NEGC\": {\"not\": {\"correction\": false}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.NEGC.not.correction\" must be true: a negation " ++
+          "has no such field.")
 -- A request can have the document `triggers`, after the base document.
 #guard (decode ("{\"lexicon\": {\"base\": " ++ withTriggers "{\"REF\": {\"it\": {}}}" ++
     ", \"triggers\": " ++ withTriggers "{\"REF\": {\"it\": {\"narrow\": [\"PRON\"]}}}" ++

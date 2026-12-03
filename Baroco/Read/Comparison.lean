@@ -219,6 +219,9 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
     s!"the order {", ".intercalate named}"
   | .modality which => s!"the modality {which.name}"
   | .quantity force domain => s!"the force {force.name}, of the domain \"{domain}\""
+  | .denial claim =>
+    "a denial of a claim that " ++
+    ((claim.map fun id => s!"the unit {id} puts forward").getD "nobody puts forward")
 
 /-- An answer to an obligation as text. -/
 def Answer.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :

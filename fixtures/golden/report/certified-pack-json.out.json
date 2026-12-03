@@ -544,7 +544,8 @@
         "BACK": 0,
         "SCOPE": 0,
         "MODAL": 0,
-        "QUANT": 0
+        "QUANT": 0,
+        "NEGC": 0
       },
       "silent": []
     },

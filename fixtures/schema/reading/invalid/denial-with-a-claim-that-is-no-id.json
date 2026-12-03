@@ -1,0 +1,216 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {
+    "p01": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "p02": "f123456789abcdeff123456789abcdeff123456789abcdeff123456789abcdef",
+    "p120": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "reader": {
+    "id": "a1",
+    "role": "author",
+    "independence": "shared",
+    "saw": [
+      "text",
+      "words",
+      "syntax",
+      "intent",
+      "findings"
+    ]
+  },
+  "chains": [],
+  "units": [
+    {
+      "id": "u1",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "force": "report",
+      "holder": "smith:2020.a",
+      "ctx": "root",
+      "endorse": "neutral"
+    },
+    {
+      "id": "u2",
+      "para": "p01",
+      "span": [
+        9,
+        21
+      ],
+      "force": "suppose",
+      "holder": "hypothetical",
+      "ctx": "root"
+    },
+    {
+      "id": "u3",
+      "para": "p01",
+      "span": [
+        21,
+        30
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "u2"
+    }
+  ],
+  "answers": {
+    "O:p01:REF:3": {
+      "type": "chain",
+      "chain": "e1",
+      "cataphoric": true,
+      "alts": [
+        {
+          "type": "generic",
+          "status": "remote"
+        },
+        {
+          "type": "discourse",
+          "range": {
+            "para": "p01",
+            "span": [
+              0,
+              9
+            ]
+          },
+          "status": "live",
+          "why": "the sentence before"
+        }
+      ]
+    },
+    "O:p01:REF:12": {
+      "type": "expletive"
+    },
+    "O:p01:REF:14": {
+      "na": "other-sense"
+    },
+    "O:p01:CONN:5": {
+      "type": "contrast",
+      "from": [
+        "u1",
+        {
+          "para": "p01",
+          "span": [
+            4,
+            6
+          ]
+        }
+      ],
+      "to": "u2"
+    },
+    "O:p01:CONN:9": {
+      "type": "none"
+    },
+    "O:p01:CONN:15": {
+      "na": "quoted"
+    },
+    "O:p01:ATTR:1": {
+      "holder": "common",
+      "extent": {
+        "para": "p01",
+        "span": [
+          0,
+          9
+        ]
+      },
+      "endorse": "unclear"
+    },
+    "O:p01:STANCE:0": {
+      "support": []
+    },
+    "O:p01:STANCE:7": {
+      "support": [
+        "u1"
+      ],
+      "alts": [
+        {
+          "support": [],
+          "status": "live"
+        }
+      ]
+    },
+    "O:p02:QUEST:0": {
+      "type": "open",
+      "answer": null
+    },
+    "O:p02:QUEST:9": {
+      "type": "rhetorical",
+      "asserts": "u3"
+    },
+    "O:p02:PROM:4": {
+      "gloss": "an argument for the thesis",
+      "delivered": "outside"
+    },
+    "O:p02:PROM:8": {
+      "gloss": "a reply",
+      "delivered": null
+    },
+    "O:p120:BACK:0": {
+      "target": "u1"
+    },
+    "O:p120:BACK:5": {
+      "target": null
+    },
+    "O:p01:SCOPE:0": {
+      "order": [
+        0,
+        3
+      ],
+      "alts": [
+        {
+          "order": [
+            3,
+            0
+          ],
+          "status": "live",
+          "why": "the next sentence needs this reading"
+        },
+        {
+          "order": [
+            3,
+            0,
+            7
+          ],
+          "status": "remote"
+        }
+      ]
+    },
+    "O:p02:SCOPE:0": {
+      "na": "other-sense"
+    },
+    "O:p01:MODAL:2": {
+      "modality": "epistemic"
+    },
+    "O:p01:QUANT:4": {
+      "force": "typical",
+      "domain": "minds",
+      "alts": [
+        {
+          "force": "kind",
+          "domain": "the mind",
+          "status": "live",
+          "why": "a claim about the kind"
+        }
+      ]
+    },
+    "O:p02:MODAL:9": {
+      "na": "other-sense"
+    },
+    "O:p01:NEGC:6": {
+      "claim": "the critics"
+    },
+    "O:p02:NEGC:3": {
+      "claim": null
+    },
+    "O:p120:NEGC:2": {
+      "na": "other-sense"
+    }
+  },
+  "gist": {
+    "thesis": null,
+    "supports": [],
+    "unargued": [
+      "u3"
+    ]
+  }
+}

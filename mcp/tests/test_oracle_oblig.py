@@ -240,6 +240,7 @@ def test_the_lines_of_a_result() -> None:
         "SCOPE": 0,
         "MODAL": 0,
         "QUANT": 0,
+        "NEGC": 0,
     }
 
 
@@ -329,3 +330,87 @@ def test_a_narrow_scope_bearing_form_counts_where_its_row_has_its_part_of_speech
     # The word `few` is a quantifier too: the place is an item, and no silent place.
     assert scopes(view("Few dogs bit a man .")) == [([0, 6], [[0, 1], [3, 4]])]
     assert oblig.raised(view("Few dogs bit a man ."), BEARING)[1] == []
+
+
+DENYING: dict[str, list[oblig.Trigger]] = {
+    "REF": [("it", {})],
+    "NEGC": [
+        ("not", {}),
+        ("n't", {}),
+        ("no", {}),
+        ("hardly", {"narrow": ["ADV"]}),
+        ("but", {"correction": True}),
+        ("rather", {"correction": True}),
+        ("instead", {"correction": True}),
+        ("—", {"correction": True}),
+        (";", {"correction": True}),
+    ],
+}
+"""The triggers of the tests of the kind `NEGC`: negations, a narrow negation, and correction
+forms."""
+
+
+def denials(para: oblig.Para) -> list[list[int]]:
+    """Return the words of each obligation of the kind `NEGC` of a paragraph."""
+    found, _ = oblig.raised(para, DENYING)
+    return [item["span"] for item in found if item["kind"] == "NEGC"]
+
+
+def test_a_negation_with_a_correction_form_raises_a_denial() -> None:
+    """The obligation has the words from the negation to the correction form."""
+    found, _ = oblig.raised(view("It is not a bug , but a feature ."), DENYING)
+    assert [item for item in found if item["kind"] == "NEGC"] == [
+        {
+            "id": "O:p01:NEGC:2",
+            "kind": "NEGC",
+            "para": "p01",
+            "span": [2, 7],
+            "question": (
+                'Was the claim that the text denies with "not", before "but", put forward, '
+                "and where?"
+            ),
+            "answer_type": "denial",
+            "source": "trigger",
+            "trigger": "not",
+        }
+    ]
+    assert denials(view("It is not a bug — it is a feature .")) == [[2, 6]]
+    assert denials(view("The plan is not valid ; the second premise is false .")) == [[3, 6]]
+    assert denials(view("It is n't a bug , but a feature .")) == [[2, 7]]
+
+
+def test_the_correction_form_can_open_the_next_sentence() -> None:
+    """A correction form at another place of the next sentence corrects nothing."""
+    assert denials(view("The mind is not a machine . Rather , it is a process .")) == [[3, 8]]
+    assert denials(view("We do not ban them . Instead we tax them .")) == [[2, 7]]
+    assert denials(view("The mind is not a machine . It is rather a process .")) == []
+    assert denials(view("It is not so . It is so . Rather , it is so .")) == []
+
+
+def test_a_negation_alone_and_a_correction_form_alone_raise_nothing() -> None:
+    """A denial needs the two, in this order."""
+    assert denials(view("It is not a bug .")) == []
+    assert denials(view("It is a bug , but a small one .")) == []
+    assert denials(view("It is a bug ; but it is not a large one .")) == []
+    assert [item["id"] for item in oblig.raised(view("But it works ."), DENYING)[0]] == [
+        "O:p01:UNIT:0",
+        "O:p01:REF:1",
+    ]
+
+
+def test_no_other_form_of_the_kind_is_between_the_negation_and_the_correction() -> None:
+    """Of two negations, the second one has the correction; of two corrections, the first."""
+    assert denials(view("It is not that he did not try , but that he failed .")) == [[6, 10]]
+    assert denials(view("It is not a bug , but a feature — a good one .")) == [[2, 7]]
+    assert denials(view("It is not red but blue , and not big but small .")) == [[2, 5], [8, 11]]
+
+
+def test_a_narrow_negation_needs_its_part_of_speech() -> None:
+    """Each other place of a narrow negation is a silent place."""
+    words = "It hardly fits , but it works ."
+    tags = ("PRON", "ADV", "VERB", "PUNCT", "CCONJ", "PRON", "VERB", "PUNCT")
+    rows = rows_of(*((tag, None if number == 1 else 1, "dep") for number, tag in enumerate(tags)))
+    assert denials(view(words)) == []
+    assert oblig.raised(view(words), DENYING)[1] == [("NEGC", "hardly")]
+    assert denials(view(words, rows)) == [[1, 5]]
+    assert oblig.raised(view(words, rows), DENYING)[1] == []

@@ -13,7 +13,8 @@ open Baroco.Oblig
 
 /-- The lexicon of the tests: some triggers of each kind. The references `that` and `one`,
 the connective `before` and the scope-bearing form `never` are narrow. The scope-bearing
-forms `a` and `some` are weak. -/
+forms `a` and `some` are weak. The kind `NEGC` has the negations `not`, `n't` and `no`, the
+narrow negation `hardly`, and five correction forms. -/
 def lexicon : Lexicon :=
   { classes := []
     triggers :=
@@ -47,7 +48,14 @@ def lexicon : Lexicon :=
        { kind := .scope, forms := ["a"], weak := true },
        { kind := .scope, forms := ["some"], weak := true },
        { kind := .scope, forms := ["must"], weak := true },
-       { kind := .scope, forms := ["few"], narrow := [.adj] }] }
+       { kind := .scope, forms := ["few"], narrow := [.adj] },
+       { kind := .negc, forms := ["not"] }, { kind := .negc, forms := ["n't"] },
+       { kind := .negc, forms := ["no"] }, { kind := .negc, forms := ["hardly"], narrow := [.adv] },
+       { kind := .negc, forms := ["but"], correction := true },
+       { kind := .negc, forms := ["rather"], correction := true },
+       { kind := .negc, forms := ["instead"], correction := true },
+       { kind := .negc, forms := ["—"], correction := true },
+       { kind := .negc, forms := [";"], correction := true }] }
 
 /-- The document of a text, with no syntax annotation. -/
 def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
@@ -119,7 +127,8 @@ def worked : String :=
    "What does \"so\" point at?",
    "Which takes scope over which: so?",
    "Which kind of modality does \"so\" have?",
-   "How many does \"so\" say, and of which things?"]
+   "How many does \"so\" say, and of which things?",
+   "Was the claim that the text denies with so put forward, and where?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
   ["What does this sentence say, with what force, and who says it?",
@@ -448,6 +457,53 @@ def scopes (document : Doc) : List (Nat × Nat × List (Nat × Nat)) :=
 -- The place is then no silent place.
 #guard scopes (doc "Few dogs bit a man.") = [(0, 6, [(0, 1), (3, 4)])] &&
   silent (doc "Few dogs bit a man.") = []
+
+/-! ## Denials with a correction -/
+
+/-- The words of each obligation of the kind `NEGC` of a document. -/
+def denials (document : Doc) : List (Nat × Nat) :=
+  (ofKind .negc document).map fun (start, stop, _) => (start, stop)
+
+-- A negation raises a denial if a correction form follows it in its sentence: `but`, a dash
+-- or a semicolon. The obligation has the words from the negation to the correction form, and
+-- its question names the two.
+#guard ofKind .negc (doc "It is not a bug, but a feature.") =
+  [(2, 7, "Was the claim that the text denies with \"not\", before \"but\", put forward, " ++
+          "and where?")]
+#guard denials (doc "It is not a bug—it is a feature.") = [(2, 6)]
+#guard denials (doc "The plan is not valid; the second premise is false.") = [(3, 6)]
+-- A negation that is a clitic is a word of its own.
+#guard ofKind .negc (doc "It isn't a bug, but a feature.") =
+  [(2, 7, "Was the claim that the text denies with \"n't\", before \"but\", put forward, " ++
+          "and where?")]
+-- The trigger of the obligation is the negation.
+#guard ((gen (doc "It is not a bug, but a feature.")).obligations.filter (·.kind == .negc)).map
+    (fun obligation => (obligation.origin.name, obligation.origin.triggerText)) =
+  [("trigger", some "not")]
+-- The correction form can open the next sentence of the paragraph.
+#guard denials (doc "The mind is not a machine. Rather, it is a process.") = [(3, 8)]
+#guard denials (doc "We do not ban them. Instead we tax them.") = [(2, 7)]
+-- A correction form at another place of the next sentence corrects nothing, and the next
+-- paragraph is another text.
+#guard denials (doc "The mind is not a machine. It is rather a process.") = []
+#guard denials (doc "The mind is not a machine.\n\nRather, it is a process.") = []
+#guard denials (doc "It is not so. It is so. Rather, it is so.") = []
+-- A negation alone and a correction form alone raise nothing.
+#guard denials (doc "It is not a bug.") = [] && denials (doc "It is a bug, but a small one.") = []
+#guard denials (doc "It is a bug; but it is not a large one.") = []
+-- Of two negations before a correction form, the second one has the correction. Of two
+-- correction forms after a negation, the first one is the correction.
+#guard denials (doc "It is not that he did not try, but that he failed.") = [(6, 10)]
+#guard denials (doc "It is not a bug, but a feature — a good one.") = [(2, 7)]
+#guard denials (doc "It is not red but blue, and not big but small.") = [(2, 5), (8, 11)]
+-- A narrow negation raises a denial only where the row of its word has one of its parts of
+-- speech. Each other place of it is a silent place.
+#guard denials (doc "It hardly fits, but it works.") = [] &&
+  silent (doc "It hardly fits, but it works.") = [("NEGC", 1, "hardly")]
+#guard denials (tagged "It hardly fits, but it works."
+    [.pron, .adv, .verb, .punct, .cconj, .pron, .verb, .punct]) = [(1, 5)]
+-- A correction form raises no obligation of its own, and no silent place.
+#guard ids (doc "But it works.") = ["O:p01:UNIT:0", "O:p01:REF:1"]
 
 /-! ## Modal words and quantifiers -/
 
