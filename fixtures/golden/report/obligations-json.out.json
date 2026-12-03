@@ -489,6 +489,8 @@
         }
       ]
     },
+    "readers": [],
+    "readings": [],
     "registers": []
   },
   "append": []

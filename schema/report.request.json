@@ -53,6 +53,16 @@
     "syntax": {
       "$ref": "urn:baroco:schema:common#/$defs/syntax",
       "description": "The syntax annotations of the version."
+    },
+    "readings": {
+      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:reading"
+      }
     }
   }
 }

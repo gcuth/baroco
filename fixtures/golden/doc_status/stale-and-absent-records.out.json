@@ -8,7 +8,8 @@
       "words": 4,
       "layers": {
         "words": "stale",
-        "syntax": {}
+        "syntax": {},
+        "reading": {}
       }
     },
     {
@@ -17,10 +18,12 @@
       "words": 3,
       "layers": {
         "words": "absent",
-        "syntax": {}
+        "syntax": {},
+        "reading": {}
       }
     }
   ],
+  "open_obligations": [],
   "tiers": [
     {
       "tier": "T0",
@@ -28,6 +31,6 @@
       "open": 4
     }
   ],
-  "text": "Status of doc-56f3@v001: 2 paragraphs, 7 words.\nLayer words: stale for p01; absent for p02.\nLayer syntax: no annotation.\nTier T0: 5 findings, 4 open.\nNext: call doc_revise with the text of the draft. The next version has a current record for each paragraph.",
+  "text": "Status of doc-56f3@v001: 2 paragraphs, 7 words.\nLayer words: stale for p01; absent for p02.\nLayer syntax: no annotation.\nLayer reading: no reading.\nTier T0: 5 findings, 4 open.\nNext: call doc_revise with the text of the draft. The next version has a current record for each paragraph.",
   "next": "doc_revise"
 }

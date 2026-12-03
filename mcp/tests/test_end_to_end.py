@@ -346,8 +346,8 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
     assert first.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 3}]
     assert first.structured_content["next"] == "report"
     assert [para["layers"] for para in first.structured_content["paras"]] == [
-        {"words": "current", "syntax": {}},
-        {"words": "current", "syntax": {}},
+        {"words": "current", "syntax": {}, "reading": {}},
+        {"words": "current", "syntax": {}, "reading": {}},
     ]
     assert decided.structured_content["tiers"] == [{"tier": "T0", "findings": 3, "open": 0}]
     assert "next" not in decided.structured_content
@@ -358,6 +358,7 @@ async def test_doc_status_gives_the_layers_the_findings_and_the_next_call(tmp_pa
         f"Status of {handle}: 2 paragraphs, 27 words.",
         "Layer words: absent for p02.",
         "Layer syntax: no annotation.",
+        "Layer reading: no reading.",
         "Tier T0: 3 findings, 0 open.",
         (
             "Next: call doc_revise with the text of the draft. The next version has a current "
@@ -1104,6 +1105,65 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     assert "O:p01:REF:21" not in cast("dict[str, Any]", after["answers"])
     # A record of a reader with a fault of its form is an error of the tool.
     assert malformed.is_error
+
+
+async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> None:
+    """A reading with an open obligation is in the status, in the report and in the log.
+
+    The status names the paragraph and the next call. The report has the open
+    obligation as a finding of tier T2, with the name of the reader. When the
+    reader gives the answer, the finding is no more.
+    """
+    reader = oracle.B1
+    answers = dict(oracle.WORKED_ANSWERS)
+    late = {"O:p01:REF:21": answers.pop("O:p01:REF:21")}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        await client.call_tool(
+            "reading_put",
+            {"doc": handle, "reader": reader, "units": oracle.WORKED_UNITS, "answers": answers},
+        )
+        status = await client.call_tool("doc_status", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle})
+        as_json = await client.call_tool("report", {"doc": handle, "format": "json"})
+        await client.call_tool("reading_put", {"doc": handle, "reader": reader, "answers": late})
+        done = await client.call_tool("doc_status", {"doc": handle})
+        after = await client.call_tool("report", {"doc": handle, "format": "json"})
+    content = status.structured_content
+    assert content["paras"][0]["layers"]["reading"] == {"b1": "open"}
+    assert content["open_obligations"] == [{"reader": "b1", "open": 1}]
+    assert content["next"] == "reading_put"
+    assert {"tier": "T2", "findings": 1, "open": 1} in content["tiers"]
+    (text,) = report.content
+    assert isinstance(text, TextContent)
+    lines = text.text.splitlines()
+    assert any(
+        line.startswith("- F-")
+        and 'OBL-OPEN error, words [21, 22) "it".' in line
+        and " Readers: b1. " in line
+        for line in lines
+    )
+    assert "- Tier T2: the readings of b1." in lines
+    assert (
+        "- Reading of b1: each paragraph. Obligations: 8; open: 1 (REF 1); reasons for no "
+        "answer: 0."
+    ) in lines
+    assert "- b1: role blind, independence fresh; saw text, words." in lines
+    details = as_json.structured_content["report"]
+    assert details["readers"] == [reader]
+    assert details["readings"][0]["scope"] == ["p01"]
+    found = [item for group in details["paragraphs"] for item in group["findings"]]
+    assert [item["check"] for item in found if item["check"].startswith("OBL-")] == ["OBL-OPEN"]
+    # The answer discharges the obligation: the reading is current, and the finding is no more.
+    assert done.structured_content["paras"][0]["layers"]["reading"] == {"b1": "current"}
+    assert {"tier": "T2", "findings": 0, "open": 0} in done.structured_content["tiers"]
+    later = [
+        item
+        for group in after.structured_content["report"]["paragraphs"]
+        for item in group["findings"]
+    ]
+    assert not [item for item in later if item["check"].startswith("OBL-")]
 
 
 async def test_doc_revise_takes_the_readings_to_the_next_version(tmp_path: Path) -> None:

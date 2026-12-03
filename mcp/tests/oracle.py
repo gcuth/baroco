@@ -2846,17 +2846,21 @@ def current_findings(  # noqa: PLR0913 - the layers of a version and the choices
     *,
     remarks: Sequence[Json],
     about_source: Sequence[Json],
+    of_readings: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the current findings of a version, in the order of a response.
 
-    The findings in words are first, in text order: those of the style rules
-    and those of the current annotations (`remarks`). Then come the findings
-    about the source, and then the findings of the rules about the document as
-    a whole.
+    The findings in words are first, in text order: those of the style rules,
+    those of the current annotations (`remarks`) and those of the readings
+    (`of_readings`). Then come the findings about the source, and then the
+    findings about the document as a whole of the rules and of the readings.
     """
     found = style_findings(list(records), paras, lexicon, packs, waivers)
-    in_words = in_text_order([item for item in found if "para" in item] + list(remarks), records)
-    return in_words + list(about_source) + [item for item in found if "para" not in item]
+    placed = [item for item in found if "para" in item] + list(remarks)
+    placed += [item for item in of_readings if "para" in item]
+    whole = [item for item in found if "para" not in item]
+    whole += [item for item in of_readings if "para" not in item]
+    return in_text_order(placed, records) + list(about_source) + whole
 
 
 def inactive_lines(lexicon: Json, records: Sequence[Json] = ()) -> list[str]:
@@ -3146,7 +3150,7 @@ def gaps(states: Mapping[str, str]) -> str:
     """
     faulty = [
         f"{state} for {', '.join(para for para, value in states.items() if value == state)}"
-        for state in ("stale", "absent")
+        for state in ("stale", "open", "absent")
         if state in states.values()
     ]
     return "; ".join(faulty) or "current for each paragraph"
@@ -3195,6 +3199,27 @@ def next_annotation(states: Mapping[str, Mapping[str, str]]) -> str | None:
     return None
 
 
+def next_reading(states: Mapping[str, Mapping[str, str]]) -> str | None:
+    """Return the text about the next call for the first paragraph that a reading must do again.
+
+    A paragraph that is stale or open for a reading is such a paragraph. An
+    absent paragraph is not: a reader can read a part of a document.
+    """
+    for reader, found in states.items():
+        for para, state in found.items():
+            if state == "stale":
+                return (
+                    f"call reading_put with the items of {para} by the reader {reader} again. "
+                    "The stored items of the paragraph were for another text."
+                )
+            if state == "open":
+                return (
+                    f"call reading_put with the rest of the reading of {para} by the reader "
+                    f"{reader}: an obligation of the paragraph has no answer."
+                )
+    return None
+
+
 def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     handle: str,
     draft: Draft,
@@ -3203,6 +3228,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     *,
     stored: Json | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readings: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
@@ -3210,7 +3236,8 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     such value, the request has the record of the words of each paragraph.
     `annotations` are the syntax annotations of the version. Tier T1 has the
     findings of the validation of the annotations, and those of the rules that
-    need the syntax layer.
+    need the syntax layer. `readings` are the records of the readings of the
+    version, and tier T2 has their findings.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -3224,33 +3251,47 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     waivers, faults = source_waivers(draft.source, draft.paras)
     with_layer, remarks = parsed(records, draft.paras, annotations or {})
     about_source = source_findings(draft.source) + faults
+    read = reading_layer(with_layer, draft.paras, lexicon, readings or {})
     every = current_findings(
-        with_layer, draft.paras, lexicon, PACKS, waivers, remarks=remarks, about_source=about_source
+        with_layer,
+        draft.paras,
+        lexicon,
+        PACKS,
+        waivers,
+        remarks=remarks,
+        about_source=about_source,
+        of_readings=[item for layer in read for item in layer["findings"]],
     )
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
     has_layer = any("reader" in record for record in with_layer)
     needing = {rule["id"] for rule in catalogue() if rule.get("needs") == "syntax"}
     second_tier = needing | {item["check"] for item in found if item["check"].startswith("SYN-")}
+    third_tier = {item["check"] for item in found if item["check"].startswith(("READ-", "OBL-"))}
+    of_tiers = (
+        ("T0", [item for item in found if item["check"] not in second_tier | third_tier], True),
+        ("T1", [item for item in found if item["check"] in second_tier], has_layer),
+        ("T2", [item for item in found if item["check"] in third_tier], bool(read)),
+    )
     tiers: list[Json] = [
         {
             "tier": tier,
             "findings": len(of_tier),
             "open": sum(1 for item in of_tier if item["status"] == "open"),
         }
-        for tier, of_tier in (
-            ("T0", [item for item in found if item["check"] not in second_tier]),
-            ("T1", [item for item in found if item["check"] in second_tier]),
-        )
-        if tier == "T0" or has_layer
+        for tier, of_tier, present in of_tiers
+        if present
     ]
     version, _ = described(draft.source, records, {})
     annotation = next_annotation(readers)
+    rest = next_reading({layer["reader"]["id"]: layer["states"] for layer in read})
     call: str | None
     if any(state != "current" for state in states.values()):
         call, advice = "doc_revise", NEXT_CALLS["doc_revise"]
     elif annotation is not None:
         call, advice = "syntax_put", annotation
+    elif rest is not None:
+        call, advice = "reading_put", rest
     else:
         call = "report" if still_open else None
         advice = NEXT_CALLS[call]
@@ -3259,6 +3300,11 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
         f"Layer words: {gaps(states)}.",
         *(f"Layer syntax of the reader {reader}: {gaps(readers[reader])}." for reader in readers),
         *([] if readers else ["Layer syntax: no annotation."]),
+        *(
+            f"Layer reading of the reader {layer['reader']['id']}: {gaps(layer['states'])}."
+            for layer in read
+        ),
+        *([] if read else ["Layer reading: no reading."]),
         *(
             f"Tier {tier['tier']}: {plural(tier['findings'], 'finding')}"
             + (f", {tier['open']} open." if tier["findings"] else ".")
@@ -3279,9 +3325,17 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
                         for reader in readers
                         if block["id"] in readers[reader]
                     },
+                    "reading": {
+                        layer["reader"]["id"]: layer["states"][block["id"]]
+                        for layer in read
+                        if block["id"] in layer["states"]
+                    },
                 }
             }
             for block in version["paras"]
+        ],
+        "open_obligations": [
+            {"reader": layer["reader"]["id"], "open": layer["open"]} for layer in read
         ],
         "tiers": tiers,
         "text": "\n".join(lines),
@@ -3933,7 +3987,8 @@ def report_item(item: Json) -> str:
         place = f', words [{start}, {stop}) "{item["quote"]}"'
     decided = "" if item["status"] == "open" else f" Status: {item['status']}."
     head = f"- {item['id']} {item['check']} {item['severity']}{place}"
-    return f"{head}. {item['message']} Repair: {' '.join(item['repairs'])}{decided}"
+    readers = f" Readers: {', '.join(item['readers'])}." if item["readers"] else ""
+    return f"{head}. {item['message']}{readers} Repair: {' '.join(item['repairs'])}{decided}"
 
 
 def left_out(waiver: Json, records: list[Json], lexicon: Json) -> int:
@@ -4009,12 +4064,14 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     *,
     records: Sequence[Json],
     states: Sequence[Json],
+    read: Sequence[Json],
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
 
     `waivers` are the waivers of the report: by the tool and in the source.
-    `records` are the records of the words, with the syntax layer, and
-    `states` are the stored annotations with their states.
+    `records` are the records of the words, with the syntax layer, `states`
+    are the stored annotations with their states, and `read` is what the
+    checks know of each stored reading.
     """
     blocks, _ = layers(draft.source, draft.paras, draft.splits)
     by_severity = {
@@ -4067,8 +4124,16 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     if in_force and without:
         lines.append(f"- No syntax annotation is in force for {', '.join(without)}.")
     raised, quiet = obligations_of(records, draft.paras, lexicon)
-    lines += ["- Tiers T2 to T5: not in this build.", "", "## Obligations", ""]
+    lines += [*reading_check_lines(read), "- Tiers T3 to T5: not in this build.", ""]
+    lines += ["## Obligations", ""]
     lines += [f"- {oblig.count_line(raised)}", f"- {oblig.silent_line(oblig.silent_counts(quiet))}"]
+    lines += [
+        *reading_number_lines(read, sum(1 for record in records if record["words"])),
+        "",
+        "## Readers",
+        "",
+        *reader_lines(read, states),
+    ]
     lines += ["", "## Waivers", ""]
     lines += [waiver_line(waiver) for waiver in waivers] or ["None."]
     lines += ["", "## Lexicon overrides", ""]
@@ -4115,6 +4180,84 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     return "\n".join([*lines, ""])
 
 
+def named_reader(layer: Json) -> str:
+    """Return the name of the reader of a stored reading."""
+    return str(layer["reader"]["id"])
+
+
+def reader_line(reader: Json) -> str:
+    """Return the list item of a report for the record of a reader."""
+    saw = ", ".join(reader["saw"]) or "nothing"
+    return (
+        f"- {reader['id']}: role {reader['role']}, independence {reader['independence']}; "
+        f"saw {saw}."
+    )
+
+
+def reading_check_lines(read: Sequence[Json]) -> list[str]:
+    """Return the list items of a report about tier T2: the readers, and the stale paragraphs."""
+    if not read:
+        return ["- Tier T2: no reading."]
+    lines = [f"- Tier T2: the readings of {', '.join(named_reader(item) for item in read)}."]
+    gone = [{"reader": named_reader(item), "para": para} for item in read for para in item["stale"]]
+    if gone:
+        lines.append(
+            f"- Stale paragraphs of readings: {by_reader(gone)}. No check reads the items of a "
+            "stale paragraph."
+        )
+    return lines
+
+
+def reading_number_lines(read: Sequence[Json], with_words: int) -> list[str]:
+    """Return the list item of a report for the numbers of each reading.
+
+    `with_words` is the number of paragraphs with a word: a reading that reads
+    each of them reads each paragraph.
+    """
+    lines: list[str] = []
+    for item in read:
+        scope = item["scope"]
+        reads = (
+            "no paragraph"
+            if not scope
+            else "each paragraph"
+            if len(scope) == with_words
+            else ", ".join(scope)
+        )
+        lines.append(f"- Reading of {named_reader(item)}: {reads}. {tally_text(item['tally'])}")
+    return lines
+
+
+def reader_lines(read: Sequence[Json], states: Sequence[Json]) -> list[str]:
+    """Return the list items of the section of a report about the readers, in name order.
+
+    A reader with a reading has its record. A reader with a syntax annotation
+    and no reading has no record.
+    """
+    known = {named_reader(item): reader_line(item["reader"]) for item in read}
+    others = {
+        str(item["reader"]): f"- {item['reader']}: syntax annotations; the reader has no record."
+        for item in states
+        if item["reader"] not in known
+    }
+    return [line for _, line in sorted((known | others).items())] or ["None."]
+
+
+def tally_text(numbers: Sequence[Json]) -> str:
+    """Return the numbers of a reading as text.
+
+    The text has the obligations, those with no answer by kind, and the
+    reasons for no answer with the number of obligations of their kind.
+    """
+    reasons = [item for item in numbers if item["na"]]
+    rates = ", ".join(f"{item['kind']} {item['na']} of {item['total']}" for item in reasons)
+    return (
+        f"Obligations: {sum(item['total'] for item in numbers)}; open: "
+        f"{with_kinds([(item['kind'], item['open']) for item in numbers])}; reasons for no "
+        f"answer: {sum(item['na'] for item in reasons)}" + (f" ({rates})." if reasons else ".")
+    )
+
+
 def named(words: Sequence[Json]) -> str:
     """Return the words of a list of an audit, with a comma between each two of them."""
     return ", ".join(word["word"] for word in words)
@@ -4128,17 +4271,27 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     form: str,
     *,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    readings: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `report` with the lowest severity `note`.
 
-    `annotations` are the syntax annotations of the version.
+    `annotations` are the syntax annotations of the version, and `readings`
+    are the records of its readings.
     """
     blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
     records, remarks = parsed(plain, draft.paras, annotations or {})
     about_source = source_findings(draft.source) + faults
+    read = reading_layer(records, draft.paras, lexicon, readings or {})
     every = current_findings(
-        records, draft.paras, lexicon, PACKS, in_source, remarks=remarks, about_source=about_source
+        records,
+        draft.paras,
+        lexicon,
+        PACKS,
+        in_source,
+        remarks=remarks,
+        about_source=about_source,
+        of_readings=[item for layer in read for item in layer["findings"]],
     )
     found, new = recorded(every, log)
     waivers = waivers_of(
@@ -4147,7 +4300,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     states = stored_states(annotations or {}, plain)
     if form == "markdown":
         text = report_markdown(
-            handle, draft, found, waivers, lexicon, records=records, states=states
+            handle, draft, found, waivers, lexicon, records=records, states=states, read=read
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -4193,6 +4346,16 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             "counts": oblig.kind_counts(raised),
             "silent": oblig.silent_counts(quiet),
         },
+        "readers": [layer["reader"] for layer in read],
+        "readings": [
+            {
+                "reader": named_reader(layer),
+                "scope": layer["scope"],
+                "stale": layer["stale"],
+                "obligations": layer["tally"],
+            }
+            for layer in read
+        ],
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -4458,22 +4621,84 @@ def fault_findings(
             para, start, stop = fault.place
             quote = quote_of(*places[para], start, stop)
             place = {"para": para, "span": [start, stop], "quote": quote}
+        readers = [reader, *(name for name in fault.readers if name != reader)]
         items.append(
             {
-                "key": finding_key(fault.check, place, fault.evidence, [reader]),
+                "key": finding_key(fault.check, place, fault.evidence, readers),
                 "check": fault.check,
                 "severity": fault.severity,
                 **place,
                 "message": fault.message,
                 "evidence": fault.evidence,
                 "repairs": [fault.repair],
-                "readers": [reader],
+                "readers": readers,
                 "flags": [],
                 "blame": "open",
                 "status": "open",
             }
         )
     return items
+
+
+def reading_layer(
+    records: Sequence[Json], texts: Sequence[str], lexicon: Json, stored: Mapping[str, Json]
+) -> list[Json]:
+    """Return what the checks know of each stored reading of a version.
+
+    `records` are the records of the words with the syntax layer, `texts` are
+    the texts of the paragraphs, and `stored` has the record of the reading of
+    each reader. The result has an item for each reader, in the order of the
+    names: the record of the reader, the paragraphs that are stale for the
+    reading, the paragraphs that it reads in text order, the numbers and the
+    number of the open obligations of these paragraphs, the state of the
+    reading for each paragraph with a word, and the findings of the reading.
+    """
+    places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    obligations, _ = obligations_of(records, texts, lexicon)
+    plain = without_layer(records)
+    before = {item["id"] for item in obligations_of(plain, texts, lexicon)[0]}
+    annotators = {record["para"]: record["reader"] for record in records if "reader" in record}
+    by_syntax = {
+        item["id"]: annotators[item["para"]] for item in obligations if item["id"] not in before
+    }
+    views = [
+        (view_of(record, text), view_of(bare, text), record.get("reader"))
+        for record, bare, text in zip(records, plain, texts, strict=True)
+    ]
+    found: list[Json] = []
+    for name in sorted(stored):
+        current, stale = reading.current(stored[name], stamps.get)
+        scope = [para for para in shape.order if para in reading.scope_of(current)]
+        asked = [item for item in obligations if item["para"] in scope]
+        unanswered = [item for item in asked if reading.state_of(current, item) == "open"]
+        faults = reading.reading_faults(shape, views, obligations, by_syntax, current)
+        found.append(
+            {
+                "reader": current["reader"],
+                "stale": stale,
+                "scope": scope,
+                "tally": reading.tally(asked, current),
+                "open": len(unanswered),
+                "states": {
+                    para: "stale"
+                    if para in stale
+                    else "absent"
+                    if para not in scope
+                    else "open"
+                    if any(item["para"] == para for item in unanswered)
+                    else "current"
+                    for para in shape.order
+                    if shape.sizes[para]
+                },
+                "findings": fault_findings(faults, places, name),
+            }
+        )
+    return found
 
 
 def reading_request(  # noqa: PLR0913 - the fields of a request
@@ -6230,6 +6455,32 @@ def uptake_revision(paras: Sequence[str], readings: Json) -> Json:
     }
 
 
+def uptake_request(readings: Json, **fields: Any) -> Json:  # noqa: ANN401
+    """Return a request about the first version of that draft, with readings.
+
+    The request has the record of the words of each paragraph, and the fields `fields`.
+    """
+    _, records = layers(UPTAKE_DRAFT.source, UPTAKE, UPTAKE_SPLITS)
+    return {
+        "schema": SCHEMA,
+        "doc": UPTAKE_VERSION.handle,
+        "source": UPTAKE_DRAFT.source,
+        "blocks": UPTAKE_VERSION.record,
+        "lexicon": STARTING,
+        "readings": readings,
+        **fields,
+    } | (
+        {"records": {f"{record['para']}.words": record for record in records}} if not fields else {}
+    )
+
+
+CLAUSES_VERSION = Version(
+    f"doc-{sha(CLAUSES_DRAFT.source)[:4]}@v001",
+    layers(CLAUSES_DRAFT.source, CLAUSES, {})[0],
+    CLAUSES,
+)
+
+
 # A draft with more open obligations than a response lists.
 OPEN_MANY = " ".join(["It holds."] * 35)
 OPEN_MANY_DRAFT = Draft(OPEN_MANY + "\n", [OPEN_MANY], {})
@@ -6339,6 +6590,20 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "units": [unit_at("c1", 0, 7, "p02")],
         "answers": {"O:p02:BACK:19": {"target": place_at(0, 8)}},
     }
+    two_readings: Json = {
+        "b1": reading_put(UPTAKE_DRAFT, STARTING, second_only)["reading"],
+        "a1": uptake["reading"],
+    }
+    clause_gap: Json = reading_put(
+        CLAUSES_DRAFT,
+        STARTING,
+        {
+            "reader": B1,
+            "units": [unit_at("x1", 0, 2), unit_at("x2", 6, 13, force="direct")],
+            "answers": {"O:p01:REF:3": {"type": "generic"}},
+        },
+        annotations=clause_layer,
+    )["reading"]
     open_base: Json = {"schema": SCHEMA, "lexicon": QUIET}
     no_paragraph = 'There is no paragraph "p09". The paragraphs are: p01, p02.'
     other_source = (
@@ -7626,6 +7891,82 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'The field "readings" has the name "B 1", which is not the name of a reader: '
                 'lower-case letters, digits and hyphens, with a letter first, such as "b1".',
             ),
+        ),
+        ("doc_status", "readings"): (
+            uptake_request(two_readings),
+            doc_status(UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], readings=two_readings),
+        ),
+        ("doc_status", "stale-reading"): (
+            uptake_request({"a1": uptake_stale}),
+            doc_status(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], readings={"a1": uptake_stale}
+            ),
+        ),
+        ("doc_status", "reading-that-answers-each-obligation"): (
+            uptake_request({"a1": uptake["reading"]}),
+            doc_status(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                readings={"a1": uptake["reading"]},
+            ),
+        ),
+        ("doc_status", "reading-of-another-reader"): (
+            uptake_request({"b2": uptake["reading"]}),
+            rejected(
+                "other-reader",
+                'The record at "readings.b2" is the reading of the reader "a1". The name of a '
+                "reading is the name of its reader.",
+            ),
+        ),
+        ("report", "readings"): (
+            uptake_request(two_readings, format="markdown"),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "markdown", readings=two_readings
+            ),
+        ),
+        ("report", "readings-json"): (
+            uptake_request(two_readings, format="json"),
+            report(
+                UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "json", readings=two_readings
+            ),
+        ),
+        ("report", "stale-reading"): (
+            uptake_request({"a1": uptake_stale}, format="markdown"),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings={"a1": uptake_stale},
+            ),
+        ),
+        ("report", "reading-and-syntax"): (
+            {
+                "schema": SCHEMA,
+                "doc": CLAUSES_VERSION.handle,
+                "source": CLAUSES_DRAFT.source,
+                "blocks": CLAUSES_VERSION.record,
+                "lexicon": STARTING,
+                "format": "markdown",
+                "syntax": clause_layer,
+                "readings": {"b1": clause_gap},
+            },
+            report(
+                CLAUSES_VERSION.handle,
+                CLAUSES_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                annotations=clause_layer,
+                readings={"b1": clause_gap},
+            ),
+        ),
+        ("report", "reading-that-is-no-record"): (
+            uptake_request({"b1": {"reader": B1}}, format="markdown"),
+            rejected("bad-request", 'The value at "readings.b1" has no field "schema".'),
         ),
         ("reading_put", "whole-reading"): (
             reading_request(WORKED_DRAFT, STARTING, WORKED_READING),

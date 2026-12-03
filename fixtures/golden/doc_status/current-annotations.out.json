@@ -10,7 +10,8 @@
         "words": "current",
         "syntax": {
           "s1": "current"
-        }
+        },
+        "reading": {}
       }
     },
     {
@@ -21,10 +22,12 @@
         "words": "current",
         "syntax": {
           "s1": "current"
-        }
+        },
+        "reading": {}
       }
     }
   ],
+  "open_obligations": [],
   "tiers": [
     {
       "tier": "T0",
@@ -37,6 +40,6 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader s1: current for each paragraph.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader s1: current for each paragraph.\nLayer reading: no reading.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
   "next": "report"
 }

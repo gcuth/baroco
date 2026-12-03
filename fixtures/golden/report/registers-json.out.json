@@ -537,6 +537,8 @@
       },
       "silent": []
     },
+    "readers": [],
+    "readings": [],
     "registers": [
       {
         "word": "follow",

@@ -11,7 +11,8 @@
         "syntax": {
           "parser": "absent",
           "s1": "current"
-        }
+        },
+        "reading": {}
       }
     },
     {
@@ -23,10 +24,12 @@
         "syntax": {
           "parser": "current",
           "s1": "stale"
-        }
+        },
+        "reading": {}
       }
     }
   ],
+  "open_obligations": [],
   "tiers": [
     {
       "tier": "T0",
@@ -39,6 +42,6 @@
       "open": 0
     }
   ],
-  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader parser: absent for p01.\nLayer syntax of the reader s1: stale for p02.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call syntax_put with the annotation of p01 by the reader parser. The reader gave an annotation of other paragraphs, and not of this one.",
+  "text": "Status of doc-c88b@v001: 2 paragraphs, 8 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader parser: absent for p01.\nLayer syntax of the reader s1: stale for p02.\nLayer reading: no reading.\nTier T0: 3 findings, 3 open.\nTier T1: 0 findings.\nNext: call syntax_put with the annotation of p01 by the reader parser. The reader gave an annotation of other paragraphs, and not of this one.",
   "next": "syntax_put"
 }

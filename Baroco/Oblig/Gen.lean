@@ -139,24 +139,29 @@ def gen (doc : Doc) : Raised :=
       silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
         (byTrigger.flatMap (·.silent)) }
 
-/-- The obligations of a document for the checks of its readings. -/
+/-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where
-  /-- Each obligation of the document, in text order. -/
-  obligations : List Obligation
+  /-- The obligations of the document, and the silent places of its narrow triggers. -/
+  raised : Raised
   /-- The ids of the obligations that rest on a syntax annotation: the document without its
   annotations raises no obligation with these ids. -/
   bySyntax : List String
   deriving DecidableEq, Repr
 
+/-- Each obligation of the document, in text order. -/
+def Asked.obligations (found : Asked) : List Obligation := found.raised.obligations
+
 /-- The obligations of a document, and the ids of those that rest on its syntax annotations.
 These are the units of the clauses and the obligations of the narrow triggers. The unit of a
 sentence and the question of a sentence are among them too if the annotation moves the start
-of the sentence. -/
+of the sentence. A document with no annotation in force has none of them. -/
 def asked (doc : Doc) : Asked :=
-  let obligations := (gen doc).obligations
-  let before := (gen doc.plain).obligations.map (·.id)
-  { obligations
-    bySyntax := (obligations.filter fun obligation => !before.contains obligation.id).map (·.id) }
+  let raised := gen doc
+  let before := if doc.readers.isEmpty then raised.obligations.map (·.id)
+    else (gen doc.plain).obligations.map (·.id)
+  { raised
+    bySyntax := (raised.obligations.filter fun obligation =>
+      !before.contains obligation.id).map (·.id) }
 
 /-- The obligations that the syntax annotations of a document add: the document without its
 annotations raises no obligation with their ids. -/

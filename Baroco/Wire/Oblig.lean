@@ -1,4 +1,4 @@
-import Baroco.Oblig.Gen
+import Baroco.Oblig.Discharge
 import Baroco.Wire.Decode
 
 /-!
@@ -62,6 +62,23 @@ def silentLine (counts : List (Kind × String × Nat)) : String :=
 def kindCountsJson (obligations : List Obligation) : Json :=
   Json.mkObj <| Kind.all.map fun kind =>
     (kind.name, ((obligations.filter (·.kind == kind)).length : Json))
+
+/-- Some numbers by kind, as text: `REF 1, CONN 3`. A kind with the number 0 is not in the
+text. -/
+def byKind (numbers : List (Kind × Nat)) : String :=
+  ", ".intercalate <| numbers.filterMap fun (kind, number) =>
+    if number == 0 then none else some s!"{kind.name} {number}"
+
+/-- A number with its parts by kind, as text: `3 (REF 1, CONN 2)`, or `0`. -/
+def withKinds (numbers : List (Kind × Nat)) : String :=
+  let total := (numbers.map (·.2)).sum
+  if total == 0 then "0" else s!"{total} ({byKind numbers})"
+
+/-- The numbers of a reading for each kind of obligation, as a response has them. -/
+def tallyJson (numbers : List Tally) : Json :=
+  Json.arr (numbers.map fun item => Json.mkObj
+    [("kind", item.kind.name), ("total", item.total), ("na", item.na),
+     ("open", item.unanswered)]).toArray
 
 /-- The kinds in the field `kinds` of a request, in the order of the kinds. A request with
 no field `kinds` names each kind. -/

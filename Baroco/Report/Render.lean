@@ -1,5 +1,6 @@
 import Baroco.Counted
 import Baroco.Lexicon.Audit
+import Baroco.Read.Reading
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
 
@@ -10,9 +11,14 @@ A report gives every current finding of a version of a document, in text
 order: for each paragraph its findings, then the findings about the document
 as a whole. The closing sections say which checks ran and which did not, name
 the syntax annotations and their states, count the obligations and the places
-where a narrow trigger raised none, and list the waivers, the lexicon
-overrides, the registers of the words and the words that the lexicon audit
-asks about, so that a reader sees what the report does not cover.
+where a narrow trigger raised none, give the numbers of each reading and the
+record of each reader, and list the waivers, the lexicon overrides, the
+registers of the words and the words that the lexicon audit asks about, so
+that a reader sees what the report does not cover.
+
+The findings of the readings (tier T2) are among the findings of the report.
+A reading reads the paragraphs in which it has a unit or an answer, and its
+numbers are those of the obligations of these paragraphs.
 
 A pack is certified for a document if its rules could flag each word that
 they ask about. In this build, the pack `clarity` is the pack whose rules
@@ -49,6 +55,11 @@ structure Content where
   the answer to "is the annotation current?", in the order of the readers and then of the
   paragraphs. -/
   annotations : List (String × ParaId × Bool) := []
+  /-- The obligations of the document. -/
+  asked : Oblig.Asked := Oblig.asked run.doc
+  /-- The readings of the version, in the order of the names of their readers: the current
+  part of each stored reading, and the paragraphs that are stale for it. -/
+  readings : List (Read.Reading × List ParaId) := []
 
 namespace Content
 
@@ -136,7 +147,31 @@ def syntaxLines (report : Content) : List String :=
     stale ++ report.run.gapLines
 
 /-- The obligations of the document, and the silent places of its narrow triggers. -/
-def raised (report : Content) : Oblig.Raised := Oblig.gen report.run.doc
+def raised (report : Content) : Oblig.Raised := report.asked.raised
+
+/-- The paragraphs that a reading reads, as text: `each paragraph` if it reads each paragraph
+with a word, the ids in text order, or `no paragraph`. -/
+def scopeText (report : Content) (reading : Read.Reading) : String :=
+  let scope := reading.scope
+  let read := (report.blocks.filter fun block => scope.contains block.id).map (·.id.toString)
+  if read.isEmpty then "no paragraph"
+  else if read.length == (report.blocks.filter (!·.words.isEmpty)).length then "each paragraph"
+  else ", ".intercalate read
+
+/-- The numbers of a reading for the obligations of the paragraphs that it reads. -/
+def tally (report : Content) (reading : Read.Reading) : List Oblig.Tally :=
+  Oblig.tally (Oblig.inScope reading report.asked.obligations) reading
+
+/-- The paragraphs that are stale for a reading, each with the name of the reader. -/
+def staleReadings (report : Content) : List (ParaId × String) :=
+  report.readings.flatMap fun (reading, stale) => stale.map (·, reading.reader.id)
+
+/-- The names of the readers with a syntax annotation and no reading, in the order of the
+names. -/
+def annotators (report : Content) : List String :=
+  sortBy (· < ·) <|
+    ((report.annotations.map (·.1)).eraseDups).filter fun name =>
+      !report.readings.any (·.1.reader.id == name)
 
 /-- The rows of the annotation in force for a paragraph, if the paragraph has one. -/
 private def rowsOf (report : Content) (para : ParaId) : Option (List Syntax.Row) :=
@@ -169,7 +204,45 @@ def certified (report : Content) : List String :=
 
 end Content
 
-/-- The list item for a finding. -/
+/-- The numbers of a reading, as text: the obligations, those with no answer by kind, and the
+reasons for no answer with the number of obligations of their kind. -/
+def tallyText (numbers : List Oblig.Tally) : String :=
+  let total := (numbers.map (·.total)).sum
+  let reasons := numbers.filter (·.na != 0)
+  let rates := reasons.map fun item => s!"{item.kind.name} {item.na} of {item.total}"
+  s!"Obligations: {total}; open: " ++
+  s!"{withKinds (numbers.map fun item => (item.kind, item.unanswered))}; reasons for no " ++
+  s!"answer: {(reasons.map (·.na)).sum}" ++
+  (if reasons.isEmpty then "." else s!" ({", ".intercalate rates}).")
+
+/-- The lines about tier T2: the readers of the readings, and the paragraphs that are stale
+for a reading. -/
+private def readingLines (report : Content) : List String :=
+  if report.readings.isEmpty then ["Tier T2: no reading."]
+  else
+    [s!"Tier T2: the readings of {", ".intercalate (report.readings.map (·.1.reader.id))}."] ++
+    (match report.staleReadings with
+     | [] => []
+     | pairs =>
+       [s!"Stale paragraphs of readings: {byReader pairs}. No check reads the items of a " ++
+        "stale paragraph."])
+
+/-- The lines of the section about the readers: the record of each reader with a reading,
+and the name of each reader with a syntax annotation and no reading. -/
+private def readerLines (report : Content) : List String :=
+  let records := report.readings.map fun (reading, _) =>
+    let reader := reading.reader
+    let saw := if reader.saw.isEmpty then "nothing" else ", ".intercalate (reader.saw.map (·.name))
+    (reader.id, s!"- {reader.id}: role {reader.role.name}, independence " ++
+      s!"{reader.independence.name}; saw {saw}.")
+  let others := report.annotators.map fun name =>
+    (name, s!"- {name}: syntax annotations; the reader has no record.")
+  match sortBy (fun first second => first.1 < second.1) (records ++ others) with
+  | [] => ["None."]
+  | lines => lines.map (·.2)
+
+/-- The list item for a finding. A finding that rests on the layers of readers names them, so
+that each verdict names its reading. -/
 private def item (blocks : List Block) (entry : Entry) : String :=
   let finding := entry.finding
   let place := match finding.place with
@@ -180,8 +253,10 @@ private def item (blocks : List Block) (entry : Entry) : String :=
   let repairs := if finding.repairs.isEmpty then "" else
     s!" Repair: {" ".intercalate finding.repairs}"
   let decided := if entry.status == .open then "" else s!" Status: {entry.status}."
+  let readers := if finding.readers.isEmpty then "" else
+    s!" Readers: {", ".intercalate finding.readers}."
   s!"- {findingId entry.id} {finding.check} {finding.severity}{place}. " ++
-  s!"{finding.message}{repairs}{decided}"
+  s!"{finding.message}{readers}{repairs}{decided}"
 
 /-- The Markdown text of a report. -/
 def renderMarkdown (report : Content) : String :=
@@ -248,16 +323,18 @@ def renderMarkdown (report : Content) : String :=
      ""] ++ hidden ++ paragraphs ++
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
-    (report.run.inactiveLines ++ report.syntaxLines).map ("- " ++ ·) ++
-    ["- Tiers T2 to T5: not in this build.",
+    (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report).map ("- " ++ ·) ++
+    ["- Tiers T3 to T5: not in this build.",
      "",
      "## Obligations",
      "",
      s!"- {obligationsLine report.raised.obligations}",
-     s!"- {silentLine report.raised.silentCounts}",
-     "",
-     "## Waivers",
-     ""] ++ waivers ++
+     s!"- {silentLine report.raised.silentCounts}"] ++
+    (report.readings.map fun (reading, _) =>
+      s!"- Reading of {reading.reader.id}: {report.scopeText reading}. " ++
+      tallyText (report.tally reading)) ++
+    ["", "## Readers", ""] ++ readerLines report ++
+    ["", "## Waivers", ""] ++ waivers ++
     ["", "## Lexicon overrides", ""] ++ overrides ++
     ["", "## Registers", ""] ++ registers ++
     ["", "## Lexicon audit", ""] ++ audit ++ [certification, ""]

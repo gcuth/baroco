@@ -1,6 +1,8 @@
 import Baroco.Command.Version
+import Baroco.Read.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Reading
 
 /-!
 # The subcommand `doc_status`
@@ -19,14 +21,23 @@ stamp. It is current if it is a correct annotation of the words of the
 paragraph, and stale if it is not. A reader who gave an annotation of some
 paragraph has the state `absent` for each other paragraph with a word.
 
+A reading of a reader reads the paragraphs in which it has a unit or an
+answer. It is current for such a paragraph if it answers each obligation of
+the paragraph, and open if an obligation has no answer. A paragraph whose
+text is another text than the stored reading read is stale for the reading.
+A reading has the state `absent` for each other paragraph with a word, which
+is no gap: a reader can read a part of a document.
+
 A gap in a layer comes before the findings: the next call is `doc_revise` for
 a record of the words that is not current, then `syntax_put` for an annotation
-of a reader that is not current, then `report` for an open finding.
+of a reader that is not current, then `reading_put` for a paragraph that is
+stale or open for a reading, then `report` for an open finding.
 
 The findings are counted by tier. Tier T0 has the findings that need no
 annotation. Tier T1 has the findings of the validation of the annotations,
 and those of the rules that need the syntax layer; the response has this tier
-if the version has a current annotation.
+if the version has a current annotation. Tier T2 has the findings of the
+readings; the response has this tier if the version has a reading.
 -/
 
 namespace Baroco.Command
@@ -40,6 +51,9 @@ inductive LayerState where
   | current
   /-- The record has another stamp: it is the record of another text. -/
   | stale
+  /-- The reading of a reader has an obligation with no answer in the paragraph. The name on
+  the wire is `open`. -/
+  | incomplete
   /-- The version has no such record. -/
   | absent
   deriving DecidableEq, Repr
@@ -48,6 +62,7 @@ inductive LayerState where
 def LayerState.name : LayerState → String
   | .current => "current"
   | .stale => "stale"
+  | .incomplete => "open"
   | .absent => "absent"
 
 /-- The ending of the name of the record of the words of a paragraph. -/
@@ -89,7 +104,7 @@ private def layerLine (label : String) (states : List (ParaId × LayerState)) : 
     match (states.filter (·.2 == state)).map (·.1.toString) with
     | [] => []
     | ids => [s!"{state.name} for {", ".intercalate ids}"]
-  match named .stale ++ named .absent with
+  match named .stale ++ named .incomplete ++ named .absent with
   | [] => s!"{label}: current for each paragraph."
   | faults => s!"{label}: {"; ".intercalate faults}."
 
@@ -109,12 +124,44 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        then .stale
        else .absent))
 
-/-- The tier of a finding. Tier T1 has the findings of the validation of an annotation and
-the findings of the rules that need the syntax layer. Each other finding of this build is of
-tier T0. -/
+/-- The tier of a finding. Tier T2 has the findings of the readings. Tier T1 has the findings
+of the validation of an annotation and the findings of the rules that need the syntax layer.
+Each other finding of this build is of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needsSyntax := (Style.rules.find? (·.id == finding.check)).any (·.needs.contains .syntax)
-  if finding.check.startsWith "SYN-" || needsSyntax then "T1" else "T0"
+  if finding.check.startsWith "READ-" || finding.check.startsWith "OBL-" then "T2"
+  else if finding.check.startsWith "SYN-" || needsSyntax then "T1"
+  else "T0"
+
+/-- The state of the layer of the readings: for each reading, in the order of the names of
+the readers, the state of each block that has a word. `found` has the obligations of the
+document. -/
+private def readingStates (readings : List (Read.Reading × List ParaId)) (found : Oblig.Asked)
+    (blocks : List Block) : List (String × List (ParaId × LayerState)) :=
+  readings.map fun (reading, stale) =>
+    let scope := reading.scope
+    let unanswered := ((Oblig.inScope reading found.obligations).filter fun obligation =>
+      Oblig.stateOf reading obligation == .unanswered).map (·.para)
+    (reading.reader.id, (blocks.filter (!·.words.isEmpty)).map fun block =>
+      (block.id,
+       if stale.contains block.id then .stale
+       else if !scope.contains block.id then .absent
+       else if unanswered.contains block.id then .incomplete
+       else .current))
+
+/-- The lines of text about the layer of the readings: one line for each reader, or one line
+that says that the version has no reading. -/
+private def readingLines (readers : List (String × List (ParaId × LayerState))) : List String :=
+  if readers.isEmpty then ["Layer reading: no reading."]
+  else readers.map fun (reader, states) => layerLine s!"Layer reading of the reader {reader}" states
+
+/-- The first paragraph that is stale or open for a reading, in the order of the readers and
+then of the paragraphs: the reader, the paragraph and the state. -/
+private def readingGap (readers : List (String × List (ParaId × LayerState))) :
+    Option (String × ParaId × LayerState) :=
+  readers.findSome? fun (reader, states) =>
+    (states.find? fun (_, state) => state == .stale || state == .incomplete).map
+      fun (para, state) => (reader, para, state)
 
 /-- The lines of text about the layer of syntax: one line for each reader, or one line that
 says that the version has no annotation. -/
@@ -132,7 +179,7 @@ private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
 /-- The subcommand `doc_status`. -/
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: Wire.documentFields)
+    ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -143,15 +190,23 @@ def docStatus : Wire.Handler := fun request => do
   let readers := syntaxStates stored layer document.blocks
   let version : NewVersion := {
     handle, source := document.source, parts := document.parts, lastId := document.lastId }
+  let doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+  let readings := Wire.currentReadings document.blocks (← fields.readings)
+  let found : Oblig.Asked := if readings.isEmpty then { raised := {}, bySyntax := [] }
+    else Oblig.asked doc
+  let read := readingStates readings found document.blocks
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    doc
     layer
+    readings := readings.flatMap fun (reading, _) => Read.readingFindings doc found reading
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
   let entries := run.entries
-  let tiers := (["T0"] ++ (if layer.isEmpty then [] else ["T1"])).map fun tier =>
+  let present := ["T0"] ++ (if layer.isEmpty then [] else ["T1"]) ++
+    (if readings.isEmpty then [] else ["T2"])
+  let tiers := present.map fun tier =>
     let found := entries.filter (tierOf ·.finding == tier)
     (tier, found.length, (found.filter (·.status == .open)).length)
   let stillOpen := (entries.filter (·.status == .open)).length
@@ -168,13 +223,21 @@ def docStatus : Wire.Handler := fun request => do
        else
          s!"call syntax_put with the annotation of {para} by the reader {reader}. The reader " ++
          "gave an annotation of other paragraphs, and not of this one.")
+    else if let some (reader, para, state) := readingGap read then
+      (some "reading_put",
+       if state == .stale then
+         s!"call reading_put with the items of {para} by the reader {reader} again. The " ++
+         "stored items of the paragraph were for another text."
+       else
+         s!"call reading_put with the rest of the reading of {para} by the reader {reader}: " ++
+         "an obligation of the paragraph has no answer.")
     else if stillOpen > 0 then
       (some "report", "call report to read each finding. Then record each decision with " ++
         "finding_set, or revise the draft and call doc_revise.")
     else (none, "no call. No finding is open, and this build has no check of a later tier.")
   let text :=
     [s!"Status of {handle}: {version.size}.", layerLine "Layer words" states] ++
-    syntaxLines readers ++
+    syntaxLines readers ++ readingLines read ++
     (tiers.map fun (tier, total, unresolved) =>
       s!"Tier {tier}: {counted total "finding"}" ++
         (if total == 0 then "." else s!", {unresolved} open.")) ++
@@ -186,7 +249,13 @@ def docStatus : Wire.Handler := fun request => do
           ("layers", Json.mkObj
             [("words", ((wordsState stamps block).name : Json)),
              ("syntax", Json.mkObj (readers.filterMap fun (reader, found) =>
+                (found.lookup block.id).map fun state => (reader, (state.name : Json)))),
+             ("reading", Json.mkObj (read.filterMap fun (reader, found) =>
                 (found.lookup block.id).map fun state => (reader, (state.name : Json))))])]).toArray),
+     ("open_obligations", Json.arr (readings.map fun (reading, _) => Json.mkObj
+        [("reader", reading.reader.id),
+         ("open", ((Oblig.inScope reading found.obligations).filter fun obligation =>
+            Oblig.stateOf reading obligation == .unanswered).length)]).toArray),
      ("tiers", Json.arr (tiers.map fun (tier, total, unresolved) => Json.mkObj
         [("tier", tier), ("findings", total), ("open", unresolved)]).toArray),
      ("text", "\n".intercalate text)] ++

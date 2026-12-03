@@ -597,6 +597,8 @@
       },
       "silent": []
     },
+    "readers": [],
+    "readings": [],
     "registers": [
       {
         "word": "café",

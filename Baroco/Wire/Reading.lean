@@ -496,6 +496,12 @@ def Fields.readings (fields : Fields) : Decoded (List Stored) :=
           s!"\"{stored.reading.reader.id}\". The name of a reading is the name of its reader."⟩
       pure stored
 
+/-- The readings of a version for the checks: the current part of each stored reading for a
+document with the blocks `blocks`, and the paragraphs that are stale for it. -/
+def currentReadings (blocks : List Block) (stored : List Stored) :
+    List (Reading × List ParaId) :=
+  stored.map (·.current (stampOf blocks))
+
 /-- The record of a stored reading. -/
 def storedJson (stored : Stored) : Json :=
   Json.mkObj <|

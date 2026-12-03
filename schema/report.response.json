@@ -76,7 +76,9 @@
             "added",
             "audit",
             "certified",
-            "obligations"
+            "obligations",
+            "readers",
+            "readings"
           ],
           "additionalProperties": false,
           "properties": {
@@ -419,6 +421,50 @@
                 },
                 "silent": {
                   "$ref": "urn:baroco:schema:common#/$defs/silent"
+                }
+              }
+            },
+            "readers": {
+              "description": "The record of each reader with a reading of the version, in the order of the names. The caller declared each record, and the server cannot check it.",
+              "type": "array",
+              "items": {
+                "$ref": "urn:baroco:schema:reading#/$defs/reader"
+              }
+            },
+            "readings": {
+              "description": "The readings of the version, in the order of the names of the readers.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "reader",
+                  "scope",
+                  "stale",
+                  "obligations"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "reader": {
+                    "$ref": "urn:baroco:schema:common#/$defs/reader"
+                  },
+                  "scope": {
+                    "description": "The paragraphs that the reading reads, in text order: those in which it has a unit or the answer to an obligation.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                    }
+                  },
+                  "stale": {
+                    "description": "The paragraphs that are stale for the stored reading: no check reads its items for them.",
+                    "type": "array",
+                    "items": {
+                      "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                    }
+                  },
+                  "obligations": {
+                    "$ref": "urn:baroco:schema:common#/$defs/tally",
+                    "description": "The numbers of the reading for the obligations of the paragraphs that it reads."
+                  }
                 }
               }
             }

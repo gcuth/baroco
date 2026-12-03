@@ -114,10 +114,13 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "- STY-X01 (Both): run without the layers syntax and reading.\n" ++
   "- 2 lexicon entries with a part of speech did not apply: they need the layer syntax.\n" ++
   "- No syntax annotation is in force.\n" ++
-  "- Tiers T2 to T5: not in this build.\n\n" ++
+  "- Tier T2: no reading.\n" ++
+  "- Tiers T3 to T5: not in this build.\n\n" ++
   "## Obligations\n\n" ++
   "- Obligations: 2 (UNIT 1, CONN 1).\n" ++
   "- Places where a narrow form raised no obligation: 1 (REF one 1).\n\n" ++
+  "## Readers\n\n" ++
+  "None.\n\n" ++
   "## Waivers\n\n" ++
   "- F-0002: A reason.\n" ++
   "- STY-W02 in p01 (comment in the source, 2 hits left out): it is a term\n" ++
@@ -136,6 +139,14 @@ def content (floor : Baroco.Report.Severity) : Content :=
   "annotation in force.\n" ++
   "- The pack clarity is not certified for this document: no paragraph has a syntax " ++
   "annotation in force.\n"
+
+-- The item of a finding that rests on the layers of readers names the readers.
+#guard ((renderMarkdown { content .note with
+    entries := [{ entry 1 .error (some ⟨⟨1⟩, ⟨0, 1⟩⟩) with
+      finding := { check := "OBL-OPEN", severity := .error, place := some ⟨⟨1⟩, ⟨0, 1⟩⟩
+                   message := "Message.", repairs := ["Do this."], readers := ["b1", "s1"] } }]
+    }).splitOn "\n").contains
+  "- F-0001 OBL-OPEN error, words [0, 1) \"One\". Message. Readers: b1, s1. Repair: Do this."
 
 -- With a higher lowest severity, the report counts what it does not show.
 #guard ((renderMarkdown (content .error)).splitOn "\n").take 9 =
@@ -196,10 +207,14 @@ def layered (classes : List (String × List Baroco.Member) := [("animate", ["arg
    "- Current syntax annotations that are not in force: s2 for p01.",
    "- Stale syntax annotations: s1 for p02. No check reads a stale annotation.",
    "- No syntax annotation is in force for p02.",
-   "- Tiers T2 to T5: not in this build.", "",
+   "- Tier T2: no reading.",
+   "- Tiers T3 to T5: not in this build.", "",
    "## Obligations", "",
    "- Obligations: 3 (UNIT 3).",
    "- Places where a narrow form raised no obligation: 0.", "",
+   "## Readers", "",
+   "- s1: syntax annotations; the reader has no record.",
+   "- s2: syntax annotations; the reader has no record.", "",
    "## Waivers", "", "None.", "",
    "## Lexicon overrides", "",
    "- The class animate has \"argue\": the reader b1 added it.", "",
@@ -222,11 +237,64 @@ def certified : Content :=
         [(⟨1⟩, { reader := "s1", rows })] } }
 
 #guard certified.certified = ["clarity"]
-#guard ((renderMarkdown certified).splitOn "\n").drop 32 =
+#guard ((renderMarkdown certified).splitOn "\n").drop 37 =
   ["## Lexicon audit", "",
    "- Each verb has a decision on the class animate.",
    "- Each noun that looks like a nominalisation has a decision on the class nominal.",
    "- The pack clarity is certified for this document: each paragraph has a syntax " ++
      "annotation in force, and the lists of the audit are empty.", ""]
+
+/-! ## A report of a version with readings -/
+
+/-- A unit of a paragraph that the author asserts. -/
+def unit (id : String) (para start stop : Nat) : Baroco.Read.TextUnit :=
+  { id, place := ⟨⟨para⟩, ⟨start, stop⟩⟩, force := .assert, holder := .author, ctx := .root }
+
+/-- A blind reader. -/
+def b1 : Baroco.Read.Reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text] }
+
+/-- A reader on the side of the author. -/
+def a1 : Baroco.Read.Reader :=
+  { id := "a1", role := .author, independence := .shared, saw := [.text, .intent] }
+
+/-- The report of the two paragraphs with the readings of two readers. The reader `b1` reads
+the first paragraph, and the reader `a1` reads the second one. The first paragraph is stale
+for the reading of `a1`. -/
+def read : Content :=
+  { layered with
+    readings := [({ reader := a1, units := [unit "u1" 2 0 1] }, [⟨1⟩]),
+                 ({ reader := b1, units := [unit "u1" 1 0 3] }, [])] }
+
+-- The section of the checks names the readers of the readings, and the paragraphs that are
+-- stale for a reading.
+#guard (((renderMarkdown read).splitOn "\n").drop 16).take 4 =
+  ["- Tier T2: the readings of a1, b1.",
+   "- Stale paragraphs of readings: a1 for p01. No check reads the items of a stale paragraph.",
+   "- Tiers T3 to T5: not in this build.", ""]
+-- The section of the obligations has the numbers of each reading for the paragraphs that it
+-- reads, and the section of the readers has the record of each reader.
+#guard (((renderMarkdown read).splitOn "\n").drop 20).take 14 =
+  ["## Obligations", "",
+   "- Obligations: 3 (UNIT 3).",
+   "- Places where a narrow form raised no obligation: 0.",
+   "- Reading of a1: p02. Obligations: 1; open: 0; reasons for no answer: 0.",
+   "- Reading of b1: p01. Obligations: 2; open: 0; reasons for no answer: 0.", "",
+   "## Readers", "",
+   "- a1: role author, independence shared; saw text, intent.",
+   "- b1: role blind, independence fresh; saw text.",
+   "- s1: syntax annotations; the reader has no record.",
+   "- s2: syntax annotations; the reader has no record.", ""]
+
+-- The numbers of a reading name the kinds with an open obligation, and the kinds with a
+-- reason for no answer with the number of obligations of the kind.
+#guard tallyText [{ kind := .unit, total := 4, na := 0, unanswered := 1 },
+                  { kind := .ref, total := 3, na := 1, unanswered := 1 },
+                  { kind := .back, total := 2, na := 2, unanswered := 0 }] =
+  "Obligations: 9; open: 2 (UNIT 1, REF 1); reasons for no answer: 3 (REF 1 of 3, BACK 2 of 2)."
+#guard tallyText [] = "Obligations: 0; open: 0; reasons for no answer: 0."
+-- A reading that reads each paragraph with a word, and a reading that reads no paragraph.
+#guard read.scopeText { reader := b1, units := [unit "u1" 1 0 3, unit "u2" 2 0 1] } =
+  "each paragraph"
+#guard read.scopeText { reader := b1 } = "no paragraph"
 
 end BarocoTest.Report.Render

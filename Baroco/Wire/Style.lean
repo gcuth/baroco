@@ -79,6 +79,9 @@ structure StyleRun where
   /-- The syntax layer: the current annotations of the version. The document `doc` has the
   annotation in force for each paragraph (`parsesOf`). -/
   layer : List Current := []
+  /-- The findings of the readings of the version: tier T2. A response lists them with the
+  other findings, so that each finding gets its id from one log. -/
+  readings : List Finding := []
 
 namespace StyleRun
 
@@ -125,15 +128,17 @@ do not reject an annotation. -/
 def remarks (run : StyleRun) : List Finding := run.layer.flatMap (·.remarks)
 
 /-- The current findings: the findings in words in text order, then the findings about the
-source, then the findings of the style rules about the document as a whole. The findings in
-words are those of the style rules and those of the current annotations.
+source, then the findings about the document as a whole of the style rules and of the
+readings. The findings in words are those of the style rules, of the current annotations
+and of the readings.
 
 The style rules run here. A subcommand computes the current findings one time, and gives
 them to the functions that make its response (`entriesOf`, `response`). -/
 def current (run : StyleRun) : List Finding :=
   let style := findings run.ran run.doc
-  placedInOrder run.doc (style.filter (·.place.isSome) ++ run.remarks) ++ run.source ++
-    style.filter (·.place.isNone)
+  placedInOrder run.doc
+      (style.filter (·.place.isSome) ++ run.remarks ++ run.readings.filter (·.place.isSome)) ++
+    run.source ++ style.filter (·.place.isNone) ++ run.readings.filter (·.place.isNone)
 
 /-- The current findings `found`, each with its id and state from the log. -/
 def entriesOf (run : StyleRun) (found : List Finding) : List Entry :=

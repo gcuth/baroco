@@ -1,12 +1,14 @@
 import Baroco.Report.Render
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Reading
 
 /-!
 # The JSON form of a report
 
 The JSON form has the same content as the Markdown form: every shown finding
 by paragraph, the findings about the document, the checks, the syntax
-annotations with their states, the waivers, the lexicon overrides, the
+annotations with their states, the numbers of the obligations and of each
+reading, the records of the readers, the waivers, the lexicon overrides, the
 registers of the words, and the lists of the lexicon audit with the packs
 that are certified.
 -/
@@ -63,6 +65,16 @@ def encodeReport (report : Content) : Json :=
     ("certified", Json.arr (report.certified.map Json.str).toArray),
     ("obligations", Json.mkObj [("counts", kindCountsJson report.raised.obligations),
                                 ("silent", silentJson report.raised.silentCounts)]),
+    ("readers", Json.arr (report.readings.map fun (reading, _) =>
+      readerJson reading.reader).toArray),
+    ("readings", Json.arr <| List.toArray <| report.readings.map fun (reading, stale) =>
+      let scope := reading.scope
+      Json.mkObj
+        [("reader", reading.reader.id),
+         ("scope", Json.arr ((report.blocks.filter fun block => scope.contains block.id).map
+            fun block => (block.id.toString : Json)).toArray),
+         ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray),
+         ("obligations", tallyJson (report.tally reading))]),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

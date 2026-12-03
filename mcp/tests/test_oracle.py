@@ -746,21 +746,22 @@ def test_oracle_gives_the_status_of_a_version() -> None:
     """The status has the state of each layer, the findings of the tier and the next call."""
     _, status = CASES["doc_status", "open-findings"]
     assert [(para["id"], para["layers"]) for para in status["paras"]] == [
-        ("p01", {"words": "current", "syntax": {}}),
-        ("p02", {"words": "current", "syntax": {}}),
+        ("p01", {"words": "current", "syntax": {}, "reading": {}}),
+        ("p02", {"words": "current", "syntax": {}, "reading": {}}),
     ]
     assert status["tiers"] == [{"tier": "T0", "findings": 5, "open": 4}]
     assert status["next"] == "report"
-    assert status["text"].splitlines()[:4] == [
+    assert status["text"].splitlines()[:5] == [
         "Status of doc-56f3@v001: 2 paragraphs, 7 words.",
         "Layer words: current for each paragraph.",
         "Layer syntax: no annotation.",
+        "Layer reading: no reading.",
         "Tier T0: 5 findings, 4 open.",
     ]
     _, quiet = CASES["doc_status", "no-finding"]
     assert quiet["tiers"] == [{"tier": "T0", "findings": 0, "open": 0}]
     assert "next" not in quiet
-    assert quiet["text"].splitlines()[3:] == [
+    assert quiet["text"].splitlines()[4:] == [
         "Tier T0: 0 findings.",
         "Next: no call. No finding is open, and this build has no check of a later tier.",
     ]

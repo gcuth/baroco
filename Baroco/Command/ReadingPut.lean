@@ -65,30 +65,14 @@ private def sizeJson (reading : Reading) : Json :=
   Json.mkObj [("chains", reading.chains.length), ("units", reading.units.length),
     ("answers", reading.answers.length), ("gist", reading.gist.isSome)]
 
-/-- The numbers of a reading for each kind of obligation, as a response has them. -/
-private def tallyJson (numbers : List Tally) : Json :=
-  Json.arr (numbers.map fun item => Json.mkObj
-    [("kind", item.kind.name), ("total", item.total), ("na", item.na),
-     ("open", item.unanswered)]).toArray
-
-/-- Some numbers by kind, as text: `REF 1, CONN 3`. A kind with the number 0 is not in the
-text. -/
-private def byKind (numbers : List (Kind × Nat)) : String :=
-  ", ".intercalate <| numbers.filterMap fun (kind, number) =>
-    if number == 0 then none else some s!"{kind.name} {number}"
-
-/-- A number with its parts by kind, as text: `3 (REF 1, CONN 2)`, or `0`. -/
-private def withKinds (numbers : List (Kind × Nat)) : String :=
-  let total := (numbers.map (·.2)).sum
-  if total == 0 then "0" else s!"{total} ({byKind numbers})"
-
 /-- The line of text with the numbers of the obligations: all of them, the open ones, and
 the reasons for no answer if the reading has one. -/
 private def tallyLine (numbers : List Tally) : String :=
   let reasons := numbers.map fun item => (item.kind, item.na)
-  s!"Obligations: {withKinds (numbers.map fun item => (item.kind, item.total))}. " ++
-  s!"Open: {withKinds (numbers.map fun item => (item.kind, item.unanswered))}." ++
-  (if (reasons.map (·.2)).sum == 0 then "" else s!" Reasons for no answer: {withKinds reasons}.")
+  s!"Obligations: {Wire.withKinds (numbers.map fun item => (item.kind, item.total))}. " ++
+  s!"Open: {Wire.withKinds (numbers.map fun item => (item.kind, item.unanswered))}." ++
+  (if (reasons.map (·.2)).sum == 0 then ""
+   else s!" Reasons for no answer: {Wire.withKinds reasons}.")
 
 /-- The subcommand `reading_put`. -/
 def readingPut : Wire.Handler := fun request => do
@@ -153,7 +137,7 @@ def readingPut : Wire.Handler := fun request => do
         ("stale", Json.arr (stale.map fun para => (para.toString : Json)).toArray),
         ("scope", Json.arr (read.map Json.str).toArray),
         ("counts", sizeJson merged),
-        ("obligations", tallyJson numbers),
+        ("obligations", Wire.tallyJson numbers),
         ("open", Json.arr ((unanswered.take Wire.findingLimit).map Wire.obligationJson).toArray),
         ("open_total", unanswered.length)] ++
        Wire.findingsFields document.blocks entries entries)

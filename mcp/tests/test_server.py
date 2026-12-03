@@ -676,7 +676,23 @@ async def test_doc_status_sends_the_annotations_of_the_version(stub: Stub, works
     request = result.structured_content["request"]
     assert request["syntax"] == {"s1": {"p01": "first"}}
     assert (request["doc"], request["records"]) == (handle, {})
+    assert request["readings"] == {}
     assert len(store.load_log(workspace, handle)) == 1
+
+
+@pytest.mark.parametrize("name", ["doc_status", "report"])
+async def test_tools_that_read_a_version_send_its_readings(
+    stub: Stub, workspace: Path, name: str
+) -> None:
+    """The request of a tool that gives the findings of each tier has the readings."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    record: dict[str, JSON] = {"reader": {"id": "b1"}, "units": []}
+    store.save_reading(workspace, handle, record)
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        result = await client.call_tool(name, {"doc": handle})
+    assert result.structured_content["request"]["readings"] == {"b1": record}
 
 
 # A stand-in for `baroco` that makes the second version of the document of `OPEN`.

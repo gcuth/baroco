@@ -61,11 +61,11 @@ def text : String :=
 
 #guard field (status text) "doc" = some "\"essay-0a1b@v001\""
 #guard field (status text) "paras" =
-  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+  some ("[{\"id\":\"p01\",\"kind\":\"para\",\"layers\":{\"reading\":{},\"syntax\":{},\"words\":\"current\"}," ++
         "\"words\":10}," ++
-        "{\"id\":\"p02\",\"kind\":\"heading\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+        "{\"id\":\"p02\",\"kind\":\"heading\",\"layers\":{\"reading\":{},\"syntax\":{},\"words\":\"current\"}," ++
         "\"words\":2}," ++
-        "{\"id\":\"p03\",\"kind\":\"para\",\"layers\":{\"syntax\":{},\"words\":\"current\"}," ++
+        "{\"id\":\"p03\",\"kind\":\"para\",\"layers\":{\"reading\":{},\"syntax\":{},\"words\":\"current\"}," ++
         "\"words\":11}]")
 
 /-- The state of the layer of the words of each paragraph of a response. -/
@@ -94,6 +94,7 @@ def damaged : List (String × Json) :=
   ["Status of essay-0a1b@v001: 3 paragraphs, 23 words.",
    "Layer words: current for each paragraph.",
    "Layer syntax: no annotation.",
+   "Layer reading: no reading.",
    "Tier T0: 1 finding, 1 open.",
    "Next: call report to read each finding. Then record each decision with finding_set, " ++
    "or revise the draft and call doc_revise."]
@@ -111,10 +112,10 @@ def decided (status : String) : Json :=
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "tiers" =
   some "[{\"findings\":1,\"open\":0,\"tier\":\"T0\"}]"
 #guard field (respond (version text (wordRecords text) ++ [("log", decided "waived")])) "next" = none
-#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 3 =
+#guard (lines (respond (version text (wordRecords text) ++ [("log", decided "waived")]))).drop 4 =
   ["Tier T0: 1 finding, 0 open.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
-#guard (lines (status "The second part of the text has no fault at all.")).drop 3 =
+#guard (lines (status "The second part of the text has no fault at all.")).drop 4 =
   ["Tier T0: 0 findings.",
    "Next: no call. No finding is open, and this build has no check of a later tier."]
 
@@ -124,6 +125,7 @@ def decided (status : String) : Json :=
   ["Status of essay-0a1b@v001: 3 paragraphs, 23 words.",
    "Layer words: stale for p02; absent for p03.",
    "Layer syntax: no annotation.",
+   "Layer reading: no reading.",
    "Next: call doc_revise with the text of the draft. The next version has a current record " ++
    "for each paragraph."]
 
@@ -219,6 +221,99 @@ def tierOne (response : Json) : Option (Option Nat × Option Nat) :=
 -- A paragraph with no word has no layer of syntax: an annotation of it is not read.
 #guard syntaxStates (annotated [("s1", [("p01", follows), ("p02", what), ("p03", follows)])]) =
   [some "{\"s1\":\"current\"}", some "{\"s1\":\"current\"}", some "{}"]
+
+/-! ## The reading of each reader -/
+
+/-- A unit of the first two words of a paragraph that the author asserts, as JSON. -/
+def unit (id para : String) : Json :=
+  Json.mkObj [("id", id), ("para", para), ("span", Json.arr #[0, 2]), ("force", "assert"),
+    ("holder", "author"), ("ctx", "root")]
+
+/-- The answer of a reading to the question of the second paragraph of the text `short`. -/
+def answered : Json :=
+  Json.mkObj [("O:p02:QUEST:0", Json.mkObj [("type", "rhetorical"), ("asserts", "u2")])]
+
+/-- The record of a reading of the text `short` by a reader, with the units `units` and the
+answers `answers`. The stamps are those of the two paragraphs with a word, and `first` is
+the text of the first paragraph when the reading was stored. -/
+def reading (reader : String) (units : List Json) (answers : Json := Json.mkObj [])
+    (first : String := "It follows.") : String × Json :=
+  (reader, Json.mkObj
+    [("schema", "baroco/0.1"),
+     ("paras", Json.mkObj [("p01", Wire.sha256 first), ("p02", Wire.sha256 "So what?")]),
+     ("reader", Json.mkObj [("id", reader), ("role", "blind"), ("independence", "fresh"),
+        ("saw", Json.arr #["text"])]),
+     ("chains", Json.arr #[]), ("units", Json.arr units.toArray), ("answers", answers)])
+
+/-- The response for the text `short` with the readings `readings`. -/
+def read (readings : List (String × Json)) : Json :=
+  respond (version short (wordRecords short) ++ [("readings", Json.mkObj readings)])
+
+/-- The state of the readings of each paragraph of a response, as compact JSON. -/
+def readingStates (response : Json) : List (Option String) :=
+  ((response.getObjVal? "paras" >>= (·.getArr?)).toOption.getD #[]).toList.map fun para =>
+    (para.getObjVal? "layers" >>= (·.getObjVal? "reading")).toOption.map (·.compress)
+
+/-- The lines of the text of a response about the layer of the readings and about tier T2,
+and the line of the next call. -/
+def readingLines (response : Json) : List String :=
+  (lines response).filter fun line =>
+    line.startsWith "Layer reading" || line.startsWith "Tier T2" || line.startsWith "Next"
+
+-- A reading reads the paragraphs in which it has a unit or an answer. It is current for such
+-- a paragraph if it answers each obligation of the paragraph, and absent for each other
+-- paragraph with a word. An absent paragraph is no gap: a reader can read a part of a text.
+#guard readingStates (read [reading "b1" [unit "u1" "p01"]]) =
+  [some "{\"b1\":\"current\"}", some "{\"b1\":\"absent\"}", some "{}"]
+#guard readingLines (read [reading "b1" [unit "u1" "p01"]]) =
+  ["Layer reading of the reader b1: absent for p02.",
+   "Tier T2: 0 findings.",
+   "Next: call report to read each finding. Then record each decision with finding_set, " ++
+   "or revise the draft and call doc_revise."]
+#guard field (read [reading "b1" [unit "u1" "p01"]]) "open_obligations" =
+  some "[{\"open\":0,\"reader\":\"b1\"}]"
+-- A paragraph with an obligation that has no answer is open for the reading. The open
+-- obligation is a finding of tier T2, and the next call is for this paragraph.
+#guard readingStates (read [reading "b1" [unit "u2" "p02"]]) =
+  [some "{\"b1\":\"absent\"}", some "{\"b1\":\"open\"}", some "{}"]
+#guard readingLines (read [reading "b1" [unit "u2" "p02"]]) =
+  ["Layer reading of the reader b1: open for p02; absent for p01.",
+   "Tier T2: 1 finding, 1 open.",
+   "Next: call reading_put with the rest of the reading of p02 by the reader b1: an " ++
+   "obligation of the paragraph has no answer."]
+#guard field (read [reading "b1" [unit "u2" "p02"]]) "next" = some "\"reading_put\""
+#guard field (read [reading "b1" [unit "u2" "p02"]]) "open_obligations" =
+  some "[{\"open\":1,\"reader\":\"b1\"}]"
+#guard field (read [reading "b1" [unit "u2" "p02"]]) "tiers" =
+  some ("[{\"findings\":2,\"open\":2,\"tier\":\"T0\"}," ++
+        "{\"findings\":1,\"open\":1,\"tier\":\"T2\"}]")
+-- A reading that answers each obligation of each paragraph is current.
+#guard readingLines (read [reading "b1" [unit "u1" "p01", unit "u2" "p02"] answered]) =
+  ["Layer reading of the reader b1: current for each paragraph.",
+   "Tier T2: 0 findings.",
+   "Next: call report to read each finding. Then record each decision with finding_set, " ++
+   "or revise the draft and call doc_revise."]
+-- A paragraph whose text is another text now is stale for the reading: its items take no
+-- part in a check, and the reader sends them again.
+#guard readingStates (read [reading "b1" [unit "u1" "p01"] (Json.mkObj []) "It followed."]) =
+  [some "{\"b1\":\"stale\"}", some "{\"b1\":\"absent\"}", some "{}"]
+#guard readingLines (read [reading "b1" [unit "u1" "p01"] (Json.mkObj []) "It followed."]) =
+  ["Layer reading of the reader b1: stale for p01; absent for p02.",
+   "Tier T2: 0 findings.",
+   "Next: call reading_put with the items of p01 by the reader b1 again. The stored items " ++
+   "of the paragraph were for another text."]
+-- Each reader has a state for each paragraph, in the order of the names.
+#guard readingStates (read [reading "b1" [unit "u2" "p02"],
+    reading "a1" [unit "u1" "p01", unit "u2" "p02"] answered]) =
+  [some "{\"a1\":\"current\",\"b1\":\"absent\"}",
+   some "{\"a1\":\"current\",\"b1\":\"open\"}", some "{}"]
+#guard (readingLines (read [reading "b1" [unit "u2" "p02"],
+    reading "a1" [unit "u1" "p01", unit "u2" "p02"] answered])).take 2 =
+  ["Layer reading of the reader a1: current for each paragraph.",
+   "Layer reading of the reader b1: open for p02; absent for p01."]
+-- A version with no reading has no tier T2.
+#guard ((lines (status short)).filter (·.startsWith "Tier T2")) = []
+#guard code (read [("b2", (reading "b1" []).2)]) = some "other-reader"
 
 /-! ## Rejections -/
 

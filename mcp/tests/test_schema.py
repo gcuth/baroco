@@ -348,6 +348,30 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["findings"].clear(),
     ),
     (
+        "doc_status",
+        expected("doc_status", "readings"),
+        "reading-with-a-state-of-no-list",
+        lambda r: r["paras"][0]["layers"]["reading"].update(b1="done"),
+    ),
+    (
+        "doc_status",
+        expected("doc_status", "readings"),
+        "no-open-obligations",
+        lambda r: r.pop("open_obligations"),
+    ),
+    (
+        "report",
+        expected("report", "readings-json"),
+        "reader-with-no-role",
+        lambda r: r["report"]["readers"][0].pop("role"),
+    ),
+    (
+        "report",
+        expected("report", "readings-json"),
+        "reading-with-no-scope",
+        lambda r: r["report"]["readings"][0].pop("scope"),
+    ),
+    (
         "reading_put",
         expected("reading_put", "whole-reading"),
         "accepted-with-no-record-for-the-workspace",

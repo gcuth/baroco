@@ -10,7 +10,8 @@ The rules: the merge of the sections of a call into a stored reading by id;
 the checks of the form of a reading (`READ-WF-*`); units that overlap
 (`READ-COVER`); the discharge of the obligations (`OBL-ANTE`, `OBL-UNKNOWN`,
 and the state of each obligation); and the part of a stored reading that is
-current for a text.
+current for a text; and the findings of a stored reading for a report (tier T2),
+which ask for the paragraphs that the reading reads only.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -18,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from tests import oracle_oblig as oblig
+from tests import oracle_syntax as syntax
 
 Json = dict[str, Any]
 
@@ -38,6 +40,8 @@ class Fault:
     message: str
     evidence: Json
     repair: str
+    readers: tuple[str, ...] = ()
+    """The readers on whose layers the finding rests, after the reader of the reading."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -539,6 +543,139 @@ def tally(obligations: Sequence[Json], reading: Json) -> list[Json]:
         for kind in oblig.KINDS
         if any(name == kind for name, _ in states)
     ]
+
+
+# ---------------------------------------------------------------- the findings of a reading
+
+
+def gaps_in(para: oblig.Para, units: Sequence[tuple[int, int]]) -> list[tuple[int, int, str]]:
+    """Return the gaps of some units in a paragraph: the words, and the form of a clause head.
+
+    A sentence with a word and with no unit is a gap, with no form. In each
+    other sentence, the head of a clause that is in no unit is a gap.
+    """
+    rows = para.rows or []
+    heads = [row for row in rows if syntax.is_clause_head(rows, row)]
+    found: list[tuple[int, int, str]] = []
+    for sentence in para.sentences:
+        if sentence.words == 0:
+            continue
+        if not any(start < sentence.stop and sentence.start < stop for start, stop in units):
+            found.append((sentence.start, sentence.stop, ""))
+            continue
+        found += [
+            (head.word, head.word + 1, head.form)
+            for head in heads
+            if sentence.start <= head.word < sentence.stop
+            and not any(start <= head.word < stop for start, stop in units)
+        ]
+    return found
+
+
+def gap_faults(
+    views: Sequence[tuple[oblig.Para, oblig.Para, str | None]], reading: Json
+) -> list[Fault]:
+    """Return the faults of `READ-COVER` for the gaps of the units of a reading.
+
+    `views` has, for each paragraph in text order, its view with the syntax
+    annotation in force, its view with no annotation, and the reader of the
+    annotation. The check asks for the paragraphs that the reading reads. A
+    gap that the view with no annotation does not have rests on the annotation.
+    """
+    scope = scope_of(reading)
+    found: list[Fault] = []
+    for view, plain, annotator in views:
+        if view.id not in scope:
+            continue
+        units = [
+            (unit["span"][0], unit["span"][1])
+            for unit in reading["units"]
+            if unit["para"] == view.id
+        ]
+        before = {(start, stop) for start, stop, _ in gaps_in(plain, units)}
+        for start, stop, head in gaps_in(view, units):
+            rests = () if (start, stop) in before or annotator is None else (annotator,)
+            if head:
+                found.append(
+                    Fault(
+                        "READ-COVER",
+                        "error",
+                        (view.id, start, stop),
+                        f'The head "{head}" of a clause is in no unit. The head of each clause '
+                        "is in the unit of its clause, or in the unit of a clause that this "
+                        "clause is a part of.",
+                        {"fault": "clause", "head": head},
+                        "Give a unit that has this word, or correct the span of the unit of "
+                        "its clause.",
+                        rests,
+                    )
+                )
+            else:
+                found.append(
+                    Fault(
+                        "READ-COVER",
+                        "error",
+                        (view.id, start, stop),
+                        "No unit has a word of this sentence. Each sentence has one unit at least.",
+                        {"fault": "sentence"},
+                        "Give a unit for the words of the sentence.",
+                        rests,
+                    )
+                )
+    return found
+
+
+def open_faults(
+    obligations: Sequence[Json],
+    by_syntax: Mapping[str, str],
+    reading: Json,
+) -> list[Fault]:
+    """Return the faults of `OBL-OPEN`: an obligation with no answer, where the reading reads.
+
+    `by_syntax` has the obligations that rest on a syntax annotation: the id,
+    and the reader of the annotation. The check `READ-COVER` reports an open
+    obligation of the kind `UNIT`.
+    """
+    scope = scope_of(reading)
+    return [
+        Fault(
+            "OBL-OPEN",
+            "error",
+            (item["para"], item["span"][0], item["span"][1]),
+            f"This obligation of the kind {item['kind']} has no answer: {item['question']}",
+            {"obligation": item["id"], "kind": item["kind"]},
+            "Give an answer with the id of the obligation, or a reason for no answer.",
+            (by_syntax[item["id"]],) if item["id"] in by_syntax else (),
+        )
+        for item in obligations
+        if item["para"] in scope and item["kind"] != "UNIT" and state_of(reading, item) == "open"
+    ]
+
+
+def reading_faults(
+    text: Text,
+    views: Sequence[tuple[oblig.Para, oblig.Para, str | None]],
+    obligations: Sequence[Json],
+    by_syntax: Mapping[str, str],
+    reading: Json,
+) -> list[Fault]:
+    """Return the faults of a stored reading for a document: tier T2.
+
+    A reading that is not well-formed has the faults of its form only. A
+    well-formed reading has those of the units that overlap, of the gaps, of
+    the open obligations, of the antecedents and of the answers to no
+    obligation.
+    """
+    form = form_faults(text, reading)
+    if form:
+        return form
+    return (
+        overlap_faults(reading)
+        + gap_faults(views, reading)
+        + open_faults(obligations, by_syntax, reading)
+        + ante_faults(text, obligations, reading)
+        + unknown_faults(text, obligations, reading)
+    )
 
 
 # ---------------------------------------------------------------- a stored reading

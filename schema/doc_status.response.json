@@ -9,7 +9,8 @@
     "doc",
     "paras",
     "tiers",
-    "text"
+    "text",
+    "open_obligations"
   ],
   "additionalProperties": false,
   "properties": {
@@ -48,7 +49,8 @@
             "type": "object",
             "required": [
               "words",
-              "syntax"
+              "syntax",
+              "reading"
             ],
             "additionalProperties": false,
             "properties": {
@@ -73,6 +75,21 @@
                     "absent"
                   ]
                 }
+              },
+              "reading": {
+                "description": "The state of the reading of each reader for the paragraph, by the name of the reader. `current`: the reading reads the paragraph and answers each of its obligations. `open`: the reading reads the paragraph, and an obligation of the paragraph has no answer. `stale`: the stored reading read another text of the paragraph, so its items for the paragraph take no part in a check. `absent`: the reading has no unit and no answer in the paragraph, which is no fault: a reader can read a part of a document. A paragraph with no word has no obligation, so its object is empty.",
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:baroco:schema:common#/$defs/reader"
+                },
+                "additionalProperties": {
+                  "enum": [
+                    "current",
+                    "open",
+                    "stale",
+                    "absent"
+                  ]
+                }
               }
             }
           }
@@ -80,7 +97,7 @@
       }
     },
     "tiers": {
-      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation.",
+      "description": "The tiers of checks that ran, each with the number of its current findings and the number of them that are open. Tier T0 has the findings that need no annotation. Tier T1 has the findings of the validation of the syntax annotations and of the rules that need the syntax layer; the list has this tier if the version has a current annotation. Tier T2 has the findings of the readings; the list has this tier if the version has a reading.",
       "type": "array",
       "minItems": 1,
       "items": {
@@ -96,7 +113,8 @@
             "description": "The name of the tier.",
             "enum": [
               "T0",
-              "T1"
+              "T1",
+              "T2"
             ]
           },
           "findings": {
@@ -110,16 +128,37 @@
       }
     },
     "next": {
-      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `report`: a finding is open.",
+      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `reading_put`: a paragraph is stale or open for the reading of a reader. `report`: a finding is open.",
       "enum": [
         "doc_revise",
         "syntax_put",
+        "reading_put",
         "report"
       ]
     },
     "text": {
       "description": "The same data as text for a reader.",
       "type": "string"
+    },
+    "open_obligations": {
+      "description": "The readings of the version, in the order of the names of the readers: for each, the number of obligations with no answer in the paragraphs that the reading reads.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reader",
+          "open"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reader": {
+            "$ref": "urn:baroco:schema:common#/$defs/reader"
+          },
+          "open": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          }
+        }
+      }
     }
   }
 }

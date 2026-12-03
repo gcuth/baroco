@@ -1,3 +1,4 @@
+import Baroco.Read.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Document
 import Baroco.Wire.Handle
@@ -11,6 +12,12 @@ import Baroco.Wire.Report
 or as JSON. Each pack runs. The other subcommands list 30 findings at most; `report` lists all
 of them. The report also names the syntax annotations of the version with their states, and
 the words that the lexicon audit asks about.
+
+The request can hold the readings of the version, in the field `readings`:
+the record of each reader. The findings of each reading are then findings of
+the report (tier T2), and the report has the numbers of each reading and the
+record of each reader. The items of a stale paragraph of a reading take no
+part in a check.
 -/
 
 namespace Baroco.Command
@@ -21,7 +28,7 @@ open Baroco.Report
 /-- The subcommand `report`. `version` is the version of the executable. -/
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" ::
+    ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" :: "readings" ::
       Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
@@ -30,11 +37,15 @@ def report (version : String) : Wire.Handler := fun request => do
   let stored := (Wire.annotationsFor document.blocks (← fields.annotations document)).map
     fun (annotation, block) => (annotation, block, annotation.current block)
   let layer := stored.filterMap (·.2.2)
+  let doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+  let asked := Oblig.asked doc
+  let readings := Wire.currentReadings document.blocks (← fields.readings)
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    doc
     layer
+    readings := readings.flatMap fun (reading, _) => Read.readingFindings doc asked reading
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
@@ -54,6 +65,8 @@ def report (version : String) : Wire.Handler := fun request => do
     entries := run.entries
     floor
     run
+    asked
+    readings
     annotations := stored.map fun (annotation, block, current) =>
       (annotation.reader, block.id, current.isSome) }
   let summary :=

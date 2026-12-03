@@ -334,6 +334,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "log": store.load_log(workspace, doc),
             "records": store.load_layers(workspace, doc),
             "syntax": store.load_annotations(workspace, doc),
+            "readings": store.load_readings(workspace, doc),
         }
         return result(await ask(binary, "doc_status", request))
 
@@ -563,6 +564,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
+                "readings": store.load_readings(workspace, doc),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,
