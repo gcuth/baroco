@@ -375,6 +375,52 @@ def stepItems (more : List String) : List (String × Option (Nat × Nat × Nat) 
     (stepped "b2" (unit "c1" 2 8) (unit "c2" 9 12) ["E"])).rates.filter (·.1 == "STEP")) =
   [("STEP", 1, 0)]
 
+/-! ## The support of a claim of the intent sheet -/
+
+/-- A sheet where the author says that the first claim supports the second one. With
+`more`, a third claim with no place supports it too. -/
+def supported (more : Bool := false) : Intent :=
+  { claims := [{ id := some "c1", gloss := "The mind is a machine.", place := some (place 0 8) },
+               { id := some "c2", gloss := "The mind thinks.", place := some (place 9 12)
+                 supportedBy := if more then ["c1", "c3"] else ["c1"] },
+               { id := some "c3", gloss := "A machine thinks." }] }
+
+/-- The items of the kind `STEP` of the comparison of a sheet with a reading. -/
+def supportItems (sheet : Intent) (reading : Reading) :
+    List (Option (Nat × Nat × Nat) × String × String × String × List String) :=
+  ((compareSheet blocks [] sheet reading).items.filter (·.kind == "STEP")).map fun item =>
+    (item.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)), item.topic,
+     item.first, item.second, item.differ)
+
+-- The author says that a claim supports another claim, and the two have places: the reader
+-- has a step from the one to the other, so the two agree.
+#guard supportItems supported (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) []) =
+  [(some (1, 9, 12), "the support of the claim \"c2\"",
+    "the support by p01 [0, 8) \"Smith argues that the mind is a machine\"",
+    "the step s1 from P \"The mind is a machine.\" to C \"The mind thinks.\"", [])]
+-- A step of the reader with a premise more does not agree with the support of the author.
+#guard (supportItems supported (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) ["E"])).map
+    (·.2.2.2.2) = [["premises"]]
+-- A reader with a map and with no step to the words of the claim does not see the support.
+#guard (supportItems supported
+    { stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) [] with
+      units := [unit "a1" 0 8, unit "a2" 9 12] }).map (fun item => (item.2.2.2.1, item.2.2.2.2)) =
+  [("no step to these words", ["step"])]
+-- A reader with no map has no layer L5: the comparison does not read the support.
+#guard supportItems supported { reader := reader "b1", units := [unit "a1" 0 8, unit "a2" 9 12] } = []
+-- A support with no place is no words of the text: the comparison does not read the claim.
+#guard supportItems (supported true) (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) []) = []
+-- A claim with no support, and a claim of a paragraph that the reader does not read, have
+-- no such item.
+#guard supportItems { claims := [{ id := some "c1", gloss := "x", place := some (place 0 4 2) },
+                                 { gloss := "y", place := some (place 5 8 2), supportedBy := ["c1"] }] }
+    (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) []) = []
+-- The finding of a support that the reader does not see rests on the reading of the reader.
+#guard (found (compareSheet blocks [] supported
+    (stepped "b1" (unit "a1" 0 8) (unit "a2" 9 12) ["E"])).findings).map
+    (fun item => (item.1, item.2.1, item.2.2.1)) =
+  [("DIFF-STEP", some (1, 9, 12), ["b1"])]
+
 /-! ## A denial -/
 
 -- The text of the answer to a denial says who puts the denied claim forward.

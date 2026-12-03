@@ -561,6 +561,56 @@ def sheet_referents(
     return items
 
 
+def support_items(place_text: PlaceText, sheet: Json, source: Json) -> list[Json]:
+    """Return the items about the support of the claims of the intent sheet.
+
+    The author says that some claims support a claim. If the claim and each
+    of these claims have a place in a paragraph that the reader reads, the
+    author states a step. A reader with a map has a step for it: its
+    conclusion is at a unit that aligns with the place of the claim, and its
+    premises are at units that align with the places of the supports, as
+    sets. The partner of the claim is the first such step with these
+    premises, or the first such step. A reader with no map has no item.
+    """
+    own = reading.map_of(source)
+    if own == reading.EMPTY_MAP:
+        return []
+    scope = reading.scope_of(source)
+    places = {
+        claim["id"]: reading.place_of(claim["at"])
+        for claim in sheet["claims"]
+        if "id" in claim and "at" in claim and claim["at"]["para"] in scope
+    }
+
+    def is_at(prop: str, words: Place) -> bool:
+        return any(aligns(reading.place_of(unit), words) for unit in expressing(source, prop))
+
+    items: list[Json] = []
+    for number, claim in enumerate(sheet["claims"], 1):
+        supports: list[str] = claim.get("supported_by") or []
+        located = "at" in claim and claim["at"]["para"] in scope
+        if not located or not supports or any(name not in places for name in supports):
+            continue
+        place = reading.place_of(claim["at"])
+        wanted = [places[name] for name in supports]
+
+        def agrees(step: Json, wanted: Sequence[Place] = wanted) -> bool:
+            return all(
+                any(is_at(prem, words) for prem in step["prems"]) for words in wanted
+            ) and all(any(is_at(prem, words) for words in wanted) for prem in step["prems"])
+
+        found = [step for step in own["steps"] if is_at(step["concl"], place)]
+        same = [step for step in found if agrees(step)]
+        name = f'the claim "{claim["id"]}"' if "id" in claim else f"the claim {number}"
+        said = (
+            f"the support by {', '.join(place_text(words) for words in wanted)}",
+            step_summary(source, (same or found)[0]) if found else "no step to these words",
+        )
+        differ = ["step"] if not found else [] if same else ["premises"]
+        items.append(item_of("STEP", place, f"the support of {name}", said, differ))
+    return items
+
+
 def compare_sheet(
     text: reading.Text,
     place_text: PlaceText,
@@ -571,9 +621,9 @@ def compare_sheet(
     """Return the comparison of the intent sheet with a reading.
 
     The items are the referents, the claims with a place and an aligned unit,
-    the paragraphs of the opponents, and the thesis.
-    The number counts the claims with a place in a paragraph that the reader
-    reads and with no aligned unit.
+    the paragraphs of the opponents, the support of the claims, and the
+    thesis. The number counts the claims with a place in a paragraph that the
+    reader reads and with no aligned unit.
     """
     items = sheet_referents(text, place_text, obligations, sheet, source)
     scope = reading.scope_of(source)
@@ -610,6 +660,7 @@ def compare_sheet(
             said = (name, f"{count} with the {noun} {', '.join(holders)}")
             differ = [] if any(holder != "author" for holder in holders) else ["holder"]
             items.append(item_of("UNIT", place, f"{name} in {para}", said, differ))
+    items += support_items(place_text, sheet, source)
     wanted = sheet.get("thesis", {}).get("at")
     found = thesis_of(source)
     if wanted is not None and not isinstance(found, str):

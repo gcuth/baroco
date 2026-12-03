@@ -27,11 +27,16 @@ not say to a reader what the author wants it to say:
   and no quotation; if it reports a view, the author endorses the view; and
   if not, its holder is the author;
 * an opponent: in a paragraph that gives the view of the opponent, one unit
-  of the reader at least has another holder than the author.
+  of the reader at least has another holder than the author;
+* the support of a claim: the author says that some claims support a claim.
+  If the claim and each of these claims have a place, the author states a
+  step. A reader with a map has a step for it: its conclusion is at a unit
+  that aligns with the place of the claim, and its premises are at units
+  that align with the places of the supports, one to one as sets. A reader
+  with no map has no layer L5, so the comparison does not read the support.
 
-The comparison does not read the support of a claim or the terms of a sheet:
-a reading has the steps of an argument and the senses of terms from a later
-layer.
+The comparison does not read the terms of a sheet: a term of the sheet is a
+note of the author, and no place of the text.
 
 A place where the text is open has a finding of the check `DIFF-<KIND>`:
 
@@ -416,8 +421,31 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
           (if holders.length == 1 then "holder " else "holders ") ++ ", ".intercalate holders
         differ := if holders.any (· != Holder.author.name) then [] else ["holder"] } : Item)
       | _, _ => none
+  let isAt (prop : String) (words : Place) : Bool :=
+    (reading.expressing prop).any fun unit => aligns unit.place words
+  let supports := if reading.map.isEmpty then [] else
+    placed.filterMap fun (claim, index, place) =>
+      let places := claim.supportedBy.filterMap fun id =>
+        ((sheet.claims.find? (·.id == some id)).bind (·.place)).filter fun words =>
+          scope.contains words.para
+      if claim.supportedBy.isEmpty || places.length != claim.supportedBy.length then none
+      else
+        let agrees (step : Arg.Step) : Bool :=
+          places.all (fun words => step.prems.any (isAt · words)) &&
+          step.prems.all fun prem => places.any (isAt prem)
+        let candidates := reading.map.steps.filter fun step => isAt step.concl place
+        let found := candidates.find? agrees <|> candidates.head?
+        some ({
+          kind := stepKind
+          place := some place
+          topic := s!"the support of {claimName claim index}"
+          first := s!"the support by {", ".intercalate (places.map (placeText blocks))}"
+          second := (found.map (stepSummary reading)).getD "no step to these words"
+          differ := match found with
+            | none => ["step"]
+            | some step => if agrees step then [] else ["premises"] } : Item)
   { first := sheetName, second := reading.reader.id
-    items := referents ++ claims ++ opponents ++ thesis
+    items := referents ++ claims ++ opponents ++ supports ++ thesis
     firstOnly := placed.length - claims.length }
 
 /-! ## The comparisons of a version -/

@@ -1,0 +1,82 @@
+{
+  "schema": "baroco/0.1",
+  "a": "intent",
+  "b": "b2",
+  "rates": [
+    {
+      "kind": "STEP",
+      "compared": 1,
+      "agreed": 0
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "e10d516bfd947da5",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The intent sheet and the reader b2 do not agree about the support of the claim \"c2\". The intent sheet: the support by p01 [0, 5) \"Every event has a cause\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the support of the claim \"c2\"",
+        "a": "the support by p01 [0, 5) \"Every event has a cause\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "e10d516bfd947da5",
+      "check": "DIFF-STEP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The intent sheet and the reader b2 do not agree about the support of the claim \"c2\". The intent sheet: the support by p01 [0, 5) \"Every event has a cause\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises.",
+      "evidence": {
+        "about": "the support of the claim \"c2\"",
+        "a": "the support by p01 [0, 5) \"Every event has a cause\"",
+        "b": "the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\"",
+        "differ": [
+          "premises"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Comparison of the intent sheet and the reading of b2.\nAgreement: STEP 0 of 1.\nContested: 1 finding.\nF-0001 DIFF-STEP warn p01 [7, 14) \"there is something that caused every event\": The intent sheet and the reader b2 do not agree about the support of the claim \"c2\". The intent sheet: the support by p01 [0, 5) \"Every event has a cause\". The reader b2: the step t1 from A \"Each event has a cause.\", X \"The causes of the events are one thing.\" to B \"Something caused each event.\". Differences: premises. Readers: b2."
+}

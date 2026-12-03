@@ -337,7 +337,7 @@ The intent sheet is the statement of the author of what the text is to say. Only
 
 - Each part is optional. The sheet of a call is the whole sheet: it takes the place of the stored sheet.
 - `thesis`: the thesis in your words (`gloss`), and the words of the text that state it (`at`), or `null`.
-- `claims`: each claim in your words. Give a claim an `id` if another claim names it in `supported_by`. Give the words of the text that make the claim in `at`, if the text has them.
+- `claims`: each claim in your words. Give a claim an `id` if another claim names it in `supported_by`. Give the words of the text that make the claim in `at`, if the text has them. If a claim and each of its supports have places, `diff` compares this support with the steps of a reader who gives an argument map.
 - `referents`: what a word refers to, for the words that a reader can take in more than one way. The key is the id of an obligation of the kind `REF`: call `obligations` with the kind `REF` for the ids.
 - `opponents`: somebody whose view the text gives and does not hold, with the paragraphs that give the view.
 - `terms`: a note about the sense of a term. The term is in lower case.

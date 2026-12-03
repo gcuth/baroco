@@ -7904,6 +7904,20 @@ def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
             },
         )["reading"],
     }
+    # The intent sheet of the worked example says that the first claim supports the second
+    # one. A third reader has a map with a thesis only: no step is at the words of the claim.
+    worked_sheet: Json = intent_put(WORKED_DRAFT, STARTING, WORKED_SHEET)["intent"]
+    thesis_only: Json = step_readings | {
+        "b3": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "reader": B1 | {"id": "b3"},
+                "map": {"props": {"T": {"gloss": "One thing was first."}}, "thesis": "T"},
+            },
+        )["reading"]
+    }
     same_steps: Json = step_readings | {
         "b2": reading_put(
             WORKED_DRAFT,
@@ -8111,6 +8125,69 @@ def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
         ("diff", "steps-that-agree"): (
             diff_request(WORKED_DRAFT, STARTING, same_steps, "b1", "b2", kinds=["STEP", "UNIT"]),
             diff(WORKED_DRAFT, STARTING, same_steps, ("b1", "b2"), kinds=["STEP", "UNIT"]),
+        ),
+        ("diff", "support-of-a-claim"): (
+            diff_request(
+                WORKED_DRAFT, STARTING, step_readings, "intent", "b1", intent=worked_sheet
+            ),
+            diff(WORKED_DRAFT, STARTING, step_readings, ("intent", "b1"), sheet=worked_sheet),
+        ),
+        ("diff", "support-with-a-premise-more"): (
+            diff_request(
+                WORKED_DRAFT,
+                STARTING,
+                step_readings,
+                "b2",
+                "intent",
+                intent=worked_sheet,
+                kinds=["STEP"],
+            ),
+            diff(
+                WORKED_DRAFT,
+                STARTING,
+                step_readings,
+                ("b2", "intent"),
+                sheet=worked_sheet,
+                kinds=["STEP"],
+            ),
+        ),
+        ("diff", "support-with-no-step"): (
+            diff_request(
+                WORKED_DRAFT,
+                STARTING,
+                thesis_only,
+                "intent",
+                "b3",
+                intent=worked_sheet,
+                kinds=["STEP"],
+            ),
+            diff(
+                WORKED_DRAFT,
+                STARTING,
+                thesis_only,
+                ("intent", "b3"),
+                sheet=worked_sheet,
+                kinds=["STEP"],
+            ),
+        ),
+        ("report", "support-of-a-claim"): (
+            obligations_request(
+                WORKED_DRAFT,
+                STARTING,
+                doc=WORKED_HANDLE,
+                format="markdown",
+                readings=step_readings,
+                intent=worked_sheet,
+            ),
+            report(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=step_readings,
+                sheet=worked_sheet,
+            ),
         ),
         ("report", "steps-of-two-readers"): (
             obligations_request(
