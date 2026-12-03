@@ -21,7 +21,10 @@
     "READ-MARK-NOINFER",
     "READ-PREM-LATE",
     "READ-SUPP-OPEN",
-    "READ-SUPP-LEAK"
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH"
   ],
   "scope": [
     "p01",
@@ -93,5 +96,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p03 (3 open obligations). Give each answer with reading_put, and call check again.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 1 finding.\nF-0001 READ-TERM-UNDEF error p02 [1, 2) \"premises\": The text uses the term \"premise\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1, s1."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p03 (3 open obligations). Give each answer with reading_put, and call check again.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 1 finding.\nF-0001 READ-TERM-UNDEF error p02 [1, 2) \"premises\": The text uses the term \"premise\" and does not define it, and the term is not in the background of the profile sceptic. Readers: b1, s1."
 }

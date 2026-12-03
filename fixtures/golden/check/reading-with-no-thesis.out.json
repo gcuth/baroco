@@ -21,7 +21,10 @@
     "READ-MARK-NOINFER",
     "READ-PREM-LATE",
     "READ-SUPP-OPEN",
-    "READ-SUPP-LEAK"
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH"
   ],
   "scope": [
     "p01"
@@ -170,5 +173,5 @@
       "id": "F-0003"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 3 findings.\nF-0001 READ-CLAIM-BARE warn p01 [0, 5) \"Every event has a cause\": The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0002 READ-CLAIM-BARE warn p01 [15, 26) \"If something caused every event, it existed before anything else\": The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0003 READ-THESIS-NONE warn: The reader named no thesis of the text: the gist and the map of the reading have none. Readers: b1."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 3 findings.\nF-0001 READ-CLAIM-BARE warn p01 [0, 5) \"Every event has a cause\": The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0002 READ-CLAIM-BARE warn p01 [15, 26) \"If something caused every event, it existed before anything else\": The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0003 READ-THESIS-NONE warn: The reader named no thesis of the text: the gist and the map of the reading have none. Readers: b1."
 }

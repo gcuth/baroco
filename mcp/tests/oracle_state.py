@@ -502,6 +502,18 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "State the conditional that the supposition supports.",
         "Mark where the supposition ends.",
     ),
+    "READ-OBJ-OPEN": (
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so.",
+    ),
+    "READ-ATTR-UNCLEAR": (
+        "Say if you hold the view, or reject it.",
+        "Mark where the view of the other holder ends.",
+    ),
+    "READ-COMMIT-CLASH": (
+        "Remove one of the two claims.",
+        "If the two claims use a word in two senses, name the senses.",
+    ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
 
@@ -1111,6 +1123,68 @@ def supposition_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def clash_faults(walk: Walk) -> list[reading.Fault]:
+    """Return a finding for each proposition that the author asserts and denies.
+
+    A commitment under a supposition is no commitment outright. The finding
+    is at the later one of the first unit that asserts the proposition and
+    the first unit that denies it.
+    """
+    last = walk.steps[-1][1] if walk.steps else empty()
+    own = [
+        item
+        for item in last["commits"]
+        if item["holder"] == "author" and item["ground"] != "supposed"
+    ]
+    units = [unit for unit, _ in walk.steps]
+    found: list[reading.Fault] = []
+    for prop in reading.unique([item["prop"] for item in own if item["polarity"]]):
+        asserts = [item["unit"] for item in own if item["prop"] == prop and item["polarity"]]
+        denies = [item["unit"] for item in own if item["prop"] == prop and not item["polarity"]]
+        if not denies:
+            continue
+        later = [unit for unit in units if unit["id"] in {asserts[0], denies[0]}][-1]
+        message = (
+            f"The author is committed to {prop_text(walk.subject, prop)} and to its denial: "
+            f"the unit {asserts[0]} asserts it, and the unit {denies[0]} denies it."
+        )
+        evidence = {"prop": prop, "asserts": asserts[0], "denies": denies[0]}
+        place = reading.place_of(later)
+        found.append(fault("READ-COMMIT-CLASH", "error", place, message, evidence))
+    return found
+
+
+def dialectic_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the dialectic.
+
+    An objection that is open at the end of the text is a warning at the unit
+    that states it. A unit that gives the view of another holder, where the
+    reader cannot tell if the author holds the view, is a warning. A
+    proposition that the author asserts and denies is an error.
+    """
+    last = walk.steps[-1][1] if walk.steps else empty()
+    units = {unit["id"]: unit for unit, _ in walk.steps}
+    found: list[reading.Fault] = []
+    for item in last["objections"]:
+        message = (
+            f"The unit {item['unit']} states an objection to "
+            f"{prop_text(walk.subject, item['prop'])}, and the author gives no reply to it."
+        )
+        place = reading.place_of(units[item["unit"]])
+        evidence = {"unit": item["unit"], "prop": item["prop"]}
+        found.append(fault("READ-OBJ-OPEN", "warn", place, message, evidence))
+    for unit, _ in walk.steps:
+        if unit["force"] != "report" or unit.get("endorse") != "unclear":
+            continue
+        message = (
+            f"The text gives a view of {unit['holder']} here, and the reader cannot tell if "
+            "the author holds this view."
+        )
+        place = reading.place_of(unit)
+        found.append(fault("READ-ATTR-UNCLEAR", "warn", place, message, {"unit": unit["id"]}))
+    return [*found, *clash_faults(walk)]
+
+
 def walk_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of each check of tier T3."""
     return [
@@ -1122,6 +1196,7 @@ def walk_faults(walk: Walk) -> list[reading.Fault]:
         *claim_faults(walk),
         *inference_faults(walk),
         *supposition_faults(walk),
+        *dialectic_faults(walk),
     ]
 
 

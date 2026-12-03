@@ -54,7 +54,16 @@ def repairs : List (String × List String) :=
      "If the argument does not need the supposition, remove it."]),
    ("READ-SUPP-LEAK",
     ["State the conditional that the supposition supports.",
-     "Mark where the supposition ends."])]
+     "Mark where the supposition ends."]),
+   ("READ-OBJ-OPEN",
+    ["Reply to the objection, or grant its point.",
+     "If the text leaves the objection open, say so."]),
+   ("READ-ATTR-UNCLEAR",
+    ["Say if you hold the view, or reject it.",
+     "Mark where the view of the other holder ends."]),
+   ("READ-COMMIT-CLASH",
+    ["Remove one of the two claims.",
+     "If the two claims use a word in two senses, name the senses."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

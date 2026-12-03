@@ -21,7 +21,10 @@
     "READ-MARK-NOINFER",
     "READ-PREM-LATE",
     "READ-SUPP-OPEN",
-    "READ-SUPP-LEAK"
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH"
   ],
   "scope": [
     "p01"
@@ -84,5 +87,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 1 finding.\nF-0001 READ-ORPHAN note p01 [0, 5) \"Every event has a cause\": The claim X1 \"Each cause is an event.\" supports nothing in the map, nothing supports it, and it is not the thesis. Readers: b1."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH.\nFound: 1 finding.\nF-0001 READ-ORPHAN note p01 [0, 5) \"Every event has a cause\": The claim X1 \"Each cause is an event.\" supports nothing in the map, nothing supports it, and it is not the thesis. Readers: b1."
 }

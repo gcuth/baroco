@@ -58,6 +58,7 @@ import Baroco.Source.Sentence
 import Baroco.Source.Token
 import Baroco.State.Check
 import Baroco.State.Claims
+import Baroco.State.Dialectic
 import Baroco.State.Inferences
 import Baroco.State.Pointers
 import Baroco.State.Profile

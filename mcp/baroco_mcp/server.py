@@ -725,7 +725,10 @@ def finding_tools(context: Context) -> list[Tool]:
         connective with no premise, and a premise after its conclusion. It
         has the checks of the suppositions: a supposition from which the text
         draws no conclusion, and a proposition that the author asserts
-        outside its supposition. An obligation with no answer
+        outside its supposition. It has the checks of the dialectic: an
+        objection with no reply, a reported view with no clear side of the
+        author, and a proposition that the author asserts and denies. An
+        obligation with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with
         `reading_put` first. Read the words of each finding, and then record

@@ -9476,6 +9476,42 @@ def supposition_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+def dialectic_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of the dialectic."""
+    state_map: Json = STATE_COMPLETE["map"]
+
+    def stored(**sections: object) -> Json:
+        """Return the readings of the state draft with the sections `sections` in the reading."""
+        sent = STATE_COMPLETE | sections
+        return {"b1": reading_put(STATE_DRAFT, STATE_LEXICON, sent)["reading"]}
+
+    def units_with(name: str, **fields: object) -> list[Json]:
+        """Return the units of the reading with the fields `fields` in the unit `name`."""
+        return [unit | fields if unit["id"] == name else unit for unit in STATE_COMPLETE["units"]]
+
+    # The author gives no reply to the critics: the map has their attack only.
+    no_reply = stored(map=state_map | {"attacks": state_map["attacks"][:1]})
+    # The reader cannot tell if the author holds the view of the critics.
+    unclear = stored(units=units_with("u7", endorse="unclear"))
+    # A unit of the author asserts what the author rejects as the view of the critics.
+    clash = stored(units=units_with("u10", props=["B", "M"]))
+    in_state = ASKED | {"profile": SPECIALIST}
+    return {
+        ("check", "objection-with-no-reply"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, no_reply, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, no_reply, "b1", SPECIALIST),
+        ),
+        ("check", "view-with-no-clear-side-of-the-author"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, unclear, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, unclear, "b1", SPECIALIST),
+        ),
+        ("check", "proposition-and-its-denial"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, clash, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, clash, "b1", SPECIALIST),
+        ),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12247,6 +12283,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **claim_cases(),
         **inference_cases(),
         **supposition_cases(),
+        **dialectic_cases(),
     } | map_cases(whole)
 
 
