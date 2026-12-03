@@ -794,10 +794,7 @@
         "pack": "estimative",
         "title": "Vague likelihood word",
         "severity": "warn",
-        "status": "run",
-        "without": [
-          "reading"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-E02",
@@ -821,10 +818,7 @@
         "pack": "estimative",
         "title": "Certainty word",
         "severity": "warn",
-        "status": "run",
-        "without": [
-          "reading"
-        ]
+        "status": "run"
       },
       {
         "id": "STY-Q03",

@@ -215,6 +215,47 @@ def comparing (props : List String) : Reading :=
      unit "u3" 0 .exemplify ["A3"] 2] likened)) = []
 #guard stackedAnalogies (docOf five) = []
 
+/-! ## A word in an asserted unit -/
+
+/-- A lexicon with a class of vague likelihood words. -/
+def hedging : Lexicon := { classes := [("likelihood-vague", ["may", "might"])] }
+
+/-- A document with three members of the class, at the words 1, 8 and 11. -/
+def weather : Doc :=
+  Doc.of (segment "It may rain. Smith says that it might snow. Might it hail?".toList) hedging
+
+/-- A unit of the document of the weather. -/
+def spoken (id : String) (start stop : Nat) (force : Force := .assert)
+    (holder : Holder := .author) : TextUnit :=
+  { id, place := ⟨⟨1⟩, ⟨start, stop⟩⟩, force, holder, ctx := .root }
+
+/-- The first word of each hit of the class in a view, for the hits in an asserted unit. -/
+def hedges (view : Doc) : List Nat :=
+  (asserted (lexical "likelihood-vague") view).map (·.span.start)
+
+-- The unit of a word is the shortest unit of the reading that has the word.
+#guard ((unitAt (reading [spoken "u1" 4 11, spoken "u2" 6 10 .report (.named "smith")])
+    ⟨⟨1⟩, ⟨8, 9⟩⟩).map (·.id)) = some "u2"
+#guard ((unitAt (reading [spoken "u1" 4 11, spoken "u2" 6 10]) ⟨⟨1⟩, ⟨5, 6⟩⟩).map (·.id)) = some "u1"
+#guard (unitAt (reading [spoken "u1" 4 11]) ⟨⟨1⟩, ⟨11, 12⟩⟩).isNone
+#guard (unitAt (reading [spoken "u1" 4 11]) ⟨⟨2⟩, ⟨5, 6⟩⟩).isNone
+-- A document with no reading keeps each hit.
+#guard hedges weather = [1, 8, 11]
+-- For a reader, a hit stays if the unit of its first word is an assertion of the author.
+-- The words of a view that the text reports and the words of a question are no hits.
+#guard hedges (weather.readBy (reading [spoken "u1" 0 4, spoken "u2" 4 11 .report (.named "smith"),
+    spoken "u3" 11 15 .question])) = [1]
+-- The unit of the word is the innermost one: the author asserts that Smith says something,
+-- and the words of Smith are a unit of their own.
+#guard hedges (weather.readBy (reading [spoken "u1" 0 4, spoken "u2" 4 11,
+    spoken "u3" 6 10 .report (.named "smith"), spoken "u4" 11 15 .question])) = [1]
+#guard hedges (weather.readBy (reading [spoken "u1" 0 4, spoken "u2" 4 11, spoken "u4" 11 15 .question])) =
+  [1, 8]
+-- An assertion of another holder is no assertion of the author.
+#guard hedges (weather.readBy (reading [spoken "u1" 0 4 .assert (.named "smith")])) = [8, 11]
+-- A hit at a word of no unit stays: the reading says nothing about the word.
+#guard hedges (weather.readBy (reading [spoken "u2" 4 11 .report (.named "smith")])) = [1, 11]
+
 /-! ## The rules -/
 
 /-- What the tests read of a finding: its check, its first word, its severity and its
@@ -242,6 +283,15 @@ def shown (finding : Finding) : String × Nat × Report.Severity × List String 
   ["Signposting at every level (a unit about the text). This is hit 2 of 2; the budget is 1 " ++
    "for each 250 words."]
 #guard findings [Pack.styC03, Pack.styC04, Pack.styC05, Pack.styC06] body = []
+-- A reading refines the two rules of the estimative words, and this build reads it. A finding
+-- of such a rule is a finding of the words: it names no reader.
+#guard [Pack.styE01, Pack.styE04].all fun rule =>
+  rule.needs == [.words] && rule.refines == [.reading] && rule.readsReading
+#guard (findings [Pack.styE01] weather).map shown =
+  [("STY-E01", 1, .warn, []), ("STY-E01", 8, .warn, []), ("STY-E01", 11, .warn, [])]
+#guard (findings [Pack.styE01] weather [reading [spoken "u1" 0 4,
+    spoken "u2" 4 11 .report (.named "smith"), spoken "u3" 11 15 .question]]).map shown =
+  [("STY-E01", 1, .warn, [])]
 
 /-! ## The kernel evaluates the rules -/
 
@@ -256,6 +306,9 @@ example : places dismissed ((docOf five).readBy (granting (mapOf [step "s1" ["P3
   decide +kernel
 example : places stackedAnalogies ((docOf five).readBy (comparing ["A1", "A2", "A3"])) =
     [("p01", 3, 12, none)] := by
+  decide +kernel
+example : hedges (weather.readBy (reading [spoken "u1" 0 4, spoken "u2" 4 11 .report (.named "smith"),
+    spoken "u3" 11 15 .question])) = [1] := by
   decide +kernel
 
 end BarocoTest.Style.Units

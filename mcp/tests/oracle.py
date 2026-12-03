@@ -2334,6 +2334,43 @@ def units_in_order(records: Sequence[Json]) -> list[Json]:
     ]
 
 
+def unit_of_word(record: Json, word: int) -> Json | None:
+    """Return the unit of a word of a paragraph, in the view of a reader.
+
+    It is the shortest unit of the reading that has the word. Of two such
+    units with one length, it is the first one in the reading. A word in no
+    unit has none.
+    """
+    having = [
+        unit
+        for unit in record["units"]
+        if unit["para"] == record["para"] and unit["span"][0] <= word < unit["span"][1]
+    ]
+    return min(having, key=lambda unit: int(unit["span"][1] - unit["span"][0]), default=None)
+
+
+def asserted(find: Detector) -> Detector:
+    """Return the detector of the hits of `find` in what the author asserts, for a reader.
+
+    A hit stays if the unit of its first word has the force `assert` and the
+    author holds it. A hit at a word of no unit stays too, because the reading
+    says nothing about the word. A view with no reading keeps each hit.
+    """
+
+    def found(records: list[Json], lexicon: Json) -> list[Hit]:
+        hits = find(records, lexicon)
+        if not records or "units" not in records[0]:
+            return hits
+        kept: list[Hit] = []
+        for hit in hits:
+            unit = unit_of_word(records[hit[0]], hit[1])
+            if unit is None or (unit["force"], unit["holder"]) == ("assert", "author"):
+                kept.append(hit)
+        return kept
+
+    return found
+
+
 def unit_hit(records: Sequence[Json], unit: Json, why: str) -> Hit:
     """Return the hit of a rule at the words of a unit."""
     number = [record["para"] for record in records].index(unit["para"])
@@ -3463,8 +3500,9 @@ def rules_of_the_build() -> list[Json]:
             "title": "Vague likelihood word",
             "severity": "warn",
             "repair": "Use a term of the estimative scale.",
-            "find": of_classes("likelihood-vague"),
+            "find": asserted(of_classes("likelihood-vague")),
             "refines": ["reading"],
+            "built": ["reading"],
         },
         {
             "id": "STY-E02",
@@ -3486,8 +3524,9 @@ def rules_of_the_build() -> list[Json]:
             "title": "Certainty word",
             "severity": "warn",
             "repair": "Give the grounds, or use a term of the estimative scale.",
-            "find": certainty_words,
+            "find": asserted(certainty_words),
             "refines": ["reading"],
+            "built": ["reading"],
         },
         {
             "id": "STY-Q03",
@@ -11102,6 +11141,57 @@ def unit_rule_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft with three vague likelihood words and a certainty word. The first sentence gives
+# the view of another holder, the second one is an assertion, and the third one is a question.
+HEDGES = ["Smith says that the plan might fail. The plan may definitely fail. Could the plan fail?"]
+HEDGES_DRAFT = Draft(HEDGES[0] + "\n", HEDGES, {})
+
+
+def estimate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rules of the estimative words in the view of a reader.
+
+    The reader `b1` takes the first sentence as a view that the text reports,
+    and the reader `b2` takes it as an assertion of the author. The two
+    readers take the last sentence as a question. So the word of the first
+    sentence is a finding for one reader, and the word of the question is a
+    finding for no reader.
+    """
+    classes = {"likelihood-vague": ["could", "may", "might"], "certainty": ["definitely"]}
+    lexicon: Json = STARTING | {"base": lexicon_of(**classes)["base"]}
+    reported: Json = {
+        "reader": B1,
+        "units": [
+            unit_at("u1", 0, 8) | {"force": "report", "holder": "smith", "endorse": "neutral"},
+            unit_at("u2", 8, 14),
+            unit_at("u3", 14, 19) | {"force": "question"},
+        ],
+    }
+    own: Json = {
+        "reader": B1 | {"id": "b2"},
+        "units": [
+            unit_at("u1", 0, 8),
+            unit_at("u2", 8, 14),
+            unit_at("u3", 14, 19) | {"force": "question"},
+        ],
+    }
+    first = reading_put(HEDGES_DRAFT, lexicon, reported)["reading"]
+    both: Json = {"b1": first, "b2": reading_put(HEDGES_DRAFT, lexicon, own)["reading"]}
+    return {
+        ("style_check", "estimates-with-no-reading"): (
+            obligations_request(HEDGES_DRAFT, lexicon),
+            style_check(HEDGES_DRAFT.source, HEDGES, lexicon),
+        ),
+        ("style_check", "estimates-for-a-reader"): (
+            obligations_request(HEDGES_DRAFT, lexicon, readings={"b1": first}),
+            style_check(HEDGES_DRAFT.source, HEDGES, lexicon, readings={"b1": first}),
+        ),
+        ("style_check", "estimates-for-two-readers"): (
+            obligations_request(HEDGES_DRAFT, lexicon, readings=both),
+            style_check(HEDGES_DRAFT.source, HEDGES, lexicon, readings=both),
+        ),
+    }
+
+
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
 
@@ -13468,6 +13558,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **range_cases(),
         **link_cases(),
         **unit_rule_cases(),
+        **estimate_cases(),
         **actor_cases(),
         **label_rule_cases(),
         ("reading_put", "order-that-names-no-item"): (

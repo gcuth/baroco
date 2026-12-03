@@ -441,14 +441,14 @@ def places (detect : Doc → List Hit) (view : Doc) : List (String × Nat × Nat
 
 #guard (Style.rules.filter (·.readsReading)).map (·.id) =
   ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-C03", "STY-C04",
-   "STY-C05", "STY-C06", "STY-S12", "STY-P04", "STY-P05", "STY-P06"]
+   "STY-C05", "STY-C06", "STY-S12", "STY-P04", "STY-P05", "STY-P06", "STY-E01", "STY-E04"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
   ["STY-S01", "STY-S08", "STY-C03", "STY-C04", "STY-C05", "STY-C06", "STY-S12", "STY-P04",
    "STY-P05", "STY-P06"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
-  ["STY-S03", "STY-P02", "STY-T05", "STY-T08"]
+  ["STY-S03", "STY-P02", "STY-T05", "STY-T08", "STY-E01", "STY-E04"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
 #guard !Pack.styW02.readsReading && !Pack.styW02.reads .reading
 

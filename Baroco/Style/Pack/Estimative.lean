@@ -1,4 +1,5 @@
 import Baroco.Style.Estimative
+import Baroco.Style.Units
 
 /-!
 # The pack `estimative`
@@ -16,11 +17,16 @@ private def estimate (id title repair : String) (detect : Doc → List Hit) : Ru
     severity := .warn
     repairs := [repair] }
 
+/-- A rule of the pack about what the author asserts: a reading refines it, and this build
+reads the reading. For a reader, a hit stays only in a unit that the author asserts. -/
+private def ofAuthor (id title repair : String) (detect : Doc → List Hit) : Rule :=
+  { estimate id title repair (asserted detect) with refines := [.reading], built := [.reading] }
+
 /-- `STY-E01`: vague likelihood words. On words, each member of the class `likelihood-vague`
 is a hit. A reading limits the rule to an asserted unit. -/
 def styE01 : Rule :=
-  { estimate "STY-E01" "Vague likelihood word" "Use a term of the estimative scale."
-      (lexical "likelihood-vague") with refines := [.reading] }
+  ofAuthor "STY-E01" "Vague likelihood word" "Use a term of the estimative scale."
+    (lexical "likelihood-vague")
 
 /-- `STY-E02`: terms of both columns of the estimative scale in one document. -/
 def styE02 : Rule :=
@@ -35,8 +41,8 @@ def styE03 : Rule :=
 /-- `STY-E04`: certainty words. On words, each member of the class `certainty` outside a
 term of the scale is a hit. A reading limits the rule to an asserted unit. -/
 def styE04 : Rule :=
-  { estimate "STY-E04" "Certainty word" "Give the grounds, or use a term of the estimative scale."
-      certaintyWords with refines := [.reading] }
+  ofAuthor "STY-E04" "Certainty word" "Give the grounds, or use a term of the estimative scale."
+    certaintyWords
 
 /-- The pack `estimative`. -/
 def estimative : Pack := { name := "estimative", rules := [styE01, styE02, styE03, styE04] }

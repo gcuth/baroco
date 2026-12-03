@@ -1,0 +1,730 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 4 findings from 35 rules.\nF-0001 STY-E01 warn p01 [5, 6) \"might\": Vague likelihood word (class likelihood-vague).\nF-0002 STY-E01 warn p01 [10, 11) \"may\": Vague likelihood word (class likelihood-vague).\nF-0003 STY-E04 warn p01 [11, 12) \"definitely\": Certainty word (class certainty).\nF-0004 STY-E01 warn p01 [14, 15) \"Could\": Vague likelihood word (class likelihood-vague).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-P04, STY-P05, STY-P06.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "findings": [
+    {
+      "key": "a9f73b869dfd6317",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "might",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "512bfbaebf36d112",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "may",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3d9401d5b860caf3",
+      "check": "STY-E04",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "definitely",
+      "message": "Certainty word (class certainty).",
+      "evidence": {
+        "rule": "Certainty word",
+        "why": "class certainty"
+      },
+      "repairs": [
+        "Give the grounds, or use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "eda4c3557513ac08",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "Could",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "a9f73b869dfd6317",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": "might",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "512bfbaebf36d112",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        10,
+        11
+      ],
+      "quote": "may",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3d9401d5b860caf3",
+      "check": "STY-E04",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "definitely",
+      "message": "Certainty word (class certainty).",
+      "evidence": {
+        "rule": "Certainty word",
+        "why": "class certainty"
+      },
+      "repairs": [
+        "Give the grounds, or use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "eda4c3557513ac08",
+      "check": "STY-E01",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "quote": "Could",
+      "message": "Vague likelihood word (class likelihood-vague).",
+      "evidence": {
+        "rule": "Vague likelihood word",
+        "why": "class likelihood-vague"
+      },
+      "repairs": [
+        "Use a term of the estimative scale."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S01",
+      "pack": "tropes",
+      "title": "Denial then correction",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S07",
+      "pack": "tropes",
+      "title": "Trailing participle",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-S09",
+      "pack": "tropes",
+      "title": "Gerund fragment",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T07",
+      "pack": "tropes",
+      "title": "Vague attribution",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T08",
+      "pack": "tropes",
+      "title": "Coined label",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C03",
+      "pack": "tropes",
+      "title": "Point restated",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C04",
+      "pack": "tropes",
+      "title": "Signposting at every level",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 250
+      },
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C05",
+      "pack": "tropes",
+      "title": "Concession dismissed",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C06",
+      "pack": "tropes",
+      "title": "Stacked analogies",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S10",
+      "pack": "clarity",
+      "title": "Agentless passive",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 10,
+        "unit": "clauses"
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S11",
+      "pack": "clarity",
+      "title": "Action hidden in a noun",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S12",
+      "pack": "clarity",
+      "title": "Inanimate actor",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S13",
+      "pack": "clarity",
+      "title": "Late subject",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P04",
+      "pack": "clarity",
+      "title": "Closing sentence adds nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P05",
+      "pack": "clarity",
+      "title": "Unconnected neighbours",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P06",
+      "pack": "clarity",
+      "title": "Contrast with nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "in_force": [],
+  "inactive_entries": 0
+}

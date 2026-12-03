@@ -65,6 +65,153 @@
       "name": "a noun with the same stem",
       "text": "A certainty of that kind is rare.",
       "hits": []
+    },
+    {
+      "name": "for a reader, the word in an assertion of the author",
+      "text": "Smith says that the plan is certain to fail. The plan will definitely fail. Is it impossible?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              10,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              16,
+              20
+            ],
+            "force": "question",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            13,
+            14
+          ],
+          "quote": "definitely",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "for a reader, a clause with the words of another holder",
+      "text": "Smith says that the plan is certain to fail. The plan will definitely fail. Is it impossible?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              2,
+              9
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              10,
+              16
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              20
+            ],
+            "force": "question",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "for a reader, a word in no unit",
+      "text": "Smith says that the plan is certain to fail. The plan will definitely fail. Is it impossible?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            13,
+            14
+          ],
+          "quote": "definitely",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            18,
+            19
+          ],
+          "quote": "impossible",
+          "severity": "warn"
+        }
+      ]
     }
   ]
 }

@@ -36,6 +36,12 @@ document, and in a paragraph by the first word.
 * `STY-C06`, stacked analogies. Three units or more in a row of one
   paragraph have the force `exemplify`, and each of them expresses a premise
   of a step with the scheme `analogy`.
+
+A reading refines a rule of words that is about what the author asserts
+(`asserted`): the rules `STY-E01` and `STY-E04` of the estimative words. For
+a reader, a hit of such a rule stays only if the unit of its first word is
+an assertion of the author. The word `might` in a view that the text
+reports, in a question or in a supposition is no estimate of the author.
 -/
 
 namespace Baroco.Style
@@ -50,6 +56,31 @@ def unitsInOrder (doc : Doc) (reading : Reading) : List TextUnit :=
   doc.paras.flatMap fun para =>
     sortBy (fun first second => first.place.span.start < second.place.span.start)
       (reading.units.filter (·.place.para == para.block.id))
+
+/-- The unit of some words in a reading: the shortest unit that has the first word. Of two
+such units with one length, it is the first one in the reading. Words in no unit have
+none. -/
+def unitAt (reading : Reading) (place : Place) : Option TextUnit :=
+  let length (unit : TextUnit) : Nat := unit.place.span.stop - unit.place.span.start
+  (reading.units.filter fun unit =>
+    unit.place.para == place.para && unit.place.span.start ≤ place.span.start &&
+      place.span.start < unit.place.span.stop).foldl
+    (fun found unit => match found with
+      | some shortest => if length unit < length shortest then some unit else found
+      | none => some unit)
+    none
+
+/-- The hits of a detector in what the author asserts, in the view of a reader: a hit stays
+if the unit of its first word has the force `assert` and the author holds it. A hit at a
+word of no unit stays too, because the reading says nothing about the word. A document with
+no reading keeps each hit. -/
+def asserted (detect : Doc → List Hit) (doc : Doc) : List Hit :=
+  match doc.reading with
+  | none => detect doc
+  | some reading =>
+    (detect doc).filter fun hit =>
+      (unitAt reading ⟨hit.para, hit.span⟩).all fun unit =>
+        unit.force == .assert && unit.holder == .author
 
 /-- The hit of a rule at the words of a unit. -/
 private def hitAt (unit : TextUnit) (why : String) : Hit :=

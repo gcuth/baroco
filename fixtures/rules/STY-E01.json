@@ -65,6 +65,153 @@
       "name": "a word that holds a member",
       "text": "A delay of one day is impossible.",
       "hits": []
+    },
+    {
+      "name": "for a reader, the word in an assertion of the author",
+      "text": "Smith says that the plan might fail. The plan may fail. Could the plan fail?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              8,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              18
+            ],
+            "force": "question",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            10,
+            11
+          ],
+          "quote": "may",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "for a reader, a clause with the words of another holder",
+      "text": "Smith says that the plan might fail. The plan may fail. Could the plan fail?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              2,
+              7
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              8,
+              13
+            ],
+            "force": "suppose",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              13,
+              18
+            ],
+            "force": "question",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "for a reader, a word in no unit",
+      "text": "Smith says that the plan might fail. The plan may fail. Could the plan fail?",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "report",
+            "holder": "smith",
+            "ctx": "root",
+            "endorse": "neutral"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            10,
+            11
+          ],
+          "quote": "may",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            13,
+            14
+          ],
+          "quote": "Could",
+          "severity": "warn"
+        }
+      ]
     }
   ]
 }
