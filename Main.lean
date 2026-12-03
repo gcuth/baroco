@@ -21,7 +21,10 @@ def version : String := (versionOf lakefileText).getD ""
 /-- The texts of `kit/`, read when this module was compiled. -/
 def kit : Kit :=
   { usage := include_str "kit/usage.md"
-    readBlind := include_str "kit/protocols/read-blind.md" }
+    readBlind := include_str "kit/protocols/read-blind.md"
+    annotateSyntax := include_str "kit/protocols/annotate-syntax.md"
+    triage := include_str "kit/protocols/triage.md"
+    revise := include_str "kit/protocols/revise.md" }
 
 /-- The entry point. The return value is the exit code. -/
 def main (args : List String) : IO UInt32 := do

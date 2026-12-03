@@ -23,6 +23,15 @@ An uptake check shows what the text says to a reader who does not know what the 
 
 A blind reading is the work of a new agent that has only the handle of the document. The drafting session starts the agent and tells it to call `guide` with the topic `read-blind`, or `blind_packet` with the handle. The section "Blind reader" says how.
 
+`guide` has a protocol text for each role: what the role does, with which tools, and by which rules. This text describes the tools and the forms.
+
+| Topic of `guide` | The role |
+|---|---|
+| `read-blind` | a blind reader of the document |
+| `annotate-syntax` | a syntax reader, who gives the annotation of each paragraph |
+| `triage` | the owner or the drafting session, to decide about each finding |
+| `revise` | the drafting session, to make the next version and to get its layers |
+
 ## Tools
 
 | Tool | Input | Output |

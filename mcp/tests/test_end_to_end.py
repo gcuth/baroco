@@ -64,6 +64,9 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
     assert result.structured_content["topics"] == [
         {"name": "usage", "title": "Usage of baroco"},
         {"name": "read-blind", "title": "Protocol: read as a blind reader"},
+        {"name": "annotate-syntax", "title": "Protocol: annotate the syntax of a document"},
+        {"name": "triage", "title": "Protocol: decide about each finding"},
+        {"name": "revise", "title": "Protocol: revise the text of a document"},
     ]
 
 
@@ -76,17 +79,54 @@ async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
     assert block.text == (REPO / "kit" / "usage.md").read_text(encoding="utf-8")
 
 
-async def test_guide_serves_the_protocol_of_a_blind_reader(tmp_path: Path) -> None:
-    """The topic `read-blind` is the text of `kit/protocols/read-blind.md`."""
+PROTOCOL_TOOLS = {
+    "read-blind": {"guide", "blind_packet", "words", "obligations", "reading_put"},
+    "annotate-syntax": {"guide", "doc_status", "words", "syntax_put"},
+    "triage": {
+        "guide",
+        "report",
+        "doc_status",
+        "finding_set",
+        "diff",
+        "reading_put",
+        "syntax_put",
+        "lexicon",
+        "blind_packet",
+    },
+    "revise": {
+        "guide",
+        "doc_revise",
+        "doc_status",
+        "report",
+        "syntax_put",
+        "intent_put",
+        "blind_packet",
+    },
+}
+"""The tools that each protocol text of the kit names."""
+
+
+def test_each_protocol_file_of_the_kit_has_its_tools() -> None:
+    """The protocol texts of the kit are those of the list above, and no other text."""
+    files = {path.stem for path in (REPO / "kit" / "protocols").glob("*.md")}
+    assert files == set(PROTOCOL_TOOLS)
+
+
+@pytest.mark.parametrize("name", sorted(PROTOCOL_TOOLS))
+async def test_guide_serves_each_protocol_text_of_the_kit(tmp_path: Path, name: str) -> None:
+    """A topic of `guide` is the text of its file in `kit/protocols`, and it names its tools.
+
+    The first line of a protocol text is a title that starts with `Protocol:`.
+    A name in code marks that is the name of a tool is a tool of the role.
+    """
     async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
-        result = await client.call_tool("guide", {"topic": "read-blind"})
+        result = await client.call_tool("guide", {"topic": name})
     (block,) = result.content
     assert isinstance(block, TextContent)
-    protocol = (REPO / "kit" / "protocols" / "read-blind.md").read_text(encoding="utf-8")
+    protocol = (REPO / "kit" / "protocols" / f"{name}.md").read_text(encoding="utf-8")
     assert block.text == protocol
-    # The protocol names the tools of a blind reader, and no other tool.
-    tools = set(re.findall(r"`([a-z_]+)`", protocol)) & set(server.TOOLS)
-    assert tools == {"guide", "blind_packet", "words", "obligations", "reading_put"}
+    assert protocol.startswith("# Protocol: ")
+    assert set(re.findall(r"`([a-z_]+)`", protocol)) & set(server.TOOLS) == PROTOCOL_TOOLS[name]
 
 
 async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path) -> None:
@@ -96,7 +136,10 @@ async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path
     (block,) = result.content
     assert result.is_error
     assert isinstance(block, TextContent)
-    assert block.text.endswith('There is no topic "style". The topics are: usage, read-blind.')
+    assert block.text.endswith(
+        'There is no topic "style". The topics are: usage, read-blind, annotate-syntax, triage, '
+        "revise."
+    )
 
 
 async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) -> None:

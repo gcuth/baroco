@@ -35,7 +35,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `BarocoTest/` | the Lean tests, in the same layout as `Baroco/` |
 | `mcp/baroco_mcp/` | the Python package `baroco-mcp`: `server.py` is the MCP server, `store.py` keeps the workspace, `procs.py` runs child processes |
 | `mcp/tests/` | the Python tests |
-| `kit/` | the texts that `guide` serves: the usage text, and in `protocols/` the protocol texts of the readers |
+| `kit/` | the texts that `guide` serves: the usage text, and in `protocols/` the protocol text of each role |
 | `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
@@ -134,7 +134,16 @@ The field `records` of a response holds the layer records for the workspace. The
 
 The findings log of a version is the file `findings.jsonl`. A line is the record of a finding, with its id, or the record of a decision about a finding. A request carries the lines in the field `log`. The checks compute the current findings again in each call; the log gives each finding its id and its last decision, by the key of the finding. The field `append` of a response holds the new records. The MCP server appends them to the file and does not return them to the client. A finding is the same finding when its check, its evidence, its paragraph, its span and its quoted words are the same: these make its key.
 
-The texts that `guide` serves are in `kit/`: the topic `usage` is `kit/usage.md`, and the topic `read-blind` is `kit/protocols/read-blind.md`, the protocol of a blind reader. They are compiled into the executable, so an edit of a text needs `lake build`.
+The texts that `guide` serves are in `kit/`. The topic `usage` is `kit/usage.md`. Each other topic is a protocol text in `kit/protocols/`: it says what one role does, with which tools, and by which rules.
+
+| Topic | File | The role |
+|---|---|---|
+| `read-blind` | `read-blind.md` | a blind reader: a new agent that has the text and nothing else |
+| `annotate-syntax` | `annotate-syntax.md` | a syntax reader: gives the annotation of each paragraph |
+| `triage` | `triage.md` | the owner or the drafting session: decides what is at fault for each finding |
+| `revise` | `revise.md` | the drafting session: makes the next version, and gets its layers |
+
+The texts are compiled into the executable, so an edit of a text needs `lake build`. The protocol text for the forms of logic comes with milestone M5.
 
 ## MCP server
 

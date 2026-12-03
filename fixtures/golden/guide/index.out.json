@@ -8,11 +8,23 @@
     {
       "name": "read-blind",
       "title": "Protocol: read as a blind reader"
+    },
+    {
+      "name": "annotate-syntax",
+      "title": "Protocol: annotate the syntax of a document"
+    },
+    {
+      "name": "triage",
+      "title": "Protocol: decide about each finding"
+    },
+    {
+      "name": "revise",
+      "title": "Protocol: revise the text of a document"
     }
   ],
   "first_call": {
     "tool": "doc_open",
     "arguments": {}
   },
-  "text": "Topics:\n- usage: Usage of baroco\n- read-blind: Protocol: read as a blind reader\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool."
+  "text": "Topics:\n- usage: Usage of baroco\n- read-blind: Protocol: read as a blind reader\n- annotate-syntax: Protocol: annotate the syntax of a document\n- triage: Protocol: decide about each finding\n- revise: Protocol: revise the text of a document\n\nFirst call: doc_open with the text of the draft, or with the path of its file. The topic \"usage\" describes each tool."
 }

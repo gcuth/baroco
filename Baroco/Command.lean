@@ -28,10 +28,21 @@ structure Kit where
   usage : String
   /-- The protocol text of a blind reader. -/
   readBlind : String
+  /-- The protocol text of a syntax reader. -/
+  annotateSyntax : String
+  /-- The protocol text of the decisions about the findings. -/
+  triage : String
+  /-- The protocol text of a revision. -/
+  revise : String
 
-/-- The texts that `guide` serves, in the order of its list. -/
+/-- The texts that `guide` serves, in the order of its list: the usage text, and then the
+protocol texts in the order of the work on a document. -/
 def Kit.topics (kit : Kit) : List Command.Topic :=
-  [{ name := "usage", text := kit.usage }, { name := "read-blind", text := kit.readBlind }]
+  [{ name := "usage", text := kit.usage },
+   { name := "read-blind", text := kit.readBlind },
+   { name := "annotate-syntax", text := kit.annotateSyntax },
+   { name := "triage", text := kit.triage },
+   { name := "revise", text := kit.revise }]
 
 /--
 The subcommands, in the order that `--help` and the MCP server list them.
