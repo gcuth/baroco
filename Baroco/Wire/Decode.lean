@@ -127,9 +127,9 @@ def Cursor.array (cursor : Cursor) : Decoded (List Cursor) :=
       { path := s!"{cursor.path}[{index}]", value }
   | _ => cursor.mustBe "a list"
 
-/-- Is `text` the id of a sense of a term: lower-case ASCII letters, digits and hyphens, with
-a letter first? -/
-def isSenseId (text : String) : Bool :=
+/-- Is `text` a name: lower-case ASCII letters, digits and hyphens, with a letter first? The
+id of a sense of a term and the name of a profile are such names. -/
+def isName (text : String) : Bool :=
   match text.toList with
   | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
   | [] => false
@@ -137,7 +137,7 @@ def isSenseId (text : String) : Bool :=
 /-- The id of a sense of a term at a cursor. -/
 def Cursor.senseId (cursor : Cursor) : Decoded String := do
   let id ← cursor.string
-  unless isSenseId id do
+  unless isName id do
     cursor.mustBe <|
       "the id of a sense: lower-case letters, digits and hyphens, with a letter first, such " ++
       "as \"sense-1\""

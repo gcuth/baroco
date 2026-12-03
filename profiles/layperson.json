@@ -1,0 +1,13 @@
+{
+  "schema": "baroco/0.1",
+  "name": "layperson",
+  "background": [],
+  "accepts": [
+    "background",
+    "defined",
+    "argued",
+    "sourced",
+    "exemplified",
+    "bare"
+  ]
+}

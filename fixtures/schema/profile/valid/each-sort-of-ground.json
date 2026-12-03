@@ -1,0 +1,17 @@
+{
+  "schema": "baroco/0.1",
+  "name": "open",
+  "background": [
+    "supervenience",
+    "a-priori"
+  ],
+  "accepts": [
+    "background",
+    "defined",
+    "argued",
+    "sourced",
+    "exemplified",
+    "bare",
+    "supposed"
+  ]
+}

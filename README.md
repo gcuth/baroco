@@ -31,6 +31,8 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
+| `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis |
+| `Baroco/State/` | the profile of a reader that a check assumes |
 | `Baroco/Report/` | findings, the report, and the waivers in the source |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
@@ -41,6 +43,7 @@ For such a draft with the complete readings of two readers, `obligations` and `r
 | `mcp/tests/` | the Python tests |
 | `kit/` | the texts that `guide` serves (the usage text, and in `protocols/` the protocol text of each role), the subagent files in `agents/` and the skill in `skill/` |
 | `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
+| `profiles/` | the three profiles: `specialist`, `layperson` and `sceptic` |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
 | `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages and the variants of set E3, and `e3.py` measures the set |
@@ -703,6 +706,21 @@ The report has a line for the readings in its section "Checks" (`Tier T2: the re
 
 `reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 480 units in about 0.3 seconds.
 
+## Profiles
+
+A text is coherent for a reader. A profile describes the reader that a check assumes: `profiles/` has `specialist.json`, `layperson.json` and `sceptic.json` (`schema/profile.json`).
+
+```json
+{"schema": "baroco/0.1", "name": "sceptic", "background": [],
+ "accepts": ["background", "defined", "argued", "sourced"]}
+```
+
+- `background`: the technical terms that the reader knows, each as the key of a form. A text can use such a term with no definition. The owner writes these lists, so they are empty in the repository.
+- `accepts`: the sorts of ground that count as support for a proposition. The sorts are `background` (the reader knows it), `defined` (the text defines it), `argued` (a step of the map concludes it), `sourced` (the text gives a source), `exemplified` (the text gives an example), `bare` (the author asserts it, and the text gives nothing more) and `supposed` (the text supposes it for the sake of an argument).
+- A bare claim of the author is acceptable for a reader if the list has the sort `bare`. The profiles `specialist` and `layperson` accept each sort but `supposed`. The profile `sceptic` accepts only `background`, `defined`, `argued` and `sourced`.
+
+The checks of milestone M4 that read a profile are not in this build yet.
+
 ## Blind packet
 
 A blind reader is a new context that has the text of a document and nothing else. It does not know what the author wants to say, so its reading shows what the words say. `blind_packet` gives such a reader what it may see: the protocol text, the text of the paragraphs, the word tables and the obligations. At the level `syntax`, the packet also has the rows of the syntax annotation in force for each paragraph.
@@ -918,10 +936,11 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `intent_put.request`, `intent_put.response` | the subcommand `intent_put` |
 | `diff.request`, `diff.response` | the subcommand `diff` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
-| `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading names |
+| `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers, an argument map and a gist, and the stamp of each paragraph that the reading names |
 | `intent` | the record of the intent sheet of a version: the thesis, claims, referents, opponents and terms, and the stamp of each paragraph whose words the sheet names |
 | `disposition` | one decision about a finding |
 | `lexicon` | one lexicon document: word classes |
+| `profile` | one profile: the background terms of a reader, and the sorts of ground that count as support for this reader |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |

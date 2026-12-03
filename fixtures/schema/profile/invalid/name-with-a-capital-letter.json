@@ -1,0 +1,14 @@
+{
+  "schema": "baroco/0.1",
+  "name": "Sceptic",
+  "background": [
+    "supervenience",
+    "a-priori"
+  ],
+  "accepts": [
+    "background",
+    "defined",
+    "argued",
+    "sourced"
+  ]
+}

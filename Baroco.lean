@@ -54,6 +54,7 @@ import Baroco.Source.NfcData
 import Baroco.Source.Runs
 import Baroco.Source.Sentence
 import Baroco.Source.Token
+import Baroco.State.Profile
 import Baroco.Style.Citation
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative
@@ -89,6 +90,7 @@ import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 import Baroco.Wire.Oblig
+import Baroco.Wire.Profile
 import Baroco.Wire.Reader
 import Baroco.Wire.Reading
 import Baroco.Wire.Report

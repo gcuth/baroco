@@ -40,7 +40,7 @@ def isForm (text : String) : Bool :=
   !text.isEmpty && text == Source.formKey text && text.all fun c => !Source.isSpace c && c != '/'
 
 /-- What a form is, for the text of a rejection. -/
-private def formRule : String :=
+def formRule : String :=
   "a form in lower case with no space and no \"/\", and with \"'\" for each apostrophe and " ++
   "\"-\" for each hyphen in a word"
 
