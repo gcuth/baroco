@@ -1,0 +1,268 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "9fd771876e66831fa5e1bc16c52f9c1d064eb619d2968f7442279778e35927ed",
+      "p02": "dabcf7cfcab7f0e5356e22679ee97c845ad49b7eeb98641c1bb72b588f52e274"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [
+      {
+        "id": "e1",
+        "label": "the dam",
+        "kind": "object",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              0,
+              2
+            ]
+          },
+          {
+            "para": "p01",
+            "span": [
+              16,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e2",
+        "label": "the water",
+        "kind": "object",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              3,
+              4
+            ]
+          },
+          {
+            "para": "p01",
+            "span": [
+              5,
+              7
+            ]
+          },
+          {
+            "para": "p01",
+            "span": [
+              19,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e3",
+        "label": "the wheel",
+        "kind": "object",
+        "mentions": [
+          {
+            "para": "p01",
+            "span": [
+              8,
+              10
+            ]
+          },
+          {
+            "para": "p01",
+            "span": [
+              11,
+              13
+            ]
+          }
+        ]
+      }
+    ],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          5,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P2"
+        ]
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          11,
+          16
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P3"
+        ]
+      },
+      {
+        "id": "u4",
+        "para": "p01",
+        "span": [
+          16,
+          21
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u5",
+        "para": "p02",
+        "span": [
+          0,
+          4
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P4"
+        ]
+      },
+      {
+        "id": "u6",
+        "para": "p02",
+        "span": [
+          4,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P5"
+        ]
+      },
+      {
+        "id": "u7",
+        "para": "p02",
+        "span": [
+          11,
+          15
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P6"
+        ]
+      }
+    ],
+    "answers": {
+      "O:p02:CONN:4": {
+        "type": "contrast",
+        "from": [
+          "u5"
+        ],
+        "to": "u6"
+      }
+    },
+    "map": {
+      "props": {
+        "P1": {
+          "gloss": "The dam stores water.",
+          "kind": "claim"
+        },
+        "P2": {
+          "gloss": "The water turns a wheel.",
+          "kind": "claim"
+        },
+        "P3": {
+          "gloss": "The wheel grinds corn.",
+          "kind": "claim"
+        },
+        "P4": {
+          "gloss": "Kant liked walks.",
+          "kind": "claim"
+        },
+        "P5": {
+          "gloss": "The weather was bad.",
+          "kind": "claim"
+        },
+        "P6": {
+          "gloss": "Bees make honey.",
+          "kind": "claim"
+        }
+      },
+      "steps": [],
+      "attacks": []
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "counts": {
+    "chains": 3,
+    "units": 7,
+    "answers": 1,
+    "props": 6,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 7,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CONN",
+      "total": 1,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 3 chains, 7 units, 1 answer, a map with 6 propositions, 0 steps and 0 attacks.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 7, CONN 1). Open: 0.\nReading: 0 findings."
+}

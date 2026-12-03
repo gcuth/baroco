@@ -443,15 +443,20 @@ def test_oracle_runs_the_packs_that_a_request_names() -> None:
     _, one = CASES["doc_open", "one-pack"]
     assert {item["check"][:5] for item in one["findings"]} == {"STY-E"}
     assert one["text"].splitlines()[2] == "Style: 4 findings from 4 rules."
-    # Each rule of the pack `clarity` in this build needs the syntax layer.
+    # Each rule of the pack `clarity` in this build needs the syntax layer or a reading.
     _, clarity = CASES["style_check", "pack-that-needs-syntax"]
     assert {rule["status"] for rule in clarity["rules"]} == {"not-run"}
     assert clarity["findings"] == []
-    absent = ", ".join(rule["id"] for rule in clarity["rules"])
-    assert absent.startswith("STY-S10, STY-S11, STY-S12, STY-S13")
+    absent = {
+        layer: ", ".join(rule["id"] for rule in clarity["rules"] if rule["needs"] == layer)
+        for layer in ("syntax", "reading")
+    }
+    assert absent["syntax"].startswith("STY-S10, STY-S11, STY-S12, STY-S13")
+    assert absent["reading"] == "STY-P04, STY-P05, STY-P06"
     assert clarity["text"].splitlines() == [
         "Style: 0 findings from 0 rules.",
-        f"Not run, because the layer syntax is absent: {absent}.",
+        f"Not run, because the layer syntax is absent: {absent['syntax']}.",
+        f"Not run, because the layer reading is absent: {absent['reading']}.",
     ]
 
 

@@ -1,4 +1,4 @@
-import Baroco.Oblig.Gen
+import Baroco.Oblig.Discharge
 import Baroco.Style.Rule
 
 /-!
@@ -25,6 +25,36 @@ these places. The answer of the reader gives the scale that joins the two
 ends. If the reader finds none, the two things are no ends of a range, and
 the place is a hit. A place with a scale, with no answer, or with a reason
 for no answer, is no hit.
+
+Three rules read what joins the sentences of a paragraph. Two sentences have
+a link in a reading if a chain has a mention in each of them, or if an answer
+of the reading joins them: the words of its obligation, the units that it
+names and the words that it names are the ends of an answer, and the answer
+joins two sentences if it has an end in each. So a connective joins the
+sentences of its sides, a question joins its sentence to the sentence of its
+answer, and a word that points at a part of the discourse joins its sentence
+to this part.
+
+The three rules say that a reading does not have something. So they read a
+sentence only if the reading says something about each of its words that
+could have a link: the reading has an answer to each obligation at the words
+of the sentence, and the sentence has no place where a narrow form raised no
+obligation. An obligation with no answer says nothing about a link, and a
+reader gets no question about a narrow form, such as `that`, in a paragraph
+with no syntax annotation.
+
+* `STY-P04`, closing sentence adds nothing. The units of the last sentence
+  of a paragraph of three sentences or more express propositions, and the
+  text has each of these propositions before the sentence. No chain has its
+  first mention in the sentence. A sentence whose units express no
+  proposition is no hit: the reading does not say what the sentence adds.
+* `STY-P05`, unconnected neighbours. Two sentences in a row of one paragraph
+  have no link. The rule reads a reading with chains only.
+* `STY-P06`, contrast with nothing. A connective has the relation `contrast`
+  between sides in two sentences or more, and the sentence of its second
+  side has no link to the sentence of another side: the answer to the
+  connective is the one thing that joins them. The rule reads a reading
+  with chains only.
 -/
 
 namespace Baroco.Style
@@ -71,5 +101,146 @@ def scalelessRanges (doc : Doc) : List Hit :=
     | .range none =>
       some { para := obligation.para, span := obligation.span, why := rangeWithNoScale }
     | _ => none
+
+/-! ## What joins the sentences of a paragraph -/
+
+/-- Do two places of one paragraph have a word in common? -/
+private def meets (first second : Place) : Bool :=
+  first.para == second.para && first.span.overlaps second.span
+
+/-- The chains of a sentence in a reading: the chains with a mention that has a word of the
+sentence, and the chains that the answers to the obligations of the kind `REF` at its words
+name. -/
+def chainsIn (reading : Read.Reading) (sentence : Place) : List String :=
+  let mentioned := (reading.chains.filter (·.mentions.any (meets sentence))).map (·.id)
+  let referred := reading.answers.filterMap fun (key, answer) =>
+    match answer.body with
+    | some (.reference (.chain id) _) =>
+      if meets sentence ⟨key.para, ⟨key.word, key.word + 1⟩⟩ then some id else none
+    | _ => none
+  (mentioned ++ referred).eraseDups
+
+/-- The ends of an answer of a reading: the first word of its obligation, the words of each
+unit that the answer names, and the words that it names. -/
+private def endsOf (reading : Read.Reading) (key : Key) (body : Read.Body) : List Place :=
+  ⟨key.para, ⟨key.word, key.word + 1⟩⟩ ::
+    (body.units.filterMap fun id => (reading.units.find? (·.id == id)).map (·.place)) ++
+    body.places
+
+/-- Do two sentences have a link in a reading: a chain of the two, or an answer with an end
+in each of the two? The answers to the obligations `besides` are not read. -/
+def linked (reading : Read.Reading) (besides : List Key) (first second : Place) : Bool :=
+  (chainsIn reading first).any (chainsIn reading second).contains ||
+  reading.answers.any fun (key, answer) =>
+    !besides.contains key && answer.body.any fun body =>
+      let ends := endsOf reading key body
+      ends.any (meets first) && ends.any (meets second)
+
+/-- The sentences of a paragraph, each as a place. -/
+private def sentencesOf (para : Para) : List Place := para.sentences.map (⟨para.block.id, ·⟩)
+
+/-- The words of a document about which a reading says nothing: the words of each obligation
+that the reading leaves with no answer, and the words of each place where a narrow form
+raised no obligation. -/
+private def gapsOf (doc : Doc) (reading : Read.Reading) : List Place :=
+  let raised := gen doc
+  ((raised.obligations.filter (stateOf reading · == .unanswered)).map
+    fun obligation => ⟨obligation.para, obligation.span⟩) ++
+  raised.silent.map fun place => ⟨place.para, place.span⟩
+
+/-- Does a place come before a sentence in the text of a document: it starts before the
+sentence, and it has no word of the sentence? -/
+private def isBefore (doc : Doc) (sentence place : Place) : Bool :=
+  place.startsBefore (doc.paras.map (·.block.id)) sentence && !meets sentence place
+
+/-- Does a sentence introduce something: a chain with a mention in the sentence and no
+mention before it, or a proposition that a unit of the sentence expresses and that no unit
+before the sentence expresses? -/
+private def introduces (doc : Doc) (reading : Read.Reading) (sentence : Place) : Bool :=
+  (reading.chains.any fun chain =>
+    chain.mentions.any (meets sentence) && !chain.mentions.any (isBefore doc sentence)) ||
+  ((reading.units.filter (meets sentence ·.place)).any fun unit =>
+    unit.props.any fun prop => !reading.units.any fun other =>
+      other.props.contains prop && isBefore doc sentence other.place)
+
+/-- The smallest number of sentences of a paragraph whose last sentence is a closing
+sentence. -/
+def closingSentences : Nat := 3
+
+/-- The reason of the hit of a last sentence that introduces nothing. -/
+def emptyClosing : String :=
+  "the last sentence of the paragraph introduces no chain and no proposition"
+
+/-- The hits of a closing sentence that adds nothing, in the view of a reader: the last
+sentence of a paragraph of three sentences or more whose units express propositions, where
+the sentence introduces no chain and no proposition. The hit is the sentence. -/
+def emptyClosings (doc : Doc) : List Hit :=
+  match doc.reading with
+  | none => []
+  | some reading =>
+    let gaps := gapsOf doc reading
+    doc.paras.filterMap fun para =>
+      (sentencesOf para).getLast?.bind fun last =>
+        let says := (reading.units.filter (meets last ·.place)).any (!·.props.isEmpty)
+        if closingSentences ≤ para.sentences.length && says && !gaps.any (meets last) &&
+            !introduces doc reading last
+        then some { para := last.para, span := last.span, why := emptyClosing } else none
+
+/-- The reason of the hit of a sentence with no link to the sentence before it. -/
+def unconnectedSentence : String :=
+  "no chain and no answer of the reader joins the sentence to the sentence before it"
+
+/-- The hits of unconnected neighbours, in the view of a reader with chains: two sentences
+in a row of one paragraph that have no link. The hit is the second sentence. -/
+def unconnected (doc : Doc) : List Hit :=
+  match doc.reading with
+  | none => []
+  | some reading =>
+    if reading.chains.isEmpty then [] else
+      let gaps := gapsOf doc reading
+      doc.paras.flatMap fun para =>
+        let sentences := sentencesOf para
+        (sentences.zip (sentences.drop 1)).filterMap fun (first, second) =>
+          if gaps.any (meets first) || gaps.any (meets second) ||
+              linked reading [] first second then none
+          else some { para := second.para, span := second.span, why := unconnectedSentence }
+
+/-- The reason of the hit of a contrast between sentences with no other link. -/
+def emptyContrast : String :=
+  "no chain and no other answer of the reader joins the sentences of the two sides"
+
+/-- The sentence of a document in which a place starts. -/
+private def sentenceOf (doc : Doc) (place : Place) : Option Place :=
+  (doc.paras.find? (·.block.id == place.para)).bind fun para =>
+    (sentencesOf para).find? fun sentence =>
+      sentence.span.start ≤ place.span.start && place.span.start < sentence.span.stop
+
+/-- The words of a side of a relation in a reading: the words of the unit that the side
+names, or the words that it names. -/
+private def sideOf (reading : Read.Reading) : Read.Target → Option Place
+  | .unit id => (reading.units.find? (·.id == id)).map (·.place)
+  | .words place => some place
+
+/-- The hits of a contrast with nothing, in the view of a reader with chains: a connective
+that the reader takes as a contrast between sides in two sentences or more, where the
+sentence of the second side has no link to the sentence of another side. The answer to the
+connective is no link. The hit is the connective. -/
+def emptyContrasts (doc : Doc) : List Hit :=
+  match doc.reading with
+  | none => []
+  | some reading =>
+    if reading.chains.isEmpty then [] else
+      let gaps := gapsOf doc reading
+      (answersOf doc .conn).filterMap fun (obligation, body) =>
+        match body with
+        | .relation .contrast sources target =>
+          ((sideOf reading target).bind (sentenceOf doc)).bind fun own =>
+            let apart := ((sources.filterMap (sideOf reading)).filterMap (sentenceOf doc)).filter
+              (· != own)
+            let isRead := (own :: apart).all fun sentence => !gaps.any (meets sentence)
+            if apart.isEmpty || !isRead || apart.any (linked reading [obligation.key] own)
+            then none
+            else some { para := obligation.para, span := obligation.span, why := emptyContrast }
+        | _ => none
 
 end Baroco.Style

@@ -1,0 +1,622 @@
+{
+  "rule": "STY-P05",
+  "cases": [
+    {
+      "name": "a sentence between two sentences about another thing",
+      "text": "The dam stores water. Bees make honey. The water turns a wheel.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  9,
+                  11
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              9
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              9,
+              15
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            9
+          ],
+          "quote": "Bees make honey.",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            9,
+            15
+          ],
+          "quote": "The water turns a wheel.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "two sentences about two things",
+      "text": "Kant wrote three books. The weather in Lima is mild.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "Kant",
+            "kind": "person",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              12
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            12
+          ],
+          "quote": "The weather in Lima is mild.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a connective that signals no relation for the reader",
+      "text": "The dam is old. So the town needs a new bridge.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "none"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            13
+          ],
+          "quote": "So the town needs a new bridge.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a pronoun that refers to nothing for the reader",
+      "text": "The dam is old. It leaks.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "expletive"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            8
+          ],
+          "quote": "It leaks.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "two sentences with one chain",
+      "text": "The dam stores water. The water turns a wheel.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a pronoun of a chain of the sentence before it",
+      "text": "The dam is old. It leaks.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "chain",
+            "chain": "e1"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a connective between the two sentences",
+      "text": "The dam is old. So the town needs a new bridge.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "inference",
+            "from": [
+              "u1"
+            ],
+            "to": "u2",
+            "mode": "defeasible"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a connective with no answer",
+      "text": "The dam is old. So the town needs a new bridge.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a narrow form that raised no obligation",
+      "text": "The dam is old. So the town needs a new one.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "none"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a reading with no chain",
+      "text": "The dam stores water. Bees make honey. The water turns a wheel.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              9
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              9,
+              15
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "two sentences in two paragraphs",
+      "text": "The dam stores water.\n\nBees make honey.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    }
+  ]
+}

@@ -1,10 +1,12 @@
+import Baroco.Style.Reading
 import Baroco.Style.Structural
 
 /-!
 # The pack `clarity`
 
-The rules of the pack `clarity` of the specification, appendix A. Each of
-them needs a syntax annotation, and some of them need a reading too.
+The rules of the pack `clarity` of the specification, appendix A. Each rule
+`STY-S` of the pack needs a syntax annotation, and one of them needs a
+reading too. The rules `STY-P` of the pack need a reading.
 -/
 
 namespace Baroco.Style.Pack
@@ -69,9 +71,34 @@ def styS18 : Rule :=
     "Use a modifier before the noun in the place of the clause, or let the clause say more."
     bareRelatives
 
+/-- A rule that needs a reading, reads the sentences, and gives a warning for what a detector
+finds. With a syntax annotation in force, the sentences are those of the annotation. -/
+private def onReading (id title repair : String) (detect : Doc → List Hit) : Rule :=
+  onSentences { id, title, detect
+                needs := [.words, .reading]
+                severity := .warn
+                repairs := [repair] }
+
+/-- `STY-P04`: a closing sentence that adds nothing. -/
+def styP04 : Rule :=
+  onReading "STY-P04" "Closing sentence adds nothing"
+    "Remove the sentence, or say something new in it." emptyClosings
+
+/-- `STY-P05`: unconnected neighbours. -/
+def styP05 : Rule :=
+  onReading "STY-P05" "Unconnected neighbours"
+    "Say how the sentence follows from the sentence before it, or start a new paragraph."
+    unconnected
+
+/-- `STY-P06`: a contrast with nothing. -/
+def styP06 : Rule :=
+  onReading "STY-P06" "Contrast with nothing"
+    "Say what the sentence is in contrast with, or use another connective." emptyContrasts
+
 /-- The pack `clarity`. -/
 def clarity : Pack :=
   { name := "clarity"
-    rules := [styS10, styS11, styS12, styS13, styS14, styS15, styS16, styS17, styS18] }
+    rules := [styS10, styS11, styS12, styS13, styS14, styS15, styS16, styS17, styS18, styP04,
+              styP05, styP06] }
 
 end Baroco.Style.Pack

@@ -180,6 +180,8 @@ END_MARKS = (".", "?", "!")
 """The marks that end a sentence in the texts of the cases."""
 SHORT_SENTENCE = 8
 EFFECT_WORDS = 4
+CLOSING_SENTENCES = 3
+"""The smallest number of sentences of a paragraph whose last sentence is a closing sentence."""
 SCALE_COLUMNS = ("estimative-first", "estimative-second")
 """The classes with the two columns of terms of the estimative scale."""
 SHARED_RUN = 5
@@ -805,11 +807,11 @@ def rules_of(
     rules: list[Json] = []
     for rule in configured(lexicon, packs, records, sources):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
-        layers_of_rule = [*needed_by(rule), *rule.get("refines", [])]
+        named = {*needed_by(rule), *rule.get("refines", [])}
         without = [
             layer
-            for layer in layers_of_rule
-            if not (reads(rule, layer) and has_layer.get(layer, False))
+            for layer in has_layer
+            if layer in named and not (reads(rule, layer) and has_layer[layer])
         ]
         if rule["status"] == "not-run":
             shown["needs"] = rule["absent"]
@@ -2070,6 +2072,244 @@ def ranges_with_no_scale(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+def meets(first: reading.Place, second: reading.Place) -> bool:
+    """Say whether two places of one paragraph have a word in common."""
+    return first[0] == second[0] and first[1] < second[2] and second[1] < first[2]
+
+
+def sentence_places(record: Json) -> list[reading.Place]:
+    """Return the sentences of a paragraph, each as a place."""
+    return [(record["para"], start, stop) for start, stop in sentences_of(record)]
+
+
+@dataclass(frozen=True, slots=True)
+class Links:
+    """What the rules of the sentences of a paragraph read of the view of a reader."""
+
+    order: Sequence[str]
+    """The ids of the paragraphs, in the order of the text."""
+    chains: Sequence[Json]
+    units: Sequence[Json]
+    answers: Mapping[str, Json]
+    """Each answer of the reading with a body, by the id of its obligation."""
+    gaps: Sequence[reading.Place]
+    """The words about which the reading says nothing: those of each obligation of the document
+    that the reading leaves with no answer, and those of each place where a narrow form raised
+    no obligation."""
+
+    def is_read(self, sentence: reading.Place) -> bool:
+        """Say whether the reading says something about each word of a sentence that could link.
+
+        The reading has an answer to each obligation at the words of the
+        sentence, and the sentence has no silent place of a narrow form.
+        """
+        return not any(meets(sentence, gap) for gap in self.gaps)
+
+    def chains_in(self, sentence: reading.Place) -> set[str]:
+        """Return the chains of a sentence.
+
+        They are the chains with a mention that has a word of the sentence,
+        and the chains that the answers to the obligations `REF` at its words
+        name.
+        """
+        mentioned = {
+            chain["id"]
+            for chain in self.chains
+            if any(meets(sentence, reading.place_of(mention)) for mention in chain["mentions"])
+        }
+        referred = {
+            answer["chain"]
+            for name, answer in self.answers.items()
+            if reading.key_parts(name)[1] == "REF"
+            and answer["type"] == "chain"
+            and meets(sentence, reading.first_word(name))
+        }
+        return mentioned | referred
+
+    def ends_of(self, name: str) -> list[reading.Place]:
+        """Return the ends of an answer.
+
+        They are the first word of its obligation, the words of each unit
+        that the answer names, and the words that it names.
+        """
+        kind, body = reading.key_parts(name)[1], self.answers[name]
+        named = reading.body_units(kind, body)
+        return [
+            reading.first_word(name),
+            *(reading.place_of(unit) for unit in self.units if unit["id"] in named),
+            *reading.body_places(kind, body),
+        ]
+
+    def linked(self, first: reading.Place, second: reading.Place, besides: str = "") -> bool:
+        """Say whether two sentences have a link.
+
+        A link is a chain of the two, or an answer with an end in each of the
+        two. The answer to the obligation `besides` is not read.
+        """
+        if self.chains_in(first) & self.chains_in(second):
+            return True
+        return any(
+            any(meets(first, end) for end in ends) and any(meets(second, end) for end in ends)
+            for ends in (self.ends_of(name) for name in self.answers if name != besides)
+        )
+
+    def is_before(self, sentence: reading.Place, place: reading.Place) -> bool:
+        """Say whether a place comes before a sentence in the text.
+
+        The place starts before the sentence, and it has no word of the
+        sentence.
+        """
+        if place[0] not in self.order or meets(sentence, place):
+            return False
+        a, b = self.order.index(place[0]), self.order.index(sentence[0])
+        return a < b or (a == b and place[1] < sentence[1])
+
+    def introduces(self, sentence: reading.Place) -> bool:
+        """Say whether a sentence introduces a chain or a proposition.
+
+        A chain is new if it has a mention in the sentence and no mention
+        before it. A proposition is new if a unit of the sentence expresses it
+        and no unit before the sentence does.
+        """
+        for chain in self.chains:
+            mentions = [reading.place_of(mention) for mention in chain["mentions"]]
+            inside = any(meets(sentence, mention) for mention in mentions)
+            if inside and not any(self.is_before(sentence, mention) for mention in mentions):
+                return True
+        earlier = {
+            prop
+            for unit in self.units
+            if self.is_before(sentence, reading.place_of(unit))
+            for prop in unit.get("props", [])
+        }
+        return any(prop not in earlier for prop in self.props_in(sentence))
+
+    def props_in(self, sentence: reading.Place) -> list[str]:
+        """Return the propositions that the units of a sentence express."""
+        return [
+            prop
+            for unit in self.units
+            if meets(sentence, reading.place_of(unit))
+            for prop in unit.get("props", [])
+        ]
+
+
+def links_of(records: list[Json], lexicon: Json) -> Links | None:
+    """Return what the rules of the sentences read of a view, if the view has a reading."""
+    if not records or "answers" not in records[0]:
+        return None
+    answers: Json = {
+        name: answer for record in records for name, answer in record["answers"].items()
+    }
+    view: Json = {"units": records[0]["units"], "answers": answers}
+    asked, _ = obligations_of(records, [""] * len(records), lexicon)
+    triggers = trigger_lists(lexicon)
+    silent = [
+        (record["para"], start, start + len(text.split(" ")))
+        for record in records
+        for start, _, text in oblig.raised_at(view_of(record, ""), triggers)[1]
+    ]
+    return Links(
+        [record["para"] for record in records],
+        records[0]["chains"],
+        records[0]["units"],
+        {name: answer for name, answer in answers.items() if "na" not in answer},
+        [
+            *(reading.place_of(item) for item in asked if reading.state_of(view, item) == "open"),
+            *silent,
+        ],
+    )
+
+
+def empty_closings(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a closing sentence that adds nothing, in the view of a reader.
+
+    The sentence is the last one of a paragraph of three sentences or more.
+    Its units express propositions, and the sentence introduces no chain and
+    no proposition. A sentence with an obligation that has no answer is no
+    hit.
+    """
+    links = links_of(records, lexicon)
+    if links is None:
+        return []
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        sentences = sentence_places(record)
+        if len(sentences) < CLOSING_SENTENCES:
+            continue
+        last = sentences[-1]
+        if links.props_in(last) and links.is_read(last) and not links.introduces(last):
+            hits.append(
+                (
+                    number,
+                    last[1],
+                    last[2],
+                    "the last sentence of the paragraph introduces no chain and no proposition",
+                )
+            )
+    return hits
+
+
+def unconnected(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of two sentences in a row with no link, in the view of a reader.
+
+    The hit is the second sentence. The rule reads a reading with chains, and
+    two sentences whose obligations each have an answer.
+    """
+    links = links_of(records, lexicon)
+    if links is None or not links.chains:
+        return []
+    why = "no chain and no answer of the reader joins the sentence to the sentence before it"
+    return [
+        (number, second[1], second[2], why)
+        for number, record in enumerate(records)
+        for first, second in itertools.pairwise(sentence_places(record))
+        if links.is_read(first) and links.is_read(second) and not links.linked(first, second)
+    ]
+
+
+def empty_contrasts(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a contrast between sentences with no other link, for a reader.
+
+    The reader takes a connective as a contrast between sides in two
+    sentences or more, and the sentence of the second side has no link to the
+    sentence of another side: the answer to the connective is no link. The
+    hit is the connective. The rule reads a reading with chains.
+    """
+    links = links_of(records, lexicon)
+    if links is None or not links.chains:
+        return []
+    sentences = [sentence for record in records for sentence in sentence_places(record)]
+    units = {unit["id"]: reading.place_of(unit) for unit in links.units}
+
+    def sentence_of(side: Json | str) -> reading.Place | None:
+        """Return the sentence in which a side of a relation starts."""
+        place = units.get(side) if isinstance(side, str) else reading.place_of(side)
+        if place is None:
+            return None
+        found = [item for item in sentences if meets(item, (place[0], place[1], place[1] + 1))]
+        return found[0] if found else None
+
+    asked, _ = obligations_of(records, [""] * len(records), lexicon)
+    why = "no chain and no other answer of the reader joins the sentences of the two sides"
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        for item in asked:
+            answer = links.answers.get(item["id"], {})
+            if item["para"] != record["para"] or item["kind"] != "CONN":
+                continue
+            if answer.get("type") != "contrast":
+                continue
+            own = sentence_of(answer["to"])
+            others = [sentence_of(side) for side in answer["from"]]
+            apart = [other for other in others if other is not None and other != own]
+            if own is None or not apart or not all(map(links.is_read, [own, *apart])):
+                continue
+            if not any(links.linked(own, other, item["id"]) for other in apart):
+                hits.append((number, item["span"][0], item["span"][1], why))
+    return hits
+
+
 def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of three sentences or more in a row with the same first two words."""
     hits: list[Hit] = []
@@ -2433,6 +2673,9 @@ SENTENCE_RULES = (
     "STY-S05",
     "STY-P01",
     "STY-P03",
+    "STY-P04",
+    "STY-P05",
+    "STY-P06",
     "STY-C07",
     "STY-E03",
     "STY-Q03",
@@ -2915,6 +3158,36 @@ def rules_of_the_build() -> list[Json]:
             ),
             "find": bare_relatives,
             "needs": "syntax",
+        },
+        {
+            "id": "STY-P04",
+            "title": "Closing sentence adds nothing",
+            "severity": "warn",
+            "repair": "Remove the sentence, or say something new in it.",
+            "find": empty_closings,
+            "needs": "reading",
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-P05",
+            "title": "Unconnected neighbours",
+            "severity": "warn",
+            "repair": (
+                "Say how the sentence follows from the sentence before it, or start a new "
+                "paragraph."
+            ),
+            "find": unconnected,
+            "needs": "reading",
+            "refines": ["syntax"],
+        },
+        {
+            "id": "STY-P06",
+            "title": "Contrast with nothing",
+            "severity": "warn",
+            "repair": "Say what the sentence is in contrast with, or use another connective.",
+            "find": empty_contrasts,
+            "needs": "reading",
+            "refines": ["syntax"],
         },
         {
             "id": "STY-F01",
@@ -10401,6 +10674,98 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft for the rules of the sentences of a paragraph. The last sentence of the first
+# paragraph says its first sentence again. In the second paragraph, a connective puts two
+# sentences about two things in contrast, and the last sentence is about a third thing.
+LINKS = [
+    "The dam stores water. The water turns a wheel. The wheel grinds corn. The dam stores water.",
+    "Kant liked walks. However, the weather was bad. Bees make honey.",
+]
+LINKS_DRAFT = Draft("\n\n".join(LINKS) + "\n", LINKS, {})
+LINKS_READING: Json = {
+    "reader": B1,
+    "chains": [
+        {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [{"para": "p01", "span": [0, 2]}, {"para": "p01", "span": [16, 18]}],
+        },
+        {
+            "id": "e2",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+                {"para": "p01", "span": [3, 4]},
+                {"para": "p01", "span": [5, 7]},
+                {"para": "p01", "span": [19, 20]},
+            ],
+        },
+        {
+            "id": "e3",
+            "label": "the wheel",
+            "kind": "object",
+            "mentions": [{"para": "p01", "span": [8, 10]}, {"para": "p01", "span": [11, 13]}],
+        },
+    ],
+    "units": [
+        unit_at("u1", 0, 5, props=["P1"]),
+        unit_at("u2", 5, 11, props=["P2"]),
+        unit_at("u3", 11, 16, props=["P3"]),
+        unit_at("u4", 16, 21, props=["P1"]),
+        unit_at("u5", 0, 4, "p02", props=["P4"]),
+        unit_at("u6", 4, 11, "p02", props=["P5"]),
+        unit_at("u7", 11, 15, "p02", props=["P6"]),
+    ],
+    "answers": {"O:p02:CONN:4": {"type": "contrast", "from": ["u5"], "to": "u6"}},
+    "map": {
+        "props": {
+            "P1": {"gloss": "The dam stores water."},
+            "P2": {"gloss": "The water turns a wheel."},
+            "P3": {"gloss": "The wheel grinds corn."},
+            "P4": {"gloss": "Kant liked walks."},
+            "P5": {"gloss": "The weather was bad."},
+            "P6": {"gloss": "Bees make honey."},
+        }
+    },
+}
+
+
+def link_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rules that read what joins the sentences of a paragraph.
+
+    The reader `b1` answers each obligation of the draft. The reader `b2`
+    gives no answer to the connective, so the rules do not read its sentence
+    for this reader, and the last sentence of the first paragraph has a new
+    proposition for this reader.
+    """
+    second: Json = LINKS_READING | {
+        "reader": B1 | {"id": "b2"},
+        "units": [
+            unit | {"props": ["P7"]} if unit["id"] == "u4" else unit
+            for unit in LINKS_READING["units"]
+        ],
+        "answers": {},
+        "map": {"props": LINKS_READING["map"]["props"] | {"P7": {"gloss": "The dam is full."}}},
+    }
+    first = reading_put(LINKS_DRAFT, STARTING, LINKS_READING)["reading"]
+    both: Json = {"b1": first, "b2": reading_put(LINKS_DRAFT, STARTING, second)["reading"]}
+    return {
+        ("reading_put", "links"): (
+            reading_request(LINKS_DRAFT, STARTING, LINKS_READING),
+            reading_put(LINKS_DRAFT, STARTING, LINKS_READING),
+        ),
+        ("style_check", "links-for-a-reader"): (
+            obligations_request(LINKS_DRAFT, STARTING, readings={"b1": first}),
+            style_check(LINKS_DRAFT.source, LINKS, STARTING, readings={"b1": first}),
+        ),
+        ("style_check", "links-for-two-readers"): (
+            obligations_request(LINKS_DRAFT, STARTING, readings=both),
+            style_check(LINKS_DRAFT.source, LINKS, STARTING, readings=both),
+        ),
+    }
+
+
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
 
@@ -12765,6 +13130,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **denial_cases(),
         **range_cases(),
+        **link_cases(),
         **actor_cases(),
         **label_rule_cases(),
         ("reading_put", "order-that-names-no-item"): (

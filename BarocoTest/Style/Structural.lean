@@ -891,7 +891,7 @@ def daily (alt : String := "Alt=5:advmod:live") : List (List String) :=
      "the budget is 1 for each 10 clauses.")]
 #guard Pack.clarity.rules.map (·.id) =
   ["STY-S10", "STY-S11", "STY-S12", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17",
-   "STY-S18"]
+   "STY-S18", "STY-P04", "STY-P05", "STY-P06"]
 -- The rule of inflated stakes reads the tree in this build, and the rule of vague
 -- attribution needs the syntax layer and the Markdown structure.
 #guard Pack.styT06.readsSyntax && Pack.styT06.needs = [.words]

@@ -235,14 +235,217 @@ def ranger (answers : List (Key × Answer)) : Reading :=
   [(6, .range none)]
 #guard answersOf ranged .range = []
 
+/-! ## STY-P04, STY-P05 and STY-P06: what joins the sentences of a paragraph -/
+
+/-- A lexicon with two pronouns and a connective. -/
+def joining : Lexicon :=
+  { classes := []
+    triggers := [{ kind := .ref, forms := ["it"] }, { kind := .ref, forms := ["that"] },
+                 { kind := .conn, forms := ["however"], types := [.contrast] }] }
+
+/-- A document of two paragraphs. The first one has four sentences, at the words 0 to 4, 5
+to 10, 11 to 14 and 15 to 18. The second one has two sentences, at the words 0 to 3 and 4 to
+10, and its second sentence starts with the connective `However`. -/
+def joined : Doc :=
+  Doc.of (segment ("Kant wrote a book. The book has three parts. It is long. That is all.\n\n" ++
+    "Kant liked walks. However, the weather was bad.").toList) joining
+
+/-- The document of the tests with a lexicon in which the form `that` is narrow: the form
+raises an obligation only where a syntax annotation gives its word the part of speech of a
+pronoun. -/
+def narrowed : Doc :=
+  { joined with
+    lexicon := { joining with
+      triggers := joining.triggers.map fun trigger =>
+        if trigger.forms == ["that"] then { trigger with narrow := [.pron] } else trigger } }
+
+/-- The document of the tests with a lexicon that does not have the form `that`. -/
+def unasked : Doc :=
+  { joined with
+    lexicon := { joining with
+      triggers := joining.triggers.filter (·.forms != ["that"]) } }
+
+/-- A sentence of the document of the tests, as a place. -/
+def sentence (start stop : Nat) (para : Nat := 1) : Place := ⟨⟨para⟩, ⟨start, stop⟩⟩
+
+/-- A chain of the reading of the tests. -/
+def chain (id : String) (mentions : List Place) : Chain :=
+  { id, label := id, kind := .other, mentions }
+
+/-- The key of the obligation of the word `It`, of the word `That` and of the connective. -/
+def itKey : Key := ⟨⟨1⟩, .ref, 11⟩
+/-- The key of the obligation of the word `That`. -/
+def thatKey : Key := ⟨⟨1⟩, .ref, 15⟩
+/-- The key of the obligation of the connective `However`. -/
+def howeverKey : Key := ⟨⟨2⟩, .conn, 4⟩
+
+/-- The reading of the tests. The chain `e1` is Kant, and the chain `e2` is the book: the
+word `It` refers to it. The word `That` points at the third sentence. Each sentence has a
+unit, and each unit expresses a proposition of its own: the last sentence of the first
+paragraph says again what its first sentence says. The reader takes the connective as a
+contrast between the two sentences of the second paragraph. -/
+def joiner : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    chains := [chain "e1" [sentence 0 1, sentence 0 1 2], chain "e2" [sentence 2 4, sentence 5 7]]
+    units := [{ unit "u1" 0 5 with props := ["P1"] }, { unit "u2" 5 11 with props := ["P2"] },
+              { unit "u3" 11 15 with props := ["P3"] }, { unit "u4" 15 19 with props := ["P1"] },
+              { unit "u5" 0 4 2 with props := ["P4"] }, { unit "u6" 4 11 2 with props := ["P5"] }]
+    answers := [(itKey, .given (.reference (.chain "e2"))),
+                (thatKey, .given (.reference (.discourse (sentence 11 15)))),
+                (howeverKey, .given (.relation .contrast [.unit "u5"] (.unit "u6")))]
+    map := { props := ["P1", "P2", "P3", "P4", "P5"].map fun id => { id, gloss := id } } }
+
+/-- The reading of the tests with another answer to the obligation of a key, or with no
+answer to it. -/
+def answering (key : Key) (answer : Option Answer) (reading : Reading := joiner) : Reading :=
+  { reading with
+    answers := reading.answers.filter (·.1 != key) ++ (answer.map (key, ·)).toList }
+
+/-- The reading of the tests with other propositions for a unit. -/
+def saying (id : String) (props : List String) (reading : Reading := joiner) : Reading :=
+  { reading with
+    units := reading.units.map fun item => if item.id == id then { item with props } else item }
+
+/-- The paragraph and the words of each hit of a detector in a view. -/
+def places (detect : Doc → List Hit) (view : Doc) : List (String × Nat × Nat) :=
+  (detect view).map fun hit => (hit.para.toString, hit.span.start, hit.span.stop)
+
+-- The obligations of the document: a unit for each sentence, the two pronouns and the
+-- connective. The reading of the tests answers each of them.
+#guard ((gen joined).obligations.filter (·.kind != .unit)).map (·.key) =
+  [itKey, thatKey, howeverKey]
+#guard (gen joined).obligations.all (stateOf joiner · == .answered)
+
+-- The chains of a sentence: those with a mention that has a word of it, and those that the
+-- answers to the references at its words name.
+#guard chainsIn joiner (sentence 0 5) = ["e1", "e2"] && chainsIn joiner (sentence 5 11) = ["e2"]
+#guard chainsIn joiner (sentence 11 15) = ["e2"] && chainsIn joiner (sentence 15 19) = []
+#guard chainsIn joiner (sentence 0 4 2) = ["e1"] && chainsIn joiner (sentence 4 11 2) = []
+
+-- Two sentences have a link if a chain has a mention in each of them.
+#guard linked joiner [] (sentence 0 5) (sentence 5 11)
+#guard linked joiner [] (sentence 0 5) (sentence 0 4 2)
+-- An answer joins the sentence of its obligation to the words that it names: the word
+-- `That` points at the third sentence. Without this answer, the two have no link.
+#guard linked joiner [] (sentence 11 15) (sentence 15 19)
+#guard !linked joiner [thatKey] (sentence 11 15) (sentence 15 19)
+#guard !linked joiner [] (sentence 5 11) (sentence 15 19)
+-- A connective joins the sentences of the units that its answer names.
+#guard linked joiner [] (sentence 0 4 2) (sentence 4 11 2)
+#guard !linked joiner [howeverKey] (sentence 0 4 2) (sentence 4 11 2)
+#guard linked (answering howeverKey (some (.given (.inference ["u5"] "u6" .defeasible))))
+    [] (sentence 0 4 2) (sentence 4 11 2)
+-- An answer that names no unit and no words joins nothing.
+#guard !linked (answering howeverKey (some (.given .unrelated))) [] (sentence 0 4 2)
+    (sentence 4 11 2)
+
+-- STY-P04. The last sentence of a paragraph of three sentences or more says again what an
+-- earlier unit says, and no chain has its first mention there: the hit is the sentence. A
+-- paragraph of two sentences has no hit.
+#guard hits emptyClosings (joined.readBy joiner) =
+  [("p01", 15, 19, none,
+    "the last sentence of the paragraph introduces no chain and no proposition")]
+-- A proposition that no earlier unit expresses is new. A unit of a later paragraph is not
+-- earlier.
+#guard emptyClosings (joined.readBy (saying "u4" ["P6"])) = []
+#guard emptyClosings (joined.readBy (saying "u4" ["P1", "P5"])) = []
+-- A chain with its first mention in the sentence is new. A chain with an earlier mention is
+-- not, and a mention of a later paragraph is not earlier.
+#guard emptyClosings (joined.readBy { joiner with
+    chains := joiner.chains ++ [chain "e3" [sentence 17 18, sentence 2 3 2]] }) = []
+#guard places emptyClosings (joined.readBy { joiner with
+    chains := joiner.chains ++ [chain "e3" [sentence 17 18, sentence 8 10]] }) =
+  [("p01", 15, 19)]
+-- A sentence whose units express no proposition is no hit: the reading does not say what
+-- the sentence adds.
+#guard emptyClosings (joined.readBy (saying "u4" [])) = []
+-- A sentence with an obligation that has no answer is no hit.
+#guard emptyClosings (joined.readBy (answering thatKey none)) = []
+#guard places emptyClosings (joined.readBy (answering thatKey (some (.na .otherSense)))) =
+  [("p01", 15, 19)]
+-- A document with no reading has no hit.
+#guard emptyClosings joined = []
+
+-- A narrow form raises no obligation in a paragraph with no syntax annotation, so a reader
+-- gets no question about it. The sentence of such a place is not read: the word `That` could
+-- point at the sentence before it. Without the form in the lexicon, the sentence is a hit.
+#guard (gen narrowed).silent.map (fun place => (place.span.start, place.trigger)) = [(15, "that")]
+#guard emptyClosings (narrowed.readBy (answering thatKey none)) = []
+#guard unconnected (narrowed.readBy (answering thatKey none)) = []
+#guard places emptyClosings (unasked.readBy (answering thatKey none)) = [("p01", 15, 19)]
+#guard places unconnected (unasked.readBy (answering thatKey none)) = [("p01", 15, 19)]
+
+-- STY-P05. Each two sentences in a row have a link in the reading of the tests.
+#guard unconnected (joined.readBy joiner) = []
+-- The word `That` refers to nothing for the reader: the last sentence of the first paragraph
+-- has no link to the sentence before it. The hit is the second sentence of the two.
+#guard hits unconnected (joined.readBy (answering thatKey (some (.given (.reference .generic))))) =
+  [("p01", 15, 19, none,
+    "no chain and no answer of the reader joins the sentence to the sentence before it")]
+-- The connective signals no relation for the reader: the two sentences of the second
+-- paragraph have no link.
+#guard places unconnected (joined.readBy (answering howeverKey (some (.given .unrelated)))) =
+  [("p02", 4, 11)]
+-- The word `It` refers to nothing for the reader: the third sentence has no chain. The word
+-- `That` joins the last sentence to it.
+#guard places unconnected (joined.readBy (answering itKey (some (.given (.reference .expletive))))) =
+  [("p01", 11, 15)]
+-- A mention of a chain of the sentence before it joins the last sentence.
+#guard unconnected (joined.readBy { answering thatKey (some (.given (.reference .generic))) with
+    chains := [chain "e1" [sentence 0 1, sentence 0 1 2],
+               chain "e2" [sentence 2 4, sentence 5 7, sentence 16 17]] }) = []
+-- An obligation with no answer says nothing about a link: its sentence is not read, so the
+-- sentence is in no hit.
+#guard unconnected (joined.readBy (answering howeverKey none)) = []
+#guard unconnected (joined.readBy (answering itKey none
+    (answering thatKey (some (.given (.reference .generic)))))) = []
+#guard unconnected (joined.readBy { answering thatKey (some (.given (.reference .generic))) with
+    units := joiner.units.filter (·.id != "u4") }) = []
+-- The rule reads a reading with chains.
+#guard unconnected joined = []
+#guard unconnected (joined.readBy { answering thatKey (some (.given (.reference .generic))) with
+    chains := [] }) = []
+
+-- STY-P06. The reader takes the connective as a contrast between two sentences that have no
+-- other link: the hit is the connective.
+#guard hits emptyContrasts (joined.readBy joiner) =
+  [("p02", 4, 5, none,
+    "no chain and no other answer of the reader joins the sentences of the two sides")]
+-- A chain with a mention in each of the two sentences joins them, and so does another
+-- answer with an end in each.
+#guard emptyContrasts (joined.readBy { joiner with
+    chains := joiner.chains ++ [chain "e3" [sentence 2 3 2, sentence 7 8 2]] }) = []
+#guard emptyContrasts (joined.readBy (answering ⟨⟨2⟩, .ref, 6⟩
+    (some (.given (.reference (.discourse (sentence 0 3 2))))))) = []
+-- A contrast between words of one sentence, another relation, and a connective with no
+-- answer are no hits.
+#guard emptyContrasts (joined.readBy (answering howeverKey (some (.given
+    (.relation .contrast [.words (sentence 6 8 2)] (.words (sentence 8 10 2))))))) = []
+#guard emptyContrasts (joined.readBy (answering howeverKey (some (.given
+    (.relation .concession [.unit "u5"] (.unit "u6")))))) = []
+#guard emptyContrasts (joined.readBy (answering howeverKey none)) = []
+-- A side in another paragraph is a side in another sentence.
+#guard places emptyContrasts (joined.readBy (answering howeverKey (some (.given
+    (.relation .contrast [.unit "u3"] (.unit "u6")))))) = [("p02", 4, 5)]
+-- A side can be some words. A sentence of a side with an obligation that has no answer is
+-- not read, so the connective is no hit.
+#guard places emptyContrasts (joined.readBy (answering howeverKey (some (.given
+    (.relation .contrast [.words (sentence 0 3 2)] (.unit "u6")))))) = [("p02", 4, 5)]
+#guard emptyContrasts (joined.readBy { answering howeverKey (some (.given
+    (.relation .contrast [.words (sentence 0 3 2)] (.unit "u6")))) with
+    units := joiner.units.filter (·.id != "u5") }) = []
+-- The rule reads a reading with chains.
+#guard emptyContrasts joined = [] && emptyContrasts (joined.readBy { joiner with chains := [] }) = []
+
 /-! ## The rules of the build that read a reading -/
 
 #guard (Style.rules.filter (·.readsReading)).map (·.id) =
-  ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-S12"]
+  ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-S12", "STY-P04",
+   "STY-P05", "STY-P06"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
-  ["STY-S01", "STY-S08", "STY-S12"]
+  ["STY-S01", "STY-S08", "STY-S12", "STY-P04", "STY-P05", "STY-P06"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
   ["STY-S03", "STY-P02", "STY-T05", "STY-T08"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
@@ -449,6 +652,19 @@ def finding : Finding :=
 #guard ((findings [Pack.styS08] ranged [ranger [(range 6, .given (.range none))]]).map
     (·.message)) = ["Range without a scale (no scale joins the two ends of the range)."]
 #guard findings [Pack.styS08] ranged = []
+
+-- A finding of each rule of the sentences of a paragraph is a warning that rests on the
+-- reading.
+#guard (findings [Pack.styP04, Pack.styP05, Pack.styP06] joined [joiner]).map shown =
+  [("STY-P04 p01 15", Report.Severity.warn, ["b1"], []),
+   ("STY-P06 p02 4", Report.Severity.warn, ["b1"], [])]
+#guard ((findings [Pack.styP04, Pack.styP05, Pack.styP06] joined
+    [answering howeverKey (some (.given .unrelated))]).map (·.message)) =
+  ["Closing sentence adds nothing (the last sentence of the paragraph introduces no chain " ++
+     "and no proposition).",
+   "Unconnected neighbours (no chain and no answer of the reader joins the sentence to the " ++
+     "sentence before it)."]
+#guard findings [Pack.styP04, Pack.styP05, Pack.styP06] joined = []
 
 /-! ## The kernel evaluates the rules -/
 

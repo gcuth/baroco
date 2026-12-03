@@ -212,7 +212,7 @@
     }
   ],
   "stale_intent": [],
-  "text": "Revised doc-c22a@v001 to doc-c22a@v002: 2 paragraphs, 39 words.\nParagraphs: 1 unchanged, 1 changed, 0 new, 0 removed.\np01: 18 words\np02 (changed): 21 words\nStale readings: a1 for p02; b1 for p02. The items for these paragraphs are removed: send them again with reading_put.\nStyle: 1 finding from 37 rules.\nF-0001 STY-T05 warn p02 [0, 2) \"Of course\": Asserted obviousness (class obvious).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-E01, STY-E04.\nRun without the layer reading for p02: STY-S01, STY-S03, STY-S08, STY-T05.",
+  "text": "Revised doc-c22a@v001 to doc-c22a@v002: 2 paragraphs, 39 words.\nParagraphs: 1 unchanged, 1 changed, 0 new, 0 removed.\np01: 18 words\np02 (changed): 21 words\nStale readings: a1 for p02; b1 for p02. The items for these paragraphs are removed: send them again with reading_put.\nStyle: 1 finding from 40 rules.\nF-0001 STY-T05 warn p02 [0, 2) \"Of course\": Asserted obviousness (class obvious).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-P04, STY-P05, STY-P06, STY-E03, STY-Q03.\nRun without the layer reading: STY-E01, STY-E04.\nRun without the layer reading for p02: STY-S01, STY-S03, STY-S08, STY-T05, STY-P04, STY-P05, STY-P06.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -1202,6 +1202,39 @@
       "severity": "warn",
       "status": "not-run",
       "needs": "syntax"
+    },
+    {
+      "id": "STY-P04",
+      "pack": "clarity",
+      "title": "Closing sentence adds nothing",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-P05",
+      "pack": "clarity",
+      "title": "Unconnected neighbours",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-P06",
+      "pack": "clarity",
+      "title": "Contrast with nothing",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
     },
     {
       "id": "STY-F01",

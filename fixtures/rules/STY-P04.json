@@ -1,0 +1,1089 @@
+{
+  "rule": "STY-P04",
+  "cases": [
+    {
+      "name": "the last sentence says the first sentence again",
+      "text": "The dam stores water. The water turns a wheel. The wheel grinds corn. The dam stores water.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  16,
+                  18
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  19,
+                  20
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "label": "the wheel",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  10
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  11,
+                  13
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The dam stores water."
+            },
+            "P2": {
+              "gloss": "The water turns a wheel."
+            },
+            "P3": {
+              "gloss": "The wheel grinds corn."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            21
+          ],
+          "quote": "The dam stores water.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "the last sentence says in short what the text said",
+      "text": "Rain fills the lake. The lake feeds the river. The river reaches the sea. In short, rain reaches the sea.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "rain",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  20,
+                  21
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the lake",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "label": "the river",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  10
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  11,
+                  13
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e4",
+            "label": "the sea",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  14,
+                  16
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  22,
+                  24
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              17
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              17,
+              25
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1",
+              "P3"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Rain fills the lake."
+            },
+            "P2": {
+              "gloss": "The lake feeds the river."
+            },
+            "P3": {
+              "gloss": "The river reaches the sea."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            17,
+            25
+          ],
+          "quote": "In short, rain reaches the sea.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a reading with no chain",
+      "text": "The bridge is old. Its deck has cracks. The cracks grow each winter. The bridge is old.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              10,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "generic"
+          },
+          "O:p01:QUANT:13": {
+            "force": "all",
+            "domain": "winters"
+          }
+        },
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The bridge is old."
+            },
+            "P2": {
+              "gloss": "The deck has cracks."
+            },
+            "P3": {
+              "gloss": "The cracks grow."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            21
+          ],
+          "quote": "The bridge is old.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "the last sentence says something new",
+      "text": "Rain fills the lake. The lake feeds the river. The river reaches the sea. In short, rain reaches the sea.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "rain",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  20,
+                  21
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the lake",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "label": "the river",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  10
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  11,
+                  13
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e4",
+            "label": "the sea",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  14,
+                  16
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  22,
+                  24
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              17
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              17,
+              25
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Rain fills the lake."
+            },
+            "P2": {
+              "gloss": "The lake feeds the river."
+            },
+            "P3": {
+              "gloss": "The river reaches the sea."
+            },
+            "P4": {
+              "gloss": "Rain reaches the sea."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "the last sentence has the first mention of a chain",
+      "text": "The bridge is old. Its deck has cracks. The cracks grow each winter. The bridge of the town is old.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the bridge",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  16,
+                  18
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the cracks",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  9
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  10,
+                  12
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "label": "the town",
+            "kind": "other",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  19,
+                  21
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              10,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              24
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "chain",
+            "chain": "e1"
+          },
+          "O:p01:QUANT:13": {
+            "force": "all",
+            "domain": "winters"
+          }
+        },
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The bridge is old."
+            },
+            "P2": {
+              "gloss": "The deck has cracks."
+            },
+            "P3": {
+              "gloss": "The cracks grow."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a paragraph of two sentences",
+      "text": "The bridge is old. The bridge is old.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the bridge",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The bridge is old."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a last sentence with no proposition",
+      "text": "The dam stores water. The water turns a wheel. The wheel grinds corn. The dam stores water.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  16,
+                  18
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  19,
+                  20
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e3",
+            "label": "the wheel",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  10
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  11,
+                  13
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The dam stores water."
+            },
+            "P2": {
+              "gloss": "The water turns a wheel."
+            },
+            "P3": {
+              "gloss": "The wheel grinds corn."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a last sentence with an obligation that has no answer",
+      "text": "The bridge is old. Its deck has cracks. The cracks grow each winter. It is old.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the bridge",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2",
+            "label": "the cracks",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  8,
+                  9
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  10,
+                  12
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              10,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              16,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "answers": {
+          "O:p01:REF:5": {
+            "type": "chain",
+            "chain": "e1"
+          },
+          "O:p01:QUANT:13": {
+            "force": "all",
+            "domain": "winters"
+          }
+        },
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "The bridge is old."
+            },
+            "P2": {
+              "gloss": "The deck has cracks."
+            },
+            "P3": {
+              "gloss": "The cracks grow."
+            }
+          }
+        }
+      },
+      "hits": []
+    }
+  ]
+}

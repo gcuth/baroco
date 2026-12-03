@@ -1,0 +1,484 @@
+{
+  "rule": "STY-P06",
+  "cases": [
+    {
+      "name": "a contrast with a sentence about another thing",
+      "text": "Kant liked walks. However, the weather was bad.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "Kant",
+            "kind": "person",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:4": {
+            "type": "contrast",
+            "from": [
+              "u1"
+            ],
+            "to": "u2"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            5
+          ],
+          "quote": "However",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a sentence that starts with but",
+      "text": "The dam stores water. But bees make honey.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "contrast",
+            "from": [
+              "u1"
+            ],
+            "to": "u2"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            6
+          ],
+          "quote": "But",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a contrast after two sentences with one chain",
+      "text": "The dam stores water. The water turns a wheel. Yet bees make honey.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  5,
+                  7
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              16
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:11": {
+            "type": "contrast",
+            "from": [
+              "u2"
+            ],
+            "to": "u3"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            11,
+            12
+          ],
+          "quote": "Yet",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a contrast between two sentences with one chain",
+      "text": "The dam stores water. However, the water is dirty.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the water",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "para": "p01",
+                "span": [
+                  7,
+                  9
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              5,
+              12
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "contrast",
+            "from": [
+              "u1"
+            ],
+            "to": "u2"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a contrast in one sentence",
+      "text": "The dam is old, but the wall is new.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "the dam",
+            "kind": "object",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  2
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:5": {
+            "type": "contrast",
+            "from": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  4
+                ]
+              }
+            ],
+            "to": {
+              "para": "p01",
+              "span": [
+                6,
+                10
+              ]
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a concession for the reader",
+      "text": "Kant liked walks. However, the weather was bad.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "Kant",
+            "kind": "person",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:4": {
+            "type": "concession",
+            "from": [
+              "u1"
+            ],
+            "to": "u2"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a connective with no answer",
+      "text": "Kant liked walks. However, the weather was bad.",
+      "reading": {
+        "chains": [
+          {
+            "id": "e1",
+            "label": "Kant",
+            "kind": "person",
+            "mentions": [
+              {
+                "para": "p01",
+                "span": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        ],
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a reading with no chain",
+      "text": "Kant liked walks. However, the weather was bad.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:CONN:4": {
+            "type": "contrast",
+            "from": [
+              "u1"
+            ],
+            "to": "u2"
+          }
+        }
+      },
+      "hits": []
+    }
+  ]
+}

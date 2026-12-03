@@ -456,19 +456,19 @@ def of_terms(
     return found, seen
 
 
-def raised(
+def raised_at(
     para: Para, triggers: Mapping[str, Sequence[Trigger]], terms: Sequence[Json] = ()
-) -> tuple[list[Json], list[tuple[str, str]]]:
-    """Return the obligations of a paragraph, and its silent places.
+) -> tuple[list[Json], list[tuple[int, str, str]]]:
+    """Return the obligations of a paragraph, and its silent places with their first words.
 
     `terms` are the obligations of the kind `TERM` of the paragraph: the
     first use of a term is a fact about the document, so the caller gives
     them (`of_terms`).
 
     The obligations are in the order of their first words, and at one word in
-    the order of the kinds. A silent place is the kind and the text of a
-    narrow trigger that raised nothing; the places are in the order of the
-    words too.
+    the order of the kinds. A silent place is the first word, the kind and the
+    text of a narrow trigger that raised nothing; the places are in the order
+    of the words too.
     """
     found = [*of_sentences(para), *terms]
     silent: list[tuple[int, str, str]] = []
@@ -485,6 +485,18 @@ def raised(
         silent += quiet
     found.sort(key=lambda item: (item["span"][0], KINDS.index(item["kind"])))
     silent.sort(key=lambda item: (item[0], KINDS.index(item[1])))
+    return found, silent
+
+
+def raised(
+    para: Para, triggers: Mapping[str, Sequence[Trigger]], terms: Sequence[Json] = ()
+) -> tuple[list[Json], list[tuple[str, str]]]:
+    """Return the obligations of a paragraph, and its silent places.
+
+    A silent place is the kind and the text of a narrow trigger that raised
+    nothing (`raised_at`).
+    """
+    found, silent = raised_at(para, triggers, terms)
     return found, [(kind, text) for _, kind, text in silent]
 
 

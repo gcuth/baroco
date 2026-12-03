@@ -757,6 +757,36 @@
         "needs": "syntax"
       },
       {
+        "id": "STY-P04",
+        "pack": "clarity",
+        "title": "Closing sentence adds nothing",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P05",
+        "pack": "clarity",
+        "title": "Unconnected neighbours",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
+        "id": "STY-P06",
+        "pack": "clarity",
+        "title": "Contrast with nothing",
+        "severity": "warn",
+        "status": "run",
+        "without": [
+          "syntax"
+        ]
+      },
+      {
         "id": "STY-F01",
         "pack": "format",
         "title": "Em dashes",

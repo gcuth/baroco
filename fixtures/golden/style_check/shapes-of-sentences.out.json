@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 4 findings from 49 rules.\nF-0001 STY-S05 warn p01 [12, 17) \"small, young and keen\": Triad or semicolon chain (a coordination of three words with the part of speech ADJ). This is hit 2 of 2; the budget is 1 for each 300 words. Readers: s1.\nF-0002 STY-S07 error p01 [21, 28) \"highlighting the key role of the rule\": Trailing participle (a participle clause after a comma at the end of the sentence). Readers: s1.\nF-0003 STY-T06 error p01 [23, 25) \"key role\": Inflated stakes (class significance before class vague).\nF-0004 STY-S09 error p01 [29, 34) \"Leaving the question open.\": Gerund fragment (a sentence with a form in -ing as its root and no finite verb). Readers: s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 4 findings from 49 rules.\nF-0001 STY-S05 warn p01 [12, 17) \"small, young and keen\": Triad or semicolon chain (a coordination of three words with the part of speech ADJ). This is hit 2 of 2; the budget is 1 for each 300 words. Readers: s1.\nF-0002 STY-S07 error p01 [21, 28) \"highlighting the key role of the rule\": Trailing participle (a participle clause after a comma at the end of the sentence). Readers: s1.\nF-0003 STY-T06 error p01 [23, 25) \"key role\": Inflated stakes (class significance before class vague).\nF-0004 STY-S09 error p01 [29, 34) \"Leaving the question open.\": Gerund fragment (a sentence with a form in -ing as its root and no finite verb). Readers: s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "8cd1c220e8888a79",
@@ -556,6 +556,30 @@
       "title": "Bare relative clause",
       "severity": "warn",
       "status": "run"
+    },
+    {
+      "id": "STY-P04",
+      "pack": "clarity",
+      "title": "Closing sentence adds nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P05",
+      "pack": "clarity",
+      "title": "Unconnected neighbours",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P06",
+      "pack": "clarity",
+      "title": "Contrast with nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-F01",

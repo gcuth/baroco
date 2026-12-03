@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 3 findings from 49 rules.\nF-0001 STY-W04 error p01 [2, 7) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0002 STY-W09 warn p02 [7, 8) \"firmly\": Adverb load (an adverb in -ly). This is hit 2 of 3; the budget is 2 for each 100 words. Readers: s1.\nF-0003 STY-W09 warn p02 [9, 10) \"gladly\": Adverb load (an adverb in -ly). This is hit 3 of 3; the budget is 2 for each 100 words. Readers: s1.\nSyntax in force: s1 for p02.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12.\nRun without the layer syntax for p01: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 3 findings from 49 rules.\nF-0001 STY-W04 error p01 [2, 7) \"does a lot of work\": Doing work (a form of \"do\" before \"work\").\nF-0002 STY-W09 warn p02 [7, 8) \"firmly\": Adverb load (an adverb in -ly). This is hit 2 of 3; the budget is 2 for each 100 words. Readers: s1.\nF-0003 STY-W09 warn p02 [9, 10) \"gladly\": Adverb load (an adverb in -ly). This is hit 3 of 3; the budget is 2 for each 100 words. Readers: s1.\nSyntax in force: s1 for p02.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer syntax for p01: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f2a3817afdcd0cea",
@@ -572,6 +572,30 @@
       "without": [
         "syntax"
       ]
+    },
+    {
+      "id": "STY-P04",
+      "pack": "clarity",
+      "title": "Closing sentence adds nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P05",
+      "pack": "clarity",
+      "title": "Unconnected neighbours",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P06",
+      "pack": "clarity",
+      "title": "Contrast with nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-F01",
