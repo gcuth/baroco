@@ -61,13 +61,19 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
         result = await client.call_tool("guide", {})
     assert not result.is_error
     assert result.structured_content["first_call"]["tool"] == "doc_open"
-    assert result.structured_content["topics"] == [
-        {"name": "usage", "title": "Usage of baroco"},
-        {"name": "read-blind", "title": "Protocol: read as a blind reader"},
-        {"name": "annotate-syntax", "title": "Protocol: annotate the syntax of a document"},
-        {"name": "triage", "title": "Protocol: decide about each finding"},
-        {"name": "revise", "title": "Protocol: revise the text of a document"},
+    topics = result.structured_content["topics"]
+    assert [(topic["name"], topic["title"]) for topic in topics] == [
+        ("usage", "Usage of baroco"),
+        ("read-blind", "Protocol: read as a blind reader"),
+        ("annotate-syntax", "Protocol: annotate the syntax of a document"),
+        ("triage", "Protocol: decide about each finding"),
+        ("revise", "Protocol: revise the text of a document"),
     ]
+    # Each topic has the names of its sections: the headings of the second level of its text.
+    assert [topic["sections"] for topic in topics] == [
+        [name for name, _ in sections_of(text_of_topic(topic["name"]))] for topic in topics
+    ]
+    assert topics[1]["sections"] == ["What you can use", "How to read", "Rules of the reading"]
 
 
 async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
@@ -77,6 +83,67 @@ async def test_guide_serves_the_usage_text_of_the_kit(tmp_path: Path) -> None:
     (block,) = result.content
     assert isinstance(block, TextContent)
     assert block.text == (REPO / "kit" / "usage.md").read_text(encoding="utf-8")
+
+
+def text_of_topic(name: str) -> str:
+    """Return the text of a topic of `guide`, from its file of the kit."""
+    path = REPO / "kit" / ("usage.md" if name == "usage" else f"protocols/{name}.md")
+    return path.read_text(encoding="utf-8")
+
+
+def sections_of(text: str) -> list[tuple[str, str]]:
+    """Return the sections of a text of the kit: the name and the text of each of them.
+
+    A section starts at a heading of the second level and ends before the next
+    one. A line of a fenced block is no heading. The text of a section has no
+    empty line at its end.
+    """
+    found: list[tuple[str, list[str]]] = []
+    fenced = False
+    for line in text.split("\n"):
+        if not fenced and line.startswith("## "):
+            found.append((line[3:].strip(), [line]))
+        elif found:
+            found[-1][1].append(line)
+        if line.startswith("```"):
+            fenced = not fenced
+    return [(name, "\n".join(lines).rstrip("\n") + "\n") for name, lines in found]
+
+
+async def test_guide_serves_each_section_of_the_usage_text(tmp_path: Path) -> None:
+    """With a topic and a section, `guide` gives the text of this section only."""
+    usage = text_of_topic("usage")
+    sections = sections_of(usage)
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        results = [
+            await client.call_tool("guide", {"topic": "usage", "section": name})
+            for name, _ in sections
+        ]
+        unknown = await client.call_tool("guide", {"topic": "usage", "section": "Style rules"})
+    assert [result.structured_content["text"] for result in results] == [
+        text for _, text in sections
+    ]
+    # The sections are the whole text after its first lines, in order.
+    start = usage.index("## ")
+    assert "\n".join(text for _, text in sections) == usage[start:]
+    # A reader of one layer gets a small part of the text.
+    sizes = {name: len(text) for name, text in sections}
+    assert sizes["Readings"] + sizes["Obligations"] < len(usage) // 4
+    assert unknown.is_error
+    (block,) = unknown.content
+    assert isinstance(block, TextContent)
+    assert 'The topic "usage" has no section "Style rules". Its sections are: ' in block.text
+
+
+@pytest.mark.parametrize("name", ["read-blind", "annotate-syntax", "triage", "revise"])
+def test_each_protocol_text_names_sections_that_the_usage_text_has(name: str) -> None:
+    """A protocol text sends its reader to sections of the usage text by their names."""
+    sections = {section for section, _ in sections_of(text_of_topic("usage"))}
+    protocol = text_of_topic(name)
+    lists = re.findall(r"sections? ((?:`[^`]+`(?:, | and )?)+)", protocol)
+    named = {section for found in lists for section in re.findall(r"`([^`]+)`", found)}
+    assert named
+    assert named <= sections
 
 
 PROTOCOL_TOOLS = {

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "no-topic",
+    "message": "The field \"section\" names a section of a topic. Give the name of the topic in the field \"topic\"."
+  }
+}

@@ -104,6 +104,7 @@ A subcommand that rejects the layer of a reader gives the errors of this one lay
 ```sh
 echo '{"schema": "baroco/0.1"}' | baroco guide                      # the topics and the first call
 echo '{"schema": "baroco/0.1", "topic": "usage"}' | baroco guide    # the usage text
+echo '{"schema": "baroco/0.1", "topic": "usage", "section": "Readings"}' | baroco guide  # one section
 
 # open a draft with the base lexicon; `jq` builds the request
 jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
@@ -112,7 +113,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 
 | Subcommand | Request | Response |
 |---|---|---|
-| `guide` | `topic` (optional) | the topics and the first call, or the text of one topic |
+| `guide` | `topic` and `section` (optional) | the topics with their sections and the first call, the text of one topic, or the text of one section of a topic |
 | `doc_open` | `text`, `lexicon`, `title` and `packs` (optional) | the handle of the first version of a document, the kind and the word count of each block of text, the findings about the source, the findings of the style rules that need only the words and the Markdown structure, and in `records` the record of its blocks (layer L0) and the record of the words of each paragraph (layer L1) |
 | `doc_revise` | `doc`, `source`, `blocks`, `text`, `lexicon`, `log`, `syntax`, `readings`, `intent` and `packs` (optional) | the handle of the next version of a document, the status of each block of text (`unchanged`, `changed` or `new`), the ids of the removed blocks, the stale annotations, the stale paragraphs of the readings and of the intent sheet, the findings, and for the workspace the layer records (`records`), the syntax annotations (`annotations`), the readings (`readings`) and the intent sheet (`intent`) of the new version |
 | `doc_status` | `doc`, `source`, `blocks`, `lexicon`, `log`, `records`, `syntax`, `readings` and `intent` (optional) | the state of the layers of each paragraph: the record of the words, the syntax annotation of each reader and the reading of each reader; the number of open obligations of each reading; the state of the intent sheet; the number of findings of each tier with the number of open findings, and the tool to call next |
@@ -144,6 +145,8 @@ The texts that `guide` serves are in `kit/`. The topic `usage` is `kit/usage.md`
 | `revise` | `revise.md` | the drafting session: makes the next version, and gets its layers |
 
 The texts are compiled into the executable, so an edit of a text needs `lake build`. The protocol text for the forms of logic comes with milestone M5.
+
+A text has sections: a section starts at a heading of the second level, and it ends before the next one. A line of a fenced block is no heading. `guide` with no topic lists the sections of each topic, and `guide` with a topic and the field `section` gives the text of one section, with its heading. So a reader gets the part of the usage text that its work needs: a blind reader calls `guide` for the section `Readings`, which is a small part of the text. The name of a section is the text of its heading, letter for letter. A section that the topic does not have is the rejection `unknown-section`, and its message names the sections. A section with no topic is the rejection `no-topic`.
 
 ## MCP server
 

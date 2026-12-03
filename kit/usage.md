@@ -23,7 +23,7 @@ An uptake check shows what the text says to a reader who does not know what the 
 
 A blind reading is the work of a new agent that has only the handle of the document. The drafting session starts the agent and tells it to call `guide` with the topic `read-blind`, or `blind_packet` with the handle. The section "Blind reader" says how.
 
-`guide` has a protocol text for each role: what the role does, with which tools, and by which rules. This text describes the tools and the forms.
+`guide` has a protocol text for each role: what the role does, with which tools, and by which rules. This text describes the tools and the forms. Each heading of this text is the name of a section: `guide` with the topic `usage` and the argument `section` gives one section, for example `Readings`.
 
 | Topic of `guide` | The role |
 |---|---|
@@ -36,7 +36,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 
 | Tool | Input | Output |
 |---|---|---|
-| `guide` | `topic` (optional) | with no topic: the list of topics and the recommended first call; with a topic: the text of that topic |
+| `guide` | `topic` (optional); `section` (optional, with a topic) | with no topic: the list of topics, each with its sections, and the recommended first call; with a topic: the text of that topic; with a topic and a section: the text of that section only |
 | `doc_open` | `text` or `path`; `title` (optional); `packs` (optional) | the handle of the first version of the document; the paragraphs with their ids and word counts; the findings of the style rules that need only the words and the Markdown structure |
 | `doc_revise` | `doc` (the last version); `text` or `path`; `packs` (optional) | the handle of the next version; for each paragraph its id, its word count and its status (`unchanged`, `changed`, `new`); the removed paragraphs; the stale syntax annotations; the stale paragraphs of the readings and of the intent sheet; the findings |
 | `doc_status` | `doc` | the state of the layers of each paragraph: the record of the words, the syntax annotation of each reader and the reading of each reader; the number of open obligations of each reading; the state of the intent sheet; the number of findings and of open findings of each tier; the tool to call next |

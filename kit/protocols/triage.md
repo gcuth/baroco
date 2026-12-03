@@ -8,7 +8,7 @@ You are the owner of a document, or the drafting session of the owner. The serve
 - `finding_set` records a decision about a finding.
 - `diff` shows where two readers do not agree, and where a reader does not take the text as the intent sheet says.
 - `reading_put` and `syntax_put` correct a layer of your own session. `lexicon` records the register of a word.
-- The topic `usage` of `guide` describes each tool and each check.
+- `guide` with the topic `usage` describes each tool and each check. The sections `Findings`, `Decisions about findings` and `Comparison` are for this work.
 
 ## The order of the findings
 

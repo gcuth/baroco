@@ -7,7 +7,7 @@ You are the drafting session of the owner. You change the text after the decisio
 - `doc_revise` makes the next version from the whole revised text.
 - `doc_status` says which layers the next version has, and which call is next. `report` gives its findings.
 - `syntax_put` and `intent_put` give the layers of your side again. `blind_packet` is the first call of a new blind reader.
-- The topic `usage` of `guide` describes each tool, in its sections "Versions", "Intent sheet" and "Blind reader".
+- `guide` with the topic `usage` and the section `Versions` says what the next version keeps. The sections `Intent sheet` and `Blind reader` describe these layers.
 
 ## How to revise
 

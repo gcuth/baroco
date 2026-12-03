@@ -107,15 +107,15 @@ async def test_guide_takes_an_optional_topic(stub: Stub, workspace: Path) -> Non
     """The input of `guide` is one optional string."""
     async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
         guide = (await client.list_tools()).tools[0]
-    assert list(guide.input_schema["properties"]) == ["topic"]
+    assert list(guide.input_schema["properties"]) == ["topic", "section"]
     assert "required" not in guide.input_schema
 
 
 async def test_tool_result_has_the_text_and_the_response(stub: Stub, workspace: Path) -> None:
     """A result has the text for the reader and the whole response as structured content."""
     async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
-        result = await client.call_tool("guide", {"topic": "usage"})
-    request = {"schema": "baroco/0.1", "topic": "usage"}
+        result = await client.call_tool("guide", {"topic": "usage", "section": "Words"})
+    request = {"schema": "baroco/0.1", "topic": "usage", "section": "Words"}
     assert not result.is_error
     assert text_of(result) == f"guide: {json.dumps(request, sort_keys=True)}"
     assert result.structured_content == {

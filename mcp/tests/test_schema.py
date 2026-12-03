@@ -53,6 +53,19 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("guide", expected("guide", "index"), "index-with-topic", lambda r: r.update(topic="usage")),
     ("guide", TOPIC, "topic-without-text", lambda r: r.pop("text")),
     ("guide", TOPIC, "topic-with-first-call", lambda r: r.update(first_call={})),
+    (
+        "guide",
+        expected("guide", "index"),
+        "topic-of-the-index-with-no-sections",
+        lambda r: r["topics"][0].pop("sections"),
+    ),
+    ("guide", expected("guide", "section"), "section-with-no-name", lambda r: r.update(section="")),
+    (
+        "guide",
+        expected("guide", "section"),
+        "section-with-the-list-of-topics",
+        lambda r: r.update(topics=[]),
+    ),
     ("words", expected("words", "one-paragraph"), "no-text", lambda r: r.pop("text")),
     (
         "words",

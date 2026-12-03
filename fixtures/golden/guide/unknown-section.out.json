@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-section",
+    "message": "The topic \"read-blind\" has no section \"Readings\". Its sections are: What you can use; How to read; Rules of the reading."
+  }
+}

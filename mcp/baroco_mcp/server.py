@@ -307,17 +307,20 @@ def reading_tools(context: Context) -> list[Tool]:
     binary, workspace = chosen.binary, chosen.workspace
 
     @tool
-    async def guide(topic: str | None = None) -> CallToolResult:
+    async def guide(topic: str | None = None, section: str | None = None) -> CallToolResult:
         """Give the usage text and the protocol texts of baroco.
 
-        With no topic, the result lists the topics and the recommended first
-        call. With a topic, the result is the text of that topic.
+        With no topic, the result lists the topics with the sections of each
+        topic, and the recommended first call. With a topic, the result is the
+        text of that topic. With a topic and a section, the result is the text
+        of that section only.
 
         Args:
             topic: The name of a topic, for example `usage`.
+            section: The name of a section of the topic, for example `Readings`.
 
         """
-        return result(await ask(binary, "guide", {"topic": topic}))
+        return result(await ask(binary, "guide", {"topic": topic, "section": section}))
 
     @tool
     async def doc_status(doc: str) -> CallToolResult:

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:guide.response",
   "title": "Response of guide",
-  "description": "The list of topics, or the text of one topic.",
+  "description": "The list of topics, the text of one topic, or the text of one section of a topic.",
   "oneOf": [
     {
       "title": "The list of topics",
@@ -24,7 +24,8 @@
             "type": "object",
             "required": [
               "name",
-              "title"
+              "title",
+              "sections"
             ],
             "additionalProperties": false,
             "properties": {
@@ -36,6 +37,14 @@
               "title": {
                 "description": "The first line of the text of the topic.",
                 "type": "string"
+              },
+              "sections": {
+                "description": "The names of the sections of the topic, in the order of its text.",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             }
           }
@@ -65,7 +74,7 @@
       }
     },
     {
-      "title": "The text of one topic",
+      "title": "The text of one topic, or of one section of a topic",
       "type": "object",
       "required": [
         "schema",
@@ -82,8 +91,13 @@
           "minLength": 1
         },
         "text": {
-          "description": "The text of the topic, in Markdown.",
+          "description": "The text of the topic or of the section, in Markdown. The text of a section starts with its heading.",
           "type": "string"
+        },
+        "section": {
+          "description": "The name of the section, if the request names one.",
+          "type": "string",
+          "minLength": 1
         }
       }
     }
