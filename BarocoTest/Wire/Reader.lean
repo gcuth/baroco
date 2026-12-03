@@ -11,6 +11,8 @@ open Baroco.Wire
 
 #guard ["b1", "owner", "reader-2", "a"].all isReaderName
 #guard !["", "1b", "B1", "b 1", "b_1", "-b", "bé"].any isReaderName
+-- The word `intent` is the name of the intent sheet in a comparison: no reader has it.
+#guard !isReaderName "intent" && isReaderName "intent-1"
 
 /-- The name of the reader in the JSON value `value` of the field `reader`, or the message of
 the rejection. -/
@@ -22,7 +24,7 @@ def named (value : Json) : Except String String :=
 #guard (match named "Reader 1" with
   | .error message => message ==
       "The field \"reader\" must be the name of a reader: lower-case letters, digits and " ++
-      "hyphens, with a letter first, such as \"b1\"."
+      "hyphens, with a letter first, such as \"b1\", and not the word \"intent\"."
   | .ok _ => false)
 #guard (named (1 : Nat)).toOption = none
 
@@ -42,7 +44,8 @@ deriving instance DecidableEq for Except
 #guard values "{}" = .ok []
 #guard values "{\"Reader 1\": 1}" = .error
   ("The field \"syntax\" has the name \"Reader 1\", which is not the name of a reader: " ++
-   "lower-case letters, digits and hyphens, with a letter first, such as \"b1\".")
+   "lower-case letters, digits and hyphens, with a letter first, such as \"b1\", and not " ++
+   "the word \"intent\".")
 #guard values "[]" = .error "The field \"syntax\" must be an object."
 
 end BarocoTest.Wire.Reader

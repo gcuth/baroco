@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "no-intent",
+    "message": "The version has no intent sheet. Call intent_put first, or compare the readings of two readers."
+  }
+}

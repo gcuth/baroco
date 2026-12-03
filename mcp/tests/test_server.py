@@ -96,6 +96,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "blind_packet",
         "reading_put",
         "intent_put",
+        "diff",
     )
     for tool in tools:
         assert tool.description
@@ -994,6 +995,47 @@ async def test_tools_that_read_a_version_send_its_intent_sheet(
     assert "intent" not in packet.structured_content["request"]
 
 
+async def test_diff_sends_the_readings_and_the_intent_sheet_and_appends_the_findings(
+    stub: Stub, workspace: Path
+) -> None:
+    """The request has the layers of the version and the two sides. The findings go to the log."""
+    handle = "essay-3f9a@v001"
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "x"})
+    stored: dict[str, JSON] = {"reader": B1, "units": []}
+    sheet: dict[str, JSON] = {"thesis": {"gloss": "first"}}
+    store.save_reading(workspace, handle, stored)
+    store.save_intent(workspace, handle, sheet)
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        result = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        chosen = await client.call_tool(
+            "diff", {"doc": handle, "a": "b1", "b": "b1", "kinds": ["REF"]}
+        )
+    request = result.structured_content["request"]
+    assert sorted(request) == [
+        "a",
+        "b",
+        "blocks",
+        "intent",
+        "lexicon",
+        "log",
+        "readings",
+        "schema",
+        "source",
+        "syntax",
+    ]
+    assert (request["a"], request["b"]) == ("intent", "b1")
+    assert request["readings"] == {"b1": stored}
+    assert request["intent"] == sheet
+    assert request["syntax"] == {"s1": {"p01": "x"}}
+    assert request["log"] == [{"id": "F-0001", "key": "0123456789abcdef"}]
+    assert chosen.structured_content["request"]["kinds"] == ["REF"]
+    # The new records of the response are in the log, and the result does not have them.
+    assert "append" not in result.structured_content
+    assert len(store.load_log(workspace, handle)) == 3  # noqa: PLR2004
+
+
 WORKSPACE_FIELDS: dict[str, set[str]] = {
     "doc_open": {"records", "append"},
     "doc_revise": {"records", "append", "annotations", "readings", "intent"},
@@ -1005,6 +1047,7 @@ WORKSPACE_FIELDS: dict[str, set[str]] = {
     "blind_packet": {"reading"},
     "reading_put": {"reading", "append"},
     "intent_put": {"intent"},
+    "diff": {"append"},
 }
 """For a subcommand: the fields of its response that are for the workspace."""
 

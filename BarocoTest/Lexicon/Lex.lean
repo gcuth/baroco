@@ -301,7 +301,7 @@ def withDecided (decided : String) : String :=
 -- The name of a reader has lower-case letters, digits and hyphens, with a letter first.
 #guard decode (request (document "") "null" (withDecided "{\"hume\": \"Reader 1\"}")) =
   .error ("The field \"lexicon.local.decided.hume\" must be the name of a reader: lower-case " ++
-          "letters, digits and hyphens, with a letter first, such as \"b1\".")
+          "letters, digits and hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
 #guard (decode (request (document "") "null" (withDecided "{\"hume\": 1}"))).isOk = false
 #guard (decode (request (document "") "null" (withDecided "[]"))).isOk = false
 
@@ -329,7 +329,7 @@ def withAdded (added : String) : String :=
     (withAdded "{\"animate\": {\"Argue\": \"b1\"}}"))).isOk = false
 #guard decode (request (document "") "null" (withAdded "{\"animate\": {\"argue\": \"B 1\"}}")) =
   .error ("The field \"lexicon.local.added.animate.argue\" must be the name of a reader: " ++
-          "lower-case letters, digits and hyphens, with a letter first, such as \"b1\".")
+          "lower-case letters, digits and hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
 #guard (decode (request (document "") "null" (withAdded "[]"))).isOk = false
 -- The merged lexicon has the readers of each document, those of the later document first.
 #guard (({ classes := [("animate", ["argue"])], added := [("animate", .form "argue", "b1")] }

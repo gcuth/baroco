@@ -159,7 +159,7 @@ def unitOf (force holder ctx : String) (more : String := "") : String :=
   .error "bad-request: The field \"reader.saw[1]\" repeats \"text\"."
 #guard decode ("{\"reader\": " ++ b1.replace "\"b1\"" "\"Reader 1\"" ++ "}") ==
   .error ("bad-request: The field \"reader.id\" must be the name of a reader: lower-case " ++
-          "letters, digits and hyphens, with a letter first, such as \"b1\".")
+          "letters, digits and hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
 #guard decode ("{\"reader\": " ++ b1 ++ ", \"chains\": [{\"id\": \"e1\", \"label\": \"x\", " ++
     "\"kind\": \"idea\", \"mentions\": []}]}") ==
   .error ("bad-request: The field \"chains[0].kind\" must be \"person\", \"group\", " ++
@@ -322,7 +322,7 @@ def records (text : String) : Except String (List (String × String)) :=
 #guard records ("{\"B1\": " ++ b1 ++ "}") ==
   .error ("bad-request: The field \"readers\" has the name \"B1\", which is not the name " ++
           "of a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
-          "\"b1\".")
+          "\"b1\", and not the word \"intent\".")
 #guard records "{\"b1\": {\"id\": \"b1\"}}" ==
   .error "bad-request: The value at \"readers.b1\" has no field \"saw\"."
 #guard records "{\"b1\": null}" ==

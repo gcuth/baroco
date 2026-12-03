@@ -273,6 +273,6 @@ def again : Json :=
 #guard rejection (ask four [("reader", "B 1")]) =
   some ("bad-request",
         "The field \"reader\" must be the name of a reader: lower-case letters, digits and " ++
-        "hyphens, with a letter first, such as \"b1\".")
+        "hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
 
 end BarocoTest.Command.BlindPacket

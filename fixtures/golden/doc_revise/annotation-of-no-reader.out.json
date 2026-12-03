@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"syntax\" has the name \"Reader 1\", which is not the name of a reader: lower-case letters, digits and hyphens, with a letter first, such as \"b1\"."
+    "message": "The field \"syntax\" has the name \"Reader 1\", which is not the name of a reader: lower-case letters, digits and hyphens, with a letter first, such as \"b1\", and not the word \"intent\"."
   }
 }

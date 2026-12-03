@@ -1348,6 +1348,74 @@ async def test_doc_revise_takes_the_intent_sheet_to_the_next_version(tmp_path: P
     ) in rendered.text.splitlines()
 
 
+async def test_diff_compares_the_intent_sheet_and_two_readings(tmp_path: Path) -> None:
+    """The drafting session gives a sheet, two readers read, and `diff` gives the findings.
+
+    A finding has its id from the findings log, so a decision stays with it. A
+    corrected reading removes its finding.
+    """
+    author, blind = oracle.UPTAKE_READING, oracle.UPTAKE_BLIND
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.UPTAKE_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        early = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        await client.call_tool("intent_put", {"doc": handle, **oracle.UPTAKE_SHEET})
+        await client.call_tool("reading_put", {"doc": handle, **author})
+        await client.call_tool("reading_put", {"doc": handle, **blind})
+        readers = await client.call_tool("diff", {"doc": handle, "a": "a1", "b": "b1"})
+        sheet = await client.call_tool("diff", {"doc": handle, "a": "b1", "b": "intent"})
+        finding = sheet.structured_content["findings"][0]
+        await client.call_tool(
+            "finding_set",
+            {"doc": handle, "finding": finding["id"], "status": "reading-error"},
+        )
+        decided = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+        corrected = {"O:p02:REF:3": {"type": "discourse", "range": oracle.place_at(3, 8)}}
+        await client.call_tool(
+            "reading_put", {"doc": handle, "reader": blind["reader"], "answers": corrected}
+        )
+        later = await client.call_tool("diff", {"doc": handle, "a": "intent", "b": "b1"})
+    # A comparison needs its two sides.
+    assert early.is_error
+    (problem,) = early.content
+    assert isinstance(problem, TextContent)
+    assert "The version has no intent sheet." in problem.text
+    # The two readers do not agree in six places.
+    content = readers.structured_content
+    assert (content["a"], content["b"]) == ("a1", "b1")
+    assert [item["check"] for item in content["findings"]] == [
+        "DIFF-ATTR",
+        "DIFF-ATTR",
+        "DIFF-REF",
+        "DIFF-QUEST",
+        "DIFF-UNIT",
+        "DIFF-THESIS",
+    ]
+    assert {"kind": "CONN", "compared": 2, "agreed": 2} in content["rates"]
+    assert all(item["readers"] == ["a1", "b1"] for item in content["findings"])
+    # The sheet is the first side, and its findings rest on the reading of the reader only.
+    content = sheet.structured_content
+    assert (content["a"], content["b"]) == ("intent", "b1")
+    assert [(item["check"], item["quote"]) for item in content["findings"]] == [
+        ("DIFF-REF", "this"),
+        ("DIFF-THESIS", "I will argue below that they are right"),
+    ]
+    assert finding["readers"] == ["b1"]
+    assert finding["id"] not in {item["id"] for item in readers.structured_content["findings"]}
+    # The decision stays with the finding.
+    again = decided.structured_content["findings"]
+    assert [(item["id"], item["status"]) for item in again] == [
+        (finding["id"], "reading-error"),
+        (again[1]["id"], "open"),
+    ]
+    (text,) = decided.content
+    assert isinstance(text, TextContent)
+    assert "Contested: 2 findings; 1 open." in text.text.splitlines()
+    # With the corrected answer, the reader and the sheet agree about the word.
+    assert [item["check"] for item in later.structured_content["findings"]] == ["DIFF-THESIS"]
+    assert {"kind": "REF", "compared": 2, "agreed": 2} in later.structured_content["rates"]
+
+
 async def test_executable_has_the_version_of_the_package() -> None:
     """`baroco --version` prints the version of the Python package."""
     result = await procs.run([str(BINARY), "--version"], stdin="")

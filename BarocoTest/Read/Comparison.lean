@@ -239,10 +239,106 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard outline (compareSheet blocks obligations {} second) = []
 #guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "UNIT", "THESIS"]
 
+/-! ## The findings of a comparison -/
+
+/-- The check, the place, the readers and the message of each finding of a comparison. -/
+def found (comparison : Comparison) :
+    List (String × Option (Nat × Nat × Nat) × List String × String) :=
+  comparison.findings.map fun finding =>
+    (finding.check,
+     finding.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)),
+     finding.readers, finding.message)
+
+-- A contested item is a finding of the check `DIFF-<KIND>`. It names the two sides, what each
+-- of them says, and the parts that differ. It rests on the readings of the two readers.
+#guard found both =
+  [("DIFF-CONN", some (1, 9, 10), ["b1", "b2"],
+    "The reader b1 and the reader b2 do not agree about the answer to O:p01:CONN:9. The " ++
+    "reader b1: inference from u1 to u2, deductive. The reader b2: explanation from the unit " ++
+    "v1 to the unit v2. Differences: relation."),
+   ("DIFF-REF", some (1, 10, 11), ["b1", "b2"],
+    "The reader b1 and the reader b2 do not agree about the answer to O:p01:REF:10. The " ++
+    "reader b1: the chain m1 \"the mind\". The reader b2: the chain s1 \"Smith\". " ++
+    "Differences: referent."),
+   ("DIFF-REF", some (2, 0, 1), ["b1", "b2"],
+    "The reader b1 has a live alternative for the answer to O:p02:REF:0: the part of the " ++
+    "text p01 [2, 8) \"that the mind is a machine\"; or the chain m1 \"the mind\"."),
+   ("DIFF-QUEST", some (2, 5, 9), ["b1", "b2"],
+    "The reader b1 and the reader b2 do not agree about the answer to O:p02:QUEST:5. The " ++
+    "reader b1: an open question, with no answer. The reader b2: a rhetorical question that " ++
+    "asserts v2. Differences: type."),
+   ("DIFF-UNIT", some (1, 0, 8), ["b1", "b2"],
+    "The reader b1 and the reader b2 do not agree about the units u1 and v1. The reader b1: " ++
+    "the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force " ++
+    "report, the holder smith and the endorsement neutral. The reader b2: the unit v1 at " ++
+    "p01 [0, 8) \"Smith argues that the mind is a machine\", with the force assert and the " ++
+    "holder author. Differences: force, holder."),
+   ("DIFF-THESIS", some (1, 9, 12), ["b1", "b2"],
+    "The reader b1 and the reader b2 do not agree about the thesis. The reader b1: p01 " ++
+    "[9, 12) \"So it thinks\". The reader b2: p02 [0, 4) \"This view has critics\". " ++
+    "Differences: thesis.")]
+-- A finding is a warning. Its evidence has what the two sides say, so another answer of a
+-- reader makes another finding.
+#guard both.findings.all (·.severity == .warn)
+#guard (both.findings.head?.map (·.evidence)) =
+  some [("about", .text "the answer to O:p01:CONN:9"),
+        ("a", .text "inference from u1 to u2, deductive"),
+        ("b", .text "explanation from the unit v1 to the unit v2"),
+        ("differ", .texts ["relation"])]
+#guard ((both.findings.drop 2).head?.map (·.evidence)) =
+  some [("about", .text "the answer to O:p02:REF:0"),
+        ("a", .text "the part of the text p01 [2, 8) \"that the mind is a machine\""),
+        ("b", .text "the part of the text p01 [0, 8) \"Smith argues that the mind is a machine\""),
+        ("differ", .texts []),
+        ("alternatives", .texts ["the chain m1 \"the mind\""])]
+#guard (both.findings.head?.map (·.repairs)) =
+  some ["Read the words again. If a reading is wrong, correct the reading, or set the status " ++
+        "reading-error. If the words can say the two things, revise the text."]
+
+-- A finding of the comparison with the intent sheet rests on the reading of the reader only:
+-- the sheet is the word of the author.
+#guard (found withFirst).map (fun item => (item.1, item.2.2.1)) =
+  [("DIFF-REF", ["b1"]), ("DIFF-REF", ["b1"]), ("DIFF-UNIT", ["b1"]), ("DIFF-UNIT", ["b1"])]
+#guard ((found withFirst).map (·.2.2.2)).drop 1 =
+  ["The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:6. The " ++
+   "intent sheet: p02 [0, 2) \"This view\". The reader b1: the chain k1 \"the critics\". " ++
+   "Differences: referent.",
+   "The intent sheet and the reader b1 do not agree about the claim \"c1\". The intent " ++
+   "sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". " ++
+   "The reader b1: the unit u1 at p01 [0, 8) \"Smith argues that the mind is a machine\", " ++
+   "with the force report, the holder smith and the endorsement neutral. Differences: endorse.",
+   "The intent sheet and the reader b1 do not agree about the view of the opponent " ++
+   "\"critics\" in p02. The intent sheet: the view of the opponent \"critics\". The reader " ++
+   "b1: 2 units with the holder author. Differences: holder."]
+#guard (withFirst.findings.head?.map (·.repairs)) =
+  some ["Read the words again. If the reading is wrong, correct the reading, or set the " ++
+        "status reading-error. If the words do not say what the intent sheet says, revise " ++
+        "the text."]
+-- An item with a difference and a live alternative says the two things.
+#guard ((found (compareReadings blocks obligations first
+    { second with answers := [(⟨⟨2⟩, .ref, 0⟩, .given (.reference .generic))] })).map (·.2.2.2)
+  ).head? =
+  some ("The reader b1 and the reader b2 do not agree about the answer to O:p02:REF:0. The " ++
+        "reader b1: the part of the text p01 [2, 8) \"that the mind is a machine\". The " ++
+        "reader b2: generic. Differences: referent. The reader b1 has a live alternative: " ++
+        "the chain m1 \"the mind\".")
+-- A reading against itself: the findings are its live alternatives, and they rest on one
+-- reader.
+#guard (found (compareReadings blocks obligations first first)).map (·.2.2.1) = [["b1"]]
+
+-- The items of some kinds only.
+#guard (both.ofKinds ["REF", "THESIS"]).items.map (·.kind) = ["REF", "REF", "REF", "THESIS"]
+#guard (both.ofKinds ["REF", "THESIS"]).rates =
+  [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("UNIT", 0, 0),
+   ("THESIS", 1, 0)]
+
 /-! ## The kernel evaluates a comparison -/
 
 example : both.rates = [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0),
     ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
 example : (withFirst.contested.map (·.topic)).length = 4 := by decide +kernel
+example : both.findings.map (·.check) =
+    ["DIFF-CONN", "DIFF-REF", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by
+  decide +kernel
 
 end BarocoTest.Read.Comparison

@@ -498,6 +498,36 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         lambda r: r["report"].pop("intent_sheet"),
     ),
     (
+        "diff",
+        expected("diff", "two-readings"),
+        "rate-of-a-kind-with-no-rule",
+        lambda r: r["rates"][0].update(kind="BACK"),
+    ),
+    (
+        "diff",
+        expected("diff", "two-readings"),
+        "no-first-side",
+        lambda r: r.pop("a"),
+    ),
+    (
+        "diff",
+        expected("diff", "intent-sheet-and-a-reading"),
+        "intent-sheet-as-the-second-side",
+        lambda r: r.update(b="intent"),
+    ),
+    (
+        "diff",
+        expected("diff", "two-readings"),
+        "finding-with-no-id",
+        lambda r: r["findings"][0].pop("id"),
+    ),
+    (
+        "diff",
+        expected("diff", "two-readings"),
+        "units-with-no-number",
+        lambda r: r["unaligned"].pop("b"),
+    ),
+    (
         "intent_put",
         expected("intent_put", "whole-sheet"),
         "accepted-with-no-record-for-the-workspace",

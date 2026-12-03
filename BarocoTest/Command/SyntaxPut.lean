@@ -302,7 +302,7 @@ def spaced (count : Nat) : List String :=
   some ("bad-request", "The field \"para\" must be a paragraph id such as \"p01\".")
 #guard rejection (put "p01" "Reader 1" (first)) =
   some ("bad-request", "The field \"reader\" must be the name of a reader: lower-case " ++
-    "letters, digits and hyphens, with a letter first, such as \"b1\".")
+    "letters, digits and hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
 
 -- A paragraph with no word has no annotation.
 #guard rejection (put "p02" "s1" "" [] "It follows.\n\n`x`") =

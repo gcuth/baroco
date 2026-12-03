@@ -42,10 +42,6 @@ open Baroco.Report
 /-- The name of the kind of the item about the thesis. -/
 def thesisKind : String := "THESIS"
 
-/-- The name of the side of a comparison that is the intent sheet. No reader has this
-name. -/
-def sheetName : String := "intent"
-
 /-- One thing that the two sides of a comparison speak about. -/
 structure Item where
   /-- The kind of the item: the name of a kind of obligation, or `THESIS`. -/
@@ -111,6 +107,71 @@ def Comparison.rates (comparison : Comparison) : List (String × Nat × Nat) :=
 /-- The contested items of a comparison. -/
 def Comparison.contested (comparison : Comparison) : List Item :=
   comparison.items.filter (·.isContested)
+
+/-- The comparison with the items of the kinds `kinds` only. -/
+def Comparison.ofKinds (comparison : Comparison) (kinds : List String) : Comparison :=
+  { comparison with items := comparison.items.filter fun item => kinds.contains item.kind }
+
+/-! ## The findings of a comparison -/
+
+/-- The name of a side in a sentence: `the intent sheet`, or `the reader b1`. `atStart` gives
+the name a capital letter. -/
+private def sideName (name : String) (atStart : Bool := false) : String :=
+  let article := if atStart then "The" else "the"
+  if name == sheetName then s!"{article} intent sheet" else s!"{article} reader {name}"
+
+/-- The repair of a finding of a comparison, by the order of the triage: the reading first,
+and then the text. -/
+private def repairOf (comparison : Comparison) : String :=
+  if comparison.first == sheetName then
+    "Read the words again. If the reading is wrong, correct the reading, or set the status " ++
+    "reading-error. If the words do not say what the intent sheet says, revise the text."
+  else
+    "Read the words again. If a reading is wrong, correct the reading, or set the status " ++
+    "reading-error. If the words can say the two things, revise the text."
+
+/-- The message of the finding of a contested item. -/
+private def messageOf (comparison : Comparison) (item : Item) : String :=
+  let first := sideName comparison.first true
+  let second := sideName comparison.second true
+  let differs := item.isCompared && !item.agrees
+  let alternative (side : String) (primary : Option String) (alts : List String) :
+      List String :=
+    if alts.isEmpty then []
+    else if differs then [s!"{side} has a live alternative: {"; or ".intercalate alts}."]
+    else
+      [s!"{side} has a live alternative for {item.topic}: " ++
+       s!"{"; or ".intercalate (primary.toList ++ alts)}."]
+  " ".intercalate <|
+    (if differs then
+      [s!"{first} and {sideName comparison.second} do not agree about {item.topic}.",
+       s!"{first}: {item.first.getD "nothing"}.", s!"{second}: {item.second.getD "nothing"}.",
+       s!"Differences: {", ".intercalate (item.differ.getD [])}."]
+     else []) ++
+    alternative first item.first item.firstAlts ++
+    (if comparison.first == comparison.second then []
+     else alternative second item.second item.secondAlts)
+
+/-- The findings of a comparison: one finding of the check `DIFF-<KIND>` for each contested
+item. A finding is a warning: it is a sign that the text is open at this place, and the
+triage says if a reading or the text is at fault. It rests on the readings of the two
+sides; the intent sheet is the word of the author and no reading. -/
+def Comparison.findings (comparison : Comparison) : List Finding :=
+  comparison.contested.map fun item =>
+    let alts := item.firstAlts ++
+      (if comparison.first == comparison.second then [] else item.secondAlts)
+    { check := s!"DIFF-{item.kind}"
+      severity := .warn
+      place := item.place
+      message := messageOf comparison item
+      evidence :=
+        [("about", .text item.topic)] ++
+        (item.first.map fun text => ("a", Datum.text text)).toList ++
+        (item.second.map fun text => ("b", Datum.text text)).toList ++
+        (item.differ.map fun parts => ("differ", Datum.texts parts)).toList ++
+        (if alts.isEmpty then [] else [("alternatives", .texts alts)])
+      repairs := [repairOf comparison]
+      readers := ([comparison.first, comparison.second].filter (· != sheetName)).eraseDups }
 
 /-! ## What a side says, as text -/
 

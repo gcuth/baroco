@@ -49,7 +49,7 @@ deriving instance DecidableEq for Except
 #guard decoded "{\"Reader 1\": {\"p01\": \"a\"}}" =
   .error ("bad-request", "The field \"syntax\" has the name \"Reader 1\", which is not the " ++
     "name of a reader: lower-case letters, digits and hyphens, with a letter first, such as " ++
-    "\"b1\".")
+    "\"b1\", and not the word \"intent\".")
 #guard decoded "{\"s1\": {\"first\": \"a\"}}" =
   .error ("bad-request", "The field \"syntax.s1\" has the name \"first\", which is not a " ++
     "paragraph id such as \"p01\".")

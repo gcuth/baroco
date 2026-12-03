@@ -14,6 +14,9 @@ something else, such as the intent sheet, does not keep its own promise.
 
 namespace Baroco.Read
 
+/-- The name of the intent sheet as a side of a comparison. No reader has this name. -/
+def sheetName : String := "intent"
+
 /-- The role of a reader. -/
 inductive Role where
   /-- The reader gives syntax annotations. The name on the wire is `syntax`. -/

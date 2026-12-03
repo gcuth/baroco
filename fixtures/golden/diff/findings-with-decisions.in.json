@@ -1,0 +1,961 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Smith argues that the mind is a machine. On Smith's account, it follows that thought is computation.\n\nOf course, this view has critics. I will argue below that they are right, as noted above. Is that so?\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c22ad945b26ecec86f6e50532a3ccfd418b4e7c4dc948d86957e4823f9044e68",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 100,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 102,
+        "end": 203,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        }
+      }
+    }
+  },
+  "readings": {
+    "a1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+        "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+      },
+      "reader": {
+        "id": "a1",
+        "role": "author",
+        "independence": "shared",
+        "saw": [
+          "text",
+          "words",
+          "intent"
+        ]
+      },
+      "chains": [
+        {
+          "id": "k1",
+          "label": "the critics",
+          "kind": "group",
+          "mentions": [
+            {
+              "para": "p02",
+              "span": [
+                6,
+                7
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v1",
+          "label": "the view of Smith",
+          "kind": "claim",
+          "mentions": [
+            {
+              "para": "p01",
+              "span": [
+                3,
+                8
+              ]
+            },
+            {
+              "para": "p02",
+              "span": [
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "a1",
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "neutral"
+        },
+        {
+          "id": "a2",
+          "para": "p01",
+          "span": [
+            9,
+            20
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "neutral"
+        },
+        {
+          "id": "c1",
+          "para": "p02",
+          "span": [
+            0,
+            7
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "c2",
+          "para": "p02",
+          "span": [
+            8,
+            20
+          ],
+          "force": "promise",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "c3",
+          "para": "p02",
+          "span": [
+            21,
+            24
+          ],
+          "force": "question",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:ATTR:1": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              2,
+              8
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:ATTR:9": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              14,
+              20
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:REF:14": {
+          "type": "expletive"
+        },
+        "O:p01:CONN:14": {
+          "type": "inference",
+          "from": [
+            "a1"
+          ],
+          "to": "a2",
+          "mode": "deductive"
+        },
+        "O:p02:STANCE:0": {
+          "support": []
+        },
+        "O:p02:REF:3": {
+          "type": "chain",
+          "chain": "v1",
+          "alts": [
+            {
+              "type": "discourse",
+              "range": {
+                "para": "p01",
+                "span": [
+                  9,
+                  20
+                ]
+              },
+              "status": "live",
+              "why": "the sentence before"
+            }
+          ]
+        },
+        "O:p02:PROM:8": {
+          "gloss": "an argument that the critics are right",
+          "delivered": "outside"
+        },
+        "O:p02:PROM:11": {
+          "gloss": "the same argument",
+          "delivered": null
+        },
+        "O:p02:REF:13": {
+          "type": "chain",
+          "chain": "k1"
+        },
+        "O:p02:BACK:17": {
+          "target": "c1"
+        },
+        "O:p02:BACK:19": {
+          "target": {
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ]
+          }
+        },
+        "O:p02:QUEST:21": {
+          "type": "open",
+          "answer": null
+        },
+        "O:p02:CONN:23": {
+          "type": "none"
+        }
+      },
+      "gist": {
+        "thesis": "c2",
+        "supports": [],
+        "unargued": [
+          "c1"
+        ]
+      }
+    },
+    "b1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "130abdb51e1efef70f82338984edf5d1d821e12ff737c31ac41031e704ba1b0f",
+        "p02": "98576a1869cb832d76a8bf536f26751592206d1e29b90d08f46264b0e9e9a735"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [
+        {
+          "id": "k1",
+          "label": "the critics",
+          "kind": "group",
+          "mentions": [
+            {
+              "para": "p02",
+              "span": [
+                6,
+                7
+              ]
+            }
+          ]
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ],
+          "force": "report",
+          "holder": "smith",
+          "ctx": "root",
+          "endorse": "yes"
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            9,
+            20
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u3",
+          "para": "p02",
+          "span": [
+            0,
+            7
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u4",
+          "para": "p02",
+          "span": [
+            8,
+            20
+          ],
+          "force": "promise",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u5",
+          "para": "p02",
+          "span": [
+            21,
+            24
+          ],
+          "force": "question",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:ATTR:1": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              2,
+              8
+            ]
+          },
+          "endorse": "yes"
+        },
+        "O:p01:ATTR:9": {
+          "holder": "smith",
+          "extent": {
+            "para": "p01",
+            "span": [
+              14,
+              17
+            ]
+          },
+          "endorse": "neutral"
+        },
+        "O:p01:REF:14": {
+          "type": "expletive"
+        },
+        "O:p01:CONN:14": {
+          "type": "inference",
+          "from": [
+            "u1"
+          ],
+          "to": "u2",
+          "mode": "defeasible"
+        },
+        "O:p02:STANCE:0": {
+          "support": [
+            "u2"
+          ]
+        },
+        "O:p02:REF:3": {
+          "type": "discourse",
+          "range": {
+            "para": "p01",
+            "span": [
+              9,
+              20
+            ]
+          }
+        },
+        "O:p02:PROM:8": {
+          "gloss": "an argument for the critics",
+          "delivered": null
+        },
+        "O:p02:PROM:11": {
+          "gloss": "the same argument",
+          "delivered": null
+        },
+        "O:p02:REF:13": {
+          "type": "chain",
+          "chain": "k1"
+        },
+        "O:p02:BACK:17": {
+          "target": "u3"
+        },
+        "O:p02:BACK:19": {
+          "target": null
+        },
+        "O:p02:QUEST:21": {
+          "type": "rhetorical",
+          "asserts": "u4"
+        },
+        "O:p02:CONN:23": {
+          "type": "none"
+        }
+      },
+      "gist": {
+        "thesis": "u2",
+        "supports": [
+          "u1"
+        ],
+        "unargued": []
+      }
+    }
+  },
+  "a": "a1",
+  "b": "b1",
+  "log": [
+    {
+      "key": "90d15728d5459e5d",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "argues",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:1. The reader a1: the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\". The reader b1: the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\". Differences: endorse.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:1",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "b": "the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "90c24636df8fe10c",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "On Smith's account",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:9. The reader a1: the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\". The reader b1: the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\". Differences: extent.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:9",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\"",
+        "b": "the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\"",
+        "differ": [
+          "extent"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "d52ac96f59f93f68",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:REF:3. The reader a1: the chain v1 \"the view of Smith\". The reader b1: the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: referent. The reader a1 has a live alternative: the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "b": "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
+        "differ": [
+          "referent"
+        ],
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "dfce830c5b3a5f9c",
+      "check": "DIFF-QUEST",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p02:QUEST:21. The reader a1: an open question, with no answer. The reader b1: a rhetorical question that asserts u4. Differences: type.",
+      "evidence": {
+        "about": "the answer to O:p02:QUEST:21",
+        "a": "an open question, with no answer",
+        "b": "a rhetorical question that asserts u4",
+        "differ": [
+          "type"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "d07423dcc5e4e6bf",
+      "check": "DIFF-UNIT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        9,
+        20
+      ],
+      "quote": "On Smith's account, it follows that thought is computation",
+      "message": "The reader a1 and the reader b1 do not agree about the units a2 and u2. The reader a1: the unit a2 at p01 [9, 20) \"On Smith's account, it follows that thought is computation\", with the force report, the holder smith and the endorsement neutral. The reader b1: the unit u2 at p01 [9, 20) \"On Smith's account, it follows that thought is computation\", with the force assert and the holder author. Differences: force, holder.",
+      "evidence": {
+        "about": "the units a2 and u2",
+        "a": "the unit a2 at p01 [9, 20) \"On Smith's account, it follows that thought is computation\", with the force report, the holder smith and the endorsement neutral",
+        "b": "the unit u2 at p01 [9, 20) \"On Smith's account, it follows that thought is computation\", with the force assert and the holder author",
+        "differ": [
+          "force",
+          "holder"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "63a3dbff9432fc1a",
+      "check": "DIFF-THESIS",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        20
+      ],
+      "quote": "I will argue below that they are right, as noted above",
+      "message": "The reader a1 and the reader b1 do not agree about the thesis. The reader a1: p02 [8, 20) \"I will argue below that they are right, as noted above\". The reader b1: p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: thesis.",
+      "evidence": {
+        "about": "the thesis",
+        "a": "p02 [8, 20) \"I will argue below that they are right, as noted above\"",
+        "b": "p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
+        "differ": [
+          "thesis"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "finding": "F-0002",
+      "status": "reading-error",
+      "blame": "reading",
+      "reason": "The reader took the extent too short."
+    }
+  ]
+}

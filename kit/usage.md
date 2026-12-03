@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, and `intent_put` takes the intent sheet of the author. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
+This build has two tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings and the checks of tiers T3 to T5 are not in this build.
 
 ## Order of calls
 
@@ -40,6 +40,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `reading_put` | `doc` (the last version); `reader` (the record of the reader); `chains`, `units`, `answers`, `gist`, `remove` (each optional) | the fact that the reading is accepted or rejected; the findings; the numbers of the obligations, and the first obligations that are still open |
 | `blind_packet` | `doc` (the last version); `paras` (optional); `level` (`words` or `syntax`); `reader` (optional) | the packet of a blind reader, as text: the record of the reader, the protocol, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; the later paragraphs and the call for the next packet |
 | `intent_put` | `doc` (the last version); `thesis`, `claims`, `referents`, `opponents`, `terms` (each optional) | the fact that the intent sheet is accepted or rejected; the findings; the numbers of the parts of the sheet |
+| `diff` | `doc` (a handle); `a` and `b` (the name of a reader, or `intent`); `kinds` (optional) | the comparison of two readings, or of the intent sheet and a reading: the agreement for each kind of item, and a finding for each contested item |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
 
 ## Findings
@@ -140,7 +141,7 @@ The server fixes the words of each paragraph. A paragraph has an id: `p01`, `p02
 
 ## Syntax annotations
 
-A syntax annotation gives each word of a paragraph its lemma, its part of speech, its features, its head and its relation, as a treebank of Universal Dependencies does. A reader makes it: a model session, a parser or a person. The reader has a name, for example `s1`: lower-case letters, digits and hyphens, with a letter first.
+A syntax annotation gives each word of a paragraph its lemma, its part of speech, its features, its head and its relation, as a treebank of Universal Dependencies does. A reader makes it: a model session, a parser or a person. The reader has a name, for example `s1`: lower-case letters, digits and hyphens, with a letter first. The word `intent` is no name of a reader.
 
 For each paragraph:
 
@@ -298,6 +299,21 @@ The intent sheet is the statement of the author of what the text is to say. Only
 The next version of a document takes the sheet. A thesis or a claim keeps its gloss and loses its place in a paragraph with another text, and a referent with a word in such a paragraph is no more. The result of `doc_revise` names these paragraphs in a line that starts with `Stale paragraphs of the intent sheet`: give the sheet again with the places of the new text. `doc_status` and `report` say what the sheet has, for example `Intent sheet: a thesis, 2 claims, 1 referent, 0 opponents, 0 terms.`
 
 A sheet with an error is not stored: an id that names two claims or two opponents (`READ-INTENT-ID`), a support that is no claim of the sheet, a paragraph or an obligation that the document does not have (`READ-INTENT-RESOLVE`), and words that the document does not have (`READ-INTENT-SPAN`).
+
+## Comparison
+
+`diff` shows where two readers take the text in different ways, and where a reader does not take the text as the author wants. Call it after the blind reading: with `a: "intent"` and the name of the blind reader in `b`, or with the names of two readers.
+
+| Kind | The two sides agree if |
+|---|---|
+| `REF` | the two answers give the same type that names no words (`expletive`, `generic`), or the words that the two answers depend on share a word. For a chain, these words are its nearest mention before the word of the obligation, or after it for a cataphoric reference |
+| `CONN` | the two answers give the same relation |
+| `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
+| `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `UNIT` | two units that share one half of the longer one have the same force and the same holder |
+| `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
+
+A contested item is a finding of the check `DIFF-<KIND>`, with what each side says: the two sides do not agree, or a reader gave a live alternative. For each finding, read the words first. If a reading is wrong, correct the reading or set `reading-error` with `finding_set`. If the words can say the two things, revise the text. A unit with no aligned unit of the other reader is counted, and it is no finding.
 
 ## Rules for every tool
 

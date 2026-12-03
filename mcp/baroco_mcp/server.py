@@ -59,6 +59,7 @@ TOOLS = (
     "blind_packet",
     "reading_put",
     "intent_put",
+    "diff",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
@@ -581,7 +582,49 @@ def finding_tools(context: Context) -> list[Tool]:
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
-    return [style_check, finding_set, report]
+    @tool
+    async def diff(doc: str, a: str, b: str, kinds: list[str] | None = None) -> CallToolResult:
+        """Compare the readings of two readers, or the intent sheet and the reading of a reader.
+
+        The comparison shows where two readers take the text in different
+        ways, and where a reader does not take the text as the author wants.
+        The result has the agreement for each kind of item: the answers to
+        the obligations (`REF`, `CONN`, `ATTR`, `QUEST`), the units and the
+        thesis. Each contested item is a finding of the check `DIFF-<KIND>`
+        with what each side says: the sides do not agree, or a reader gave a
+        live alternative. Read the words of each finding, and then record a
+        decision with `finding_set`: `reading-error` if a reading is wrong,
+        or revise the text.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            a: A side: the name of a reader with a reading, for example `b1`, or `intent`
+                for the intent sheet of the author.
+            b: The other side: the name of a reader with a reading. With the same name as
+                `a`, the result has the live alternatives of this one reading.
+            kinds: The kinds of items, for example `["REF", "THESIS"]`: `REF`, `CONN`,
+                `ATTR`, `QUEST`, `UNIT`, `THESIS`, and `STANCE`, `PROM`, `BACK` for
+                answers with a live alternative. Without this argument, the comparison
+                has each kind.
+
+        """
+        async with writing:
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
+                "readings": store.load_readings(workspace, doc),
+                "intent": store.load_intent(workspace, doc),
+                "a": a,
+                "b": b,
+                "kinds": cast("JSON", kinds),
+            }
+            response = await ask(binary, "diff", request)
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    return [style_check, finding_set, report, diff]
 
 
 def reader_tools(context: Context) -> list[Tool]:
@@ -659,7 +702,8 @@ def reader_tools(context: Context) -> list[Tool]:
             doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
             para: The id of the paragraph, for example `p01`.
             reader: The name of the reader who made the annotation, for example `s1`:
-                lower-case letters, digits and hyphens, with a letter first.
+                lower-case letters, digits and hyphens, with a letter first. The word
+                `intent` is no name of a reader.
             conllu: The annotation as CoNLL-U text. A row has ten columns with a tab
                 between each two of them: ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD,
                 DEPREL, DEPS, MISC. A blank line ends a sentence, and the ids start

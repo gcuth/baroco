@@ -1,0 +1,213 @@
+{
+  "schema": "baroco/0.1",
+  "a": "a1",
+  "b": "b1",
+  "rates": [
+    {
+      "kind": "ATTR",
+      "compared": 2,
+      "agreed": 0
+    },
+    {
+      "kind": "THESIS",
+      "compared": 1,
+      "agreed": 0
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "90d15728d5459e5d",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "argues",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:1. The reader a1: the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\". The reader b1: the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\". Differences: endorse.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:1",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "b": "the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "90c24636df8fe10c",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "On Smith's account",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:9. The reader a1: the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\". The reader b1: the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\". Differences: extent.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:9",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\"",
+        "b": "the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\"",
+        "differ": [
+          "extent"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "63a3dbff9432fc1a",
+      "check": "DIFF-THESIS",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        20
+      ],
+      "quote": "I will argue below that they are right, as noted above",
+      "message": "The reader a1 and the reader b1 do not agree about the thesis. The reader a1: p02 [8, 20) \"I will argue below that they are right, as noted above\". The reader b1: p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: thesis.",
+      "evidence": {
+        "about": "the thesis",
+        "a": "p02 [8, 20) \"I will argue below that they are right, as noted above\"",
+        "b": "p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
+        "differ": [
+          "thesis"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "90d15728d5459e5d",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "argues",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:1. The reader a1: the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\". The reader b1: the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\". Differences: endorse.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:1",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "b": "the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\"",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "90c24636df8fe10c",
+      "check": "DIFF-ATTR",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "On Smith's account",
+      "message": "The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:9. The reader a1: the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\". The reader b1: the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\". Differences: extent.",
+      "evidence": {
+        "about": "the answer to O:p01:ATTR:9",
+        "a": "the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\"",
+        "b": "the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\"",
+        "differ": [
+          "extent"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "63a3dbff9432fc1a",
+      "check": "DIFF-THESIS",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        20
+      ],
+      "quote": "I will argue below that they are right, as noted above",
+      "message": "The reader a1 and the reader b1 do not agree about the thesis. The reader a1: p02 [8, 20) \"I will argue below that they are right, as noted above\". The reader b1: p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: thesis.",
+      "evidence": {
+        "about": "the thesis",
+        "a": "p02 [8, 20) \"I will argue below that they are right, as noted above\"",
+        "b": "p01 [9, 20) \"On Smith's account, it follows that thought is computation\"",
+        "differ": [
+          "thesis"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1",
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "text": "Comparison of the readings of a1 and b1.\nAgreement: ATTR 0 of 2, THESIS 0 of 1.\nContested: 3 findings.\nF-0001 DIFF-ATTR warn p01 [1, 2) \"argues\": The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:1. The reader a1: the holder smith, the endorsement neutral, the extent p01 [2, 8) \"that the mind is a machine\". The reader b1: the holder smith, the endorsement yes, the extent p01 [2, 8) \"that the mind is a machine\". Differences: endorse.\nF-0002 DIFF-ATTR warn p01 [9, 13) \"On Smith's account\": The reader a1 and the reader b1 do not agree about the answer to O:p01:ATTR:9. The reader a1: the holder smith, the endorsement neutral, the extent p01 [14, 20) \"it follows that thought is computation\". The reader b1: the holder smith, the endorsement neutral, the extent p01 [14, 17) \"it follows that\". Differences: extent.\nF-0003 DIFF-THESIS warn p02 [8, 20) \"I will argue below that they are right, as noted above\": The reader a1 and the reader b1 do not agree about the thesis. The reader a1: p02 [8, 20) \"I will argue below that they are right, as noted above\". The reader b1: p01 [9, 20) \"On Smith's account, it follows that thought is computation\". Differences: thesis."
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "baroco/0.1",
+  "a": "intent",
+  "b": "a1",
+  "rates": [
+    {
+      "kind": "REF",
+      "compared": 2,
+      "agreed": 2
+    },
+    {
+      "kind": "CONN",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "ATTR",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "QUEST",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "UNIT",
+      "compared": 2,
+      "agreed": 1
+    },
+    {
+      "kind": "THESIS",
+      "compared": 1,
+      "agreed": 1
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "f309c1e6607f72d7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "p01 [3, 8) \"the mind is a machine\"",
+        "b": "the chain v1 \"the view of Smith\"",
+        "differ": [],
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "0456f435d44809fc",
+      "check": "DIFF-UNIT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "Smith argues that the mind is a machine",
+      "message": "The intent sheet and the reader a1 do not agree about the claim \"s1\". The intent sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". The reader a1: the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral. Differences: endorse.",
+      "evidence": {
+        "about": "the claim \"s1\"",
+        "a": "a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
+        "b": "the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "f309c1e6607f72d7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "p01 [3, 8) \"the mind is a machine\"",
+        "b": "the chain v1 \"the view of Smith\"",
+        "differ": [],
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "0456f435d44809fc",
+      "check": "DIFF-UNIT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "Smith argues that the mind is a machine",
+      "message": "The intent sheet and the reader a1 do not agree about the claim \"s1\". The intent sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". The reader a1: the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral. Differences: endorse.",
+      "evidence": {
+        "about": "the claim \"s1\"",
+        "a": "a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\"",
+        "b": "the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral",
+        "differ": [
+          "endorse"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If the reading is wrong, correct the reading, or set the status reading-error. If the words do not say what the intent sheet says, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Comparison of the intent sheet and the reading of a1.\nAgreement: REF 2 of 2, UNIT 1 of 2, THESIS 1 of 1.\nContested: 2 findings.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".\nF-0002 DIFF-UNIT warn p01 [0, 8) \"Smith argues that the mind is a machine\": The intent sheet and the reader a1 do not agree about the claim \"s1\". The intent sheet: a claim of the author at p01 [0, 8) \"Smith argues that the mind is a machine\". The reader a1: the unit a1 at p01 [0, 8) \"Smith argues that the mind is a machine\", with the force report, the holder smith and the endorsement neutral. Differences: endorse."
+}

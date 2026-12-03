@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, cast
 
+from tests import oracle_diff as compare
 from tests import oracle_intent as intent
 from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
@@ -5005,6 +5006,101 @@ def intent_put(
     }
 
 
+def diff_request(
+    draft: Draft, lexicon: Json, readings: Json, a: str, b: str, **fields: object
+) -> Json:
+    """Return a request of `diff` for the first version of a draft, with the fields `fields`."""
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record}
+    return request | {"lexicon": lexicon, "readings": readings, "a": a, "b": b} | fields
+
+
+def diff(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json,
+    readings: Mapping[str, Json],
+    sides: tuple[str, str],
+    *,
+    sheet: Json | None = None,
+    kinds: Sequence[str] | None = None,
+    log: Sequence[Json] = (),
+) -> Json:
+    """Return the response of `diff` for the first version of a draft.
+
+    `readings` are the records of the readings of the version, `sides` names
+    the two sides, and `sheet` is the record of the intent sheet. The response
+    has the agreement for each kind, and the findings of the contested items
+    with their ids from the log.
+    """
+    _, records = layers(draft.source, draft.paras, draft.splits)
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    obligations, _ = obligations_of(records, draft.paras, lexicon)
+
+    def place_text(place: reading.Place) -> str:
+        para, start, stop = place
+        return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
+
+    current = {name: reading.current(record, stamps.get)[0] for name, record in readings.items()}
+    if compare.SHEET in sides:
+        author = intent.current(cast("Json", sheet), stamps.get)[0]
+        other = current[sides[1] if sides[0] == compare.SHEET else sides[0]]
+        whole = compare.compare_sheet(shape, place_text, obligations, author, other)
+    else:
+        whole = compare.compare_readings(
+            shape, place_text, obligations, current[sides[0]], current[sides[1]]
+        )
+    chosen = [kind for kind in compare.KINDS if kinds is None or kind in kinds]
+    items = [item for item in whole["items"] if item["kind"] in chosen]
+    comparison: Json = whole | {"items": items}
+    found, new = recorded(fault_findings(compare.faults(comparison), places, None), list(log))
+    rates = [rate for rate in compare.rates(items) if rate["kind"] in chosen]
+    first, second = comparison["first"], comparison["second"]
+    if first == compare.SHEET:
+        named = f"the intent sheet and the reading of {second}"
+    elif first == second:
+        named = f"the reading of {first} and the same reading"
+    else:
+        named = f"the readings of {first} and {second}"
+    compared = [rate for rate in rates if rate["compared"]]
+    agreement = ", ".join(
+        f"{rate['kind']} {rate['agreed']} of {rate['compared']}" for rate in compared
+    )
+    lines = [
+        f"Comparison of {named}.",
+        f"Agreement: {agreement}." if compared else "Agreement: no item that a rule compares.",
+    ]
+    alone: tuple[int, int] = (comparison["first_only"], comparison["second_only"])
+    if sum(alone) and "UNIT" in chosen:
+        lines.append(
+            f"Claims of the sheet with a place and no aligned unit: {alone[0]}."
+            if first == compare.SHEET
+            else f"Units with no aligned unit: {alone[0]} of {first}, {alone[1]} of {second}."
+        )
+    undecided = sum(1 for item in found if item["status"] == "open")
+    lines.append(
+        f"Contested: {plural(len(found), 'finding')}"
+        + ("." if undecided == len(found) else f"; {undecided} open.")
+    )
+    return {
+        "schema": SCHEMA,
+        "a": first,
+        "b": second,
+        "rates": rates,
+        "unaligned": {"a": alone[0], "b": alone[1]},
+        "findings": found[:FINDING_LIMIT],
+        "findings_total": len(found),
+        "append": new,
+        "text": "\n".join(lines + finding_lines(found, places)),
+    }
+
+
 def reading_layer(
     records: Sequence[Json], texts: Sequence[str], lexicon: Json, stored: Mapping[str, Json]
 ) -> list[Json]:
@@ -6820,6 +6916,38 @@ def uptake_revision(paras: Sequence[str], readings: Json) -> Json:
     }
 
 
+# The reading of that draft by a blind reader. It does not agree with the reading of the author
+# in each place: the second sentence is a claim of the author, the author endorses the view of
+# Smith, the word `this` is the second sentence, and the question is rhetorical.
+UPTAKE_BLIND: Json = {
+    "reader": B1,
+    "chains": [
+        {"id": "k1", "label": "the critics", "kind": "group", "mentions": [place_at(6, 7, "p02")]}
+    ],
+    "units": [
+        unit_at("u1", 0, 8, force="report", holder="smith", endorse="yes"),
+        unit_at("u2", 9, 20),
+        unit_at("u3", 0, 7, "p02"),
+        unit_at("u4", 8, 20, "p02", force="promise"),
+        unit_at("u5", 21, 24, "p02", force="question"),
+    ],
+    "answers": {
+        "O:p01:ATTR:1": {"holder": "smith", "extent": place_at(2, 8), "endorse": "yes"},
+        "O:p01:ATTR:9": {"holder": "smith", "extent": place_at(14, 17), "endorse": "neutral"},
+        "O:p01:REF:14": {"type": "expletive"},
+        "O:p01:CONN:14": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "defeasible"},
+        "O:p02:STANCE:0": {"support": ["u2"]},
+        "O:p02:REF:3": {"type": "discourse", "range": place_at(9, 20)},
+        "O:p02:PROM:8": {"gloss": "an argument for the critics", "delivered": None},
+        "O:p02:PROM:11": {"gloss": "the same argument", "delivered": None},
+        "O:p02:REF:13": {"type": "chain", "chain": "k1"},
+        "O:p02:BACK:17": {"target": "u3"},
+        "O:p02:BACK:19": {"target": None},
+        "O:p02:QUEST:21": {"type": "rhetorical", "asserts": "u4"},
+        "O:p02:CONN:23": {"type": "none"},
+    },
+    "gist": {"thesis": "u2", "supports": ["u1"], "unargued": []},
+}
 # The intent sheet of the author of that draft: places in the two paragraphs, a referent with
 # its antecedent in the other paragraph, and an opponent.
 UPTAKE_SHEET: Json = {
@@ -7099,6 +7227,24 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         },
         annotations=clause_layer,
     )["reading"]
+    both_readings: Json = {
+        "a1": uptake["reading"],
+        "b1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_BLIND)["reading"],
+    }
+    # The reader `b1` reads the second paragraph only.
+    part_readings: Json = both_readings | {
+        "b1": reading_put(UPTAKE_DRAFT, STARTING, second_only)["reading"]
+    }
+    diff_found: list[Json] = diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1"))["append"]
+    diff_log: list[Json] = [
+        *diff_found,
+        {
+            "finding": diff_found[1]["id"],
+            "status": "reading-error",
+            "blame": "reading",
+            "reason": "The reader took the extent too short.",
+        },
+    ]
     open_base: Json = {"schema": SCHEMA, "lexicon": QUIET}
     no_paragraph = 'There is no paragraph "p09". The paragraphs are: p01, p02.'
     other_source = (
@@ -7750,7 +7896,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "syntax" has the name "Reader 1", which is not the name of a reader: '
-                'lower-case letters, digits and hyphens, with a letter first, such as "b1".',
+                'lower-case letters, digits and hyphens, with a letter first, such as "b1", and '
+                'not the word "intent".',
             ),
         ),
         ("doc_revise", "no-paragraph"): (
@@ -8306,7 +8453,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "reader" must be the name of a reader: lower-case letters, digits '
-                'and hyphens, with a letter first, such as "b1".',
+                'and hyphens, with a letter first, such as "b1", and not the word "intent".',
             ),
         ),
         ("syntax_put", "no-annotation"): (
@@ -8449,7 +8596,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "readings" has the name "B 1", which is not the name of a reader: '
-                'lower-case letters, digits and hyphens, with a letter first, such as "b1".',
+                'lower-case letters, digits and hyphens, with a letter first, such as "b1", and '
+                'not the word "intent".',
             ),
         ),
         ("doc_status", "readings"): (
@@ -8883,6 +9031,99 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("intent_put", "stored-sheet-with-no-part"): (
             intent_request(WORKED_DRAFT, STARTING, {}, stored={"schema": SCHEMA, "paras": {}}),
             rejected("bad-request", 'The record at "intent" has no part "claims".'),
+        ),
+        ("diff", "two-readings"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1"),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1")),
+        ),
+        ("diff", "intent-sheet-and-a-reading"): (
+            diff_request(
+                UPTAKE_DRAFT, STARTING, both_readings, "intent", "b1", intent=uptake_sheet
+            ),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("intent", "b1"), sheet=uptake_sheet),
+        ),
+        ("diff", "intent-sheet-as-the-second-side"): (
+            diff_request(
+                UPTAKE_DRAFT, STARTING, both_readings, "a1", "intent", intent=uptake_sheet
+            ),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "intent"), sheet=uptake_sheet),
+        ),
+        ("diff", "reading-and-the-same-reading"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "a1"),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "a1")),
+        ),
+        ("diff", "kinds-of-the-request"): (
+            diff_request(
+                UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["THESIS", "ATTR", "BACK"]
+            ),
+            diff(
+                UPTAKE_DRAFT,
+                STARTING,
+                both_readings,
+                ("a1", "b1"),
+                kinds=["THESIS", "ATTR", "BACK"],
+            ),
+        ),
+        ("diff", "findings-with-decisions"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", log=diff_log),
+            diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1"), log=diff_log),
+        ),
+        ("diff", "reading-with-a-part-of-the-text"): (
+            diff_request(UPTAKE_DRAFT, STARTING, part_readings, "a1", "b1"),
+            diff(UPTAKE_DRAFT, STARTING, part_readings, ("a1", "b1")),
+        ),
+        ("diff", "unknown-reader"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b7"),
+            rejected(
+                "unknown-reader",
+                'There is no reading of the reader "b7". The readers with a reading are: a1, b1.',
+            ),
+        ),
+        ("diff", "version-with-no-reading"): (
+            diff_request(UPTAKE_DRAFT, STARTING, {}, "a1", "b1"),
+            rejected(
+                "unknown-reader",
+                'There is no reading of the reader "a1". No reader has a reading.',
+            ),
+        ),
+        ("diff", "version-with-no-intent-sheet"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "intent", "b1"),
+            rejected(
+                "no-intent",
+                "The version has no intent sheet. Call intent_put first, or compare the readings "
+                "of two readers.",
+            ),
+        ),
+        ("diff", "intent-sheet-and-the-intent-sheet"): (
+            diff_request(
+                UPTAKE_DRAFT, STARTING, both_readings, "intent", "intent", intent=uptake_sheet
+            ),
+            rejected(
+                "bad-request",
+                'The fields "a" and "b" must not both be "intent": compare the intent sheet with '
+                "the reading of a reader.",
+            ),
+        ),
+        ("diff", "kind-of-no-list"): (
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["SCOPE"]),
+            rejected(
+                "bad-request",
+                'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "UNIT", "THESIS", '
+                '"STANCE", "PROM" or "BACK".',
+            ),
+        ),
+        ("diff", "no-second-side"): (
+            without(diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1"), "b"),
+            rejected("bad-request", 'The request has no field "b".'),
+        ),
+        ("diff", "reader-with-the-name-of-the-intent-sheet"): (
+            diff_request(UPTAKE_DRAFT, STARTING, {"intent": uptake["reading"]}, "a1", "b1"),
+            rejected(
+                "bad-request",
+                'The field "readings" has the name "intent", which is not the name of a reader: '
+                "lower-case letters, digits and hyphens, with a letter first, such as "
+                '"b1", and not the word "intent".',
+            ),
         ),
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),

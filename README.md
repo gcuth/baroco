@@ -6,13 +6,13 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `blind_packet` gives a blind reader what it may see of a document and nothing else, `reading_put` takes the reading of a reader, validates it and stores it, `intent_put` takes the intent sheet of the author, and `report` and `doc_status` give the findings of each reading (tier T2). The comparison of two readings, and of the intent sheet with a reading, is not in this build.
+Milestones M0 (skeleton), M1 (words and lexical style) and M2 (syntax and structural style) are complete. This build has two tiers. The work on milestone M3 (uptake) is in progress: `obligations` gives the questions that a reader of a text answers, `blind_packet` gives a blind reader what it may see of a document and nothing else, `reading_put` takes the reading of a reader, validates it and stores it, `intent_put` takes the intent sheet of the author, and `report` and `doc_status` give the findings of each reading (tier T2). `diff` compares the readings of two readers, or the intent sheet and a reading. The report does not list the findings of a comparison yet.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
 Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its lemma, its part of speech, its head and its relation, as a treebank of Universal Dependencies does. `syntax_put` validates the annotation of a paragraph, and the workspace stores an accepted annotation. The style rules then read the sentences and the tree of the annotation in force for a paragraph: the rules of the pack `clarity` and some rules of the pack `tropes` need the annotation, and other rules give a narrower or a more complete result with it. A finding that a live alternative of the annotation removes has the flag `analysis-dependent`. The lexicon audit reads lemmas and lists the verbs and the nouns that need a decision on a class, and the report says whether the pack `clarity` is certified for the document.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, and the section "Intent sheet" describes the statement of the author. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, the section "Intent sheet" describes the statement of the author, and the section "Comparison" describes `diff`. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -116,6 +116,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `gist`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
 | `intent_put` | `source`, `blocks`, `lexicon`, and `thesis`, `claims`, `referents`, `opponents`, `terms`, `intent` and `syntax` (optional) | the result of the validation of the intent sheet of the author: `accepted`, the findings, and for an accepted sheet its record for the workspace and the numbers of its parts |
+| `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -661,6 +662,32 @@ A finding of a sheet rests on the layer of no reader: the sheet is the word of t
 
 `doc_status` and `report` say if a version has a sheet. The text of `doc_status` has the line `Intent sheet: none.` or `Intent sheet: a thesis, 2 claims, 1 referent, 1 opponent, 0 terms.`, and the report has the same line in its section "Checks". The field `intent_sheet` has the state: `absent`, `current`, or `stale` with the stale paragraphs. A sheet is stale only if a person changed a file of the workspace. The sheet is the word of the author and no layer of a reader, so `doc_status` asks for no call if a version has none.
 
+## Comparison
+
+`diff` compares two sides of a version: the readings of two readers, or the intent sheet of the author and the reading of a reader. The fields `a` and `b` name the sides: the name of a reader with a reading, or the word `intent`. No reader has the name `intent`. With one reader as the two sides, the comparison gives the live alternatives of its reading.
+
+| Kind | The two sides agree if |
+|---|---|
+| `REF` | the two answers give the same type that names no words (`expletive`, `generic`), or the words that the two answers depend on share a word. For a chain, these words are its nearest mention before the word of the obligation, or after it for a cataphoric reference |
+| `CONN` | the two answers give the same relation |
+| `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
+| `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `UNIT` | two units that share one half of the longer one have the same force and the same holder |
+| `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
+
+- A reason for no answer agrees with the same reason, and not with an answer. The kinds `STANCE`, `PROM` and `BACK` have no rule: their answers are not compared.
+- An item is contested if the two sides do not agree, or if a side has a live alternative. Each contested item is a finding of the check `DIFF-<KIND>`: a warning with what each side says. It has its id and its decision from the findings log.
+- Two readers can cut a sentence into units in different ways. A unit with no aligned unit is counted, and it is no finding.
+- The intent sheet and a reading: the words of the thesis of the sheet and the thesis unit of the reader; the words of a referent of the sheet and the answer of the reader; a claim with a place and the aligned unit of the reader; and the paragraphs of an opponent. The author holds each claim of the sheet, so the unit is no supposition, no question and no quotation, a reported view has the endorsement `yes`, and another unit has the holder `author`. In a paragraph of an opponent, one unit of the reader at least has another holder than the author. The support of a claim and the terms of a sheet are not compared in this build.
+- A finding of the comparison with the sheet rests on the reading of the reader only: the sheet is the word of the author.
+
+```
+Comparison of the intent sheet and the reading of b1.
+Agreement: REF 1 of 2, UNIT 2 of 2, THESIS 0 of 1.
+Contested: 2 findings.
+F-0001 DIFF-REF warn p02 [3, 4) "this": The intent sheet and the reader b1 do not agree about the answer to O:p02:REF:3. The intent sheet: p01 [3, 8) "the mind is a machine". The reader b1: the part of the text p01 [9, 20) "On Smith's account, it follows that thought is computation". Differences: referent.
+```
+
 ## Golden tests
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
@@ -740,6 +767,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `blind_packet.request`, `blind_packet.response` | the subcommand `blind_packet` |
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `intent_put.request`, `intent_put.response` | the subcommand `intent_put` |
+| `diff.request`, `diff.response` | the subcommand `diff` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers and a gist, and the stamp of each paragraph that the reading names |
 | `intent` | the record of the intent sheet of a version: the thesis, claims, referents, opponents and terms, and the stamp of each paragraph whose words the sheet names |

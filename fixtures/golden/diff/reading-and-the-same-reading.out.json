@@ -1,0 +1,109 @@
+{
+  "schema": "baroco/0.1",
+  "a": "a1",
+  "b": "a1",
+  "rates": [
+    {
+      "kind": "REF",
+      "compared": 3,
+      "agreed": 3
+    },
+    {
+      "kind": "CONN",
+      "compared": 2,
+      "agreed": 2
+    },
+    {
+      "kind": "ATTR",
+      "compared": 2,
+      "agreed": 2
+    },
+    {
+      "kind": "QUEST",
+      "compared": 1,
+      "agreed": 1
+    },
+    {
+      "kind": "UNIT",
+      "compared": 5,
+      "agreed": 5
+    },
+    {
+      "kind": "THESIS",
+      "compared": 1,
+      "agreed": 1
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "29f8acd9d4fe67c7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "b": "the chain v1 \"the view of Smith\"",
+        "differ": [],
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "29f8acd9d4fe67c7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "b": "the chain v1 \"the view of Smith\"",
+        "differ": [],
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Comparison of the reading of a1 and the same reading.\nAgreement: REF 3 of 3, CONN 2 of 2, ATTR 2 of 2, QUEST 1 of 1, UNIT 5 of 5, THESIS 1 of 1.\nContested: 1 finding.\nF-0001 DIFF-REF warn p02 [3, 4) \"this\": The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\"."
+}

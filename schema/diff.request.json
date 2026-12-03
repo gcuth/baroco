@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:diff.request",
+  "title": "Request of diff",
+  "description": "Compare two sides of a version: the readings of two readers, or the intent sheet and the reading of a reader.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon",
+    "a",
+    "b"
+  ],
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "a",
+      "b"
+    ],
+    "properties": {
+      "a": {
+        "const": "intent"
+      },
+      "b": {
+        "const": "intent"
+      }
+    }
+  },
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "$ref": "urn:baroco:schema:common#/$defs/syntax",
+      "description": "The syntax annotations of the version. They raise obligations."
+    },
+    "log": {
+      "$ref": "urn:baroco:schema:common#/$defs/log"
+    },
+    "readings": {
+      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:reading"
+      }
+    },
+    "intent": {
+      "description": "The record of the intent sheet of the version, if the workspace has one. The MCP server reads the file `intent.json` of the version.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:intent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "a": {
+      "description": "A side of the comparison: the name of a reader with a reading of the version, or the word `intent` for the intent sheet.",
+      "anyOf": [
+        {
+          "const": "intent"
+        },
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        }
+      ]
+    },
+    "b": {
+      "description": "A side of the comparison: the name of a reader with a reading of the version, or the word `intent` for the intent sheet.",
+      "anyOf": [
+        {
+          "const": "intent"
+        },
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        }
+      ]
+    },
+    "kinds": {
+      "description": "The kinds of items of the comparison: one kind or more, each named once. `REF`, `CONN`, `ATTR` and `QUEST` are the answers with a rule of agreement, `UNIT` is the units, and `THESIS` is the thesis. `STANCE`, `PROM` and `BACK` have no rule: an item of these kinds is an answer with a live alternative. Without this field, or with `null`, the comparison has each kind.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "REF",
+          "CONN",
+          "ATTR",
+          "QUEST",
+          "UNIT",
+          "THESIS",
+          "STANCE",
+          "PROM",
+          "BACK"
+        ]
+      }
+    }
+  }
+}
