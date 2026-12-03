@@ -108,15 +108,19 @@ private def contexts (units : List TextUnit) : Nat → Ctx → List String
   | fuel + 1, .within opener =>
     opener :: ((units.find? (·.id == opener)).map fun found => contexts units fuel found.ctx).getD []
 
+/-- The suppositions of a context, the innermost first: the supposition that opened the
+context, the supposition of the context of that unit, and so on. -/
+def pathOf (frame : Frame) (ctx : Ctx) : List String :=
+  contexts frame.reading.units frame.reading.units.length ctx
+
 /-- The suppositions that are open after a unit, the innermost first. -/
 def pathAt (frame : Frame) (unit : TextUnit) : List String :=
-  (if unit.force == .suppose then [unit.id] else []) ++
-    contexts frame.reading.units frame.reading.units.length unit.ctx
+  (if unit.force == .suppose then [unit.id] else []) ++ pathOf frame unit.ctx
 
 /-- Has the proposition an example: has a connective of the reading the relation `instance`
 to a unit that expresses the proposition? The relation goes from the examples to the general
 claim. -/
-private def isExemplified (frame : Frame) (prop : String) : Bool :=
+def isExemplified (frame : Frame) (prop : String) : Bool :=
   frame.reading.answers.any fun (_, answer) =>
     match answer.body with
     | some (.relation .instance _ (.unit id)) => (frame.expressing prop).any (·.id == id)

@@ -8927,11 +8927,15 @@ def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+ASKED: Json = {"reader": "b1", "tiers": ["T3"], "profile": SCEPTIC}
+"""The fields of a request of `check` for tier T3: the reader `b1` and the profile of a
+sceptic."""
+
+
 def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
-    """Return the cases of the checks of tier T3."""
+    """Return the cases of `check`, and those of tier T3 in `report` and `doc_status`."""
     stored: Json = reading_put(CIRCLE_DRAFT, CIRCLE_LEXICON, CIRCLE_READING)["reading"]
     readings: Json = {"b1": stored}
-    asked: Json = {"reader": "b1", "tiers": ["T3"], "profile": SCEPTIC}
 
     def refused(code: str, message: str, **fields: object) -> tuple[Json, Json]:
         """Return the case of a request that the executable rejects.
@@ -8940,7 +8944,7 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         the circle, with the fields `fields`. A field with the value `...` is
         no field of the request.
         """
-        request = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked)
+        request = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **ASKED)
         changed = {name: value for name, value in (request | fields).items() if value is not ...}
         return changed, rejected(code, message)
 
@@ -9020,179 +9024,7 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
     in_circle = readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, doc=CIRCLE_HANDLE)
     in_state = readers_request(STATE_DRAFT, STATE_LEXICON, partial, doc=STATE_HANDLE)
-    # The reading of the draft with a trigger of each kind by its author: the reader found no
-    # delivery for the second promise and no answer to the question.
-    uptake: Json = {"a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)["reading"]}
-    by_author = asked | {"reader": "a1"}
-    # The same reading with nothing for the back reference, and with a chain whose one mention
-    # is the word that refers to it. The promise and the question have their units.
-    no_target: Json = {
-        "a1": reading_put(
-            UPTAKE_DRAFT,
-            STARTING,
-            UPTAKE_READING
-            | {
-                "chains": [
-                    UPTAKE_READING["chains"][0],
-                    UPTAKE_READING["chains"][1] | {"mentions": [place_at(13, 14, "p02")]},
-                ],
-                "answers": UPTAKE_READING["answers"]
-                | {
-                    "O:p02:PROM:11": {"gloss": "the same argument", "delivered": "c3"},
-                    "O:p02:BACK:17": {"target": None},
-                    "O:p02:QUEST:21": {"type": "open", "answer": "c2"},
-                },
-            },
-        )["reading"]
-    }
-    # The same reading with two cataphoric references: the first one has a mention after its
-    # word, and the second one has none.
-    cataphoric: Json = {
-        "a1": reading_put(
-            UPTAKE_DRAFT,
-            STARTING,
-            UPTAKE_READING
-            | {
-                "answers": UPTAKE_READING["answers"]
-                | {
-                    "O:p02:REF:3": {"type": "chain", "chain": "k1", "cataphoric": True},
-                    "O:p02:REF:13": {"type": "chain", "chain": "v1", "cataphoric": True},
-                }
-            },
-        )["reading"]
-    }
-    # The reading of the worked example with its map (the specification, appendix C). A second
-    # reading has a claim with no role in the map, and a third one names no thesis.
-    worked: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
-        )["reading"]
-    }
-    spare_units = [WORKED_MAP_UNITS[0] | {"props": ["P1", "X1"]}, *WORKED_MAP_UNITS[1:]]
-    spare_props = WORKED_MAP["props"] | {"X1": {"gloss": "Each cause is an event."}}
-    spare: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT,
-            STARTING,
-            WORKED_READING | {"units": spare_units, "map": WORKED_MAP | {"props": spare_props}},
-        )["reading"]
-    }
-    no_thesis_map = {key: value for key, value in WORKED_MAP.items() if key != "thesis"}
-    no_thesis: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT,
-            STARTING,
-            WORKED_READING
-            | {
-                "units": WORKED_MAP_UNITS,
-                "map": no_thesis_map,
-                "gist": {"thesis": None, "supports": [], "unargued": []},
-            },
-        )["reading"]
-    }
-    # Readings of the worked example for the checks of the inferences: a step that the text
-    # does not signal, a connective with no premise, and a premise after its conclusion.
-    unsignalled_map = WORKED_MAP | {
-        "props": WORKED_MAP["props"] | WORKED_MAP_MORE["props"],
-        "steps": [*WORKED_MAP["steps"], *WORKED_MAP_MORE["steps"]],
-        "attacks": WORKED_MAP_MORE["attacks"],
-    }
-    unsignalled: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT,
-            STARTING,
-            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": unsignalled_map},
-        )["reading"]
-    }
-    no_premise: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT,
-            STARTING,
-            WORKED_READING
-            | {
-                "units": WORKED_MAP_UNITS,
-                "map": WORKED_MAP,
-                "answers": WORKED_ANSWERS
-                | {
-                    "O:p01:CONN:6": {
-                        "type": "inference",
-                        "from": [],
-                        "to": "u2",
-                        "mode": "deductive",
-                    }
-                },
-            },
-        )["reading"]
-    }
-    late_steps = [
-        step | {"prems": ["P1", "P2"]} if step["id"] == "s1" else step
-        for step in WORKED_MAP["steps"]
-    ]
-    late_premise: Json = {
-        "b1": reading_put(
-            WORKED_DRAFT,
-            STARTING,
-            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP | {"steps": late_steps}},
-        )["reading"]
-    }
-    # The reading of the draft with a trigger of each kind with a map: its units express no
-    # proposition, so the step with no marker has no unit.
-    mapped: Json = {
-        "a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING | {"map": UPTAKE_MAP})["reading"]
-    }
     return {
-        ("check", "step-with-no-marker"): (
-            readers_request(WORKED_DRAFT, STARTING, unsignalled, **asked | {"profile": SPECIALIST}),
-            check(WORKED_DRAFT, STARTING, unsignalled, "b1", SPECIALIST),
-        ),
-        ("check", "connective-with-no-premise"): (
-            readers_request(WORKED_DRAFT, STARTING, no_premise, **asked | {"profile": SPECIALIST}),
-            check(WORKED_DRAFT, STARTING, no_premise, "b1", SPECIALIST),
-        ),
-        ("check", "premise-after-its-conclusion"): (
-            readers_request(
-                WORKED_DRAFT, STARTING, late_premise, **asked | {"profile": SPECIALIST}
-            ),
-            check(WORKED_DRAFT, STARTING, late_premise, "b1", SPECIALIST),
-        ),
-        ("check", "step-with-no-unit"): (
-            readers_request(
-                UPTAKE_DRAFT, STARTING, mapped, **asked | {"reader": "a1", "profile": SPECIALIST}
-            ),
-            check(UPTAKE_DRAFT, STARTING, mapped, "a1", SPECIALIST),
-        ),
-        ("check", "worked-example"): (
-            readers_request(WORKED_DRAFT, STARTING, worked, **asked),
-            check(WORKED_DRAFT, STARTING, worked, "b1", SCEPTIC),
-        ),
-        ("check", "worked-example-for-a-specialist"): (
-            readers_request(WORKED_DRAFT, STARTING, worked, **asked | {"profile": SPECIALIST}),
-            check(WORKED_DRAFT, STARTING, worked, "b1", SPECIALIST),
-        ),
-        ("check", "claim-with-no-role"): (
-            readers_request(WORKED_DRAFT, STARTING, spare, **asked),
-            check(WORKED_DRAFT, STARTING, spare, "b1", SCEPTIC),
-        ),
-        ("check", "claim-with-no-role-for-a-specialist"): (
-            readers_request(WORKED_DRAFT, STARTING, spare, **asked | {"profile": SPECIALIST}),
-            check(WORKED_DRAFT, STARTING, spare, "b1", SPECIALIST),
-        ),
-        ("check", "reading-with-no-thesis"): (
-            readers_request(WORKED_DRAFT, STARTING, no_thesis, **asked),
-            check(WORKED_DRAFT, STARTING, no_thesis, "b1", SCEPTIC),
-        ),
-        ("check", "pointers"): (
-            readers_request(UPTAKE_DRAFT, STARTING, uptake, **by_author),
-            check(UPTAKE_DRAFT, STARTING, uptake, "a1", SCEPTIC),
-        ),
-        ("check", "pointers-with-no-target"): (
-            readers_request(UPTAKE_DRAFT, STARTING, no_target, **by_author),
-            check(UPTAKE_DRAFT, STARTING, no_target, "a1", SCEPTIC),
-        ),
-        ("check", "cataphoric-references"): (
-            readers_request(UPTAKE_DRAFT, STARTING, cataphoric, **by_author),
-            check(UPTAKE_DRAFT, STARTING, cataphoric, "a1", SCEPTIC),
-        ),
         ("report", "coherence"): (
             in_circle | {"format": "markdown", "profile": SCEPTIC},
             report(
@@ -9293,51 +9125,51 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected("bad-request", 'The value at "profile" has no field "name".'),
         ),
         ("check", "terms"): (
-            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked),
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **ASKED),
             first,
         ),
         ("check", "definition-after-the-first-use"): (
-            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **asked),
+            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **ASKED),
             check(STATE_DRAFT, STATE_LEXICON, complete, "b1", SCEPTIC),
         ),
         ("check", "profile-with-a-background-term"): (
-            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **asked | {"profile": knowing}),
+            readers_request(STATE_DRAFT, STATE_LEXICON, complete, **ASKED | {"profile": knowing}),
             check(STATE_DRAFT, STATE_LEXICON, complete, "b1", knowing),
         ),
         ("check", "open-obligations-in-each-paragraph"): (
-            readers_request(STATE_DRAFT, STATE_LEXICON, partial, **asked),
+            readers_request(STATE_DRAFT, STATE_LEXICON, partial, **ASKED),
             check(STATE_DRAFT, STATE_LEXICON, partial, "b1", SCEPTIC),
         ),
         ("check", "open-obligations-in-one-paragraph"): (
-            readers_request(STATE_DRAFT, STATE_LEXICON, first_only, **asked),
+            readers_request(STATE_DRAFT, STATE_LEXICON, first_only, **ASKED),
             check(STATE_DRAFT, STATE_LEXICON, first_only, "b1", SCEPTIC),
         ),
         ("check", "findings-in-a-blocked-paragraph"): (
-            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, open_term, **asked),
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, open_term, **ASKED),
             check(CIRCLE_DRAFT, CIRCLE_LEXICON, open_term, "b1", SCEPTIC),
         ),
         ("check", "two-fresh-readers-and-the-author"): (
-            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **asked),
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **ASKED),
             check(CIRCLE_DRAFT, CIRCLE_LEXICON, three, "b1", SCEPTIC),
         ),
         ("check", "reading-of-the-author"): (
-            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **asked | {"reader": "a1"}),
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, three, **ASKED | {"reader": "a1"}),
             check(CIRCLE_DRAFT, CIRCLE_LEXICON, three, "a1", SCEPTIC),
         ),
         ("check", "findings-with-decisions"): (
-            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **asked, log=decided),
+            readers_request(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, **ASKED, log=decided),
             check(CIRCLE_DRAFT, CIRCLE_LEXICON, readings, "b1", SCEPTIC, log=decided),
         ),
         ("check", "term-of-a-syntax-annotation"): (
-            readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, **asked, syntax=annotations),
+            readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, **ASKED, syntax=annotations),
             check(TERMS_DRAFT, TERMS_LEXICON, terms, "b1", SCEPTIC, annotations=annotations),
         ),
         ("check", "more-findings-than-a-response-lists"): (
-            readers_request(TERM_LIST_DRAFT, TERM_LIST_LEXICON, many, **asked),
+            readers_request(TERM_LIST_DRAFT, TERM_LIST_LEXICON, many, **ASKED),
             check(TERM_LIST_DRAFT, TERM_LIST_LEXICON, many, "b1", SCEPTIC),
         ),
         ("check", "reading-with-no-unit"): (
-            readers_request(WORKED_DRAFT, STARTING, no_unit, **asked),
+            readers_request(WORKED_DRAFT, STARTING, no_unit, **ASKED),
             check(WORKED_DRAFT, STARTING, no_unit, "b1", SCEPTIC),
         ),
         ("check", "unknown-reader"): refused(
@@ -9379,6 +9211,267 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("check", "profile-that-is-a-name"): refused(
             "bad-request", 'The field "profile" must be an object.', profile="sceptic"
+        ),
+    }
+
+
+def pointer_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of the references and of the pointers."""
+    # The reading of the draft with a trigger of each kind by its author: the reader found no
+    # delivery for the second promise and no answer to the question.
+    uptake: Json = {"a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)["reading"]}
+    by_author = ASKED | {"reader": "a1"}
+    # The same reading with nothing for the back reference, and with a chain whose one mention
+    # is the word that refers to it. The promise and the question have their units.
+    no_target: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {
+                "chains": [
+                    UPTAKE_READING["chains"][0],
+                    UPTAKE_READING["chains"][1] | {"mentions": [place_at(13, 14, "p02")]},
+                ],
+                "answers": UPTAKE_READING["answers"]
+                | {
+                    "O:p02:PROM:11": {"gloss": "the same argument", "delivered": "c3"},
+                    "O:p02:BACK:17": {"target": None},
+                    "O:p02:QUEST:21": {"type": "open", "answer": "c2"},
+                },
+            },
+        )["reading"]
+    }
+    # The same reading with two cataphoric references: the first one has a mention after its
+    # word, and the second one has none.
+    cataphoric: Json = {
+        "a1": reading_put(
+            UPTAKE_DRAFT,
+            STARTING,
+            UPTAKE_READING
+            | {
+                "answers": UPTAKE_READING["answers"]
+                | {
+                    "O:p02:REF:3": {"type": "chain", "chain": "k1", "cataphoric": True},
+                    "O:p02:REF:13": {"type": "chain", "chain": "v1", "cataphoric": True},
+                }
+            },
+        )["reading"]
+    }
+    return {
+        ("check", "pointers"): (
+            readers_request(UPTAKE_DRAFT, STARTING, uptake, **by_author),
+            check(UPTAKE_DRAFT, STARTING, uptake, "a1", SCEPTIC),
+        ),
+        ("check", "pointers-with-no-target"): (
+            readers_request(UPTAKE_DRAFT, STARTING, no_target, **by_author),
+            check(UPTAKE_DRAFT, STARTING, no_target, "a1", SCEPTIC),
+        ),
+        ("check", "cataphoric-references"): (
+            readers_request(UPTAKE_DRAFT, STARTING, cataphoric, **by_author),
+            check(UPTAKE_DRAFT, STARTING, cataphoric, "a1", SCEPTIC),
+        ),
+    }
+
+
+def claim_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of the claims."""
+    # The reading of the worked example with its map (the specification, appendix C). A second
+    # reading has a claim with no role in the map, and a third one names no thesis.
+    worked: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+        )["reading"]
+    }
+    spare_units = [WORKED_MAP_UNITS[0] | {"props": ["P1", "X1"]}, *WORKED_MAP_UNITS[1:]]
+    spare_props = WORKED_MAP["props"] | {"X1": {"gloss": "Each cause is an event."}}
+    spare: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": spare_units, "map": WORKED_MAP | {"props": spare_props}},
+        )["reading"]
+    }
+    no_thesis_map = {key: value for key, value in WORKED_MAP.items() if key != "thesis"}
+    no_thesis: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "units": WORKED_MAP_UNITS,
+                "map": no_thesis_map,
+                "gist": {"thesis": None, "supports": [], "unargued": []},
+            },
+        )["reading"]
+    }
+    return {
+        ("check", "worked-example"): (
+            readers_request(WORKED_DRAFT, STARTING, worked, **ASKED),
+            check(WORKED_DRAFT, STARTING, worked, "b1", SCEPTIC),
+        ),
+        ("check", "worked-example-for-a-specialist"): (
+            readers_request(WORKED_DRAFT, STARTING, worked, **ASKED | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, worked, "b1", SPECIALIST),
+        ),
+        ("check", "claim-with-no-role"): (
+            readers_request(WORKED_DRAFT, STARTING, spare, **ASKED),
+            check(WORKED_DRAFT, STARTING, spare, "b1", SCEPTIC),
+        ),
+        ("check", "claim-with-no-role-for-a-specialist"): (
+            readers_request(WORKED_DRAFT, STARTING, spare, **ASKED | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, spare, "b1", SPECIALIST),
+        ),
+        ("check", "reading-with-no-thesis"): (
+            readers_request(WORKED_DRAFT, STARTING, no_thesis, **ASKED),
+            check(WORKED_DRAFT, STARTING, no_thesis, "b1", SCEPTIC),
+        ),
+    }
+
+
+def inference_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of the inferences."""
+    # Readings of the worked example for the checks of the inferences: a step that the text
+    # does not signal, a connective with no premise, and a premise after its conclusion.
+    unsignalled_map = WORKED_MAP | {
+        "props": WORKED_MAP["props"] | WORKED_MAP_MORE["props"],
+        "steps": [*WORKED_MAP["steps"], *WORKED_MAP_MORE["steps"]],
+        "attacks": WORKED_MAP_MORE["attacks"],
+    }
+    unsignalled: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": unsignalled_map},
+        )["reading"]
+    }
+    no_premise: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING
+            | {
+                "units": WORKED_MAP_UNITS,
+                "map": WORKED_MAP,
+                "answers": WORKED_ANSWERS
+                | {
+                    "O:p01:CONN:6": {
+                        "type": "inference",
+                        "from": [],
+                        "to": "u2",
+                        "mode": "deductive",
+                    }
+                },
+            },
+        )["reading"]
+    }
+    late_steps = [
+        step | {"prems": ["P1", "P2"]} if step["id"] == "s1" else step
+        for step in WORKED_MAP["steps"]
+    ]
+    late_premise: Json = {
+        "b1": reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP | {"steps": late_steps}},
+        )["reading"]
+    }
+    # The reading of the draft with a trigger of each kind with a map: its units express no
+    # proposition, so the step with no marker has no unit.
+    mapped: Json = {
+        "a1": reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING | {"map": UPTAKE_MAP})["reading"]
+    }
+    return {
+        ("check", "step-with-no-marker"): (
+            readers_request(WORKED_DRAFT, STARTING, unsignalled, **ASKED | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, unsignalled, "b1", SPECIALIST),
+        ),
+        ("check", "connective-with-no-premise"): (
+            readers_request(WORKED_DRAFT, STARTING, no_premise, **ASKED | {"profile": SPECIALIST}),
+            check(WORKED_DRAFT, STARTING, no_premise, "b1", SPECIALIST),
+        ),
+        ("check", "premise-after-its-conclusion"): (
+            readers_request(
+                WORKED_DRAFT, STARTING, late_premise, **ASKED | {"profile": SPECIALIST}
+            ),
+            check(WORKED_DRAFT, STARTING, late_premise, "b1", SPECIALIST),
+        ),
+        ("check", "step-with-no-unit"): (
+            readers_request(
+                UPTAKE_DRAFT, STARTING, mapped, **ASKED | {"reader": "a1", "profile": SPECIALIST}
+            ),
+            check(UPTAKE_DRAFT, STARTING, mapped, "a1", SPECIALIST),
+        ),
+    }
+
+
+def supposition_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks of the suppositions."""
+    # Readings of the draft for the state of a reader for the checks of the suppositions: no
+    # step outside the supposition uses it; the author asserts outside it what the text has
+    # inside it; and the text of the first paragraph ends in the supposition.
+    state_map: Json = STATE_COMPLETE["map"]
+    unused_steps = [
+        step | {"prems": ["R"]} if step["id"] == "s2" else step for step in state_map["steps"]
+    ]
+    unused: Json = {
+        "b1": reading_put(
+            STATE_DRAFT,
+            STATE_LEXICON,
+            STATE_COMPLETE | {"map": state_map | {"steps": unused_steps}},
+        )["reading"]
+    }
+    leaking_units = [
+        unit | {"props": ["B", "F"]} if unit["id"] == "u10" else unit
+        for unit in STATE_COMPLETE["units"]
+    ]
+    leaking: Json = {
+        "b1": reading_put(STATE_DRAFT, STATE_LEXICON, STATE_COMPLETE | {"units": leaking_units})[
+            "reading"
+        ]
+    }
+    first_units = [
+        unit | {"ctx": "s3"} if unit["id"] == "u5" else unit
+        for unit in STATE_COMPLETE["units"]
+        if unit["para"] == "p01"
+    ]
+    first_answers = {
+        key: answer for key, answer in STATE_COMPLETE["answers"].items() if ":p01:" in key
+    } | {"O:p01:TERM:1": {"type": "background"}}
+    first_steps = [
+        step | {"ctx": "s3"} for step in state_map["steps"] if step["id"] in {"s1", "s2"}
+    ]
+    unended: Json = {
+        "b1": reading_put(
+            STATE_DRAFT,
+            STATE_LEXICON,
+            {
+                "reader": B1,
+                "chains": [
+                    chain
+                    | {"mentions": [item for item in chain["mentions"] if item["para"] == "p01"]}
+                    for chain in STATE_COMPLETE["chains"]
+                    if chain["id"] == "m1"
+                ],
+                "units": first_units,
+                "answers": first_answers,
+                "map": {"props": state_map["props"], "steps": first_steps, "thesis": "C"},
+            },
+        )["reading"]
+    }
+    in_state = ASKED | {"profile": SPECIALIST}
+    return {
+        ("check", "supposition-with-no-conclusion"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, unused, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, unused, "b1", SPECIALIST),
+        ),
+        ("check", "proposition-outside-its-supposition"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, leaking, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, leaking, "b1", SPECIALIST),
+        ),
+        ("check", "text-that-ends-in-a-supposition"): (
+            readers_request(STATE_DRAFT, STATE_LEXICON, unended, **in_state),
+            check(STATE_DRAFT, STATE_LEXICON, unended, "b1", SPECIALIST),
         ),
     }
 
@@ -12150,6 +12243,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **state_cases(),
         **check_cases(),
+        **pointer_cases(),
+        **claim_cases(),
+        **inference_cases(),
+        **supposition_cases(),
     } | map_cases(whole)
 
 

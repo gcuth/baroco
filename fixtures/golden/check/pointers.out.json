@@ -19,7 +19,9 @@
     "READ-ORPHAN",
     "READ-INFER-UNMARKED",
     "READ-MARK-NOINFER",
-    "READ-PREM-LATE"
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK"
   ],
   "scope": [
     "p01",
@@ -143,5 +145,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE.\nFound: 2 findings.\nF-0001 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0002 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent."
+  "text": "Checks of tier T3 on the reading of a1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 2 findings.\nF-0001 READ-PROM-UNPAID warn p02 [11, 12) \"below\": No unit delivers what the text promises here: the same argument. Readers: a1. Flags: not-independent.\nF-0002 READ-QUEST-OPEN warn p02 [21, 25) \"Is that so?\": The text asks a question here, and no unit answers it. Readers: a1. Flags: not-independent."
 }

@@ -1,0 +1,140 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "findings": [
+    {
+      "key": "64b491ba68bcdc18",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" and does not define it, and the term is not in the background of the profile specialist.",
+      "evidence": {
+        "term": "machine"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "3a0c4f0b4be8c6d0",
+      "check": "READ-SUPP-OPEN",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        20
+      ],
+      "quote": "Suppose that the mind is a machine",
+      "message": "The text supposes this, and the supposition is open at the end of the text.",
+      "evidence": {
+        "unit": "s3"
+      },
+      "repairs": [
+        "State what follows from the supposition: the conditional that it supports, or the denial of the supposition.",
+        "If the argument does not need the supposition, remove it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "64b491ba68bcdc18",
+      "check": "READ-TERM-UNDEF",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "quote": "machine",
+      "message": "The text uses the term \"machine\" and does not define it, and the term is not in the background of the profile specialist.",
+      "evidence": {
+        "term": "machine"
+      },
+      "repairs": [
+        "Define the term before its first use.",
+        "If the readers of the text know the term, add it to the background of the profile."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "3a0c4f0b4be8c6d0",
+      "check": "READ-SUPP-OPEN",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        20
+      ],
+      "quote": "Suppose that the mind is a machine",
+      "message": "The text supposes this, and the supposition is open at the end of the text.",
+      "evidence": {
+        "unit": "s3"
+      },
+      "repairs": [
+        "State what follows from the supposition: the conditional that it supports, or the denial of the supposition.",
+        "If the argument does not need the supposition, remove it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for 1 of 2 paragraphs: p01.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 2 findings.\nF-0001 READ-TERM-UNDEF error p01 [1, 2) \"machine\": The text uses the term \"machine\" and does not define it, and the term is not in the background of the profile specialist. Readers: b1.\nF-0002 READ-SUPP-OPEN warn p01 [13, 20) \"Suppose that the mind is a machine\": The text supposes this, and the supposition is open at the end of the text. Readers: b1."
+}

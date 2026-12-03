@@ -19,7 +19,9 @@
     "READ-ORPHAN",
     "READ-INFER-UNMARKED",
     "READ-MARK-NOINFER",
-    "READ-PREM-LATE"
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK"
   ],
   "scope": [
     "p01"
@@ -80,5 +82,5 @@
       "id": "F-0001"
     }
   ],
-  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE.\nFound: 1 finding.\nF-0001 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1."
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK.\nFound: 1 finding.\nF-0001 READ-INFER-UNMARKED note p01 [0, 5) \"Every event has a cause\": The text does not signal the step s3 from D1 \"An event is a change.\" to P1 \"Each event has some cause.\": the step has no marker. Readers: b1."
 }

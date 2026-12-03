@@ -71,19 +71,28 @@ def expressing(subject: Json, prop: str) -> list[Json]:
     return [unit for unit in subject["units"] if prop in props_of(unit)]
 
 
-def path_at(subject: Json, unit: Json) -> list[str]:
-    """Return the suppositions that are open after a unit, the innermost first.
+def path_of(subject: Json, context: str) -> list[str]:
+    """Return the suppositions of a context, the innermost first.
 
-    They are the unit itself if it supposes, the supposition of its context,
-    the supposition of the context of that unit, and so on.
+    They are the supposition that opened the context, the supposition of the
+    context of that unit, and so on.
     """
     units = {item["id"]: item for item in subject["units"]}
-    found = [unit["id"]] if unit["force"] == "suppose" else []
-    context = unit["ctx"]
+    found: list[str] = []
     while context != "root" and context not in found:
         found.append(context)
         context = units[context]["ctx"] if context in units else "root"
     return found
+
+
+def path_at(subject: Json, unit: Json) -> list[str]:
+    """Return the suppositions that are open after a unit, the innermost first.
+
+    They are the unit itself if it supposes, and the suppositions of its
+    context.
+    """
+    own = [unit["id"]] if unit["force"] == "suppose" else []
+    return [*own, *path_of(subject, unit["ctx"])]
 
 
 def is_supposed(unit: Json) -> bool:
@@ -481,6 +490,17 @@ REPAIRS: dict[str, tuple[str, ...]] = {
     "READ-PREM-LATE": (
         "State the premise before the conclusion.",
         "Say at the conclusion that a reason comes later.",
+    ),
+    "READ-SUPP-OPEN": (
+        (
+            "State what follows from the supposition: the conditional that it supports, or the "
+            "denial of the supposition."
+        ),
+        "If the argument does not need the supposition, remove it.",
+    ),
+    "READ-SUPP-LEAK": (
+        "State the conditional that the supposition supports.",
+        "Mark where the supposition ends.",
     ),
 }
 """The repairs of each check of tier T3 (the specification, section 10.2)."""
@@ -1000,6 +1020,97 @@ def inference_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def inside_of(walk: Walk, supposition: Json) -> list[str]:
+    """Return the propositions that the text has inside a supposition.
+
+    They are the propositions of the unit of the supposition and of the units
+    in its context, and the conclusions of the steps in its context.
+    """
+    name = supposition["id"]
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+    props = [
+        prop
+        for unit, _ in walk.steps
+        if name in path_at(walk.subject, unit)
+        for prop in props_of(unit)
+    ]
+    props += [step["concl"] for step in steps if name in path_of(walk.subject, step["ctx"])]
+    unique: list[str] = reading.unique(props)
+    return unique
+
+
+def leak_faults(walk: Walk, supposition: Json) -> list[reading.Fault]:
+    """Return the findings of the propositions that leave a supposition.
+
+    The author asserts such a proposition outside the supposition and after
+    it, and the text has the proposition only inside the supposition: no step
+    with a premise concludes it outside, and it has no example.
+    """
+    name = supposition["id"]
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+    outside = [
+        unit
+        for unit, _ in walk.steps
+        if unit["force"] == "assert"
+        and unit["holder"] == "author"
+        and name not in path_at(walk.subject, unit)
+        and text_order(walk.text, unit) > text_order(walk.text, supposition)
+    ]
+    found: list[reading.Fault] = []
+    for prop in inside_of(walk, supposition):
+        argued = any(
+            step["concl"] == prop
+            and step["prems"]
+            and name not in path_of(walk.subject, step["ctx"])
+            for step in steps
+        )
+        said = [unit for unit in outside if prop in props_of(unit)]
+        if argued or has_example(walk.subject, prop) or not said:
+            continue
+        message = (
+            f"The author asserts {prop_text(walk.subject, prop)} here, outside the supposition "
+            f"of the unit {name}, and the text has it only inside that supposition: "
+            f"{walk.place_text(reading.place_of(supposition))}."
+        )
+        place = reading.place_of(said[0])
+        evidence = {"unit": name, "prop": prop}
+        found.append(fault("READ-SUPP-LEAK", "error", place, message, evidence))
+    return found
+
+
+def supposition_faults(walk: Walk) -> list[reading.Fault]:
+    """Return the findings of the suppositions.
+
+    A supposition is open if it is open at the end of the text, or if the
+    text has propositions inside it and no step outside it has one of them as
+    a premise. A proposition that the author asserts outside its supposition
+    is a second fault.
+    """
+    steps: list[Json] = reading.map_of(walk.subject)["steps"]
+    last = walk.steps[-1][1] if walk.steps else empty()
+    suppositions = [unit for unit, _ in walk.steps if unit["force"] == "suppose"]
+    found: list[reading.Fault] = []
+    for supposition in suppositions:
+        name = supposition["id"]
+        inside = inside_of(walk, supposition)
+        used = any(
+            name not in path_of(walk.subject, step["ctx"]) and set(step["prems"]) & set(inside)
+            for step in steps
+        )
+        if name in last["path"]:
+            reason = "the supposition is open at the end of the text"
+        elif inside and not used:
+            reason = "no step outside the supposition draws a conclusion from it"
+        else:
+            continue
+        place = reading.place_of(supposition)
+        message = f"The text supposes this, and {reason}."
+        found.append(fault("READ-SUPP-OPEN", "warn", place, message, {"unit": name}))
+    for supposition in suppositions:
+        found += leak_faults(walk, supposition)
+    return found
+
+
 def walk_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of each check of tier T3."""
     return [
@@ -1010,6 +1121,7 @@ def walk_faults(walk: Walk) -> list[reading.Fault]:
         *open_faults(walk),
         *claim_faults(walk),
         *inference_faults(walk),
+        *supposition_faults(walk),
     ]
 
 

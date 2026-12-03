@@ -722,8 +722,10 @@ def finding_tools(context: Context) -> list[Tool]:
         profile that does not accept the word of the author; a claim with no
         role in the argument map; and a reading that names no thesis. It has
         the checks of the inferences: a step that no connective signals, a
-        connective with no premise, and a premise after its conclusion. An
-        obligation with no answer
+        connective with no premise, and a premise after its conclusion. It
+        has the checks of the suppositions: a supposition from which the text
+        draws no conclusion, and a proposition that the author asserts
+        outside its supposition. An obligation with no answer
         blocks the tier for its paragraph: the result names each such
         paragraph and has no finding at its words. Give the answers with
         `reading_put` first. Read the words of each finding, and then record

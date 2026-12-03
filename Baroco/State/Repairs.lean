@@ -47,7 +47,14 @@ def repairs : List (String × List String) :=
      "If the word signals no inference here, use another word."]),
    ("READ-PREM-LATE",
     ["State the premise before the conclusion.",
-     "Say at the conclusion that a reason comes later."])]
+     "Say at the conclusion that a reason comes later."]),
+   ("READ-SUPP-OPEN",
+    ["State what follows from the supposition: the conditional that it supports, or the " ++
+       "denial of the supposition.",
+     "If the argument does not need the supposition, remove it."]),
+   ("READ-SUPP-LEAK",
+    ["State the conditional that the supposition supports.",
+     "Mark where the supposition ends."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

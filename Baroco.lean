@@ -65,6 +65,7 @@ import Baroco.State.RState
 import Baroco.State.Render
 import Baroco.State.Repairs
 import Baroco.State.Step
+import Baroco.State.Suppositions
 import Baroco.State.Terms
 import Baroco.State.Walk
 import Baroco.Style.Citation
