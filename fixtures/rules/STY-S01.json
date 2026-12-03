@@ -1,0 +1,249 @@
+{
+  "rule": "STY-S01",
+  "cases": [
+    {
+      "name": "a denial of a claim that nobody made",
+      "text": "The tool is not a toy, but a product.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:NEGC:3": {
+            "claim": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            8
+          ],
+          "quote": "not a toy, but",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a denial of a claim of the critics",
+      "text": "Critics say that the tool is a toy. It is not a toy, but a product.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              9
+            ],
+            "force": "report",
+            "holder": "critics",
+            "ctx": "root",
+            "endorse": "no"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              9,
+              19
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:NEGC:11": {
+            "claim": "u1"
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            11,
+            16
+          ],
+          "quote": "not a toy, but",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a correction in the next sentence",
+      "text": "The plan is not a risk. Rather, it is a chance.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:NEGC:3": {
+            "claim": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            8
+          ],
+          "quote": "not a risk. Rather",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a correction after a semicolon",
+      "text": "The model does not think; it predicts the next word.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:NEGC:3": {
+            "claim": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            6
+          ],
+          "quote": "not think;",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a denial and no reading",
+      "text": "The tool is not a toy, but a product.",
+      "hits": []
+    },
+    {
+      "name": "a denial with no answer",
+      "text": "The tool is not a toy, but a product.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "words that correct no denial",
+      "text": "The tool is not only fast but also safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:NEGC:3": {
+            "na": "other-sense"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a negation with no correction",
+      "text": "The tool is not fast. It is a product.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    }
+  ]
+}

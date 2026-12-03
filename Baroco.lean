@@ -89,6 +89,7 @@ import Baroco.Style.Pack.Format
 import Baroco.Style.Pack.Scholarly
 import Baroco.Style.Pack.Tropes
 import Baroco.Style.Pattern
+import Baroco.Style.Reading
 import Baroco.Style.Rule
 import Baroco.Style.Sentences
 import Baroco.Style.Structural

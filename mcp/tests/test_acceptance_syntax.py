@@ -113,9 +113,9 @@ async def test_a_session_uses_the_syntax_layer(tmp_path: Path) -> None:
         "SYN-COVER",
     }
     # Without the annotations, the rules that need the syntax layer do not run.
-    before = {rule["id"]: rule["status"] for rule in opened.structured_content["rules"]}
+    before = {rule["id"]: rule.get("needs") for rule in opened.structured_content["rules"]}
     after = {rule["id"]: rule["status"] for rule in checked.structured_content["rules"]}
-    needing = {rule for rule, state in before.items() if state == "not-run"}
+    needing = {rule for rule, layer in before.items() if layer == "syntax"}
     assert {"STY-S07", "STY-S10", "STY-S18", "STY-T07"} <= needing
     assert all(after[rule] == "run" for rule in needing)
     assert checked.structured_content["in_force"] == [
@@ -206,5 +206,5 @@ async def test_a_style_check_with_a_full_syntax_layer_ends_in_time(tmp_path: Pat
     content = checked.structured_content
     assert sum(para["words"] for para in opened.structured_content["paras"]) >= WORDS
     assert [item["para"] for item in content["in_force"]] == paras
-    assert all(rule["status"] != "not-run" for rule in content["rules"])
+    assert all(rule.get("needs") != "syntax" for rule in content["rules"])
     assert elapsed < SECONDS, f"style_check took {elapsed:.2f} seconds with a full syntax layer"

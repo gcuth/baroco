@@ -142,11 +142,63 @@ def bare : String := "class obvious, and nothing in the text supports the claim"
 -- A class with no member in the text has no hit.
 #guard hits (unsupported "stance") (doc.readBy (read "b1" [(clearly, noSupport)])) = []
 
+/-! ## STY-S01: a denial with a correction -/
+
+/-- A lexicon with a negation and two correction forms of the kind `NEGC`. -/
+def denying : Lexicon :=
+  { classes := []
+    triggers := [{ kind := .negc, forms := ["not"] },
+                 { kind := .negc, forms := ["but"], correction := true },
+                 { kind := .negc, forms := ["rather"], correction := true }] }
+
+/-- A document with three denials before a correction form: one in the first paragraph, at
+the words 2 to 6, and two in the second paragraph, at the words 3 to 7 and 16 to 19. The
+last one is `not only ... but also`: the words correct no denial. -/
+def denial : Doc :=
+  Doc.of (segment ("It is not a bug, but a feature. Critics say that the plan is a risk.\n\n" ++
+    "The plan is not a risk. Rather, it is a chance. It is not only fast but also " ++
+    "safe.").toList) denying
+
+/-- The key of the obligation of a denial. -/
+def denied (para word : Nat) : Key := ⟨⟨para⟩, .negc, word⟩
+
+/-- A reading of the document of the denials, with some answers. -/
+def denier (answers : List (Key × Answer)) (id : String := "b1") : Reading :=
+  { reader := { id, role := .blind, independence := .fresh, saw := [.text, .words] }
+    units := [unit "u1" 0 10, unit "u2" 10 19], answers }
+
+-- The places of the rule are the obligations of the kind `NEGC`.
+#guard ((gen denial).obligations.filter (·.kind == .negc)).map
+    (fun found => (found.para.toString, found.span.start, found.span.stop)) =
+  [("p01", 2, 7), ("p02", 3, 8), ("p02", 16, 20)]
+-- A document with no reading has no hit: the rule needs the answer of a reader.
+#guard denials denial = []
+#guard denials (denial.readBy (denier [])) = []
+-- No unit of the text puts the denied claim forward: a ban. A unit puts it forward: a hit
+-- with the reaction of the rule.
+#guard hits denials (denial.readBy (denier [(denied 1 2, .given (.denial none)),
+    (denied 2 3, .given (.denial (some "u2")))])) =
+  [("p01", 2, 7, some .ban, "nobody puts the denied claim forward"),
+   ("p02", 3, 8, none, "a unit of the text puts the denied claim forward")]
+-- The reader says that the words correct no denial, or that they are quoted: no hit.
+#guard denials (denial.readBy (denier [(denied 2 16, .na .otherSense),
+    (denied 1 2, .na .quoted)])) = []
+-- An answer at a word that starts no obligation of the kind is no hit.
+#guard denials (denial.readBy (denier [(denied 1 3, .given (.denial none))])) = []
+-- An alternative of an answer does not change the hit.
+#guard hits denials (denial.readBy (denier [(denied 1 2, .given (.denial (some "u2"))
+    [{ body := .denial none, status := .live }])])) =
+  [("p01", 2, 7, none, "a unit of the text puts the denied claim forward")]
+
 /-! ## The rules of the build that read a reading -/
 
-#guard (Style.rules.filter (·.readsReading)).map (·.id) = ["STY-S03", "STY-T05"]
--- Each of them names the layer as a layer that refines it.
-#guard (Style.rules.filter (·.readsReading)).all (·.refines.contains .reading)
+#guard (Style.rules.filter (·.readsReading)).map (·.id) = ["STY-S01", "STY-S03", "STY-T05"]
+-- A reading refines a rule, or the rule needs one: such a rule does not run in a version
+-- with no reading.
+#guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
+  ["STY-S01"]
+#guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
+  ["STY-S03", "STY-T05"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
 #guard !Pack.styW02.readsReading && !Pack.styW02.reads .reading
 
@@ -328,6 +380,23 @@ def finding : Finding :=
 #guard !finding.isSame { finding with readers := ["b2"] }
 #guard !finding.isSame { finding with evidence := [] }
 
+/-! ## The findings of a rule that needs a reading -/
+
+-- A finding of the rule rests on the reading: it names the reader. Two readers have a
+-- finding each, and two fresh readers with one finding corroborate each other.
+#guard (findings [Pack.styS01] denial).map shown = []
+#guard (findings [Pack.styS01] denial [denier [(denied 1 2, .given (.denial none))]]).map shown =
+  [("STY-S01 p01 2", Report.Severity.error, ["b1"], [])]
+#guard (findings [Pack.styS01] denial
+    [denier [(denied 1 2, .given (.denial none))],
+     denier [(denied 1 2, .given (.denial none)), (denied 2 3, .given (.denial (some "u2")))]
+       "b2"]).map shown =
+  [("STY-S01 p01 2", Report.Severity.error, ["b1"], ["corroborated"]),
+   ("STY-S01 p01 2", Report.Severity.error, ["b2"], ["corroborated"]),
+   ("STY-S01 p02 3", Report.Severity.warn, ["b2"], [])]
+#guard ((findings [Pack.styS01] denial [denier [(denied 1 2, .given (.denial none))]]).map
+    (·.message)) = ["Denial then correction (nobody puts the denied claim forward)."]
+
 /-! ## The kernel evaluates the rules -/
 
 example : hits answered (doc.readBy (read "b1" [(question, rhetorical)])) =
@@ -338,6 +407,9 @@ example : hits (unsupported "obvious") (doc.readBy (read "b1" [(clearly, noSuppo
   decide +kernel
 example : (Pack.styS03.foundWith doc [read "b1" strict, read "b2" strict]).map
     (·.para.toString) = ["p01", "p02"] := by
+  decide +kernel
+example : hits denials (denial.readBy (denier [(denied 1 2, .given (.denial none))])) =
+    [("p01", 2, 7, some .ban, "nobody puts the denied claim forward")] := by
   decide +kernel
 example : (found [read "b1" strict, read "b2" strict]).map (·.2.2) =
     [(["b1"], ["corroborated"]), (["b2"], ["corroborated"]), (["b1"], ["corroborated"]),

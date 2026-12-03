@@ -401,6 +401,13 @@
         "needs": "syntax"
       },
       {
+        "id": "STY-S01",
+        "pack": "tropes",
+        "title": "Denial then correction",
+        "severity": "warn",
+        "status": "run"
+      },
+      {
         "id": "STY-S02",
         "pack": "tropes",
         "title": "Countdown of denials",

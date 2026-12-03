@@ -15,6 +15,13 @@ space between each two of them. A row can have its features as a sixth item,
 and the column MISC with its alternatives as a seventh item. The rule then
 runs with these annotations, by the reader `s1`. A hit of such a case names
 the flags of its finding, if the finding has a flag.
+
+A case can hold a reading in the field `reading`: the sections of a reading
+of the text, such as `units` and `answers`. The rule then runs with this
+reading, by the blind reader `b1`: `reading_put` must accept it. A hit of
+such a case names the severity of its finding, because a reading can change
+the reaction of a rule. The texts of such a case have the triggers of the
+repository, which raise the obligations that a reading answers.
 """
 
 import json
@@ -39,6 +46,8 @@ CASES = [
 MINIMUM = 3
 PLACE = ("para", "span", "quote")
 """The fields of a finding that a hit of a case holds."""
+READER = {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]}
+"""The reader of the reading of a case."""
 
 
 def lexicon_of(fixture: dict[str, Any]) -> dict[str, Any]:
@@ -47,13 +56,14 @@ def lexicon_of(fixture: dict[str, Any]) -> dict[str, Any]:
     The house lexicon of the request holds the settings and the registers of the file.
     """
     base = json.loads((LEXICON / "base.json").read_text(encoding="utf-8"))
+    triggers = json.loads((LEXICON / "triggers.json").read_text(encoding="utf-8"))
     house: dict[str, Any] = {
         "schema": SCHEMA,
         "cls": {},
         "rules": fixture.get("settings", {}),
         "register": fixture.get("register", {}),
     }
-    return {"base": base, "house": house}
+    return {"base": base, "triggers": triggers, "house": house}
 
 
 async def opened(text: str, lexicon: dict[str, Any]) -> dict[str, Any]:
@@ -77,24 +87,32 @@ def conllu_of(sentences: list[list[str]]) -> str:
 async def checked(case: dict[str, Any], lexicon: dict[str, Any]) -> dict[str, Any]:
     """Return the response for the text of a case: of `doc_open`, or of `style_check`.
 
-    A case with a syntax annotation goes to `style_check` with the annotation.
-    Each annotation of a case must be in force: a case with an annotation that
-    has an error would run with no annotation.
+    A case with a syntax annotation or with a reading goes to `style_check`
+    with them. Each annotation of a case must be in force: a case with an
+    annotation that has an error would run with no annotation. The reading of
+    a case must be accepted.
     """
     response = await opened(case["text"], lexicon)
-    if "syntax" not in case:
+    if "syntax" not in case and "reading" not in case:
         return response
-    request = {
+    request: dict[str, Any] = {
         "source": case["text"],
         "blocks": response["records"]["blocks"],
         "lexicon": lexicon,
-        "syntax": {"s1": {para: conllu_of(rows) for para, rows in case["syntax"].items()}},
     }
+    if "syntax" in case:
+        annotations = {para: conllu_of(rows) for para, rows in case["syntax"].items()}
+        request["syntax"] = {"s1": annotations}
+    if "reading" in case:
+        sent = request | {"reader": READER} | case["reading"]
+        put = await procs.call(BINARY, "reading_put", sent, timeout=30)
+        assert put["accepted"], put["text"]
+        request["readings"] = {"b1": put["reading"]}
     checked_response = await procs.call(BINARY, "style_check", request, timeout=30)
     in_force = checked_response["in_force"]
     assert isinstance(in_force, list)
     paras = {str(item["para"]) for item in in_force if isinstance(item, dict)}
-    assert paras == set(case["syntax"]), "each annotation of a case is correct"
+    assert paras == set(case.get("syntax", {})), "each annotation of a case is correct"
     return checked_response
 
 
@@ -120,8 +138,9 @@ async def test_rule_gives_the_expected_hits(rule: str, case: dict[str, Any]) -> 
     """The findings of the rule on the text of a case are the hits of the case."""
     response = await checked(case, lexicon_of(FIXTURES[rule]))
     assert response["findings_total"] == len(response["findings"]), "a case has few findings"
+    names = (*PLACE, "flags", *(["severity"] if "reading" in case else []))
     hits = [
-        {name: finding[name] for name in (*PLACE, "flags") if finding.get(name)}
+        {name: finding[name] for name in names if finding.get(name)}
         for finding in response["findings"]
         if finding["check"] == rule
     ]

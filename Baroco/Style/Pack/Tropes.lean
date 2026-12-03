@@ -1,6 +1,7 @@
 import Baroco.Style.Duplicate
 import Baroco.Style.Lexical
 import Baroco.Style.Pattern
+import Baroco.Style.Reading
 import Baroco.Style.Sentences
 import Baroco.Style.Structural
 
@@ -83,6 +84,15 @@ def styW09 : Rule :=
 /-- A rule that gives a warning for what a detector finds. -/
 private def warned (id title repair : String) (detect : Doc → List Hit) : Rule :=
   { banned id title repair detect with severity := .warn }
+
+/-- `STY-S01`: denial then correction. The rule needs a reading: the answer of a reader to
+an obligation of the kind `NEGC` says whether a unit of the text puts the denied claim
+forward. The hit is a ban if no unit does. -/
+def styS01 : Rule :=
+  { warned "STY-S01" "Denial then correction"
+      "State the claim of the correction without the denial, or name who holds the denied claim."
+      denials
+    with needs := [.words, .reading] }
 
 /-- `STY-S02`: countdown of denials. -/
 def styS02 : Rule :=
@@ -216,9 +226,9 @@ def styC07 : Rule :=
 /-- The pack `tropes`. -/
 def tropes : Pack :=
   { name := "tropes"
-    rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS02,
-              styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03, styT01,
-              styT02, styT03, styT04, styT05, styT06, styT07, styT09, styT10, styC01, styC02,
-              styC07] }
+    rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS01,
+              styS02, styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03,
+              styT01, styT02, styT03, styT04, styT05, styT06, styT07, styT09, styT10, styC01,
+              styC02, styC07] }
 
 end Baroco.Style.Pack

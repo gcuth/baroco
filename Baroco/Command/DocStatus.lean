@@ -40,8 +40,9 @@ The findings are counted by tier. Tier T0 has the findings that need no
 annotation. Tier T1 has the findings of the validation of the annotations,
 and those of the rules that need the syntax layer; the response has this tier
 if the version has a current annotation. Tier T2 has the findings of the
-readings; the response has this tier if the version has a reading. A finding
-of a style rule that a reading refines is in the tier of its rule. Tier T3
+readings, and those of the style rules that need a reading; the response has
+this tier if the version has a reading. A finding of a style rule that a
+reading refines is in the tier of its rule. Tier T3
 has the findings of the checks of the coherence of the text for a profile;
 the response has this tier if the request has a profile and the version has
 a reading.
@@ -132,14 +133,16 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        else .absent))
 
 /-- The tier of a finding. Tier T3 has the findings of the checks of the coherence of a
-text. Tier T2 has the other findings of the readings, and those of their comparisons. Tier
-T1 has the findings of the validation of an annotation and the findings of the rules that
-need the syntax layer. Each other finding of this build is of tier T0. -/
+text. Tier T2 has the other findings of the readings, those of their comparisons, and those
+of the style rules that need a reading. Tier T1 has the findings of the validation of an
+annotation and the findings of the other rules that need the syntax layer. Each other
+finding of this build is of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
-  let needsSyntax := (Style.rules.find? (·.id == finding.check)).any (·.needs.contains .syntax)
+  let needs (layer : Style.Needs) : Bool :=
+    (Style.rules.find? (·.id == finding.check)).any (·.needs.contains layer)
   if State.checks.contains finding.check then "T3"
-  else if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) then "T2"
-  else if finding.check.startsWith "SYN-" || needsSyntax then "T1"
+  else if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) || needs .reading then "T2"
+  else if finding.check.startsWith "SYN-" || needs .syntax then "T1"
   else "T0"
 
 /-- The state of the layer of the readings: for each reading, in the order of the names of

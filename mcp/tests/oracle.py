@@ -739,7 +739,10 @@ def settings_of(lexicon: Json) -> Json:
 
 
 def configured(
-    lexicon: Json, packs: tuple[str, ...] = PACKS, records: Sequence[Json] = ()
+    lexicon: Json,
+    packs: tuple[str, ...] = PACKS,
+    records: Sequence[Json] = (),
+    sources: Sequence[Json] = (),
 ) -> list[Json]:
     """Return the rules of some packs with the settings of the owner applied.
 
@@ -747,10 +750,12 @@ def configured(
     of the rule has this severity. A rule is off if a setting says so, or if
     the rule is off by default and no setting turns it on. A rule that needs
     the syntax layer does not run if no paragraph of `records` has an
-    annotation in force.
+    annotation in force, and a rule that needs a reading does not run if the
+    version has none of the well-formed readings `sources`. The field `absent`
+    of such a rule names the first layer that it needs and does not have.
     """
     settings = settings_of(lexicon)
-    present = any("reader" in record for record in records)
+    present = {"syntax": any("reader" in record for record in records), "reading": bool(sources)}
     rules: list[Json] = []
     for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
@@ -758,13 +763,21 @@ def configured(
         if "budget" in shown:
             shown["budget"] = shown_budget(shown["budget"])
         off = change.get("off", rule.get("off", False))
-        absent = rule.get("needs") == "syntax" and not present
-        state = {
+        absent = [layer for layer in needed_by(rule) if not present[layer]]
+        state: Json = {
             "status": "off" if off else "not-run" if absent else "run",
             "uniform": "severity" in change,
         }
+        if absent:
+            state["absent"] = absent[0]
         rules.append(shown | state)
     return rules
+
+
+def needed_by(rule: Json) -> tuple[str, ...]:
+    """Return the layers that a rule needs besides the words, in the order of the layers."""
+    layers: str | Sequence[str] = rule.get("needs", ())
+    return (layers,) if isinstance(layers, str) else tuple(layers)
 
 
 def rules_of(
@@ -790,17 +803,16 @@ def rules_of(
         "reading": bool(sources) and not unread_paras(records, sources),
     }
     rules: list[Json] = []
-    for rule in configured(lexicon, packs, records):
+    for rule in configured(lexicon, packs, records, sources):
         shown = {name: rule[name] for name in (*SHOWN, "status") if name in rule}
-        needed = [rule["needs"]] if "needs" in rule else []
-        layers_of_rule = needed + rule.get("refines", [])
+        layers_of_rule = [*needed_by(rule), *rule.get("refines", [])]
         without = [
             layer
             for layer in layers_of_rule
             if not (reads(rule, layer) and has_layer.get(layer, False))
         ]
         if rule["status"] == "not-run":
-            shown["needs"] = rule["needs"]
+            shown["needs"] = rule["absent"]
         if rule["status"] == "run" and without:
             shown["without"] = without
         blocks = [waiver["para"] for waiver in waivers if waiver["rule"] == rule["id"]]
@@ -1850,6 +1862,47 @@ def marked_claims(name: str, *, supported: bool) -> Detector:
     return find
 
 
+def denial_spans(record: Json, lexicon: Json) -> list[tuple[int, int]]:
+    """Return the words of each obligation of the kind `NEGC` of a paragraph."""
+
+    def no_quote(_start: int, _stop: int) -> str:
+        return ""
+
+    found, _ = oblig.of_denials(
+        replace(view_of(record, ""), quote=no_quote), trigger_lists(lexicon)
+    )
+    return [(item["span"][0], item["span"][1]) for item in found]
+
+
+def denials(*, by_nobody: bool) -> Detector:
+    """Return a detector of the denials with a correction, in the view of a reader.
+
+    A place of the pattern is an obligation of the kind `NEGC`. The detector
+    for `by_nobody` gives the places where the answer of the reader names no
+    unit that puts the denied claim forward, and the other detector gives the
+    places where the answer names such a unit. A place with no answer, or with
+    a reason for no answer, is no hit.
+    """
+    why = (
+        "nobody puts the denied claim forward"
+        if by_nobody
+        else "a unit of the text puts the denied claim forward"
+    )
+
+    def find(records: list[Json], lexicon: Json) -> list[Hit]:
+        hits: list[Hit] = []
+        for number, record in enumerate(records):
+            if "answers" not in record:
+                continue
+            for start, stop in denial_spans(record, lexicon):
+                answer = answer_of(record, "NEGC", start)
+                if "claim" in answer and (answer["claim"] is None) == by_nobody:
+                    hits.append((number, start, stop, why))
+        return hits
+
+    return find
+
+
 def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of three sentences or more in a row with the same first two words."""
     hits: list[Hit] = []
@@ -2249,7 +2302,7 @@ def reads(rule: Json, layer: str) -> bool:
 
     The rule needs the layer, or the layer refines it and this build reads it.
     """
-    return layer in rule.get("built", []) or rule.get("needs") == layer
+    return layer in rule.get("built", []) or layer in needed_by(rule)
 
 
 def reads_syntax(rule: Json) -> bool:
@@ -2394,6 +2447,18 @@ def rules_of_the_build() -> list[Json]:
             "repair": "Remove the adverb, or use a verb or a noun that says it.",
             "find": adverb_load,
             "needs": "syntax",
+        },
+        {
+            "id": "STY-S01",
+            "title": "Denial then correction",
+            "severity": "warn",
+            "repair": (
+                "State the claim of the correction without the denial, or name who holds the "
+                "denied claim."
+            ),
+            "find": denials(by_nobody=False),
+            "strong": ("ban", denials(by_nobody=True)),
+            "needs": "reading",
         },
         {
             "id": "STY-S02",
@@ -2830,7 +2895,7 @@ def rule_findings(
     ]
     budget = rule.get("budget")
     counted_records = [
-        record for record in records if rule.get("needs") != "syntax" or "reader" in record
+        record for record in records if "syntax" not in needed_by(rule) or "reader" in record
     ]
     first = (
         0
@@ -3050,7 +3115,7 @@ def style_findings(  # noqa: PLR0913 - the layers of a version and the choices o
     """
     found = [
         item
-        for rule in configured(lexicon, packs, records)
+        for rule in configured(lexicon, packs, records, sources)
         if rule["status"] == "run"
         for item in version_findings(
             rule,
@@ -3528,12 +3593,14 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     found, _ = recorded(every, log)
     still_open = sum(1 for item in found if item["status"] == "open")
     has_layer = any("reader" in record for record in with_layer)
-    needing = {rule["id"] for rule in catalogue() if rule.get("needs") == "syntax"}
-    second_tier = needing | {item["check"] for item in found if item["check"].startswith("SYN-")}
+    by_reading = {rule["id"] for rule in catalogue() if "reading" in needed_by(rule)}
+    by_syntax = {rule["id"] for rule in catalogue() if "syntax" in needed_by(rule)} - by_reading
+    second_tier = by_syntax | {item["check"] for item in found if item["check"].startswith("SYN-")}
     fourth_tier = set(rstate.CHECKS)
-    third_tier = {
-        item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))
-    } - fourth_tier
+    third_tier = (
+        by_reading
+        | {item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))}
+    ) - fourth_tier
     later = second_tier | third_tier | fourth_tier
     of_tiers = (
         ("T0", [item for item in found if item["check"] not in later], True),
@@ -4328,7 +4395,7 @@ def left_out(waiver: Json, records: list[Json], lexicon: Json, sources: Sequence
     """
     ran = [
         rule
-        for rule in configured(lexicon, PACKS, records)
+        for rule in configured(lexicon, PACKS, records, sources)
         if rule["status"] == "run" and rule["id"] == waiver["rule"]
     ]
     found: set[tuple[bool, Hit]] = set()
@@ -10060,6 +10127,37 @@ SLOT_NAMES = (
 """The names of the slots of the schemes, in the order of the closed list of the executable."""
 
 
+def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
+
+    The reader `b1` finds a unit that puts the first denied claim forward, and
+    no unit for the second one. The reader `b2` finds no unit for the two of
+    them. The reader `b3` answers no obligation of the kind.
+    """
+    first = reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING)["reading"]
+    nobody: Json = {"O:p01:NEGC:11": {"claim": None}, "O:p01:NEGC:21": {"claim": None}}
+    second = reading_put(
+        DENIALS_DRAFT,
+        STARTING,
+        DENIALS_READING | {"reader": B1 | {"id": "b2"}, "answers": nobody},
+    )["reading"]
+    third = reading_put(
+        DENIALS_DRAFT, STARTING, DENIALS_READING | {"reader": B1 | {"id": "b3"}, "answers": {}}
+    )["reading"]
+
+    def checked_with(readings: Json) -> tuple[Json, Json]:
+        request = obligations_request(DENIALS_DRAFT, STARTING, readings=readings)
+        return request, style_check(
+            DENIALS_DRAFT.source, DENIALS, STARTING, DENIALS_DRAFT.splits, readings=readings
+        )
+
+    return {
+        ("style_check", "denials-for-a-reader"): checked_with({"b1": first}),
+        ("style_check", "denials-for-two-readers"): checked_with({"b1": first, "b2": second}),
+        ("style_check", "denials-with-no-answer"): checked_with({"b3": third}),
+    }
+
+
 def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return each case that this module describes: its request and its expected response."""
     whole = reading_put(WORKED_DRAFT, STARTING, WORKED_READING)
@@ -12217,6 +12315,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 readings={"b1": reading_put(DENIALS_DRAFT, STARTING, DENIALS_READING)["reading"]},
             ),
         ),
+        **denial_cases(),
         ("reading_put", "order-that-names-no-item"): (
             reading_request(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
             reading_put(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),

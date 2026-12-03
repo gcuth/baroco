@@ -183,6 +183,14 @@
         "status": "run"
       },
       {
+        "id": "STY-S01",
+        "pack": "tropes",
+        "title": "Denial then correction",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
         "id": "STY-S02",
         "pack": "tropes",
         "title": "Countdown of denials",

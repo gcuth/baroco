@@ -18,7 +18,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-d311@v001: 2 paragraphs, 70 words.\np01: 44 words\np02: 26 words\nStyle: 1 finding from 35 rules.\nF-0001 STY-S04 error p01 [16, 49) \"reads the draft and cuts it ... the report.\": Repeated openings (3 sentences open with \"reads the\").\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-d311@v001: 2 paragraphs, 70 words.\np01: 44 words\np02: 26 words\nStyle: 1 finding from 35 rules.\nF-0001 STY-S04 error p01 [16, 49) \"reads the draft and cuts it ... the report.\": Repeated openings (3 sentences open with \"reads the\").\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -1083,6 +1083,14 @@
       },
       "status": "not-run",
       "needs": "syntax"
+    },
+    {
+      "id": "STY-S01",
+      "pack": "tropes",
+      "title": "Denial then correction",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-S02",
