@@ -44,7 +44,9 @@
         "support",
         "question",
         "promise",
-        "pointer"
+        "pointer",
+        "modality",
+        "quantity"
       ]
     },
     "source": {
@@ -204,6 +206,44 @@
         },
         "answer_type": {
           "const": "pointer"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "MODAL"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:MODAL:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "modality"
+        },
+        "source": {
+          "const": "trigger"
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "QUANT"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:QUANT:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "quantity"
         },
         "source": {
           "const": "trigger"

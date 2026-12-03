@@ -35,7 +35,11 @@ def lexicon : Lexicon :=
        { kind := .prom, forms := ["below"] },
        { kind := .prom, forms := ["i", "will", "argue"] },
        { kind := .back, forms := ["above"] },
-       { kind := .back, forms := ["as", "noted"] }] }
+       { kind := .back, forms := ["as", "noted"] },
+       { kind := .modal, forms := ["must"] }, { kind := .modal, forms := ["have", "to"] },
+       { kind := .quant, forms := ["every"] }, { kind := .quant, forms := ["few"] },
+       { kind := .quant, forms := ["a", "few"] }, { kind := .quant, forms := ["all"] },
+       { kind := .quant, forms := ["almost", "all"] }] }
 
 /-- The document of a text, with no syntax annotation. -/
 def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
@@ -62,11 +66,12 @@ def worked : String :=
 /-! ## The worked example -/
 
 -- Each of the four sentences raises a unit. The connectives `So`, `If` and `Therefore` raise
--- a relation, and the pronoun `it` raises a reference. The obligations are in text order,
--- and at one word in the order of the kinds.
+-- a relation, the pronoun `it` raises a reference, and each word `every` raises a quantity.
+-- The obligations are in text order, and at one word in the order of the kinds.
 #guard ids (doc worked) =
-  ["O:p01:UNIT:0", "O:p01:UNIT:6", "O:p01:CONN:6", "O:p01:UNIT:15", "O:p01:CONN:15",
-   "O:p01:REF:21", "O:p01:UNIT:27", "O:p01:CONN:27"]
+  ["O:p01:UNIT:0", "O:p01:QUANT:0", "O:p01:UNIT:6", "O:p01:CONN:6", "O:p01:QUANT:12",
+   "O:p01:UNIT:15", "O:p01:CONN:15", "O:p01:QUANT:18", "O:p01:REF:21", "O:p01:UNIT:27",
+   "O:p01:CONN:27"]
 -- The forms `that` and `before` are narrow: with no syntax annotation they raise nothing,
 -- and the result has the three places.
 #guard ((gen (doc worked)).silent.map fun place =>
@@ -77,8 +82,9 @@ def worked : String :=
 -- An obligation has the words that raise it, its question, and what raised it.
 #guard ((gen (doc worked)).obligations.map fun obligation =>
     (obligation.span.start, obligation.span.stop, obligation.origin.name)) =
-  [(0, 6, "sentence"), (6, 15, "sentence"), (6, 7, "trigger"), (15, 27, "sentence"),
-   (15, 16, "trigger"), (21, 22, "trigger"), (27, 34, "sentence"), (27, 28, "trigger")]
+  [(0, 6, "sentence"), (0, 1, "trigger"), (6, 15, "sentence"), (6, 7, "trigger"),
+   (12, 13, "trigger"), (15, 27, "sentence"), (15, 16, "trigger"), (18, 19, "trigger"),
+   (21, 22, "trigger"), (27, 34, "sentence"), (27, 28, "trigger")]
 #guard ((gen (doc worked)).obligations.filter (·.kind == .ref)).map
     (fun obligation => (obligation.question, obligation.origin.triggerText)) =
   [("What does \"it\" refer to?", some "it")]
@@ -99,7 +105,9 @@ def worked : String :=
    "What in the text supports the claim that \"so\" marks?",
    "Is this a real question, and where does the text answer it?",
    "What does \"so\" promise, and where does the text deliver it?",
-   "What does \"so\" point at?"]
+   "What does \"so\" point at?",
+   "Which kind of modality does \"so\" have?",
+   "How many does \"so\" say, and of which things?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
   ["What does this sentence say, with what force, and who says it?",
@@ -227,7 +235,8 @@ def conditional : Doc :=
 -- With a syntax annotation in force, the head of each clause raises a unit at its word. The
 -- sentence raises its unit as before.
 #guard ids conditional =
-  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:UNIT:2", "O:p01:REF:6", "O:p01:UNIT:7"]
+  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:UNIT:2", "O:p01:QUANT:3", "O:p01:REF:6",
+   "O:p01:UNIT:7"]
 #guard units conditional = [(0, 12, "sentence"), (2, 3, "clause"), (7, 8, "clause")]
 #guard silent conditional = [("CONN", 8, "before")]
 #guard (ofKind .unit conditional).map (·.2.2) =
@@ -324,7 +333,7 @@ def annotated : List Doc :=
 -- ids of those that rest on a syntax annotation.
 #guard (asked conditional).obligations = (gen conditional).obligations
 #guard (asked conditional).bySyntax = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
-#guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 8
+#guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 11
 
 /-! ## The kinds of a result -/
 
@@ -334,8 +343,32 @@ def annotated : List Doc :=
   (["O:p01:REF:21"], [(Kind.ref, "that", 1)])
 #guard ((gen (doc worked)).ofKinds Kind.all) = gen (doc worked)
 
+/-! ## Modal words and quantifiers -/
+
+/-- A text with modal words and quantifiers. -/
+def modal : String := "A few rules must change, and almost all of us have to agree. Few do."
+
+-- A modal word raises the question of its kind of modality, at each of its words.
+#guard ofKind .modal (doc modal) =
+  [(3, 4, "Which kind of modality does \"must\" have?"),
+   (11, 13, "Which kind of modality does \"have to\" have?")]
+-- A quantifier raises the question of its force and of its domain. The trigger with the
+-- most forms wins at a word, and no trigger of the kind starts inside its words.
+#guard ofKind .quant (doc modal) =
+  [(0, 2, "How many does \"A few\" say, and of which things?"),
+   (7, 9, "How many does \"almost all\" say, and of which things?"),
+   (15, 16, "How many does \"Few\" say, and of which things?")]
+-- The kinds do not hide each other, and at one word they are in the order of the kinds.
+#guard ids (doc "It must hold for every case.") =
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:MODAL:1", "O:p01:QUANT:4"]
+-- The three quantifiers of the worked example (the specification, appendix C).
+#guard (ofKind .quant (doc worked)).map (·.1) = [0, 12, 18]
+
 /-! ## The kernel evaluates the generator -/
 
+example : ids (doc "It must hold for every case.") =
+    ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:MODAL:1", "O:p01:QUANT:4"] := by
+  decide +kernel
 example : ids (doc "It follows. So what?") =
     ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3"] := by
   decide +kernel

@@ -1,0 +1,414 @@
+{
+  "schema": "baroco/0.1",
+  "source": "A few rules must change, and almost all of us have to agree. Few do.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "07db043073187ef40539a65bc30f1e46ff5e068b4b869ec5249a5a9ba3773af9",
+    "last_id": "p01",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 68,
+        "spans": []
+      }
+    ]
+  },
+  "reader": {
+    "id": "b1",
+    "role": "blind",
+    "independence": "fresh",
+    "saw": [
+      "text",
+      "words"
+    ]
+  },
+  "answers": {
+    "O:p01:QUANT:0": {
+      "force": "some",
+      "domain": " "
+    }
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
+        }
+      }
+    }
+  }
+}

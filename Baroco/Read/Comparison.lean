@@ -209,6 +209,8 @@ def Body.summary (blocks : List Block) (reading : Reading) : Body → String
      | .missing => "not delivered")
   | .pointer target =>
     "a pointer at " ++ ((target.map (targetText blocks)).getD "nothing")
+  | .modality which => s!"the modality {which.name}"
+  | .quantity force domain => s!"the force {force.name}, of the domain \"{domain}\""
 
 /-- An answer as text. -/
 def Answer.summary (blocks : List Block) (reading : Reading) : Answer → String

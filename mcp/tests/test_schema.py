@@ -454,13 +454,21 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "obligations",
         expected("obligations", "worked-example"),
         "connective-with-no-trigger",
-        lambda r: r["obligations"][2].pop("trigger"),
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "CONN").pop("trigger"),
     ),
     (
         "obligations",
         expected("obligations", "worked-example"),
         "unit-with-the-answer-of-a-reference",
         lambda r: r["obligations"][0].update(answer_type="reference"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "quantity-with-the-answer-of-a-modal-word",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "QUANT").update(
+            answer_type="modality"
+        ),
     ),
     (
         "obligations",

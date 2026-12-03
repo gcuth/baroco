@@ -105,11 +105,13 @@
           "CONN",
           "ATTR",
           "QUEST",
+          "MODAL",
           "UNIT",
           "THESIS",
           "STANCE",
           "PROM",
-          "BACK"
+          "BACK",
+          "QUANT"
         ]
       }
     }

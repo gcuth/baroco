@@ -162,12 +162,16 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
       some (part (holder == holder') "holder" ++ part (endorse == endorse') "endorse" ++
         part (extent.sharesPart extentShare.1 extentShare.2 extent') "extent")
     | _, _ => none
-  | .unit | .stance | .prom | .back => none
+  | .modal =>
+    match a, b with
+    | .modality left, .modality right => some (part (left == right) "modality")
+    | _, _ => none
+  | .unit | .stance | .prom | .back | .quant => none
 
 /-- Has the kind a rule of agreement for its answers? -/
 def hasRule : Kind → Bool
-  | .ref | .conn | .attr | .quest => true
-  | .unit | .stance | .prom | .back => false
+  | .ref | .conn | .attr | .quest | .modal => true
+  | .unit | .stance | .prom | .back | .quant => false
 
 /-- The parts in which two answers to one obligation differ, by name: no part if the answers
 agree. A reason for no answer agrees with the same reason only. There is no result for a kind

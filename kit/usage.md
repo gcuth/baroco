@@ -221,6 +221,8 @@ An obligation is a question that the server puts to the reader of a text, at som
 | `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
 | `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
 | `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+| `MODAL` | a modal word: `must`, `may`, `can`, `have to`, `necessarily` | which kind of modality does it have? | `modality` |
+| `QUANT` | a quantifier: `every`, `all`, `no`, `most`, `a few`, `almost all` | how many does it say, and of which things? | `quantity` |
 
 An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01:CONN:6`, its words in the field `span`, and its question as text. A line of the result has the three: `O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?`
 
@@ -268,6 +270,8 @@ An answer has the form of the kind of its obligation:
 | `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
 | `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
 | `BACK` | `{"target": <unit id, place or null>}` |
+| `MODAL` | `{"modality": "deontic"}`, with `epistemic` (what is so, for all that the speaker knows), `deontic` (what a rule or a duty requires or permits), `alethic` (what is necessary or possible in itself), `ability` (what somebody or something is able to do) or `other` |
+| `QUANT` | `{"force": "all", "domain": "events"}`, with the force `all`, `most`, `typical` (the normal things of the domain, with exceptions), `some` (one thing at least) or `kind` (the kind as a whole, and not its members); the domain is the things that the word speaks of, in your words |
 
 The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only.
 
@@ -322,6 +326,7 @@ A sheet with an error is not stored: an id that names two claims or two opponent
 | `CONN` | the two answers give the same relation |
 | `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
 | `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
 

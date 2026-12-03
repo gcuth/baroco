@@ -25,10 +25,10 @@ Json = dict[str, Any]
 Trigger = tuple[str, Json]
 """A trigger: its text, and its properties."""
 
-KINDS = ("UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK")
+KINDS = ("UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "MODAL", "QUANT")
 """The kinds of this build, in the order of the specification."""
 
-TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK")
+TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT")
 """The kinds that a trigger of the lexicon raises."""
 
 ANSWER_TYPES = {
@@ -40,6 +40,8 @@ ANSWER_TYPES = {
     "QUEST": "question",
     "PROM": "promise",
     "BACK": "pointer",
+    "MODAL": "modality",
+    "QUANT": "quantity",
 }
 
 SENTENCE_QUESTIONS = {
@@ -57,6 +59,8 @@ TRIGGER_QUESTIONS = {
     "STANCE": 'What in the text supports the claim that "{}" marks?',
     "PROM": 'What does "{}" promise, and where does the text deliver it?',
     "BACK": 'What does "{}" point at?',
+    "MODAL": 'Which kind of modality does "{}" have?',
+    "QUANT": 'How many does "{}" say, and of which things?',
 }
 
 ANY_WORD = "*"

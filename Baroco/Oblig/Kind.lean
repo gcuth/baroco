@@ -6,7 +6,8 @@ import Baroco.Source.Block
 An obligation is a question that the server puts to the reader of a text, at
 a place in the text: a pronoun asks what it refers to, and a connective asks
 which relation it signals. The specification, section 8.2, gives the kinds.
-This build has the kinds of milestone M3.
+This build has the kinds of milestone M3, and the kinds `MODAL` and `QUANT`
+of milestone M4.
 
 This module holds the closed lists that the obligations, the triggers of the
 lexicon and the answers of a reading share: the kinds, the relations that a
@@ -45,12 +46,17 @@ inductive Kind where
   | prom
   /-- What does it point at? -/
   | back
+  /-- Which kind of modality? -/
+  | modal
+  /-- How many, of which domain? -/
+  | quant
   deriving DecidableEq, Repr
 
 namespace Kind
 
 /-- Each kind of this build, in the order of the specification. -/
-def all : List Kind := [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back]
+def all : List Kind :=
+  [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .modal, .quant]
 
 /-- The name of a kind, as the id of an obligation has it. -/
 def name : Kind → String
@@ -62,6 +68,8 @@ def name : Kind → String
   | .quest => "QUEST"
   | .prom => "PROM"
   | .back => "BACK"
+  | .modal => "MODAL"
+  | .quant => "QUANT"
 
 /-- The kind with the name `name`. -/
 def parse (name : String) : Option Kind := all.find? (·.name == name)
@@ -85,6 +93,8 @@ def answerType : Kind → String
   | .quest => "question"
   | .prom => "promise"
   | .back => "pointer"
+  | .modal => "modality"
+  | .quant => "quantity"
 
 end Kind
 
@@ -115,7 +125,7 @@ end NaReason
 def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
-  | .ref | .attr | .stance | .prom | .back => [.otherSense, .quoted]
+  | .ref | .attr | .stance | .prom | .back | .modal | .quant => [.otherSense, .quoted]
 
 /-- The relation that a connective signals between two units of a text (the specification,
 section 7.4). -/

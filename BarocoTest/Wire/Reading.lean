@@ -211,6 +211,14 @@ def forms : List (String × String × Answer) :=
    ("O:p01:BACK:3", "{\"target\": \"u1\"}", .given (.pointer (some (.unit "u1")))),
    ("O:p01:BACK:3", s!"\{\"target\": {at_ 0 4}}", .given (.pointer (some (.words (place 0 4))))),
    ("O:p01:BACK:3", "{\"target\": null}", .given (.pointer none)),
+   ("O:p01:MODAL:3", "{\"modality\": \"deontic\"}", .given (.modality .deontic)),
+   ("O:p01:MODAL:3", "{\"modality\": \"other\"}", .given (.modality .other)),
+   ("O:p01:QUANT:3", "{\"force\": \"all\", \"domain\": \"events\"}",
+    .given (.quantity .every "events")),
+   ("O:p01:QUANT:3", "{\"force\": \"some\", \"domain\": \"things that cause events\"}",
+    .given (.quantity .atLeastOne "things that cause events")),
+   ("O:p01:QUANT:3", "{\"force\": \"kind\", \"domain\": \"dinosaurs\"}",
+    .given (.quantity .kind "dinosaurs")),
    ("O:p01:REF:3", "{\"na\": \"other-sense\"}", .na .otherSense),
    ("O:p01:CONN:3", "{\"na\": \"quoted\"}", .na .quoted),
    ("O:p01:REF:3",
@@ -266,6 +274,27 @@ def forms : List (String × String × Answer) :=
 #guard answerTo "O:p01:CONN:3" "{\"type\": \"contrast\", \"from\": [7], \"to\": \"u2\"}" ==
   .error ("bad-request: The field \"answers.O:p01:CONN:3.from[0]\" must be the id of a unit, " ++
           "or a place with the fields \"para\" and \"span\".")
+
+-- The kind of modality and the force of a quantifier are from closed lists, and the domain
+-- of a quantifier has a word at least. The spaces at the two ends of a domain are no part
+-- of it.
+#guard answerTo "O:p01:MODAL:3" "{\"modality\": \"moral\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:MODAL:3.modality\" must be \"epistemic\", " ++
+          "\"deontic\", \"alethic\", \"ability\" or \"other\".")
+#guard answerTo "O:p01:MODAL:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:MODAL:3\" has no field \"modality\"."
+#guard answerTo "O:p01:QUANT:3" "{\"force\": \"none\", \"domain\": \"events\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:QUANT:3.force\" must be \"all\", \"most\", " ++
+          "\"typical\", \"some\" or \"kind\".")
+#guard answerTo "O:p01:QUANT:3" "{\"force\": \"all\", \"domain\": \"  \"}" ==
+  .error ("bad-request: The field \"answers.O:p01:QUANT:3.domain\" must say in some words " ++
+          "which things the word speaks of.")
+#guard answerTo "O:p01:QUANT:3" "{\"force\": \"all\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:QUANT:3\" has no field \"domain\"."
+#guard answerTo "O:p01:QUANT:3" "{\"force\": \"all\", \"domain\": \" events \"}" ==
+  .ok (.given (.quantity .every "events"))
+#guard answerTo "O:p01:MODAL:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+#guard answerTo "O:p01:QUANT:3" "{\"na\": \"quoted\"}" == .ok (.na .quoted)
 
 -- A field that can be `null` must be there.
 #guard answerTo "O:p01:BACK:3" "{}" ==

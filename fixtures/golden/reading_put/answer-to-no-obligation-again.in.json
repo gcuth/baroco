@@ -380,6 +380,32 @@
           "earlier": {},
           "recall": {},
           "to repeat": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
         }
       }
     }
@@ -468,6 +494,10 @@
       }
     ],
     "answers": {
+      "O:p01:QUANT:0": {
+        "force": "all",
+        "domain": "events"
+      },
       "O:p01:REF:3": {
         "type": "generic"
       },
@@ -478,6 +508,10 @@
         ],
         "to": "u2",
         "mode": "deductive"
+      },
+      "O:p01:QUANT:12": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:CONN:15": {
         "type": "condition",
@@ -497,6 +531,10 @@
             26
           ]
         }
+      },
+      "O:p01:QUANT:18": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:REF:21": {
         "type": "bound",

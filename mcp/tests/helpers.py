@@ -64,6 +64,8 @@ def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
         "QUEST": {"type": "open", "answer": None},
         "PROM": {"gloss": "something", "delivered": None},
         "BACK": {"target": None},
+        "MODAL": {"modality": "other"},
+        "QUANT": {"force": "some", "domain": "things"},
     }
     return answers[obligation["kind"]]
 

@@ -24,6 +24,11 @@
       "agreed": 0
     },
     {
+      "kind": "MODAL",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
       "kind": "UNIT",
       "compared": 1,
       "agreed": 1

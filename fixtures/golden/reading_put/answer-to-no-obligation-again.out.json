@@ -87,6 +87,10 @@
       }
     ],
     "answers": {
+      "O:p01:QUANT:0": {
+        "force": "all",
+        "domain": "events"
+      },
       "O:p01:REF:3": {
         "type": "generic"
       },
@@ -97,6 +101,10 @@
         ],
         "to": "u2",
         "mode": "deductive"
+      },
+      "O:p01:QUANT:12": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:CONN:15": {
         "type": "condition",
@@ -116,6 +124,10 @@
             26
           ]
         }
+      },
+      "O:p01:QUANT:18": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:REF:21": {
         "type": "bound",
@@ -156,7 +168,7 @@
   "counts": {
     "chains": 1,
     "units": 4,
-    "answers": 5,
+    "answers": 8,
     "gist": true
   },
   "obligations": [
@@ -174,6 +186,12 @@
     },
     {
       "kind": "CONN",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "QUANT",
       "total": 3,
       "na": 0,
       "open": 0
@@ -210,5 +228,5 @@
   ],
   "findings_total": 1,
   "append": [],
-  "text": "Accepted the reading of the reader b1, with no change: 1 chain, 4 units, 5 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.\nReading: 1 finding.\nF-0001 OBL-UNKNOWN warn p01 [3, 4) \"a\": The answer to O:p01:REF:3 is an answer to no obligation: the document has no obligation with this id. Readers: b1."
+  "text": "Accepted the reading of the reader b1, with no change: 1 chain, 4 units, 8 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 0.\nReading: 1 finding.\nF-0001 OBL-UNKNOWN warn p01 [3, 4) \"a\": The answer to O:p01:REF:3 is an answer to no obligation: the document has no obligation with this id. Readers: b1."
 }

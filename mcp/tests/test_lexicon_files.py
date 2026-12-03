@@ -148,6 +148,8 @@ APPENDIX_B = {
         "in section, later"
     ),
     "BACK": "above, as argued, as noted, as we saw, recall, earlier, to repeat",
+    "MODAL": "must, may, might, can, could, should, ought, have to, has to, necessarily, possibly",
+    "QUANT": "every, all, each, any, no, most, many, few, several, a few, almost all",
 }
 """The starting triggers of the specification, appendix B, for the kinds of this build."""
 

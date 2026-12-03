@@ -725,7 +725,9 @@
         "STANCE": 1,
         "QUEST": 1,
         "PROM": 2,
-        "BACK": 2
+        "BACK": 2,
+        "MODAL": 0,
+        "QUANT": 0
       },
       "silent": [
         {
@@ -905,6 +907,11 @@
           {
             "kind": "QUEST",
             "compared": 1,
+            "agreed": 0
+          },
+          {
+            "kind": "MODAL",
+            "compared": 0,
             "agreed": 0
           },
           {

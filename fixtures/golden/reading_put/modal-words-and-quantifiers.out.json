@@ -1,0 +1,119 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "189546f5842521d7656224110e68bb54a2da5dc6c24bf1783163017d1e1dfda6"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          7,
+          14
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          15,
+          17
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:QUANT:0": {
+        "force": "some",
+        "domain": "rules"
+      },
+      "O:p01:MODAL:3": {
+        "modality": "deontic"
+      },
+      "O:p01:QUANT:7": {
+        "force": "most",
+        "domain": "the people of the group",
+        "alts": [
+          {
+            "force": "all",
+            "domain": "the people of the group",
+            "status": "remote"
+          }
+        ]
+      },
+      "O:p01:MODAL:11": {
+        "modality": "deontic"
+      },
+      "O:p01:QUANT:15": {
+        "na": "other-sense"
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 3,
+    "answers": 5,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "MODAL",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "QUANT",
+      "total": 3,
+      "na": 1,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 5 answers.\nThe reading has units or answers for each paragraph.\nObligations: 7 (UNIT 2, MODAL 2, QUANT 3). Open: 0. Reasons for no answer: 1 (QUANT 1).\nReading: 0 findings."
+}

@@ -24,6 +24,8 @@ kind. This module has the forms.
   be outside the text, or missing.
 * `BACK`: the unit or the words that the reference points at, if the reader
   found them.
+* `MODAL`: the kind of modality of the word.
+* `QUANT`: how many things the word speaks of, and of which domain.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -184,6 +186,70 @@ inductive Delivery where
   | missing
   deriving DecidableEq, Repr
 
+/-- The kind of modality of a modal word. -/
+inductive Modality where
+  /-- What is so, for all that the speaker knows: `the key must be in the car`. -/
+  | epistemic
+  /-- What a rule or a duty requires or permits: `a judge must give reasons`. -/
+  | deontic
+  /-- What is necessary or possible in itself: `a square must have four sides`. -/
+  | alethic
+  /-- What somebody or something is able to do: `the engine can run on gas`. -/
+  | ability
+  /-- A modality that is none of these. -/
+  | other
+  deriving DecidableEq, Repr
+
+namespace Modality
+
+/-- Each kind of modality. -/
+def all : List Modality := [.epistemic, .deontic, .alethic, .ability, .other]
+
+/-- The name of a kind of modality on the wire. -/
+def name : Modality → String
+  | .epistemic => "epistemic"
+  | .deontic => "deontic"
+  | .alethic => "alethic"
+  | .ability => "ability"
+  | .other => "other"
+
+/-- The kind of modality with the name `name`. -/
+def parse (name : String) : Option Modality := all.find? (·.name == name)
+
+end Modality
+
+/-- How many things of its domain a quantifier speaks of. -/
+inductive Quantity where
+  /-- Each thing of the domain, with no exception. The name on the wire is `all`. -/
+  | every
+  /-- More than half of the things of the domain. -/
+  | most
+  /-- The normal things of the domain: the claim permits exceptions. -/
+  | typical
+  /-- One thing of the domain at least. The name on the wire is `some`. -/
+  | atLeastOne
+  /-- The kind as a whole, and not its members: `dinosaurs are extinct`. -/
+  | kind
+  deriving DecidableEq, Repr
+
+namespace Quantity
+
+/-- Each force of a quantifier. -/
+def all : List Quantity := [.every, .most, .typical, .atLeastOne, .kind]
+
+/-- The name of a force on the wire. -/
+def name : Quantity → String
+  | .every => "all"
+  | .most => "most"
+  | .typical => "typical"
+  | .atLeastOne => "some"
+  | .kind => "kind"
+
+/-- The force with the name `name`. -/
+def parse (name : String) : Option Quantity := all.find? (·.name == name)
+
+end Quantity
+
 /-- The body of an answer: an answer of the form of one kind, with no alternative. -/
 inductive Body where
   /-- `REF`: how the word refers. The antecedent of a cataphoric reference comes after the
@@ -208,6 +274,11 @@ inductive Body where
   | promise (gloss : String) (delivered : Delivery)
   /-- `BACK`: what the reference points at. -/
   | pointer (target : Option Target)
+  /-- `MODAL`: the kind of modality of the word. -/
+  | modality (which : Modality)
+  /-- `QUANT`: how many things the word speaks of, and the domain of these things in the
+  words of the reader. -/
+  | quantity (force : Quantity) (domain : String)
   deriving DecidableEq, Repr
 
 /-- The kind of obligation that a body answers. -/
@@ -219,6 +290,8 @@ def Body.kind : Body → Kind
   | .question _ | .rhetorical _ => .quest
   | .promise .. => .prom
   | .pointer _ => .back
+  | .modality _ => .modal
+  | .quantity .. => .quant
 
 /-- The units that a side of a relation names. -/
 private def unitOf : Target → List String
@@ -241,7 +314,8 @@ def units : Body → List String
   | .rhetorical asserts => [asserts]
   | .promise _ (.unit id) => [id]
   | .pointer (some target) => unitOf target
-  | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none => []
+  | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .modality _
+  | .quantity .. => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -256,7 +330,7 @@ def places : Body → List Place
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
-  | .promise .. | .pointer none => []
+  | .promise .. | .pointer none | .modality _ | .quantity .. => []
 
 end Body
 

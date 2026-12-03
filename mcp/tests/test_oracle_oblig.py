@@ -237,4 +237,6 @@ def test_the_lines_of_a_result() -> None:
         "QUEST": 0,
         "PROM": 0,
         "BACK": 0,
+        "MODAL": 0,
+        "QUANT": 0,
     }

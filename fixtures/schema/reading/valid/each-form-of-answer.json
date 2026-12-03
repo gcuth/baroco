@@ -150,6 +150,24 @@
     },
     "O:p120:BACK:5": {
       "target": null
+    },
+    "O:p01:MODAL:2": {
+      "modality": "epistemic"
+    },
+    "O:p01:QUANT:4": {
+      "force": "typical",
+      "domain": "minds",
+      "alts": [
+        {
+          "force": "kind",
+          "domain": "the mind",
+          "status": "live",
+          "why": "a claim about the kind"
+        }
+      ]
+    },
+    "O:p02:MODAL:9": {
+      "na": "other-sense"
     }
   },
   "gist": {

@@ -135,13 +135,16 @@ def normal_body(body: Json, *, alternative: bool) -> Json:
     """Return the body of an answer as the executable writes it.
 
     The flag `cataphoric` is there only if it is true. An alternative has its
-    reason only if the reason has text.
+    reason only if the reason has text. The domain of a quantifier has no
+    space at its two ends.
     """
     kept = {
         name: value for name, value in body.items() if name not in {"alts", "cataphoric", "why"}
     }
     if body.get("cataphoric") is True:
         kept["cataphoric"] = True
+    if "domain" in kept:
+        kept["domain"] = str(kept["domain"]).strip(" ")
     if alternative and body.get("why"):
         kept["why"] = body["why"]
     return kept

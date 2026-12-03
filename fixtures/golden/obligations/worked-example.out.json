@@ -14,6 +14,19 @@
       "source": "sentence"
     },
     {
+      "id": "O:p01:QUANT:0",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "How many does \"Every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
+    },
+    {
       "id": "O:p01:UNIT:6",
       "kind": "UNIT",
       "para": "p01",
@@ -39,6 +52,19 @@
       "trigger": "so"
     },
     {
+      "id": "O:p01:QUANT:12",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "How many does \"every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
+    },
+    {
       "id": "O:p01:UNIT:15",
       "kind": "UNIT",
       "para": "p01",
@@ -62,6 +88,19 @@
       "answer_type": "relation",
       "source": "trigger",
       "trigger": "if"
+    },
+    {
+      "id": "O:p01:QUANT:18",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "question": "How many does \"every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
     },
     {
       "id": "O:p01:REF:21",
@@ -115,5 +154,5 @@
     }
   ],
   "in_force": [],
-  "text": "Obligations: 8 (UNIT 4, REF 1, CONN 3).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nPlaces where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
+  "text": "Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:0 [0, 1) How many does \"Every\" say, and of which things?\nO:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:QUANT:12 [12, 13) How many does \"every\" say, and of which things?\nO:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:QUANT:18 [18, 19) How many does \"every\" say, and of which things?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nPlaces where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
 }

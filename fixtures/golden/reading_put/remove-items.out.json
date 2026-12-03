@@ -65,6 +65,10 @@
       }
     ],
     "answers": {
+      "O:p01:QUANT:0": {
+        "force": "all",
+        "domain": "events"
+      },
       "O:p01:CONN:6": {
         "type": "inference",
         "from": [
@@ -72,6 +76,10 @@
         ],
         "to": "u2",
         "mode": "deductive"
+      },
+      "O:p01:QUANT:12": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:CONN:15": {
         "type": "condition",
@@ -91,6 +99,10 @@
             26
           ]
         }
+      },
+      "O:p01:QUANT:18": {
+        "force": "all",
+        "domain": "events"
       },
       "O:p01:CONN:27": {
         "type": "inference",
@@ -121,7 +133,7 @@
   "counts": {
     "chains": 0,
     "units": 4,
-    "answers": 3,
+    "answers": 6,
     "gist": true
   },
   "obligations": [
@@ -139,6 +151,12 @@
     },
     {
       "kind": "CONN",
+      "total": 3,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "QUANT",
       "total": 3,
       "na": 0,
       "open": 0
@@ -163,5 +181,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 3 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 1 (REF 1).\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 6 answers, a gist.\nThe reading has units or answers for each paragraph.\nObligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 1 (REF 1).\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nReading: 0 findings."
 }

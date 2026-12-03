@@ -369,7 +369,7 @@ def triggersOf (text : String) :
 -- The kind is a kind that has trigger forms.
 #guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
-          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK.")
+          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, MODAL, QUANT.")
 #guard (triggersOf (request (withTriggers "{\"SCOPE\": {}}") "null" "null")).isOk = false
 -- A form of a trigger is a key, and the form `*` is not the first form.
 #guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =

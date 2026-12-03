@@ -308,6 +308,19 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
     let fields ← cursor.object ("target" :: more)
     let found ← fields.required "target"
     pure (.pointer (← if found.value == .null then pure none else some <$> target found))
+  | .modal => do
+    let fields ← cursor.object ("modality" :: more)
+    pure (.modality (← closed Modality.parse (Modality.all.map (·.name))
+      (← fields.required "modality")))
+  | .quant => do
+    let fields ← cursor.object (["force", "domain"] ++ more)
+    let domain ← fields.required "domain"
+    let gloss := (← domain.string).trimAscii.toString
+    if gloss.isEmpty then
+      throw <| badRequest <|
+        s!"The field \"{domain.path}\" must say in some words which things the word speaks of."
+    pure (.quantity (← closed Quantity.parse (Quantity.all.map (·.name))
+      (← fields.required "force")) gloss)
 
 /-- The fields of the JSON form of the body of an answer. -/
 private def bodyFields : Body → List (String × Json)
@@ -339,6 +352,8 @@ private def bodyFields : Body → List (String × Json)
        | .outside => outsideName
        | .missing => .null)]
   | .pointer found => [("target", (found.map targetJson).getD .null)]
+  | .modality which => [("modality", (which.name : Json))]
+  | .quantity force domain => [("force", (force.name : Json)), ("domain", domain)]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body
 with its alternatives. -/

@@ -13,14 +13,14 @@ open Baroco.Source
 
 -- The kinds of this build, in the order of the specification, with their names in an id.
 #guard Kind.all.map (·.name) =
-  ["UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK"]
+  ["UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "MODAL", "QUANT"]
 #guard Kind.all.all fun kind => Kind.parse kind.name == some kind
 -- A name is in upper case, and a kind of a later milestone is no kind of this build.
 #guard Kind.parse "CONN" = some .conn && Kind.parse "conn" = none && Kind.parse "SCOPE" = none
-#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7]
+#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 -- A sentence raises the kinds `UNIT` and `QUEST`: they have no trigger forms.
 #guard (Kind.all.filter (·.hasTriggers)).map (·.name) =
-  ["REF", "CONN", "ATTR", "STANCE", "PROM", "BACK"]
+  ["REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT"]
 
 /-! ## The relations that a connective can signal -/
 
@@ -34,13 +34,15 @@ open Baroco.Source
 
 -- Each kind has one form of answer, with a name for the reader.
 #guard Kind.all.map (·.answerType) =
-  ["units", "reference", "relation", "attribution", "support", "question", "promise", "pointer"]
+  ["units", "reference", "relation", "attribution", "support", "question", "promise", "pointer",
+   "modality", "quantity"]
 -- A reader can say that the question of a kind does not apply, with a reason of the closed
 -- list of the kind. Each sentence has a unit, so the kind `UNIT` has no such reason. A
 -- connective with another sense has the relation `none`, which is an answer.
 #guard Kind.all.map (fun kind => kind.naReasons.map (·.name)) =
   [[], ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"],
-   ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"]]
+   ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
+   ["other-sense", "quoted"], ["other-sense", "quoted"]]
 #guard NaReason.all.all fun reason => NaReason.parse reason.name == some reason
 #guard NaReason.parse "na" = none
 

@@ -1,0 +1,97 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        15
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:0",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "question": "How many does \"A few\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "a few"
+    },
+    {
+      "id": "O:p01:MODAL:3",
+      "kind": "MODAL",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "question": "Which kind of modality does \"must\" have?",
+      "answer_type": "modality",
+      "source": "trigger",
+      "trigger": "must"
+    },
+    {
+      "id": "O:p01:QUANT:7",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        7,
+        9
+      ],
+      "question": "How many does \"almost all\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "almost all"
+    },
+    {
+      "id": "O:p01:MODAL:11",
+      "kind": "MODAL",
+      "para": "p01",
+      "span": [
+        11,
+        13
+      ],
+      "question": "Which kind of modality does \"have to\" have?",
+      "answer_type": "modality",
+      "source": "trigger",
+      "trigger": "have to"
+    },
+    {
+      "id": "O:p01:UNIT:15",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        15,
+        18
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:15",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "question": "How many does \"Few\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "few"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 7 (UNIT 2, MODAL 2, QUANT 3).\nO:p01:UNIT:0 [0, 15) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:0 [0, 2) How many does \"A few\" say, and of which things?\nO:p01:MODAL:3 [3, 4) Which kind of modality does \"must\" have?\nO:p01:QUANT:7 [7, 9) How many does \"almost all\" say, and of which things?\nO:p01:MODAL:11 [11, 13) Which kind of modality does \"have to\" have?\nO:p01:UNIT:15 [15, 18) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:15 [15, 16) How many does \"Few\" say, and of which things?"
+}

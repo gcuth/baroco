@@ -121,7 +121,7 @@ def both : Comparison := compareReadings blocks obligations first second
 
 -- The agreement for each kind: the items, and those in which the sides agree.
 #guard both.rates =
-  [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("UNIT", 4, 3),
+  [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("MODAL", 0, 0), ("UNIT", 4, 3),
    ("THESIS", 1, 0)]
 #guard both.contested.map (·.topic) =
   ["the answer to O:p01:CONN:9", "the answer to O:p01:REF:10", "the answer to O:p02:QUEST:5",
@@ -184,7 +184,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 -- The third claim has a place and no aligned unit.
 #guard (withFirst.firstOnly, withFirst.secondOnly) = (1, 0)
 #guard withFirst.rates =
-  [("REF", 2, 1), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("UNIT", 2, 0),
+  [("REF", 2, 1), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("MODAL", 0, 0), ("UNIT", 2, 0),
    ("THESIS", 1, 1)]
 
 -- The second reader takes the first sentence as a claim of the author, and the word `it` as
@@ -225,7 +225,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard outline (compareSheet blocks obligations sheet
     { reader := reader "b3", units := [unit "w1" 9 12] }) = []
 #guard outline (compareSheet blocks obligations {} second) = []
-#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "UNIT", "THESIS"]
+#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "MODAL", "UNIT", "THESIS"]
 
 /-! ## The findings of a comparison -/
 
@@ -299,7 +299,7 @@ def found (findings : List Report.Finding) :
 -- The items of some kinds only.
 #guard (both.ofKinds ["REF", "THESIS"]).items.map (·.kind) = ["REF", "REF", "REF", "THESIS"]
 #guard (both.ofKinds ["REF", "THESIS"]).rates =
-  [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("UNIT", 0, 0),
+  [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("MODAL", 0, 0), ("UNIT", 0, 0),
    ("THESIS", 1, 0)]
 
 /-! ## The live alternatives of a reading -/
@@ -368,7 +368,7 @@ def sides (intent : Option Intent) (readings : List Reading) : List (String × S
 /-! ## The kernel evaluates a comparison -/
 
 example : both.rates = [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0),
-    ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
+    ("MODAL", 0, 0), ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
 example : (withFirst.contested.map (·.topic)).length = 3 := by decide +kernel
 example : both.findings.map (·.check) =
     ["DIFF-CONN", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by decide +kernel

@@ -79,6 +79,8 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .stance => s!"What in the text supports the claim that \"{quote}\" marks?"
   | .prom => s!"What does \"{quote}\" promise, and where does the text deliver it?"
   | .back => s!"What does \"{quote}\" point at?"
+  | .modal => s!"Which kind of modality does \"{quote}\" have?"
+  | .quant => s!"How many does \"{quote}\" say, and of which things?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
 private def raise (para : Para) (kind : Kind) (origin : Origin) (span : Span) : Obligation :=

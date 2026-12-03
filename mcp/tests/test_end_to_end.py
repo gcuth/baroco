@@ -1034,15 +1034,18 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
     found = whole.structured_content["obligations"]
     assert [(item["kind"], item["span"][0]) for item in found] == [
         ("UNIT", 0),
+        ("QUANT", 0),
         ("UNIT", 6),
         ("CONN", 6),
+        ("QUANT", 12),
         ("UNIT", 15),
         ("CONN", 15),
+        ("QUANT", 18),
         ("REF", 21),
         ("UNIT", 27),
         ("CONN", 27),
     ]
-    assert found[5] == {
+    assert found[8] == {
         "id": "O:p01:REF:21",
         "kind": "REF",
         "para": "p01",
@@ -1058,7 +1061,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
     ]
     assert whole.structured_content == oracle.obligations(oracle.WORKED_DRAFT, oracle.STARTING)
     # The report counts the obligations, and the places where a narrow form raised none.
-    assert "- Obligations: 8 (UNIT 4, REF 1, CONN 3)." in report_text.text.splitlines()
+    assert "- Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3)." in report_text.text.splitlines()
     assert (
         "- Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
         in report_text.text.splitlines()
@@ -1073,6 +1076,8 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "QUEST": 0,
             "PROM": 0,
             "BACK": 0,
+            "MODAL": 0,
+            "QUANT": 3,
         },
         "silent": whole.structured_content["silent"],
     }
@@ -1175,8 +1180,11 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     content = first.structured_content
     assert (content["accepted"], content["changed"]) == (True, True)
     assert [item["id"] for item in content["open"]] == [
+        "O:p01:QUANT:0",
         "O:p01:CONN:6",
+        "O:p01:QUANT:12",
         "O:p01:CONN:15",
+        "O:p01:QUANT:18",
         "O:p01:REF:21",
         "O:p01:CONN:27",
     ]
@@ -1189,9 +1197,9 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     (text,) = second.content
     assert isinstance(text, TextContent)
     assert text.text.splitlines() == [
-        "Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a gist.",
+        "Accepted the reading of the reader b1: 1 chain, 4 units, 7 answers, a gist.",
         "The reading has units or answers for each paragraph.",
-        "Obligations: 8 (UNIT 4, REF 1, CONN 3). Open: 0.",
+        "Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 0.",
         "Reading: 0 findings.",
     ]
     # The same call again changes nothing.
@@ -1247,7 +1255,7 @@ async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> No
     )
     assert "- Tier T2: the readings of b1." in lines
     assert (
-        "- Reading of b1: each paragraph. Obligations: 8; open: 1 (REF 1); reasons for no "
+        "- Reading of b1: each paragraph. Obligations: 11; open: 1 (REF 1); reasons for no "
         "answer: 0."
     ) in lines
     assert "- b1: role blind, independence fresh; saw text, words." in lines

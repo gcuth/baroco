@@ -149,7 +149,7 @@ SHOWN = ("id", "pack", "title", "severity", "budget")
 LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
-KIND_NAMES = '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM" or "BACK"'
+KIND_NAMES = '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "MODAL" or "QUANT"'
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
 PACKET_SHOWS = {"words": ("text", "words"), "syntax": ("text", "words", "syntax")}
@@ -7107,6 +7107,42 @@ def unit_at(name: str, start: int, stop: int, para: str = "p01", **more: Any) ->
     return unit | {"holder": "author", "ctx": "root"} | more
 
 
+# A draft with modal words and quantifiers, some of them of two words. The reader `b1` takes
+# `must` as a duty, and the reader `b2` takes it as a conclusion from what is known.
+MODAL = ["A few rules must change, and almost all of us have to agree. Few do."]
+MODAL_DRAFT = Draft(MODAL[0] + "\n", MODAL, {})
+MODAL_READING: Json = {
+    "reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
+    "units": [
+        {"id": "u1", "para": "p01", "span": [0, 5], "force": "assert", "holder": "author"}
+        | {"ctx": "root"},
+        {"id": "u2", "para": "p01", "span": [7, 14], "force": "assert", "holder": "author"}
+        | {"ctx": "root"},
+        {"id": "u3", "para": "p01", "span": [15, 17], "force": "assert", "holder": "author"}
+        | {"ctx": "root"},
+    ],
+    "answers": {
+        "O:p01:QUANT:0": {"force": "some", "domain": " rules "},
+        "O:p01:MODAL:3": {"modality": "deontic"},
+        "O:p01:QUANT:7": {
+            "force": "most",
+            "domain": "the people of the group",
+            "alts": [{"force": "all", "domain": "the people of the group", "status": "remote"}],
+        },
+        "O:p01:MODAL:11": {"modality": "deontic"},
+        "O:p01:QUANT:15": {"na": "other-sense"},
+    },
+}
+MODAL_SECOND: Json = MODAL_READING | {
+    "reader": MODAL_READING["reader"] | {"id": "b2"},
+    "answers": MODAL_READING["answers"]
+    | {
+        "O:p01:MODAL:3": {"modality": "epistemic"},
+        "O:p01:QUANT:0": {"force": "all", "domain": "laws"},
+    },
+}
+
+
 # The reading of the worked example by the reader `b1`: the layers L3 and L4 of appendix C.
 WORKED_UNITS = [
     unit_at("u1", 0, 5),
@@ -7123,12 +7159,15 @@ WORKED_CHAINS: list[Json] = [
     }
 ]
 WORKED_ANSWERS: Json = {
+    "O:p01:QUANT:0": {"force": "all", "domain": "events"},
     "O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "deductive"},
+    "O:p01:QUANT:12": {"force": "all", "domain": "events"},
     "O:p01:CONN:15": {
         "type": "condition",
         "from": [place_at(16, 20)],
         "to": place_at(21, 26),
     },
+    "O:p01:QUANT:18": {"force": "all", "domain": "events"},
     "O:p01:REF:21": {"type": "bound", "ante": place_at(16, 17)},
     "O:p01:CONN:27": {
         "type": "inference",
@@ -7598,6 +7637,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "lexicon": obvious,
     }
     waived_question = UPTAKE_WAIVED_DRAFT
+    modal_readings: Json = {
+        "b1": reading_put(MODAL_DRAFT, STARTING, MODAL_READING)["reading"],
+        "b2": reading_put(MODAL_DRAFT, STARTING, MODAL_SECOND)["reading"],
+    }
     diff_found: list[Json] = diff(UPTAKE_DRAFT, STARTING, both_readings, ("a1", "b1"))["append"]
     diff_log: list[Json] = [
         *diff_found,
@@ -7928,7 +7971,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, MODAL, QUANT.",
             ),
         ),
         ("lexicon", "trigger-that-is-no-key"): (
@@ -9291,6 +9334,46 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             reading_request(WORKED_DRAFT, STARTING, {"units": WORKED_UNITS}),
             rejected("bad-request", 'The request has no field "reader".'),
         ),
+        ("reading_put", "modal-words-and-quantifiers"): (
+            reading_request(MODAL_DRAFT, STARTING, MODAL_READING),
+            reading_put(MODAL_DRAFT, STARTING, MODAL_READING),
+        ),
+        ("reading_put", "modality-of-no-list"): (
+            reading_request(
+                MODAL_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": {"O:p01:MODAL:3": {"modality": "moral"}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:MODAL:3.modality" must be "epistemic", "deontic", '
+                '"alethic", "ability" or "other".',
+            ),
+        ),
+        ("reading_put", "quantifier-with-no-domain"): (
+            reading_request(
+                MODAL_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": {"O:p01:QUANT:0": {"force": "some", "domain": " "}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:QUANT:0.domain" must say in some words which things '
+                "the word speaks of.",
+            ),
+        ),
+        ("reading_put", "force-of-no-list"): (
+            reading_request(
+                MODAL_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": {"O:p01:QUANT:0": {"force": "none", "domain": "rules"}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:QUANT:0.force" must be "all", "most", "typical", "some" '
+                'or "kind".',
+            ),
+        ),
         ("reading_put", "no-lexicon"): (
             reading_request(WORKED_DRAFT, None, WORKED_READING),
             rejected("bad-request", 'The request has no field "lexicon".'),
@@ -9678,12 +9761,20 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "the reading of a reader.",
             ),
         ),
+        ("diff", "modal-words"): (
+            diff_request(MODAL_DRAFT, STARTING, modal_readings, "b1", "b2"),
+            diff(MODAL_DRAFT, STARTING, modal_readings, ("b1", "b2")),
+        ),
+        ("diff", "modal-words-only"): (
+            diff_request(MODAL_DRAFT, STARTING, modal_readings, "b1", "b2", kinds=["MODAL"]),
+            diff(MODAL_DRAFT, STARTING, modal_readings, ("b1", "b2"), kinds=["MODAL"]),
+        ),
         ("diff", "kind-of-no-list"): (
             diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["SCOPE"]),
             rejected(
                 "bad-request",
-                'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "UNIT", "THESIS", '
-                '"STANCE", "PROM" or "BACK".',
+                'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "MODAL", "UNIT", '
+                '"THESIS", "STANCE", "PROM", "BACK" or "QUANT".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -9702,6 +9793,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("obligations", "worked-example"): (
             obligations_request(WORKED_DRAFT, STARTING),
             obligations(WORKED_DRAFT, STARTING),
+        ),
+        ("obligations", "modal-words-and-quantifiers"): (
+            obligations_request(MODAL_DRAFT, STARTING),
+            obligations(MODAL_DRAFT, STARTING),
         ),
         ("obligations", "each-kind"): (
             obligations_request(UPTAKE_DRAFT, STARTING),

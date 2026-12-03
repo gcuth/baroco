@@ -20,6 +20,13 @@ open Baroco.Source
 #guard Endorse.all.all fun endorse => Endorse.parse endorse.name == some endorse
 #guard Status.parse "open" = none && Mode.parse "inductive" = none && Endorse.parse "maybe" = none
 
+-- The kinds of modality and the forces of a quantifier are closed lists.
+#guard Modality.all.map (·.name) = ["epistemic", "deontic", "alethic", "ability", "other"]
+#guard Modality.all.all fun which => Modality.parse which.name == some which
+#guard Quantity.all.map (·.name) = ["all", "most", "typical", "some", "kind"]
+#guard Quantity.all.all fun force => Quantity.parse force.name == some force
+#guard Modality.parse "moral" = none && Quantity.parse "none" = none
+
 -- A holder is one of four words, or the id of an opponent or of a source.
 #guard Holder.words.map (·.name) = ["author", "reader", "hypothetical", "common"]
 #guard Holder.words.all fun holder => Holder.parse holder.name == holder
@@ -37,13 +44,13 @@ def bodies : List Body :=
    .inference ["u1"] "u2" .deductive, .relation .condition [.words (place 16 20)] (.unit "u3"),
    .unrelated, .attribution (.named "smith2020") (place 0 9) .neutral, .support ["u1"],
    .question (some "u4"), .rhetorical "u2", .promise "an argument" .outside,
-   .pointer (some (.unit "u1"))]
+   .pointer (some (.unit "u1")), .modality .deontic, .quantity .typical "events"]
 
 -- Each form of answer is for one kind of obligation. No form is for the kind `UNIT`: the
 -- units of a reading answer it.
 #guard bodies.map (·.kind.name) =
   ["REF", "REF", "REF", "REF", "REF", "CONN", "CONN", "CONN", "ATTR", "STANCE", "QUEST",
-   "QUEST", "PROM", "BACK"]
+   "QUEST", "PROM", "BACK", "MODAL", "QUANT"]
 #guard (Kind.all.filter fun kind => !bodies.any (·.kind == kind)).map (·.name) = ["UNIT"]
 
 -- The name of the way in which a word refers.

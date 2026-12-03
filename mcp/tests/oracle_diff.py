@@ -26,11 +26,11 @@ PlaceText = Callable[[Place], str]
 
 SHEET = "intent"
 """The name of the intent sheet as a side of a comparison."""
-RULED = ("REF", "CONN", "ATTR", "QUEST")
+RULED = ("REF", "CONN", "ATTR", "QUEST", "MODAL")
 """The kinds of obligation with a rule of agreement for their answers."""
 ITEM_KINDS = (*RULED, "UNIT", "THESIS")
 """The kinds of items with a rate of agreement, in the order of a result."""
-KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK")
+KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK", "QUANT")
 """The kinds of items that a request can name."""
 UNCOMMITTED = ("suppose", "question", "quote")
 """The forces of a unit that the author does not assert."""
@@ -142,6 +142,8 @@ def answer_differences(
     elif kind in {"CONN", "QUEST"}:
         part = "relation" if kind == "CONN" else "type"
         found = [] if one["type"] == other["type"] else [part]
+    elif kind == "MODAL":
+        found = [] if one["modality"] == other["modality"] else ["modality"]
     else:
         extents = (reading.place_of(one["extent"]), reading.place_of(other["extent"]))
         found = [
@@ -160,8 +162,42 @@ def side_text(place_text: PlaceText, side: Any) -> str:  # noqa: ANN401 - an id 
     return f"the unit {side}" if isinstance(side, str) else place_text(reading.place_of(side))
 
 
-def body_summary(place_text: PlaceText, source: Json, kind: str, body: Json) -> str:  # noqa: C901, PLR0911 - one form for each kind of answer
+def plain_summary(kind: str, body: Json) -> str | None:
+    """Return the body of an answer as text, for a kind whose answer names no words.
+
+    These are the kinds `STANCE`, `QUEST`, `PROM`, `MODAL` and `QUANT`. The
+    result is `None` for each other kind.
+    """
+    found: str | None = None
+    if kind == "STANCE":
+        found = f"support by {', '.join(body['support'])}" if body["support"] else "no support"
+    elif kind == "QUEST" and body["type"] == "rhetorical":
+        found = f"a rhetorical question that asserts {body['asserts']}"
+    elif kind == "QUEST":
+        answer = body["answer"]
+        found = "an open question, " + (f"with the answer {answer}" if answer else "with no answer")
+    elif kind == "PROM":
+        delivered = body["delivered"]
+        where = (
+            "not delivered"
+            if delivered is None
+            else "delivered outside the text"
+            if delivered == "outside"
+            else f"delivered by {delivered}"
+        )
+        found = f'a promise of "{body["gloss"]}", {where}'
+    elif kind == "MODAL":
+        found = f"the modality {body['modality']}"
+    elif kind == "QUANT":
+        found = f'the force {body["force"]}, of the domain "{body["domain"]}"'
+    return found
+
+
+def body_summary(place_text: PlaceText, source: Json, kind: str, body: Json) -> str:  # noqa: PLR0911 - one form for each kind of answer
     """Return the body of an answer to an obligation of a kind as text."""
+    plain = plain_summary(kind, body)
+    if plain is not None:
+        return plain
     if kind == "REF":
         if body["type"] == "chain":
             chain = next((item for item in source["chains"] if item["id"] == body["chain"]), None)
@@ -186,23 +222,6 @@ def body_summary(place_text: PlaceText, source: Json, kind: str, body: Json) -> 
         return (
             f"the holder {body['holder']}, the endorsement {body['endorse']}, the extent {extent}"
         )
-    if kind == "STANCE":
-        return f"support by {', '.join(body['support'])}" if body["support"] else "no support"
-    if kind == "QUEST":
-        if body["type"] == "rhetorical":
-            return f"a rhetorical question that asserts {body['asserts']}"
-        answer = body["answer"]
-        return "an open question, " + (f"with the answer {answer}" if answer else "with no answer")
-    if kind == "PROM":
-        delivered = body["delivered"]
-        where = (
-            "not delivered"
-            if delivered is None
-            else "delivered outside the text"
-            if delivered == "outside"
-            else f"delivered by {delivered}"
-        )
-        return f'a promise of "{body["gloss"]}", {where}'
     target = body["target"]
     return "a pointer at " + ("nothing" if target is None else side_text(place_text, target))
 

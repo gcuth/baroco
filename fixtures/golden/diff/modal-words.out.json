@@ -1,0 +1,114 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [
+    {
+      "kind": "REF",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "CONN",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "ATTR",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "QUEST",
+      "compared": 0,
+      "agreed": 0
+    },
+    {
+      "kind": "MODAL",
+      "compared": 2,
+      "agreed": 1
+    },
+    {
+      "kind": "UNIT",
+      "compared": 3,
+      "agreed": 3
+    },
+    {
+      "kind": "THESIS",
+      "compared": 0,
+      "agreed": 0
+    }
+  ],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "07f673b9235a0361",
+      "check": "DIFF-MODAL",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "must",
+      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality.",
+      "evidence": {
+        "about": "the answer to O:p01:MODAL:3",
+        "a": "the modality deontic",
+        "b": "the modality epistemic",
+        "differ": [
+          "modality"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "07f673b9235a0361",
+      "check": "DIFF-MODAL",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "must",
+      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality.",
+      "evidence": {
+        "about": "the answer to O:p01:MODAL:3",
+        "a": "the modality deontic",
+        "b": "the modality epistemic",
+        "differ": [
+          "modality"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: MODAL 1 of 2, UNIT 3 of 3.\nContested: 1 finding.\nF-0001 DIFF-MODAL warn p01 [3, 4) \"must\": The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality. Readers: b1, b2."
+}

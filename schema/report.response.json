@@ -391,7 +391,9 @@
                     "STANCE",
                     "QUEST",
                     "PROM",
-                    "BACK"
+                    "BACK",
+                    "MODAL",
+                    "QUANT"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -417,6 +419,12 @@
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "BACK": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "MODAL": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "QUANT": {
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     }
                   }

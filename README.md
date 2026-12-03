@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation").
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `MODAL` and `QUANT`.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -304,7 +304,7 @@ A trigger is a form, or forms that follow each other, that raise an obligation: 
              "ATTR": {"on * 's account": {}}}}
 ```
 
-- The kinds with triggers in this build are `REF`, `CONN`, `ATTR`, `STANCE`, `PROM` and `BACK`. `lexicon/triggers.json` has the starting triggers of the specification, appendix B, for these kinds.
+- The kinds with triggers in this build are `REF`, `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`, `MODAL` and `QUANT`. `lexicon/triggers.json` has the starting triggers of the specification, appendix B, for these kinds.
 - A trigger is forms in lower case with one space between each two of them, as the tokenizer gives them: `kant's` is the two words `kant` and `'s`. The form `*` is any one word with a letter or a digit, and it is not the first form.
 - A trigger of the kind `CONN` names the relations that the connective can signal, in the field `types`. The relations are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`.
 - A narrow trigger names parts of speech in the field `narrow`. Most uses of such a form raise no question: `that` is mostly no pronoun, and `for` is mostly a preposition. A narrow trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.
@@ -533,6 +533,8 @@ An obligation is a question that the server puts to the reader of a text, at som
 | `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
 | `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
 | `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+| `MODAL` | a modal word: `must`, `may`, `can`, `have to`, `necessarily` | which kind of modality does it have? | `modality` |
+| `QUANT` | a quantifier: `every`, `all`, `no`, `most`, `a few`, `almost all` | how many does it say, and of which things? | `quantity` |
 
 The record of an obligation (`schema/obligation.json`) has these fields:
 
@@ -605,6 +607,8 @@ An answer has the form of the kind of its obligation, or it is a reason for no a
 | `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
 | `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
 | `BACK` | `{"target": <unit id, place or null>}` |
+| `MODAL` | `{"modality": "deontic"}`, with `epistemic` (what is so, for all that the speaker knows), `deontic` (what a rule or a duty requires or permits), `alethic` (what is necessary or possible in itself), `ability` (what somebody or something is able to do) or `other` |
+| `QUANT` | `{"force": "all", "domain": "events"}`, with the force `all`, `most`, `typical` (the normal things of the domain, with exceptions), `some` (one thing at least) or `kind` (the kind as a whole, and not its members); the domain is the things that the word speaks of, in your words |
 
 The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
 
@@ -743,10 +747,11 @@ A finding of a sheet rests on the layer of no reader: the sheet is the word of t
 | `CONN` | the two answers give the same relation |
 | `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
 | `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
 
-- A reason for no answer agrees with the same reason, and not with an answer. The kinds `STANCE`, `PROM` and `BACK` have no rule: their answers are not compared.
+- A reason for no answer agrees with the same reason, and not with an answer. The kinds `STANCE`, `PROM`, `BACK` and `QUANT` have no rule: their answers are not compared. The domain of a quantifier is in the words of each reader.
 - An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`: a warning with what each side says. It rests on the readings of the two sides, and it has its id and its decision from the findings log.
 - An answer with a live alternative is a finding of the check `DIFF-<KIND>` too: the reader says that a careful reader could take the words in a second way. This finding rests on the reading of its reader alone, so it does not change when another reader reads the text. `diff` gives the findings of the live alternatives of its two readers with the findings of the comparison, in text order.
 - Two readers can cut a sentence into units in different ways. A unit with no aligned unit is counted, and it is no finding.

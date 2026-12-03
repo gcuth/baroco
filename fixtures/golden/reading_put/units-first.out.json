@@ -94,9 +94,28 @@
       "total": 3,
       "na": 0,
       "open": 3
+    },
+    {
+      "kind": "QUANT",
+      "total": 3,
+      "na": 0,
+      "open": 3
     }
   ],
   "open": [
+    {
+      "id": "O:p01:QUANT:0",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "How many does \"Every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
+    },
     {
       "id": "O:p01:CONN:6",
       "kind": "CONN",
@@ -111,6 +130,19 @@
       "trigger": "so"
     },
     {
+      "id": "O:p01:QUANT:12",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        12,
+        13
+      ],
+      "question": "How many does \"every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
+    },
+    {
       "id": "O:p01:CONN:15",
       "kind": "CONN",
       "para": "p01",
@@ -122,6 +154,19 @@
       "answer_type": "relation",
       "source": "trigger",
       "trigger": "if"
+    },
+    {
+      "id": "O:p01:QUANT:18",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        18,
+        19
+      ],
+      "question": "How many does \"every\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "every"
     },
     {
       "id": "O:p01:REF:21",
@@ -150,9 +195,9 @@
       "trigger": "therefore"
     }
   ],
-  "open_total": 4,
+  "open_total": 7,
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 4, REF 1, CONN 3). Open: 4 (REF 1, CONN 3).\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 0 answers.\nThe reading has units or answers for each paragraph.\nObligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 7 (REF 1, CONN 3, QUANT 3).\nO:p01:QUANT:0 [0, 1) How many does \"Every\" say, and of which things?\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:QUANT:12 [12, 13) How many does \"every\" say, and of which things?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:QUANT:18 [18, 19) How many does \"every\" say, and of which things?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nReading: 0 findings."
 }
