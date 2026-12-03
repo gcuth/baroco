@@ -298,6 +298,50 @@ def test_load_lexicon_needs_the_base_lexicon(tmp_path: Path) -> None:
         store.load_lexicon(tmp_path, tmp_path / ".baroco")
 
 
+# ---------------------------------------------------------------- profiles
+
+
+def test_load_profile_reads_the_document_of_a_profile(tmp_path: Path) -> None:
+    """A profile is the file with its name in the directory of the profiles."""
+    document: dict[str, JSON] = {"schema": "baroco/0.1", "name": "sceptic", "accepts": []}
+    (tmp_path / "sceptic.json").write_text(json.dumps(document), encoding="utf-8")
+    assert store.load_profile(tmp_path, "sceptic") == document
+
+
+def test_load_profile_names_the_profiles_when_there_is_no_such_profile(tmp_path: Path) -> None:
+    """The error for an unknown name lists the names that the directory has."""
+    for name in ("sceptic", "layperson", "Not A Name"):
+        (tmp_path / f"{name}.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(store.StoreError) as caught:
+        store.load_profile(tmp_path, "expert")
+    assert str(caught.value) == (
+        'There is no profile "expert". The profiles are: layperson, sceptic.'
+    )
+    with pytest.raises(store.StoreError, match=r'no profile "x"\. There is no profile\.$'):
+        store.load_profile(tmp_path / "missing", "x")
+
+
+@pytest.mark.parametrize("name", ["../secret", "sceptic/../../secret", "Sceptic", "", "a.b"])
+def test_load_profile_reads_no_file_for_a_name_that_is_no_name(tmp_path: Path, name: str) -> None:
+    """A name is safe as the name of a file: it cannot name a file of another directory."""
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    for path in (tmp_path / "secret.json", profiles / "Sceptic.json", profiles / "a.b.json"):
+        path.write_text('{"secret": true}', encoding="utf-8")
+    with pytest.raises(store.StoreError, match="There is no profile"):
+        store.load_profile(profiles, name)
+
+
+@pytest.mark.parametrize("text", ["[]", "{", '"sceptic"'])
+def test_load_profile_rejects_a_file_that_is_no_object(tmp_path: Path, text: str) -> None:
+    """The error for a file that is no JSON object names the file."""
+    (tmp_path / "sceptic.json").write_text(text, encoding="utf-8")
+    with pytest.raises(
+        store.StoreError, match=r"sceptic\.json of the profile is not a JSON object"
+    ):
+        store.load_profile(tmp_path, "sceptic")
+
+
 # ---------------------------------------------------------------- findings log
 
 

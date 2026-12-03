@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:reader_state.response",
+  "title": "Response of reader_state",
+  "description": "The state of a reader after a unit of a reading, and what the unit changed: what it added to the state, and what it removed from the state.",
+  "type": "object",
+  "required": [
+    "schema",
+    "reader",
+    "profile",
+    "at",
+    "para",
+    "span",
+    "quote",
+    "state",
+    "added",
+    "removed",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The reader whose reading gives the units."
+    },
+    "profile": {
+      "description": "The name of the profile.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "at": {
+      "$ref": "urn:baroco:schema:reading#/$defs/id",
+      "description": "The unit of the request."
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId",
+      "description": "The paragraph of the unit."
+    },
+    "span": {
+      "$ref": "urn:baroco:schema:common#/$defs/span",
+      "description": "The words of the unit."
+    },
+    "quote": {
+      "description": "The words of the unit, cut from the source by the server.",
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "$ref": "#/$defs/state",
+      "description": "The state after the unit."
+    },
+    "added": {
+      "$ref": "#/$defs/state",
+      "description": "What the unit added: the items of the state after the unit that the state before it does not have."
+    },
+    "removed": {
+      "$ref": "#/$defs/state",
+      "description": "What the unit removed: the suppositions that ended before the unit, the questions that it answers, the promises that it keeps, and the objections that it replies to. A term, a chain and a commitment stay in the state.",
+      "properties": {
+        "defined": {
+          "maxItems": 0
+        },
+        "chains": {
+          "maxItems": 0
+        },
+        "commits": {
+          "maxItems": 0
+        }
+      }
+    },
+    "text": {
+      "description": "The same data as text for a reader. Each list of the text has its last 30 items at most.",
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "state": {
+      "description": "The state of a reader at a place of a text (the specification, section 10.1).",
+      "type": "object",
+      "required": [
+        "defined",
+        "chains",
+        "commits",
+        "path",
+        "questions",
+        "promises",
+        "objections"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "defined": {
+          "description": "The technical terms that the text has defined, each by its key, in the order of their definitions.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "chains": {
+          "description": "The chains that the text has introduced, each by its id: the things that a later word can refer to.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          }
+        },
+        "commits": {
+          "description": "The commitments, in the order of the text.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/commit"
+          }
+        },
+        "path": {
+          "description": "The suppositions that are open, the innermost first: each the id of its unit.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          }
+        },
+        "questions": {
+          "description": "The real questions that the text has asked and not answered: each the id of its obligation.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):QUEST:(0|[1-9][0-9]*)$"
+          }
+        },
+        "promises": {
+          "description": "The promises that the text has made and not kept: each the id of its obligation.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):PROM:(0|[1-9][0-9]*)$"
+          }
+        },
+        "objections": {
+          "description": "The objections with no reply of the author.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "prop",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "$ref": "urn:baroco:schema:reading#/$defs/id",
+                "description": "The proposition that the objection is against, by its id."
+              },
+              "unit": {
+                "$ref": "urn:baroco:schema:reading#/$defs/id",
+                "description": "The unit that states the objection, by its id."
+              }
+            }
+          }
+        }
+      }
+    },
+    "commit": {
+      "description": "A commitment: a holder takes a proposition to be so, or to be not so, on a ground.",
+      "type": "object",
+      "required": [
+        "holder",
+        "prop",
+        "polarity",
+        "ground",
+        "unit",
+        "accepted"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "holder": {
+          "$ref": "urn:baroco:schema:reading#/$defs/holder"
+        },
+        "prop": {
+          "$ref": "urn:baroco:schema:reading#/$defs/id",
+          "description": "The proposition, by its id."
+        },
+        "polarity": {
+          "description": "`true`: the holder takes the proposition to be so. `false`: the holder denies it.",
+          "type": "boolean"
+        },
+        "ground": {
+          "description": "Why a reader can take the commitment as established. `supposed`: the unit supposes, or it is in the context of a supposition. `defined`: the unit defines or stipulates. `argued`: a step of the map with a premise concludes the proposition. `sourced`: the author endorses a reported view. `background`: people in general hold it. `exemplified`: a connective says that a unit is an example of a unit of the proposition. `bare`: the word of the holder, and nothing more.",
+          "enum": [
+            "background",
+            "defined",
+            "argued",
+            "sourced",
+            "exemplified",
+            "bare",
+            "supposed"
+          ]
+        },
+        "step": {
+          "$ref": "urn:baroco:schema:reading#/$defs/id",
+          "description": "For the ground `argued`: the first step that concludes the proposition, by its id."
+        },
+        "unit": {
+          "$ref": "urn:baroco:schema:reading#/$defs/id",
+          "description": "The unit that makes the commitment, by its id."
+        },
+        "accepted": {
+          "description": "Does the profile accept the sort of the ground as support?",
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "ground": {
+            "const": "argued"
+          }
+        },
+        "required": [
+          "ground"
+        ]
+      },
+      "then": {
+        "required": [
+          "step"
+        ]
+      },
+      "else": {
+        "properties": {
+          "step": false
+        }
+      }
+    }
+  }
+}

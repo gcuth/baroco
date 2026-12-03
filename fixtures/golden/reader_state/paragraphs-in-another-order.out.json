@@ -1,0 +1,104 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u1",
+  "para": "p01",
+  "span": [
+    0,
+    4
+  ],
+  "quote": "Every machine follows rules",
+  "state": {
+    "defined": [],
+    "chains": [
+      "m1",
+      "k1"
+    ],
+    "commits": [
+      {
+        "holder": "critics",
+        "prop": "M",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u7",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "M",
+        "polarity": false,
+        "ground": "bare",
+        "unit": "u7",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "D",
+        "polarity": true,
+        "ground": "defined",
+        "unit": "d9",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "B",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u10",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "N",
+        "polarity": true,
+        "ground": "argued",
+        "step": "s4",
+        "unit": "u11",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [
+      "O:p02:PROM:16"
+    ],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u1 of the reading of b1: p01 [0, 4) \"Every machine follows rules\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- commitment u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\nRemoved by the unit: none.\nDefined terms: none.\nChains: 2.\n- m1 \"the mind\"\n- k1 \"the critics\"\nCommitments: 6.\n- u7 critics: M \"The mind is a machine.\" (bare, not accepted)\n- u7 author: not M \"The mind is a machine.\" (bare, not accepted)\n- d9 author: D \"A machine is a device that someone made.\" (defined)\n- u10 author: B \"Nobody made the mind.\" (bare, not accepted)\n- u11 author: N \"The mind is not a machine.\" (argued by s4)\n- u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: 1.\n- O:p02:PROM:16 p02 [16, 17) \"below\"\nObjections with no reply: none."
+}

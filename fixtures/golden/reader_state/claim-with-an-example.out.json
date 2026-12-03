@@ -1,0 +1,58 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u1",
+  "para": "p01",
+  "span": [
+    0,
+    4
+  ],
+  "quote": "Every machine follows rules",
+  "state": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u1 of the reading of b1: p01 [0, 4) \"Every machine follows rules\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- commitment u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\nRemoved by the unit: none.\nDefined terms: none.\nChains: none.\nCommitments: 1.\n- u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-unit",
+    "message": "The reading of the reader \"b1\" has no unit \"u11\" in a paragraph for which it is current. It is stale for the paragraph p02. The last unit of the reading is \"u5\": give it for the state at the end of the text."
+  }
+}

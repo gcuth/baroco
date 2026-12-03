@@ -97,6 +97,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "reading_put",
         "intent_put",
         "diff",
+        "reader_state",
     )
     for tool in tools:
         assert tool.description
@@ -1070,6 +1071,48 @@ def test_the_server_keeps_only_the_fields_for_the_workspace(subcommand: str, cas
     )
 
 
+async def test_reader_state_sends_the_reading_and_the_document_of_the_profile(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """The request has the layers of the version, and the profile that the caller names."""
+    handle = "essay-3f9a@v001"
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    sceptic: dict[str, JSON] = {"schema": "baroco/0.1", "name": "sceptic", "accepts": []}
+    (profiles / "sceptic.json").write_text(json.dumps(sceptic), encoding="utf-8")
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    store.save_annotation(workspace, handle, {"reader": "s1", "para": "p01", "conllu": "x"})
+    stored: dict[str, JSON] = {"reader": B1, "units": []}
+    store.save_reading(workspace, handle, stored)
+    chosen = settings(stub(ECHO), workspace, profiles=profiles)
+    async with Client(server.build_server(chosen)) as client:
+        arguments = {"doc": handle, "reader": "b1", "profile": "sceptic", "at": "u1"}
+        result = await client.call_tool("reader_state", arguments)
+        unknown = await client.call_tool("reader_state", arguments | {"profile": "expert"})
+    request = result.structured_content["request"]
+    assert sorted(request) == [
+        "at",
+        "blocks",
+        "lexicon",
+        "profile",
+        "reader",
+        "readings",
+        "schema",
+        "source",
+        "syntax",
+    ]
+    assert (request["reader"], request["at"]) == ("b1", "u1")
+    assert request["profile"] == sceptic
+    assert request["readings"] == {"b1": stored}
+    assert request["syntax"] == {"s1": {"p01": "x"}}
+    # A name of no profile is an error of the tool, which names the profiles.
+    assert unknown.is_error
+    assert text_of(unknown).endswith(': There is no profile "expert". The profiles are: sceptic.')
+    # The tool reads the workspace and writes nothing to the findings log.
+    assert len(store.load_log(workspace, handle)) == 1
+
+
 # ---------------------------------------------------------------- settings
 
 
@@ -1078,4 +1121,5 @@ def test_settings_come_from_the_environment_and_the_start_directory(tmp_path: Pa
     chosen = server.settings({"BAROCO_HOME": "work"}, tmp_path)
     assert chosen.binary == REPO / ".lake" / "build" / "bin" / "baroco"
     assert chosen.lexicon == REPO / "lexicon"
+    assert chosen.profiles == REPO / "profiles"
     assert chosen.workspace == store.workspace_root({"BAROCO_HOME": "work"}, tmp_path)

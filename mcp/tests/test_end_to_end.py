@@ -1454,6 +1454,88 @@ async def test_reading_put_keeps_the_argument_map_of_a_reader(tmp_path: Path) ->
     assert "READ-INFER-NOSTEP" not in text.text
 
 
+async def test_reader_state_gives_the_state_of_a_reader_for_a_profile(tmp_path: Path) -> None:
+    """A session asks for the state of a reader after a unit, for two profiles.
+
+    The reader registers a technical term, and gives a reading with a map.
+    The state at the last unit has the definition of the term, the promise
+    that the text does not keep, and each commitment with its ground. The two
+    profiles accept different grounds. The tool writes nothing to the
+    workspace.
+    """
+    grounds = ["exemplified", "bare", "supposed", "supposed", "argued"]
+    grounds += ["bare", "bare", "defined", "bare", "argued"]
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.STATE_DRAFT.source})
+        handle = opened.structured_content["doc"]
+        entries = {"register": {"machine": "technical"}}
+        await client.call_tool("lexicon", {"op": "put", "entries": entries, "reader": "b1"})
+        put = await client.call_tool("reading_put", {"doc": handle, **oracle.STATE_READING})
+        log = store.load_log(tmp_path, handle)
+        sceptic = await client.call_tool(
+            "reader_state", {"doc": handle, "reader": "b1", "profile": "sceptic", "at": "u11"}
+        )
+        specialist = await client.call_tool(
+            "reader_state", {"doc": handle, "reader": "b1", "profile": "specialist", "at": "u11"}
+        )
+        no_unit = await client.call_tool(
+            "reader_state", {"doc": handle, "reader": "b1", "profile": "sceptic", "at": "u12"}
+        )
+        no_profile = await client.call_tool(
+            "reader_state", {"doc": handle, "reader": "b1", "profile": "expert", "at": "u11"}
+        )
+    assert put.structured_content["accepted"] is True
+    content = cast("dict[str, Any]", sceptic.structured_content)
+    assert (content["reader"], content["profile"], content["at"]) == ("b1", "sceptic", "u11")
+    assert (content["para"], content["span"]) == ("p02", [36, 43])
+    assert content["quote"] == "So the mind is not a machine"
+    state = content["state"]
+    assert state["defined"] == ["machine"]
+    assert state["chains"] == ["m1", "k1"]
+    assert [commit["ground"] for commit in state["commits"]] == grounds
+    assert (state["path"], state["questions"], state["objections"]) == ([], [], [])
+    assert state["promises"] == ["O:p02:PROM:16"]
+    assert content["added"]["commits"] == [state["commits"][-1]]
+    assert content["removed"]["questions"] == ["O:p02:QUEST:0"]
+    assert content["removed"]["promises"] == ["O:p02:PROM:13"]
+    assert content["removed"]["objections"] == [{"prop": "N", "unit": "u7"}]
+    # The sceptic accepts a definition and an argument. The specialist accepts an example
+    # and the word of a holder too. No reader accepts a supposition.
+    assert [commit["accepted"] for commit in state["commits"]] == [
+        ground in {"defined", "argued"} for ground in grounds
+    ]
+    wider = cast("dict[str, Any]", specialist.structured_content)["state"]["commits"]
+    assert [commit["accepted"] for commit in wider] == [ground != "supposed" for ground in grounds]
+    (text,) = sceptic.content
+    assert isinstance(text, TextContent)
+    head = (
+        'State after the unit u11 of the reading of b1: p02 [36, 43) "So the mind is not a '
+        'machine" (assert, author).'
+    )
+    assert text.text.splitlines()[:2] == [
+        head,
+        "Profile: sceptic (accepts: background, defined, argued, sourced).",
+    ]
+    assert '- commitment u11 author: N "The mind is not a machine." (argued by s4)' in text.text
+    assert text.text == content["text"]
+    # A unit of no reading and a profile of no file are errors that say what to give.
+    (text,) = no_unit.content
+    assert no_unit.is_error
+    assert isinstance(text, TextContent)
+    assert text.text.endswith(
+        ': The reading of the reader "b1" has no unit "u12". The last unit of the reading is '
+        '"u11": give it for the state at the end of the text.'
+    )
+    (text,) = no_profile.content
+    assert no_profile.is_error
+    assert isinstance(text, TextContent)
+    assert text.text.endswith(
+        ': There is no profile "expert". The profiles are: layperson, sceptic, specialist.'
+    )
+    # The tool gives no finding: the findings log is as it was.
+    assert store.load_log(tmp_path, handle) == log
+
+
 async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> None:
     """A reading with an open obligation is in the status, in the report and in the log.
 

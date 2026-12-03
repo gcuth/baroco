@@ -64,4 +64,16 @@ structure RState where
   objections : List (String × String) := []
   deriving DecidableEq, Repr
 
+/-- The items of a state that another state does not have, for each field. With the state
+before a unit as the other state, the result is what the unit added to the state after it.
+In the other direction, the result is what the unit removed. -/
+def RState.without (state other : RState) : RState where
+  defined := state.defined.filter (!other.defined.contains ·)
+  chains := state.chains.filter (!other.chains.contains ·)
+  commits := state.commits.filter (!other.commits.contains ·)
+  path := state.path.filter (!other.path.contains ·)
+  questions := state.questions.filter (!other.questions.contains ·)
+  promises := state.promises.filter (!other.promises.contains ·)
+  objections := state.objections.filter (!other.objections.contains ·)
+
 end Baroco.State

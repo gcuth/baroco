@@ -1,0 +1,66 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "at": "u2",
+  "para": "p01",
+  "span": [
+    5,
+    12
+  ],
+  "quote": "For example, a clock follows rules",
+  "state": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "K",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u2",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "K",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u2",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u2 of the reading of b1: p01 [5, 12) \"For example, a clock follows rules\" (exemplify, author).\nProfile: specialist (accepts: background, defined, argued, sourced, exemplified, bare).\nAdded by the unit: 1.\n- commitment u2 author: K \"A clock follows rules.\" (bare)\nRemoved by the unit: none.\nDefined terms: none.\nChains: none.\nCommitments: 2.\n- u1 author: R \"Each machine follows rules.\" (exemplified)\n- u2 author: K \"A clock follows rules.\" (bare)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

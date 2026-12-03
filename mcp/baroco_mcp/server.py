@@ -21,6 +21,10 @@ the tools that only read, the tool for the lexicon, the tools that give
 findings and record decisions about them, and the tools of a reader: the
 packet of a blind reader, and the tools that take the layers of a reader and
 the intent sheet of the author.
+
+A check of the coherence of a text assumes a reader. The server reads the
+profile of this reader from the directory `profiles/` of the repository, by
+its name, and gives the document to the subcommand.
 """
 
 import functools
@@ -60,6 +64,7 @@ TOOLS = (
     "reading_put",
     "intent_put",
     "diff",
+    "reader_state",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
@@ -87,6 +92,8 @@ class Settings:
     """The workspace directory."""
     lexicon: Path
     """The directory of the base lexicon and the house lexicon."""
+    profiles: Path
+    """The directory of the profiles of the assumed readers."""
 
 
 def settings(environ: Mapping[str, str], start: Path) -> Settings:
@@ -95,6 +102,7 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
         binary=REPO / ".lake" / "build" / "bin" / "baroco",
         workspace=store.workspace_root(environ, start),
         lexicon=REPO / "lexicon",
+        profiles=REPO / "profiles",
     )
 
 
@@ -375,8 +383,11 @@ def reading_tools(context: Context) -> list[Tool]:
         obligations. A sentence raises a `UNIT`, and a `QUEST` too if it ends
         in a question mark. A pronoun raises a `REF`, a connective a `CONN`, a
         reporting verb an `ATTR`, a word of assurance a `STANCE`, a forward
-        reference a `PROM` and a back reference a `BACK`. In a paragraph with
-        a syntax annotation, the head of each clause raises a `UNIT` too. Each
+        reference a `PROM` and a back reference a `BACK`. A modal word raises
+        a `MODAL`, a quantifier a `QUANT`, a sentence with two scope-bearing
+        words a `SCOPE`, a negation with a correction after it a `NEGC`, and
+        the first use of a technical term a `TERM`. In a paragraph with a
+        syntax annotation, the head of each clause raises a `UNIT` too. Each
         obligation has its id, its words as a span of word numbers, and its
         question. The result also counts the places where a narrow form, such
         as `that`, raised no obligation. The call changes nothing in the
@@ -399,7 +410,43 @@ def reading_tools(context: Context) -> list[Tool]:
         }
         return result(await ask(binary, "obligations", request))
 
-    return [guide, doc_status, words, obligations]
+    @tool
+    async def reader_state(doc: str, reader: str, profile: str, at: str) -> CallToolResult:
+        """Give the state of a reader after a unit of a reading.
+
+        A reader takes a text in from its first unit to its last one. The
+        state says what the reader has after a unit: the terms that the text
+        has defined, the chains that it has introduced, the commitments of
+        each holder with their grounds, the suppositions that are open, the
+        questions with no answer yet, the promises that the text has not kept
+        yet, and the objections with no reply of the author yet. The result
+        also has what the unit added to the state, and what it removed from
+        the state. Each commitment says whether the profile accepts its
+        ground as support. Use the tool to see what a reader has at a place
+        of the text, for example at the unit of a finding. The call changes
+        nothing in the workspace.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            reader: The name of the reader whose reading gives the units, for example `b1`.
+            profile: The name of the profile of the assumed reader: `specialist`,
+                `layperson` or `sceptic`.
+            at: The id of a unit of the reading, for example `u3`. The last unit of the
+                reading gives the state at the end of the text.
+
+        """
+        request = {
+            **store.load_version(workspace, doc),
+            "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+            "syntax": store.load_annotations(workspace, doc),
+            "readings": store.load_readings(workspace, doc),
+            "reader": reader,
+            "profile": store.load_profile(chosen.profiles, profile),
+            "at": at,
+        }
+        return result(await ask(binary, "reader_state", request))
+
+    return [guide, doc_status, words, obligations, reader_state]
 
 
 def lexicon_tools(context: Context) -> list[Tool]:
@@ -602,10 +649,11 @@ def finding_tools(context: Context) -> list[Tool]:
         The comparison shows where two readers take the text in different
         ways, and where a reader does not take the text as the author wants.
         The result has the agreement for each kind of item: the answers to
-        the obligations (`REF`, `CONN`, `ATTR`, `QUEST`), the units and the
-        thesis. Each contested item is a finding of the check `DIFF-<KIND>`
-        with what each side says: the sides do not agree, or a reader gave a
-        live alternative. Read the words of each finding, and then record a
+        the obligations (`REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE`, `MODAL`),
+        the units, the steps of the argument maps and the thesis. Each
+        contested item is a finding of the check `DIFF-<KIND>` with what each
+        side says: the sides do not agree, or a reader gave a live
+        alternative. Read the words of each finding, and then record a
         decision with `finding_set`: `reading-error` if a reading is wrong,
         or revise the text.
 
@@ -616,9 +664,9 @@ def finding_tools(context: Context) -> list[Tool]:
             b: The other side: the name of a reader with a reading. With the same name as
                 `a`, the result has the live alternatives of this one reading.
             kinds: The kinds of items, for example `["REF", "THESIS"]`: `REF`, `CONN`,
-                `ATTR`, `QUEST`, `UNIT`, `THESIS`, and `STANCE`, `PROM`, `BACK` for
-                answers with a live alternative. Without this argument, the comparison
-                has each kind.
+                `ATTR`, `QUEST`, `SCOPE`, `MODAL`, `UNIT`, `STEP`, `THESIS`, and `STANCE`,
+                `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM` for answers with a live
+                alternative. Without this argument, the comparison has each kind.
 
         """
         async with writing:

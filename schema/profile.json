@@ -29,7 +29,7 @@
       }
     },
     "accepts": {
-      "description": "The sorts of ground that count as support for the reader. `background`: the reader knows it. `defined`: the text defines it. `argued`: a step of the map concludes it. `sourced`: the text gives a source for it. `exemplified`: the text gives an example for it. `bare`: the author asserts it, and the text gives nothing more. `supposed`: the text supposes it for the sake of an argument. A bare claim of the author is acceptable for the reader if the list has the sort `bare`.",
+      "description": "The sorts of ground that count as support for the reader. `background`: the reader knows it. `defined`: the text defines it. `argued`: a step of the map with a premise concludes it. `sourced`: the text gives a source for it. `exemplified`: the text gives an example for it. `bare`: the author asserts it, and the text gives nothing more. `supposed`: the text supposes it for the sake of an argument. A bare claim of the author is acceptable for the reader if the list has the sort `bare`.",
       "type": "array",
       "items": {
         "enum": [

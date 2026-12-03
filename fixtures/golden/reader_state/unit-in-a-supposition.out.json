@@ -1,0 +1,86 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u4",
+  "para": "p01",
+  "span": [
+    21,
+    26
+  ],
+  "quote": "Then the mind follows rules",
+  "state": {
+    "defined": [],
+    "chains": [
+      "m1"
+    ],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "K",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u2",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "M",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "s3",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "F",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "u4",
+        "accepted": false
+      }
+    ],
+    "path": [
+      "s3"
+    ],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "F",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "u4",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u4 of the reading of b1: p01 [21, 26) \"Then the mind follows rules\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- commitment u4 author: F \"The mind follows rules.\" (supposed, not accepted)\nRemoved by the unit: none.\nDefined terms: none.\nChains: 1.\n- m1 \"the mind\"\nCommitments: 4.\n- u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\n- u2 author: K \"A clock follows rules.\" (bare, not accepted)\n- s3 author: M \"The mind is a machine.\" (supposed, not accepted)\n- u4 author: F \"The mind follows rules.\" (supposed, not accepted)\nOpen suppositions: 1.\n- s3 p01 [13, 20) \"Suppose that the mind is a machine\"\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

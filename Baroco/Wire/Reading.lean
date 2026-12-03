@@ -1,4 +1,5 @@
 import Baroco.Read.Stored
+import Baroco.Read.Wf
 import Baroco.Wire.Blocks
 import Baroco.Wire.Reader
 
@@ -651,6 +652,27 @@ document with the blocks `blocks`, and the paragraphs that are stale for it. -/
 def currentReadings (blocks : List Block) (stored : List Stored) :
     List (Reading × List ParaId) :=
   stored.map (·.current (stampOf blocks))
+
+/-- The reading of the reader that a cursor names, for a subcommand that reads the reading of
+one reader: the current part of the stored reading, and the paragraphs that are stale for
+it. `current` has the readings of the version. A version can have no reading of the reader,
+and a reading with a fault of its form takes no part in a check. -/
+def Cursor.readingOf (cursor : Cursor) (blocks : List Block)
+    (current : List (Reading × List ParaId)) : Decoded (Reading × List ParaId) := do
+  let reader ← cursor.reader
+  match current.find? (·.1.reader.id == reader) with
+  | some found =>
+    unless (validate blocks found.1).isEmpty do
+      throw ⟨"bad-reading",
+        s!"The reading of the reader \"{reader}\" has a fault of its form. Call report " ++
+        "for its findings, and send the reading again with reading_put."⟩
+    pure found
+  | none =>
+    let names := current.map (·.1.reader.id)
+    throw ⟨"unknown-reader",
+      s!"There is no reading of the reader \"{reader}\". " ++
+      (if names.isEmpty then "No reader has a reading."
+       else s!"The readers with a reading are: {", ".intercalate names}.")⟩
 
 /-- The first fields of the record of a layer with stamps: the schema id, and the stamp of
 each paragraph in the field `paras`. -/

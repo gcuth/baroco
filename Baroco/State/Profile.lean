@@ -16,9 +16,10 @@ two lists:
 
 A ground says why a reader can take a proposition as established: the reader
 knows it (`background`), the text defines it (`defined`), a step of the map
-concludes it (`argued`), the text gives a source or an example for it
-(`sourced`, `exemplified`), the author asserts it and gives nothing more
-(`bare`), or the text supposes it for the sake of an argument (`supposed`).
+with a premise concludes it (`argued`), the text gives a source or an example
+for it (`sourced`, `exemplified`), the author asserts it and gives nothing
+more (`bare`), or the text supposes it for the sake of an argument
+(`supposed`).
 
 The specification also names, as a third part of a profile, the fact that a
 bare claim of the author is acceptable. This fact is in the list of the
@@ -37,7 +38,7 @@ inductive Ground where
   | background
   /-- The text defines it. -/
   | defined
-  /-- A step of the map concludes it: the id of the step. -/
+  /-- A step of the map with a premise concludes it: the id of the step. -/
   | argued (step : String)
   /-- The text gives a source for it. -/
   | sourced

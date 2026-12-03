@@ -1,0 +1,554 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "at": "u1",
+  "para": "p01",
+  "span": [
+    0,
+    5
+  ],
+  "quote": "Every event has a cause",
+  "state": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "X01",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X02",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X03",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X04",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X05",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X06",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X07",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X08",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X09",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X10",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X11",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X12",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X13",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X14",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X15",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X16",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X17",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X18",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X19",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X20",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X21",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X22",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X23",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X24",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X25",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X26",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X27",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X28",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X29",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X30",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X31",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X32",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "X01",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X02",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X03",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X04",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X05",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X06",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X07",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X08",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X09",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X10",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X11",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X12",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X13",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X14",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X15",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X16",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X17",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X18",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X19",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X20",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X21",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X22",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X23",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X24",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X25",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X26",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X27",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X28",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X29",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X30",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X31",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "X32",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u1 of the reading of b1: p01 [0, 5) \"Every event has a cause\" (assert, author).\nProfile: specialist (accepts: background, defined, argued, sourced, exemplified, bare).\nAdded by the unit: 32. The last 30:\n- commitment u1 author: X03 \"Claim 3.\" (bare)\n- commitment u1 author: X04 \"Claim 4.\" (bare)\n- commitment u1 author: X05 \"Claim 5.\" (bare)\n- commitment u1 author: X06 \"Claim 6.\" (bare)\n- commitment u1 author: X07 \"Claim 7.\" (bare)\n- commitment u1 author: X08 \"Claim 8.\" (bare)\n- commitment u1 author: X09 \"Claim 9.\" (bare)\n- commitment u1 author: X10 \"Claim 10.\" (bare)\n- commitment u1 author: X11 \"Claim 11.\" (bare)\n- commitment u1 author: X12 \"Claim 12.\" (bare)\n- commitment u1 author: X13 \"Claim 13.\" (bare)\n- commitment u1 author: X14 \"Claim 14.\" (bare)\n- commitment u1 author: X15 \"Claim 15.\" (bare)\n- commitment u1 author: X16 \"Claim 16.\" (bare)\n- commitment u1 author: X17 \"Claim 17.\" (bare)\n- commitment u1 author: X18 \"Claim 18.\" (bare)\n- commitment u1 author: X19 \"Claim 19.\" (bare)\n- commitment u1 author: X20 \"Claim 20.\" (bare)\n- commitment u1 author: X21 \"Claim 21.\" (bare)\n- commitment u1 author: X22 \"Claim 22.\" (bare)\n- commitment u1 author: X23 \"Claim 23.\" (bare)\n- commitment u1 author: X24 \"Claim 24.\" (bare)\n- commitment u1 author: X25 \"Claim 25.\" (bare)\n- commitment u1 author: X26 \"Claim 26.\" (bare)\n- commitment u1 author: X27 \"Claim 27.\" (bare)\n- commitment u1 author: X28 \"Claim 28.\" (bare)\n- commitment u1 author: X29 \"Claim 29.\" (bare)\n- commitment u1 author: X30 \"Claim 30.\" (bare)\n- commitment u1 author: X31 \"Claim 31.\" (bare)\n- commitment u1 author: X32 \"Claim 32.\" (bare)\nRemoved by the unit: none.\nDefined terms: none.\nChains: none.\nCommitments: 32. The last 30:\n- u1 author: X03 \"Claim 3.\" (bare)\n- u1 author: X04 \"Claim 4.\" (bare)\n- u1 author: X05 \"Claim 5.\" (bare)\n- u1 author: X06 \"Claim 6.\" (bare)\n- u1 author: X07 \"Claim 7.\" (bare)\n- u1 author: X08 \"Claim 8.\" (bare)\n- u1 author: X09 \"Claim 9.\" (bare)\n- u1 author: X10 \"Claim 10.\" (bare)\n- u1 author: X11 \"Claim 11.\" (bare)\n- u1 author: X12 \"Claim 12.\" (bare)\n- u1 author: X13 \"Claim 13.\" (bare)\n- u1 author: X14 \"Claim 14.\" (bare)\n- u1 author: X15 \"Claim 15.\" (bare)\n- u1 author: X16 \"Claim 16.\" (bare)\n- u1 author: X17 \"Claim 17.\" (bare)\n- u1 author: X18 \"Claim 18.\" (bare)\n- u1 author: X19 \"Claim 19.\" (bare)\n- u1 author: X20 \"Claim 20.\" (bare)\n- u1 author: X21 \"Claim 21.\" (bare)\n- u1 author: X22 \"Claim 22.\" (bare)\n- u1 author: X23 \"Claim 23.\" (bare)\n- u1 author: X24 \"Claim 24.\" (bare)\n- u1 author: X25 \"Claim 25.\" (bare)\n- u1 author: X26 \"Claim 26.\" (bare)\n- u1 author: X27 \"Claim 27.\" (bare)\n- u1 author: X28 \"Claim 28.\" (bare)\n- u1 author: X29 \"Claim 29.\" (bare)\n- u1 author: X30 \"Claim 30.\" (bare)\n- u1 author: X31 \"Claim 31.\" (bare)\n- u1 author: X32 \"Claim 32.\" (bare)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

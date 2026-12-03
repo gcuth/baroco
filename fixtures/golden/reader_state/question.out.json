@@ -1,0 +1,88 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "q6",
+  "para": "p02",
+  "span": [
+    0,
+    6
+  ],
+  "quote": "Is the mind a machine?",
+  "state": {
+    "defined": [],
+    "chains": [
+      "m1"
+    ],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "K",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u2",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "M",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "s3",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "F",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "u4",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "C",
+        "polarity": true,
+        "ground": "argued",
+        "step": "s2",
+        "unit": "u5",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [
+      "O:p02:QUEST:0"
+    ],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [
+      "O:p02:QUEST:0"
+    ],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit q6 of the reading of b1: p02 [0, 6) \"Is the mind a machine?\" (question, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- question O:p02:QUEST:0 p02 [0, 6) \"Is the mind a machine?\"\nRemoved by the unit: none.\nDefined terms: none.\nChains: 1.\n- m1 \"the mind\"\nCommitments: 5.\n- u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\n- u2 author: K \"A clock follows rules.\" (bare, not accepted)\n- s3 author: M \"The mind is a machine.\" (supposed, not accepted)\n- u4 author: F \"The mind follows rules.\" (supposed, not accepted)\n- u5 author: C \"If the mind is a machine, the mind follows rules.\" (argued by s2)\nOpen suppositions: none.\nOpen questions: 1.\n- O:p02:QUEST:0 p02 [0, 6) \"Is the mind a machine?\"\nOpen promises: none.\nObjections with no reply: none."
+}

@@ -848,6 +848,72 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "reading-that-is-no-record",
         lambda r: r["reading"].pop("paras"),
     ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "argument-with-no-step",
+        lambda r: r["state"]["commits"][4].pop("step"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "step-of-a-ground-that-is-no-argument",
+        lambda r: r["state"]["commits"][0].update(step="s1"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "commitment-with-no-verdict",
+        lambda r: r["added"]["commits"][0].pop("accepted"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "ground-of-no-list",
+        lambda r: r["state"]["commits"][0].update(ground="proved"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "removed-commitment",
+        lambda r: r["removed"]["commits"].append(r["state"]["commits"][0]),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "removed-term",
+        lambda r: r["removed"]["defined"].append("machine"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "question-among-the-promises",
+        lambda r: r["state"]["promises"].append("O:p02:QUEST:0"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "objection-with-no-unit",
+        lambda r: r["removed"]["objections"][0].pop("unit"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "state-with-no-suppositions",
+        lambda r: r["state"].pop("path"),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "unit-with-no-words",
+        lambda r: r.update(quote=""),
+    ),
+    (
+        "reader_state",
+        expected("reader_state", "last-unit"),
+        "no-profile",
+        lambda r: r.pop("profile"),
+    ),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""

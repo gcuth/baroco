@@ -1,0 +1,79 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u3",
+  "para": "p01",
+  "span": [
+    15,
+    26
+  ],
+  "quote": "If something caused every event, it existed before anything else",
+  "state": {
+    "defined": [],
+    "chains": [
+      "e1"
+    ],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "P1",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u1",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "C1",
+        "polarity": true,
+        "ground": "argued",
+        "step": "s1",
+        "unit": "u2",
+        "accepted": true
+      },
+      {
+        "holder": "author",
+        "prop": "P2",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u3",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [
+      "e1"
+    ],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "P2",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u3",
+        "accepted": false
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u3 of the reading of b1: p01 [15, 26) \"If something caused every event, it existed before anything else\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 2.\n- chain e1 \"the first cause\"\n- commitment u3 author: P2 \"The thing that caused each event was before each other thing.\" (bare, not accepted)\nRemoved by the unit: none.\nDefined terms: none.\nChains: 1.\n- e1 \"the first cause\"\nCommitments: 3.\n- u1 author: P1 \"Each event has some cause.\" (bare, not accepted)\n- u2 author: C1 \"One thing caused each event.\" (argued by s1)\n- u3 author: P2 \"The thing that caused each event was before each other thing.\" (bare, not accepted)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

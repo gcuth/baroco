@@ -8,6 +8,7 @@ import Baroco.Command.Guide
 import Baroco.Command.IntentPut
 import Baroco.Command.Lexicon
 import Baroco.Command.Obligations
+import Baroco.Command.ReaderState
 import Baroco.Command.ReadingPut
 import Baroco.Command.Report
 import Baroco.Command.StyleCheck
@@ -64,6 +65,7 @@ def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
    ("blind_packet", Command.blindPacket kit.readBlind),
    ("reading_put", Command.readingPut),
    ("intent_put", Command.intentPut),
-   ("diff", Command.diff)]
+   ("diff", Command.diff),
+   ("reader_state", Command.readerState)]
 
 end Baroco

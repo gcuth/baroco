@@ -11,6 +11,7 @@ from tests import oracle
 REPO = Path(__file__).resolve().parents[2]
 BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
 LEXICON = REPO / "lexicon"
+PROFILES = REPO / "profiles"
 
 PENDING_TOOLS: frozenset[str] = frozenset()
 """The subcommands of the executable that the server does not yet offer as tools."""
@@ -106,9 +107,11 @@ def complete_reading(
     return units, answers
 
 
-def settings(binary: Path, workspace: Path, lexicon: Path = LEXICON) -> server.Settings:
+def settings(
+    binary: Path, workspace: Path, lexicon: Path = LEXICON, profiles: Path = PROFILES
+) -> server.Settings:
     """Return the settings of a server for a test."""
-    return server.Settings(binary=binary, workspace=workspace, lexicon=lexicon)
+    return server.Settings(binary=binary, workspace=workspace, lexicon=lexicon, profiles=profiles)
 
 
 def long_draft() -> str:

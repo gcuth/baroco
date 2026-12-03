@@ -1,0 +1,96 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u5",
+  "para": "p01",
+  "span": [
+    27,
+    38
+  ],
+  "quote": "So if the mind is a machine, it follows rules",
+  "state": {
+    "defined": [],
+    "chains": [
+      "m1"
+    ],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "R",
+        "polarity": true,
+        "ground": "exemplified",
+        "unit": "u1",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "K",
+        "polarity": true,
+        "ground": "bare",
+        "unit": "u2",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "M",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "s3",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "F",
+        "polarity": true,
+        "ground": "supposed",
+        "unit": "u4",
+        "accepted": false
+      },
+      {
+        "holder": "author",
+        "prop": "C",
+        "polarity": true,
+        "ground": "argued",
+        "step": "s2",
+        "unit": "u5",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [],
+    "chains": [],
+    "commits": [
+      {
+        "holder": "author",
+        "prop": "C",
+        "polarity": true,
+        "ground": "argued",
+        "step": "s2",
+        "unit": "u5",
+        "accepted": true
+      }
+    ],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [
+      "s3"
+    ],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u5 of the reading of b1: p01 [27, 38) \"So if the mind is a machine, it follows rules\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- commitment u5 author: C \"If the mind is a machine, the mind follows rules.\" (argued by s2)\nRemoved by the unit: 1.\n- supposition s3 p01 [13, 20) \"Suppose that the mind is a machine\"\nDefined terms: none.\nChains: 1.\n- m1 \"the mind\"\nCommitments: 5.\n- u1 author: R \"Each machine follows rules.\" (exemplified, not accepted)\n- u2 author: K \"A clock follows rules.\" (bare, not accepted)\n- s3 author: M \"The mind is a machine.\" (supposed, not accepted)\n- u4 author: F \"The mind follows rules.\" (supposed, not accepted)\n- u5 author: C \"If the mind is a machine, the mind follows rules.\" (argued by s2)\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-reader",
+    "message": "There is no reading of the reader \"b7\". The readers with a reading are: b1."
+  }
+}

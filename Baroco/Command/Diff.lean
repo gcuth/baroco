@@ -55,7 +55,7 @@ def diffKinds : List String :=
 /-- The side that the field `name` of a request names. `blocks` are the blocks of the
 document. -/
 private def side (fields : Wire.Fields) (name : String) (blocks : List Block)
-    (readings : List Reading) (sheet : Option Intent) : Wire.Decoded Side := do
+    (current : List (Reading × List ParaId)) (sheet : Option Intent) : Wire.Decoded Side := do
   let cursor ← fields.required name
   let text ← cursor.string
   if text == sheetName then
@@ -65,20 +65,7 @@ private def side (fields : Wire.Fields) (name : String) (blocks : List Block)
         "The version has no intent sheet. Call intent_put first, or compare the readings of " ++
         "two readers."⟩
   else
-    let reader ← cursor.reader
-    match readings.find? (·.reader.id == reader) with
-    | some reading =>
-      unless (validate blocks reading).isEmpty do
-        throw ⟨"bad-reading",
-          s!"The reading of the reader \"{reader}\" has a fault of its form. Call report " ++
-          "for its findings, and send the reading again with reading_put."⟩
-      pure (.reading reading)
-    | none =>
-      let names := readings.map (·.reader.id)
-      throw ⟨"unknown-reader",
-        s!"There is no reading of the reader \"{reader}\". " ++
-        (if names.isEmpty then "No reader has a reading."
-         else s!"The readers with a reading are: {", ".intercalate names}.")⟩
+    pure (.reading (← cursor.readingOf blocks current).1)
 
 /-- The kinds in the field `kinds` of a request, in the order of `diffKinds`. A request with
 no such field names each kind. -/
@@ -109,12 +96,13 @@ def diff : Wire.Handler := fun request => do
   let lexicon ← fields.lexicon
   let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
   let log ← fields.log
-  let readings := (Wire.currentReadings document.blocks (← fields.readings)).map (·.1)
+  let current := Wire.currentReadings document.blocks (← fields.readings)
+  let readings := current.map (·.1)
   let sheet := (Wire.currentIntent document.blocks (← fields.storedIntent)).map (·.1)
   let kinds ← kindsOf fields
   let blocks := document.blocks
-  let first ← side fields "a" blocks readings sheet
-  let second ← side fields "b" blocks readings sheet
+  let first ← side fields "a" blocks current sheet
+  let second ← side fields "b" blocks current sheet
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let asked := Oblig.asked doc
   let obligations := asked.obligations

@@ -99,11 +99,18 @@ def grounds (subject : TextUnit) (map : Arg.ArgMap := {}) (answers : List (Key �
   [("hypothetical", "P", true, "supposed", "u1")]
 #guard (grounds { unit "u1" 6 9 with ctx := .within "u0" } {}
     [] [{ unit "u0" 0 5 with force := .suppose }]).map (·.2.2.2.1) = ["supposed"]
--- A step that concludes the proposition is its ground, also in a supposition? No: there the
+-- A step with a premise that concludes the proposition is its ground. In a supposition, the
 -- supposition is the ground.
-#guard (grounds (unit "u1" 0 5) { steps := [step "s1" [] "P"] }).map (·.2.2.2.1) = ["argued"]
-#guard (grounds { unit "u1" 0 5 with force := .suppose } { steps := [step "s1" [] "P"] }).map
+#guard (grounds (unit "u1" 0 5) { steps := [step "s1" ["Q"] "P"] }).map (·.2.2.2.1) = ["argued"]
+#guard (grounds { unit "u1" 0 5 with force := .suppose } { steps := [step "s1" ["Q"] "P"] }).map
     (·.2.2.2.1) = ["supposed"]
+-- A step with no premise is a position and no argument: it is no ground. The ground is the
+-- first step with a premise.
+#guard (grounds (unit "u1" 0 5) { steps := [step "s1" [] "P"] }).map (·.2.2.2.1) = ["bare"]
+#guard ((last (frame { reader, units := [{ unit "u1" 0 5 with props := ["P"] }]
+                       map := { steps := [step "s1" [] "P", step "s2" ["Q"] "P",
+                                          step "s3" ["R"] "P"] } })).commits.map (·.ground)) =
+  [.argued "s2"]
 -- What people in general hold is background.
 #guard grounds { unit "u1" 0 5 with holder := .common } = [("common", "P", true, "background", "u1")]
 -- A denial is a commitment to the proposition with the polarity `false`.
@@ -119,10 +126,19 @@ def grounds (subject : TextUnit) (map : Arg.ArgMap := {}) (answers : List (Key �
                                     endorse := some .neutral } =
   [("smith", "P", true, "bare", "u1")]
 -- A proposition with an example has the example as its ground: a connective says that the
--- unit `u2` is an instance of the unit `u1`.
+-- unit `u2` is an example of the unit `u1`. The relation goes from the example to the claim,
+-- so the proposition of the example has no ground from it, and some words are no example of a
+-- unit.
+#guard grounds (unit "u1" 0 5) {}
+    [(⟨⟨1⟩, .conn, 6⟩, .given (.relation .instance [.unit "u2"] (.unit "u1")))] [unit "u2" 7 9] =
+  [("author", "P", true, "exemplified", "u1")]
 #guard grounds (unit "u1" 0 5) {}
     [(⟨⟨1⟩, .conn, 6⟩, .given (.relation .instance [.unit "u1"] (.unit "u2")))] [unit "u2" 7 9] =
-  [("author", "P", true, "exemplified", "u1")]
+  [("author", "P", true, "bare", "u1")]
+#guard grounds (unit "u1" 0 5) {}
+    [(⟨⟨1⟩, .conn, 6⟩, .given (.relation .instance [.unit "u2"] (.words (place 0 5))))]
+    [unit "u2" 7 9] =
+  [("author", "P", true, "bare", "u1")]
 -- A question, a direction, a promise, words about the text, an aside and a recall commit
 -- the author to nothing.
 #guard ([Force.question, .direct, .promise, .metatext, .aside, .recall].map fun force =>
@@ -252,6 +268,25 @@ def objecting (reply concede : Bool) : Reading :=
     map := { (objecting false false).map with
       attacks := [{ id := "a1", src := "o1", tgt := "s1", how := .undermine, on := some "P0" }] } })).objections
   = [("P0", "u2")]
+
+/-! ## What a unit changes -/
+
+/-- The states of the trace of the reading with a question and promises. -/
+def states : List RState := (trace (frame asking asked)).map (·.2)
+
+-- What a unit added: the items of the state after it that the state before it does not have.
+#guard ((states.getD 3 {}).without (states.getD 2 {})).promises = ["O:p01:PROM:12", "O:p01:PROM:17"]
+#guard ((states.getD 3 {}).without (states.getD 2 {})).questions = []
+-- What a unit removed: the items of the state before it that the state after it does not
+-- have.
+#guard ((states.getD 3 {}).without (states.getD 4 {})).promises = ["O:p01:PROM:12"]
+#guard ((states.getD 3 {}).without (states.getD 4 {})).questions = ["O:p01:QUEST:0"]
+-- A state without itself has no item, and a state without the empty state is the state.
+#guard (last (frame worked)).without (last (frame worked)) = {}
+#guard (last (frame worked)).without {} = last (frame worked)
+#guard ((last (frame (supposing true false))).without {}).path = ["s1"]
+#guard (({ objections := [("C", "u2"), ("D", "u3")] } : RState).without
+    { objections := [("C", "u2")] }).objections = [("D", "u3")]
 
 /-! ## The kernel evaluates the trace -/
 

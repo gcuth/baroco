@@ -1,0 +1,45 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "at": "u2",
+  "para": "p02",
+  "span": [
+    0,
+    4
+  ],
+  "quote": "The premises are two",
+  "state": {
+    "defined": [
+      "supervenience",
+      "premise"
+    ],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "added": {
+    "defined": [
+      "premise"
+    ],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "removed": {
+    "defined": [],
+    "chains": [],
+    "commits": [],
+    "path": [],
+    "questions": [],
+    "promises": [],
+    "objections": []
+  },
+  "text": "State after the unit u2 of the reading of b1: p02 [0, 4) \"The premises are two\" (assert, author).\nProfile: sceptic (accepts: background, defined, argued, sourced).\nAdded by the unit: 1.\n- term premise\nRemoved by the unit: none.\nDefined terms: 2.\n- supervenience\n- premise\nChains: none.\nCommitments: none.\nOpen suppositions: none.\nOpen questions: none.\nOpen promises: none.\nObjections with no reply: none."
+}

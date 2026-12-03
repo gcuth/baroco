@@ -4,7 +4,7 @@ baroco checks a draft of argumentative prose. A language model annotates the tex
 
 ## State of this build
 
-This build has three tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. The checks of tiers T3 to T5 are not in this build.
+This build has three tiers of checks. Tier T0 needs no annotation: the server cuts a draft into paragraphs and words, and it runs the style rules that read the words and the Markdown structure. Tier T1 needs a syntax annotation of a paragraph, which `syntax_put` validates and stores. With an annotation, the style rules that read sentences read the sentences of the annotation, some rules read its tree and give a narrower or a more complete result (`STY-W04`, `STY-W06`, `STY-S05`, `STY-T06`), and the rules that need the tree run: `STY-W09`, `STY-S07`, `STY-S09`, `STY-P02` and `STY-T07` of the pack `tropes`, and the eight rules of the pack `clarity` (`STY-S10`, `STY-S11`, `STY-S13` to `STY-S18`). Each result of `style_check` lists the rules and says what each of them did. Tier T2 needs the reading of a reader, and it shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of the text answers, `blind_packet` gives a blind reader what it may see of the document, `reading_put` takes the reading of a reader: chains, units, answers and a gist, `intent_put` takes the intent sheet of the author, and `diff` compares two readings, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison (tier T2). The style rules `STY-S03` and `STY-T05` read the answers of each reader. `reader_state` gives the state of a reader after a unit of a reading. The checks of tiers T3 to T5 are not in this build.
 
 ## Order of calls
 
@@ -51,6 +51,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `intent_put` | `doc` (the last version); `thesis`, `claims`, `referents`, `opponents`, `terms` (each optional) | the fact that the intent sheet is accepted or rejected; the findings; the numbers of the parts of the sheet |
 | `diff` | `doc` (a handle); `a` and `b` (the name of a reader, or `intent`); `kinds` (optional) | the comparison of two readings, or of the intent sheet and a reading: the agreement for each kind of item, and a finding for each contested item |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
+| `reader_state` | `doc` (a handle); `reader` (the name of a reader with a reading); `profile` (`specialist`, `layperson` or `sceptic`); `at` (the id of a unit) | the state of a reader after the unit: the defined terms, the chains, the commitments with their grounds, the open suppositions, the open questions, the open promises and the objections with no reply; what the unit added to the state, and what it removed from it |
 
 ## Findings
 
@@ -285,7 +286,7 @@ An answer has the form of the kind of its obligation:
 | `NEGC` | `{"claim": <unit id or null>}`: the unit that puts forward the claim that the text denies. The value `null` says that no unit of the text does: nobody puts the claim forward |
 | `TERM` | `{"type": "defined", "unit": <unit id>}` for a term that a unit of the text defines; `{"type": "background"}` for a term that the text takes as known, with no definition; `{"type": "sense", "sense": <sense id>}` for one of the senses that the lexicon gives to the term |
 
-The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only. For a `SCOPE`, answer `{"na": "other-sense"}` if fewer than two of its items bear scope in the sentence. For a `NEGC`, give this answer if the words after the negation do not correct a denial, as in `not only ... but also`. For a `TERM`, give it if the word is not the technical term there.
+The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance` (the first is an example of the second), `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only. For a `SCOPE`, answer `{"na": "other-sense"}` if fewer than two of its items bear scope in the sentence. For a `NEGC`, give this answer if the words after the negation do not correct a denial, as in `not only ... but also`. For a `TERM`, give it if the word is not the technical term there.
 
 The argument `map` has the argument map of the reading: what the text argues, in your words.
 
@@ -367,6 +368,59 @@ Two steps of two readers are compared if their conclusions are at aligned units:
 An item in which the two sides do not agree is a finding of the check `DIFF-<KIND>`, with what each side says. An answer of a reader with a live alternative is a finding of the same check: it rests on the reading of this reader alone. `report` gives the findings of each comparison of the version: the intent sheet with each reading, and each two readings. Its section "Comparisons" has the agreement of each of them.
 
 A finding has a flag for the independence of its readers. `not-independent`: the finding rests only on readings of the drafting session (`independence: shared`). `corroborated`: two fresh readers found the same thing, each in its own reading. Start with the corroborated findings: they are the best sign that the text is open to a reader. For each finding, read the words first. If a reading is wrong, correct the reading or set `reading-error` with `finding_set`. If the words can say the two things, revise the text. A unit with no aligned unit of the other reader is counted, and it is no finding.
+
+## Reader state
+
+`reader_state` gives the state of a reader after one unit of a reading: what the reader has at this place of the text, if the reader takes the text as the reading says. Use it to see why a place of the text is hard for a reader: what is open there, and on what each claim rests. Give the handle, the name of the reader of the reading, the name of a profile and the id of a unit. The last unit of the reading gives the state at the end of the text.
+
+A profile is the reader that the state is for: `specialist`, `layperson` or `sceptic`. A profile accepts some sorts of ground as support. The profiles `specialist` and `layperson` accept each sort but `supposed`. The profile `sceptic` accepts only `background`, `defined`, `argued` and `sourced`: it does not accept a claim on the word of the author.
+
+| List of the state | Content |
+|---|---|
+| Defined terms | the technical terms that the text has defined: a term is defined from the unit that the reading names in its answer to the `TERM` |
+| Chains | the chains that the text has introduced: a chain is in the state from the first unit that has one of its mentions |
+| Commitments | who takes which proposition to be so, or to be not so, and on which ground. A commitment needs a unit that expresses a proposition: give the propositions in `props` |
+| Open suppositions | the units with the force `suppose` whose context has not ended, the innermost first |
+| Open questions | the real questions with no answer yet |
+| Open promises | the promises that the text has not kept yet. A promise that the text keeps in another place is not open |
+| Objections with no reply | the attacks of a step of an opponent on a step of the author, with no attack of the author on that step and no concession yet |
+
+The ground of a commitment is the first of these that is the case:
+
+| Ground | The case |
+|---|---|
+| `supposed` | the unit has the force `suppose`, or it is in the context of a supposition |
+| `defined` | the unit has the force `define` or `stipulate` |
+| `argued` | a step of the map with a premise concludes the proposition. The text names the first such step |
+| `sourced` | the unit reports a view that the author endorses |
+| `background` | the holder of the unit is `common` |
+| `exemplified` | a connective has the relation `instance` from a unit to a unit that expresses the proposition |
+| `bare` | none of these: the word of the holder |
+
+A unit with the force `deny` commits its holder to the denial of its propositions, and the text has the word `not` before the proposition. A unit with the force `report` commits the holder of the view. It commits the author too if the author endorses the view, and it commits the author to the denial if the author does not endorse it. A unit with the force `question`, `direct`, `promise`, `recall`, `meta` or `aside` commits nobody.
+
+The result says what the unit added to the state and what it removed from it: the suppositions that ended before the unit, the questions that it answers, the promises that it keeps, and the objections that it replies to. A commitment has the words `not accepted` if the profile does not accept its ground.
+
+```
+State after the unit u11 of the reading of b1: p02 [36, 43) "So the mind is not a machine" (assert, author).
+Profile: sceptic (accepts: background, defined, argued, sourced).
+Added by the unit: 1.
+- commitment u11 author: N "The mind is not a machine." (argued by s4)
+Removed by the unit: 3.
+- question O:p02:QUEST:0 p02 [0, 6) "Is the mind a machine?"
+- promise O:p02:PROM:13 p02 [13, 16) "I will argue": an argument that the critics are wrong
+- objection to N "The mind is not a machine." from u7
+Defined terms: 1.
+- machine
+Chains: 2.
+- m1 "the mind"
+- k1 "the critics"
+Commitments: 10.
+- u1 author: R "Each machine follows rules." (exemplified, not accepted)
+...
+```
+
+A list of the text has its last 30 items at most, and the structured content has each item. The tool reads the part of the reading that is current for the text, and it changes nothing in the workspace. A reading with a fault of its form has no state: call `report` for its findings.
 
 ## Rules for every tool
 

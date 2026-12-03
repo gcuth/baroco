@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:reader_state.request",
+  "title": "Request of reader_state",
+  "description": "Give the state of a reader after a unit of a reading: what a reader with a profile has at this place of the text.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "lexicon",
+    "reader",
+    "profile",
+    "at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The syntax annotations of the version. They raise obligations."
+    },
+    "readings": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/readings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The readings of the version: for the name of a reader, the record of its reading. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The name of the reader whose reading gives the units."
+    },
+    "profile": {
+      "$ref": "urn:baroco:schema:profile",
+      "description": "The profile of the reader that the state is for. The MCP server reads the file `<name>.json` of the directory `profiles/`."
+    },
+    "at": {
+      "$ref": "urn:baroco:schema:reading#/$defs/id",
+      "description": "The id of a unit of the reading. The response has the state after this unit."
+    }
+  }
+}

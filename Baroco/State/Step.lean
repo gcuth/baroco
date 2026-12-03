@@ -23,11 +23,13 @@ What a unit does to the state:
 * **Grounds.** The ground of a commitment is the first of these that is the
   case: a supposition (the unit supposes, or it is in the context of a
   supposition); a definition (the unit defines or stipulates); a step of the
-  map that concludes the proposition; a source (the author endorses a
-  reported view); background (people in general hold it); an example (a
-  connective says that a unit is an instance of a unit of the proposition);
-  and if none is the case, the word of the holder (`bare`). A denial rests on
-  a supposition or on the word of its holder.
+  map with a premise that concludes the proposition; a source (the author
+  endorses a reported view); background (people in general hold it); an
+  example (a connective has the relation `instance` from a unit to a unit of
+  the proposition: the first is an example of the second); and if none is
+  the case, the word of the holder (`bare`). A step with no premise is a
+  position and no argument, so it is no ground. A denial rests on a
+  supposition or on the word of its holder.
 * **Terms.** A term is defined from the unit that the reader names as its
   definition, in the answer to an obligation of the kind `TERM`.
 * **Chains.** A chain is introduced by the first unit that has one of its
@@ -109,22 +111,20 @@ def pathAt (frame : Frame) (unit : TextUnit) : List String :=
   (if unit.force == .suppose then [unit.id] else []) ++
     contexts frame.reading.units frame.reading.units.length unit.ctx
 
-/-- Has the proposition an example: does a connective of the reading say that a unit is an
-instance of a unit that expresses the proposition? -/
+/-- Has the proposition an example: has a connective of the reading the relation `instance`
+to a unit that expresses the proposition? The relation goes from the examples to the general
+claim. -/
 private def isExemplified (frame : Frame) (prop : String) : Bool :=
   frame.reading.answers.any fun (_, answer) =>
     match answer.body with
-    | some (.relation .instance sources _) =>
-      sources.any fun
-        | .unit id => (frame.expressing prop).any (·.id == id)
-        | .words _ => false
+    | some (.relation .instance _ (.unit id)) => (frame.expressing prop).any (·.id == id)
     | _ => false
 
 /-- The ground of the commitment of a unit to a proposition that it expresses. -/
 def groundOf (frame : Frame) (unit : TextUnit) (prop : String) : Ground :=
   if unit.force == .suppose || unit.ctx != .root then .supposed
   else if unit.force == .define || unit.force == .stipulate then .defined
-  else match frame.reading.map.steps.find? (·.concl == prop) with
+  else match frame.reading.map.steps.find? fun step => step.concl == prop && !step.prems.isEmpty with
     | some step => .argued step.id
     | none =>
       if unit.holder == .common then .background

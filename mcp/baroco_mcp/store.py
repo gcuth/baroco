@@ -99,6 +99,9 @@ READER_NAME = re.compile(r"[a-z][a-z0-9-]*")
 """The form of the name of a reader."""
 
 PARA_ID = re.compile(r"p[0-9]{2,}")
+
+PROFILE_NAME = re.compile(r"[a-z][a-z0-9-]*")
+"""The name of a profile: safe as the name of a file."""
 """The form of the id of a paragraph."""
 
 
@@ -575,6 +578,37 @@ def load_lexicon(lexicon_dir: Path, root: Path) -> dict[str, JSON]:
         name: json.loads(path.read_bytes()) if path.is_file() else None
         for name, path in paths.items()
     }
+
+
+def load_profile(profiles_dir: Path, name: str) -> dict[str, JSON]:
+    """Return the document of a profile: the file `<name>.json` in `profiles_dir`.
+
+    The result is for the field `profile` of a request. This function does
+    not read the content of the document.
+
+    Raises:
+        StoreError: The directory has no profile with this name, or the file
+            is not a JSON object.
+
+    """
+    path = profiles_dir / f"{name}.json"
+    if PROFILE_NAME.fullmatch(name) is None or not path.is_file():
+        names = sorted(
+            found.stem
+            for found in profiles_dir.glob("*.json")
+            if PROFILE_NAME.fullmatch(found.stem)
+        )
+        listed = f"The profiles are: {', '.join(names)}." if names else "There is no profile."
+        message = f'There is no profile "{name}". {listed}'
+        raise StoreError(message)
+    try:
+        document = json.loads(path.read_bytes())
+    except ValueError:
+        document = None
+    if not isinstance(document, dict):
+        message = f"The file {path} of the profile is not a JSON object. Correct the file."
+        raise StoreError(message)
+    return cast("dict[str, JSON]", document)
 
 
 def save_local_lexicon(root: Path, document: JSON) -> None:

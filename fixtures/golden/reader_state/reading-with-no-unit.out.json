@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-unit",
+    "message": "The reading of the reader \"b1\" has no unit \"u1\". The reading has no unit: send its units with reading_put."
+  }
+}

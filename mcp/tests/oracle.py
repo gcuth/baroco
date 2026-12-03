@@ -25,6 +25,7 @@ from tests import oracle_diff as compare
 from tests import oracle_intent as intent
 from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
+from tests import oracle_state as rstate
 from tests import oracle_syntax as syntax
 
 Json = dict[str, Any]
@@ -5430,6 +5431,85 @@ def diff(  # noqa: PLR0913 - the fields of a request
     }
 
 
+def reader_state_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
+    """Return a request of `reader_state` for the first version of a draft."""
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record}
+    return request | {"lexicon": lexicon, "readings": readings} | fields
+
+
+def reader_state(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    lexicon: Json,
+    stored: Json,
+    profile: Json,
+    at: str,
+    *,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+    ids: Sequence[str] = (),
+) -> Json:
+    """Return the response of `reader_state` for a version of a draft.
+
+    `stored` is the record of the reading of the reader, `profile` is the
+    document of the profile, and `at` names a unit of the reading. The
+    response has the state of the reader after this unit, what the unit added
+    to the state, and what it removed from the state. Each commitment says
+    whether the profile accepts its ground. `annotations` are the syntax
+    annotations of the version, and `ids` are the ids of its paragraphs if it
+    is not a first version.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits, ids)
+    records, _ = parsed(bare, draft.paras, annotations or {})
+    places = {
+        record["para"]: (record, text) for record, text in zip(records, draft.paras, strict=True)
+    }
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    obligations, _ = obligations_of(records, draft.paras, lexicon)
+    current, _ = reading.current(stored, stamps.get)
+
+    def place_text(place: reading.Place) -> str:
+        para, start, stop = place
+        return f'{para} [{start}, {stop}) "{short_quote(*places[para], start, stop)}"'
+
+    steps = rstate.trace(shape, obligations, current)
+    number = [name for name, _ in steps].index(at)
+    after = steps[number][1]
+    before = steps[number - 1][1] if number else rstate.empty()
+    added, removed = rstate.difference(after, before), rstate.difference(before, after)
+    accepts: list[str] = profile["accepts"]
+    view = rstate.View(current, {item["id"]: item for item in obligations}, place_text, accepts)
+    (unit,) = [item for item in current["units"] if item["id"] == at]
+    grounds = f"accepts: {', '.join(accepts)}" if accepts else "accepts no ground"
+    head = (
+        f"State after the unit {at} of the reading of {current['reader']['id']}: "
+        f"{place_text(reading.place_of(unit))} ({unit['force']}, {unit['holder']})."
+    )
+    lines = [
+        head,
+        f"Profile: {profile['name']} ({grounds}).",
+        *rstate.change_lines("Added by the unit", view, added),
+        *rstate.change_lines("Removed by the unit", view, removed),
+        *rstate.state_lines(view, after),
+    ]
+    return {
+        "schema": SCHEMA,
+        "reader": current["reader"]["id"],
+        "profile": profile["name"],
+        "at": at,
+        "para": unit["para"],
+        "span": unit["span"],
+        "quote": quote_of(*places[unit["para"]], *unit["span"]),
+        "state": rstate.with_verdicts(after, accepts),
+        "added": rstate.with_verdicts(added, accepts),
+        "removed": rstate.with_verdicts(removed, accepts),
+        "text": "\n".join(lines),
+    }
+
+
 def flagged(read: Sequence[Json], findings: Sequence[Json]) -> list[Json]:
     """Return the findings of the readings of a version, each with the flags of its readers.
 
@@ -7822,6 +7902,135 @@ def version(lexicon: Json | None = None, **changes: Any) -> Json:  # noqa: ANN40
     return request | changes
 
 
+# A draft for the state of a reader. The first paragraph has a claim with an example, a
+# supposition, a claim in its context, and the conditional that the supposition supports. The
+# second paragraph has a question, the view of an opponent, a promise, a definition, and the
+# conclusion that answers the question, keeps the promise and replies to the opponent.
+STATE = [
+    (
+        "Every machine follows rules. For example, a clock follows rules. Suppose that the "
+        "mind is a machine. Then the mind follows rules. So if the mind is a machine, it "
+        "follows rules."
+    ),
+    (
+        "Is the mind a machine? Critics say that it is one. I will argue below that they are "
+        "wrong. A machine is a device that someone made. Nobody made the mind. So the mind "
+        "is not a machine."
+    ),
+]
+STATE_DRAFT = Draft("\n\n".join(STATE) + "\n", STATE, {})
+# The same paragraphs in the other order, as a later version of the document has them.
+STATE_SWAPPED = Draft(f"{STATE[1]}\n\n{STATE[0]}\n", [STATE[1], STATE[0]], {})
+STATE_LEXICON: Json = STARTING | {
+    "local": {"schema": SCHEMA, "cls": {}, "register": {"machine": "technical"}}
+}
+# The reading of that draft by the reader `b1`. The reader finds the definition of the term
+# `machine` after its first use, a delivery for the first promise and none for the second
+# one. In the map, the step `o1` is the position of the critics: it has no premise. It
+# attacks the last step of the author, and that step attacks it.
+STATE_READING: Json = {
+    "reader": B1,
+    "chains": [
+        {
+            "id": "m1",
+            "label": "the mind",
+            "kind": "abstract",
+            "mentions": [
+                place_at(15, 17),
+                place_at(22, 24),
+                place_at(29, 31),
+                place_at(35, 36),
+                place_at(1, 3, "p02"),
+                place_at(9, 10, "p02"),
+                place_at(33, 35, "p02"),
+                place_at(37, 39, "p02"),
+            ],
+        },
+        {
+            "id": "k1",
+            "label": "the critics",
+            "kind": "group",
+            "mentions": [place_at(6, 7, "p02"), place_at(18, 19, "p02")],
+        },
+    ],
+    "units": [
+        unit_at("u1", 0, 4, props=["R"]),
+        unit_at("u2", 5, 12, force="exemplify", props=["K"]),
+        unit_at("s3", 13, 20, force="suppose", props=["M"]),
+        unit_at("u4", 21, 26, ctx="s3", props=["F"]),
+        unit_at("u5", 27, 38, props=["C"]),
+        unit_at("q6", 0, 6, "p02", force="question"),
+        unit_at("u7", 6, 12, "p02", force="report", holder="critics", endorse="no", props=["M"]),
+        unit_at("p8", 13, 21, "p02", force="promise"),
+        unit_at("d9", 22, 30, "p02", force="define", props=["D"]),
+        unit_at("u10", 31, 35, "p02", props=["B"]),
+        unit_at("u11", 36, 43, "p02", props=["N"]),
+    ],
+    "answers": {
+        "O:p01:TERM:1": {"type": "defined", "unit": "d9"},
+        "O:p01:CONN:5": {"type": "instance", "from": ["u2"], "to": "u1"},
+        "O:p01:CONN:21": {
+            "type": "inference",
+            "from": ["u1", "s3"],
+            "to": "u4",
+            "mode": "deductive",
+        },
+        "O:p01:CONN:27": {"type": "inference", "from": ["u4"], "to": "u5", "mode": "deductive"},
+        "O:p01:REF:35": {"type": "chain", "chain": "m1"},
+        "O:p02:QUEST:0": {"type": "open", "answer": "u11"},
+        "O:p02:REF:9": {"type": "chain", "chain": "m1"},
+        "O:p02:PROM:13": {"gloss": "an argument that the critics are wrong", "delivered": "u11"},
+        "O:p02:PROM:16": {"gloss": "", "delivered": None},
+        "O:p02:REF:18": {"type": "chain", "chain": "k1"},
+        "O:p02:CONN:36": {
+            "type": "inference",
+            "from": ["d9", "u10"],
+            "to": "u11",
+            "mode": "deductive",
+        },
+    },
+    "map": {
+        "props": {
+            "R": {"gloss": "Each machine follows rules."},
+            "K": {"gloss": "A clock follows rules.", "kind": "observation"},
+            "M": {"gloss": "The mind is a machine."},
+            "F": {"gloss": "The mind follows rules."},
+            "C": {"gloss": "If the mind is a machine, the mind follows rules."},
+            "D": {"gloss": "A machine is a device that someone made.", "kind": "definition"},
+            "B": {"gloss": "Nobody made the mind."},
+            "N": {"gloss": "The mind is not a machine."},
+        },
+        "steps": [
+            {"id": "s1", "prems": ["R", "M"], "concl": "F", "mode": "deductive"}
+            | {"marker": "O:p01:CONN:21", "ctx": "s3"},
+            {"id": "s2", "prems": ["F"], "concl": "C", "mode": "deductive"}
+            | {"marker": "O:p01:CONN:27", "ctx": "root"},
+            {"id": "s4", "prems": ["D", "B"], "concl": "N", "mode": "deductive"}
+            | {"marker": "O:p02:CONN:36", "ctx": "root"},
+            {"id": "o1", "prems": [], "concl": "M", "mode": "defeasible"}
+            | {"marker": None, "ctx": "root"},
+        ],
+        "attacks": [
+            {"id": "a1", "src": "o1", "tgt": "s4", "how": "rebut"},
+            {"id": "a2", "src": "s4", "tgt": "o1", "how": "rebut"},
+        ],
+        "thesis": "N",
+    },
+}
+# The profiles of the cases: a reader that accepts four sorts of ground only, and a reader
+# that accepts an example and the word of the author too.
+SCEPTIC: Json = {
+    "schema": SCHEMA,
+    "name": "sceptic",
+    "background": [],
+    "accepts": ["background", "defined", "argued", "sourced"],
+}
+SPECIALIST: Json = SCEPTIC | {
+    "name": "specialist",
+    "accepts": [*SCEPTIC["accepts"], "exemplified", "bare"],
+}
+
+
 def without(request: Json, field: str) -> Json:
     """Return a request without one of its fields."""
     return {name: value for name, value in request.items() if name != field}
@@ -8205,6 +8414,206 @@ def map_cases(whole: Json) -> dict[tuple[str, str], tuple[Json, Json]]:
                 "markdown",
                 readings=no_step_readings,
             ),
+        ),
+    }
+
+
+def state_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the state of a reader."""
+    stored: Json = reading_put(STATE_DRAFT, STATE_LEXICON, STATE_READING)["reading"]
+    readings: Json = {"b1": stored}
+
+    def asked(at: str, profile: Json = SCEPTIC) -> tuple[Json, Json]:
+        """Return the case of the state after a unit of the reading of the state draft."""
+        return (
+            reader_state_request(
+                STATE_DRAFT, STATE_LEXICON, readings, reader="b1", profile=profile, at=at
+            ),
+            reader_state(STATE_DRAFT, STATE_LEXICON, stored, profile, at),
+        )
+
+    def refused(code: str, message: str, **fields: object) -> tuple[Json, Json]:
+        """Return the case of a request that the executable rejects.
+
+        The request is that of the state after the unit `u5`, with the
+        fields `fields`. A field with the value `...` is no field of the
+        request.
+        """
+        request = reader_state_request(
+            STATE_DRAFT, STATE_LEXICON, readings, reader="b1", profile=SCEPTIC, at="u5"
+        )
+        changed = {name: value for name, value in (request | fields).items() if value is not ...}
+        return changed, rejected(code, message)
+
+    # The reading of the worked example with its map.
+    worked: Json = reading_put(
+        WORKED_DRAFT, STARTING, WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    )["reading"]
+    # The reading of the draft with a trigger of each kind: its units express no proposition.
+    uptake: Json = reading_put(UPTAKE_DRAFT, STARTING, UPTAKE_READING)["reading"]
+    # A reading of the draft with two technical terms. Only the lemma of a syntax annotation
+    # names the second term in the second paragraph, so only a version with the annotation
+    # has the obligation that the reader answers there.
+    terms: Json = reading_put(
+        TERMS_DRAFT,
+        TERMS_LEXICON,
+        TERMS_READING
+        | {
+            "answers": {
+                "O:p01:TERM:0": {"type": "defined", "unit": "u1"},
+                "O:p02:TERM:1": {"type": "defined", "unit": "u2"},
+            }
+        },
+    )["reading"]
+    annotations = {"s1": {"p02": TERMS_ROWS}}
+    # A reading in which one unit expresses more propositions than a text lists.
+    many_props = {f"X{number:02d}": {"gloss": f"Claim {number}."} for number in range(1, 33)}
+    many: Json = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        {
+            "reader": B1,
+            "units": [unit_at("u1", 0, 5, props=sorted(many_props))],
+            "map": {"props": many_props},
+        },
+    )["reading"]
+    # The record of the reading of the state draft after the text of the second paragraph
+    # changed: the reading is stale for this paragraph.
+    stale: Json = stored | {"paras": stored["paras"] | {"p02": sha("Another text.")}}
+    # A reading with a chain and no unit.
+    no_unit: Json = reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "chains": WORKED_CHAINS})[
+        "reading"
+    ]
+    # The file of the reading after a person changed it: a unit has words that the paragraph
+    # does not have.
+    damaged: Json = stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}
+    swapped = reader_state_request(
+        STATE_SWAPPED, STATE_LEXICON, readings, reader="b1", profile=SCEPTIC, at="u1"
+    )
+    swapped_record, _ = layers(STATE_SWAPPED.source, STATE_SWAPPED.paras, {}, ["p02", "p01"])
+    id_rule = (
+        "an id: a letter, and then letters, digits, hyphens and underscores, such as "
+        '"u1". The words "root" and "outside" are no ids.'
+    )
+    return {
+        ("reader_state", "claim-with-an-example"): asked("u1"),
+        ("reader_state", "example"): asked("u2", SPECIALIST),
+        ("reader_state", "supposition"): asked("s3"),
+        ("reader_state", "unit-in-a-supposition"): asked("u4"),
+        ("reader_state", "end-of-a-supposition"): asked("u5"),
+        ("reader_state", "question"): asked("q6"),
+        ("reader_state", "view-of-an-opponent"): asked("u7"),
+        ("reader_state", "promises"): asked("p8"),
+        ("reader_state", "definition-after-the-first-use"): asked("d9"),
+        ("reader_state", "last-unit"): asked("u11"),
+        ("reader_state", "last-unit-for-a-specialist"): asked("u11", SPECIALIST),
+        ("reader_state", "profile-that-accepts-no-ground"): asked("u5", SCEPTIC | {"accepts": []}),
+        ("reader_state", "worked-example"): (
+            reader_state_request(
+                WORKED_DRAFT, STARTING, {"b1": worked}, reader="b1", profile=SCEPTIC, at="u3"
+            ),
+            reader_state(WORKED_DRAFT, STARTING, worked, SCEPTIC, "u3"),
+        ),
+        ("reader_state", "reading-with-no-map"): (
+            reader_state_request(
+                UPTAKE_DRAFT, STARTING, {"a1": uptake}, reader="a1", profile=SPECIALIST, at="c3"
+            ),
+            reader_state(UPTAKE_DRAFT, STARTING, uptake, SPECIALIST, "c3"),
+        ),
+        ("reader_state", "term-of-a-syntax-annotation"): (
+            reader_state_request(
+                TERMS_DRAFT,
+                TERMS_LEXICON,
+                {"b1": terms},
+                reader="b1",
+                profile=SCEPTIC,
+                at="u2",
+                syntax=annotations,
+            ),
+            reader_state(TERMS_DRAFT, TERMS_LEXICON, terms, SCEPTIC, "u2", annotations=annotations),
+        ),
+        ("reader_state", "more-commitments-than-the-text-lists"): (
+            reader_state_request(
+                WORKED_DRAFT, STARTING, {"b1": many}, reader="b1", profile=SPECIALIST, at="u1"
+            ),
+            reader_state(WORKED_DRAFT, STARTING, many, SPECIALIST, "u1"),
+        ),
+        ("reader_state", "paragraphs-in-another-order"): (
+            swapped | {"blocks": swapped_record},
+            reader_state(STATE_SWAPPED, STATE_LEXICON, stored, SCEPTIC, "u1", ids=["p02", "p01"]),
+        ),
+        ("reader_state", "reading-with-a-stale-paragraph"): (
+            reader_state_request(
+                STATE_DRAFT, STATE_LEXICON, {"b1": stale}, reader="b1", profile=SCEPTIC, at="u5"
+            ),
+            reader_state(STATE_DRAFT, STATE_LEXICON, stale, SCEPTIC, "u5"),
+        ),
+        ("reader_state", "unit-of-a-stale-paragraph"): refused(
+            "unknown-unit",
+            'The reading of the reader "b1" has no unit "u11" in a paragraph for which it is '
+            'current. It is stale for the paragraph p02. The last unit of the reading is "u5": '
+            "give it for the state at the end of the text.",
+            readings={"b1": stale},
+            at="u11",
+        ),
+        ("reader_state", "unknown-unit"): refused(
+            "unknown-unit",
+            'The reading of the reader "b1" has no unit "u99". The last unit of the reading is '
+            '"u11": give it for the state at the end of the text.',
+            at="u99",
+        ),
+        ("reader_state", "reading-with-no-unit"): (
+            reader_state_request(
+                WORKED_DRAFT, STARTING, {"b1": no_unit}, reader="b1", profile=SCEPTIC, at="u1"
+            ),
+            rejected(
+                "unknown-unit",
+                'The reading of the reader "b1" has no unit "u1". The reading has no unit: send '
+                "its units with reading_put.",
+            ),
+        ),
+        ("reader_state", "unknown-reader"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b7". The readers with a reading are: b1.',
+            reader="b7",
+        ),
+        ("reader_state", "version-with-no-reading"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b1". No reader has a reading.',
+            readings=...,
+        ),
+        ("reader_state", "reading-with-a-fault-of-its-form"): refused(
+            "bad-reading",
+            'The reading of the reader "b1" has a fault of its form. Call report for its '
+            "findings, and send the reading again with reading_put.",
+            readings={"b1": damaged},
+        ),
+        ("reader_state", "no-profile"): refused(
+            "bad-request", 'The request has no field "profile".', profile=...
+        ),
+        ("reader_state", "no-unit"): refused(
+            "bad-request", 'The request has no field "at".', at=...
+        ),
+        ("reader_state", "no-reader"): refused(
+            "bad-request", 'The request has no field "reader".', reader=...
+        ),
+        ("reader_state", "unit-that-is-no-id"): refused(
+            "bad-request", f'The field "at" must be {id_rule}', at="root"
+        ),
+        ("reader_state", "reader-that-is-no-name"): refused(
+            "bad-request",
+            'The field "reader" must be the name of a reader: lower-case letters, digits and '
+            'hyphens, with a letter first, such as "b1", and not the word "intent".',
+            reader="intent",
+        ),
+        ("reader_state", "profile-with-a-ground-of-no-list"): refused(
+            "bad-request",
+            'The field "profile.accepts[0]" must be "background", "defined", "argued", '
+            '"sourced", "exemplified", "bare" or "supposed".',
+            profile=SCEPTIC | {"accepts": ["proved"]},
+        ),
+        ("reader_state", "profile-that-is-a-name"): refused(
+            "bad-request", 'The field "profile" must be an object.', profile="sceptic"
         ),
     }
 
@@ -10974,6 +11383,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "no such paragraph. The paragraphs are: p01.",
             ),
         ),
+        **state_cases(),
     } | map_cases(whole)
 
 

@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, and a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, and `reader_state` gives the state of a reader after a unit of a reading. The checks of the coherence of a text (tier T3) are not in this build yet.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -14,7 +14,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 
 Tier T2 shows what the text says to a reader who does not know what the author wants to say. `obligations` gives the questions that a reader of a text answers. `blind_packet` gives a blind reader what it may see of a document and nothing else, and `reading_put` takes the reading of a reader, validates it and stores it. `intent_put` takes the intent sheet of the author. `diff` compares the readings of two readers, or the intent sheet and a reading. `report` and `doc_status` give the findings of each reading and of each comparison, and the style rules `STY-S03` and `STY-T05` read the answers of each reader. A finding names the readers on whose layers it rests, and it has a flag for their independence. The agent kit has the protocol text of each role, the subagent files and the skill.
 
-`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, the section "Intent sheet" describes the statement of the author, and the section "Comparison" describes `diff`. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
+`kit/usage.md` describes the tools, the section "Style rules" lists the rules, the section "Syntax annotations" describes the layer, the section "Obligations" describes the questions, the section "Readings" describes the answers, the section "Blind packet" describes what a blind reader gets, the section "Intent sheet" describes the statement of the author, the section "Comparison" describes `diff`, the section "Profiles" describes the readers that a check assumes, and the section "Reader state" describes `reader_state`. `TODO.md` has the list of tasks, the decisions that the specification leaves to the builder, and the actions that only the owner can do.
 
 `doc_open` reads a draft of 5,000 words, runs each rule and stores the version in about 0.3 seconds; `mcp/tests/test_acceptance.py` holds this condition and the other conditions of milestone M1. With a syntax annotation of each paragraph of such a draft, `style_check` takes about 0.6 seconds; `mcp/tests/test_acceptance_syntax.py` holds this condition and the other conditions of milestone M2. A subcommand runs the style rules one time for its response.
 
@@ -137,6 +137,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
 | `intent_put` | `source`, `blocks`, `lexicon`, and `thesis`, `claims`, `referents`, `opponents`, `terms`, `intent` and `syntax` (optional) | the result of the validation of the intent sheet of the author: `accepted`, the findings, and for an accepted sheet its record for the workspace and the numbers of its parts |
 | `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
+| `reader_state` | `source`, `blocks`, `lexicon`, `reader`, `profile`, `at`, and `readings` and `syntax` (optional) | the state of a reader after the unit `at` of the reading of the reader `reader`, for the profile in `profile`: the state, what the unit added to it, and what the unit removed from it |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -637,7 +638,7 @@ An answer has the form of the kind of its obligation, or it is a reason for no a
 | `NEGC` | `{"claim": <unit id or null>}`: the unit that puts forward the claim that the text denies. The value `null` says that no unit of the text does: nobody puts the claim forward |
 | `TERM` | `{"type": "defined", "unit": <unit id>}` for a term that a unit of the text defines; `{"type": "background"}` for a term that the text takes as known, with no definition; `{"type": "sense", "sense": <sense id>}` for one of the senses that the lexicon gives to the term |
 
-The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
+The relations of a connective are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. A relation goes from its first side to its second side: an `inference` goes from the reasons to the conclusion, and an `instance` goes from the examples to the general claim. An answer can have alternatives in the field `alts`: other answers of the same kind that a careful reader could give, each with `"status": "live"` or `"remote"` and, if the reader wants, a reason in `why`. A field that can be `null` must be there, so a reader says that it found nothing.
 
 The field `map` has the argument map of the reading: what the text argues, in the words of the reader.
 
@@ -716,10 +717,50 @@ A text is coherent for a reader. A profile describes the reader that a check ass
 ```
 
 - `background`: the technical terms that the reader knows, each as the key of a form. A text can use such a term with no definition. The owner writes these lists, so they are empty in the repository.
-- `accepts`: the sorts of ground that count as support for a proposition. The sorts are `background` (the reader knows it), `defined` (the text defines it), `argued` (a step of the map concludes it), `sourced` (the text gives a source), `exemplified` (the text gives an example), `bare` (the author asserts it, and the text gives nothing more) and `supposed` (the text supposes it for the sake of an argument).
+- `accepts`: the sorts of ground that count as support for a proposition. The sorts are `background` (the reader knows it), `defined` (the text defines it), `argued` (a step of the map with a premise concludes it), `sourced` (the text gives a source), `exemplified` (the text gives an example), `bare` (the author asserts it, and the text gives nothing more) and `supposed` (the text supposes it for the sake of an argument).
 - A bare claim of the author is acceptable for a reader if the list has the sort `bare`. The profiles `specialist` and `layperson` accept each sort but `supposed`. The profile `sceptic` accepts only `background`, `defined`, `argued` and `sourced`.
 
-The checks of milestone M4 that read a profile are not in this build yet.
+`reader_state` reads a profile: each commitment of its response says whether the profile accepts the sort of its ground. The checks of milestone M4 that read a profile are not in this build yet.
+
+## Reader state
+
+A reader takes a text in from its first unit to its last one. `reader_state` gives the state of a reader after one unit of a reading: what the reader has at this place of the text, if the reader takes the text as the reading says (`Baroco/State/`). The request names the reader of the reading in `reader` and the unit in `at`, and it has the document of a profile in `profile`. The MCP server takes the name of a profile and reads its file in `profiles/`.
+
+| Field of the state | Content |
+|---|---|
+| `defined` | the technical terms that the text has defined, each by its key: a term is defined from the unit that the reader names in the answer to its obligation of the kind `TERM` |
+| `chains` | the chains that the text has introduced: a chain is in the state from the first unit that has one of its mentions |
+| `commits` | the commitments: a holder takes a proposition to be so, or to be not so, on a ground |
+| `path` | the suppositions that are open, the innermost first, each by its unit |
+| `questions` | the real questions that the text has asked and not answered, each by its obligation |
+| `promises` | the promises that the text has made and not kept, each by its obligation |
+| `objections` | the objections with no reply of the author: the proposition that an objection is against, and the unit that states it |
+
+The units are in the order of the text: by the paragraph, then by the first word, and a unit before a unit that it contains. What a unit does to the state:
+
+- A unit commits its holder to each proposition that it expresses (the field `props` of the unit). A unit with the force `deny` commits its holder to the denial. A unit with the force `report` commits the reported holder, and the author too if the author endorses the view (`endorse: yes`); with `endorse: no`, it commits the author to the denial. The forces `question`, `direct`, `promise`, `recall`, `meta` and `aside` commit nobody.
+- The ground of a commitment is the first of these that is the case: `supposed` (the unit supposes, or it is in the context of a supposition), `defined` (the unit defines or stipulates), `argued` (a step of the map with a premise concludes the proposition; the commitment names the first such step), `sourced` (the author endorses a reported view), `background` (the holder is `common`), `exemplified` (a connective has the relation `instance` from a unit to a unit of the proposition), and `bare` (the word of the holder). A step with no premise is a position and no argument, so it is no ground. A denial has the ground `supposed` or `bare`.
+- The open suppositions at a unit are the supposition of its context, the supposition of the context of that unit, and so on. A unit with the force `suppose` opens one more. So a supposition ends at the first unit of an outer context.
+- The unit of an obligation is the innermost unit that has its first word. A real question is open from this unit to the unit that the answer names, and a promise is open from this unit to the unit that delivers it. With no such unit, they stay open. A rhetorical question, a promise that the text keeps in another place (`outside`), and an obligation with no answer are not in the state.
+- A step whose conclusion a unit of another holder than the author expresses is a position of an opponent. An attack of such a step on a step of the author is an objection: it is against the conclusion of that step, or against the premise that an attack with `how: undermine` names. The author replies with a step that attacks the step of the objection, or with a unit that concedes its conclusion.
+
+The response has the unit with its words (`at`, `para`, `span`, `quote`), the state after the unit in `state`, and what the unit changed: `added` has the items of the state that the state before the unit does not have, and `removed` has the items that the unit took away: the suppositions that ended before it, the questions that it answers, the promises that it keeps, and the objections that it replies to. Each commitment says in `accepted` whether the profile accepts the sort of its ground. The text has the same data, with the last 30 items of each list at most:
+
+```
+State after the unit u11 of the reading of b1: p02 [36, 43) "So the mind is not a machine" (assert, author).
+Profile: sceptic (accepts: background, defined, argued, sourced).
+Added by the unit: 1.
+- commitment u11 author: N "The mind is not a machine." (argued by s4)
+Removed by the unit: 3.
+- question O:p02:QUEST:0 p02 [0, 6) "Is the mind a machine?"
+- promise O:p02:PROM:13 p02 [13, 16) "I will argue": an argument that the critics are wrong
+- objection to N "The mind is not a machine." from u7
+Defined terms: 1.
+- machine
+...
+```
+
+The state is that of the part of the reading that is current for the text. A reading with a fault of its form has no state (`bad-reading`), and a unit that this part of the reading does not have is the rejection `unknown-unit`, which names the last unit of the reading: this unit gives the state at the end of the text. The subcommand gives no finding and writes nothing: the checks of the coherence of a text will read the same states.
 
 ## Blind packet
 
@@ -912,7 +953,7 @@ A handle such as `essay-3f9a@v001` names one version of a document. The server a
 
 The formats of the subcommands have their examples in the golden cases. A golden request must have the form of its schema, unless the executable rejects the request for its form: then it must break the schema. A golden response must have the form of its schema. A test also changes golden responses in one place, and the schema must reject each changed response. Thus a schema and the executable cannot disagree on a recorded case.
 
-Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second. A second test sends each example of a reading to `reading_put` as a stored reading, and each example of an intent sheet to `intent_put` as a stored sheet: the executable must reject each invalid example for its form, and no valid example.
+Each other format has example files in `fixtures/schema/<format>/valid` and `fixtures/schema/<format>/invalid`; a test checks that the schema accepts the first set and rejects the second. A second test sends each example of a reading to `reading_put` as a stored reading, each example of an intent sheet to `intent_put` as a stored sheet, and each example of a profile to `reader_state` as the profile of the request: the executable must reject each invalid example for its form, and no valid example.
 
 | Schema | Format |
 |---|---|
@@ -935,6 +976,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `reading_put.request`, `reading_put.response` | the subcommand `reading_put` |
 | `intent_put.request`, `intent_put.response` | the subcommand `intent_put` |
 | `diff.request`, `diff.response` | the subcommand `diff` |
+| `reader_state.request`, `reader_state.response` | the subcommand `reader_state` |
 | `obligation` | one obligation: its id, its kind, its words, its question and the form of its answer |
 | `reading` | the record of the reading of a version by one reader: the record of the reader, chains, units, answers, an argument map and a gist, and the stamp of each paragraph that the reading names |
 | `intent` | the record of the intent sheet of a version: the thesis, claims, referents, opponents and terms, and the stamp of each paragraph whose words the sheet names |
