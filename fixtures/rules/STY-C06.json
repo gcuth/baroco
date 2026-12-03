@@ -1,0 +1,759 @@
+{
+  "rule": "STY-C06",
+  "cases": [
+    {
+      "name": "three analogies in a row",
+      "text": "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              14,
+              21
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              27
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            },
+            {
+              "id": "s2",
+              "prems": [
+                "A2"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            },
+            {
+              "id": "s3",
+              "prems": [
+                "A3"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            }
+          ]
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            21
+          ],
+          "quote": "A firm is like a ship. A firm is like a garden. A firm is like a body.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "four analogies after a claim",
+      "text": "A firm needs care. A firm is like a ship. A firm is like a garden. A firm is like a body. A firm is like a team.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              5,
+              12
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              12,
+              19
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              19,
+              26
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              26,
+              33
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            },
+            "A4": {
+              "gloss": "A firm is like a team."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1",
+                "A2",
+                "A3",
+                "A4"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            }
+          ]
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            33
+          ],
+          "quote": "A firm is like a ship. A firm is like a garden. A firm is like a body. A firm is like a team.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "three analogies of one step",
+      "text": "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              14,
+              21
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              27
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            }
+          ]
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            21
+          ],
+          "quote": "A firm is like a ship. A firm is like a garden. A firm is like a body.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "two analogies and an example",
+      "text": "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              14,
+              21
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              27
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            },
+            {
+              "id": "s2",
+              "prems": [
+                "A2"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            }
+          ]
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "three examples of a general claim",
+      "text": "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              14,
+              21
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              27
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "example"
+            },
+            {
+              "id": "s2",
+              "prems": [
+                "A2"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "example"
+            },
+            {
+              "id": "s3",
+              "prems": [
+                "A3"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "example"
+            }
+          ]
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a claim between the analogies",
+      "text": "A firm is like a ship. A firm needs care. A firm is like a garden. A firm is like a body.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              12
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              12,
+              19
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              19,
+              26
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "A1",
+                "A2",
+                "A3"
+              ],
+              "concl": "P0",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root",
+              "scheme": "analogy"
+            }
+          ]
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "three examples with no step",
+      "text": "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              14
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              14,
+              21
+            ],
+            "force": "exemplify",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "A3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              27
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P0"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "A1": {
+              "gloss": "A firm is like a ship."
+            },
+            "A2": {
+              "gloss": "A firm is like a garden."
+            },
+            "A3": {
+              "gloss": "A firm is like a body."
+            },
+            "P0": {
+              "gloss": "A firm needs care."
+            }
+          }
+        }
+      },
+      "hits": []
+    }
+  ]
+}

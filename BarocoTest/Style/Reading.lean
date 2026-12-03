@@ -440,12 +440,13 @@ def places (detect : Doc → List Hit) (view : Doc) : List (String × Nat × Nat
 /-! ## The rules of the build that read a reading -/
 
 #guard (Style.rules.filter (·.readsReading)).map (·.id) =
-  ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-S12", "STY-P04",
-   "STY-P05", "STY-P06"]
+  ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-C03", "STY-C04",
+   "STY-C05", "STY-C06", "STY-S12", "STY-P04", "STY-P05", "STY-P06"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
-  ["STY-S01", "STY-S08", "STY-S12", "STY-P04", "STY-P05", "STY-P06"]
+  ["STY-S01", "STY-S08", "STY-C03", "STY-C04", "STY-C05", "STY-C06", "STY-S12", "STY-P04",
+   "STY-P05", "STY-P06"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
   ["STY-S03", "STY-P02", "STY-T05", "STY-T08"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
@@ -667,6 +668,17 @@ def finding : Finding :=
 #guard findings [Pack.styP04, Pack.styP05, Pack.styP06] joined = []
 
 /-! ## The kernel evaluates the rules -/
+
+example : hits scalelessRanges (ranged.readBy (ranger [(range 6, .given (.range none))])) =
+    [("p01", 6, 9, none, "no scale joins the two ends of the range")] := by
+  decide +kernel
+example : places emptyClosings (joined.readBy joiner) = [("p01", 15, 19)] := by
+  decide +kernel
+example : places unconnected (joined.readBy (answering howeverKey (some (.given .unrelated)))) =
+    [("p02", 4, 11)] := by
+  decide +kernel
+example : places emptyContrasts (joined.readBy joiner) = [("p02", 4, 5)] := by
+  decide +kernel
 
 example : hits answered (doc.readBy (read "b1" [(question, rhetorical)])) =
     [("p01", 0, 5, none, "a rhetorical question"), ("p02", 0, 6, none, onWords)] := by

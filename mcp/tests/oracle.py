@@ -182,6 +182,10 @@ SHORT_SENTENCE = 8
 EFFECT_WORDS = 4
 CLOSING_SENTENCES = 3
 """The smallest number of sentences of a paragraph whose last sentence is a closing sentence."""
+RESTATED_LIMIT = 3
+"""The largest number of units that assert one proposition in the body of a text with no hit."""
+ANALOGY_RUN = 3
+"""The smallest number of analogies in a row that is a hit."""
 SCALE_COLUMNS = ("estimative-first", "estimative-second")
 """The classes with the two columns of terms of the estimative scale."""
 SHARED_RUN = 5
@@ -2310,6 +2314,184 @@ def empty_contrasts(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+def units_in_order(records: Sequence[Json]) -> list[Json]:
+    """Return the units of the reading of a view, in the order of the text.
+
+    The order is that of the paragraphs of the document, and in a paragraph
+    that of the first words: two units with one first word keep the order of
+    the reading. A view with no reading has no unit.
+    """
+    if not records or "units" not in records[0]:
+        return []
+    units: list[Json] = records[0]["units"]
+    return [
+        unit
+        for record in records
+        for unit in sorted(
+            (item for item in units if item["para"] == record["para"]),
+            key=lambda item: int(item["span"][0]),
+        )
+    ]
+
+
+def unit_hit(records: Sequence[Json], unit: Json, why: str) -> Hit:
+    """Return the hit of a rule at the words of a unit."""
+    number = [record["para"] for record in records].index(unit["para"])
+    return (number, unit["span"][0], unit["span"][1], why)
+
+
+def restated(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a point that the text says again and again, in the view of a reader.
+
+    More than `RESTATED_LIMIT` units with the force `assert` express one
+    proposition, and the units of the first block and of the last block of
+    the kind `para` do not count. The hits are the units after the first
+    `RESTATED_LIMIT` ones, for each such proposition in the order of its first
+    unit.
+    """
+    paras = [
+        record["para"] for record in records if BLOCK_KINDS.get(record["sha"], "para") == "para"
+    ]
+    ends = {*paras[:1], *paras[-1:]}
+    asserting = [
+        unit
+        for unit in units_in_order(records)
+        if unit["force"] == "assert" and unit["para"] not in ends
+    ]
+    props = dict.fromkeys(prop for unit in asserting for prop in unit.get("props", []))
+    return [
+        unit_hit(
+            records,
+            unit,
+            f"more than {RESTATED_LIMIT} units assert the proposition {prop} outside the first "
+            "paragraph and the last paragraph",
+        )
+        for prop in props
+        for unit in [unit for unit in asserting if prop in unit.get("props", [])][RESTATED_LIMIT:]
+    ]
+
+
+def signposts(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of the units about the text, in the view of a reader.
+
+    Each unit with the force `meta` is a hit.
+    """
+    return [
+        unit_hit(records, unit, "a unit about the text")
+        for unit in units_in_order(records)
+        if unit["force"] == "meta"
+    ]
+
+
+def previews_with_recaps(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a paragraph with a preview and a recap, in the view of a reader.
+
+    The paragraph has a unit with the force `promise` and a unit with the
+    force `recall`. The hit has the words from the first of these units to
+    the last one.
+    """
+    why = "the paragraph says what the text does later, and it brings back what the text said"
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        own = [
+            unit
+            for unit in units_in_order(records)
+            if unit["para"] == record["para"] and unit["force"] in {"promise", "recall"}
+        ]
+        if {unit["force"] for unit in own} == {"promise", "recall"}:
+            stop = max(unit["span"][1] for unit in own)
+            hits.append((number, own[0]["span"][0], stop, why))
+    return hits
+
+
+def dismissed(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a point that the text grants and then leaves, in the view of a reader.
+
+    A unit of the author has the force `concede`, the next unit is an
+    assertion of the author, each of the two expresses a proposition, and no
+    step of the map replies. A step replies if a proposition that the text
+    grants is one of its premises, if it attacks a step in which such a
+    proposition takes part, or if a proposition of the assertion takes part
+    in it. A map with no step says nothing about a reply. The hit is the unit
+    that grants the point.
+    """
+    units = units_in_order(records)
+    if not units:
+        return []
+    own: Json = records[0]["map"]
+    steps: dict[str, Json] = {step["id"]: step for step in own["steps"]}
+
+    def parts(step: Json) -> set[str]:
+        """Return the premises and the conclusion of a step."""
+        return {*step["prems"], step["concl"]}
+
+    def replies(step: Json, granted: set[str], asserted: set[str]) -> bool:
+        """Say whether a step replies to the point that a unit grants."""
+        attacked = [
+            steps[attack["tgt"]]
+            for attack in own["attacks"]
+            if attack["src"] == step["id"] and attack["tgt"] in steps
+        ]
+        return bool(
+            granted & set(step["prems"])
+            or any(granted & parts(target) for target in attacked)
+            or asserted & parts(step)
+        )
+
+    hits: list[Hit] = []
+    for unit, after in itertools.pairwise(units):
+        granted, asserted = set(unit.get("props", [])), set(after.get("props", []))
+        is_pair = (unit["force"], after["force"]) == ("concede", "assert") and (
+            unit["holder"],
+            after["holder"],
+        ) == ("author", "author")
+        if not (is_pair and granted and asserted and steps):
+            continue
+        if not any(replies(step, granted, asserted) for step in steps.values()):
+            hits.append(
+                unit_hit(
+                    records,
+                    unit,
+                    "the text grants the point and then asserts something, and no step of the "
+                    "map replies",
+                )
+            )
+    return hits
+
+
+def stacked_analogies(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of analogies in a row, in the view of a reader.
+
+    `ANALOGY_RUN` units or more in a row of one paragraph have the force
+    `exemplify`, and each of them expresses a premise of a step with the
+    scheme `analogy`. The hit has the words from the first of these units to
+    the last one.
+    """
+    units = units_in_order(records)
+    if not units:
+        return []
+    premises = {
+        prem
+        for step in records[0]["map"]["steps"]
+        if step.get("scheme") == "analogy"
+        for prem in step["prems"]
+    }
+
+    def is_analogy(unit: Json) -> bool:
+        return unit["force"] == "exemplify" and bool(premises & set(unit.get("props", [])))
+
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        own = [unit for unit in units if unit["para"] == record["para"]]
+        for found, group in itertools.groupby(own, key=is_analogy):
+            run = list(group)
+            if found and len(run) >= ANALOGY_RUN:
+                stop = max(unit["span"][1] for unit in run)
+                why = f"{ANALOGY_RUN} analogies or more in a row"
+                hits.append((number, run[0]["span"][0], stop, why))
+    return hits
+
+
 def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
     """Return the hits of three sentences or more in a row with the same first two words."""
     hits: list[Hit] = []
@@ -2746,7 +2928,8 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
 
     Each record gets, in the field `answers`, the answers of the reading
     `source` to the obligations of its paragraph, in the field `chains` the
-    chains of the reading, and in the field `units` its units.
+    chains of the reading, in the field `units` its units, and in the field
+    `map` its argument map.
     """
     return [
         record
@@ -2758,6 +2941,7 @@ def read_by(records: Sequence[Json], source: Json) -> list[Json]:
             },
             "chains": source["chains"],
             "units": source["units"],
+            "map": reading.map_of(source),
         }
         for record in records
     ]
@@ -3067,6 +3251,47 @@ def rules_of_the_build() -> list[Json]:
             "severity": "ban",
             "repair": "Remove the second copy, or refer to the first place.",
             "find": duplicates,
+        },
+        {
+            "id": "STY-C03",
+            "title": "Point restated",
+            "severity": "warn",
+            "repair": (
+                "Say the point one time in the body of the text, or say something new about it."
+            ),
+            "find": restated,
+            "needs": "reading",
+        },
+        {
+            "id": "STY-C04",
+            "title": "Signposting at every level",
+            "severity": "warn",
+            "budget": {"limit": 1, "per": 250},
+            "repair": "Remove the signpost, or keep one signpost for each part of the text.",
+            "find": signposts,
+            "strong": ("warn", previews_with_recaps),
+            "needs": "reading",
+        },
+        {
+            "id": "STY-C05",
+            "title": "Concession dismissed",
+            "severity": "warn",
+            "repair": (
+                "Say what follows from the point that the text grants, or say why the point "
+                "does not count against the claim."
+            ),
+            "find": dismissed,
+            "needs": "reading",
+        },
+        {
+            "id": "STY-C06",
+            "title": "Stacked analogies",
+            "severity": "warn",
+            "repair": (
+                "Keep the analogy that does the most work, and state the point in plain words."
+            ),
+            "find": stacked_analogies,
+            "needs": "reading",
         },
         {
             "id": "STY-C07",
@@ -10766,6 +10991,117 @@ def link_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft for the rules that read the units of a reading. The second paragraph says one
+# point four times, and the third paragraph says it one more time after it grants a point.
+# The fourth paragraph has three analogies in a row, and the fifth one has signposts.
+BODY = [
+    "This note is about trains.",
+    (
+        "Trains are safe. Few people die on a train. A train is a safe way to go. The numbers "
+        "show that trains are safe. No way to go is as safe as a train."
+    ),
+    "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+    "A firm is like a ship. A firm is like a garden. A firm is like a body. So a firm needs care.",
+    (
+        "This section has three parts. I will first state the claim. As said above, the numbers "
+        "are clear. The next part gives the numbers."
+    ),
+    "So trains are safe.",
+]
+BODY_DRAFT = Draft("\n\n".join(BODY) + "\n", BODY, {})
+BODY_UNITS: list[Json] = [
+    unit_at("u01", 0, 6, props=["P3"]),
+    unit_at("u02", 0, 4, "p02", props=["P1"]),
+    unit_at("u03", 4, 11, "p02", props=["P2"]),
+    unit_at("u04", 11, 20, "p02", props=["P1"]),
+    unit_at("u05", 20, 28, "p02", props=["P1"]),
+    unit_at("u06", 28, 39, "p02", props=["P1"]),
+    unit_at("u07", 0, 6, "p03", props=["P4"]) | {"force": "concede"},
+    unit_at("u08", 6, 11, "p03", props=["P1"]),
+    unit_at("u09", 11, 14, "p03", props=["P5"]),
+    unit_at("u10", 15, 20, "p03", props=["P6"]),
+    unit_at("u11", 0, 7, "p04", props=["A1"]) | {"force": "exemplify"},
+    unit_at("u12", 7, 14, "p04", props=["A2"]) | {"force": "exemplify"},
+    unit_at("u13", 14, 21, "p04", props=["A3"]) | {"force": "exemplify"},
+    unit_at("u14", 21, 27, "p04", props=["P7"]),
+    unit_at("u15", 0, 6, "p05") | {"force": "meta"},
+    unit_at("u16", 6, 13, "p05") | {"force": "promise"},
+    unit_at("u17", 13, 22, "p05") | {"force": "recall"},
+    unit_at("u18", 22, 29, "p05") | {"force": "meta"},
+    unit_at("u19", 0, 5, "p06", props=["P1"]),
+]
+BODY_GLOSSES = {
+    "P1": "Trains are safe.",
+    "P2": "Few people die on a train.",
+    "P3": "This note is about trains.",
+    "P4": "Trains are slow.",
+    "P5": "Fuel is dear.",
+    "P6": "Cars cost more.",
+    "P7": "A firm needs care.",
+    "A1": "A firm is like a ship.",
+    "A2": "A firm is like a garden.",
+    "A3": "A firm is like a body.",
+}
+
+
+def body_step(name: str, prems: Sequence[str], concl: str, **more: object) -> Json:
+    """Return a step of the map of the draft of the units, with the fields `more`."""
+    step: Json = {"id": name, "prems": list(prems), "concl": concl, "mode": "defeasible"}
+    return step | {"marker": None, "ctx": "root"} | more
+
+
+BODY_READING: Json = {
+    "reader": B1,
+    "units": BODY_UNITS,
+    "map": {
+        "props": {name: {"gloss": gloss} for name, gloss in BODY_GLOSSES.items()},
+        "steps": [
+            body_step("s1", ["P5"], "P6"),
+            body_step("s2", ["A1", "A2"], "P7", scheme="analogy"),
+            body_step("s3", ["A3"], "P7", scheme="analogy"),
+        ],
+    },
+}
+
+
+def unit_rule_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the rules that read the units of a reading.
+
+    For the reader `b2`, the text grants nothing and has no unit about the
+    text, and one of the three examples is no analogy. So this reader has the
+    hits of the point that the text says again, and no other hit.
+    """
+    plain = {"concede": "assert", "meta": "assert"}
+    second: Json = BODY_READING | {
+        "reader": B1 | {"id": "b2"},
+        "units": [unit | {"force": plain.get(unit["force"], unit["force"])} for unit in BODY_UNITS],
+        "map": BODY_READING["map"]
+        | {
+            "steps": [
+                body_step("s1", ["P5"], "P6"),
+                body_step("s2", ["A1", "A2"], "P7", scheme="analogy"),
+                body_step("s3", ["A3"], "P7", scheme="example"),
+            ]
+        },
+    }
+    first = reading_put(BODY_DRAFT, STARTING, BODY_READING)["reading"]
+    both: Json = {"b1": first, "b2": reading_put(BODY_DRAFT, STARTING, second)["reading"]}
+    return {
+        ("reading_put", "units-of-a-body"): (
+            reading_request(BODY_DRAFT, STARTING, BODY_READING),
+            reading_put(BODY_DRAFT, STARTING, BODY_READING),
+        ),
+        ("style_check", "units-for-a-reader"): (
+            obligations_request(BODY_DRAFT, STARTING, readings={"b1": first}),
+            style_check(BODY_DRAFT.source, BODY, STARTING, readings={"b1": first}),
+        ),
+        ("style_check", "units-for-two-readers"): (
+            obligations_request(BODY_DRAFT, STARTING, readings=both),
+            style_check(BODY_DRAFT.source, BODY, STARTING, readings=both),
+        ),
+    }
+
+
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
 
@@ -13131,6 +13467,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **denial_cases(),
         **range_cases(),
         **link_cases(),
+        **unit_rule_cases(),
         **actor_cases(),
         **label_rule_cases(),
         ("reading_put", "order-that-names-no-item"): (

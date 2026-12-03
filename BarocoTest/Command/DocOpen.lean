@@ -48,8 +48,8 @@ def code (fields : String) : Option String :=
         "Not run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, " ++
         "STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, " ++
         "STY-S17, STY-S18.\n" ++
-        "Not run, because the layer reading is absent: STY-S01, STY-S08, STY-P04, STY-P05, " ++
-        "STY-P06.\n" ++
+        "Not run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, " ++
+        "STY-C05, STY-C06, STY-P04, STY-P05, STY-P06.\n" ++
         "Run without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, " ++
         "STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\n" ++
         "Run without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.")

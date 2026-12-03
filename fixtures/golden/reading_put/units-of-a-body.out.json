@@ -1,0 +1,589 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "3e5b947ff092eca5c84ccabf9195642caf37002d3aacfe4159b808201a209de4",
+      "p02": "bd19c9de0297d0510712893deb856c267b1804ee87b8cf252a0c243e22618839",
+      "p03": "31195ea7da1fb2be302d6936b4dc2445ee540bba69dde021d72ee20858cc5328",
+      "p04": "786d72b5e45a97e20d872bd059e49259a9615a14c01ac32d86803fee1bafe426",
+      "p05": "cd90832d62cba62e08bd45b7d3293332eab4be929cb572f2145efcbdb72f8e9b",
+      "p06": "4b54a61b76d4d2a6aff7e634968dfa67029e79c20c6252ed3e8488c38d2d1e54"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u01",
+        "para": "p01",
+        "span": [
+          0,
+          6
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P3"
+        ]
+      },
+      {
+        "id": "u02",
+        "para": "p02",
+        "span": [
+          0,
+          4
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u03",
+        "para": "p02",
+        "span": [
+          4,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P2"
+        ]
+      },
+      {
+        "id": "u04",
+        "para": "p02",
+        "span": [
+          11,
+          20
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u05",
+        "para": "p02",
+        "span": [
+          20,
+          28
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u06",
+        "para": "p02",
+        "span": [
+          28,
+          39
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u07",
+        "para": "p03",
+        "span": [
+          0,
+          6
+        ],
+        "force": "concede",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P4"
+        ]
+      },
+      {
+        "id": "u08",
+        "para": "p03",
+        "span": [
+          6,
+          11
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      },
+      {
+        "id": "u09",
+        "para": "p03",
+        "span": [
+          11,
+          14
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P5"
+        ]
+      },
+      {
+        "id": "u10",
+        "para": "p03",
+        "span": [
+          15,
+          20
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P6"
+        ]
+      },
+      {
+        "id": "u11",
+        "para": "p04",
+        "span": [
+          0,
+          7
+        ],
+        "force": "exemplify",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "A1"
+        ]
+      },
+      {
+        "id": "u12",
+        "para": "p04",
+        "span": [
+          7,
+          14
+        ],
+        "force": "exemplify",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "A2"
+        ]
+      },
+      {
+        "id": "u13",
+        "para": "p04",
+        "span": [
+          14,
+          21
+        ],
+        "force": "exemplify",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "A3"
+        ]
+      },
+      {
+        "id": "u14",
+        "para": "p04",
+        "span": [
+          21,
+          27
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P7"
+        ]
+      },
+      {
+        "id": "u15",
+        "para": "p05",
+        "span": [
+          0,
+          6
+        ],
+        "force": "meta",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u16",
+        "para": "p05",
+        "span": [
+          6,
+          13
+        ],
+        "force": "promise",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u17",
+        "para": "p05",
+        "span": [
+          13,
+          22
+        ],
+        "force": "recall",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u18",
+        "para": "p05",
+        "span": [
+          22,
+          29
+        ],
+        "force": "meta",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u19",
+        "para": "p06",
+        "span": [
+          0,
+          5
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root",
+        "props": [
+          "P1"
+        ]
+      }
+    ],
+    "answers": {},
+    "map": {
+      "props": {
+        "A1": {
+          "gloss": "A firm is like a ship.",
+          "kind": "claim"
+        },
+        "A2": {
+          "gloss": "A firm is like a garden.",
+          "kind": "claim"
+        },
+        "A3": {
+          "gloss": "A firm is like a body.",
+          "kind": "claim"
+        },
+        "P1": {
+          "gloss": "Trains are safe.",
+          "kind": "claim"
+        },
+        "P2": {
+          "gloss": "Few people die on a train.",
+          "kind": "claim"
+        },
+        "P3": {
+          "gloss": "This note is about trains.",
+          "kind": "claim"
+        },
+        "P4": {
+          "gloss": "Trains are slow.",
+          "kind": "claim"
+        },
+        "P5": {
+          "gloss": "Fuel is dear.",
+          "kind": "claim"
+        },
+        "P6": {
+          "gloss": "Cars cost more.",
+          "kind": "claim"
+        },
+        "P7": {
+          "gloss": "A firm needs care.",
+          "kind": "claim"
+        }
+      },
+      "steps": [
+        {
+          "id": "s1",
+          "prems": [
+            "P5"
+          ],
+          "concl": "P6",
+          "mode": "defeasible",
+          "marker": null,
+          "ctx": "root"
+        },
+        {
+          "id": "s2",
+          "prems": [
+            "A1",
+            "A2"
+          ],
+          "concl": "P7",
+          "mode": "defeasible",
+          "marker": null,
+          "ctx": "root",
+          "scheme": "analogy"
+        },
+        {
+          "id": "s3",
+          "prems": [
+            "A3"
+          ],
+          "concl": "P7",
+          "mode": "defeasible",
+          "marker": null,
+          "ctx": "root",
+          "scheme": "analogy"
+        }
+      ],
+      "attacks": []
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01",
+    "p02",
+    "p03",
+    "p04",
+    "p05",
+    "p06"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 19,
+    "answers": 0,
+    "props": 10,
+    "steps": 3,
+    "attacks": 0,
+    "thesis": false,
+    "gist": false
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 18,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 2,
+      "na": 0,
+      "open": 2
+    },
+    {
+      "kind": "CONN",
+      "total": 4,
+      "na": 0,
+      "open": 4
+    },
+    {
+      "kind": "BACK",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "SCOPE",
+      "total": 2,
+      "na": 0,
+      "open": 2
+    },
+    {
+      "kind": "QUANT",
+      "total": 2,
+      "na": 0,
+      "open": 2
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:REF:0",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"This\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p02:SCOPE:4",
+      "kind": "SCOPE",
+      "para": "p02",
+      "span": [
+        4,
+        11
+      ],
+      "question": "Which takes scope over which: \"Few\" (4), \"a\" (8)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          4,
+          5
+        ],
+        [
+          8,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "O:p02:QUANT:4",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        4,
+        5
+      ],
+      "question": "How many does \"Few\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "few"
+    },
+    {
+      "id": "O:p02:SCOPE:28",
+      "kind": "SCOPE",
+      "para": "p02",
+      "span": [
+        28,
+        39
+      ],
+      "question": "Which takes scope over which: \"No\" (28), \"a\" (36)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          28,
+          29
+        ],
+        [
+          36,
+          37
+        ]
+      ]
+    },
+    {
+      "id": "O:p02:QUANT:28",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        28,
+        29
+      ],
+      "question": "How many does \"No\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "no"
+    },
+    {
+      "id": "O:p03:CONN:6",
+      "kind": "CONN",
+      "para": "p03",
+      "span": [
+        6,
+        7
+      ],
+      "question": "Which relation does \"But\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "but"
+    },
+    {
+      "id": "O:p03:CONN:15",
+      "kind": "CONN",
+      "para": "p03",
+      "span": [
+        15,
+        16
+      ],
+      "question": "Which relation does \"so\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p04:CONN:21",
+      "kind": "CONN",
+      "para": "p04",
+      "span": [
+        21,
+        22
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    },
+    {
+      "id": "O:p05:REF:0",
+      "kind": "REF",
+      "para": "p05",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"This\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "this"
+    },
+    {
+      "id": "O:p05:BACK:15",
+      "kind": "BACK",
+      "para": "p05",
+      "span": [
+        15,
+        16
+      ],
+      "question": "What does \"above\" point at?",
+      "answer_type": "pointer",
+      "source": "trigger",
+      "trigger": "above"
+    },
+    {
+      "id": "O:p06:CONN:0",
+      "kind": "CONN",
+      "para": "p06",
+      "span": [
+        0,
+        1
+      ],
+      "question": "Which relation does \"So\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "so"
+    }
+  ],
+  "open_total": 11,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 19 units, 0 answers, a map with 10 propositions, 3 steps and 0 attacks.\nThe reading has units or answers for each paragraph.\nObligations: 29 (UNIT 18, REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2). Open: 11 (REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2).\nO:p01:REF:0 [0, 1) What does \"This\" refer to?\nO:p02:SCOPE:4 [4, 11) Which takes scope over which: \"Few\" (4), \"a\" (8)?\nO:p02:QUANT:4 [4, 5) How many does \"Few\" say, and of which things?\nO:p02:SCOPE:28 [28, 39) Which takes scope over which: \"No\" (28), \"a\" (36)?\nO:p02:QUANT:28 [28, 29) How many does \"No\" say, and of which things?\nO:p03:CONN:6 [6, 7) Which relation does \"But\" signal, and between which units?\nO:p03:CONN:15 [15, 16) Which relation does \"so\" signal, and between which units?\nO:p04:CONN:21 [21, 22) Which relation does \"So\" signal, and between which units?\nO:p05:REF:0 [0, 1) What does \"This\" refer to?\nO:p05:BACK:15 [15, 16) What does \"above\" point at?\nO:p06:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nReading: 0 findings."
+}

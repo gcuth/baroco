@@ -282,7 +282,12 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     ]
     assert off == ["STY-F05"]
     assert "STY-W09" in absent["syntax"]
-    assert absent["reading"] == ["STY-S01", "STY-S08", "STY-P04", "STY-P05", "STY-P06"]
+    assert absent["reading"] == [
+        "STY-S01",
+        "STY-S08",
+        *(f"STY-C0{number}" for number in range(3, 7)),
+        *(f"STY-P0{number}" for number in range(4, 7)),
+    ]
     assert "STY-W04" in refined["syntax"]
     assert "STY-T05" in refined["reading"]
 

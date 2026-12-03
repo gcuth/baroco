@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 5 findings from 49 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock). Readers: s1.\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [1, 2) \"does\": Stock vocabulary (class stock). Readers: parser.\nF-0005 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 5 findings from 49 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock). Readers: s1.\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [1, 2) \"does\": Stock vocabulary (class stock). Readers: parser.\nF-0005 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: parser for p02; s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f605026c586d592a",
@@ -524,6 +524,42 @@
       "title": "Duplicated text",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-C03",
+      "pack": "tropes",
+      "title": "Point restated",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C04",
+      "pack": "tropes",
+      "title": "Signposting at every level",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 250
+      },
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C05",
+      "pack": "tropes",
+      "title": "Concession dismissed",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C06",
+      "pack": "tropes",
+      "title": "Stacked analogies",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-C07",

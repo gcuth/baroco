@@ -4,6 +4,7 @@ import Baroco.Style.Pattern
 import Baroco.Style.Reading
 import Baroco.Style.Sentences
 import Baroco.Style.Structural
+import Baroco.Style.Units
 
 /-!
 # The pack `tropes`
@@ -235,6 +236,35 @@ def styC02 : Rule :=
   banned "STY-C02" "Duplicated text" "Remove the second copy, or refer to the first place."
     duplicates
 
+/-- A rule that needs a reading, and that gives a warning for what a detector finds in the
+units of the reading. -/
+private def onUnits (id title repair : String) (detect : Doc → List Hit) : Rule :=
+  { warned id title repair detect with needs := [.words, .reading] }
+
+/-- `STY-C03`: point restated. -/
+def styC03 : Rule :=
+  onUnits "STY-C03" "Point restated"
+    "Say the point one time in the body of the text, or say something new about it." restated
+
+/-- `STY-C04`: signposting at every level. The budget permits 1 unit about the text for each
+250 words. A paragraph with a preview and a recap is a hit that the budget does not count. -/
+def styC04 : Rule :=
+  { onUnits "STY-C04" "Signposting at every level"
+      "Remove the signpost, or keep one signpost for each part of the text." signposts
+    with budget := some (.rate 1 250) }
+
+/-- `STY-C05`: concession dismissed. -/
+def styC05 : Rule :=
+  onUnits "STY-C05" "Concession dismissed"
+    ("Say what follows from the point that the text grants, or say why the point does not " ++
+     "count against the claim.") dismissed
+
+/-- `STY-C06`: stacked analogies. -/
+def styC06 : Rule :=
+  onUnits "STY-C06" "Stacked analogies"
+    "Keep the analogy that does the most work, and state the point in plain words."
+    stackedAnalogies
+
 /-- `STY-C07`: flat rhythm. The finding is about the document as a whole. -/
 def styC07 : Rule :=
   onSentences { id := "STY-C07", title := "Flat rhythm", needs := [.words], severity := .note
@@ -248,6 +278,6 @@ def tropes : Pack :=
               styS02, styS03, styS04, styS05, styS06, styS07, styS08, styS09, styP01, styP02,
               styP03,
               styT01, styT02, styT03, styT04, styT05, styT06, styT07, styT08, styT09, styT10,
-              styC01, styC02, styC07] }
+              styC01, styC02, styC03, styC04, styC05, styC06, styC07] }
 
 end Baroco.Style.Pack

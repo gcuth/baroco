@@ -1,0 +1,404 @@
+{
+  "rule": "STY-C04",
+  "cases": [
+    {
+      "name": "two units about the text in a short text",
+      "text": "This section has three parts. I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear. The next part gives the numbers.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              30
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u5",
+            "para": "p01",
+            "span": [
+              30,
+              37
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            30,
+            37
+          ],
+          "quote": "The next part gives the numbers.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a paragraph with a preview and a recap",
+      "text": "This section has three parts. I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear. The next part gives the numbers.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              13
+            ],
+            "force": "promise",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              30
+            ],
+            "force": "recall",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u5",
+            "para": "p01",
+            "span": [
+              30,
+              37
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            30
+          ],
+          "quote": "I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "three units about the text, a preview and a recap",
+      "text": "This section has three parts. I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear. The next part gives the numbers.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              13
+            ],
+            "force": "promise",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              21
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              30
+            ],
+            "force": "recall",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u5",
+            "para": "p01",
+            "span": [
+              30,
+              37
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            30
+          ],
+          "quote": "I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear.",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            13,
+            21
+          ],
+          "quote": "The claim is that trains are safe.",
+          "severity": "warn"
+        },
+        {
+          "para": "p01",
+          "span": [
+            30,
+            37
+          ],
+          "quote": "The next part gives the numbers.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "one unit about the text",
+      "text": "This section has three parts. I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear. The next part gives the numbers.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "meta",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              30
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u5",
+            "para": "p01",
+            "span": [
+              30,
+              37
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a preview and no recap",
+      "text": "This section has three parts. I will first state the claim. The claim is that trains are safe. As said above, the numbers are clear. The next part gives the numbers.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              13
+            ],
+            "force": "promise",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              13,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              21,
+              30
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u5",
+            "para": "p01",
+            "span": [
+              30,
+              37
+            ],
+            "force": "promise",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a preview and a recap in two paragraphs",
+      "text": "I will first state the claim.\n\nAs said above, the numbers are clear.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "promise",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              0,
+              9
+            ],
+            "force": "recall",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    }
+  ]
+}

@@ -373,6 +373,42 @@
         "status": "run"
       },
       {
+        "id": "STY-C03",
+        "pack": "tropes",
+        "title": "Point restated",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
+        "id": "STY-C04",
+        "pack": "tropes",
+        "title": "Signposting at every level",
+        "severity": "warn",
+        "budget": {
+          "limit": 1,
+          "per": 250
+        },
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
+        "id": "STY-C05",
+        "pack": "tropes",
+        "title": "Concession dismissed",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
+        "id": "STY-C06",
+        "pack": "tropes",
+        "title": "Stacked analogies",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
         "id": "STY-C07",
         "pack": "tropes",
         "title": "Flat rhythm",

@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 7 findings from 55 rules.\nF-0001 STY-T08 warn p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\"). Readers: s1.\nF-0002 STY-T08 error p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0003 STY-T08 warn p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\"). Readers: s1.\nF-0004 STY-T08 error p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0005 STY-P01 warn p01 [5, 10) \"These complexity traps grow.\": Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0006 STY-P01 error p02 [0, 7) \"We face the paradox of choice.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0007 STY-T08 warn p02 [2, 6) \"the paradox of choice\": Coined label (the label \"paradox of choice\"). Readers: s1.\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nRun without the layer reading: STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 7 findings from 59 rules.\nF-0001 STY-T08 warn p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\"). Readers: s1.\nF-0002 STY-T08 error p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0003 STY-T08 warn p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\"). Readers: s1.\nF-0004 STY-T08 error p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0005 STY-P01 warn p01 [5, 10) \"These complexity traps grow.\": Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0006 STY-P01 error p02 [0, 7) \"We face the paradox of choice.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0007 STY-T08 warn p02 [2, 6) \"the paradox of choice\": Coined label (the label \"paradox of choice\"). Readers: s1.\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nRun without the layer reading: STY-E01, STY-E04.",
   "findings": [
     {
       "key": "b9ebdc4b1e6b3e02",
@@ -621,6 +621,38 @@
       "pack": "tropes",
       "title": "Duplicated text",
       "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C03",
+      "pack": "tropes",
+      "title": "Point restated",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C04",
+      "pack": "tropes",
+      "title": "Signposting at every level",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 250
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-C05",
+      "pack": "tropes",
+      "title": "Concession dismissed",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C06",
+      "pack": "tropes",
+      "title": "Stacked analogies",
+      "severity": "warn",
       "status": "run"
     },
     {

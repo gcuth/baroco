@@ -1,0 +1,831 @@
+{
+  "rule": "STY-C03",
+  "cases": [
+    {
+      "name": "four units of the body assert one point",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              28,
+              39
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u6",
+            "para": "p03",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            28,
+            39
+          ],
+          "quote": "No way to go is as safe as a train.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "five units of the body assert one point",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              28,
+              39
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u6",
+            "para": "p03",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p02",
+          "span": [
+            20,
+            28
+          ],
+          "quote": "The numbers show that trains are safe.",
+          "severity": "warn"
+        },
+        {
+          "para": "p02",
+          "span": [
+            28,
+            39
+          ],
+          "quote": "No way to go is as safe as a train.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a heading before the first paragraph",
+      "text": "# Trains\n\nThis note is about trains.\n\nTrains are safe. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p02",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p03",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p03",
+            "span": [
+              4,
+              13
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p03",
+            "span": [
+              13,
+              21
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p03",
+            "span": [
+              21,
+              32
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p04",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p03",
+          "span": [
+            21,
+            32
+          ],
+          "quote": "No way to go is as safe as a train.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "three units of the body assert one point",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              28,
+              39
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u6",
+            "para": "p03",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a point that the first paragraph and the last paragraph assert too",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              28,
+              39
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u6",
+            "para": "p03",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "units that bring a point back",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u0",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "recall",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "recall",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              28,
+              39
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u6",
+            "para": "p03",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are safe."
+            },
+            "P2": {
+              "gloss": "Few people die on a train."
+            },
+            "P3": {
+              "gloss": "This note is about trains."
+            }
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "four units with four points",
+      "text": "This note is about trains.\n\nTrains are safe. Few people die on a train. A train is a safe way to go. The numbers show that trains are safe. No way to go is as safe as a train.\n\nSo trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p02",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p02",
+            "span": [
+              4,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              11,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              20,
+              28
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Point 1."
+            },
+            "P2": {
+              "gloss": "Point 2."
+            },
+            "P3": {
+              "gloss": "Point 3."
+            },
+            "P4": {
+              "gloss": "Point 4."
+            }
+          }
+        }
+      },
+      "hits": []
+    }
+  ]
+}

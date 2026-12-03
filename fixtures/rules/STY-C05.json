@@ -1,0 +1,795 @@
+{
+  "rule": "STY-C05",
+  "cases": [
+    {
+      "name": "a point that the text grants and then leaves",
+      "text": "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P4",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ],
+          "attacks": []
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            6
+          ],
+          "quote": "Granted, trains are slow.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "the assertion starts the next paragraph",
+      "text": "Trains are safe. Granted, trains are slow.\n\nBut trains are cheap. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              4
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              4,
+              10
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p02",
+            "span": [
+              0,
+              5
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P5"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p02",
+            "span": [
+              5,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u5",
+            "para": "p02",
+            "span": [
+              9,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            },
+            "P5": {
+              "gloss": "Trains are cheap."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P4",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ]
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            4,
+            10
+          ],
+          "quote": "Granted, trains are slow.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a step for the point that the text grants",
+      "text": "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P1",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ],
+          "attacks": []
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            6
+          ],
+          "quote": "Granted, trains are slow.",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a step from the point that the text grants",
+      "text": "Granted, trains are slow. But a slow train is a safe train, so trains are safe.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P5"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P5": {
+              "gloss": "A slow train is a safe train."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P1",
+                "P5"
+              ],
+              "concl": "P2",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ]
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a step for the assertion",
+      "text": "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P2",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ],
+          "attacks": []
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "an attack on a step from the point",
+      "text": "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            },
+            "P5": {
+              "gloss": "Nobody goes by train."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P1"
+              ],
+              "concl": "P5",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            },
+            {
+              "id": "s2",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P4",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ],
+          "attacks": [
+            {
+              "id": "a1",
+              "src": "s2",
+              "tgt": "s1",
+              "how": "undercut"
+            }
+          ]
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a map with no step",
+      "text": "Granted, trains are slow. But trains are safe. Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            }
+          },
+          "steps": [],
+          "attacks": []
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a question after the point",
+      "text": "Granted, trains are slow. But are trains safe? Fuel is dear, so cars cost more.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              6
+            ],
+            "force": "concede",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P1"
+            ]
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              6,
+              11
+            ],
+            "force": "question",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P2"
+            ]
+          },
+          {
+            "id": "u3",
+            "para": "p01",
+            "span": [
+              11,
+              14
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P3"
+            ]
+          },
+          {
+            "id": "u4",
+            "para": "p01",
+            "span": [
+              15,
+              20
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root",
+            "props": [
+              "P4"
+            ]
+          }
+        ],
+        "map": {
+          "props": {
+            "P1": {
+              "gloss": "Trains are slow."
+            },
+            "P2": {
+              "gloss": "Trains are safe."
+            },
+            "P3": {
+              "gloss": "Fuel is dear."
+            },
+            "P4": {
+              "gloss": "Cars cost more."
+            }
+          },
+          "steps": [
+            {
+              "id": "s1",
+              "prems": [
+                "P3"
+              ],
+              "concl": "P4",
+              "mode": "defeasible",
+              "marker": null,
+              "ctx": "root"
+            }
+          ],
+          "attacks": []
+        }
+      },
+      "hits": []
+    }
+  ]
+}
