@@ -190,14 +190,59 @@ def denier (answers : List (Key × Answer)) (id : String := "b1") : Reading :=
     [{ body := .denial none, status := .live }])])) =
   [("p01", 2, 7, none, "a unit of the text puts the denied claim forward")]
 
+/-! ## STY-S08: a range without a scale -/
+
+/-- A lexicon with the start form and the end form of the kind `RANGE`. -/
+def ranging : Lexicon :=
+  { classes := []
+    triggers := [{ kind := .range, forms := ["from"] },
+                 { kind := .range, forms := ["to"], closing := true }] }
+
+/-- A document with three places of the kind `RANGE` in its first paragraph, at the words 6
+to 8, 13 to 15 and 18 to 22. The last one gives no range. -/
+def ranged : Doc :=
+  Doc.of (segment ("The tool helps a firm, from startups to banks. It grew from 1990 to " ++
+    "2000. From here we go to the gain.").toList) ranging
+
+/-- The key of the obligation of a range of the first paragraph. -/
+def range (word : Nat) : Key := ⟨⟨1⟩, .range, word⟩
+
+/-- A reading of the document of the ranges, with some answers. -/
+def ranger (answers : List (Key × Answer)) : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    units := [unit "u1" 0 11], answers }
+
+-- The places of the rule are the obligations of the kind `RANGE`.
+#guard ((gen ranged).obligations.filter (·.kind == .range)).map
+    (fun found => (found.span.start, found.span.stop)) = [(6, 9), (13, 16), (18, 23)]
+-- A document with no reading has no hit: the rule needs the answer of a reader.
+#guard scalelessRanges ranged = [] && scalelessRanges (ranged.readBy (ranger [])) = []
+-- The reader finds no scale that joins the two ends: a hit at the words from the start form
+-- to the end form.
+#guard hits scalelessRanges (ranged.readBy (ranger [(range 6, .given (.range none))])) =
+  [("p01", 6, 9, none, "no scale joins the two ends of the range")]
+-- A range with a scale, and a place that gives no range for the reader, are no hits.
+#guard scalelessRanges (ranged.readBy (ranger [(range 13, .given (.range (some "time"))),
+    (range 18, .na .otherSense)])) = []
+-- An alternative of an answer does not change the hit, and an answer at a word that starts
+-- no obligation of the kind is no hit.
+#guard scalelessRanges (ranged.readBy (ranger [(range 13, .given (.range (some "time"))
+    [{ body := .range none, status := .live }])])) = []
+#guard scalelessRanges (ranged.readBy (ranger [(range 7, .given (.range none))])) = []
+-- The obligations of a kind that a reading answers, each with its answer.
+#guard (answersOf (ranged.readBy (ranger [(range 6, .given (.range none)),
+    (range 18, .na .otherSense)])) .range).map (fun (found, body) => (found.span.start, body)) =
+  [(6, .range none)]
+#guard answersOf ranged .range = []
+
 /-! ## The rules of the build that read a reading -/
 
 #guard (Style.rules.filter (·.readsReading)).map (·.id) =
-  ["STY-S01", "STY-S03", "STY-P02", "STY-T05", "STY-T08", "STY-S12"]
+  ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-S12"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
-  ["STY-S01", "STY-S12"]
+  ["STY-S01", "STY-S08", "STY-S12"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
   ["STY-S03", "STY-P02", "STY-T05", "STY-T08"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax
@@ -397,6 +442,13 @@ def finding : Finding :=
    ("STY-S01 p02 3", Report.Severity.warn, ["b2"], [])]
 #guard ((findings [Pack.styS01] denial [denier [(denied 1 2, .given (.denial none))]]).map
     (·.message)) = ["Denial then correction (nobody puts the denied claim forward)."]
+
+-- A finding of the rule of the ranges is a warning that rests on the reading.
+#guard (findings [Pack.styS08] ranged [ranger [(range 6, .given (.range none))]]).map shown =
+  [("STY-S08 p01 6", Report.Severity.warn, ["b1"], [])]
+#guard ((findings [Pack.styS08] ranged [ranger [(range 6, .given (.range none))]]).map
+    (·.message)) = ["Range without a scale (no scale joins the two ends of the range)."]
+#guard findings [Pack.styS08] ranged = []
 
 /-! ## The kernel evaluates the rules -/
 

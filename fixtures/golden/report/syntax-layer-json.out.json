@@ -240,6 +240,14 @@
         "status": "run"
       },
       {
+        "id": "STY-S08",
+        "pack": "tropes",
+        "title": "Range without a scale",
+        "severity": "warn",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
         "id": "STY-S09",
         "pack": "tropes",
         "title": "Gerund fragment",

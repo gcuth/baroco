@@ -1,0 +1,199 @@
+{
+  "rule": "STY-S08",
+  "cases": [
+    {
+      "name": "two things that are no ends of a range",
+      "text": "The tool helps a firm, from startups to banks.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:RANGE:6": {
+            "scale": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            6,
+            9
+          ],
+          "quote": "from startups to",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a range at the start of a sentence",
+      "text": "From design to politics, the idea is in each field.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              12
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:RANGE:0": {
+            "scale": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            3
+          ],
+          "quote": "From design to",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "the second of two ranges",
+      "text": "It grew from 1990 to 2000. It has each thing, from tools to dreams.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          },
+          {
+            "id": "u2",
+            "para": "p01",
+            "span": [
+              7,
+              17
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:RANGE:2": {
+            "scale": "time"
+          },
+          "O:p01:RANGE:12": {
+            "scale": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            12,
+            15
+          ],
+          "quote": "from tools to",
+          "severity": "warn"
+        }
+      ]
+    },
+    {
+      "name": "a range with a scale",
+      "text": "It grew from 1990 to 2000.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              7
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:RANGE:2": {
+            "scale": "time"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "words that give no range",
+      "text": "From here we go to the gain.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:RANGE:0": {
+            "na": "other-sense"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a range with no answer",
+      "text": "The tool helps a firm, from startups to banks.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              11
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a range and no reading",
+      "text": "The tool helps a firm, from startups to banks.",
+      "hits": []
+    }
+  ]
+}

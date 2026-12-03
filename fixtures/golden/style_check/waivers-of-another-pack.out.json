@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 1 finding from 26 rules.\nF-0001 STY-W02 error p02 [1, 2) \"delve\": Stock vocabulary (class stock).\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08.\nNot run, because the layer reading is absent: STY-S01.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.\nWaived in the source: STY-W02 in p01.",
+  "text": "Style: 1 finding from 26 rules.\nF-0001 STY-W02 error p02 [1, 2) \"delve\": Stock vocabulary (class stock).\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08.\nNot run, because the layer reading is absent: STY-S01, STY-S08.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07.\nRun without the layer reading: STY-S03, STY-T05.\nWaived in the source: STY-W02 in p01.",
   "findings": [
     {
       "key": "90bbbcf54b04a046",
@@ -206,6 +206,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "syntax"
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-S09",

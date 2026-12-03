@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 7 findings from 51 rules.\nF-0001 STY-S12 warn p01 [1, 3) \"method assumes\": Inanimate actor (\"the method\", a chain of the kind abstract, is the subject of the verb \"assumes\"). Readers: b1, s1.\nF-0002 STY-S12 warn p01 [1, 3) \"method assumes\": Inanimate actor (\"the method\", a chain of the kind object, is the subject of the verb \"assumes\"). Readers: b2, s1.\nF-0003 STY-S12 warn p01 [9, 11) \"It argues\": Inanimate actor (\"the method\", a chain of the kind abstract, is the subject of the verb \"argues\"). Readers: b1, s1.\nF-0004 STY-S12 warn p01 [9, 11) \"It argues\": Inanimate actor (\"the method\", a chain of the kind object, is the subject of the verb \"argues\"). Readers: b2, s1.\nF-0005 STY-P02 error p01 [9, 13) \"It argues well.\": Short abstract claim (a sentence of 3 words with an abstract subject). Readers: b1, s1.\nF-0006 STY-P01 warn p01 [13, 17) \"Trust is fragile.\": Short sentence for effect (a sentence of 3 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0007 STY-P02 error p01 [13, 17) \"Trust is fragile.\": Short abstract claim (a sentence of 3 words with an abstract subject). Readers: b1, s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer reading: STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 7 findings from 52 rules.\nF-0001 STY-S12 warn p01 [1, 3) \"method assumes\": Inanimate actor (\"the method\", a chain of the kind abstract, is the subject of the verb \"assumes\"). Readers: b1, s1.\nF-0002 STY-S12 warn p01 [1, 3) \"method assumes\": Inanimate actor (\"the method\", a chain of the kind object, is the subject of the verb \"assumes\"). Readers: b2, s1.\nF-0003 STY-S12 warn p01 [9, 11) \"It argues\": Inanimate actor (\"the method\", a chain of the kind abstract, is the subject of the verb \"argues\"). Readers: b1, s1.\nF-0004 STY-S12 warn p01 [9, 11) \"It argues\": Inanimate actor (\"the method\", a chain of the kind object, is the subject of the verb \"argues\"). Readers: b2, s1.\nF-0005 STY-P02 error p01 [9, 13) \"It argues well.\": Short abstract claim (a sentence of 3 words with an abstract subject). Readers: b1, s1.\nF-0006 STY-P01 warn p01 [13, 17) \"Trust is fragile.\": Short sentence for effect (a sentence of 3 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0007 STY-P02 error p01 [13, 17) \"Trust is fragile.\": Short abstract claim (a sentence of 3 words with an abstract subject). Readers: b1, s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nRun without the layer reading: STY-E01, STY-E04.",
   "findings": [
     {
       "key": "6ef4969b93b6edf7",
@@ -510,6 +510,13 @@
       "pack": "tropes",
       "title": "Trailing participle",
       "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
       "status": "run"
     },
     {

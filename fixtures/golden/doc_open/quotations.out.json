@@ -23,7 +23,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-7242@v001: 3 paragraphs, 34 words.\np01: 18 words\np02 (quote): 3 words\np03: 13 words\nStyle: 4 findings from 35 rules.\nF-0001 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-F03 error p03 [3, 4) \"“\": Decorative character (class decor).\nF-0003 STY-F03 error p03 [5, 6) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p03 [7, 8) \"”\": Decorative character (class decor).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-7242@v001: 3 paragraphs, 34 words.\np01: 18 words\np02 (quote): 3 words\np03: 13 words\nStyle: 4 findings from 35 rules.\nF-0001 STY-W02 error p01 [17, 18) \"delve\": Stock vocabulary (class stock).\nF-0002 STY-F03 error p03 [3, 4) \"“\": Decorative character (class decor).\nF-0003 STY-F03 error p03 [5, 6) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p03 [7, 8) \"”\": Decorative character (class decor).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01, STY-S08.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -910,6 +910,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "syntax"
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-S09",

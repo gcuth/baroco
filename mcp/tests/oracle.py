@@ -2007,15 +2007,19 @@ def marked_claims(name: str, *, supported: bool) -> Detector:
     return find
 
 
-def denial_spans(record: Json, lexicon: Json) -> list[tuple[int, int]]:
-    """Return the words of each obligation of the kind `NEGC` of a paragraph."""
+def pair_spans(record: Json, lexicon: Json, kind: str) -> list[tuple[int, int]]:
+    """Return the words of each obligation of a kind of a paragraph.
+
+    The kind is `NEGC` or `RANGE`: a kind whose forms are of two sorts, where a
+    form of the first sort with a form of the second sort after it raises an
+    obligation.
+    """
 
     def no_quote(_start: int, _stop: int) -> str:
         return ""
 
-    found, _ = oblig.of_denials(
-        replace(view_of(record, ""), quote=no_quote), trigger_lists(lexicon)
-    )
+    raise_pairs = {"NEGC": oblig.of_denials, "RANGE": oblig.of_ranges}[kind]
+    found, _ = raise_pairs(replace(view_of(record, ""), quote=no_quote), trigger_lists(lexicon))
     return [(item["span"][0], item["span"][1]) for item in found]
 
 
@@ -2039,13 +2043,31 @@ def denials(*, by_nobody: bool) -> Detector:
         for number, record in enumerate(records):
             if "answers" not in record:
                 continue
-            for start, stop in denial_spans(record, lexicon):
+            for start, stop in pair_spans(record, lexicon, "NEGC"):
                 answer = answer_of(record, "NEGC", start)
                 if "claim" in answer and (answer["claim"] is None) == by_nobody:
                     hits.append((number, start, stop, why))
         return hits
 
     return find
+
+
+def ranges_with_no_scale(records: list[Json], lexicon: Json) -> list[Hit]:
+    """Return the hits of a range whose two ends no scale joins, in the view of a reader.
+
+    A place of the pattern is an obligation of the kind `RANGE`. It is a hit
+    if the answer of the reader names no scale. A place with a scale, with no
+    answer, or with a reason for no answer, is no hit.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        if "answers" not in record:
+            continue
+        for start, stop in pair_spans(record, lexicon, "RANGE"):
+            answer = answer_of(record, "RANGE", start)
+            if "scale" in answer and answer["scale"] is None:
+                hits.append((number, start, stop, "no scale joins the two ends of the range"))
+    return hits
 
 
 def repeated_openings(records: list[Json], _lexicon: Json) -> list[Hit]:
@@ -2659,6 +2681,17 @@ def rules_of_the_build() -> list[Json]:
             ),
             "find": trailing_participles,
             "needs": "syntax",
+        },
+        {
+            "id": "STY-S08",
+            "title": "Range without a scale",
+            "severity": "warn",
+            "repair": (
+                "Name the things that the text speaks of, or give the scale that joins the two "
+                "ends."
+            ),
+            "find": ranges_with_no_scale,
+            "needs": "reading",
         },
         {
             "id": "STY-S09",
@@ -10354,6 +10387,10 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'The field "answers.O:p01:RANGE:6.scale" must say in some words which scale joins '
                 "the two ends of the range, or it must be null.",
             ),
+        ),
+        ("style_check", "ranges-for-a-reader"): (
+            obligations_request(RANGES_DRAFT, STARTING, readings=stored),
+            style_check(RANGES_DRAFT.source, RANGES, STARTING, readings=stored),
         ),
         ("report", "ranges"): (
             obligations_request(

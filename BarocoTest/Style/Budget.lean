@@ -149,7 +149,7 @@ def offByDefault : Rule := { Pack.styW02 with off := true }
 #guard (Style.rules.map (·.id)) =
   ["STY-W01", "STY-W02", "STY-W03", "STY-W04", "STY-W05", "STY-W06", "STY-W07", "STY-W08",
    "STY-W09", "STY-S01", "STY-S02", "STY-S03", "STY-S04", "STY-S05", "STY-S06", "STY-S07",
-   "STY-S09",
+   "STY-S08", "STY-S09",
    "STY-P01", "STY-P02", "STY-P03", "STY-T01", "STY-T02",
    "STY-T03", "STY-T04", "STY-T05", "STY-T06", "STY-T07", "STY-T08", "STY-T09", "STY-T10",
    "STY-C01", "STY-C02",
@@ -163,7 +163,7 @@ def offByDefault : Rule := { Pack.styW02 with off := true }
 /-! ## The packs -/
 
 #guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
-#guard Style.packs.map (·.rules.length) = [33, 9, 5, 4, 1]
+#guard Style.packs.map (·.rules.length) = [34, 9, 5, 4, 1]
 #guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
 -- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
 #guard Pack.format.rules.all (·.id.startsWith "STY-F")

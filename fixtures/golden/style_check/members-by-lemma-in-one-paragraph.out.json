@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 4 findings from 49 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock). Readers: s1.\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S12.\nRun without the layer syntax for p02: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.\n1 lexicon entry with a part of speech did not apply in p02: it needs the layer syntax.",
+  "text": "Syntax: 0 findings.\nStyle: 4 findings from 49 rules.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock). Readers: s1.\nF-0002 STY-P01 warn p01 [3, 6) \"So what?\": Short sentence for effect (a sentence of 2 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nF-0004 STY-W02 error p02 [3, 4) \"follow\": Stock vocabulary (class stock).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-S12.\nRun without the layer syntax for p02: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.\n1 lexicon entry with a part of speech did not apply in p02: it needs the layer syntax.",
   "findings": [
     {
       "key": "f605026c586d592a",
@@ -361,6 +361,14 @@
       "without": [
         "syntax"
       ]
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-S09",

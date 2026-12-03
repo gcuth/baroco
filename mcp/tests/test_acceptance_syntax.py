@@ -157,7 +157,7 @@ def test_each_rule_that_needs_the_syntax_layer_has_cases_with_an_annotation() ->
         with_layer = [case for case in RULES[name]["cases"] if "syntax" in case]
         hits = sum(1 for case in with_layer if case["hits"])
         none = sum(1 for case in with_layer if not case["hits"])
-        if rules[name].get("needs") == "syntax":
+        if "syntax" in oracle.needed_by(rules[name]):
             assert min(hits, none) >= MINIMUM, name
         elif "find" in rules[name] and name not in oracle.SENTENCE_RULES:
             assert min(hits, none) >= 1, name

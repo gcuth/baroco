@@ -127,6 +127,15 @@ def styS07 : Rule :=
       trailingParticiples
     with needs := [.words, .syntax] }
 
+/-- `STY-S08`: range without a scale. The rule needs a reading: the answer of a reader to an
+obligation of the kind `RANGE` says which scale joins the two ends of the range, or that no
+scale joins them. -/
+def styS08 : Rule :=
+  { warned "STY-S08" "Range without a scale"
+      "Name the things that the text speaks of, or give the scale that joins the two ends."
+      scalelessRanges
+    with needs := [.words, .reading] }
+
 /-- `STY-S09`: gerund fragment. The rule needs a syntax annotation. -/
 def styS09 : Rule :=
   { banned "STY-S09" "Gerund fragment"
@@ -236,7 +245,8 @@ def styC07 : Rule :=
 def tropes : Pack :=
   { name := "tropes"
     rules := [styW01, styW02, styW03, styW04, styW05, styW06, styW07, styW08, styW09, styS01,
-              styS02, styS03, styS04, styS05, styS06, styS07, styS09, styP01, styP02, styP03,
+              styS02, styS03, styS04, styS05, styS06, styS07, styS08, styS09, styP01, styP02,
+              styP03,
               styT01, styT02, styT03, styT04, styT05, styT06, styT07, styT08, styT09, styT10,
               styC01, styC02, styC07] }
 
