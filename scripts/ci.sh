@@ -30,8 +30,8 @@ step "shellcheck"
 uv run --locked shellcheck "$root"/scripts/*.sh
 
 step "ruff"
-uv run --locked ruff check .
-uv run --locked ruff format --check .
+uv run --locked ruff check . ../eval
+uv run --locked ruff format --check . ../eval
 
 step "mypy"
 uv run --locked mypy

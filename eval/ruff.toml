@@ -1,0 +1,2 @@
+# The scripts of `eval/` have the rules of the Python project in `mcp/`.
+extend = "../mcp/pyproject.toml"

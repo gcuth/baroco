@@ -39,6 +39,7 @@ Tier T1 needs a syntax annotation: a reader gives each word of a paragraph its l
 | `lexicon/` | the base lexicon, the starting triggers, the house lexicon and the list of common words |
 | `schema/` | a JSON Schema file for each wire format |
 | `fixtures/` | test data |
+| `eval/` | the evaluation sets and their scripts: `corpora/e3/` has the passages and the variants of set E3, and `e3.py` measures the set |
 | `scripts/` | the check script and the version script |
 | `LICENSES/` | the notices of third-party material: StoryLangLib (lexicon), SCOWL (list of common words), and the Unicode Character Database (tables of the check for NFC) |
 
@@ -765,6 +766,16 @@ The flags are in the field `flags` of a finding, and in its item in the Markdown
 `diff` compares two readers in the order of their names, so each order of the request gives the same findings. A reading with a fault of its form, which is the case of a file that a person changed, takes no part in a comparison: `diff` rejects the request with the code `bad-reading`.
 
 The comparisons of a version are the intent sheet with each reading, and each two readings, in the order of the names of the readers. `report` and `doc_status` give the findings of each of them, and the findings of the live alternatives of each reading, as findings of tier T2. A reading that is not well-formed takes no part in a comparison. The report has the section "Comparisons" with the agreement of each comparison: `Comparison of the readings of a1 and b1: REF 2 of 3, CONN 2 of 2, UNIT 4 of 5, THESIS 0 of 1.` The JSON form has the same data in the field `comparisons`.
+
+## Evaluation
+
+`eval/` has the evaluation sets of the specification, section 17.2. This build has set E3: 30 clean passages of argumentative prose, and for each passage a variant with an ambiguous pronoun and a variant with an attribution whose extent is not clear. `eval/e3.py` opens each text as a document of a workspace. After two blind readers read each document, the script gives the share of the variants in which a check finds the defect at its place, and the number of uptake findings in the clean passages. `eval/README.md` describes the set, the procedure and the measures. The readers are model sessions, so the measures are no part of the checks of this repository: the tests make sure of the set and of the script.
+
+```sh
+uv run --project mcp python eval/e3.py check
+uv run --project mcp python eval/e3.py prepare /path/to/workspace
+uv run --project mcp python eval/e3.py measure /path/to/workspace
+```
 
 ## Golden tests
 

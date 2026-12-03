@@ -1,6 +1,6 @@
 [project]
 name = "baroco-mcp"
-version = "0.83.0"
+version = "0.83.1"
 description = "MCP server for baroco, a local checker for argumentative prose."
 license = "MIT"
 authors = [{ name = "Galen Cuthbertson" }]
@@ -41,7 +41,8 @@ ignore = [
 [tool.mypy]
 strict = true
 python_version = "3.11"
-files = ["baroco_mcp", "tests"]
+files = ["baroco_mcp", "tests", "../eval"]
+mypy_path = ["../eval"]
 warn_unreachable = true
 enable_error_code = [
     "explicit-override",
@@ -57,7 +58,8 @@ enable_error_code = [
 [tool.pyright]
 typeCheckingMode = "strict"
 pythonVersion = "3.11"
-include = ["baroco_mcp", "tests"]
+include = ["baroco_mcp", "tests", "../eval"]
+extraPaths = ["../eval"]
 
 [tool.coverage.run]
 branch = true
@@ -67,6 +69,8 @@ patch = ["subprocess"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The scripts of `eval/` are modules for the tests.
+pythonpath = ["../eval"]
 xfail_strict = true
 filterwarnings = ["error"]
 addopts = [

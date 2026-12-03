@@ -1,0 +1,812 @@
+[
+  {
+    "passage": "01",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "the robber would acquire a claim to the money",
+        "new": "he would acquire a claim to the money"
+      }
+    ],
+    "sites": [
+      "[[he]] would acquire a claim to the money"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Hale's account, the wrong lies",
+        "new": "The wrong lies"
+      }
+    ],
+    "sites": [
+      "Hale [[argues]] that every coerced promise",
+      "[[The wrong lies with the person who made the threat, and the promise itself keeps its force.]]"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "Yet the belief is not safe",
+        "new": "Yet it is not safe"
+      }
+    ],
+    "sites": [
+      "Yet [[it]] is not safe"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Okafor, a lucky guess",
+        "new": "A lucky guess"
+      }
+    ],
+    "sites": [
+      "Okafor [[claims]] that every case of knowledge",
+      "[[A lucky guess fails to be knowledge for exactly this reason: the guess could easily have been wrong.]]"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "while the general has lost every memory of the boy",
+        "new": "while he has lost every memory of the boy"
+      }
+    ],
+    "sites": [
+      "while [[he]] has lost every memory of the boy"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "Brandt maintains, further, that nothing else matters",
+        "new": "Nothing else matters"
+      }
+    ],
+    "sites": [
+      "Brandt [[holds]] that a person persists",
+      "[[Nothing else matters for survival: the body and the brain are important only because they carry memories.]]"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "So a perfect prediction leaves the alternatives",
+        "new": "So it leaves the alternatives"
+      }
+    ],
+    "sites": [
+      "So [[it]] leaves the alternatives"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Voss's account, a prediction that cannot fail",
+        "new": "A prediction that cannot fail"
+      }
+    ],
+    "sites": [
+      "Voss [[argues]] that the existence",
+      "[[A prediction that cannot fail fixes the action in advance, and an action that is fixed in advance is not one that the agent could have avoided.]]"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "the name stands for the hermit",
+        "new": "the name stands for him"
+      }
+    ],
+    "sites": [
+      "the name stands for [[him]]"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She suggests that this explains",
+        "new": "This explains"
+      }
+    ],
+    "sites": [
+      "Lindqvist [[maintains]] that every name",
+      "[[This explains how an identity statement with two names of one planet can inform us, since the two names carry different descriptions.]]"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "Then the shadow would explain the height of the pole",
+        "new": "Then it would explain the height of the pole"
+      }
+    ],
+    "sites": [
+      "Then [[it]] would explain the height of the pole"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Ferreira, a narrative that cites no law",
+        "new": "A narrative that cites no law"
+      }
+    ],
+    "sites": [
+      "Ferreira [[holds]] that every scientific explanation",
+      "[[A narrative that cites no law merely redescribes what happened.]]"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "to extend the theorem to new surfaces",
+        "new": "to extend it to new surfaces"
+      }
+    ],
+    "sites": [
+      "to extend [[it]] to new surfaces"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She believes that the demand for explanation",
+        "new": "The demand for explanation"
+      }
+    ],
+    "sites": [
+      "Tanaka [[argues]] that every proof",
+      "[[The demand for explanation is a matter of taste, which has no place in an account of mathematical knowledge.]]"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "because the purpose of the statute was to protect",
+        "new": "because its purpose was to protect"
+      }
+    ],
+    "sites": [
+      "because [[its]] purpose was to protect"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Castellan's account, any other method",
+        "new": "Any other method"
+      }
+    ],
+    "sites": [
+      "Castellan [[claims]] that a judge",
+      "[[Any other method lets the judge replace the decision of the legislature with a decision of the court.]]"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and yet Shaw owes none of these things",
+        "new": "and yet he owes none of these things"
+      }
+    ],
+    "sites": [
+      "and yet [[he]] owes none of these things"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Morrow, two agents who had",
+        "new": "Two agents who had"
+      }
+    ],
+    "sites": [
+      "Morrow [[thinks]] that every judgement of blame",
+      "[[Two agents who had the same intentions and took the same risks deserve exactly the same blame.]]"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "although the perception alone has a physical thing",
+        "new": "although it alone has a physical thing"
+      }
+    ],
+    "sites": [
+      "although [[it]] alone has a physical thing"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "He holds that, in the illusion, the perceiver",
+        "new": "In the illusion, the perceiver"
+      }
+    ],
+    "sites": [
+      "Dufresne [[objects]] that every perception",
+      "[[In the illusion, the perceiver is aware of an image and not of a physical thing.]]"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and the hearer cannot question the earlier witnesses",
+        "new": "and the hearer cannot question them"
+      }
+    ],
+    "sites": [
+      "and the hearer cannot question [[them]]"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She claims that anything less would be credulity",
+        "new": "Anything less would be credulity"
+      }
+    ],
+    "sites": [
+      "Ibarra [[argues]] that a hearer",
+      "[[Anything less would be credulity.]]"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "For most residents, then, refusal is not a real option",
+        "new": "For most residents, then, it is not a real option"
+      }
+    ],
+    "sites": [
+      "then, [[it]] is not a real option"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Whitcombe's account, a resident who uses",
+        "new": "A resident who uses"
+      }
+    ],
+    "sites": [
+      "Whitcombe [[maintains]] that every resident",
+      "[[A resident who uses the roads and the courts has accepted the benefits of the legal order and is bound by the legal order.]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "this exchange would have no point",
+        "new": "it would have no point"
+      }
+    ],
+    "sites": [
+      "[[it]] would have no point"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Aldous, the proof is that critics disagree",
+        "new": "The proof is that critics disagree"
+      }
+    ],
+    "sites": [
+      "Aldous [[holds]] that every judgement of beauty",
+      "[[The proof is that critics disagree and that no experiment can settle a dispute between critics.]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "since the second achievement was never rewarded",
+        "new": "since it was never rewarded"
+      }
+    ],
+    "sites": [
+      "since [[it]] was never rewarded"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "He claims that a belief requires concepts, and that a dog",
+        "new": "A belief requires concepts, and a dog"
+      }
+    ],
+    "sites": [
+      "Sorensen [[argues]] that no creature",
+      "[[A belief requires concepts, and a dog therefore believes nothing.]]"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "this statement would be false",
+        "new": "it would be false"
+      }
+    ],
+    "sites": [
+      "[[it]] would be false, and the inquiry"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Pemberton's account, a cause must transfer",
+        "new": "A cause must transfer"
+      }
+    ],
+    "sites": [
+      "Pemberton [[argues]] that no omission",
+      "[[A cause must transfer energy to its effect, and an absence transfers nothing.]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "So the supposition leads to a falsehood",
+        "new": "So it leads to a falsehood"
+      }
+    ],
+    "sites": [
+      "So [[it]] leads to a falsehood"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She suggests that tolerance is simply",
+        "new": "Tolerance is simply"
+      }
+    ],
+    "sites": [
+      "Navarro [[believes]] that every vague predicate",
+      "[[Tolerance is simply what vagueness consists in.]]"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and usually trusts the table",
+        "new": "and usually trusts it"
+      }
+    ],
+    "sites": [
+      "and usually trusts [[it]]"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Hartwell, an autonomous thinker",
+        "new": "An autonomous thinker"
+      }
+    ],
+    "sites": [
+      "Hartwell [[claims]] that every act of deference",
+      "[[An autonomous thinker accepts only what the thinker has examined.]]"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "since deterrence favours the hanging",
+        "new": "since it favours the hanging"
+      }
+    ],
+    "sites": [
+      "since [[it]] favours the hanging"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Radcliffe, what an offender deserves",
+        "new": "What an offender deserves"
+      }
+    ],
+    "sites": [
+      "Radcliffe [[holds]] that every justified punishment",
+      "[[What an offender deserves is a relic of revenge and has no weight.]]"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and so the pair should fall faster",
+        "new": "and so it should fall faster"
+      }
+    ],
+    "sites": [
+      "and so [[it]] should fall faster"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Greaves's account, such a verdict only reports",
+        "new": "Such a verdict only reports"
+      }
+    ],
+    "sites": [
+      "Greaves [[claims]] that no verdict",
+      "[[Such a verdict only reports how the people who give the verdict already use their words.]]"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "would accept or reject the paragraph in the circumstances",
+        "new": "would accept or reject it in the circumstances"
+      }
+    ],
+    "sites": [
+      "would accept or reject [[it]] in the circumstances"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She suggests that a failure of translation",
+        "new": "A failure of translation"
+      }
+    ],
+    "sites": [
+      "Varga [[argues]] that for every sentence",
+      "[[A failure of translation is always a failure of the translator.]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and the rules of the procedure allowed this outcome",
+        "new": "and they allowed this outcome"
+      }
+    ],
+    "sites": [
+      "and [[they]] allowed this outcome"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Estrada, talk of a responsible company",
+        "new": "Talk of a responsible company"
+      }
+    ],
+    "sites": [
+      "Estrada [[maintains]] that all responsibility",
+      "[[Talk of a responsible company is shorthand for talk of responsible managers and workers.]]"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "The father does not form the false belief",
+        "new": "He does not form the false belief"
+      }
+    ],
+    "sites": [
+      "[[He]] does not form the false belief"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "He holds that the deceiver would have to know",
+        "new": "The deceiver would have to know"
+      }
+    ],
+    "sites": [
+      "Quimby [[argues]] that self-deception",
+      "[[The deceiver would have to know the truth and, as the deceived, fail to know the truth.]]"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "Since the principle is needed for all reasoning",
+        "new": "Since it is needed for all reasoning"
+      }
+    ],
+    "sites": [
+      "Since [[it]] is needed for all reasoning"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Yamada, the only open question",
+        "new": "The only open question"
+      }
+    ],
+    "sites": [
+      "Yamada [[claims]] that some threshold rule",
+      "[[The only open question is where the threshold lies.]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and the practice is what the present users answer to",
+        "new": "and it is what the present users answer to"
+      }
+    ],
+    "sites": [
+      "and [[it]] is what the present users answer to"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Albrecht's account, an object that nobody made",
+        "new": "An object that nobody made"
+      }
+    ],
+    "sites": [
+      "Albrecht [[holds]] that every kind of artifact",
+      "[[An object that nobody made for sitting is not a chair, however often people sit on the object.]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "The rule still tells a witness",
+        "new": "It still tells a witness"
+      }
+    ],
+    "sites": [
+      "[[It]] still tells a witness"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "He believes that a rule with exceptions",
+        "new": "A rule with exceptions"
+      }
+    ],
+    "sites": [
+      "Thornbury [[argues]] that every genuine moral rule",
+      "[[A rule with exceptions is only a rough summary of past decisions and gives no guidance.]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "does not serve that purpose",
+        "new": "does not serve it"
+      }
+    ],
+    "sites": [
+      "does not serve [[it]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Fairweather, a patient who has been spared",
+        "new": "A patient who has been spared"
+      }
+    ],
+    "sites": [
+      "Fairweather [[claims]] that consent is valid",
+      "[[A patient who has been spared any detail has been managed and not respected.]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "If the conditions had fixed the decision",
+        "new": "If they had fixed the decision"
+      }
+    ],
+    "sites": [
+      "If [[they]] had fixed the decision"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She maintains that the decisions of rulers",
+        "new": "The decisions of rulers"
+      }
+    ],
+    "sites": [
+      "Kowalczyk [[argues]] that every sound historical explanation",
+      "[[The decisions of rulers are themselves effects of the conditions and therefore add nothing.]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "The clerk follows the rules without knowing",
+        "new": "The clerk follows them without knowing"
+      }
+    ],
+    "sites": [
+      "The clerk follows [[them]] without knowing"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "On Oyelaran's account, nothing more could be meant",
+        "new": "Nothing more could be meant"
+      }
+    ],
+    "sites": [
+      "Oyelaran [[holds]] that any system",
+      "[[Nothing more could be meant by understanding.]]"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "implies that the heroine has two",
+        "new": "implies that she has two"
+      }
+    ],
+    "sites": [
+      "implies that [[she]] has two"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "She claims that readers who go beyond the text",
+        "new": "Readers who go beyond the text"
+      }
+    ],
+    "sites": [
+      "Marchetti [[argues]] that a sentence is true",
+      "[[Readers who go beyond the text are inventing and not reading.]]"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "ambiguous-pronoun",
+    "edits": [
+      {
+        "old": "and the price is the quantity that the sale altered",
+        "new": "and it is the quantity that the sale altered"
+      }
+    ],
+    "sites": [
+      "and [[it]] is the quantity that the sale altered"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "unclear-attribution",
+    "edits": [
+      {
+        "old": "According to Lachance, a person who says",
+        "new": "A person who says"
+      }
+    ],
+    "sites": [
+      "Lachance [[maintains]] that the worth",
+      "[[A person who says that something is worth more than its price is only reporting a wish to pay less.]]"
+    ]
+  }
+]
