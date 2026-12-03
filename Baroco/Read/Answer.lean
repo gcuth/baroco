@@ -24,6 +24,9 @@ kind. This module has the forms.
   be outside the text, or missing.
 * `BACK`: the unit or the words that the reference points at, if the reader
   found them.
+* `SCOPE`: an order of scope-bearing items of the sentence, from the item
+  with the widest scope to the item with the narrowest. The answer names an
+  item by its first word.
 * `MODAL`: the kind of modality of the word.
 * `QUANT`: how many things the word speaks of, and of which domain.
 
@@ -274,6 +277,9 @@ inductive Body where
   | promise (gloss : String) (delivered : Delivery)
   /-- `BACK`: what the reference points at. -/
   | pointer (target : Option Target)
+  /-- `SCOPE`: scope-bearing items of the sentence by their first words, from the item with
+  the widest scope to the item with the narrowest. -/
+  | order (words : List Nat)
   /-- `MODAL`: the kind of modality of the word. -/
   | modality (which : Modality)
   /-- `QUANT`: how many things the word speaks of, and the domain of these things in the
@@ -290,6 +296,7 @@ def Body.kind : Body → Kind
   | .question _ | .rhetorical _ => .quest
   | .promise .. => .prom
   | .pointer _ => .back
+  | .order _ => .scope
   | .modality _ => .modal
   | .quantity .. => .quant
 
@@ -314,8 +321,8 @@ def units : Body → List String
   | .rhetorical asserts => [asserts]
   | .promise _ (.unit id) => [id]
   | .pointer (some target) => unitOf target
-  | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .modality _
-  | .quantity .. => []
+  | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
+  | .modality _ | .quantity .. => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -330,7 +337,7 @@ def places : Body → List Place
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
-  | .promise .. | .pointer none | .modality _ | .quantity .. => []
+  | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. => []
 
 end Body
 

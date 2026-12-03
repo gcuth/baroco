@@ -7,8 +7,10 @@ import Baroco.Wire.Decode
 `schema/obligation.json` describes the format. The record has the fields of
 the specification, section 8.1. The words of an obligation are in the field
 `span`, as the words of a finding are. The field `source` says what raised
-the obligation: a sentence, a clause of a syntax annotation, or a trigger of
-the lexicon. For a trigger, the field `trigger` has its text.
+the obligation: a sentence, a clause of a syntax annotation, the subject of
+such a clause, or a trigger of the lexicon. For a trigger, the field `trigger`
+has its text. An obligation of the kind `SCOPE` has the words of each of its
+scope-bearing items in the field `items`.
 
 A response does not list the places where a narrow trigger raised nothing: a
 long text has many of them. It gives their number for each trigger.
@@ -26,8 +28,14 @@ def obligationJson (obligation : Obligation) : Json :=
      ("span", Json.arr #[obligation.span.start, obligation.span.stop]),
      ("question", obligation.question), ("answer_type", obligation.answerType),
      ("source", obligation.origin.name)]
+  let items : List (String × Json) :=
+    if obligation.kind == .scope then
+      [("items", Json.arr (obligation.items.map fun item =>
+        Json.arr #[item.start, item.stop]).toArray)]
+    else []
   Json.mkObj <|
-    fields ++ (obligation.origin.triggerText.map fun text => ("trigger", (text : Json))).toList
+    fields ++ (obligation.origin.triggerText.map fun text => ("trigger", (text : Json))).toList ++
+      items
 
 /-- One line of text for an obligation: its id, its words and its question. -/
 def obligationLine (obligation : Obligation) : String :=

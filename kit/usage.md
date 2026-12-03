@@ -221,12 +221,14 @@ An obligation is a question that the server puts to the reader of a text, at som
 | `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
 | `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
 | `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+| `SCOPE` | a sentence with two scope-bearing words or more: `every`, `no one`, `not`, `must`, `if`, `a` | which takes scope over which? | `order` |
 | `MODAL` | a modal word: `must`, `may`, `can`, `have to`, `necessarily` | which kind of modality does it have? | `modality` |
 | `QUANT` | a quantifier: `every`, `all`, `no`, `most`, `a few`, `almost all` | how many does it say, and of which things? | `quantity` |
 
 An obligation has the id `O:<paragraph>:<KIND>:<first word>`, for example `O:p01:CONN:6`, its words in the field `span`, and its question as text. A line of the result has the three: `O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?`
 
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`.
+- A sentence with two scope-bearing items or more raises a `SCOPE` at its words. An item is a place where a form of the kinds `SCOPE`, `MODAL` or `QUANT` matches the words. The forms of the three kinds match as one list, and the longest match wins: `a few` is one item, and so is `no one`. The forms `a`, `an` and `some` are weak: a sentence whose items are all weak raises nothing. The question names each item with the number of its first word: `Which takes scope over which: "Every" (0), "a" (3)?`
 - A narrow form, such as `that`, raises an obligation only where a syntax annotation gives its word a listed part of speech. The result counts each other place: `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).` The report has the same line in its section "Obligations".
 - In a paragraph with a syntax annotation, a plural noun with no determiner that is the subject of a clause in the present tense raises a `QUANT` at its word: `dogs bark` does not say how many dogs. The noun has the feature `Number=Plur`. A subject with a numeral, with a possessor or with a quantifier such as `few` raises no second question.
 - In a paragraph with a syntax annotation, the head of each clause raises a `UNIT` at its word. A unit that has this word answers it. A sentence whose first word is the head of a clause has one `UNIT` at this word.
@@ -271,14 +273,15 @@ An answer has the form of the kind of its obligation:
 | `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
 | `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
 | `BACK` | `{"target": <unit id, place or null>}` |
+| `SCOPE` | `{"order": [0, 3]}`: two items or more of the obligation, each by the number of its first word, from the item with the widest scope to the item with the narrowest. An item that the order does not name takes no part in it |
 | `MODAL` | `{"modality": "deontic"}`, with `epistemic` (what is so, for all that the speaker knows), `deontic` (what a rule or a duty requires or permits), `alethic` (what is necessary or possible in itself), `ability` (what somebody or something is able to do) or `other` |
 | `QUANT` | `{"force": "all", "domain": "events"}`, with the force `all`, `most`, `typical` (the normal things of the domain, with exceptions), `some` (one thing at least) or `kind` (the kind as a whole, and not its members); the domain is the things that the word speaks of, in your words |
 
-The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only.
+The relations are `inference` (the text offers the first as a reason to accept the second), `explanation` (the text says why the second is so), `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`. Where a second reading is open to a careful reader, give it in the field `alts` of the answer, with `"status": "live"`, or `"remote"` for a reading that is possible and not probable. If the question does not apply, answer `{"na": "other-sense"}` (the form has another sense here) or `{"na": "quoted"}` (the form is in quoted words). `CONN` and `QUEST` take `quoted` only. For a `SCOPE`, answer `{"na": "other-sense"}` if fewer than two of its items bear scope in the sentence.
 
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads. Its section "Readers" has the record of each reader.
 
-An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit or of a chain that the reading does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), and an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
+An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit or of a chain that the reading does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), and an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
 
 ## Blind reader
 
@@ -327,6 +330,7 @@ A sheet with an error is not stored: an id that names two claims or two opponent
 | `CONN` | the two answers give the same relation |
 | `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
 | `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `SCOPE` | the two answers give the same order of the same items |
 | `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |

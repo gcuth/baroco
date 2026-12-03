@@ -54,6 +54,14 @@
       }
     ],
     "answers": {
+      "O:p01:SCOPE:0": {
+        "order": [
+          0,
+          3,
+          7,
+          11
+        ]
+      },
       "O:p01:QUANT:0": {
         "force": "some",
         "domain": "rules"
@@ -87,13 +95,19 @@
   "counts": {
     "chains": 0,
     "units": 3,
-    "answers": 5,
+    "answers": 6,
     "gist": false
   },
   "obligations": [
     {
       "kind": "UNIT",
       "total": 2,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "SCOPE",
+      "total": 1,
       "na": 0,
       "open": 0
     },
@@ -115,5 +129,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 5 answers.\nThe reading has units or answers for each paragraph.\nObligations: 7 (UNIT 2, MODAL 2, QUANT 3). Open: 0. Reasons for no answer: 1 (QUANT 1).\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 6 answers.\nThe reading has units or answers for each paragraph.\nObligations: 8 (UNIT 2, SCOPE 1, MODAL 2, QUANT 3). Open: 0. Reasons for no answer: 1 (QUANT 1).\nReading: 0 findings."
 }

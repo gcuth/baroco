@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "no one": {}
+        },
+        "QUANT": {
+          "no": {}
+        }
+      }
+    }
+  }
+}

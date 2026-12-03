@@ -1,0 +1,19 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "classes": {},
+  "register": {},
+  "drops": [],
+  "triggers": {
+    "SCOPE": {
+      "a": {
+        "weak": true
+      },
+      "no one": {}
+    },
+    "QUANT": {
+      "no": {}
+    }
+  },
+  "text": "The lexicon has 0 classes, 0 registers and 0 drops.\nTriggers: SCOPE 2, QUANT 1."
+}

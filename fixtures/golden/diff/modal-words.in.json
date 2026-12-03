@@ -367,6 +367,30 @@
           "recall": {},
           "to repeat": {}
         },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
+        },
         "MODAL": {
           "can": {},
           "could": {},
@@ -448,6 +472,14 @@
         }
       ],
       "answers": {
+        "O:p01:SCOPE:0": {
+          "order": [
+            0,
+            3,
+            7,
+            11
+          ]
+        },
         "O:p01:QUANT:0": {
           "force": "some",
           "domain": "rules"
@@ -525,6 +557,14 @@
         }
       ],
       "answers": {
+        "O:p01:SCOPE:0": {
+          "order": [
+            3,
+            0,
+            7,
+            11
+          ]
+        },
         "O:p01:QUANT:0": {
           "force": "all",
           "domain": "laws"

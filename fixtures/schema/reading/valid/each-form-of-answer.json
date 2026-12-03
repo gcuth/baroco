@@ -151,6 +151,33 @@
     "O:p120:BACK:5": {
       "target": null
     },
+    "O:p01:SCOPE:0": {
+      "order": [
+        0,
+        3
+      ],
+      "alts": [
+        {
+          "order": [
+            3,
+            0
+          ],
+          "status": "live",
+          "why": "the next sentence needs this reading"
+        },
+        {
+          "order": [
+            3,
+            0,
+            7
+          ],
+          "status": "remote"
+        }
+      ]
+    },
+    "O:p02:SCOPE:0": {
+      "na": "other-sense"
+    },
     "O:p01:MODAL:2": {
       "modality": "epistemic"
     },

@@ -148,10 +148,18 @@ APPENDIX_B = {
         "in section, later"
     ),
     "BACK": "above, as argued, as noted, as we saw, recall, earlier, to repeat",
+    "SCOPE": (
+        "something, someone, anything, anyone, everything, everyone, nothing, no one, not, n't, "
+        "never, only, if, a, an, some"
+    ),
     "MODAL": "must, may, might, can, could, should, ought, have to, has to, necessarily, possibly",
     "QUANT": "every, all, each, any, no, most, many, few, several, a few, almost all",
 }
-"""The starting triggers of the specification, appendix B, for the kinds of this build."""
+"""The starting triggers of the specification, appendix B, for the kinds of this build. The
+kind `SCOPE` has the word `not` as a clitic too: the tokenizer makes the word `n't` of it."""
+
+WEAK = ["a", "an", "some"]
+"""The weak scope-bearing forms of appendix B."""
 
 NARROW = {
     ("CONN", "for"): ["SCONJ", "CCONJ"],
@@ -181,6 +189,17 @@ def test_triggers_file_marks_the_narrow_forms() -> None:
         if "narrow" in properties
     }
     assert narrow == NARROW
+
+
+def test_triggers_file_marks_the_weak_forms() -> None:
+    """The weak forms of appendix B, and no other form, have the property `weak`."""
+    weak = {
+        (kind, form): properties["weak"]
+        for kind, forms in TRIGGERS.items()
+        for form, properties in forms.items()
+        if "weak" in properties
+    }
+    assert weak == {("SCOPE", form): True for form in WEAK}
 
 
 def test_each_connective_names_the_relations_that_it_can_signal() -> None:

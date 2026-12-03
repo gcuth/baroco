@@ -1,0 +1,22 @@
+{
+  "id": "O:p03:SCOPE:9",
+  "kind": "SCOPE",
+  "para": "p03",
+  "span": [
+    9,
+    14
+  ],
+  "question": "Which takes scope over which: \"No one\" (9), \"must\" (11)?",
+  "answer_type": "order",
+  "source": "sentence",
+  "items": [
+    [
+      9,
+      11
+    ],
+    [
+      11,
+      12
+    ]
+  ]
+}

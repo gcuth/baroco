@@ -24,6 +24,11 @@
       "agreed": 0
     },
     {
+      "kind": "SCOPE",
+      "compared": 1,
+      "agreed": 0
+    },
+    {
       "kind": "MODAL",
       "compared": 2,
       "agreed": 1
@@ -45,22 +50,22 @@
   },
   "findings": [
     {
-      "key": "07f673b9235a0361",
-      "check": "DIFF-MODAL",
+      "key": "9b3e227ed61fadc2",
+      "check": "DIFF-SCOPE",
       "severity": "warn",
       "para": "p01",
       "span": [
-        3,
-        4
+        0,
+        15
       ],
-      "quote": "must",
-      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality.",
+      "quote": "A few rules must change, and almost all of us have to agree.",
+      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:SCOPE:0. The reader b1: the order \"A few\" (0), \"must\" (3), \"almost all\" (7), \"have to\" (11). The reader b2: the order \"must\" (3), \"A few\" (0), \"almost all\" (7), \"have to\" (11). Differences: order.",
       "evidence": {
-        "about": "the answer to O:p01:MODAL:3",
-        "a": "the modality deontic",
-        "b": "the modality epistemic",
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"A few\" (0), \"must\" (3), \"almost all\" (7), \"have to\" (11)",
+        "b": "the order \"must\" (3), \"A few\" (0), \"almost all\" (7), \"have to\" (11)",
         "differ": [
-          "modality"
+          "order"
         ]
       },
       "repairs": [
@@ -74,10 +79,7 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
-    }
-  ],
-  "findings_total": 1,
-  "append": [
+    },
     {
       "key": "07f673b9235a0361",
       "check": "DIFF-MODAL",
@@ -107,8 +109,73 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
     }
   ],
-  "text": "Comparison of the readings of b1 and b2.\nAgreement: MODAL 1 of 2, UNIT 3 of 3.\nContested: 1 finding.\nF-0001 DIFF-MODAL warn p01 [3, 4) \"must\": The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality. Readers: b1, b2."
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "9b3e227ed61fadc2",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        15
+      ],
+      "quote": "A few rules must change, and almost all of us have to agree.",
+      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:SCOPE:0. The reader b1: the order \"A few\" (0), \"must\" (3), \"almost all\" (7), \"have to\" (11). The reader b2: the order \"must\" (3), \"A few\" (0), \"almost all\" (7), \"have to\" (11). Differences: order.",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"A few\" (0), \"must\" (3), \"almost all\" (7), \"have to\" (11)",
+        "b": "the order \"must\" (3), \"A few\" (0), \"almost all\" (7), \"have to\" (11)",
+        "differ": [
+          "order"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "07f673b9235a0361",
+      "check": "DIFF-MODAL",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "must",
+      "message": "The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality.",
+      "evidence": {
+        "about": "the answer to O:p01:MODAL:3",
+        "a": "the modality deontic",
+        "b": "the modality epistemic",
+        "differ": [
+          "modality"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1",
+        "b2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: SCOPE 0 of 1, MODAL 1 of 2, UNIT 3 of 3.\nContested: 2 findings.\nF-0001 DIFF-SCOPE warn p01 [0, 15) \"A few rules must change, ... to agree.\": The reader b1 and the reader b2 do not agree about the answer to O:p01:SCOPE:0. The reader b1: the order \"A few\" (0), \"must\" (3), \"almost all\" (7), \"have to\" (11). The reader b2: the order \"must\" (3), \"A few\" (0), \"almost all\" (7), \"have to\" (11). Differences: order. Readers: b1, b2.\nF-0002 DIFF-MODAL warn p01 [3, 4) \"must\": The reader b1 and the reader b2 do not agree about the answer to O:p01:MODAL:3. The reader b1: the modality deontic. The reader b2: the modality epistemic. Differences: modality. Readers: b1, b2."
 }

@@ -568,6 +568,7 @@
         "QUEST": 1,
         "PROM": 2,
         "BACK": 2,
+        "SCOPE": 0,
         "MODAL": 0,
         "QUANT": 0
       },
@@ -756,6 +757,11 @@
           },
           {
             "kind": "QUEST",
+            "compared": 0,
+            "agreed": 0
+          },
+          {
+            "kind": "SCOPE",
             "compared": 0,
             "agreed": 0
           },

@@ -211,6 +211,12 @@ def forms : List (String × String × Answer) :=
    ("O:p01:BACK:3", "{\"target\": \"u1\"}", .given (.pointer (some (.unit "u1")))),
    ("O:p01:BACK:3", s!"\{\"target\": {at_ 0 4}}", .given (.pointer (some (.words (place 0 4))))),
    ("O:p01:BACK:3", "{\"target\": null}", .given (.pointer none)),
+   ("O:p01:SCOPE:0", "{\"order\": [0, 3]}", .given (.order [0, 3])),
+   ("O:p01:SCOPE:0",
+    "{\"order\": [0, 3], \"alts\": [{\"order\": [3, 0], \"status\": \"live\", " ++
+      "\"why\": \"the next sentence needs this reading\"}]}",
+    .given (.order [0, 3])
+      [{ body := .order [3, 0], status := .live, why := "the next sentence needs this reading" }]),
    ("O:p01:MODAL:3", "{\"modality\": \"deontic\"}", .given (.modality .deontic)),
    ("O:p01:MODAL:3", "{\"modality\": \"other\"}", .given (.modality .other)),
    ("O:p01:QUANT:3", "{\"force\": \"all\", \"domain\": \"events\"}",
@@ -274,6 +280,23 @@ def forms : List (String × String × Answer) :=
 #guard answerTo "O:p01:CONN:3" "{\"type\": \"contrast\", \"from\": [7], \"to\": \"u2\"}" ==
   .error ("bad-request: The field \"answers.O:p01:CONN:3.from[0]\" must be the id of a unit, " ++
           "or a place with the fields \"para\" and \"span\".")
+
+-- An order of scope names two items or more by the numbers of their first words, each one
+-- time.
+#guard answerTo "O:p01:SCOPE:0" "{\"order\": [3]}" ==
+  .error ("bad-request: The field \"answers.O:p01:SCOPE:0.order\" must name two " ++
+          "scope-bearing items or more by their first words, each one time.")
+#guard answerTo "O:p01:SCOPE:0" "{\"order\": [0, 3, 0]}" ==
+  .error ("bad-request: The field \"answers.O:p01:SCOPE:0.order\" must name two " ++
+          "scope-bearing items or more by their first words, each one time.")
+#guard (answerTo "O:p01:SCOPE:0" "{\"order\": []}").toOption.isNone
+#guard (answerTo "O:p01:SCOPE:0" "{\"order\": [0, \"3\"]}").toOption.isNone
+#guard (answerTo "O:p01:SCOPE:0" "{\"order\": [0, -3]}").toOption.isNone
+#guard answerTo "O:p01:SCOPE:0" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:SCOPE:0\" has no field \"order\"."
+#guard answerTo "O:p01:SCOPE:0" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+#guard (answerTo "O:p01:SCOPE:0"
+    "{\"order\": [0, 3], \"alts\": [{\"order\": [3], \"status\": \"live\"}]}").toOption.isNone
 
 -- The kind of modality and the force of a quantifier are from closed lists, and the domain
 -- of a quantifier has a word at least. The spaces at the two ends of a domain are no part

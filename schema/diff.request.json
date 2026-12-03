@@ -105,6 +105,7 @@
           "CONN",
           "ATTR",
           "QUEST",
+          "SCOPE",
           "MODAL",
           "UNIT",
           "THESIS",

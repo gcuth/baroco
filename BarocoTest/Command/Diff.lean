@@ -78,6 +78,7 @@ def rejection (response : Json) : Option (String × String) :=
         "{\"agreed\":0,\"compared\":1,\"kind\":\"CONN\"}," ++
         "{\"agreed\":1,\"compared\":1,\"kind\":\"ATTR\"}," ++
         "{\"agreed\":0,\"compared\":1,\"kind\":\"QUEST\"}," ++
+        "{\"agreed\":0,\"compared\":0,\"kind\":\"SCOPE\"}," ++
         "{\"agreed\":0,\"compared\":0,\"kind\":\"MODAL\"}," ++
         "{\"agreed\":3,\"compared\":4,\"kind\":\"UNIT\"}," ++
         "{\"agreed\":0,\"compared\":1,\"kind\":\"THESIS\"}]")
@@ -192,10 +193,10 @@ def damaged : Json :=
   some ("bad-request",
         "The field \"b\" must be the name of a reader: lower-case letters, digits and " ++
         "hyphens, with a letter first, such as \"b1\", and not the word \"intent\".")
-#guard rejection (ask "b1" "b2" [("kinds", Json.arr #["SCOPE"])]) =
+#guard rejection (ask "b1" "b2" [("kinds", Json.arr #["DEF"])]) =
   some ("bad-request",
-        "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"MODAL\", " ++
-        "\"UNIT\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\" or \"QUANT\".")
+        "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"SCOPE\", " ++
+        "\"MODAL\", \"UNIT\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\" or \"QUANT\".")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #[])]) =
   some ("bad-request", "The field \"kinds\" must name one kind at least.")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #["REF", "REF"])]) =

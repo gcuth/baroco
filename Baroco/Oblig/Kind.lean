@@ -6,8 +6,8 @@ import Baroco.Source.Block
 An obligation is a question that the server puts to the reader of a text, at
 a place in the text: a pronoun asks what it refers to, and a connective asks
 which relation it signals. The specification, section 8.2, gives the kinds.
-This build has the kinds of milestone M3, and the kinds `MODAL` and `QUANT`
-of milestone M4.
+This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL` and
+`QUANT` of milestone M4.
 
 This module holds the closed lists that the obligations, the triggers of the
 lexicon and the answers of a reading share: the kinds, the relations that a
@@ -20,7 +20,9 @@ short. A form with another sense, such as `such` as a word of degree, raises
 no real question (`other-sense`). A form in quoted words is a question for the
 author of those words (`quoted`). Each sentence has a unit, so the kind `UNIT`
 has no reason. A connective with another sense has the relation `none`, which
-is an answer, so the kind `CONN` has only the reason `quoted`.
+is an answer, so the kind `CONN` has only the reason `quoted`. A sentence
+raises the kind `SCOPE` for its scope-bearing words: the reason `other-sense`
+says that fewer than two of them bear scope there.
 -/
 
 namespace Baroco.Oblig
@@ -46,6 +48,9 @@ inductive Kind where
   | prom
   /-- What does it point at? -/
   | back
+  /-- Which takes scope over which? A sentence with two scope-bearing words or more raises
+  it. -/
+  | scope
   /-- Which kind of modality? -/
   | modal
   /-- How many, of which domain? -/
@@ -56,7 +61,7 @@ namespace Kind
 
 /-- Each kind of this build, in the order of the specification. -/
 def all : List Kind :=
-  [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .modal, .quant]
+  [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .scope, .modal, .quant]
 
 /-- The name of a kind, as the id of an obligation has it. -/
 def name : Kind → String
@@ -68,6 +73,7 @@ def name : Kind → String
   | .quest => "QUEST"
   | .prom => "PROM"
   | .back => "BACK"
+  | .scope => "SCOPE"
   | .modal => "MODAL"
   | .quant => "QUANT"
 
@@ -77,11 +83,22 @@ def parse (name : String) : Option Kind := all.find? (·.name == name)
 /-- The place of a kind in the order of the kinds. -/
 def rank (kind : Kind) : Nat := (all.takeWhile (· != kind)).length
 
-/-- Do forms of the lexicon raise the kind? A sentence raises the kinds `UNIT` and `QUEST`,
-so these two have no trigger forms. -/
+/-- Has the lexicon forms for the kind? A sentence raises the kinds `UNIT` and `QUEST`, so
+these two have no forms. -/
 def hasTriggers : Kind → Bool
   | .unit | .quest => false
   | _ => true
+
+/-- Does a form of the kind raise an obligation at each place where it matches the words?
+The forms of the kind `SCOPE` do not: they are scope-bearing forms, and a sentence with two
+scope-bearing items or more raises one obligation. -/
+def raisesAtTrigger : Kind → Bool
+  | .unit | .quest | .scope => false
+  | _ => true
+
+/-- The kinds whose forms are scope-bearing (the specification, appendix B): the forms of
+the kind `SCOPE`, the modal words and the quantifiers. -/
+def scopeBearing : List Kind := [.scope, .modal, .quant]
 
 /-- The name of the form of answer that discharges an obligation of the kind. -/
 def answerType : Kind → String
@@ -93,6 +110,7 @@ def answerType : Kind → String
   | .quest => "question"
   | .prom => "promise"
   | .back => "pointer"
+  | .scope => "order"
   | .modal => "modality"
   | .quant => "quantity"
 
@@ -125,7 +143,7 @@ end NaReason
 def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
-  | .ref | .attr | .stance | .prom | .back | .modal | .quant => [.otherSense, .quoted]
+  | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant => [.otherSense, .quoted]
 
 /-- The relation that a connective signals between two units of a text (the specification,
 section 7.4). -/
@@ -272,6 +290,9 @@ structure Obligation where
   question : String
   /-- What raised the obligation. -/
   origin : Origin
+  /-- For the kind `SCOPE`: the words of each scope-bearing item, in text order. An answer
+  names an item by its first word. -/
+  items : List Span := []
   deriving DecidableEq, Repr
 
 namespace Obligation

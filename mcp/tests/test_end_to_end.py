@@ -1014,7 +1014,7 @@ async def test_style_rules_read_the_annotation_of_a_reader(tmp_path: Path) -> No
 
 
 async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: Path) -> None:
-    """The specification, appendix C: 8 obligations of the kinds of M3, and 3 silent places.
+    """The specification, appendix C: 15 obligations, and 3 silent places.
 
     The server reads the triggers of the repository, which are those of
     appendix B. A call can name paragraphs and kinds.
@@ -1026,7 +1026,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
         some = await client.call_tool(
             "obligations", {"doc": handle, "paras": ["p01"], "kinds": ["CONN", "REF"]}
         )
-        unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["SCOPE"]})
+        unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["DEF"]})
         report = await client.call_tool("report", {"doc": handle})
         as_json = await client.call_tool("report", {"doc": handle, "format": "json"})
     (report_text,) = report.content
@@ -1034,18 +1034,32 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
     found = whole.structured_content["obligations"]
     assert [(item["kind"], item["span"][0]) for item in found] == [
         ("UNIT", 0),
+        ("SCOPE", 0),
         ("QUANT", 0),
         ("UNIT", 6),
         ("CONN", 6),
+        ("SCOPE", 6),
         ("QUANT", 12),
         ("UNIT", 15),
         ("CONN", 15),
+        ("SCOPE", 15),
         ("QUANT", 18),
         ("REF", 21),
         ("UNIT", 27),
         ("CONN", 27),
+        ("SCOPE", 27),
     ]
-    assert found[8] == {
+    assert found[1] == {
+        "id": "O:p01:SCOPE:0",
+        "kind": "SCOPE",
+        "para": "p01",
+        "span": [0, 6],
+        "question": 'Which takes scope over which: "Every" (0), "a" (3)?',
+        "answer_type": "order",
+        "source": "sentence",
+        "items": [[0, 1], [3, 4]],
+    }
+    assert found[11] == {
         "id": "O:p01:REF:21",
         "kind": "REF",
         "para": "p01",
@@ -1061,7 +1075,10 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
     ]
     assert whole.structured_content == oracle.obligations(oracle.WORKED_DRAFT, oracle.STARTING)
     # The report counts the obligations, and the places where a narrow form raised none.
-    assert "- Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3)." in report_text.text.splitlines()
+    assert (
+        "- Obligations: 15 (UNIT 4, REF 1, CONN 3, SCOPE 4, QUANT 3)."
+        in report_text.text.splitlines()
+    )
     assert (
         "- Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
         in report_text.text.splitlines()
@@ -1076,6 +1093,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "QUEST": 0,
             "PROM": 0,
             "BACK": 0,
+            "SCOPE": 4,
             "MODAL": 0,
             "QUANT": 3,
         },
@@ -1170,6 +1188,10 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
             "reading_put",
             {"doc": handle, "reader": reader, "units": [oracle.unit_at("u5", 30, 40)]},
         )
+        no_item = await client.call_tool(
+            "reading_put",
+            {"doc": handle, "reader": reader, "answers": {"O:p01:SCOPE:0": {"order": [0, 4]}}},
+        )
         removed = await client.call_tool(
             "reading_put", {"doc": handle, "reader": reader, "remove": ["O:p01:REF:21"]}
         )
@@ -1180,13 +1202,17 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     content = first.structured_content
     assert (content["accepted"], content["changed"]) == (True, True)
     assert [item["id"] for item in content["open"]] == [
+        "O:p01:SCOPE:0",
         "O:p01:QUANT:0",
         "O:p01:CONN:6",
+        "O:p01:SCOPE:6",
         "O:p01:QUANT:12",
         "O:p01:CONN:15",
+        "O:p01:SCOPE:15",
         "O:p01:QUANT:18",
         "O:p01:REF:21",
         "O:p01:CONN:27",
+        "O:p01:SCOPE:27",
     ]
     assert "reading" not in content
     # The second call: each obligation has its answer, and the record is that of the oracle.
@@ -1197,9 +1223,9 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     (text,) = second.content
     assert isinstance(text, TextContent)
     assert text.text.splitlines() == [
-        "Accepted the reading of the reader b1: 1 chain, 4 units, 7 answers, a gist.",
+        "Accepted the reading of the reader b1: 1 chain, 4 units, 11 answers, a gist.",
         "The reading has units or answers for each paragraph.",
-        "Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 0.",
+        "Obligations: 15 (UNIT 4, REF 1, CONN 3, SCOPE 4, QUANT 3). Open: 0.",
         "Reading: 0 findings.",
     ]
     # The same call again changes nothing.
@@ -1207,6 +1233,9 @@ async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None
     # A reading with an error is a result, and the stored reading stays.
     assert wrong.structured_content["accepted"] is False
     assert [item["check"] for item in wrong.structured_content["findings"]] == ["READ-WF-SPAN"]
+    # An order of scope names items of its sentence: the word 4 is no scope-bearing item.
+    assert no_item.structured_content["accepted"] is False
+    assert [item["check"] for item in no_item.structured_content["findings"]] == ["OBL-ORDER"]
     # A call can remove an answer: its obligation is open again.
     assert [item["id"] for item in removed.structured_content["open"]] == ["O:p01:REF:21"]
     after = store.load_reading(tmp_path, handle, "b1")
@@ -1221,7 +1250,9 @@ async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> No
 
     The status names the paragraph and the next call. The report has the open
     obligation as a finding of tier T2, with the name of the reader. When the
-    reader gives the answer, the finding is no more.
+    reader gives the answer, the finding is no more. The reader names a second
+    order of scope for the first sentence as a live alternative: this finding
+    of tier T2 stays.
     """
     reader = oracle.B1
     answers = dict(oracle.WORKED_ANSWERS)
@@ -1243,7 +1274,7 @@ async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> No
     assert content["paras"][0]["layers"]["reading"] == {"b1": "open"}
     assert content["open_obligations"] == [{"reader": "b1", "open": 1}]
     assert content["next"] == "reading_put"
-    assert {"tier": "T2", "findings": 1, "open": 1} in content["tiers"]
+    assert {"tier": "T2", "findings": 2, "open": 2} in content["tiers"]
     (text,) = report.content
     assert isinstance(text, TextContent)
     lines = text.text.splitlines()
@@ -1253,9 +1284,16 @@ async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> No
         and " Readers: b1. " in line
         for line in lines
     )
+    assert any(
+        line.startswith("- F-")
+        and 'DIFF-SCOPE warn, words [0, 6) "Every event has a cause.".' in line
+        and 'the order "Every" (0), "a" (3); or the order "a" (3), "Every" (0).' in line
+        and " Readers: b1. " in line
+        for line in lines
+    )
     assert "- Tier T2: the readings of b1." in lines
     assert (
-        "- Reading of b1: each paragraph. Obligations: 11; open: 1 (REF 1); reasons for no "
+        "- Reading of b1: each paragraph. Obligations: 15; open: 1 (REF 1); reasons for no "
         "answer: 0."
     ) in lines
     assert "- b1: role blind, independence fresh; saw text, words." in lines
@@ -1266,7 +1304,7 @@ async def test_the_status_and_the_report_read_the_readings(tmp_path: Path) -> No
     assert [item["check"] for item in found if item["check"].startswith("OBL-")] == ["OBL-OPEN"]
     # The answer discharges the obligation: the reading is current, and the finding is no more.
     assert done.structured_content["paras"][0]["layers"]["reading"] == {"b1": "current"}
-    assert {"tier": "T2", "findings": 0, "open": 0} in done.structured_content["tiers"]
+    assert {"tier": "T2", "findings": 1, "open": 1} in done.structured_content["tiers"]
     later = [
         item
         for group in after.structured_content["report"]["paragraphs"]

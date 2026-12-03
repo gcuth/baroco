@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"lexicon.base.trigger.SCOPE.a.weak\" must be true: a form that is not weak has no such field."
+  }
+}

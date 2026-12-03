@@ -308,6 +308,15 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
     let fields ← cursor.object ("target" :: more)
     let found ← fields.required "target"
     pure (.pointer (← if found.value == .null then pure none else some <$> target found))
+  | .scope => do
+    let fields ← cursor.object ("order" :: more)
+    let order ← fields.required "order"
+    let words ← (← order.array).mapM (·.nat)
+    if words.length < 2 || words.eraseDups != words then
+      throw <| badRequest <|
+        s!"The field \"{order.path}\" must name two scope-bearing items or more by their " ++
+        "first words, each one time."
+    pure (.order words)
   | .modal => do
     let fields ← cursor.object ("modality" :: more)
     pure (.modality (← closed Modality.parse (Modality.all.map (·.name))
@@ -352,6 +361,7 @@ private def bodyFields : Body → List (String × Json)
        | .outside => outsideName
        | .missing => .null)]
   | .pointer found => [("target", (found.map targetJson).getD .null)]
+  | .order words => [("order", Json.arr (words.map fun (word : Nat) => (word : Json)).toArray)]
   | .modality which => [("modality", (which.name : Json))]
   | .quantity force domain => [("force", (force.name : Json)), ("domain", domain)]
 

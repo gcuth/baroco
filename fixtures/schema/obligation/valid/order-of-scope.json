@@ -1,0 +1,22 @@
+{
+  "id": "O:p01:SCOPE:0",
+  "kind": "SCOPE",
+  "para": "p01",
+  "span": [
+    0,
+    6
+  ],
+  "question": "Which takes scope over which: \"Every\" (0), \"a\" (3)?",
+  "answer_type": "order",
+  "source": "sentence",
+  "items": [
+    [
+      0,
+      1
+    ],
+    [
+      3,
+      4
+    ]
+  ]
+}

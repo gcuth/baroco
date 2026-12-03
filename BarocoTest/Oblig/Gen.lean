@@ -11,8 +11,9 @@ open Baroco.Source
 open Baroco.Syntax
 open Baroco.Oblig
 
-/-- The lexicon of the tests: some triggers of each kind. The references `that` and `one`
-and the connective `before` are narrow. -/
+/-- The lexicon of the tests: some triggers of each kind. The references `that` and `one`,
+the connective `before` and the scope-bearing form `never` are narrow. The scope-bearing
+forms `a` and `some` are weak. -/
 def lexicon : Lexicon :=
   { classes := []
     triggers :=
@@ -39,7 +40,14 @@ def lexicon : Lexicon :=
        { kind := .modal, forms := ["must"] }, { kind := .modal, forms := ["have", "to"] },
        { kind := .quant, forms := ["every"] }, { kind := .quant, forms := ["few"] },
        { kind := .quant, forms := ["a", "few"] }, { kind := .quant, forms := ["all"] },
-       { kind := .quant, forms := ["almost", "all"] }] }
+       { kind := .quant, forms := ["almost", "all"] },
+       { kind := .scope, forms := ["something"] }, { kind := .scope, forms := ["anything"] },
+       { kind := .scope, forms := ["no", "one"] }, { kind := .scope, forms := ["not"] },
+       { kind := .scope, forms := ["if"] }, { kind := .scope, forms := ["never"], narrow := [.adv] },
+       { kind := .scope, forms := ["a"], weak := true },
+       { kind := .scope, forms := ["some"], weak := true },
+       { kind := .scope, forms := ["must"], weak := true },
+       { kind := .scope, forms := ["few"], narrow := [.adj] }] }
 
 /-- The document of a text, with no syntax annotation. -/
 def doc (text : String) : Doc := Doc.of (segment text.toList) lexicon
@@ -67,11 +75,13 @@ def worked : String :=
 
 -- Each of the four sentences raises a unit. The connectives `So`, `If` and `Therefore` raise
 -- a relation, the pronoun `it` raises a reference, and each word `every` raises a quantity.
--- The obligations are in text order, and at one word in the order of the kinds.
+-- Each sentence has two scope-bearing items or more, so each raises an order of scope. These
+-- are the 15 obligations of the specification, appendix C. The obligations are in text
+-- order, and at one word in the order of the kinds.
 #guard ids (doc worked) =
-  ["O:p01:UNIT:0", "O:p01:QUANT:0", "O:p01:UNIT:6", "O:p01:CONN:6", "O:p01:QUANT:12",
-   "O:p01:UNIT:15", "O:p01:CONN:15", "O:p01:QUANT:18", "O:p01:REF:21", "O:p01:UNIT:27",
-   "O:p01:CONN:27"]
+  ["O:p01:UNIT:0", "O:p01:SCOPE:0", "O:p01:QUANT:0", "O:p01:UNIT:6", "O:p01:CONN:6",
+   "O:p01:SCOPE:6", "O:p01:QUANT:12", "O:p01:UNIT:15", "O:p01:CONN:15", "O:p01:SCOPE:15",
+   "O:p01:QUANT:18", "O:p01:REF:21", "O:p01:UNIT:27", "O:p01:CONN:27", "O:p01:SCOPE:27"]
 -- The forms `that` and `before` are narrow: with no syntax annotation they raise nothing,
 -- and the result has the three places.
 #guard ((gen (doc worked)).silent.map fun place =>
@@ -82,9 +92,10 @@ def worked : String :=
 -- An obligation has the words that raise it, its question, and what raised it.
 #guard ((gen (doc worked)).obligations.map fun obligation =>
     (obligation.span.start, obligation.span.stop, obligation.origin.name)) =
-  [(0, 6, "sentence"), (0, 1, "trigger"), (6, 15, "sentence"), (6, 7, "trigger"),
-   (12, 13, "trigger"), (15, 27, "sentence"), (15, 16, "trigger"), (18, 19, "trigger"),
-   (21, 22, "trigger"), (27, 34, "sentence"), (27, 28, "trigger")]
+  [(0, 6, "sentence"), (0, 6, "sentence"), (0, 1, "trigger"), (6, 15, "sentence"),
+   (6, 7, "trigger"), (6, 15, "sentence"), (12, 13, "trigger"), (15, 27, "sentence"),
+   (15, 16, "trigger"), (15, 27, "sentence"), (18, 19, "trigger"),
+   (21, 22, "trigger"), (27, 34, "sentence"), (27, 28, "trigger"), (27, 34, "sentence")]
 #guard ((gen (doc worked)).obligations.filter (·.kind == .ref)).map
     (fun obligation => (obligation.question, obligation.origin.triggerText)) =
   [("What does \"it\" refer to?", some "it")]
@@ -106,6 +117,7 @@ def worked : String :=
    "Is this a real question, and where does the text answer it?",
    "What does \"so\" promise, and where does the text deliver it?",
    "What does \"so\" point at?",
+   "Which takes scope over which: so?",
    "Which kind of modality does \"so\" have?",
    "How many does \"so\" say, and of which things?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
@@ -235,8 +247,8 @@ def conditional : Doc :=
 -- With a syntax annotation in force, the head of each clause raises a unit at its word. The
 -- sentence raises its unit as before.
 #guard ids conditional =
-  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:UNIT:2", "O:p01:QUANT:3", "O:p01:REF:6",
-   "O:p01:UNIT:7"]
+  ["O:p01:UNIT:0", "O:p01:CONN:0", "O:p01:SCOPE:0", "O:p01:UNIT:2", "O:p01:QUANT:3",
+   "O:p01:REF:6", "O:p01:UNIT:7"]
 #guard units conditional = [(0, 12, "sentence"), (2, 3, "clause"), (7, 8, "clause")]
 #guard silent conditional = [("CONN", 8, "before")]
 #guard (ofKind .unit conditional).map (·.2.2) =
@@ -333,7 +345,7 @@ def annotated : List Doc :=
 -- ids of those that rest on a syntax annotation.
 #guard (asked conditional).obligations = (gen conditional).obligations
 #guard (asked conditional).bySyntax = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
-#guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 11
+#guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 15
 
 /-! ## The kinds of a result -/
 
@@ -382,6 +394,61 @@ def dogs : Doc :=
      (.punct, [], some 1, .punct)])).obligations.filter (·.kind == .quant)).map
     (fun obligation => (obligation.span.start, obligation.origin.name)) = [(0, "trigger")]
 
+/-! ## Orders of scope -/
+
+/-- The obligations of the kind `SCOPE` of a document: the words of each, with the words of
+its items. -/
+def scopes (document : Doc) : List (Nat × Nat × List (Nat × Nat)) :=
+  ((gen document).obligations.filter (·.kind == .scope)).map fun obligation =>
+    (obligation.span.start, obligation.span.stop,
+     obligation.items.map fun item => (item.start, item.stop))
+
+-- A sentence with two scope-bearing items or more raises an order of scope at its words. The
+-- items are the matches of the scope-bearing forms: those of the kind `SCOPE`, the modal
+-- words and the quantifiers. These are the four obligations of the worked example.
+#guard scopes (doc worked) =
+  [(0, 6, [(0, 1), (3, 4)]), (6, 15, [(9, 10), (12, 13)]),
+   (15, 27, [(15, 16), (16, 17), (18, 19), (24, 25)]), (27, 34, [(28, 29), (31, 32)])]
+-- The question names each item: its words, and the number of its first word. A sentence
+-- raises the obligation, so it has no trigger.
+#guard (ofKind .scope (doc worked)).map (·.2.2) =
+  ["Which takes scope over which: \"Every\" (0), \"a\" (3)?",
+   "Which takes scope over which: \"something\" (9), \"every\" (12)?",
+   "Which takes scope over which: \"If\" (15), \"something\" (16), \"every\" (18), " ++
+     "\"anything\" (24)?",
+   "Which takes scope over which: \"something\" (28), \"anything\" (31)?"]
+#guard (((gen (doc worked)).obligations.filter (·.kind == .scope)).map (·.origin.name)).eraseDups =
+  ["sentence"]
+-- Only an obligation of this kind has items.
+#guard ((gen (doc worked)).obligations.filter (·.kind != .scope)).all (·.items.isEmpty)
+-- A sentence with one item raises no order, and the items of two sentences are not one list.
+#guard scopes (doc "Every dog barks.") = [] && scopes (doc "Every dog barks. It is not so.") = []
+-- A weak form is an item only with an item that is not weak in its sentence.
+#guard scopes (doc "A dog bit a man.") = [] && scopes (doc "Some dog bit a man.") = []
+#guard scopes (doc "A dog did not bite a man.") = [(0, 8, [(0, 1), (3, 4), (5, 6)])]
+-- The forms of the three kinds match as one list, and the longest match wins: `a few` is one
+-- item, and so is `no one`. An item of two words has the two words.
+#guard scopes (doc "A few dogs bit a man.") = [(0, 7, [(0, 2), (4, 5)])]
+#guard scopes (doc "No one must go.") = [(0, 5, [(0, 2), (2, 3)])]
+#guard (ofKind .scope (doc "No one must go.")).map (·.2.2) =
+  ["Which takes scope over which: \"No one\" (0), \"must\" (2)?"]
+-- A narrow form is an item only where the row of its word has one of its parts of speech.
+-- Each other place of it is a silent place.
+#guard scopes (doc "It never fits every case.") = [] &&
+  silent (doc "It never fits every case.") = [("SCOPE", 1, "never")]
+#guard scopes (tagged "It never fits every case." [.pron, .adv, .verb, .det, .noun, .punct]) =
+  [(0, 6, [(1, 2), (3, 4)])]
+#guard silent (tagged "It never fits every case." [.pron, .adv, .verb, .det, .noun, .punct]) = []
+#guard scopes (tagged "It never fits every case." [.pron, .noun, .verb, .det, .noun, .punct]) = []
+-- A match is weak only if each form that matches its words is weak: the word `must` is a
+-- weak form of the kind `SCOPE` in this lexicon, and a modal word that is not weak.
+#guard scopes (doc "It must be a dog.") = [(0, 6, [(1, 2), (3, 4)])]
+-- A match is an item if one of its forms raises an obligation there: the word `few` is a
+-- quantifier, and a narrow form of the kind `SCOPE` that raises nothing with no annotation.
+-- The place is then no silent place.
+#guard scopes (doc "Few dogs bit a man.") = [(0, 6, [(0, 1), (3, 4)])] &&
+  silent (doc "Few dogs bit a man.") = []
+
 /-! ## Modal words and quantifiers -/
 
 /-- A text with modal words and quantifiers. -/
@@ -399,7 +466,7 @@ def modal : String := "A few rules must change, and almost all of us have to agr
    (15, 16, "How many does \"Few\" say, and of which things?")]
 -- The kinds do not hide each other, and at one word they are in the order of the kinds.
 #guard ids (doc "It must hold for every case.") =
-  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:MODAL:1", "O:p01:QUANT:4"]
+  ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:SCOPE:0", "O:p01:MODAL:1", "O:p01:QUANT:4"]
 -- The three quantifiers of the worked example (the specification, appendix C).
 #guard (ofKind .quant (doc worked)).map (·.1) = [0, 12, 18]
 
@@ -407,7 +474,7 @@ def modal : String := "A few rules must change, and almost all of us have to agr
 
 example : ids dogs = ["O:p01:UNIT:0", "O:p01:QUANT:0", "O:p01:UNIT:1"] := by decide +kernel
 example : ids (doc "It must hold for every case.") =
-    ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:MODAL:1", "O:p01:QUANT:4"] := by
+    ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:SCOPE:0", "O:p01:MODAL:1", "O:p01:QUANT:4"] := by
   decide +kernel
 example : ids (doc "It follows. So what?") =
     ["O:p01:UNIT:0", "O:p01:REF:0", "O:p01:UNIT:3", "O:p01:CONN:3", "O:p01:QUEST:3"] := by

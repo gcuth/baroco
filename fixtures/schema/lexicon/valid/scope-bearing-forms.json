@@ -1,0 +1,21 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "SCOPE": {
+      "a": {
+        "weak": true
+      },
+      "no one": {},
+      "n't": {},
+      "never": {
+        "narrow": [
+          "ADV"
+        ]
+      }
+    },
+    "QUANT": {
+      "a few": {}
+    }
+  }
+}

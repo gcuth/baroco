@@ -44,13 +44,13 @@ def bodies : List Body :=
    .inference ["u1"] "u2" .deductive, .relation .condition [.words (place 16 20)] (.unit "u3"),
    .unrelated, .attribution (.named "smith2020") (place 0 9) .neutral, .support ["u1"],
    .question (some "u4"), .rhetorical "u2", .promise "an argument" .outside,
-   .pointer (some (.unit "u1")), .modality .deontic, .quantity .typical "events"]
+   .pointer (some (.unit "u1")), .order [0, 3], .modality .deontic, .quantity .typical "events"]
 
 -- Each form of answer is for one kind of obligation. No form is for the kind `UNIT`: the
 -- units of a reading answer it.
 #guard bodies.map (·.kind.name) =
   ["REF", "REF", "REF", "REF", "REF", "CONN", "CONN", "CONN", "ATTR", "STANCE", "QUEST",
-   "QUEST", "PROM", "BACK", "MODAL", "QUANT"]
+   "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT"]
 #guard (Kind.all.filter fun kind => !bodies.any (·.kind == kind)).map (·.name) = ["UNIT"]
 
 -- The name of the way in which a word refers.

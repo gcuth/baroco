@@ -1,0 +1,11 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "QUANT": {
+      "some": {
+        "weak": true
+      }
+    }
+  }
+}

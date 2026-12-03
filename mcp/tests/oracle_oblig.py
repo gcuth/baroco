@@ -12,6 +12,11 @@ question mark. In a paragraph with rows, the head of each clause raises a
 where its forms match the words. A narrow trigger raises one only where the
 row of its first word has one of its parts of speech; each other place of it
 is a silent place.
+
+A sentence with two scope-bearing items or more raises a `SCOPE`, unless each
+of its items is weak. An item is a place where forms of the kinds `SCOPE`,
+`MODAL` and `QUANT` match the words, with the most words. It is weak if each
+form that raises an obligation there is weak.
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -25,11 +30,29 @@ Json = dict[str, Any]
 Trigger = tuple[str, Json]
 """A trigger: its text, and its properties."""
 
-KINDS = ("UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "MODAL", "QUANT")
+KINDS = (
+    "UNIT",
+    "REF",
+    "CONN",
+    "ATTR",
+    "STANCE",
+    "QUEST",
+    "PROM",
+    "BACK",
+    "SCOPE",
+    "MODAL",
+    "QUANT",
+)
 """The kinds of this build, in the order of the specification."""
 
+LEXICON_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "SCOPE", "MODAL", "QUANT")
+"""The kinds with forms in the lexicon."""
+
 TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT")
-"""The kinds that a trigger of the lexicon raises."""
+"""The kinds that a trigger of the lexicon raises at each place where it matches."""
+
+SCOPE_KINDS = ("SCOPE", "MODAL", "QUANT")
+"""The kinds whose forms are scope-bearing (the specification, appendix B)."""
 
 ANSWER_TYPES = {
     "UNIT": "units",
@@ -40,6 +63,7 @@ ANSWER_TYPES = {
     "QUEST": "question",
     "PROM": "promise",
     "BACK": "pointer",
+    "SCOPE": "order",
     "MODAL": "modality",
     "QUANT": "quantity",
 }
@@ -65,6 +89,9 @@ TRIGGER_QUESTIONS = {
 
 SUBJECT_QUESTION = 'How many "{}" does the clause speak of?'
 """The question of a bare plural subject, with its word."""
+
+SCOPE_QUESTION = "Which takes scope over which: {}?"
+"""The question of a sentence with scope-bearing items, with the list of its items."""
 
 ANY_WORD = "*"
 """The form of a trigger that is any one word with a letter or a digit."""
@@ -101,6 +128,19 @@ class Para:
     """The typed rows of the syntax annotation in force, if the paragraph has one."""
 
 
+def fields(para: Para, kind: str, span: tuple[int, int], source: str, question: str) -> Json:
+    """Return the fields that the record of each obligation has."""
+    return {
+        "id": f"O:{para.id}:{kind}:{span[0]}",
+        "kind": kind,
+        "para": para.id,
+        "span": list(span),
+        "question": question,
+        "answer_type": ANSWER_TYPES[kind],
+        "source": source,
+    }
+
+
 def record(para: Para, kind: str, span: tuple[int, int], source: str, trigger: str = "") -> Json:
     """Return the record of an obligation of a kind at some words of a paragraph."""
     if source == "trigger":
@@ -111,16 +151,21 @@ def record(para: Para, kind: str, span: tuple[int, int], source: str, trigger: s
         question = CLAUSE_QUESTION.format(para.quote(*span))
     else:
         question = SENTENCE_QUESTIONS[kind]
-    found: Json = {
-        "id": f"O:{para.id}:{kind}:{span[0]}",
-        "kind": kind,
-        "para": para.id,
-        "span": list(span),
-        "question": question,
-        "answer_type": ANSWER_TYPES[kind],
-        "source": source,
-    }
+    found = fields(para, kind, span, source, question)
     return found | ({"trigger": trigger} if source == "trigger" else {})
+
+
+def scope_record(para: Para, span: tuple[int, int], items: Sequence[tuple[int, int]]) -> Json:
+    """Return the record of the obligation of the kind `SCOPE` of a sentence.
+
+    `items` are the words of its scope-bearing items. The question names each
+    item: its words, and the number of its first word.
+    """
+    named = [f'"{para.quote(start, stop)}" ({start})' for start, stop in items]
+    question = SCOPE_QUESTION.format(", ".join(named))
+    return fields(para, "SCOPE", span, "sentence", question) | {
+        "items": [list(item) for item in items]
+    }
 
 
 def of_sentences(para: Para) -> list[Json]:
@@ -223,6 +268,46 @@ def raises(para: Para, place: int, properties: Json) -> bool:
     return para.rows is not None and para.rows[place].upos in properties["narrow"]
 
 
+def of_scopes(
+    para: Para, triggers: Mapping[str, Sequence[Trigger]]
+) -> tuple[list[Json], list[tuple[int, str, str]]]:
+    """Return the obligations of the kind `SCOPE` of a paragraph, and their silent places.
+
+    At a word, the forms of the three scope-bearing kinds that match with the
+    most words are one match, and no match starts inside another. A match is
+    an item if one of its forms raises an obligation at the word. A match
+    that is no item is a silent place of its first form of the kind `SCOPE`.
+    """
+    forms = [(kind, item) for kind in SCOPE_KINDS for item in triggers.get(kind, [])]
+    items: list[tuple[int, int, bool]] = []
+    silent: list[tuple[int, str, str]] = []
+    place = 0
+    while place < len(para.keys):
+        matching = [
+            (kind, item) for kind, item in forms if starts_at(para, place, item[0].split(" "))
+        ]
+        if not matching:
+            place += 1
+            continue
+        length = max(len(item[0].split(" ")) for _, item in matching)
+        longest = [(kind, item) for kind, item in matching if len(item[0].split(" ")) == length]
+        raising = [item for _, item in longest if raises(para, place, item[1])]
+        quiet = [item[0] for kind, item in longest if kind == "SCOPE"]
+        if raising:
+            is_weak = all(item[1].get("weak") is True for item in raising)
+            items.append((place, place + length, is_weak))
+        elif quiet:
+            silent.append((place, "SCOPE", quiet[0]))
+        place += length
+    found: list[Json] = []
+    for sentence in para.sentences:
+        own = [item for item in items if sentence.start <= item[0] < sentence.stop]
+        if len(own) > 1 and not all(is_weak for _, _, is_weak in own):
+            spans = [(start, stop) for start, stop, _ in own]
+            found.append(scope_record(para, (sentence.start, sentence.stop), spans))
+    return found, silent
+
+
 def raised(
     para: Para, triggers: Mapping[str, Sequence[Trigger]]
 ) -> tuple[list[Json], list[tuple[str, str]]]:
@@ -242,8 +327,11 @@ def raised(
             else:
                 silent.append((start, kind, text))
     found += of_subjects(para, [item["span"][0] for item in found if item["kind"] == "QUANT"])
+    scopes, quiet = of_scopes(para, triggers)
+    found += scopes
+    silent += quiet
     found.sort(key=lambda item: (item["span"][0], KINDS.index(item["kind"])))
-    silent.sort(key=lambda item: (item[0], TRIGGER_KINDS.index(item[1])))
+    silent.sort(key=lambda item: (item[0], KINDS.index(item[1])))
     return found, [(kind, text) for _, kind, text in silent]
 
 

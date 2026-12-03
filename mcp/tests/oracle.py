@@ -149,7 +149,9 @@ SHOWN = ("id", "pack", "title", "severity", "budget")
 LAYERS = ("words", "syntax", "reading", "markdown")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
-KIND_NAMES = '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "MODAL" or "QUANT"'
+KIND_NAMES = (
+    '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL" or "QUANT"'
+)
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
 PACKET_SHOWS = {"words": ("text", "words"), "syntax": ("text", "words", "syntax")}
@@ -683,7 +685,7 @@ def triggers_of(lexicon: Json) -> Json:
     for document in documents_of(lexicon):
         for kind, entries in document.get("trigger", {}).items():
             merged[kind] = merged.get(kind, {}) | entries
-    return {kind: merged[kind] for kind in oblig.TRIGGER_KINDS if merged.get(kind)}
+    return {kind: merged[kind] for kind in oblig.LEXICON_KINDS if merged.get(kind)}
 
 
 def trigger_lists(lexicon: Json) -> dict[str, list[oblig.Trigger]]:
@@ -693,7 +695,7 @@ def trigger_lists(lexicon: Json) -> dict[str, list[oblig.Trigger]]:
     trigger that a later document replaces has the place of the later
     document.
     """
-    found: dict[str, dict[str, Json]] = {kind: {} for kind in oblig.TRIGGER_KINDS}
+    found: dict[str, dict[str, Json]] = {kind: {} for kind in oblig.LEXICON_KINDS}
     for document in documents_of(lexicon):
         for kind, entries in document.get("trigger", {}).items():
             for text in sorted(entries):
@@ -5562,7 +5564,9 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
     named = f"the reading of the reader {reader}"
     obligations, _ = obligations_of(records, draft.paras, lexicon)
     faults = reading.form_faults(shape, merged) or (
-        reading.overlap_faults(merged) + reading.ante_faults(shape, obligations, merged)
+        reading.overlap_faults(merged)
+        + reading.ante_faults(shape, obligations, merged)
+        + reading.order_faults(obligations, merged)
     )
     if faults:
         items = fault_findings(faults, places, reader)
@@ -5789,6 +5793,18 @@ def with_trigger(trigger: Json) -> Json:
     base = {"schema": SCHEMA, "cls": {}, "trigger": trigger}
     return {"schema": SCHEMA, "op": "get", "lexicon": {"base": base}}
 
+
+# A draft with a negation that is a clitic, and with an apostrophe that is no ASCII character.
+# The tokenizer makes the word `n\u2019t` of the clitic, and its key is the form `n't` of the
+# lexicon. The word `cannot` is the two words `can` and `not`.
+CLITICS = ["Every reply doesn\u2019t work. No one cannot see a reason."]
+CLITICS_DRAFT = Draft(
+    CLITICS[0] + "\n", CLITICS, {"p01": {2: ("does", "n\u2019t"), 7: ("can", "not")}}
+)
+
+# Scope-bearing forms of two kinds: a weak form and a form of two words of the kind `SCOPE`,
+# and a quantifier.
+BEARING: Json = {"SCOPE": {"a": {"weak": True}, "no one": {}}, "QUANT": {"no": {}}}
 
 # A text with a hit of each rule that reads a pattern of words, and with the words of each
 # pattern in places where they give no hit.
@@ -7108,7 +7124,9 @@ def unit_at(name: str, start: int, stop: int, para: str = "p01", **more: Any) ->
 
 
 # A draft with modal words and quantifiers, some of them of two words. The reader `b1` takes
-# `must` as a duty, and the reader `b2` takes it as a conclusion from what is known.
+# `must` as a duty, and the reader `b2` takes it as a conclusion from what is known. The four
+# of them in the first sentence are scope-bearing items: the reader `b1` gives them the order
+# of the text, and for the reader `b2` the word `must` has the widest scope.
 MODAL = ["A few rules must change, and almost all of us have to agree. Few do."]
 MODAL_DRAFT = Draft(MODAL[0] + "\n", MODAL, {})
 MODAL_READING: Json = {
@@ -7122,6 +7140,7 @@ MODAL_READING: Json = {
         | {"ctx": "root"},
     ],
     "answers": {
+        "O:p01:SCOPE:0": {"order": [0, 3, 7, 11]},
         "O:p01:QUANT:0": {"force": "some", "domain": " rules "},
         "O:p01:MODAL:3": {"modality": "deontic"},
         "O:p01:QUANT:7": {
@@ -7137,6 +7156,7 @@ MODAL_SECOND: Json = MODAL_READING | {
     "reader": MODAL_READING["reader"] | {"id": "b2"},
     "answers": MODAL_READING["answers"]
     | {
+        "O:p01:SCOPE:0": {"order": [3, 0, 7, 11]},
         "O:p01:MODAL:3": {"modality": "epistemic"},
         "O:p01:QUANT:0": {"force": "all", "domain": "laws"},
     },
@@ -7185,15 +7205,25 @@ WORKED_CHAINS: list[Json] = [
         "mentions": [place_at(16, 17), place_at(21, 22)],
     }
 ]
+# The orders of scope are those of the specification, appendix C: in the first sentence the
+# reader gives the order of the words, and the other order as a live alternative.
 WORKED_ANSWERS: Json = {
+    "O:p01:SCOPE:0": {
+        "order": [0, 3],
+        "alts": [
+            {"order": [3, 0], "status": "live", "why": "the next sentence needs this reading"}
+        ],
+    },
     "O:p01:QUANT:0": {"force": "all", "domain": "events"},
     "O:p01:CONN:6": {"type": "inference", "from": ["u1"], "to": "u2", "mode": "deductive"},
+    "O:p01:SCOPE:6": {"order": [9, 12], "alts": [{"order": [12, 9], "status": "remote"}]},
     "O:p01:QUANT:12": {"force": "all", "domain": "events"},
     "O:p01:CONN:15": {
         "type": "condition",
         "from": [place_at(16, 20)],
         "to": place_at(21, 26),
     },
+    "O:p01:SCOPE:15": {"order": [15, 16, 18, 24]},
     "O:p01:QUANT:18": {"force": "all", "domain": "events"},
     "O:p01:REF:21": {"type": "bound", "ante": place_at(16, 17)},
     "O:p01:CONN:27": {
@@ -7202,6 +7232,7 @@ WORKED_ANSWERS: Json = {
         "to": "u4",
         "mode": "deductive",
     },
+    "O:p01:SCOPE:27": {"order": [28, 31]},
 }
 WORKED_GIST: Json = {"thesis": "u4", "supports": ["u1", "u3"], "unargued": ["u1", "u3"]}
 WORKED_READING: Json = {
@@ -7664,6 +7695,36 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "lexicon": obvious,
     }
     waived_question = UPTAKE_WAIVED_DRAFT
+    # The readings of the worked example by two readers. The reader `b2` gives the other order
+    # of scope for the first sentence. A person then changed the file of its reading: the
+    # order for the last sentence names a word that is no scope-bearing item.
+    other_order = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        WORKED_READING
+        | {
+            "reader": B1 | {"id": "b2"},
+            "answers": WORKED_ANSWERS | {"O:p01:SCOPE:0": {"order": [3, 0]}},
+        },
+    )["reading"]
+    scope_readings: Json = {
+        "b1": whole["reading"],
+        "b2": other_order
+        | {"answers": other_order["answers"] | {"O:p01:SCOPE:27": {"order": [28, 30]}}},
+    }
+    no_item: Json = {
+        "reader": B1,
+        "answers": {
+            "O:p01:SCOPE:0": {
+                "order": [0, 4],
+                "alts": [
+                    {"order": [9, 0], "status": "live"},
+                    {"order": [3, 0], "status": "remote"},
+                ],
+            },
+            "O:p01:SCOPE:15": {"order": [16, 18]},
+        },
+    }
     modal_readings: Json = {
         "b1": reading_put(MODAL_DRAFT, STARTING, MODAL_READING)["reading"],
         "b2": reading_put(MODAL_DRAFT, STARTING, MODAL_SECOND)["reading"],
@@ -7998,8 +8059,28 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK, MODAL, QUANT.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT.",
             ),
+        ),
+        ("lexicon", "weak-form-of-another-kind"): (
+            with_trigger({"QUANT": {"some": {"weak": True}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.QUANT.some.weak" is for a form of the kind SCOPE '
+                "only.",
+            ),
+        ),
+        ("lexicon", "weak-form-with-the-value-false"): (
+            with_trigger({"SCOPE": {"a": {"weak": False}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.SCOPE.a.weak" must be true: a form that is not '
+                "weak has no such field.",
+            ),
+        ),
+        ("lexicon", "get-scope-bearing-forms"): (
+            with_trigger(BEARING),
+            lexicon_get(with_trigger(BEARING)["lexicon"]),
         ),
         ("lexicon", "trigger-that-is-no-key"): (
             with_trigger({"REF": {"The Former": {}}}),
@@ -9405,6 +9486,42 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 'or "kind".',
             ),
         ),
+        ("reading_put", "order-that-names-no-item"): (
+            reading_request(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
+            reading_put(WORKED_DRAFT, STARTING, no_item, stored=whole["reading"]),
+        ),
+        ("reading_put", "order-of-one-item"): (
+            reading_request(
+                WORKED_DRAFT, STARTING, {"reader": B1, "answers": {"O:p01:SCOPE:0": {"order": [3]}}}
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:SCOPE:0.order" must name two scope-bearing items or '
+                "more by their first words, each one time.",
+            ),
+        ),
+        ("reading_put", "order-with-an-item-two-times"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                {"reader": B1, "answers": {"O:p01:SCOPE:0": {"order": [0, 3, 0]}}},
+            ),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:SCOPE:0.order" must name two scope-bearing items or '
+                "more by their first words, each one time.",
+            ),
+        ),
+        ("report", "orders-of-scope"): (
+            obligations_request(
+                WORKED_DRAFT,
+                STARTING,
+                doc=WORKED_HANDLE,
+                format="markdown",
+                readings=scope_readings,
+            ),
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "markdown", readings=scope_readings),
+        ),
         ("reading_put", "no-lexicon"): (
             reading_request(WORKED_DRAFT, None, WORKED_READING),
             rejected("bad-request", 'The request has no field "lexicon".'),
@@ -9801,11 +9918,11 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             diff(MODAL_DRAFT, STARTING, modal_readings, ("b1", "b2"), kinds=["MODAL"]),
         ),
         ("diff", "kind-of-no-list"): (
-            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["SCOPE"]),
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["DEF"]),
             rejected(
                 "bad-request",
-                'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "MODAL", "UNIT", '
-                '"THESIS", "STANCE", "PROM", "BACK" or "QUANT".',
+                'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
+                '"UNIT", "THESIS", "STANCE", "PROM", "BACK" or "QUANT".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -9850,6 +9967,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 CLAUSES_DRAFT, STARTING, syntax={"s1": {"p01": clause_rows("SCONJ")}}
             ),
             obligations(CLAUSES_DRAFT, STARTING, annotations={"s1": {"p01": clause_rows("SCONJ")}}),
+        ),
+        ("obligations", "negation-as-a-clitic"): (
+            obligations_request(CLITICS_DRAFT, STARTING),
+            obligations(CLITICS_DRAFT, STARTING),
         ),
         ("obligations", "bare-plural-subject"): (
             obligations_request(PLURALS_DRAFT, STARTING, syntax={"s1": {"p01": PLURALS_ROWS}}),
@@ -9908,7 +10029,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             obligations(NO_WORDS_DRAFT, STARTING),
         ),
         ("obligations", "unknown-kind"): (
-            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "SCOPE"]),
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "DEF"]),
             rejected("bad-request", f'The field "kinds[1]" must be {KIND_NAMES}.'),
         ),
         ("obligations", "no-kind"): (

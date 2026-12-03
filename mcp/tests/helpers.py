@@ -48,14 +48,21 @@ PROTOCOL_TOOLS = {
 BLIND: dict[str, Any] = {"role": "blind", "independence": "fresh", "saw": ["text", "words"]}
 """The record of a blind reader, without its name."""
 
+ITEM = re.compile(r'" \((\d+)\)')
+"""The number of the first word of an item, in the question of an order of scope."""
+
 
 def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
     """Return an answer of the form of the kind of an obligation, which names no unit.
 
     The answer is not a reading of the words: a test uses it where the form
-    of an answer matters, and not what the answer says.
+    of an answer matters, and not what the answer says. An order of scope has
+    the items in the order of the text: the question of the obligation names
+    each item with the number of its first word.
     """
     place = {"para": obligation["para"], "span": obligation["span"]}
+    if obligation["kind"] == "SCOPE":
+        return {"order": [int(word) for word in ITEM.findall(obligation["question"])]}
     answers: dict[str, dict[str, Any]] = {
         "REF": {"type": "generic"},
         "CONN": {"type": "none"},
@@ -75,7 +82,8 @@ def complete_reading(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Return the units and the answers of a reading that leaves no obligation open.
 
-    Each obligation has its id, its kind, its paragraph and its span. The
+    Each obligation has its id, its kind, its paragraph, its span and its
+    question. The
     reading has a unit at the words of each obligation of the kind `UNIT`,
     with an id from its paragraph and its first word, and the answer of
     `answer_of` to each other obligation.

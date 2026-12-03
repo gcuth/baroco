@@ -65,6 +65,22 @@
       }
     ],
     "answers": {
+      "O:p01:SCOPE:0": {
+        "order": [
+          0,
+          3
+        ],
+        "alts": [
+          {
+            "order": [
+              3,
+              0
+            ],
+            "status": "live",
+            "why": "the next sentence needs this reading"
+          }
+        ]
+      },
       "O:p01:QUANT:0": {
         "force": "all",
         "domain": "events"
@@ -76,6 +92,21 @@
         ],
         "to": "u2",
         "mode": "deductive"
+      },
+      "O:p01:SCOPE:6": {
+        "order": [
+          9,
+          12
+        ],
+        "alts": [
+          {
+            "order": [
+              12,
+              9
+            ],
+            "status": "remote"
+          }
+        ]
       },
       "O:p01:QUANT:12": {
         "force": "all",
@@ -100,6 +131,14 @@
           ]
         }
       },
+      "O:p01:SCOPE:15": {
+        "order": [
+          15,
+          16,
+          18,
+          24
+        ]
+      },
       "O:p01:QUANT:18": {
         "force": "all",
         "domain": "events"
@@ -122,6 +161,12 @@
         ],
         "to": "u4",
         "mode": "deductive"
+      },
+      "O:p01:SCOPE:27": {
+        "order": [
+          28,
+          31
+        ]
       }
     }
   },
@@ -132,7 +177,7 @@
   "counts": {
     "chains": 0,
     "units": 4,
-    "answers": 7,
+    "answers": 11,
     "gist": false
   },
   "obligations": [
@@ -155,6 +200,12 @@
       "open": 0
     },
     {
+      "kind": "SCOPE",
+      "total": 4,
+      "na": 0,
+      "open": 0
+    },
+    {
       "kind": "QUANT",
       "total": 3,
       "na": 0,
@@ -166,5 +217,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 7 answers.\nThe reading has units or answers for each paragraph.\nObligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3). Open: 0.\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 11 answers.\nThe reading has units or answers for each paragraph.\nObligations: 15 (UNIT 4, REF 1, CONN 3, SCOPE 4, QUANT 3). Open: 0.\nReading: 0 findings."
 }

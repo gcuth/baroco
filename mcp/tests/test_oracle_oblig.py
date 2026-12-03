@@ -237,6 +237,95 @@ def test_the_lines_of_a_result() -> None:
         "QUEST": 0,
         "PROM": 0,
         "BACK": 0,
+        "SCOPE": 0,
         "MODAL": 0,
         "QUANT": 0,
     }
+
+
+BEARING: dict[str, list[oblig.Trigger]] = TRIGGERS | {
+    "MODAL": [("must", {})],
+    "QUANT": [("every", {}), ("few", {}), ("a few", {})],
+    "SCOPE": [
+        ("something", {}),
+        ("anything", {}),
+        ("no one", {}),
+        ("not", {}),
+        ("if", {}),
+        ("never", {"narrow": ["ADV"]}),
+        ("a", {"weak": True}),
+        ("some", {"weak": True}),
+        ("must", {"weak": True}),
+        ("few", {"narrow": ["ADJ"]}),
+    ],
+}
+"""The triggers of the tests, with scope-bearing forms of the three kinds. The forms `never`
+and `few` of the kind `SCOPE` are narrow, and the forms `a`, `some` and `must` are weak."""
+
+
+def scopes(para: oblig.Para) -> list[tuple[list[int], list[list[int]]]]:
+    """Return the words and the items of each obligation of the kind `SCOPE` of a paragraph."""
+    found, _ = oblig.raised(para, BEARING)
+    return [(item["span"], item["items"]) for item in found if item["kind"] == "SCOPE"]
+
+
+def test_a_sentence_with_two_scope_bearing_items_raises_an_order() -> None:
+    """Appendix C: each sentence of the worked example raises an order of scope."""
+    found, _ = oblig.raised(view(WORKED), BEARING)
+    assert scopes(view(WORKED)) == [
+        ([0, 6], [[0, 1], [3, 4]]),
+        ([6, 15], [[9, 10], [12, 13]]),
+        ([15, 27], [[15, 16], [16, 17], [18, 19], [24, 25]]),
+        ([27, 34], [[28, 29], [31, 32]]),
+    ]
+    first = next(item for item in found if item["kind"] == "SCOPE")
+    assert first == {
+        "id": "O:p01:SCOPE:0",
+        "kind": "SCOPE",
+        "para": "p01",
+        "span": [0, 6],
+        "question": 'Which takes scope over which: "Every" (0), "a" (3)?',
+        "answer_type": "order",
+        "source": "sentence",
+        "items": [[0, 1], [3, 4]],
+    }
+    assert [item["id"] for item in found][:3] == ["O:p01:UNIT:0", "O:p01:SCOPE:0", "O:p01:QUANT:0"]
+    assert not any("items" in item for item in found if item["kind"] != "SCOPE")
+
+
+def test_weak_items_alone_raise_no_order() -> None:
+    """A weak form is an item only with an item that is not weak in its sentence."""
+    assert scopes(view("A dog bit a man .")) == []
+    assert scopes(view("Some dog bit a man .")) == []
+    assert scopes(view("Every dog barks .")) == []
+    assert scopes(view("Every dog barks . It is not so .")) == []
+    assert scopes(view("A dog did not bite a man .")) == [([0, 8], [[0, 1], [3, 4], [5, 6]])]
+
+
+def test_the_forms_of_the_three_kinds_match_as_one_list() -> None:
+    """The longest match wins: `a few` is one item, and so is `no one`."""
+    assert scopes(view("A few dogs bit a man .")) == [([0, 7], [[0, 2], [4, 5]])]
+    assert scopes(view("No one must go .")) == [([0, 5], [[0, 2], [2, 3]])]
+    found, _ = oblig.raised(view("No one must go ."), BEARING)
+    assert [item["question"] for item in found if item["kind"] == "SCOPE"] == [
+        'Which takes scope over which: "No one" (0), "must" (2)?'
+    ]
+
+
+def test_an_item_is_weak_only_if_each_of_its_forms_is_weak() -> None:
+    """The word `must` is a weak form of the kind `SCOPE`, and a modal word that is not weak."""
+    assert scopes(view("It must be a dog .")) == [([0, 6], [[1, 2], [3, 4]])]
+
+
+def test_a_narrow_scope_bearing_form_counts_where_its_row_has_its_part_of_speech() -> None:
+    """Each other place of the form is a silent place, unless another form raises there."""
+    words = "It never fits every case ."
+    tags = ("PRON", "ADV", "VERB", "DET", "NOUN", "PUNCT")
+    rows = rows_of(*((tag, None if number == 1 else 1, "dep") for number, tag in enumerate(tags)))
+    assert scopes(view(words)) == []
+    assert oblig.raised(view(words), BEARING)[1] == [("SCOPE", "never")]
+    assert scopes(view(words, rows)) == [([0, 6], [[1, 2], [3, 4]])]
+    assert oblig.raised(view(words, rows), BEARING)[1] == []
+    # The word `few` is a quantifier too: the place is an item, and no silent place.
+    assert scopes(view("Few dogs bit a man .")) == [([0, 6], [[0, 1], [3, 4]])]
+    assert oblig.raised(view("Few dogs bit a man ."), BEARING)[1] == []

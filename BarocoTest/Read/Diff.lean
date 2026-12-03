@@ -145,7 +145,7 @@ def attr (holder : String) (endorse : Endorse) (start stop : Nat) : Answer :=
 #guard differ .back (.given (.pointer none)) (.given (.pointer none)) = none
 #guard differ .stance (.given (.support [])) (.given (.support ["u1"])) = none
 #guard differ .prom (.na .quoted) (.na .quoted) = none
-#guard (Kind.all.filter hasRule) = [.ref, .conn, .attr, .quest, .modal]
+#guard (Kind.all.filter hasRule) = [.ref, .conn, .attr, .quest, .scope, .modal]
 -- An answer of another kind than its obligation has no comparison.
 #guard differ .ref (.given .unrelated) (.given (.reference .generic)) = none
 #guard differ .ref (.given (.reference (.chain "e9"))) (.given (.reference .generic)) = none
@@ -157,6 +157,12 @@ def attr (holder : String) (endorse : Endorse) (start stop : Nat) : Answer :=
   some ["modality"]
 #guard differ .modal (.given (.modality .other)) (.na .otherSense) = some ["answer"]
 #guard differ .modal (.given (.modality .other)) (.given .unrelated) = none
+-- Two answers about an order of scope agree if they give the same order of the same items.
+#guard differ .scope (.given (.order [0, 3])) (.given (.order [0, 3])) = some []
+#guard differ .scope (.given (.order [0, 3])) (.given (.order [3, 0])) = some ["order"]
+#guard differ .scope (.given (.order [0, 3, 5])) (.given (.order [0, 3])) = some ["order"]
+#guard differ .scope (.given (.order [0, 3])) (.na .otherSense) = some ["answer"]
+#guard differ .scope (.given (.order [0, 3])) (.given (.modality .other)) = none
 #guard differ .quant (.given (.quantity .every "events")) (.given (.quantity .most "events")) =
   none
 
@@ -219,7 +225,7 @@ def compared : List (String × Option (List String) × Bool × Bool) :=
 #guard rates (compareAnswers order obligations first second) =
   [{ kind := .ref, both := 1, agreed := 1 }, { kind := .conn, both := 1, agreed := 1 },
    { kind := .attr, both := 1, agreed := 0 }, { kind := .quest, both := 0, agreed := 0 },
-   { kind := .modal, both := 0, agreed := 0 }]
+   { kind := .scope, both := 0, agreed := 0 }, { kind := .modal, both := 0, agreed := 0 }]
 -- A reading agrees with itself in each answer, and its live alternatives stay contested.
 #guard (rates (compareAnswers order obligations first first)).all fun rate =>
   rate.both == rate.agreed
@@ -304,7 +310,7 @@ def withThesis (thesis : Option String) : Reading :=
 example : (compareAnswers order obligations first second).map (·.isContested) =
     [true, false, false, true, false, true] := by decide +kernel
 example : (rates (compareAnswers order obligations first second)).map (·.agreed) =
-    [1, 1, 0, 0, 0] := by decide +kernel
+    [1, 1, 0, 0, 0, 0] := by decide +kernel
 example : (compareUnits firstUnits secondUnits).pairs.map (·.differ) =
     [[], [], ["force", "holder"]] := by decide +kernel
 example : thesisAgrees (withThesis (some "u2")).thesisPlace.join (some (place 9 14)) := by

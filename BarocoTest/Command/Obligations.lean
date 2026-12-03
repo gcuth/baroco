@@ -99,6 +99,35 @@ def texts (values : List String) : Json := Json.arr (values.map Json.str).toArra
    "O:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?",
    "Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."]
 
+/-! ## An order of scope -/
+
+/-- A lexicon with scope-bearing forms: a quantifier, and a weak form of the kind `SCOPE`. -/
+def bearing : Json :=
+  (Json.parse <|
+    "{\"base\": {\"schema\": \"baroco/0.1\", \"cls\": {}, \"trigger\": {" ++
+    "\"QUANT\": {\"every\": {}}, \"SCOPE\": {\"a\": {\"weak\": true}}}}}").toOption.getD .null
+
+/-- The response for the first sentence of the worked example, with the scope-bearing
+forms. -/
+def ordered : Json := ask "Every event has a cause." [("lexicon", bearing)]
+
+-- The record of an obligation of the kind `SCOPE` has the words of each of its items. A
+-- sentence raises the obligation, so the record has no trigger.
+#guard ((items ordered "obligations").filter fun item =>
+    (item.getObjValAs? String "kind").toOption == some "SCOPE").map (·.compress) =
+  ["{\"answer_type\":\"order\",\"id\":\"O:p01:SCOPE:0\",\"items\":[[0,1],[3,4]]," ++
+   "\"kind\":\"SCOPE\",\"para\":\"p01\"," ++
+   "\"question\":\"Which takes scope over which: \\\"Every\\\" (0), \\\"a\\\" (3)?\"," ++
+   "\"source\":\"sentence\",\"span\":[0,6]}"]
+#guard lines ordered =
+  ["Obligations: 3 (UNIT 1, SCOPE 1, QUANT 1).",
+   "O:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?",
+   "O:p01:SCOPE:0 [0, 6) Which takes scope over which: \"Every\" (0), \"a\" (3)?",
+   "O:p01:QUANT:0 [0, 1) How many does \"Every\" say, and of which things?"]
+-- No other record has the field.
+#guard ((items ordered "obligations").filter fun item =>
+    (item.getObjVal? "items").toOption.isSome).length = 1
+
 /-! ## The paragraphs and the kinds of a request -/
 
 /-- A text of two paragraphs. -/
@@ -167,10 +196,10 @@ def known (upos : String) : Json :=
 
 /-! ## Rejected requests -/
 
-#guard rejection (ask two [("kinds", texts ["REF", "SCOPE"])]) =
+#guard rejection (ask two [("kinds", texts ["REF", "DEF"])]) =
   some ("bad-request",
         "The field \"kinds[1]\" must be \"UNIT\", \"REF\", \"CONN\", \"ATTR\", \"STANCE\", " ++
-        "\"QUEST\", \"PROM\", \"BACK\", \"MODAL\" or \"QUANT\".")
+        "\"QUEST\", \"PROM\", \"BACK\", \"SCOPE\", \"MODAL\" or \"QUANT\".")
 #guard rejection (ask two [("kinds", texts [])]) =
   some ("bad-request", "The field \"kinds\" must name one kind at least.")
 #guard rejection (ask two [("kinds", texts ["REF", "UNIT", "REF"])]) =

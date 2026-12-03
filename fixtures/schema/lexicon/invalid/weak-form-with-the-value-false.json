@@ -1,0 +1,11 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "SCOPE": {
+      "a": {
+        "weak": false
+      }
+    }
+  }
+}

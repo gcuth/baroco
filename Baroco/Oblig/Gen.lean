@@ -32,6 +32,15 @@ word: `dogs bark` does not say how many dogs. A subject with a trigger of the
 kind at its word, or at a word of its dependents, has the obligation of the
 trigger only.
 
+A sentence with two scope-bearing items or more raises an obligation of the
+kind `SCOPE`. A scope-bearing item is a place where a form of the kinds
+`SCOPE`, `MODAL` or `QUANT` matches the words. The forms of the three kinds
+match as one list, so `a few` is one item, and `no one` is one item. An item
+is weak if each form that matches its words is weak, as the form `a` is. A
+weak item is an item too, but a sentence whose items are all weak raises
+nothing. The obligation is at the words of the sentence, and it lists its
+items: an answer names an item by its first word.
+
 A narrow trigger raises an obligation only where the row of its first word
 has one of its parts of speech. Each other place of a narrow trigger is a
 silent place: the result lists these places, so that a report can count them
@@ -68,8 +77,9 @@ structure Raised where
 /-- The question of an obligation of a kind, as text for a reader (the specification,
 section 8.2). `quote` is the words of the text that raise the obligation. A sentence raises
 the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
-raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. A trigger
-raises each other obligation. -/
+raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. For the kind
+`SCOPE`, `quote` is the list of the scope-bearing items of the sentence. A trigger raises
+each other obligation. -/
 def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
   | .unit =>
@@ -87,6 +97,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .stance => s!"What in the text supports the claim that \"{quote}\" marks?"
   | .prom => s!"What does \"{quote}\" promise, and where does the text deliver it?"
   | .back => s!"What does \"{quote}\" point at?"
+  | .scope => s!"Which takes scope over which: {quote}?"
   | .modal => s!"Which kind of modality does \"{quote}\" have?"
   | .quant =>
     match origin with
@@ -126,24 +137,55 @@ private def ofSubjects (para : Para) (taken : List Nat) : List Obligation :=
         (Syntax.children parse.rows row.word).any (taken.contains ·.word)
       if isAsked then none else some (raise para .quant .subject ⟨row.word, row.word + 1⟩)
 
-/-- The matches of the triggers of the kind `kind` in some words of a paragraph: each match
-has its trigger and its words. `skip` is the number of words at the start that are inside
-the match before them. -/
-private def occurrences (triggers : List Trigger) (kind : Kind) : Nat → List Word →
-    List (Trigger × Span)
+/-- The matches of the triggers of the kinds `kinds` in some words of a paragraph. Each
+match has its words, the first trigger that matches these words, and the other triggers that
+match them. `skip` is the number of words at the start that are inside the match before
+them. -/
+private def occurrences (triggers : List Trigger) (kinds : List Kind) : Nat → List Word →
+    List (Trigger × List Trigger × Span)
   | _, [] => []
-  | skip + 1, _ :: rest => occurrences triggers kind skip rest
+  | skip + 1, _ :: rest => occurrences triggers kinds skip rest
   | 0, word :: rest =>
-    match triggerAt triggers kind (word :: rest) with
-    | some trigger =>
-      (trigger, ⟨word.index, word.index + trigger.forms.length⟩) ::
-        occurrences triggers kind (trigger.forms.length - 1) rest
-    | none => occurrences triggers kind 0 rest
+    match triggersAt triggers kinds (word :: rest) with
+    | first :: others =>
+      (first, others, ⟨word.index, word.index + first.forms.length⟩) ::
+        occurrences triggers kinds (first.forms.length - 1) rest
+    | [] => occurrences triggers kinds 0 rest
+
+/-- The obligation of the kind `SCOPE` of a sentence with the scope-bearing items `items`.
+The question names each item: its words, and the number of its first word. -/
+private def raiseScope (para : Para) (sentence : Span) (items : List Span) : Obligation :=
+  let named := items.map fun item =>
+    s!"\"{((para.block.quote item).map String.ofList).getD ""}\" ({item.start})"
+  { kind := .scope, para := para.block.id, span := sentence, origin := .sentence, items
+    question := question .scope .sentence (", ".intercalate named) }
+
+/-- The obligations of the kind `SCOPE` of a paragraph, and the silent places of the narrow
+forms of this kind. A match of the scope-bearing forms is an item if one of its forms raises
+an obligation at the row of its first word. The item is weak if each such form is weak. An
+item is in the sentence of its first word. A sentence with two items or more raises an
+obligation, unless each of its items is weak. -/
+private def ofScopes (triggers : List Trigger) (para : Para) : Raised :=
+  let found : List (Span × List Trigger × List Trigger) :=
+    (occurrences triggers Kind.scopeBearing 0 para.words).map fun (first, others, span) =>
+      let forms := first :: others
+      (span, forms, forms.filter fun form => form.raises (para.rowOf span.start))
+  let items : List (Span × Bool) := found.filterMap fun (span, _, raising) =>
+    if raising.isEmpty then none else some (span, raising.all fun form => form.weak)
+  { obligations := para.sentenceWords.filterMap fun sentence =>
+      let own := items.filter fun (span, _) =>
+        sentence.span.start ≤ span.start && span.start < sentence.span.stop
+      if own.length < 2 || own.all (·.2) then none
+      else some (raiseScope para sentence.span (own.map (·.1)))
+    silent := found.filterMap fun (span, forms, raising) =>
+      if !raising.isEmpty then none
+      else (forms.find? fun form => form.kind == .scope).map fun form =>
+        { kind := .scope, para := para.block.id, span, trigger := form.text } }
 
 /-- The obligations and the silent places that the triggers of a kind raise in a
 paragraph. -/
 private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : Raised :=
-  (occurrences triggers kind 0 para.words).foldl (init := {}) fun raised (trigger, span) =>
+  (occurrences triggers [kind] 0 para.words).foldl (init := {}) fun raised (trigger, _, span) =>
     if trigger.raises (para.rowOf span.start) then
       { raised with obligations := raised.obligations ++
           [raise para kind (.trigger trigger.text) span] }
@@ -154,18 +196,22 @@ private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : R
 /-- The obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
   doc.paras.foldl (init := {}) fun raised para =>
-    let byTrigger := (Kind.all.filter (·.hasTriggers)).map fun kind =>
+    let byTrigger := (Kind.all.filter (·.raisesAtTrigger)).map fun kind =>
       ofTriggers doc.lexicon.triggers kind para
+    let scopes := ofScopes doc.lexicon.triggers para
     let triggered := byTrigger.flatMap (·.obligations)
     let quantified := (triggered.filter (·.kind == .quant)).map (·.span.start)
-    let found := ofSentences para ++ triggered ++ ofSubjects para quantified
+    let found := ofSentences para ++ triggered ++ ofSubjects para quantified ++ scopes.obligations
+    let isBefore (start other : Nat) (kind otherKind : Kind) : Bool :=
+      start < other || (start == other && kind.rank < otherKind.rank)
     { obligations := raised.obligations ++ sortBy
         (fun first second =>
-          first.span.start < second.span.start ||
-          (first.span.start == second.span.start && first.kind.rank < second.kind.rank))
+          isBefore first.span.start second.span.start first.kind second.kind)
         found
-      silent := raised.silent ++ sortBy (fun first second => first.span.start < second.span.start)
-        (byTrigger.flatMap (·.silent)) }
+      silent := raised.silent ++ sortBy
+        (fun first second =>
+          isBefore first.span.start second.span.start first.kind second.kind)
+        (byTrigger.flatMap (·.silent) ++ scopes.silent) }
 
 /-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where

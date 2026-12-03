@@ -14,6 +14,28 @@
       "source": "sentence"
     },
     {
+      "id": "O:p01:SCOPE:0",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "Which takes scope over which: \"Every\" (0), \"a\" (3)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
       "id": "O:p01:QUANT:0",
       "kind": "QUANT",
       "para": "p01",
@@ -52,6 +74,28 @@
       "trigger": "so"
     },
     {
+      "id": "O:p01:SCOPE:6",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        6,
+        15
+      ],
+      "question": "Which takes scope over which: \"something\" (9), \"every\" (12)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          9,
+          10
+        ],
+        [
+          12,
+          13
+        ]
+      ]
+    },
+    {
       "id": "O:p01:QUANT:12",
       "kind": "QUANT",
       "para": "p01",
@@ -88,6 +132,36 @@
       "answer_type": "relation",
       "source": "trigger",
       "trigger": "if"
+    },
+    {
+      "id": "O:p01:SCOPE:15",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        15,
+        27
+      ],
+      "question": "Which takes scope over which: \"If\" (15), \"something\" (16), \"every\" (18), \"anything\" (24)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          15,
+          16
+        ],
+        [
+          16,
+          17
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          24,
+          25
+        ]
+      ]
     },
     {
       "id": "O:p01:QUANT:18",
@@ -139,6 +213,28 @@
       "answer_type": "relation",
       "source": "trigger",
       "trigger": "therefore"
+    },
+    {
+      "id": "O:p01:SCOPE:27",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        27,
+        34
+      ],
+      "question": "Which takes scope over which: \"something\" (28), \"anything\" (31)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          28,
+          29
+        ],
+        [
+          31,
+          32
+        ]
+      ]
     }
   ],
   "silent": [
@@ -154,5 +250,5 @@
     }
   ],
   "in_force": [],
-  "text": "Obligations: 11 (UNIT 4, REF 1, CONN 3, QUANT 3).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:0 [0, 1) How many does \"Every\" say, and of which things?\nO:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:QUANT:12 [12, 13) How many does \"every\" say, and of which things?\nO:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:QUANT:18 [18, 19) How many does \"every\" say, and of which things?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nPlaces where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
+  "text": "Obligations: 15 (UNIT 4, REF 1, CONN 3, SCOPE 4, QUANT 3).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:SCOPE:0 [0, 6) Which takes scope over which: \"Every\" (0), \"a\" (3)?\nO:p01:QUANT:0 [0, 1) How many does \"Every\" say, and of which things?\nO:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?\nO:p01:CONN:6 [6, 7) Which relation does \"So\" signal, and between which units?\nO:p01:SCOPE:6 [6, 15) Which takes scope over which: \"something\" (9), \"every\" (12)?\nO:p01:QUANT:12 [12, 13) How many does \"every\" say, and of which things?\nO:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?\nO:p01:CONN:15 [15, 16) Which relation does \"If\" signal, and between which units?\nO:p01:SCOPE:15 [15, 27) Which takes scope over which: \"If\" (15), \"something\" (16), \"every\" (18), \"anything\" (24)?\nO:p01:QUANT:18 [18, 19) How many does \"every\" say, and of which things?\nO:p01:REF:21 [21, 22) What does \"it\" refer to?\nO:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?\nO:p01:CONN:27 [27, 28) Which relation does \"Therefore\" signal, and between which units?\nO:p01:SCOPE:27 [27, 34) Which takes scope over which: \"something\" (28), \"anything\" (31)?\nPlaces where a narrow form raised no obligation: 3 (REF that 1, CONN before 2)."
 }

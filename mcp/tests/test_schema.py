@@ -294,6 +294,12 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("report", expected("report", "json"), "json-without-report", lambda r: r.pop("report")),
     (
         "report",
+        expected("report", "obligations-json"),
+        "numbers-without-a-kind",
+        lambda r: r["report"]["obligations"]["counts"].pop("SCOPE"),
+    ),
+    (
+        "report",
         expected("report", "markdown"),
         "markdown-with-report",
         lambda r: r.update(report=expected("report", "json")["report"]),
@@ -404,6 +410,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "reading_put",
+        expected("reading_put", "whole-reading"),
+        "record-with-an-order-of-one-item",
+        lambda r: r["reading"]["answers"]["O:p01:SCOPE:0"].update(order=[0]),
+    ),
+    (
+        "reading_put",
+        expected("reading_put", "whole-reading"),
+        "record-with-an-order-and-a-modality",
+        lambda r: r["reading"]["answers"]["O:p01:SCOPE:15"].update(modality="deontic"),
+    ),
+    (
+        "reading_put",
         expected("reading_put", "answer-to-no-obligation"),
         "accepted-finding-with-no-id",
         lambda r: r["findings"][0].pop("id"),
@@ -468,6 +486,34 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "quantity-with-the-answer-of-a-modal-word",
         lambda r: next(item for item in r["obligations"] if item["kind"] == "QUANT").update(
             answer_type="modality"
+        ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "order-with-no-items",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").pop("items"),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "order-with-one-item",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").update(
+            items=[[0, 1]]
+        ),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "unit-with-items",
+        lambda r: r["obligations"][0].update(items=[[0, 1], [3, 4]]),
+    ),
+    (
+        "obligations",
+        expected("obligations", "worked-example"),
+        "order-of-a-trigger",
+        lambda r: next(item for item in r["obligations"] if item["kind"] == "SCOPE").update(
+            source="trigger", trigger="every"
         ),
     ),
     (

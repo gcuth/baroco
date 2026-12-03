@@ -37,7 +37,8 @@ def readingFindings (doc : Doc) (found : Asked) (reading : Reading) : List Findi
   match validate doc.blocks reading with
   | [] =>
     overlapFindings reading ++ gapFindings doc reading ++ openFindings doc reading found ++
-      anteFindings doc reading found.obligations ++ unknownFindings doc reading found.obligations
+      anteFindings doc reading found.obligations ++ orderFindings reading found.obligations ++
+      unknownFindings doc reading found.obligations
   | faults => faults
 
 /-- What tier T2 knows of a version. -/

@@ -392,6 +392,7 @@
                     "QUEST",
                     "PROM",
                     "BACK",
+                    "SCOPE",
                     "MODAL",
                     "QUANT"
                   ],
@@ -419,6 +420,9 @@
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "BACK": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "SCOPE": {
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "MODAL": {

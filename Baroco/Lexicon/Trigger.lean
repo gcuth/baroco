@@ -10,6 +10,11 @@ obligation of one kind. The triggers are data of the lexicon, so a new
 connective is a change of data (the specification, section 8.1 and appendix
 B).
 
+The forms of the kind `SCOPE` raise no obligation of their own. They are
+scope-bearing forms, as the modal words and the quantifiers are too: a
+sentence with two of them or more raises one obligation. Such a form can be
+`weak`, as the form `a` is: a sentence with weak forms only raises nothing.
+
 A form of a trigger is the key of a form. The form `*` is any one word with
 a letter or a digit, as in `on * 's account`.
 
@@ -35,6 +40,9 @@ structure Trigger where
   /-- The parts of speech of a narrow trigger. A trigger with no part of speech here is not
   narrow. -/
   narrow : List Syntax.Upos := []
+  /-- For a form of the kind `SCOPE`: is the form weak? A weak form, such as `a`, counts
+  only in a sentence that has a scope-bearing form that is not weak. -/
+  weak : Bool := false
   deriving DecidableEq, Repr
 
 namespace Trigger
@@ -63,14 +71,18 @@ def raises (trigger : Trigger) (row : Option Syntax.Row) : Bool :=
 
 end Trigger
 
+/-- The triggers of the kinds `kinds` at the start of the words: the triggers with the most
+forms among those that match, in the order of the list. -/
+def triggersAt (triggers : List Trigger) (kinds : List Oblig.Kind) (words : List Word) :
+    List Trigger :=
+  let found := triggers.filter fun trigger =>
+    kinds.contains trigger.kind && Trigger.startsAt trigger.forms words
+  found.filter fun trigger => found.all (·.forms.length ≤ trigger.forms.length)
+
 /-- The trigger of the kind `kind` at the start of the words: the trigger with the most
 forms among those that match. Of two such triggers, the first one in the list wins. -/
 def triggerAt (triggers : List Trigger) (kind : Oblig.Kind) (words : List Word) :
     Option Trigger :=
-  (triggers.filter fun trigger => trigger.kind == kind && Trigger.startsAt trigger.forms words).foldl
-    (init := none) fun best trigger =>
-      match best with
-      | some found => if trigger.forms.length > found.forms.length then some trigger else best
-      | none => some trigger
+  (triggersAt triggers [kind] words).head?
 
 end Baroco

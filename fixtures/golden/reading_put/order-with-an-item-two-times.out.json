@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"answers.O:p01:SCOPE:0.order\" must name two scope-bearing items or more by their first words, each one time."
+  }
+}

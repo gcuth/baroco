@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"kinds[1]\" must be \"UNIT\", \"REF\", \"CONN\", \"ATTR\", \"STANCE\", \"QUEST\", \"PROM\", \"BACK\", \"MODAL\" or \"QUANT\"."
+    "message": "The field \"kinds[1]\" must be \"UNIT\", \"REF\", \"CONN\", \"ATTR\", \"STANCE\", \"QUEST\", \"PROM\", \"BACK\", \"SCOPE\", \"MODAL\" or \"QUANT\"."
   }
 }

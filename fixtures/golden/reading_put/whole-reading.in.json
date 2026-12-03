@@ -94,6 +94,22 @@
     }
   ],
   "answers": {
+    "O:p01:SCOPE:0": {
+      "order": [
+        0,
+        3
+      ],
+      "alts": [
+        {
+          "order": [
+            3,
+            0
+          ],
+          "status": "live",
+          "why": "the next sentence needs this reading"
+        }
+      ]
+    },
     "O:p01:QUANT:0": {
       "force": "all",
       "domain": "events"
@@ -105,6 +121,21 @@
       ],
       "to": "u2",
       "mode": "deductive"
+    },
+    "O:p01:SCOPE:6": {
+      "order": [
+        9,
+        12
+      ],
+      "alts": [
+        {
+          "order": [
+            12,
+            9
+          ],
+          "status": "remote"
+        }
+      ]
     },
     "O:p01:QUANT:12": {
       "force": "all",
@@ -129,6 +160,14 @@
         ]
       }
     },
+    "O:p01:SCOPE:15": {
+      "order": [
+        15,
+        16,
+        18,
+        24
+      ]
+    },
     "O:p01:QUANT:18": {
       "force": "all",
       "domain": "events"
@@ -151,6 +190,12 @@
       ],
       "to": "u4",
       "mode": "deductive"
+    },
+    "O:p01:SCOPE:27": {
+      "order": [
+        28,
+        31
+      ]
     }
   },
   "gist": {
@@ -515,6 +560,30 @@
           "earlier": {},
           "recall": {},
           "to repeat": {}
+        },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
         },
         "MODAL": {
           "can": {},

@@ -414,6 +414,48 @@
             }
           }
         },
+        "SCOPE": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})( (([^\\sA-Z/]|[^\\sA-Z/\\u2019\\u2010\\u2011]{2,})|\\*))*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "narrow": {
+                "description": "The parts of speech of a narrow trigger. Such a trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "ADJ",
+                    "ADP",
+                    "ADV",
+                    "AUX",
+                    "CCONJ",
+                    "DET",
+                    "INTJ",
+                    "NOUN",
+                    "NUM",
+                    "PART",
+                    "PRON",
+                    "PROPN",
+                    "PUNCT",
+                    "SCONJ",
+                    "SYM",
+                    "VERB",
+                    "X"
+                  ]
+                }
+              },
+              "weak": {
+                "description": "A weak form, such as `a`. A match of a weak form is a scope-bearing item, but a sentence whose items are all weak raises no obligation. A form that is not weak does not have the field.",
+                "const": true
+              }
+            }
+          }
+        },
         "MODAL": {
           "type": "object",
           "propertyNames": {

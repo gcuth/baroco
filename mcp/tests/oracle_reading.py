@@ -8,8 +8,8 @@ about tokens, sentences or triggers.
 
 The rules: the merge of the sections of a call into a stored reading by id;
 the checks of the form of a reading (`READ-WF-*`); units that overlap
-(`READ-COVER`); the discharge of the obligations (`OBL-ANTE`, `OBL-UNKNOWN`,
-and the state of each obligation); and the part of a stored reading that is
+(`READ-COVER`); the discharge of the obligations (`OBL-ANTE`, `OBL-ORDER`,
+`OBL-UNKNOWN`, and the state of each obligation); and the part of a stored reading that is
 current for a text; and the findings of a stored reading for a report (tier T2),
 which ask for the paragraphs that the reading reads only.
 """
@@ -491,6 +491,41 @@ def ante_faults(text: Text, obligations: Sequence[Json], reading: Json) -> list[
     return found
 
 
+def order_faults(obligations: Sequence[Json], reading: Json) -> list[Fault]:
+    """Return the faults of `OBL-ORDER`: an order that names a word that is no item.
+
+    The order of an answer to an obligation of the kind `SCOPE`, and of each
+    alternative of it, names items of the obligation by their first words.
+    """
+    found: list[Fault] = []
+    for item in obligations:
+        answer = reading["answers"].get(item["id"])
+        if answer is None or item["kind"] != "SCOPE":
+            continue
+        firsts = [span[0] for span in item["items"]]
+        listed = ", ".join(str(word) for word in firsts)
+        for order in unique([body["order"] for body in bodies(answer)]):
+            if all(word in firsts for word in order):
+                continue
+            found.append(
+                Fault(
+                    "OBL-ORDER",
+                    "error",
+                    (item["para"], item["span"][0], item["span"][1]),
+                    f"The order {', '.join(str(word) for word in order)} of this answer names "
+                    "a word that is no scope-bearing item of the sentence. The first words of "
+                    f"the items are: {listed}.",
+                    {
+                        "obligation": item["id"],
+                        "order": [str(word) for word in order],
+                        "items": [str(word) for word in firsts],
+                    },
+                    "Give an order of the first words of two items or more.",
+                )
+            )
+    return found
+
+
 def unknown_faults(text: Text, obligations: Sequence[Json], reading: Json) -> list[Fault]:
     """Return the faults of `OBL-UNKNOWN`: an answer to no obligation of the document."""
     known = {item["id"] for item in obligations if item["kind"] != "UNIT"}
@@ -666,8 +701,8 @@ def reading_faults(
 
     A reading that is not well-formed has the faults of its form only. A
     well-formed reading has those of the units that overlap, of the gaps, of
-    the open obligations, of the antecedents and of the answers to no
-    obligation.
+    the open obligations, of the antecedents, of the orders and of the answers
+    to no obligation.
     """
     form = form_faults(text, reading)
     if form:
@@ -677,6 +712,7 @@ def reading_faults(
         + gap_faults(views, reading)
         + open_faults(obligations, by_syntax, reading)
         + ante_faults(text, obligations, reading)
+        + order_faults(obligations, reading)
         + unknown_faults(text, obligations, reading)
     )
 

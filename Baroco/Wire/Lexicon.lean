@@ -16,7 +16,9 @@ read their content.
 
 A document can hold triggers in the field `trigger`: for a kind of
 obligation, for a trigger, its properties. The document `triggers` holds the
-starting triggers of the specification, appendix B.
+starting triggers of the specification, appendix B. The properties are the
+relations of a connective (`types`), the parts of speech of a narrow trigger
+(`narrow`), and the mark of a weak form of the kind `SCOPE` (`weak`).
 
 A document can also hold the settings of the owner for style rules, in the
 field `rules`: the severity, the budget, and the switch `off`.
@@ -138,10 +140,11 @@ private def triggerForms (text : String) : Option (List String) :=
 
 /-- The trigger of the kind `kind` with the key `text` and the properties at a cursor: for a
 connective, the relations that it can signal in the field `types`; for a narrow trigger, its
-parts of speech in the field `narrow`. -/
+parts of speech in the field `narrow`; for a weak form of the kind `SCOPE`, the field `weak`
+with the value `true`. -/
 private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
     (cursor : Cursor) : Decoded Trigger := do
-  let fields ← cursor.object ["types", "narrow"]
+  let fields ← cursor.object ["types", "narrow", "weak"]
   let types ← match fields.optional "types" with
     | none => pure []
     | some typesCursor => do
@@ -162,7 +165,16 @@ private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
         let some upos := Syntax.Upos.parse (← item.string)
           | item.mustBe "a part of speech of Universal Dependencies, such as \"PRON\""
         pure upos
-  pure { kind, forms, types, narrow }
+  let weak ← match fields.optional "weak" with
+    | none => pure false
+    | some weakCursor => do
+      unless kind == .scope do
+        throw <| badRequest <|
+          s!"The field \"{weakCursor.path}\" is for a form of the kind SCOPE only."
+      unless (← weakCursor.bool) do
+        weakCursor.mustBe "true: a form that is not weak has no such field"
+      pure true
+  pure { kind, forms, types, narrow, weak }
 
 /-- The triggers in the object at a cursor: for each kind, for each trigger, its
 properties. -/
@@ -198,7 +210,8 @@ def triggersJson (all : List Trigger) : Lean.Json :=
           (if item.types.isEmpty then [] else
             [("types", Lean.Json.arr (item.types.map fun link => (link.name : Lean.Json)).toArray)]) ++
           (if item.narrow.isEmpty then [] else
-            [("narrow", Lean.Json.arr (item.narrow.map fun upos => (upos.name : Lean.Json)).toArray)])))
+            [("narrow", Lean.Json.arr (item.narrow.map fun upos => (upos.name : Lean.Json)).toArray)]) ++
+          (if item.weak then [("weak", (true : Lean.Json))] else [])))
 
 /-- The JSON form of a member of a class. -/
 def memberJson : Member → Lean.Json

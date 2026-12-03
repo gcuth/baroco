@@ -343,6 +343,10 @@ def withAdded (added : String) : String :=
 def withTriggers (trigger : String) : String :=
   "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"trigger\": " ++ trigger ++ "}"
 
+/-- The texts of the weak forms of the lexicon of a request. -/
+def weakOf (text : String) : Except String (List String) :=
+  (decode text).map fun lexicon => (lexicon.triggers.filter (·.weak)).map (·.text)
+
 /-- The kind, the text, the relations and the parts of speech of each trigger of the lexicon
 of a request. -/
 def triggersOf (text : String) :
@@ -369,8 +373,8 @@ def triggersOf (text : String) :
 -- The kind is a kind that has trigger forms.
 #guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
-          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, MODAL, QUANT.")
-#guard (triggersOf (request (withTriggers "{\"SCOPE\": {}}") "null" "null")).isOk = false
+          "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT.")
+#guard (triggersOf (request (withTriggers "{\"DEF\": {}}") "null" "null")).isOk = false
 -- A form of a trigger is a key, and the form `*` is not the first form.
 #guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger.REF\" has the trigger \"It\". A trigger is " ++
@@ -399,7 +403,19 @@ def triggersOf (text : String) :
           "Universal Dependencies, such as \"PRON\".")
 #guard (triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"narrow\": []}}}") "null"
     "null")).isOk = false
-#guard (triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"weak\": true}}}") "null"
+-- A scope-bearing form can be weak. Only a form of the kind `SCOPE` has this property, and
+-- a form that is not weak does not have the field.
+#guard weakOf (request (withTriggers
+    "{\"SCOPE\": {\"a\": {\"weak\": true}, \"not\": {}, \"no one\": {}}}") "null" "null") =
+  .ok ["a"]
+#guard triggersOf (request (withTriggers "{\"REF\": {\"that\": {\"weak\": true}}}") "null"
+    "null") =
+  .error "The field \"lexicon.base.trigger.REF.that.weak\" is for a form of the kind SCOPE only."
+#guard triggersOf (request (withTriggers "{\"SCOPE\": {\"a\": {\"weak\": false}}}") "null"
+    "null") =
+  .error ("The field \"lexicon.base.trigger.SCOPE.a.weak\" must be true: a form that is not " ++
+          "weak has no such field.")
+#guard (triggersOf (request (withTriggers "{\"SCOPE\": {\"a\": {\"weak\": 1}}}") "null"
     "null")).isOk = false
 -- A request can have the document `triggers`, after the base document.
 #guard (decode ("{\"lexicon\": {\"base\": " ++ withTriggers "{\"REF\": {\"it\": {}}}" ++

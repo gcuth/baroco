@@ -498,7 +498,7 @@
       "description": "A word of a list of the lexicon audit: a word that needs a decision."
     },
     "obligationKind": {
-      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3, and the kinds `MODAL` and `QUANT` of milestone M4.",
+      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL` and `QUANT` of milestone M4.",
       "enum": [
         "UNIT",
         "REF",
@@ -508,6 +508,7 @@
         "QUEST",
         "PROM",
         "BACK",
+        "SCOPE",
         "MODAL",
         "QUANT"
       ]
@@ -697,6 +698,7 @@
               "CONN",
               "ATTR",
               "QUEST",
+              "SCOPE",
               "MODAL",
               "UNIT",
               "THESIS"

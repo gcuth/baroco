@@ -106,7 +106,8 @@ def left (document : Doc) (subject : Reading) : List String :=
 /-! ## A reason for no answer, and an answer of another form -/
 
 -- A reason of the closed list of the kind discharges the obligation.
-#guard stateOf (answering ⟨⟨1⟩, .ref, 21⟩ (some (.na .otherSense))) ⟨.ref, ⟨1⟩, ⟨21, 22⟩, "", .sentence⟩ =
+#guard stateOf (answering ⟨⟨1⟩, .ref, 21⟩ (some (.na .otherSense)))
+    { kind := .ref, para := ⟨1⟩, span := ⟨21, 22⟩, question := "", origin := .sentence } =
   .na .otherSense
 #guard found doc (answering ⟨⟨1⟩, .ref, 21⟩ (some (.na .otherSense))) = []
 -- A connective has no other sense: its relation is then `none`.
@@ -174,6 +175,68 @@ def tagged (tags : List Upos) : Doc :=
       (finding.place.map (·.span.start), finding.readers)) =
   [(some 2, ["b1", "s1"]), (some 3, ["b1"])]
 
+/-! ## The order of an answer of the kind `SCOPE` -/
+
+/-- The document of the tests with scope-bearing forms in its lexicon. Each sentence of the
+first paragraph then raises an order of scope. -/
+def bearing : Doc :=
+  Doc.of (segment text.toList)
+    { lexicon with
+      triggers := lexicon.triggers ++
+        [{ kind := .quant, forms := ["every"] }, { kind := .scope, forms := ["something"] },
+         { kind := .scope, forms := ["anything"] }, { kind := .scope, forms := ["if"] },
+         { kind := .scope, forms := ["a"], weak := true }] }
+
+/-- The findings of the orders of a reading with the answers `answers`: the check, the
+severity, the place and the message of each. -/
+def orders (answers : List (Key × Answer)) :
+    List (String × String × Option (Nat × Nat × Nat) × String) :=
+  (orderFindings { reading with answers } (gen bearing).obligations).map fun finding =>
+    (finding.check, toString finding.severity,
+     finding.place.map (fun at_ => (at_.para.number, at_.span.start, at_.span.stop)),
+     finding.message)
+
+-- An order names items of its obligation by their first words: each item, or some of them.
+#guard orders [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 3])),
+               (⟨⟨1⟩, .scope, 15⟩, .given (.order [15, 16, 18, 24])),
+               (⟨⟨1⟩, .scope, 27⟩, .given (.order [31, 28]))] = []
+#guard orders [(⟨⟨1⟩, .scope, 15⟩, .given (.order [16, 18]))] = []
+-- A word that is the first word of no item of the obligation is a fault of the answer.
+#guard (orders [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 4]))]).map
+    (fun (check, severity, at_, _) => (check, severity, at_)) =
+  [("OBL-ORDER", "error", some (1, 0, 6))]
+#guard (orders [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 4]))]).map (·.2.2.2) =
+  ["The order 0, 4 of this answer names a word that is no scope-bearing item of the " ++
+   "sentence. The first words of the items are: 0, 3."]
+-- The item of another sentence is no item of the obligation.
+#guard (orders [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 9]))]).map (·.1) = ["OBL-ORDER"]
+-- The order of an alternative has the same rule. Two bodies with one order have one finding.
+#guard (orders [(⟨⟨1⟩, .scope, 0⟩,
+    .given (.order [0, 3]) [{ body := .order [3, 1], status := .live }])]).map (·.2.2.2) =
+  ["The order 3, 1 of this answer names a word that is no scope-bearing item of the " ++
+   "sentence. The first words of the items are: 0, 3."]
+#guard (orders [(⟨⟨1⟩, .scope, 0⟩,
+    .given (.order [0, 4]) [{ body := .order [0, 4], status := .remote }])]).length = 1
+-- A reason for no answer has no order, and an answer to no obligation is no fault here.
+#guard orders [(⟨⟨1⟩, .scope, 0⟩, .na .otherSense), (⟨⟨1⟩, .scope, 1⟩, .given (.order [7, 8]))] = []
+-- The finding names the obligation, the order and the items, and it rests on the reading.
+#guard (orderFindings { reading with answers := [(⟨⟨1⟩, .scope, 0⟩, .given (.order [4, 0]))] }
+    (gen bearing).obligations).map (fun finding => (finding.evidence, finding.readers)) =
+  [([("obligation", .text "O:p01:SCOPE:0"), ("order", .texts ["4", "0"]),
+     ("items", .texts ["0", "3"])], ["b1"])]
+-- An order is an answer of the form of the kind, and the fault is a finding of the discharge.
+#guard ((gen bearing).obligations.filter (·.kind == .scope)).map
+    (stateOf { reading with answers := [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 4])),
+                                        (⟨⟨1⟩, .scope, 6⟩, .na .quoted),
+                                        (⟨⟨1⟩, .scope, 15⟩, .given (.modality .deontic))] }) =
+  [.answered, .na .quoted, .unanswered, .unanswered]
+#guard ((dischargeFindings bearing
+    { reading with answers := [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 4]))] }).map
+    (·.check)).contains "OBL-ORDER"
+#guard !((dischargeFindings bearing
+    { reading with answers := [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 3]))] }).map
+    (·.check)).contains "OBL-ORDER"
+
 /-! ## The numbers of a reading -/
 
 -- For each kind with an obligation: the number of obligations, of reasons for no answer, and
@@ -214,6 +277,9 @@ def openUnits (document : Doc) (units : List TextUnit) : List String :=
 /-! ## The kernel evaluates the discharge -/
 
 example : left doc (answering ⟨⟨1⟩, .ref, 21⟩ none) = ["O:p01:REF:21"] := by
+  decide +kernel
+
+example : (orders [(⟨⟨1⟩, .scope, 0⟩, .given (.order [0, 4]))]).map (·.1) = ["OBL-ORDER"] := by
   decide +kernel
 
 end BarocoTest.Oblig.Discharge

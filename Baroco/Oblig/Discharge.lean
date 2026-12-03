@@ -20,6 +20,8 @@ The findings:
   id can be wrong, or a later syntax annotation removed the obligation.
 * `OBL-ANTE`, an error: the antecedent of a reference does not start before
   the word, and the answer does not say that the reference is cataphoric.
+* `OBL-ORDER`, an error: the order of an answer of the kind `SCOPE` names a
+  word that is not the first word of a scope-bearing item of the obligation.
 
 An open obligation that only the syntax annotation of its paragraph raises
 rests on that annotation too.
@@ -143,13 +145,38 @@ def anteFindings (doc : Doc) (reading : Reading) (obligations : List Obligation)
              ("start", .count ante.span.start), ("stop", .count ante.span.stop)]
             "Correct the antecedent, or give the flag cataphoric."
 
+/-- The words of the order that a body gives. -/
+private def orderOf : Body → Option (List Nat)
+  | .order words => some words
+  | _ => none
+
+/-- The findings of `OBL-ORDER`: an answer to an obligation of the kind `SCOPE`, or an
+alternative of it, whose order names a word that is not the first word of a scope-bearing
+item of the obligation. `obligations` are the obligations of the document. -/
+def orderFindings (reading : Reading) (obligations : List Obligation) : List Finding :=
+  (obligations.filter (·.kind == .scope)).flatMap fun obligation =>
+    let items := obligation.items.map (·.start)
+    let listed (words : List Nat) : String := ", ".intercalate (words.map toString)
+    match reading.answers.lookup obligation.key with
+    | none => []
+    | some answer =>
+      ((answer.bodies.filterMap orderOf).eraseDups.filter fun order =>
+        !order.all items.contains).map fun order =>
+          fault "OBL-ORDER" .error [reading.reader.id] (some ⟨obligation.para, obligation.span⟩)
+            (s!"The order {listed order} of this answer names a word that is no " ++
+             "scope-bearing item of the sentence. The first words of the items are: " ++
+             s!"{listed items}.")
+            [("obligation", .text obligation.id), ("order", .texts (order.map toString)),
+             ("items", .texts (items.map toString))]
+            "Give an order of the first words of two items or more."
+
 /-- The findings of the discharge of the obligations of a document by a reading: the
-obligations with no answer, the antecedents that are not before their words, and the answers
-to no obligation. -/
+obligations with no answer, the antecedents that are not before their words, the orders that
+name no item, and the answers to no obligation. -/
 def dischargeFindings (doc : Doc) (reading : Reading) : List Finding :=
   let found := asked doc
   openFindings doc reading found ++ anteFindings doc reading found.obligations ++
-    unknownFindings doc reading found.obligations
+    orderFindings reading found.obligations ++ unknownFindings doc reading found.obligations
 
 /-- The numbers of a reading for one kind of obligation. -/
 structure Tally where

@@ -177,8 +177,10 @@ private def targetText (blocks : List Block) : Target → String
   | .unit id => s!"the unit {id}"
   | .words place => placeText blocks place
 
-/-- The body of an answer as text. `reading` is the reading of the answer. -/
-def Body.summary (blocks : List Block) (reading : Reading) : Body → String
+/-- The body of an answer to an obligation as text. `reading` is the reading of the answer.
+An order names each item with its words and with the number of its first word. -/
+def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :
+    Body → String
   | .reference (.chain id) cataphoric =>
     s!"the chain {id}" ++
     (((reading.chains.find? (·.id == id)).map fun chain => s!" \"{chain.label}\"").getD "") ++
@@ -209,18 +211,26 @@ def Body.summary (blocks : List Block) (reading : Reading) : Body → String
      | .missing => "not delivered")
   | .pointer target =>
     "a pointer at " ++ ((target.map (targetText blocks)).getD "nothing")
+  | .order words =>
+    let named := words.map fun word =>
+      let quote := (obligation.items.find? (·.start == word)).bind fun item =>
+        shortQuote blocks ⟨obligation.para, item⟩
+      ((quote.map fun text => s!"\"{text}\" ").getD "") ++ s!"({word})"
+    s!"the order {", ".intercalate named}"
   | .modality which => s!"the modality {which.name}"
   | .quantity force domain => s!"the force {force.name}, of the domain \"{domain}\""
 
-/-- An answer as text. -/
-def Answer.summary (blocks : List Block) (reading : Reading) : Answer → String
+/-- An answer to an obligation as text. -/
+def Answer.summary (blocks : List Block) (reading : Reading) (obligation : Obligation) :
+    Answer → String
   | .na reason => s!"no answer ({reason.name})"
-  | .given body _ => body.summary blocks reading
+  | .given body _ => body.summary blocks reading obligation
 
-/-- The live alternatives of an answer, as text. -/
-def Answer.liveAlts (blocks : List Block) (reading : Reading) (answer : Answer) : List String :=
+/-- The live alternatives of an answer to an obligation, as text. -/
+def Answer.liveAlts (blocks : List Block) (reading : Reading) (obligation : Obligation)
+    (answer : Answer) : List String :=
   (answer.alternatives.filter (·.status == .live)).map fun alt =>
-    alt.body.summary blocks reading
+    alt.body.summary blocks reading obligation
 
 /-- A unit as text: `the unit u1 at p01 [0, 5) "...", with the force assert and the holder
 author`. A unit that reports a view has the endorsement of the author too. -/
@@ -245,8 +255,8 @@ def liveFindings (blocks : List Block) (obligations : List Obligation) (reading 
     List Finding :=
   obligations.filterMap fun obligation =>
     (reading.answers.lookup obligation.key).bind fun answer =>
-      let alts := answer.liveAlts blocks reading
-      let primary := answer.summary blocks reading
+      let alts := answer.liveAlts blocks reading obligation
+      let primary := answer.summary blocks reading obligation
       let topic := s!"the answer to {obligation.id}"
       if alts.isEmpty then none
       else some {
@@ -274,8 +284,8 @@ def compareReadings (blocks : List Block) (obligations : List Obligation)
         kind := compared.obligation.kind.name
         place := some ⟨compared.obligation.para, compared.obligation.span⟩
         topic := s!"the answer to {compared.obligation.id}"
-        first := one.summary blocks first
-        second := other.summary blocks second
+        first := one.summary blocks first compared.obligation
+        second := other.summary blocks second compared.obligation
         differ } : Item)
     | _, _, _ => none
   let units := compareUnits first second
@@ -350,7 +360,7 @@ def compareSheet (blocks : List Block) (obligations : List Obligation) (sheet : 
            place := some ⟨obligation.para, obligation.span⟩
            topic := s!"the answer to {obligation.id}"
            first := placeText blocks place
-           second := answer.summary blocks reading
+           second := answer.summary blocks reading obligation
            differ := parts } : Item)
     | _, _ => none
   let placed := sheet.claims.zipIdx.filterMap fun (claim, index) =>

@@ -18,10 +18,12 @@ answers agree (the specification, section 9.4):
   the words that the two extents share are 0.8 of the longer extent at least.
 * `QUEST`: the two answers give the same type: an open question, or a
   rhetorical one.
+* `SCOPE`: the two answers give the same order of the same items.
+* `MODAL`: the two answers give the same kind of modality.
 
 A reason for no answer agrees with the same reason, and it does not agree with
-an answer. The specification gives no rule for the kinds `STANCE`, `PROM` and
-`BACK`: their answers are not compared.
+an answer. The specification gives no rule for the kinds `STANCE`, `PROM`,
+`BACK` and `QUANT`: their answers are not compared.
 
 An obligation is contested if the two answers do not agree, or if one of them
 has a live alternative: a reader who names a second reading that a careful
@@ -162,6 +164,10 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
       some (part (holder == holder') "holder" ++ part (endorse == endorse') "endorse" ++
         part (extent.sharesPart extentShare.1 extentShare.2 extent') "extent")
     | _, _ => none
+  | .scope =>
+    match a, b with
+    | .order left, .order right => some (part (left == right) "order")
+    | _, _ => none
   | .modal =>
     match a, b with
     | .modality left, .modality right => some (part (left == right) "modality")
@@ -170,7 +176,7 @@ def bodyDifferences (order : List ParaId) (first second : Reading) (obligation :
 
 /-- Has the kind a rule of agreement for its answers? -/
 def hasRule : Kind → Bool
-  | .ref | .conn | .attr | .quest | .modal => true
+  | .ref | .conn | .attr | .quest | .scope | .modal => true
   | .unit | .stance | .prom | .back | .quant => false
 
 /-- The parts in which two answers to one obligation differ, by name: no part if the answers

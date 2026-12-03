@@ -1,0 +1,74 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "bae31689b52c42d3",
+      "check": "OBL-ORDER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The order 0, 4 of this answer names a word that is no scope-bearing item of the sentence. The first words of the items are: 0, 3.",
+      "evidence": {
+        "obligation": "O:p01:SCOPE:0",
+        "order": [
+          "0",
+          "4"
+        ],
+        "items": [
+          "0",
+          "3"
+        ]
+      },
+      "repairs": [
+        "Give an order of the first words of two items or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "58e8ec5c75b22e74",
+      "check": "OBL-ORDER",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The order 9, 0 of this answer names a word that is no scope-bearing item of the sentence. The first words of the items are: 0, 3.",
+      "evidence": {
+        "obligation": "O:p01:SCOPE:0",
+        "order": [
+          "9",
+          "0"
+        ],
+        "items": [
+          "0",
+          "3"
+        ]
+      },
+      "repairs": [
+        "Give an order of the first words of two items or more."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 2,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 2 errors. Correct the sections and send them again.\nOBL-ORDER error p01 [0, 6) \"Every event has a cause.\": The order 0, 4 of this answer names a word that is no scope-bearing item of the sentence. The first words of the items are: 0, 3.\nOBL-ORDER error p01 [0, 6) \"Every event has a cause.\": The order 9, 0 of this answer names a word that is no scope-bearing item of the sentence. The first words of the items are: 0, 3."
+}

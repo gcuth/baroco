@@ -1003,6 +1003,24 @@
         }
       ]
     },
+    "SCOPEBody": {
+      "description": "The body of an answer to an obligation of the kind `SCOPE`: an order of scope-bearing items of the sentence.",
+      "type": "object",
+      "required": [
+        "order"
+      ],
+      "properties": {
+        "order": {
+          "description": "Two items or more of the obligation, each by the number of its first word, from the item with the widest scope to the item with the narrowest. An item that the order does not name takes no part in it.",
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:baroco:schema:common#/$defs/count"
+          }
+        }
+      }
+    },
     "MODALBody": {
       "description": "The body of an answer to an obligation of the kind `MODAL`: the kind of modality of the word.",
       "type": "object",
@@ -1046,6 +1064,64 @@
           "pattern": "\\S"
         }
       }
+    },
+    "SCOPE": {
+      "description": "The answer to an obligation of the kind `SCOPE`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/SCOPEBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/SCOPEBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
     },
     "MODAL": {
       "description": "The answer to an obligation of the kind `MODAL`.",
@@ -1188,6 +1264,9 @@
         },
         "^O:p(0[0-9]|[1-9][0-9]+):BACK:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/BACK"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):SCOPE:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/SCOPE"
         },
         "^O:p(0[0-9]|[1-9][0-9]+):MODAL:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/MODAL"

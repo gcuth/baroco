@@ -121,7 +121,7 @@ def both : Comparison := compareReadings blocks obligations first second
 
 -- The agreement for each kind: the items, and those in which the sides agree.
 #guard both.rates =
-  [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("MODAL", 0, 0), ("UNIT", 4, 3),
+  [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 4, 3),
    ("THESIS", 1, 0)]
 #guard both.contested.map (·.topic) =
   ["the answer to O:p01:CONN:9", "the answer to O:p01:REF:10", "the answer to O:p02:QUEST:5",
@@ -184,7 +184,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 -- The third claim has a place and no aligned unit.
 #guard (withFirst.firstOnly, withFirst.secondOnly) = (1, 0)
 #guard withFirst.rates =
-  [("REF", 2, 1), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("MODAL", 0, 0), ("UNIT", 2, 0),
+  [("REF", 2, 1), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 2, 0),
    ("THESIS", 1, 1)]
 
 -- The second reader takes the first sentence as a claim of the author, and the word `it` as
@@ -225,7 +225,7 @@ def withFirst : Comparison := compareSheet blocks obligations sheet first
 #guard outline (compareSheet blocks obligations sheet
     { reader := reader "b3", units := [unit "w1" 9 12] }) = []
 #guard outline (compareSheet blocks obligations {} second) = []
-#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "MODAL", "UNIT", "THESIS"]
+#guard itemKinds = ["REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", "UNIT", "THESIS"]
 
 /-! ## The findings of a comparison -/
 
@@ -299,8 +299,38 @@ def found (findings : List Report.Finding) :
 -- The items of some kinds only.
 #guard (both.ofKinds ["REF", "THESIS"]).items.map (·.kind) = ["REF", "REF", "REF", "THESIS"]
 #guard (both.ofKinds ["REF", "THESIS"]).rates =
-  [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("MODAL", 0, 0), ("UNIT", 0, 0),
+  [("REF", 3, 2), ("CONN", 0, 0), ("ATTR", 0, 0), ("QUEST", 0, 0), ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 0, 0),
    ("THESIS", 1, 0)]
+
+/-! ## An order of scope -/
+
+/-- An obligation of the kind `SCOPE` for the first sentence, with the items `argues` and
+`a`. -/
+def ordered : Obligation := { obligation .scope 0 9 with items := [⟨1, 2⟩, ⟨6, 7⟩] }
+
+/-- The reading of a reader with one answer, to the obligation `ordered`. -/
+def ordering (id : String) (answer : Answer) : Reading :=
+  { reader := reader id, answers := [(ordered.key, answer)] }
+
+-- Two orders agree if they are the same. The text of an order names each item with its words
+-- and with the number of its first word.
+#guard (compareReadings blocks [ordered] (ordering "b1" (.given (.order [1, 6])))
+    (ordering "b2" (.given (.order [6, 1])))).items.map
+    (fun item => (item.kind, item.first, item.second, item.differ)) =
+  [("SCOPE", "the order \"argues\" (1), \"a\" (6)", "the order \"a\" (6), \"argues\" (1)",
+    ["order"])]
+#guard (compareReadings blocks [ordered] (ordering "b1" (.given (.order [1, 6])))
+    (ordering "b2" (.given (.order [1, 6])))).items.map (·.differ) = [[]]
+-- A word that is the first word of no item has its number only.
+#guard (Answer.given (.order [1, 5])).summary blocks (ordering "b1" (.na .quoted)) ordered =
+  "the order \"argues\" (1), (5)"
+-- A live alternative of an order is a finding of its reading.
+#guard (found (liveFindings blocks [ordered] (ordering "b1"
+    (.given (.order [1, 6]) [{ body := .order [6, 1], status := .live }])))).map
+    (fun item => (item.1, item.2.2.2)) =
+  [("DIFF-SCOPE",
+    "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order " ++
+    "\"argues\" (1), \"a\" (6); or the order \"a\" (6), \"argues\" (1).")]
 
 /-! ## The live alternatives of a reading -/
 
@@ -368,7 +398,7 @@ def sides (intent : Option Intent) (readings : List Reading) : List (String × S
 /-! ## The kernel evaluates a comparison -/
 
 example : both.rates = [("REF", 3, 2), ("CONN", 1, 0), ("ATTR", 1, 1), ("QUEST", 1, 0),
-    ("MODAL", 0, 0), ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
+    ("SCOPE", 0, 0), ("MODAL", 0, 0), ("UNIT", 4, 3), ("THESIS", 1, 0)] := by decide +kernel
 example : (withFirst.contested.map (·.topic)).length = 3 := by decide +kernel
 example : both.findings.map (·.check) =
     ["DIFF-CONN", "DIFF-REF", "DIFF-QUEST", "DIFF-UNIT", "DIFF-THESIS"] := by decide +kernel

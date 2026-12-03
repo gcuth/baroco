@@ -45,6 +45,28 @@ def found (kind : Oblig.Kind) (text : String) : Option (List String) :=
 #guard found .conn "only" = none && found .conn "" = none
 #guard (triggers.map (·.text)) = ["if", "only if", "for", "it", "on * 's account"]
 
+/-! ## The trigger of some kinds at a word -/
+
+/-- Scope-bearing forms of three kinds. The form `a` is weak. -/
+def bearing : List Trigger :=
+  [{ kind := .scope, forms := ["a"], weak := true }, { kind := .scope, forms := ["no", "one"] },
+   { kind := .quant, forms := ["a", "few"] }, { kind := .quant, forms := ["no"] },
+   { kind := .modal, forms := ["must"] }, { kind := .scope, forms := ["must"], weak := true }]
+
+/-- The kind and the forms of each trigger of the scope-bearing kinds at the start of the
+words of a text. -/
+def borne (text : String) : List (String × List String) :=
+  (triggersAt bearing Oblig.Kind.scopeBearing (words text)).map fun trigger =>
+    (trigger.kind.name, trigger.forms)
+
+-- The triggers of the kinds match as one list: the triggers with the most forms win.
+#guard borne "a few dogs" = [("QUANT", ["a", "few"])] && borne "a dog" = [("SCOPE", ["a"])]
+#guard borne "no one came" = [("SCOPE", ["no", "one"])] && borne "no dog" = [("QUANT", ["no"])]
+-- Two triggers with the same number of forms are in the order of the list.
+#guard borne "must go" = [("MODAL", ["must"]), ("SCOPE", ["must"])]
+#guard (triggersAt bearing [.scope] (words "must go")).map (·.weak) = [true]
+#guard triggersAt bearing [] (words "a few dogs") = [] && borne "dogs" = []
+
 /-! ## Narrow triggers -/
 
 /-- A row with the part of speech `upos`. -/

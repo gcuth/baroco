@@ -67,8 +67,9 @@ DOCUMENT = "".join(
 RECORD = "The record of the reader, for the argument reader of reading_put: "
 """The start of the line of a packet that has the record of the reader."""
 
-OBLIGATION = re.compile(r"^(O:(p\d+):([A-Z]+):\d+) \[(\d+), (\d+)\) ", re.MULTILINE)
-"""The line of an obligation in a packet: its id, its paragraph, its kind and its words."""
+OBLIGATION = re.compile(r"^(O:(p\d+):([A-Z]+):\d+) \[(\d+), (\d+)\) (.+)$", re.MULTILINE)
+"""The line of an obligation in a packet: its id, its paragraph, its kind, its words and its
+question."""
 
 NEXT = re.compile(
     r'^The next packet: call blind_packet with the reader "([a-z0-9-]+)" and the paragraphs '
@@ -94,8 +95,14 @@ async def read_as_a_blind_reader(ask: Ask, handle: str) -> None:
         assert "# Protocol: read as a blind reader" in packet
         reader = json.loads(packet.split(RECORD, 1)[1].splitlines()[0])
         obligations = [
-            {"id": name, "para": para, "kind": kind, "span": [int(start), int(stop)]}
-            for name, para, kind, start, stop in OBLIGATION.findall(packet)
+            {
+                "id": name,
+                "para": para,
+                "kind": kind,
+                "span": [int(start), int(stop)],
+                "question": question,
+            }
+            for name, para, kind, start, stop, question in OBLIGATION.findall(packet)
         ]
         assert obligations
         given, answers = complete_reading(obligations)

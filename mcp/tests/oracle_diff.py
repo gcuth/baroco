@@ -26,7 +26,7 @@ PlaceText = Callable[[Place], str]
 
 SHEET = "intent"
 """The name of the intent sheet as a side of a comparison."""
-RULED = ("REF", "CONN", "ATTR", "QUEST", "MODAL")
+RULED = ("REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL")
 """The kinds of obligation with a rule of agreement for their answers."""
 ITEM_KINDS = (*RULED, "UNIT", "THESIS")
 """The kinds of items with a rate of agreement, in the order of a result."""
@@ -142,6 +142,8 @@ def answer_differences(
     elif kind in {"CONN", "QUEST"}:
         part = "relation" if kind == "CONN" else "type"
         found = [] if one["type"] == other["type"] else [part]
+    elif kind == "SCOPE":
+        found = [] if one["order"] == other["order"] else ["order"]
     elif kind == "MODAL":
         found = [] if one["modality"] == other["modality"] else ["modality"]
     else:
@@ -193,23 +195,48 @@ def plain_summary(kind: str, body: Json) -> str | None:
     return found
 
 
-def body_summary(place_text: PlaceText, source: Json, kind: str, body: Json) -> str:  # noqa: PLR0911 - one form for each kind of answer
-    """Return the body of an answer to an obligation of a kind as text."""
+def order_summary(place_text: PlaceText, obligation: Json, order: Sequence[int]) -> str:
+    """Return an order of scope as text: each item with its words and its first word.
+
+    A word that is the first word of no item of the obligation has its number
+    only.
+    """
+    named: list[str] = []
+    for word in order:
+        item = next((span for span in obligation["items"] if span[0] == word), None)
+        quote = ""
+        if item is not None:
+            where = f"{obligation['para']} [{item[0]}, {item[1]})"
+            quote = place_text((obligation["para"], item[0], item[1])).removeprefix(where).strip()
+        named.append(f"{quote} ({word})" if quote else f"({word})")
+    return f"the order {', '.join(named)}"
+
+
+def reference_summary(place_text: PlaceText, source: Json, body: Json) -> str:
+    """Return the body of an answer to an obligation of the kind `REF` as text."""
+    if body["type"] == "chain":
+        chain = next((item for item in source["chains"] if item["id"] == body["chain"]), None)
+        label = f' "{chain["label"]}"' if chain else ""
+        return f"the chain {body['chain']}{label}" + (
+            ", cataphoric" if body.get("cataphoric") else ""
+        )
+    if body["type"] == "bound":
+        return f"bound by {place_text(reading.place_of(body['ante']))}"
+    if body["type"] == "discourse":
+        return f"the part of the text {place_text(reading.place_of(body['range']))}"
+    return str(body["type"])
+
+
+def body_summary(place_text: PlaceText, source: Json, obligation: Json, body: Json) -> str:  # noqa: PLR0911 - one form for each kind of answer
+    """Return the body of an answer to an obligation as text."""
+    kind = obligation["kind"]
     plain = plain_summary(kind, body)
     if plain is not None:
         return plain
+    if kind == "SCOPE":
+        return order_summary(place_text, obligation, body["order"])
     if kind == "REF":
-        if body["type"] == "chain":
-            chain = next((item for item in source["chains"] if item["id"] == body["chain"]), None)
-            label = f' "{chain["label"]}"' if chain else ""
-            return f"the chain {body['chain']}{label}" + (
-                ", cataphoric" if body.get("cataphoric") else ""
-            )
-        if body["type"] == "bound":
-            return f"bound by {place_text(reading.place_of(body['ante']))}"
-        if body["type"] == "discourse":
-            return f"the part of the text {place_text(reading.place_of(body['range']))}"
-        return str(body["type"])
+        return reference_summary(place_text, source, body)
     if kind == "CONN":
         if body["type"] == "inference":
             return f"inference from {', '.join(body['from'])} to {body['to']}, {body['mode']}"
@@ -226,19 +253,23 @@ def body_summary(place_text: PlaceText, source: Json, kind: str, body: Json) -> 
     return "a pointer at " + ("nothing" if target is None else side_text(place_text, target))
 
 
-def answer_summary(place_text: PlaceText, source: Json, kind: str, answer: Json) -> str:
-    """Return an answer to an obligation of a kind as text."""
+def answer_summary(place_text: PlaceText, source: Json, obligation: Json, answer: Json) -> str:
+    """Return an answer to an obligation as text."""
     if "na" in answer:
         return f"no answer ({answer['na']})"
-    return body_summary(place_text, source, kind, answer)
+    return body_summary(place_text, source, obligation, answer)
 
 
-def live_alts(place_text: PlaceText, source: Json, kind: str, answer: Json | None) -> list[str]:
-    """Return the live alternatives of an answer, as text."""
+def live_alts(
+    place_text: PlaceText, source: Json, obligation: Json, answer: Json | None
+) -> list[str]:
+    """Return the live alternatives of an answer to an obligation, as text."""
     if answer is None or "na" in answer:
         return []
     alts: list[Json] = answer.get("alts") or []
-    return [body_summary(place_text, source, kind, alt) for alt in alts if alt["status"] == "live"]
+    return [
+        body_summary(place_text, source, obligation, alt) for alt in alts if alt["status"] == "live"
+    ]
 
 
 def unit_summary(place_text: PlaceText, unit: Json) -> str:
@@ -354,8 +385,8 @@ def compare_readings(
         if differ is None:
             continue
         said = (
-            answer_summary(place_text, first, kind, one),
-            answer_summary(place_text, second, kind, other),
+            answer_summary(place_text, first, obligation, one),
+            answer_summary(place_text, second, obligation, other),
         )
         place = (obligation["para"], obligation["span"][0], obligation["span"][1])
         items.append(item_of(kind, place, f"the answer to {obligation['id']}", said, differ))
@@ -419,7 +450,7 @@ def sheet_referents(
             continue
         said = (
             place_text(reading.place_of(referent)),
-            answer_summary(place_text, source, obligation["kind"], answer),
+            answer_summary(place_text, source, obligation, answer),
         )
         place = (obligation["para"], obligation["span"][0], obligation["span"][1])
         topic = f"the answer to {obligation['id']}"
@@ -588,10 +619,10 @@ def live_faults(
     for obligation in obligations:
         kind = obligation["kind"]
         answer = source["answers"].get(obligation["id"])
-        alts = live_alts(place_text, source, kind, answer)
+        alts = live_alts(place_text, source, obligation, answer)
         if answer is None or not alts:
             continue
-        primary = answer_summary(place_text, source, kind, answer)
+        primary = answer_summary(place_text, source, obligation, answer)
         topic = f"the answer to {obligation['id']}"
         message = (
             f"{side_name(name, at_start=True)} has a live alternative for {topic}: "

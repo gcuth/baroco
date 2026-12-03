@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `MODAL` and `QUANT`, and a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style) and M3 (uptake) are complete. This build has three tiers. One condition of M3 is open, and only the owner can meet it: the measure of the evaluation set E3 with model readers (see "Evaluation"). The work on milestone M4 (coherence) is in progress: the obligations have the kinds `SCOPE`, `MODAL` and `QUANT`, and a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -304,7 +304,8 @@ A trigger is a form, or forms that follow each other, that raise an obligation: 
              "ATTR": {"on * 's account": {}}}}
 ```
 
-- The kinds with triggers in this build are `REF`, `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`, `MODAL` and `QUANT`. `lexicon/triggers.json` has the starting triggers of the specification, appendix B, for these kinds.
+- The kinds with triggers in this build are `REF`, `CONN`, `ATTR`, `STANCE`, `PROM`, `BACK`, `SCOPE`, `MODAL` and `QUANT`. `lexicon/triggers.json` has the starting triggers of the specification, appendix B, for these kinds.
+- The forms of the kind `SCOPE` are scope-bearing forms, as the forms of the kinds `MODAL` and `QUANT` are too. A form of the kind `SCOPE` raises no obligation of its own: a sentence with two scope-bearing items or more raises one (see "Obligations"). A weak form has `"weak": true`: `a`, `an` and `some` in the starting triggers. The kind has the form `n't` too: the tokenizer makes this word of the negation in `doesn't`. The specification names attitude verbs as scope-bearing, and appendix B gives no forms for them: a house lexicon can add such forms to the kind.
 - A trigger is forms in lower case with one space between each two of them, as the tokenizer gives them: `kant's` is the two words `kant` and `'s`. The form `*` is any one word with a letter or a digit, and it is not the first form.
 - A trigger of the kind `CONN` names the relations that the connective can signal, in the field `types`. The relations are `inference`, `explanation`, `condition`, `concession`, `contrast`, `temporal`, `purpose`, `elaboration`, `instance`, `restatement`, `alternative`, `addition` and `none`.
 - A narrow trigger names parts of speech in the field `narrow`. Most uses of such a form raise no question: `that` is mostly no pronoun, and `for` is mostly a preposition. A narrow trigger raises an obligation only in a paragraph with a syntax annotation in force, where the row of its first word has one of these parts of speech.
@@ -533,6 +534,7 @@ An obligation is a question that the server puts to the reader of a text, at som
 | `QUEST` | each sentence that ends in a question mark | is it a real question, and where does the text answer it? | `question` |
 | `PROM` | a forward reference: `I will argue`, `below` | what does it promise, and where does the text deliver it? | `promise` |
 | `BACK` | a back reference: `as noted`, `above`, `recall` | what does it point at? | `pointer` |
+| `SCOPE` | a sentence with two scope-bearing words or more: `every`, `no one`, `not`, `must`, `if`, `a` | which takes scope over which? | `order` |
 | `MODAL` | a modal word: `must`, `may`, `can`, `have to`, `necessarily` | which kind of modality does it have? | `modality` |
 | `QUANT` | a quantifier: `every`, `all`, `no`, `most`, `a few`, `almost all` | how many does it say, and of which things? | `quantity` |
 
@@ -543,12 +545,15 @@ The record of an obligation (`schema/obligation.json`) has these fields:
 - `question`: the question as text. The question of a trigger and of a clause quotes the words of the text: `Which relation does "So" signal, and between which units?`
 - `answer_type`: the name of the form of answer of the kind, from the table.
 - `source`: `sentence`, `clause`, `subject` or `trigger`. For a trigger, the field `trigger` has its text, for example `on * 's account`. The source `subject` is a bare plural subject of a clause of the syntax annotation in force.
+- `items`, for the kind `SCOPE` only: the words of each scope-bearing item of the sentence, in the order of the text, for example `[[0, 1], [3, 4]]`.
 
 The rules:
 
 - In one kind, the trigger with the most forms wins at a word, and no trigger of the kind starts inside its words: `even if` raises one `CONN`.
 - The kinds do not hide each other: `it follows that` raises a `CONN`, and its word `it` raises a `REF`. A reader answers such a question in a few words.
 - Quoted words raise obligations too. A reading can say that the question is for the author of the quoted words.
+- A sentence with two scope-bearing items or more raises a `SCOPE` at its words. An item is a place where a form of the kinds `SCOPE`, `MODAL` or `QUANT` matches the words. The forms of the three kinds match as one list, and the longest match wins: `a few` is one item, and so is `no one`. The forms `a`, `an` and `some` are weak: a sentence whose items are all weak raises nothing. The question names each item with the number of its first word: `Which takes scope over which: "Every" (0), "a" (3)?`
+- A match of the scope-bearing forms is an item if one of its forms raises an obligation there: a narrow form counts only where the syntax annotation gives its word a listed part of speech. An item is weak only if each such form is weak. So the order of the forms in the lexicon changes nothing.
 - A narrow trigger raises an obligation only where the syntax annotation in force gives its first word one of the parts of speech of the trigger: `that` as a pronoun or a determiner, `before` as a conjunction. Each other place of a narrow trigger is a silent place. The response gives the number of silent places of each trigger in the field `silent`, and its text has the line `Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).`
 - In a paragraph with a syntax annotation, a plural noun with no determiner that is the subject of a clause in the present tense raises a `QUANT` at its word: `dogs bark` does not say how many dogs. The noun has the feature `Number=Plur`. A subject with a numeral, with a possessor or with a quantifier such as `few` raises no second question.
 - In a paragraph with a syntax annotation in force, the sentences are those of the annotation, and the head of each clause raises a `UNIT` at its word. A unit that has this word answers it: the unit of the clause, or the unit of a clause that the clause is a part of. A sentence whose first word is the head of a clause (`Recall that ...`) has one `UNIT` at this word, that of the clause.
@@ -558,22 +563,29 @@ The response has each obligation of the paragraphs and of the kinds of the reque
 
 Each report has the section "Obligations": the number of obligations of the document, in all and for each kind, and the number of places where a narrow form raised no obligation, in all and for each trigger. So a reader of the report sees how many questions the narrow forms did not ask. The JSON form has the same numbers in the field `obligations`.
 
-For the paragraph of the worked example of the specification, appendix C, `obligations` gives the 8 obligations of the kinds of this build, and three silent places:
+For the paragraph of the worked example of the specification, appendix C, `obligations` gives the 15 obligations of the specification, and three silent places:
 
 ```
-Obligations: 8 (UNIT 4, REF 1, CONN 3).
+Obligations: 15 (UNIT 4, REF 1, CONN 3, SCOPE 4, QUANT 3).
 O:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?
+O:p01:SCOPE:0 [0, 6) Which takes scope over which: "Every" (0), "a" (3)?
+O:p01:QUANT:0 [0, 1) How many does "Every" say, and of which things?
 O:p01:UNIT:6 [6, 15) What does this sentence say, with what force, and who says it?
 O:p01:CONN:6 [6, 7) Which relation does "So" signal, and between which units?
+O:p01:SCOPE:6 [6, 15) Which takes scope over which: "something" (9), "every" (12)?
+O:p01:QUANT:12 [12, 13) How many does "every" say, and of which things?
 O:p01:UNIT:15 [15, 27) What does this sentence say, with what force, and who says it?
 O:p01:CONN:15 [15, 16) Which relation does "If" signal, and between which units?
+O:p01:SCOPE:15 [15, 27) Which takes scope over which: "If" (15), "something" (16), "every" (18), "anything" (24)?
+O:p01:QUANT:18 [18, 19) How many does "every" say, and of which things?
 O:p01:REF:21 [21, 22) What does "it" refer to?
 O:p01:UNIT:27 [27, 34) What does this sentence say, with what force, and who says it?
 O:p01:CONN:27 [27, 28) Which relation does "Therefore" signal, and between which units?
+O:p01:SCOPE:27 [27, 34) Which takes scope over which: "something" (28), "anything" (31)?
 Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 ```
 
-The kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` come with milestone M4. `obligations` reads a draft of 5,000 words in about 0.3 seconds.
+The kinds `NEGC` and `TERM` come later in milestone M4. `obligations` reads a draft of 5,000 words in about 0.3 seconds.
 
 ## Readings
 
@@ -596,7 +608,7 @@ A reading is what one reader says about the text of a version: the chains of the
 - An id of a chain or of a unit is a letter and then letters, digits, hyphens and underscores. The words `root` and `outside` are no ids. An id names one thing in a reading.
 - The gist names the unit that states the thesis, or `null`, the units that support it, and the units that the text gives with no argument.
 
-An answer has the form of the kind of its obligation, or it is a reason for no answer: `{"na": "other-sense"}` for a form with another sense here, and `{"na": "quoted"}` for a form in quoted words. `CONN` and `QUEST` have the reason `quoted` only: a connective with another sense has the relation `none`.
+An answer has the form of the kind of its obligation, or it is a reason for no answer: `{"na": "other-sense"}` for a form with another sense here, and `{"na": "quoted"}` for a form in quoted words. `CONN` and `QUEST` have the reason `quoted` only: a connective with another sense has the relation `none`. A `SCOPE` has the reason `other-sense` if fewer than two of its items bear scope in the sentence.
 
 | Kind | Answer |
 |---|---|
@@ -608,6 +620,7 @@ An answer has the form of the kind of its obligation, or it is a reason for no a
 | `QUEST` | `{"type": "open", "answer": <unit id or null>}`; `{"type": "rhetorical", "asserts": <unit id>}` |
 | `PROM` | `{"gloss": "...", "delivered": <unit id, "outside" or null>}` |
 | `BACK` | `{"target": <unit id, place or null>}` |
+| `SCOPE` | `{"order": [0, 3]}`: two items or more of the obligation, each by the number of its first word, from the item with the widest scope to the item with the narrowest. An item that the order does not name takes no part in it |
 | `MODAL` | `{"modality": "deontic"}`, with `epistemic` (what is so, for all that the speaker knows), `deontic` (what a rule or a duty requires or permits), `alethic` (what is necessary or possible in itself), `ability` (what somebody or something is able to do) or `other` |
 | `QUANT` | `{"force": "all", "domain": "events"}`, with the force `all`, `most`, `typical` (the normal things of the domain, with exceptions), `some` (one thing at least) or `kind` (the kind as a whole, and not its members); the domain is the things that the word speaks of, in your words |
 
@@ -626,8 +639,9 @@ A reading with an error is rejected: the response has `accepted: false`, its fin
 | `READ-WF-READER` | a reader with the independence `fresh` saw only `text`, `words` and `syntax` |
 | `READ-COVER` | two units share words only if one of them is inside the other |
 | `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
+| `OBL-ORDER` | each word of an order of scope, and of each alternative of it, is the first word of a scope-bearing item of the obligation |
 
-The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the two other checks.
+The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the three other checks.
 
 A reading with no error is accepted. The response then has:
 
@@ -748,6 +762,7 @@ A finding of a sheet rests on the layer of no reader: the sheet is the word of t
 | `CONN` | the two answers give the same relation |
 | `ATTR` | the two answers give the same holder and the same endorsement, and their extents share 0.8 of the longer one |
 | `QUEST` | the two answers give the same type: `open` or `rhetorical` |
+| `SCOPE` | the two answers give the same order of the same items |
 | `MODAL` | the two answers give the same kind of modality |
 | `UNIT` | two units that share one half of the longer one have the same force and the same holder |
 | `THESIS` | the two thesis units share one half of the longer one, or the two readers name no thesis |
