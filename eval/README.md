@@ -60,19 +60,24 @@ An entry of `variants.json`:
 | `late-definition` | the sentence that defines the term comes after the first use of the term: at the end of the first paragraph or, where the term is first used in the second paragraph, at the end of the text | the first use of the term | `READ-TERM-LATE`, `READ-TERM-UNDEF` |
 | `open-supposition` | the end of the text goes: the sentences that draw a conclusion from the case that the text supposes | each sentence that supposes | `READ-SUPP-OPEN` |
 | `unkept-promise` | the first paragraph gets one sentence more, which promises a thing that the text does not do: `I will show that ...` or `I will argue that ...` | the words that promise | `READ-PROM-UNPAID` |
+| `dropped-premise` | a sentence goes that an inference of the passage needs: a premise | the sentence of the conclusion that does not follow any more | `LOG-GAP` |
+| `quantifier-shift` | a claim about each thing becomes a claim about some things or about most things, a claim about some things becomes a claim about each thing, or a claim loses the words that make it a claim about two different things | the sentence that changed, and the sentence of the conclusion that does not follow any more | `LOG-GAP`, `LOG-ALT` |
+| `sense-shift` | a sentence of an inference uses a word of the inference in a second sense: `doing wrong` and `was wrong about the sum`, `a claim that is true` and `true to her friends` | the sentence that changed, and the sentence of the conclusion that does not follow any more | `LOG-EQUIVOC`, `LOG-GAP` |
 
 The two checks of a definition are at the use of a term that no unit defined before it. A reader who finds a definition after the use gives the one finding, and a reader who finds no definition gives the other one. Each of the two shows the author the place of the defect, so each is a detection for the two types.
 
-The specification names eight defect types and gives no type for a promise. The set has the types for which this build has checks: the two types of milestone M3 (reference and attribution), and the four types of milestone M4 (definition, promise and supposition). The specification, section 17.3, names promise defects for this milestone, so the set has a type for them. The other types (a dropped premise, a quantifier shift, a sense shift) come with the milestone that has their checks, and `TODO.md` has the tasks.
+The last three types are defects of an inference. Each of their places is a whole sentence. The checks of tier T4 find such a defect in a reading with forms: a step that is not valid has a finding of `LOG-GAP` at the word that signals it or at the unit of its conclusion, a live alternative of a form that changes a verdict has a finding of `LOG-ALT` at the unit of its sentence, and one word with two symbols has a finding of `LOG-EQUIVOC` at its second place. In a few variants, the sentence that changed is the sentence of the conclusion, so the variant has one place.
+
+The specification names eight defect types and gives no type for a promise. The set has the eight types and a ninth one: the two types of milestone M3 (reference and attribution), the four types of milestone M4 (definition, promise and supposition), and the three types of milestone M5 (premise, quantifier and sense). The specification, section 17.3, names promise defects for milestone M4, so the set has a type for them. It has no proposal for the three types of an inference.
 
 ## How to measure
 
 Run each command from the root of the repository, after `lake build`.
 
 1. `uv run --project mcp python eval/e3.py check` reads the set and prints its size, or its faults.
-2. `uv run --project mcp python eval/e3.py prepare WORKSPACE` gives the terms of the passages to the lexicon of the new workspace directory `WORKSPACE`, and opens each of the 210 texts as a document in it. It prints the name and the handle of each document, and it writes them to the file `e3.json` of the workspace.
+2. `uv run --project mcp python eval/e3.py prepare WORKSPACE` gives the terms of the passages to the lexicon of the new workspace directory `WORKSPACE`, and opens each of the 300 texts as a document in it. It prints the name and the handle of each document, and it writes them to the file `e3.json` of the workspace.
 3. Blind readers read each document. This step is no part of the script. Start the MCP server with `BAROCO_HOME=WORKSPACE`. For each handle, start two new agents as blind readers, and give each agent the handle and nothing else. With the agent kit, the agent is the subagent `baroco-blind-reader`.
-4. `uv run --project mcp python eval/e3.py measure WORKSPACE` prints the measures.
+4. `uv run --project mcp python eval/e3.py measure WORKSPACE` prints the measures. For each reading with forms, it first calls `check` with the tier T4: the server then runs Lean on the proof files that the verdicts wait for.
 
 Rules for step 3:
 
@@ -80,12 +85,13 @@ Rules for step 3:
 - Give no intent sheet. The set measures what two readers find with no help from an author.
 - A reader answers each obligation. A document counts as read when two fresh readers gave a reading of each paragraph, with no open obligation. `measure` names the documents that are not read, and they are in no rate.
 - A reader gives the argument map of the text too, as the protocol text says. The check of a supposition reads the steps of the map: a supposition is open if no step outside it draws a conclusion from it.
+- For the three defect types of an inference, a reader gives the forms of the propositions of the map too, as the protocol text of the topic `formalise` says: the same agent, after its reading. The checks of tier T4 read the forms. A reader who gives no form finds no defect of these types.
 - Do not change the lexicon of the workspace. Each document has one question about a technical term: the term of its passage.
 
 ## What the measures say
 
 ```
-E3: 210 documents. Read by 2 fresh readers or more, with no open obligation: 210.
+E3: 300 documents. Read by 2 fresh readers or more, with no open obligation: 300.
 
 Detection: a finding of a listed check at the place of the defect.
 - ambiguous-pronoun (DIFF-REF): 19 of 30 variants, rate 0.63 (95% interval 0.46 to 0.78).
@@ -96,9 +102,14 @@ Detection: a finding of a listed check at the place of the defect.
 - open-supposition (READ-SUPP-OPEN): 21 of 30 variants, rate 0.70 (95% interval 0.52 to 0.83). Not detected: ...
 - unkept-promise (READ-PROM-UNPAID): 26 of 30 variants, rate 0.87 (95% interval 0.70 to 0.95). Not detected: ...
 - The definition, promise and supposition defects together: 98 of 120 variants, rate 0.82 (95% interval 0.74 to 0.88). The proposal of the specification for M4 is 0.80 at least.
+- dropped-premise (LOG-GAP): 20 of 30 variants, rate 0.67 (95% interval 0.49 to 0.81). Not detected: ...
+- quantifier-shift (LOG-GAP, LOG-ALT): 16 of 30 variants, rate 0.53 (95% interval 0.36 to 0.70). Not detected: ...
+- sense-shift (LOG-EQUIVOC, LOG-GAP): 12 of 30 variants, rate 0.40 (95% interval 0.25 to 0.58). Not detected: ...
+- The premise, quantifier and sense defects together: 48 of 90 variants, rate 0.53 (95% interval 0.43 to 0.63). The specification has no proposal for these types.
 
 Clean passages: 14 uptake findings in 6124 words of 30 passages, 2.3 for each 1,000 words (DIFF-REF 9, DIFF-UNIT 5). The proposal of the specification for M3 is 4.0 at most.
 Clean passages: 31 findings of the checks of the coherence for the profile specialist, 5.1 for each 1,000 words (READ-CLAIM-BARE 12, READ-INFER-UNMARKED 19).
+Clean passages: 6 findings of the checks of the validity, 1.0 for each 1,000 words (LOG-GAP 4, LOG-UNKNOWN 2).
 ```
 
 The numbers of this example are not results: nobody has measured the set yet.

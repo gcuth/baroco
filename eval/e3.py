@@ -5,7 +5,9 @@ variant for each defect type that applies: the passage with a small change
 that puts one defect into the text, at a known place. This script measures
 two things: the share of the variants of a defect type in which a check of
 the readings gives a finding at the place of the defect, and the number of
-findings of these checks in the clean passages.
+findings of these checks in the clean passages. Three defect types are
+defects of an inference: the checks of tier T4 find them in a reading with
+forms, and `measure` runs the proofs of such a reading with Lean.
 
 The readers are no part of the script. `prepare` gives the terms of the
 passages to the lexicon of a workspace, and opens each text as a document of
@@ -56,12 +58,16 @@ DEFECTS: dict[str, tuple[str, ...]] = {
     "late-definition": ("READ-TERM-LATE", "READ-TERM-UNDEF"),
     "open-supposition": ("READ-SUPP-OPEN",),
     "unkept-promise": ("READ-PROM-UNPAID",),
+    "dropped-premise": ("LOG-GAP",),
+    "quantifier-shift": ("LOG-GAP", "LOG-ALT"),
+    "sense-shift": ("LOG-EQUIVOC", "LOG-GAP"),
 }
 """The defect types of the set: for each, the checks whose finding at the place of the
 defect is a detection. The set has the types for which this build has a check. The two
 checks of a definition are at the use of a term that no unit defined before it: a reader
 who finds a definition after the use gives the one, and a reader who finds none gives the
-other."""
+other. The last three types are defects of an inference: the checks of tier T4 find them in
+a reading with forms."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,8 +77,9 @@ class Group:
     name: str
     """What the defects of the group are about, as the specification names them."""
     milestone: str
-    proposal: float
-    """The rate of detection that the specification proposes for the milestone."""
+    proposal: float | None
+    """The rate of detection that the specification proposes for the milestone, if it
+    proposes one."""
     defects: tuple[str, ...]
 
 
@@ -84,12 +91,22 @@ GROUPS = (
         0.8,
         ("deleted-definition", "late-definition", "open-supposition", "unkept-promise"),
     ),
+    Group(
+        "premise, quantifier and sense",
+        "M5",
+        None,
+        ("dropped-premise", "quantifier-shift", "sense-shift"),
+    ),
 )
 """The groups of the defect types, in the order of their milestones."""
 
-READINGS = ("READ-", "OBL-", "DIFF-", "ARG-")
-"""The starts of the ids of the checks of the readings: those of the uptake (tier T2) and
-those of the coherence of a text (tier T3). The tool `check` names the checks of tier T3."""
+READINGS = ("READ-", "OBL-", "DIFF-", "ARG-", "LOG-")
+"""The starts of the ids of the checks of the readings: those of the uptake (tier T2), those
+of the coherence of a text (tier T3) and those of the validity of the steps (tier T4). The
+tool `check` names the checks of tier T3."""
+
+VALIDITY = "LOG-"
+"""The start of the ids of the checks of the validity of the steps: those of tier T4."""
 
 PROFILE = "specialist"
 """The profile of the reader that the checks of the coherence assume: that of the tools when
@@ -409,6 +426,19 @@ def findings_of(report: Json) -> list[Json]:
     ]
 
 
+async def run_proofs(client: Client, chosen: server.Settings, doc: str) -> None:
+    """Run the proof files that the verdicts of the readings of a document wait for.
+
+    A report runs no proof file. So, for each reader of the document with
+    forms, the measure first calls `check` with the tier T4: the server then
+    runs Lean, and it keeps the runs with the document.
+    """
+    for reader, record in store.load_readings(chosen.workspace, doc).items():
+        if "forms" in cast("Json", record):
+            arguments = {"doc": doc, "reader": reader, "tiers": ["T4"], "profile": PROFILE}
+            await call(client, "check", arguments)
+
+
 async def coherence_checks(client: Client, entry: Json, report: Json) -> frozenset[str]:
     """Return the ids of the checks of the coherence of a text: those of tier T3.
 
@@ -449,8 +479,9 @@ async def measure(chosen: server.Settings) -> Json:
     the names of those that are not read, and for each defect type the
     variants that are read, with the names of those in which the defect is
     detected and of those in which it is missed. For the clean passages that
-    are read, it has their words, their uptake findings by check, and the
-    findings of the checks of the coherence by check.
+    are read, it has their words, their uptake findings by check, the
+    findings of the checks of the coherence by check, and those of the checks
+    of the validity by check.
 
     Raises:
         SetError: The workspace has no documents of a set.
@@ -465,6 +496,7 @@ async def measure(chosen: server.Settings) -> Json:
     coherence: frozenset[str] = frozenset()
     async with Client(server.build_server(chosen)) as client:
         for entry in entries:
+            await run_proofs(client, chosen, entry["doc"])
             arguments = {"doc": entry["doc"], "format": "json", "profile": PROFILE}
             report = cast("Json", (await call(client, "report", arguments))["report"])
             if is_read(entry, report):
@@ -473,8 +505,9 @@ async def measure(chosen: server.Settings) -> Json:
     names = {entry["item"] for entry, _ in read}
     clean = [(entry, found) for entry, found in read if entry["defect"] is None]
     found_clean = [item["check"] for _, found in clean for item in found]
-    uptake = [check for check in found_clean if check not in coherence]
+    logical = [check for check in found_clean if check.startswith(VALIDITY)]
     deeper = [check for check in found_clean if check in coherence]
+    uptake = [check for check in found_clean if check not in {*logical, *deeper}]
     return {
         "documents": {"all": len(entries), "read": len(read)},
         "unread": [entry["item"] for entry in entries if entry["item"] not in names],
@@ -504,6 +537,7 @@ async def measure(chosen: server.Settings) -> Json:
             "findings": len(uptake),
             "checks": by_check(uptake),
             "coherence": {"findings": len(deeper), "checks": by_check(deeper)},
+            "validity": {"findings": len(logical), "checks": by_check(logical)},
         },
     }
 
@@ -574,9 +608,14 @@ def render(result: Json) -> str:
             )
         detected = sum(len(defect["detected"]) for defect in own)
         read = sum(defect["read"] for defect in own)
+        proposal = (
+            "The specification has no proposal for these types."
+            if group.proposal is None
+            else f"The proposal of the specification for {group.milestone} is "
+            f"{group.proposal:.2f} at least."
+        )
         lines.append(
-            f"- The {group.name} defects together: {rate_text(detected, read)}. The proposal of "
-            f"the specification for {group.milestone} is {group.proposal:.2f} at least."
+            f"- The {group.name} defects together: {rate_text(detected, read)}. {proposal}"
         )
     lines.append("")
     if not clean["read"]:
@@ -593,6 +632,11 @@ def render(result: Json) -> str:
             f"of the coherence for the profile {PROFILE}, "
             f"{rate_of(clean['coherence']['findings'], clean['words'])}"
             f"{checks_text(clean['coherence']['checks'])}."
+        ),
+        (
+            f"Clean passages: {counted(clean['validity']['findings'], 'finding')} of the checks "
+            f"of the validity, {rate_of(clean['validity']['findings'], clean['words'])}"
+            f"{checks_text(clean['validity']['checks'])}."
         ),
     ]
     return "\n".join(lines)

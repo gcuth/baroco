@@ -53,12 +53,14 @@ async def call(client: Client, tool: str, arguments: Json) -> Json:
     return cast("Json", result.structured_content)
 
 
-async def read(
+async def read(  # noqa: PLR0913 - what a reading of a test has
     client: Client,
     doc: str,
     reader: str,
     answers: Json | None = None,
     supposed: Json | None = None,
+    *,
+    concluded: Json | None = None,
 ) -> None:
     """Give a complete reading of a document by a blind reader.
 
@@ -69,7 +71,9 @@ async def read(
     `answers` has no other answer. `supposed` is the place of a sentence: its
     unit then has the force `suppose`, and each later unit of its paragraph is
     in the context of this unit, so the supposition is open at the end of the
-    text.
+    text. `concluded` is the place of a sentence: the reading then has a step
+    from the sentence before it to this sentence, which the text presents as
+    necessary, and forms that do not make the step valid.
     """
     listed = cast("list[Json]", (await call(client, "obligations", {"doc": doc}))["obligations"])
     units, given = complete_reading(listed)
@@ -82,6 +86,37 @@ async def read(
             if unit["para"] == supposed["para"] and unit["span"][0] > supposed["span"][0]:
                 unit["ctx"] = opener["id"]
         opener["force"] = "suppose"
+    argued: Json = {}
+    if concluded is not None:
+        conclusion = unit_at(units, concluded)
+        premise = units[units.index(conclusion) - 1]
+        premise["props"], conclusion["props"] = ["P"], ["C"]
+        says = {"A": "the premise is true", "B": "the conclusion is true"}
+        argued = {
+            "map": {
+                "props": {"P": {"gloss": "The premise."}, "C": {"gloss": "The conclusion."}},
+                "steps": [
+                    {
+                        "id": "s1",
+                        "prems": ["P"],
+                        "concl": "C",
+                        "mode": "deductive",
+                        "marker": None,
+                        "ctx": "root",
+                    }
+                ],
+            },
+            "forms": {
+                "sig": {
+                    "preds": {name: {"arity": 0, "say": say} for name, say in says.items()},
+                    "consts": {},
+                },
+                "props": {
+                    prop: {"form": name, "lex": [{"sym": name, "implicit": True}]}
+                    for prop, name in (("P", "A"), ("C", "B"))
+                },
+            },
+        }
     response = await call(
         client,
         "reading_put",
@@ -90,6 +125,7 @@ async def read(
             "reader": BLIND | {"id": reader},
             "units": units,
             "answers": given | (answers or {}),
+            **argued,
         },
     )
     assert response["accepted"]
@@ -109,6 +145,10 @@ SENTENCES = 80
 """The largest number of words that a variant has less than the smallest passage: the words
 of the sentences that the variant with an open supposition does not have."""
 
+SHIFT = 14
+"""The largest number of words by which a variant with another quantifier, or with a word in
+a second sense, differs from its passage."""
+
 TYPES = [
     "ambiguous-pronoun",
     "unclear-attribution",
@@ -116,8 +156,14 @@ TYPES = [
     "late-definition",
     "open-supposition",
     "unkept-promise",
+    "dropped-premise",
+    "quantifier-shift",
+    "sense-shift",
 ]
 """The defect types of the set, in their order."""
+
+INFERENCE = TYPES[6:]
+"""The defect types of an inference: the checks of tier T4 find them in a reading with forms."""
 
 
 # ---------------------------------------------------------------- the set
@@ -133,7 +179,11 @@ def test_the_set_has_thirty_passages_and_a_variant_of_each_defect_type() -> None
     assert list(e3.DEFECTS) == TYPES
     # Each type is in one group, and a group has the types of one proposal of the specification.
     assert [defect for group in e3.GROUPS for defect in group.defects] == TYPES
-    assert [(group.milestone, group.proposal) for group in e3.GROUPS] == [("M3", 0.6), ("M4", 0.8)]
+    assert [(group.milestone, group.proposal) for group in e3.GROUPS] == [
+        ("M3", 0.6),
+        ("M4", 0.8),
+        ("M5", None),
+    ]
     for defect in e3.DEFECTS:
         variants = [item for item in items if item.defect == defect]
         assert [item.passage for item in variants] == [item.name for item in clean]
@@ -236,6 +286,33 @@ def test_the_variants_of_each_passage_have_the_form_of_their_type() -> None:
         assert promising.text.endswith("\n\n" + second + "\n"), name
 
 
+def test_the_variants_of_an_inference_change_a_sentence_of_its_argument() -> None:
+    """Each variant of a defect of an inference changes one place, and names whole sentences.
+
+    A variant with a premise less is shorter than its passage. A variant with
+    another quantifier, or with a word in a second sense, has one sentence
+    that its passage does not have: the first place of its defect. The other
+    place is the sentence of the conclusion that does not follow any more.
+    """
+    items = {item.name: item for item in e3.load(e3.CORPUS)}
+    for name in e3.load_terms(e3.CORPUS):
+        clean = items[name]
+        for defect in INFERENCE:
+            variant = items[f"{name}-{defect}"]
+            sentences = [variant.text[start:stop] for start, stop in variant.sites]
+            assert 1 <= len(sentences) <= 2, variant.name  # noqa: PLR2004
+            for (start, _), sentence in zip(variant.sites, sentences, strict=True):
+                assert sentence.endswith("."), variant.name
+                assert sentence[0].isupper(), variant.name
+                assert start == 0 or variant.text[start - 1] in " \n", variant.name
+            if defect == "dropped-premise":
+                assert e3.word_count(variant.text) < e3.word_count(clean.text), variant.name
+                assert len(sentences) == 1, variant.name
+            else:
+                assert sentences[0] not in clean.text, variant.name
+                assert abs(e3.word_count(variant.text) - e3.word_count(clean.text)) <= SHIFT, name
+
+
 @pytest.mark.parametrize(
     ("change", "message"),
     [
@@ -276,7 +353,8 @@ def test_the_variants_of_each_passage_have_the_form_of_their_type() -> None:
             (
                 "The variant 01-bad-grammar has the defect type bad-grammar. The types are: "
                 "ambiguous-pronoun, unclear-attribution, deleted-definition, late-definition, "
-                "open-supposition, unkept-promise."
+                "open-supposition, unkept-promise, dropped-premise, quantifier-shift, "
+                "sense-shift."
             ),
         ),
         (
@@ -307,8 +385,12 @@ def test_the_faults_of_a_set_name_what_is_missing(tmp_path: Path) -> None:
     corpus = small_corpus(tmp_path / "corpus")
     variants = json.loads((corpus / "variants.json").read_text(encoding="utf-8"))
     # The second passage has two variants of one type, and no variant of another type.
-    assert (variants[7]["passage"], variants[7]["defect"]) == ("02", "unclear-attribution")
-    variants[7] |= {"defect": "ambiguous-pronoun"}
+    second = len(TYPES) + 1
+    assert (variants[second]["passage"], variants[second]["defect"]) == (
+        "02",
+        "unclear-attribution",
+    )
+    variants[second] |= {"defect": "ambiguous-pronoun"}
     (corpus / "variants.json").write_text(json.dumps(variants), encoding="utf-8")
     (corpus / "03.md").write_text("Too short a text.\n", encoding="utf-8")
     assert e3.faults(e3.load(corpus), e3.load_terms(corpus)) == [
@@ -346,7 +428,7 @@ def test_check_prints_the_size_of_the_set(capsys: pytest.CaptureFixture[str]) ->
     """The command `check` reads the set and says what it has."""
     assert e3.main(["check"]) == 0
     sizes = ", ".join(f"{defect} 30" for defect in TYPES)
-    assert capsys.readouterr().out == f"E3: 30 passages, 180 variants ({sizes}). No fault.\n"
+    assert capsys.readouterr().out == f"E3: 30 passages, 270 variants ({sizes}). No fault.\n"
 
 
 def test_check_names_the_faults_of_a_set(
@@ -357,7 +439,7 @@ def test_check_names_the_faults_of_a_set(
     assert e3.main(["check", "--corpus", str(corpus)]) == 1
     sizes = ", ".join(f"{defect} 2" for defect in TYPES)
     assert capsys.readouterr().out.splitlines() == [
-        f"E3: 2 passages, 12 variants ({sizes}). 1 fault.",
+        f"E3: 2 passages, 18 variants ({sizes}). 1 fault.",
         "The set has 2 passages, and not 30.",
     ]
     assert e3.main(["check", "--corpus", str(changed(corpus, {"sites": []}))]) == 1
@@ -425,7 +507,9 @@ async def test_prepare_opens_each_text_and_the_server_asks_at_each_place(tmp_pat
                 assert sentence in spans["UNIT"], entry["item"]
             elif entry["defect"] in {"deleted-definition", "late-definition"}:
                 assert places == spans["TERM"], entry["item"]
-            elif entry["defect"] == "open-supposition":
+            elif entry["defect"] in {"open-supposition", *INFERENCE}:
+                # A place of a defect of an inference is a sentence: the sentence that
+                # changed, or the sentence of a conclusion that does not follow any more.
                 assert places, entry["item"]
                 assert all(place in spans["UNIT"] for place in places), entry["item"]
             else:
@@ -458,8 +542,11 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
     of the term in the third variant, and a definition after the first use in
     the fourth one. For them, the text of the fifth variant is in its
     supposition to its end, and no unit keeps the promise of the sixth one.
-    One reader reads the clean second passage, so this passage is not read,
-    and nobody reads its variants.
+    In the variant with a premise less, each reader gives a step to the
+    conclusion that does not follow, with forms: the step is not valid. The
+    readers give no form for the last two variants, so the checks of tier T4
+    find nothing in them. One reader reads the clean second passage, so this
+    passage is not read, and nobody reads its variants.
     """
     chosen = settings(BINARY, tmp_path / "home")
     entries = {
@@ -475,6 +562,7 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
     ]
     deleted, late = entries["01-deleted-definition"], entries["01-late-definition"]
     dangling = entries["01-open-supposition"]
+    dropped = entries["01-dropped-premise"]
     async with Client(server.build_server(chosen)) as client:
         listed = await call(client, "obligations", {"doc": late["doc"], "kinds": ["UNIT"]})
         # The definition of the fourth variant is the last sentence of its first paragraph.
@@ -488,6 +576,9 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
             await read(client, late["doc"], reader, {term_of(late): defined})
             await read(client, dangling["doc"], reader, supposed=dangling["sites"][0])
             await read(client, entries["01-unkept-promise"]["doc"], reader)
+            await read(client, dropped["doc"], reader, concluded=dropped["sites"][0])
+            await read(client, entries["01-quantifier-shift"]["doc"], reader)
+            await read(client, entries["01-sense-shift"]["doc"], reader)
         await read(client, entries["02"]["doc"], "b1")
         report = await call(client, "report", {"doc": late["doc"], "format": "json"})
     # The definition after the use is a finding of the check of a late definition.
@@ -496,17 +587,17 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
         "READ-TERM-LATE"
     }
     result = await e3.measure(chosen)
-    assert result["documents"] == {"all": 14, "read": 7}
+    assert result["documents"] == {"all": 20, "read": 10}
     assert result["unread"] == ["02", *(f"02-{defect}" for defect in TYPES)]
-    missed = "unclear-attribution"
+    missed = {"unclear-attribution", "quantifier-shift", "sense-shift"}
     assert result["defects"] == [
         {
             "defect": defect,
             "checks": list(e3.DEFECTS[defect]),
             "variants": 2,
             "read": 1,
-            "detected": [] if defect == missed else [f"01-{defect}"],
-            "missed": [f"01-{defect}"] if defect == missed else [],
+            "detected": [] if defect in missed else [f"01-{defect}"],
+            "missed": [f"01-{defect}"] if defect in missed else [],
         }
         for defect in TYPES
     ]
@@ -517,10 +608,12 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
         "findings": 0,
         "checks": {},
         "coherence": {"findings": 0, "checks": {}},
+        "validity": {"findings": 0, "checks": {}},
     }
     one = "1 of 1 variant, rate 1.00 (95% interval 0.21 to 1.00)"
+    none = "0 of 1 variant, rate 0.00 (95% interval 0.00 to 0.79)"
     assert e3.render(result).splitlines() == [
-        "E3: 14 documents. Read by 2 fresh readers or more, with no open obligation: 7.",
+        "E3: 20 documents. Read by 2 fresh readers or more, with no open obligation: 10.",
         f"Not read: 02, {', '.join(f'02-{defect}' for defect in TYPES)}.",
         "",
         "Detection: a finding of a listed check at the place of the defect.",
@@ -542,6 +635,13 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
             "1.00 (95% interval 0.51 to 1.00). The proposal of the specification for M4 is 0.80 "
             "at least."
         ),
+        f"- dropped-premise (LOG-GAP): {one}.",
+        f"- quantifier-shift (LOG-GAP, LOG-ALT): {none}. Not detected: 01-quantifier-shift.",
+        f"- sense-shift (LOG-EQUIVOC, LOG-GAP): {none}. Not detected: 01-sense-shift.",
+        (
+            "- The premise, quantifier and sense defects together: 1 of 3 variants, rate 0.33 "
+            "(95% interval 0.06 to 0.79). The specification has no proposal for these types."
+        ),
         "",
         (
             f"Clean passages: 0 uptake findings in {entries['01']['words']} words of 1 passage, "
@@ -551,6 +651,7 @@ async def test_measure_counts_the_detections_and_the_findings_of_the_clean_passa
             "Clean passages: 0 findings of the checks of the coherence for the profile "
             "specialist, 0.0 for each 1,000 words."
         ),
+        "Clean passages: 0 findings of the checks of the validity, 0.0 for each 1,000 words.",
     ]
 
 
@@ -599,7 +700,7 @@ async def test_a_finding_of_the_coherence_is_no_uptake_finding(tmp_path: Path) -
         "missed": ["01-unkept-promise"],
     }
     words = entries["01"]["words"]
-    assert e3.render(result).splitlines()[-2:] == [
+    assert e3.render(result).splitlines()[-3:] == [
         (
             f"Clean passages: 0 uptake findings in {words} words of 1 passage, 0.0 for each "
             "1,000 words. The proposal of the specification for M3 is 4.0 at most."
@@ -608,6 +709,7 @@ async def test_a_finding_of_the_coherence_is_no_uptake_finding(tmp_path: Path) -
             "Clean passages: 2 findings of the checks of the coherence for the profile "
             f"specialist, {2000 / words:.1f} for each 1,000 words (READ-TERM-UNDEF 2)."
         ),
+        "Clean passages: 0 findings of the checks of the validity, 0.0 for each 1,000 words.",
     ]
 
 
@@ -686,12 +788,12 @@ def test_the_commands_prepare_and_measure_print_what_they_did(
     home = tmp_path / "home"
     assert e3.main(["prepare", str(home), "--corpus", str(corpus)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0] == f"Opened 7 documents in {home}. The file e3.json has their handles."
+    assert lines[0] == f"Opened 10 documents in {home}. The file e3.json has their handles."
     assert lines[1].startswith("01\te3-01-")
     assert len(lines) == 1 + 1 + len(TYPES)  # the first line, the passage and its variants
     assert e3.main(["measure", str(home)]) == 0
     assert capsys.readouterr().out.startswith(
-        "E3: 7 documents. Read by 2 fresh readers or more, with no open obligation: 0.\n"
+        "E3: 10 documents. Read by 2 fresh readers or more, with no open obligation: 0.\n"
         f"Not read: 01, {', '.join(f'01-{defect}' for defect in TYPES)}.\n"
     )
     assert e3.main(["prepare", str(home), "--corpus", str(corpus)]) == 1

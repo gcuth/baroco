@@ -83,6 +83,47 @@
     ]
   },
   {
+    "passage": "01",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But nobody acquires a claim by doing wrong, and the robber did wrong when he made the threat.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the robber acquires no claim, and the promise does not bind the traveller.]]"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Each coerced promise is like this one in the relevant respect, because each depends on a threat",
+        "new": "Some coerced promises are like this one in the relevant respect, because they depend on a threat"
+      }
+    ],
+    "sites": [
+      "[[Some coerced promises are like this one in the relevant respect, because they depend on a threat that the other party had no right to make.]]",
+      "[[It follows that no coerced promise binds, and that the view of Hale is false.]]"
+    ]
+  },
+  {
+    "passage": "01",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "the robber did wrong when he made the threat",
+        "new": "the robber was wrong about the sum that the traveller carried"
+      }
+    ],
+    "sites": [
+      "[[But nobody acquires a claim by doing wrong, and the robber was wrong about the sum that the traveller carried.]]",
+      "[[So the robber acquires no claim, and the promise does not bind the traveller.]]"
+    ]
+  },
+  {
     "passage": "02",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -163,6 +204,47 @@
     ],
     "sites": [
       "[[I will argue]] that safety also explains why knowledge is worth more than a true belief."
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Yet the belief is not safe, since a glance one minute later would have produced a false belief by the same method.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So, if knowledge requires safety, the visitor does not know the time, and this is the verdict that most people give.]]"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "a true belief with a reason always amounts to knowledge",
+        "new": "a true belief with a reason sometimes amounts to knowledge"
+      }
+    ],
+    "sites": [
+      "[[The older view, that a true belief with a reason sometimes amounts to knowledge, has more defenders.]]",
+      "[[What the case refutes is the older view, since the visitor has a true belief with a reason and still lacks knowledge.]]"
+    ]
+  },
+  {
+    "passage": "02",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and the visitor has a reason for the belief",
+        "new": "and the visitor has a reason to look at the clock, because the visitor is late"
+      }
+    ],
+    "sites": [
+      "[[The belief of the visitor about the time is true, and the visitor has a reason to look at the clock, because the visitor is late.]]",
+      "[[What the case refutes is the older view, since the visitor has a true belief with a reason and still lacks knowledge.]]"
     ]
   },
   {
@@ -249,6 +331,47 @@
     ]
   },
   {
+    "passage": "03",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Identity cannot behave in this way, since whatever is identical with a second thing is identical with everything that the second thing is identical with.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the criterion fails as it stands.]]"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "each later stage is memory-linked to each earlier stage",
+        "new": "each later stage is memory-linked to some earlier stage"
+      }
+    ],
+    "sites": [
+      "[[Brandt holds that a person persists just in case each later stage is memory-linked to some earlier stage.]]",
+      "[[By the criterion of Brandt, the general is therefore the same person as the officer, the officer is the same person as the boy, and yet the general is not the same person as the boy.]]"
+    ]
+  },
+  {
+    "passage": "03",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and yet the general is not the same person as the boy.",
+        "new": "and yet the general is not the same person as the boy, since the years have changed his character."
+      }
+    ],
+    "sites": [
+      "[[By the criterion of Brandt, the general is therefore the same person as the officer, the officer is the same person as the boy, and yet the general is not the same person as the boy, since the years have changed his character.]]",
+      "[[So the criterion fails as it stands.]]"
+    ]
+  },
+  {
     "passage": "04",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -329,6 +452,47 @@
     ],
     "sites": [
       "[[I will argue]] that the same confusion affects an old argument about divine foreknowledge."
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " The prediction depends on the action, and the action does not depend on the prediction.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So a perfect prediction leaves the alternatives where they were, and Ada could have done otherwise on Friday.]]"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Every agent whose actions are foreseen in this way stands where Ada stands.",
+        "new": "Some agents whose actions are foreseen in this way stand where Ada stands."
+      }
+    ],
+    "sites": [
+      "[[Some agents whose actions are foreseen in this way stand where Ada stands.]]",
+      "[[Hence the existence of a perfect predictor is compatible with freedom.]]"
+    ]
+  },
+  {
+    "passage": "04",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and Ada could have done otherwise on Friday",
+        "new": "and, for all that her friends knew on Monday, Ada could have done otherwise on Friday"
+      }
+    ],
+    "sites": [
+      "[[So a perfect prediction leaves the alternatives where they were, and, for all that her friends knew on Monday, Ada could have done otherwise on Friday.]]",
+      "[[Hence the existence of a perfect predictor is compatible with freedom.]]"
     ]
   },
   {
@@ -416,6 +580,46 @@
     ]
   },
   {
+    "passage": "05",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But historians who use the name are talking about the man from whom the name descends, and their statements are mistaken about that man and are not correct about the hermit.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the bearer of a name is not fixed by the associated description.]]"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Since a meaning that does not fix the bearer cannot be the whole meaning of a name",
+        "new": "Since some meanings that do not fix the bearer are not the whole meaning of a name"
+      }
+    ],
+    "sites": [
+      "[[Since some meanings that do not fix the bearer are not the whole meaning of a name, the descriptive theory is incomplete.]]"
+    ]
+  },
+  {
+    "passage": "05",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "But historians who use the name are talking about the man from whom the name descends, and their statements are mistaken about that man and are not correct about the hermit.",
+        "new": "But historians who use the name give a description of the life of the man from whom the name descends, and this description is mistaken about that man and is not correct about the hermit."
+      }
+    ],
+    "sites": [
+      "[[But historians who use the name give a description of the life of the man from whom the name descends, and this description is mistaken about that man and is not correct about the hermit.]]",
+      "[[So the bearer of a name is not fixed by the associated description.]]"
+    ]
+  },
+  {
     "passage": "06",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -496,6 +700,47 @@
     ],
     "sites": [
       "[[I will argue]] that explanations in history need no law at all."
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Yet the height of a pole is explained by the purposes of the builders and not by a shadow.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So some deductions from covering laws are not explanations, and a covering law is at most a necessary part of an explanation.]]"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Suppose that every deduction from a covering law were an explanation.",
+        "new": "Suppose that some deduction from a covering law were an explanation."
+      }
+    ],
+    "sites": [
+      "[[Suppose that some deduction from a covering law were an explanation.]]",
+      "[[Then the shadow would explain the height of the pole.]]"
+    ]
+  },
+  {
+    "passage": "06",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Yet the height of a pole is explained by the purposes of the builders and not by a shadow.",
+        "new": "Yet it is the builders who explain the height of a pole, when a visitor asks them, and a shadow explains nothing to anybody."
+      }
+    ],
+    "sites": [
+      "[[Yet it is the builders who explain the height of a pole, when a visitor asks them, and a shadow explains nothing to anybody.]]",
+      "[[So some deductions from covering laws are not explanations, and a covering law is at most a necessary part of an explanation.]]"
     ]
   },
   {
@@ -582,6 +827,45 @@
     ]
   },
   {
+    "passage": "07",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A second proof, which derived the theorem from a general principle, would allow mathematicians to extend the theorem to new surfaces.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the two proofs differ in what they enable, and this difference is not a matter of taste.]]"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Since a proof is valued partly for what it enables",
+        "new": "Since some proofs are valued partly for what they enable"
+      }
+    ],
+    "sites": [
+      "[[Since some proofs are valued partly for what they enable, an explanatory proof is better than a proof that only verifies.]]"
+    ]
+  },
+  {
+    "passage": "07",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "an explanatory proof is better than a proof that only verifies",
+        "new": "an explanatory proof, one that a teacher can explain in a single lecture, is better than a proof that only verifies"
+      }
+    ],
+    "sites": [
+      "[[Since a proof is valued partly for what it enables, an explanatory proof, one that a teacher can explain in a single lecture, is better than a proof that only verifies.]]"
+    ]
+  },
+  {
     "passage": "08",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -662,6 +946,47 @@
     ],
     "sites": [
       "[[I will argue]] that a method which looks to the purpose of a statute gives the legislature more respect."
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " An ambulance is a vehicle in the ordinary sense of the word.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So, on the literal interpretation, the driver has broken the law.]]"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "But no legislature that passed the statute would have wished to punish this driver",
+        "new": "But some legislatures that passed the statute would not have wished to punish this driver"
+      }
+    ],
+    "sites": [
+      "[[But some legislatures that passed the statute would not have wished to punish this driver, because the purpose of the statute was to protect the people who use the park.]]",
+      "[[A judge who convicts the driver therefore defeats the decision of the legislature.]]"
+    ]
+  },
+  {
+    "passage": "08",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "An ambulance is a vehicle in the ordinary sense of the word.",
+        "new": "An ambulance is a vehicle for the hopes of the family of the child."
+      }
+    ],
+    "sites": [
+      "[[An ambulance is a vehicle for the hopes of the family of the child.]]",
+      "[[So, on the literal interpretation, the driver has broken the law.]]"
     ]
   },
   {
@@ -748,6 +1073,46 @@
     ]
   },
   {
+    "passage": "09",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " These debts arise from the death, and the death was a matter of luck.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So some moral differences between the two drivers depend on luck, even if the two deserve equal blame.]]"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Since a judgement that tracks a real moral difference is not irrational",
+        "new": "Since some judgements that track a real moral difference are not irrational"
+      }
+    ],
+    "sites": [
+      "[[Since some judgements that track a real moral difference are not irrational, our different responses to the two drivers can be defended.]]"
+    ]
+  },
+  {
+    "passage": "09",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and yet Shaw owes none of these things to anybody",
+        "new": "and yet Shaw owes nothing to anybody, since he has paid the full price of his car"
+      }
+    ],
+    "sites": [
+      "[[Shaw was exactly as careless as Reed, and yet Shaw owes nothing to anybody, since he has paid the full price of his car.]]",
+      "[[So some moral differences between the two drivers depend on luck, even if the two deserve equal blame.]]"
+    ]
+  },
+  {
     "passage": "10",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -828,6 +1193,47 @@
     ],
     "sites": [
       "[[I will argue]] that the view also explains what happens in a dream."
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Two letters can be indistinguishable to the person who receives them although one letter is genuine and the other is a forgery.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[In the same way, an illusion can be indistinguishable from a perception although the perception alone has a physical thing as its object.]]"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Dufresne objects that every perception could be matched by an illusion",
+        "new": "Dufresne objects that some perceptions could be matched by an illusion"
+      }
+    ],
+    "sites": [
+      "[[Dufresne objects that some perceptions could be matched by an illusion which the perceiver cannot tell apart from that perception.]]",
+      "[[Dufresne concludes that direct realism is false, and that the immediate object of perception is always an image.]]"
+    ]
+  },
+  {
+    "passage": "10",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "although one letter is genuine and the other is a forgery",
+        "new": "although the object of one letter is to inform and the object of the other is to deceive"
+      }
+    ],
+    "sites": [
+      "[[Two letters can be indistinguishable to the person who receives them although the object of one letter is to inform and the object of the other is to deceive.]]",
+      "[[In the same way, an illusion can be indistinguishable from a perception although the perception alone has a physical thing as its object.]]"
     ]
   },
   {
@@ -914,6 +1320,46 @@
     ]
   },
   {
+    "passage": "11",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Every hearer is in this position, because no hearer has observed more than a small part of the world.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So, if the requirement were correct, nobody would be entitled to believe almost anything.]]"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Every hearer is in this position, because no hearer has observed more than a small part of the world.",
+        "new": "Some hearers are in this position, because they have observed no more than a small part of the world."
+      }
+    ],
+    "sites": [
+      "[[Some hearers are in this position, because they have observed no more than a small part of the world.]]",
+      "[[So, if the requirement were correct, nobody would be entitled to believe almost anything.]]"
+    ]
+  },
+  {
+    "passage": "11",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Since we are entitled to many beliefs of this kind",
+        "new": "Since the law of each free country entitles us to hold any belief of this kind"
+      }
+    ],
+    "sites": [
+      "[[Since the law of each free country entitles us to hold any belief of this kind, the requirement is not correct.]]"
+    ]
+  },
+  {
     "passage": "12",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -997,6 +1443,47 @@
     ]
   },
   {
+    "passage": "12",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Acceptance counts as consent only when refusal is a real option.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[It follows that most residents have not consented tacitly, and that tacit consent cannot be the ground of an obligation to obey.]]"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Now most residents of a state cannot emigrate",
+        "new": "Now some residents of a state cannot emigrate"
+      }
+    ],
+    "sites": [
+      "[[Now some residents of a state cannot emigrate without losing their work, their language and their family.]]",
+      "[[For most residents, then, refusal is not a real option.]]"
+    ]
+  },
+  {
+    "passage": "12",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Now most residents of a state cannot emigrate without losing their work, their language and their family.",
+        "new": "Now most residents of a state hold no option on a house in any other state, and few of them could pay for one."
+      }
+    ],
+    "sites": [
+      "[[Now most residents of a state hold no option on a house in any other state, and few of them could pay for one.]]",
+      "[[For most residents, then, refusal is not a real option.]]"
+    ]
+  },
+  {
     "passage": "13",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1077,6 +1564,46 @@
     ],
     "sites": [
       "[[I will argue]] that judgements of taste in food differ in this respect."
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But the exchange has a point, and critics do sometimes change their minds for reasons.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So a judgement of beauty answers to features of its object, and such a judgement is not subjective in the sense that I defined.]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "So a judgement of beauty answers to features of its object, and such a judgement is not subjective in the sense that I defined.",
+        "new": "So every judgement of beauty answers to features of its object, and no such judgement is subjective in the sense that I defined."
+      }
+    ],
+    "sites": [
+      "[[So every judgement of beauty answers to features of its object, and no such judgement is subjective in the sense that I defined.]]"
+    ]
+  },
+  {
+    "passage": "13",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "But the exchange has a point, and critics do sometimes change their minds for reasons.",
+        "new": "But the exchange has a point, namely the point in the evening at which the two critics stop talking."
+      }
+    ],
+    "sites": [
+      "[[But the exchange has a point, namely the point in the evening at which the two critics stop talking.]]",
+      "[[So a judgement of beauty answers to features of its object, and such a judgement is not subjective in the sense that I defined.]]"
     ]
   },
   {
@@ -1164,6 +1691,47 @@
     ]
   },
   {
+    "passage": "14",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " These are the two marks of a concept in the sense that I defined.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So at least one creature without language has a concept, and the first premise of Sorensen is false.]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Sorensen argues that no creature without language has any concept.",
+        "new": "Sorensen argues that most creatures without language have no concept."
+      }
+    ],
+    "sites": [
+      "[[Sorensen argues that most creatures without language have no concept.]]",
+      "[[So at least one creature without language has a concept, and the first premise of Sorensen is false.]]"
+    ]
+  },
+  {
+    "passage": "14",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Then the dog sorts new things under one kind",
+        "new": "Then the dog recognises its trainer among strangers"
+      }
+    ],
+    "sites": [
+      "[[Then the dog recognises its trainer among strangers, and the dog treats some of its own choices as errors.]]",
+      "[[These are the two marks of a concept in the sense that I defined.]]"
+    ]
+  },
+  {
     "passage": "15",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1244,6 +1812,47 @@
     ],
     "sites": [
       "[[I will argue]] that the law of negligence already treats omissions in this way."
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Whatever supports these predictions and judgements is a cause in the sense that matters to law and morals.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So some omissions are causes in that sense, and the account of Pemberton describes at best a narrower notion.]]"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Whatever supports these predictions and judgements is a cause",
+        "new": "Some things that support these predictions and judgements are causes"
+      }
+    ],
+    "sites": [
+      "[[Some things that support these predictions and judgements are causes in the sense that matters to law and morals.]]",
+      "[[So some omissions are causes in that sense, and the account of Pemberton describes at best a narrower notion.]]"
+    ]
+  },
+  {
+    "passage": "15",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Whatever supports these predictions and judgements is a cause in the sense that matters to law and morals.",
+        "new": "Whatever supports these predictions and judgements serves a cause that matters to law and morals, the cause of public trust in the railway."
+      }
+    ],
+    "sites": [
+      "[[Whatever supports these predictions and judgements serves a cause that matters to law and morals, the cause of public trust in the railway.]]",
+      "[[So some omissions are causes in that sense, and the account of Pemberton describes at best a narrower notion.]]"
     ]
   },
   {
@@ -1330,6 +1939,47 @@
     ]
   },
   {
+    "passage": "16",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But a million grains piled together are a heap if anything is.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the supposition leads to a falsehood, and the word is not tolerant.]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Navarro believes that every vague predicate is tolerant.",
+        "new": "Navarro believes that most vague predicates are tolerant."
+      }
+    ],
+    "sites": [
+      "[[Navarro believes that most vague predicates are tolerant.]]",
+      "[[Since the word is a vague predicate, not every vague predicate is tolerant, and the belief of Navarro is mistaken.]]"
+    ]
+  },
+  {
+    "passage": "16",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "But a million grains piled together are a heap if anything is.",
+        "new": "But a tolerant person lets a neighbour call a million grains piled together a heap."
+      }
+    ],
+    "sites": [
+      "[[But a tolerant person lets a neighbour call a million grains piled together a heap.]]",
+      "[[So the supposition leads to a falsehood, and the word is not tolerant.]]"
+    ]
+  },
+  {
     "passage": "17",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1410,6 +2060,46 @@
     ],
     "sites": [
       "[[I will argue]] that trust in a witness has the same structure."
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A lifetime would not be enough for a tenth of this work.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the engineer must either defer on most matters or build nothing.]]"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "It follows that not every act of deference is a failure of autonomy.",
+        "new": "It follows that no act of deference is a failure of autonomy."
+      }
+    ],
+    "sites": [
+      "[[It follows that no act of deference is a failure of autonomy.]]"
+    ]
+  },
+  {
+    "passage": "17",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "An engineer who defers selectively is exercising judgement and not abandoning judgement.",
+        "new": "An engineer who defers selectively is following the judgement of a court, which holds each engineer to the published tables."
+      }
+    ],
+    "sites": [
+      "[[An engineer who defers selectively is following the judgement of a court, which holds each engineer to the published tables.]]",
+      "[[If autonomy is the exercise of the judgement of a person, then deference of this kind is an instance of autonomy.]]"
     ]
   },
   {
@@ -1496,6 +2186,47 @@
     ]
   },
   {
+    "passage": "18",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But the hanging is unjust, because the man has done nothing to deserve death.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[It follows that desert has some weight after all, and that deterrence alone does not justify punishment.]]"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Radcliffe holds that every justified punishment is justified by deterrence alone.",
+        "new": "Radcliffe holds that some justified punishments are justified by deterrence alone."
+      }
+    ],
+    "sites": [
+      "[[Radcliffe holds that some justified punishments are justified by deterrence alone.]]",
+      "[[It follows that desert has some weight after all, and that deterrence alone does not justify punishment.]]"
+    ]
+  },
+  {
+    "passage": "18",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "But the hanging is unjust, because the man has done nothing to deserve death.",
+        "new": "But the hanging is unjust, because the man is innocent in the way of a child, who knows little of the world."
+      }
+    ],
+    "sites": [
+      "[[But the hanging is unjust, because the man is innocent in the way of a child, who knows little of the world.]]",
+      "[[It follows that desert has some weight after all, and that deterrence alone does not justify punishment.]]"
+    ]
+  },
+  {
     "passage": "19",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1576,6 +2307,46 @@
     ],
     "sites": [
       "[[I will argue]] that ethics has cases of the same kind."
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But the pair is heavier than the heavy stone, and so the pair should fall faster.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[The supposition therefore yields a contradiction, and we learn that the old theory is false without dropping anything.]]"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "So at least one verdict about an imagined case is evidence against a theory.",
+        "new": "So each verdict about an imagined case is evidence against a theory."
+      }
+    ],
+    "sites": [
+      "[[So each verdict about an imagined case is evidence against a theory.]]"
+    ]
+  },
+  {
+    "passage": "19",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "No observation was made, and yet a theory about the world was refuted.",
+        "new": "The old author made no observation on this point in his book, and yet a theory about the world was refuted."
+      }
+    ],
+    "sites": [
+      "[[The old author made no observation on this point in his book, and yet a theory about the world was refuted.]]",
+      "[[So at least one verdict about an imagined case is evidence against a theory.]]"
     ]
   },
   {
@@ -1662,6 +2433,47 @@
     ]
   },
   {
+    "passage": "20",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A hearer can deny what is stated more easily than what is taken for granted.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the paragraph and the sentence are not synonymous in the sense defined.]]"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "But no speaker of the second language would accept or reject the paragraph",
+        "new": "But some speakers of the second language would not accept or reject the paragraph"
+      }
+    ],
+    "sites": [
+      "[[But some speakers of the second language would not accept or reject the paragraph in the circumstances in which speakers of the first language accept or reject a short sentence with the word, because the paragraph states what the short sentence takes for granted.]]",
+      "[[So the paragraph and the sentence are not synonymous in the sense defined.]]"
+    ]
+  },
+  {
+    "passage": "20",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "A hearer can deny what is stated more easily than what is taken for granted.",
+        "new": "A hearer can deny what is stated more easily than what a king has granted to the elder brother by charter."
+      }
+    ],
+    "sites": [
+      "[[A hearer can deny what is stated more easily than what a king has granted to the elder brother by charter.]]",
+      "[[So the paragraph and the sentence are not synonymous in the sense defined.]]"
+    ]
+  },
+  {
     "passage": "21",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1742,6 +2554,47 @@
     ],
     "sites": [
       "[[I will argue]] that the law treats some companies in this way."
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Yet the committee rejected every rule, and a worker was injured as a result.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So some responsibility belongs to the group and is not the sum of individual faults.]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "and that each rule is opposed by a different member",
+        "new": "and that each rule is opposed by some member"
+      }
+    ],
+    "sites": [
+      "[[Suppose that a committee of three adopts a safety rule only by a unanimous vote, that three rules are proposed, and that each rule is opposed by some member.]]",
+      "[[Each member voted for two of the three rules.]]"
+    ]
+  },
+  {
+    "passage": "21",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "The fault lies in the way the votes combined, which is a feature of the committee and not of any member.",
+        "new": "The fault lies in the wiring of a machine, as a fault in a circuit does, which is a feature of the factory and not of any member."
+      }
+    ],
+    "sites": [
+      "[[The fault lies in the wiring of a machine, as a fault in a circuit does, which is a feature of the factory and not of any member.]]",
+      "[[So some responsibility belongs to the group and is not the sum of individual faults.]]"
     ]
   },
   {
@@ -1828,6 +2681,47 @@
     ]
   },
   {
+    "passage": "22",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Each of these habits is ordinary, and none requires that the father first know the truth.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So a person can come to believe against the evidence, from a wish, without ever holding the true belief.]]"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Each of these habits is ordinary, and none requires that the father first know the truth.",
+        "new": "Some of these habits are ordinary, and some do not require that the father first know the truth."
+      }
+    ],
+    "sites": [
+      "[[Some of these habits are ordinary, and some do not require that the father first know the truth.]]",
+      "[[So a person can come to believe against the evidence, from a wish, without ever holding the true belief.]]"
+    ]
+  },
+  {
+    "passage": "22",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Together the habits produce a belief that the evidence does not support.",
+        "new": "Together the habits produce a belief that the father would not give in evidence before a court."
+      }
+    ],
+    "sites": [
+      "[[Together the habits produce a belief that the father would not give in evidence before a court.]]",
+      "[[So a person can come to believe against the evidence, from a wish, without ever holding the true belief.]]"
+    ]
+  },
+  {
     "passage": "23",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -1908,6 +2802,47 @@
     ],
     "sites": [
       "[[I will argue]] that a rule about degrees of belief avoids the problem."
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A person who may believe each of two propositions may believe their conjunction.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the rule permits the belief that every ticket will lose.]]"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "For each ticket, the probability that this ticket loses is higher than the threshold.",
+        "new": "For some ticket, the probability that this ticket loses is higher than the threshold."
+      }
+    ],
+    "sites": [
+      "[[For some ticket, the probability that this ticket loses is higher than the threshold.]]",
+      "[[So the rule permits the belief, of each ticket, that the ticket will lose.]]"
+    ]
+  },
+  {
+    "passage": "23",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "For each ticket, the probability that this ticket loses is higher than the threshold.",
+        "new": "For each ticket, the probability that its owner loses the ticket before the draw is higher than the threshold."
+      }
+    ],
+    "sites": [
+      "[[For each ticket, the probability that its owner loses the ticket before the draw is higher than the threshold.]]",
+      "[[So the rule permits the belief, of each ticket, that the ticket will lose.]]"
     ]
   },
   {
@@ -1994,6 +2929,46 @@
     ]
   },
   {
+    "passage": "24",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " But the grandchildren have missed no fact about the object: they know its history.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[A practice that is stable and shared, and that rests on knowledge of the history, can therefore fix a function as well as an intention can.]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "So the function of an artifact is not always what its maker intended.",
+        "new": "So the function of an artifact is never what its maker intended."
+      }
+    ],
+    "sites": [
+      "[[So the function of an artifact is never what its maker intended.]]"
+    ]
+  },
+  {
+    "passage": "24",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "The intention came first, but the practice has lasted longer",
+        "new": "The intention came first, but the carpenter needed long practice to make such an object"
+      }
+    ],
+    "sites": [
+      "[[The intention came first, but the carpenter needed long practice to make such an object, and the practice is what the present users answer to.]]",
+      "[[A practice that is stable and shared, and that rests on knowledge of the history, can therefore fix a function as well as an intention can.]]"
+    ]
+  },
+  {
     "passage": "25",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -2074,6 +3049,47 @@
     ],
     "sites": [
       "[[I will argue]] that legal rules behave in the same way."
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " In each of these cases the rule guides action, because the exception does not apply.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So a rule with a stated exception can give guidance.]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "in most of the cases that arise",
+        "new": "in all of the cases that arise"
+      }
+    ],
+    "sites": [
+      "[[A rule guides action whenever the rule settles what to do in all of the cases that arise.]]",
+      "[[So a rule with a stated exception can give guidance.]]"
+    ]
+  },
+  {
+    "passage": "25",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and a friend not to lie for comfort",
+        "new": "and a tired friend not to lie on a sofa for comfort"
+      }
+    ],
+    "sites": [
+      "[[The rule still tells a witness not to lie for convenience, a seller not to lie for profit and a tired friend not to lie on a sofa for comfort.]]",
+      "[[In each of these cases the rule guides action, because the exception does not apply.]]"
     ]
   },
   {
@@ -2160,6 +3176,47 @@
     ]
   },
   {
+    "passage": "26",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A standard that makes the patient less able to decide does not serve that purpose.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[Hence full disclosure of every known risk is not required for valid consent, and informed consent in the sense defined is enough.]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Suppose that a surgeon lists all two hundred known complications of an operation",
+        "new": "Suppose that a surgeon lists some of the two hundred known complications of an operation"
+      }
+    ],
+    "sites": [
+      "[[Suppose that a surgeon lists some of the two hundred known complications of an operation, most of them extremely rare.]]",
+      "[[Hence full disclosure of every known risk is not required for valid consent, and informed consent in the sense defined is enough.]]"
+    ]
+  },
+  {
+    "passage": "26",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "The patient cannot weigh two hundred items",
+        "new": "The patient cannot weigh two hundred items on the scale of the ward"
+      }
+    ],
+    "sites": [
+      "[[The patient cannot weigh two hundred items on the scale of the ward, and the three risks that matter are buried in the list.]]",
+      "[[So the patient understands the choice worse than a patient who was told only about those three.]]"
+    ]
+  },
+  {
     "passage": "27",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -2240,6 +3297,46 @@
     ],
     "sites": [
       "[[I will argue]] that the history of trade gives further examples."
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " A structural explanation must treat the two cases alike, since by hypothesis the conditions are the same.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So the structural explanation cannot say why one kingdom fought and the other did not.]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "So at least one sound explanation of a war must cite a decision, and not every sound historical explanation is structural.",
+        "new": "So every sound explanation of a war must cite a decision, and no sound historical explanation is structural."
+      }
+    ],
+    "sites": [
+      "[[So every sound explanation of a war must cite a decision, and no sound historical explanation is structural.]]"
+    ]
+  },
+  {
+    "passage": "27",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "since by hypothesis the conditions are the same",
+        "new": "since the conditions that the two kings set for peace are the same"
+      }
+    ],
+    "sites": [
+      "[[A structural explanation must treat the two cases alike, since the conditions that the two kings set for peace are the same.]]",
+      "[[So the structural explanation cannot say why one kingdom fought and the other did not.]]"
     ]
   },
   {
@@ -2326,6 +3423,47 @@
     ]
   },
   {
+    "passage": "28",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " The clerk connects shapes with shapes and never connects a word with a thing.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So, by the definition that I gave, the clerk does not understand Korean, although the office answers questions as well as a person does.]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "and never connects a word with a thing",
+        "new": "and sometimes fails to connect a word with a thing"
+      }
+    ],
+    "sites": [
+      "[[The clerk connects shapes with shapes and sometimes fails to connect a word with a thing.]]",
+      "[[So, by the definition that I gave, the clerk does not understand Korean, although the office answers questions as well as a person does.]]"
+    ]
+  },
+  {
+    "passage": "28",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "The clerk connects shapes with shapes and never connects a word with a thing.",
+        "new": "The clerk never connects the office with the town, since the office has no telephone."
+      }
+    ],
+    "sites": [
+      "[[The clerk never connects the office with the town, since the office has no telephone.]]",
+      "[[So, by the definition that I gave, the clerk does not understand Korean, although the office answers questions as well as a person does.]]"
+    ]
+  },
+  {
     "passage": "29",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -2409,6 +3547,47 @@
     ]
   },
   {
+    "passage": "29",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": " Yet every reader takes the heroine to have two lungs, and an illustrator who drew the heroine with three would have misread the book.",
+        "new": ""
+      }
+    ],
+    "sites": [
+      "[[So it is true in the novel that the heroine has two lungs.]]"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Yet every reader takes the heroine to have two lungs",
+        "new": "Yet some readers take the heroine to have two lungs"
+      }
+    ],
+    "sites": [
+      "[[Yet some readers take the heroine to have two lungs, and an illustrator who drew the heroine with three would have misread the book.]]",
+      "[[So it is true in the novel that the heroine has two lungs.]]"
+    ]
+  },
+  {
+    "passage": "29",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "Yet every reader takes the heroine to have two lungs, and an illustrator who drew the heroine with three would have misread the book.",
+        "new": "Yet every reader takes the heroine to be true to her friends, and an illustrator who drew the heroine as a traitor would have misread the book."
+      }
+    ],
+    "sites": [
+      "[[Yet every reader takes the heroine to be true to her friends, and an illustrator who drew the heroine as a traitor would have misread the book.]]",
+      "[[So it is true in the novel that the heroine has two lungs.]]"
+    ]
+  },
+  {
     "passage": "30",
     "defect": "ambiguous-pronoun",
     "edits": [
@@ -2489,6 +3668,47 @@
     ],
     "sites": [
       "[[I will show]] that labour, too, has a worth that differs from its price."
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "dropped-premise",
+    "edits": [
+      {
+        "old": "Since two quantities that can vary independently are not identical, worth is not market price.",
+        "new": "Hence worth is not market price."
+      }
+    ],
+    "sites": [
+      "[[Hence worth is not market price.]]"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "quantifier-shift",
+    "edits": [
+      {
+        "old": "Lachance maintains that the worth of every good is its market price.",
+        "new": "Lachance maintains that the worth of most goods is their market price."
+      }
+    ],
+    "sites": [
+      "[[Lachance maintains that the worth of most goods is their market price.]]",
+      "[[Since two quantities that can vary independently are not identical, worth is not market price.]]"
+    ]
+  },
+  {
+    "passage": "30",
+    "defect": "sense-shift",
+    "edits": [
+      {
+        "old": "and not the usefulness of the good",
+        "new": "and not the good that the owner intends for the valley"
+      }
+    ],
+    "sites": [
+      "[[What has changed is the power of the seller and not the good that the owner intends for the valley.]]",
+      "[[So the market price can rise while the worth of a good to its users stays the same.]]"
     ]
   }
 ]
