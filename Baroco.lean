@@ -30,6 +30,7 @@ import Baroco.Lexicon.Trigger
 import Baroco.Logic.Den
 import Baroco.Logic.Form
 import Baroco.Logic.Parse
+import Baroco.Logic.Prop
 import Baroco.Oblig.Discharge
 import Baroco.Oblig.Gen
 import Baroco.Oblig.Kind
