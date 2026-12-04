@@ -11279,7 +11279,11 @@ def form_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "P2": {
                     "form": "all c. Causes(c, god) -> Before(c, god)",
                     "liberties": [{"other": " the word else is not in the form "}],
-                    "lex": [{"sym": "Causes", "implicit": True}, {"sym": "god", "implicit": True}],
+                    "lex": [
+                        {"sym": "Causes", "implicit": True},
+                        {"sym": "god", "implicit": True},
+                        {"sym": "Before", "para": "p01", "span": [22, 24]},
+                    ],
                 },
             },
         },
@@ -11422,6 +11426,173 @@ def form_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             with_form(lex=[{"sym": "an event", "implicit": True}]),
             'The field "forms.props.P1.lex[0].sym" must be a letter of ASCII, and then letters '
             'of ASCII, digits and the character "_", and no word of the language of the forms.',
+        ),
+    }
+
+
+# Texts that are no forms of the language, each with a fault of its own: a character that is
+# no part of a form, a token that the grammar does not permit at its place, the end of the
+# text before the end of a form, and a name that the signature does not have.
+NO_FORMS = (
+    "all e. Event(e) & #",
+    "1 = 1",
+    "_x",
+    "all e. e < e",
+    "all e. Event(e) - Event(e)",
+    "all e. e ! e",
+    "Event(e) \u2227 x",
+    'Event("e")',
+    "all \u00e9. Event(\u00e9)",
+    "all e. Event(e) &",
+    "all e. Event(e) & )",
+    "all . Rain",
+    "all e Event(e)",
+    "all e,",
+    "all e",
+    "all e, e. Event(e)",
+    "Rain & ex x, y, x. Rain",
+    "box[ Rain",
+    "box[] Rain",
+    "dia[k Rain",
+    "(all e. Event(e)",
+    "(Rain))",
+    "Rain <-> Rain <-> Rain",
+    "all e. Event()",
+    "all e. Event(e e)",
+    "all e. Event(e,)",
+    "all e. Event(e",
+    "all e. e =",
+    "all e. e = (e)",
+    "all e. e = x",
+    "all e. x != e",
+    "all e. Evnt(e)",
+    "all e. Event(e, e)",
+    "all e. Causes(e)",
+    "Event",
+    "all e. e",
+    "all all. Rain",
+    "true(god)",
+    "all e. Event(true)",
+    "~",
+    "Rain -> dia",
+    "Rain(god)",
+    "all e. Causes(e, x) & Evnt(e)",
+    "Rain | | Rain",
+    "all e. Event(e) -> -> Rain",
+    "god",
+    "all e. e(god)",
+    "Event(Rain)",
+)
+# Texts that are forms of the language: the checks have no finding for them.
+SOME_FORMS = (
+    "all e.\n\tEvent(e)",
+    "box[k] dia Rain",
+    "all e. ex e. Event(e)",
+    "all x, y. x = y | x != y",
+    "true & ~false",
+    "Rain <-> (Rain -> Rain)",
+    "all e. e = god",
+    "Rain->Rain|Rain&~Rain",
+    "all x. all y. Causes(x, y) -> ex z. Before(z, x) & Before(z, y) <-> Event(x)",
+)
+
+
+def form_fault_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the checks `READ-WF-*` for the forms of a reading.
+
+    A reader gives forms for the stored reading of the worked example. The
+    reading is rejected: a text is no form of the language, the signature has
+    a fault, a form is the form of no proposition, or the lexical map of a
+    form has a fault.
+    """
+    mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    with_map: Json = reading_put(WORKED_DRAFT, STARTING, mapped)["reading"]
+    with_forms: Json = reading_put(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS})[
+        "reading"
+    ]
+
+    def put(sections: Json, stored: Json = with_map) -> tuple[Json, Json]:
+        return (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1} | sections, stored=stored),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1} | sections, stored=stored),
+        )
+
+    more_symbols: Json = {
+        "preds": WORKED_SIGNATURE["preds"] | {"Rain": {"arity": 0, "say": "it rains"}},
+        "consts": {"god": {"say": "God"}},
+    }
+    words: list[Json] = WORKED_FORMS["props"]["P1"]["lex"]
+    implicit: list[Json] = [{"sym": name, "implicit": True} for name in ("Before", "Rain", "god")]
+
+    def with_texts(texts: Sequence[str]) -> Json:
+        return {
+            "sig": more_symbols,
+            "props": {
+                "P1": {
+                    "form": WORKED_FORMS["props"]["P1"]["form"],
+                    "alts": [{"form": text, "status": "remote"} for text in texts],
+                    "lex": [*words, *implicit],
+                },
+                "C2": {"form": "ex x. all y. y != x -> Before(x y)", "lex": implicit[:1]},
+            },
+        }
+
+    # A response lists `FINDING_LIMIT` findings at most, so two cases have the texts.
+    half = len(NO_FORMS) // 2
+    assert half + 1 < FINDING_LIMIT
+    wrong_words: Json = {
+        "sig": more_symbols,
+        "props": {
+            "P1": {
+                "form": "all e. Event(e) -> ex c. Causes(c, e)",
+                "alts": [{"form": "all e. Before(e, god)", "status": "remote"}],
+                "lex": [
+                    {"sym": "Event", "para": "p01", "span": [12, 14]},
+                    {"sym": "Cause", "para": "p01", "span": [4, 5]},
+                    {"sym": "Event", "para": "p01", "span": [30, 40]},
+                    {"sym": "Event", "para": "p09", "span": [0, 1]},
+                    {"sym": "Event", "para": "p01", "span": [3, 3]},
+                    {"sym": "Event", "para": "p01", "span": [5, 6]},
+                    {"sym": "Event", "para": "p01", "span": [12, 14]},
+                    {"sym": "god", "implicit": True},
+                ],
+            },
+        },
+    }
+    wrong_signature: Json = {
+        "sig": {
+            "preds": {
+                "Event": {"arity": 1, "say": "an event"},
+                "Causes": {"arity": 2, "say": "{0} caused {0}"},
+                "Before": {"arity": 2, "say": "{0} existed before {1}, as {2} did"},
+                "Rain": {"arity": 0, "say": "it rains on {0}"},
+                "Gives": {"arity": 3, "say": "{2} gets {1} from {0}"},
+                "Old": {"arity": 1, "say": "{00} is old"},
+                "god": {"arity": 0, "say": "there is a god"},
+            },
+            "consts": {"god": {"say": "God"}, "Event": {"say": "the event"}},
+        }
+    }
+    other_arity: Json = {"sig": {"preds": {"Event": {"arity": 2, "say": "{0} is an event of {1}"}}}}
+    return {
+        ("reading_put", "forms-that-are-no-forms"): put({"forms": with_texts(NO_FORMS[:half])}),
+        ("reading_put", "more-forms-that-are-no-forms"): put(
+            {"forms": with_texts([*SOME_FORMS[:5], *NO_FORMS[half:], *SOME_FORMS[5:]])}
+        ),
+        ("reading_put", "lexical-map-with-faults"): put({"forms": wrong_words}),
+        ("reading_put", "signature-with-faults"): put({"forms": wrong_signature}),
+        ("reading_put", "form-of-no-proposition"): put(
+            {"forms": {"props": {"P9": {"form": "true"}, "P1": {"form": "true"}}}}
+        ),
+        ("reading_put", "forms-with-no-map"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1, "forms": WORKED_FORMS}),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "forms": WORKED_FORMS}),
+        ),
+        ("reading_put", "signature-that-changes-the-stored-forms"): put(
+            {"forms": other_arity}, with_forms
+        ),
+        ("reading_put", "unit-with-no-words-of-a-stored-form"): put(
+            {"units": [WORKED_MAP_UNITS[0] | {"span": [0, 2]}]}, with_forms
         ),
     }
 
@@ -13811,6 +13982,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **range_cases(),
         **link_cases(),
         **form_cases(),
+        **form_fault_cases(),
         **unit_rule_cases(),
         **estimate_cases(),
         **actor_cases(),

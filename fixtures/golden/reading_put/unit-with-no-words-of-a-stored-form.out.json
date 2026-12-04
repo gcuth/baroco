@@ -1,0 +1,38 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "cf25d50be51e24a6",
+      "check": "READ-WF-LEX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        2,
+        5
+      ],
+      "quote": "has a cause",
+      "message": "The lexical map of the proposition \"P1\" gives the symbol \"Causes\" the words [2, 5) of p01, and these words are in no unit that expresses the proposition.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Causes",
+        "para": "p01",
+        "start": 2,
+        "stop": 5
+      },
+      "repairs": [
+        "Give words of a unit that expresses the proposition: a unit names the propositions that it expresses in its field props. Or give the symbol with \"implicit\": true."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-LEX error p01 [2, 5) \"has a cause\": The lexical map of the proposition \"P1\" gives the symbol \"Causes\" the words [2, 5) of p01, and these words are in no unit that expresses the proposition."
+}

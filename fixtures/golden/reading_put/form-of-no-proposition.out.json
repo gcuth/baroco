@@ -1,0 +1,28 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "58d94ffdfbea706b",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has a form of the proposition \"P9\", and the reading has no such proposition.",
+      "evidence": {
+        "id": "P9"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error: The section forms has a form of the proposition \"P9\", and the reading has no such proposition."
+}

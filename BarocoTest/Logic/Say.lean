@@ -74,6 +74,9 @@ def oneIsFirst : Form := .ex (.all (.imp (Form.ne (.var 0) (.var 1)) (.atom 2 [.
 #guard placesOf "{0} caused {1}" = [0, 1] && placesOf "{1} is after {0}, and {0} is first" = [1, 0, 0]
 #guard placesOf "it rains" = [] && placesOf "{12} and {} and {x} and {3" = [12]
 #guard placesOf "{{2}} and {0}{1}" = [2, 0, 1]
+-- A place has its number as `fill` writes it: with no zero before the first digit.
+#guard placesOf "{00} and {01} and {10} and {0}" = [10, 0]
+#guard fill "{00} and {0}" ["a"] = "{00} and a"
 -- A template with a place for no argument keeps the place.
 #guard fill "{0} gave {1} to {2}" ["a", "b"] = "a gave b to {2}"
 #guard fill "{1} is before {0}, and {0} is after {1}" ["a", "b"] = "b is before a, and a is after b"

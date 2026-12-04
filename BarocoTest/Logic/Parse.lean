@@ -186,6 +186,8 @@ def badChar (text : String) : Option (Nat × String) :=
 #guard faultOf "Rain <-> Wet <-> Rain" =
   some (13, "The form ends before this place, and the text has more characters.")
 #guard faultOf "Rain $ Wet" = some (5, "The character \"$\" is no part of a form.")
+-- A character that is no part of a form comes before each other fault.
+#guard faultOf "Snow(x) # y" = some (8, "The character \"#\" is no part of a form.")
 
 /-! ## Long forms -/
 

@@ -146,6 +146,24 @@ def symbols (sig : Signature) : List String :=
 
 end Signature
 
+/-- The symbols of a form in a signature: the names of its predicates and of its constants,
+in the order of the form, each one time. A predicate is before the constants of its
+arguments. A number with no declaration in the signature has no name. -/
+def Form.symbols (sig : Signature) (form : Form) : List String :=
+  (go form).eraseDups
+where
+  /-- The name of the constant of a term. -/
+  ofTerm : Term → List String
+    | .var _ => []
+    | .const c => (sig.consts[c]?.map (·.name)).toList
+  /-- The names of the symbols of a form, in the order of the form, with repetition. -/
+  go : Form → List String
+    | .atom p args => (sig.preds[p]?.map (·.name)).toList ++ args.flatMap ofTerm
+    | .eq a b => ofTerm a ++ ofTerm b
+    | .fls => []
+    | .not a | .all a | .ex a | .box _ a | .dia _ a => go a
+    | .imp a b | .and a b | .or a b | .iff a b => go a ++ go b
+
 /-- Does a term fit a signature: is it a variable, or a constant that the signature
 declares? -/
 def Term.fits (sig : Signature) : Term → Bool

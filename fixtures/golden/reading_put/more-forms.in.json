@@ -58,6 +58,14 @@
           {
             "sym": "god",
             "implicit": true
+          },
+          {
+            "sym": "Before",
+            "para": "p01",
+            "span": [
+              22,
+              24
+            ]
           }
         ]
       }

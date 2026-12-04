@@ -700,7 +700,7 @@ The field `forms` has the forms of the propositions of the map (layer L6): what 
                     "P9": {"form": null, "reason": "The sentence is about what a person believes."}}}
 ```
 
-- The signature declares each symbol of the forms. A predicate has the number of its arguments and a template that says it in English, in which `{0}` is the place of the first argument. A constant has the words that name its thing. A symbol is a letter of ASCII, and then letters of ASCII, digits and `_`, and it is no word of the language (`all`, `ex`, `box`, `dia`, `true`, `false`).
+- The signature declares each symbol of the forms. A predicate has the number of its arguments and a template that says it in English, in which `{0}` is the place of the first argument. The template has a place for each argument, and no other place. A constant has the words that name its thing. A symbol is a letter of ASCII, and then letters of ASCII, digits and `_`, and it is no word of the language (`all`, `ex`, `box`, `dia`, `true`, `false`). A symbol is a predicate or a constant, and not the two.
 - A form is text in ASCII, with the grammar of the specification, section 11.3 (`Baroco/Logic/Parse.lean`):
 
   ```
@@ -719,7 +719,7 @@ The field `forms` has the forms of the propositions of the map (layer L6): what 
 - A reading keeps a form as the text that the reader gave, without the spaces at its two ends. The checks read the form of this text for the signature of the reading.
 - An alternative is another form that a careful reader could give to the words, with the status `live` or `remote`.
 - A liberty is a simplification that the form makes. The list is that of the specification, section 11.4: `tense-dropped`, `domain-restricted`, `generic-as-universal`, `conditional-as-material`, `donkey-as-universal`, `definite-as-unique-existential`, `definite-as-constant`, `plural-as-distributive`, `event-reified`, `attitude-as-atom`, `vague-as-sharp`, `or-as-inclusive`, `or-as-exclusive` and `modal-dropped`. The liberty `other` has a note: `{"other": "<the note>"}`.
-- The lexical map links a symbol of the form to the words that express it. A symbol with no words in the text is implicit: `{"sym": "Before", "implicit": true}`.
+- The lexical map links a symbol of the form to the words that express it. A symbol with no words in the text is implicit: `{"sym": "Before", "implicit": true}`. Each symbol of a form of the proposition, and of an alternative, has an entry. The words of an entry are in a unit that expresses the proposition: a unit names the propositions that it expresses in its field `props`.
 - A proposition that the reader cannot state in the language has `"form": null` and a reason, and no other field.
 - A symbol of a call takes the place of the stored symbol with its name, and the form of a proposition takes the place of its stored form. The stored form of a proposition goes with the proposition: with an id of `remove` that the call does not send as a proposition. A call has no other way to remove a form or a symbol: a symbol that no form uses changes nothing.
 - A reading names the paragraphs of the words of its lexical maps. If such a paragraph is stale, the form goes, and so does a form whose words were in a unit that expresses its proposition and are in no such unit now. The signature stays.
@@ -801,17 +801,22 @@ A reading with an error is rejected: the response has `accepted: false`, its fin
 | Check | The reading must be such that |
 |---|---|
 | `READ-WF-ID` | each id names one chain, one unit or one item of the map |
-| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has; a unit, a step, an attack and the thesis name propositions and steps that the map has; the marker of a step is an obligation that the reading answers with an inference; a slot of a step is for one of its premises; a critical question that a step raises is a question of its scheme |
-| `READ-WF-SPAN` | the words of a chain, of a unit and of an answer have a word and are words of a paragraph of the document |
+| `READ-WF-RESOLVE` | a context, an answer and the gist name units and chains that the reading has; a unit, a step, an attack and the thesis name propositions and steps that the map has; the marker of a step is an obligation that the reading answers with an inference; a slot of a step is for one of its premises; a critical question that a step raises is a question of its scheme; a form is the form of a proposition of the map; an entry of a lexical map names a symbol of the signature |
+| `READ-WF-SPAN` | the words of a chain, of a unit, of an answer and of an entry of a lexical map have a word and are words of a paragraph of the document |
 | `READ-WF-CTX` | the context of a unit is `root`, or a unit with the force `suppose` that starts before the unit; the context of a step is `root`, or a unit with the force `suppose` |
 | `READ-WF-ATTACK` | an attack that undermines names the premise that it denies in `on`: a premise of its target that no step with a premise concludes. No other attack names a premise |
 | `READ-WF-READER` | a reader with the independence `fresh` saw only `text`, `words` and `syntax` |
+| `READ-WF-SIG` | a symbol of the signature is a predicate or a constant, and not the two; the template of a predicate has a place for each argument of the predicate, from `{0}`, and no other place |
+| `READ-WF-FORM` | the text of each form, and of each alternative, is a form of the language for the signature of the reading: it has the grammar of the forms, each name of a term is a variable of a quantifier around it or a constant, and each predicate has its number of arguments. So each form is closed |
+| `READ-WF-LEX` | each symbol of the forms of a proposition has an entry in the lexical map of the proposition; the words of an entry are in a unit that expresses the proposition |
 | `READ-COVER` | two units share words only if one of them is inside the other |
 | `OBL-ANTE` | the antecedent of a reference (`ante`, `range`) starts before the word, or the answer has the flag `cataphoric` |
 | `OBL-ORDER` | each word of an order of scope, and of each alternative of it, is the first word of a scope-bearing item of the obligation |
 | `OBL-SENSE` | each sense that an answer to a `TERM` names, and each sense of an alternative of it, is a sense that the lexicon gives to the term of the obligation |
 
 The checks `READ-WF-*` come first. If they have a finding, the response has no finding of the four other checks. `READ-WF-ATTACK` has the rules of ASPIC+ for an attack on a premise: an attack on a premise with an argument is an attack on the step of the argument, so the reader gives it as an attack on that step.
+
+The checks read the stored reading with the sections of the call. So a call that changes the signature can make a stored form wrong, and a call that changes a unit can leave the words of a stored lexical map in no unit of the proposition. A finding of `READ-WF-FORM` has the fault of the parser, and its evidence has the text (`form`) and the number of the character of the fault in this text, from 0 (`at`). For an alternative, the evidence has also its number, from 1 (`alt`). A finding about the forms of a proposition is at the first unit that expresses the proposition. A form of a proposition that the map does not have has the finding of its name, and its lexical map has no finding about the units: no unit expresses such a proposition. A place of a template has its number as the decimal digits with no zero before them: `{01}` is no place.
 
 A reading with no error is accepted. The response then has:
 
@@ -1127,7 +1132,7 @@ uv run --project mcp python eval/e3.py measure /path/to/workspace
 
 Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
-`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. The tests of these models and the Lean tests of the library state the same cases.
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. `mcp/tests/oracle_logic.py` is the model of the language of the forms: a parser of its own, written from the grammar of the specification, which gives the form of a text or the fault of the text with its place. The tests of these models and the Lean tests of the library state the same cases.
 
 ## Rule fixtures
 

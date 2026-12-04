@@ -63,10 +63,25 @@ def oneCausedEach : Form := .ex (.all (.imp (.atom 0 [.var 0]) (.atom 1 [.var 1,
 #guard !(Form.all (.or .fls (.not (.box 0 (.atom 0 []))))).fits sig
 #guard !eachHasACause.fits {}
 
+/-! ## The symbols of a form -/
+
+-- The symbols of a form are the names of its predicates and of its constants, in the order
+-- of the form, each one time. A variable is no symbol.
+#guard eachHasACause.symbols sig = ["Event", "Causes"]
+#guard (Form.atom 2 [.const 0, .var 0]).symbols sig = ["Before", "socrates"]
+#guard (Form.and (.eq (.const 0) (.var 0)) (.or (.atom 0 [.const 0]) (.atom 2 [.var 0, .var 1]))).symbols
+    sig = ["socrates", "Event", "Before"]
+#guard (Form.iff (.not (.box 0 (.atom 1 []))) (.dia 0 (.imp .fls (.ex (.atom 0 []))))).symbols sig =
+  ["Causes", "Event"]
+#guard Form.fls.symbols sig = [] && Form.tru.symbols sig = []
+-- A number with no declaration in the signature has no name.
+#guard (Form.atom 7 [.const 3, .const 0]).symbols sig = ["socrates"] && eachHasACause.symbols {} = []
+
 /-! ## The kernel evaluates the functions -/
 
 example : eachHasACause.isClosed = true ∧ eachHasACause.fits sig = true := by decide +kernel
 example : (Form.all (.atom 1 [.var 0, .var 1])).isClosed = false := by decide +kernel
 example : (Form.dia 1 (.all .fls)).isModal = true ∧ eachHasACause.size = 5 := by decide +kernel
+example : (eachHasACause.symbols sig).length = 2 := by decide +kernel
 
 end BarocoTest.Logic.Form

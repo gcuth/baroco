@@ -1,0 +1,115 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "2a7c405e058af559",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "The form of the proposition \"C1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 13 of \"ex c. all e. Event(e) -> Causes(c, e)\".",
+      "evidence": {
+        "prop": "C1",
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "at": 13
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "85af4a7c155982aa",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The form of the proposition \"P1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 7 of \"all e. Event(e) -> ex c. Causes(c, e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event(e) -> ex c. Causes(c, e)",
+        "at": 7
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3c467fd9caed3b1c",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 1 of the form of the proposition \"P1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 13 of \"ex c. all e. Event(e) -> Causes(c, e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "at": 13,
+        "alt": 1
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "8df66010e55243eb",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The form of the proposition \"P2\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 15 of \"all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)\".",
+      "evidence": {
+        "prop": "P2",
+        "form": "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)",
+        "at": 15
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 4,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 4 errors. Correct the sections and send them again.\nREAD-WF-FORM error p01 [7, 14) \"there is something that caused every event\": The form of the proposition \"C1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 13 of \"ex c. all e. Event(e) -> Causes(c, e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The form of the proposition \"P1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 7 of \"all e. Event(e) -> ex c. Causes(c, e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 1 of the form of the proposition \"P1\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 13 of \"ex c. all e. Event(e) -> Causes(c, e)\".\nREAD-WF-FORM error p01 [15, 26) \"If something caused every event, it existed before anything else\": The form of the proposition \"P2\" is no form of the language. The predicate \"Event\" has 2 arguments in the signature, and 1 here. The fault is at the character 15 of \"all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)\"."
+}

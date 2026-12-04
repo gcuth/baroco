@@ -1,0 +1,204 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "442190c4d1271660",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The lexical map of the proposition \"P1\" names the symbol \"Cause\", and the signature has no such symbol.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Cause"
+      },
+      "repairs": [
+        "Give the symbol in the field forms.sig, or correct the name."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "bd027b37a92c706c",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The lexical map of the proposition \"P1\" has the words [30, 40) of p01, and the paragraph has 34 words.",
+      "evidence": {
+        "prop": "P1",
+        "para": "p01",
+        "start": 30,
+        "stop": 40
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "6cfed1805fa0adee",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The lexical map of the proposition \"P1\" has the words [0, 1) of p09, and the document has no such paragraph.",
+      "evidence": {
+        "prop": "P1",
+        "para": "p09",
+        "start": 0,
+        "stop": 1
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "0acd0b574e05b6fb",
+      "check": "READ-WF-SPAN",
+      "severity": "error",
+      "message": "The lexical map of the proposition \"P1\" has the span [3, 3), which has no word.",
+      "evidence": {
+        "prop": "P1",
+        "para": "p01",
+        "start": 3,
+        "stop": 3
+      },
+      "repairs": [
+        "Call words for the numbers of the words of the paragraph, and correct the span."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d7aa653fbc0dddce",
+      "check": "READ-WF-LEX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "A form of the proposition \"P1\" has the symbol \"Causes\", and the lexical map of the proposition has no entry for it.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Causes"
+      },
+      "repairs": [
+        "Give the words that express the symbol in the field lex of the proposition, or give the symbol with \"implicit\": true."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "51f3cc4797bc3208",
+      "check": "READ-WF-LEX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "A form of the proposition \"P1\" has the symbol \"Before\", and the lexical map of the proposition has no entry for it.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Before"
+      },
+      "repairs": [
+        "Give the words that express the symbol in the field lex of the proposition, or give the symbol with \"implicit\": true."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "7588bf9654ac3928",
+      "check": "READ-WF-LEX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        12,
+        14
+      ],
+      "quote": "every event",
+      "message": "The lexical map of the proposition \"P1\" gives the symbol \"Event\" the words [12, 14) of p01, and these words are in no unit that expresses the proposition.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Event",
+        "para": "p01",
+        "start": 12,
+        "stop": 14
+      },
+      "repairs": [
+        "Give words of a unit that expresses the proposition: a unit names the propositions that it expresses in its field props. Or give the symbol with \"implicit\": true."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "1079b339378d9ec3",
+      "check": "READ-WF-LEX",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        6
+      ],
+      "quote": ".",
+      "message": "The lexical map of the proposition \"P1\" gives the symbol \"Event\" the words [5, 6) of p01, and these words are in no unit that expresses the proposition.",
+      "evidence": {
+        "prop": "P1",
+        "symbol": "Event",
+        "para": "p01",
+        "start": 5,
+        "stop": 6
+      },
+      "repairs": [
+        "Give words of a unit that expresses the proposition: a unit names the propositions that it expresses in its field props. Or give the symbol with \"implicit\": true."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 8,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 8 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [0, 5) \"Every event has a cause\": The lexical map of the proposition \"P1\" names the symbol \"Cause\", and the signature has no such symbol.\nREAD-WF-SPAN error: The lexical map of the proposition \"P1\" has the words [30, 40) of p01, and the paragraph has 34 words.\nREAD-WF-SPAN error: The lexical map of the proposition \"P1\" has the words [0, 1) of p09, and the document has no such paragraph.\nREAD-WF-SPAN error: The lexical map of the proposition \"P1\" has the span [3, 3), which has no word.\nREAD-WF-LEX error p01 [0, 5) \"Every event has a cause\": A form of the proposition \"P1\" has the symbol \"Causes\", and the lexical map of the proposition has no entry for it.\nREAD-WF-LEX error p01 [0, 5) \"Every event has a cause\": A form of the proposition \"P1\" has the symbol \"Before\", and the lexical map of the proposition has no entry for it.\nREAD-WF-LEX error p01 [12, 14) \"every event\": The lexical map of the proposition \"P1\" gives the symbol \"Event\" the words [12, 14) of p01, and these words are in no unit that expresses the proposition.\nREAD-WF-LEX error p01 [5, 6) \".\": The lexical map of the proposition \"P1\" gives the symbol \"Event\" the words [5, 6) of p01, and these words are in no unit that expresses the proposition."
+}

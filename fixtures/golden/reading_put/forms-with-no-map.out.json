@@ -1,0 +1,82 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "85c313c6869ce17c",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has a form of the proposition \"C1\", and the reading has no such proposition.",
+      "evidence": {
+        "id": "C1"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "926970fd0109d1b5",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has a form of the proposition \"C2\", and the reading has no such proposition.",
+      "evidence": {
+        "id": "C2"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "82b0ff46fb4ef2ff",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has a form of the proposition \"P1\", and the reading has no such proposition.",
+      "evidence": {
+        "id": "P1"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "fd6f865c33759835",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has a form of the proposition \"P2\", and the reading has no such proposition.",
+      "evidence": {
+        "id": "P2"
+      },
+      "repairs": [
+        "Give the proposition in the field map.props, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 4,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 4 errors. Correct the sections and send them again.\nREAD-WF-RESOLVE error: The section forms has a form of the proposition \"C1\", and the reading has no such proposition.\nREAD-WF-RESOLVE error: The section forms has a form of the proposition \"C2\", and the reading has no such proposition.\nREAD-WF-RESOLVE error: The section forms has a form of the proposition \"P1\", and the reading has no such proposition.\nREAD-WF-RESOLVE error: The section forms has a form of the proposition \"P2\", and the reading has no such proposition."
+}

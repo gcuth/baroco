@@ -335,6 +335,163 @@ def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
     attacks := [{ id := "a1", src := "s1", tgt := "s2", how := .undermine, on := some "P8" }] } }).map
     (·.1) = ["READ-WF-RESOLVE"]
 
+/-! ## The forms of the propositions -/
+
+/-- The signature of the worked example. -/
+def sig : Logic.Signature :=
+  { preds := [⟨"Before", 2, "{0} existed before {1}"⟩, ⟨"Causes", 2, "{0} caused {1}"⟩,
+              ⟨"Event", 1, "{0} is an event"⟩] }
+
+/-- An entry of a lexical map with words of the first paragraph. -/
+def entry (sym : String) (start stop : Nat) : LexEntry := { sym, place := some (place start stop) }
+
+/-- The form of the first proposition of the worked example. -/
+def first : PropForm :=
+  { prop := "P1", text := some "all e. Event(e) -> ex c. Causes(c, e)"
+    lex := [entry "Event" 1 2, entry "Causes" 2 5] }
+
+/-- The reading of the worked example with the signature `signature` and the forms `props`. -/
+def formal (props : List PropForm := [first]) (signature : Logic.Signature := sig) : Reading :=
+  { mapped with forms := { sig := signature, props } }
+
+-- A reading with forms of the language, and with the words of each symbol.
+#guard found (formal [{ prop := "C1", text := some "ex c. all e. Event(e) -> Causes(c, e)"
+                        alts := [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .remote }]
+                        lex := [entry "Causes" 11 12, entry "Event" 12 14] }, first]) = []
+-- A signature with no form, and a proposition that the reader cannot state in the language.
+#guard found (formal []) = [] &&
+  found (formal [{ prop := "P1", text := none, reason := "an attitude" }]) = []
+
+-- A symbol is a predicate or a constant, and not the two.
+#guard found (formal [first] { sig with consts := [⟨"Event", "the event"⟩, ⟨"god", "God"⟩] }) =
+  [("READ-WF-SIG", none,
+    "The signature has the symbol \"Event\" as a predicate and as a constant. A symbol names " ++
+    "one thing.")]
+-- The template of a predicate has a place for each argument, and no other place.
+#guard found (formal [] { preds := [⟨"A", 2, "{0} caused"⟩, ⟨"B", 1, "{0} is before {1}"⟩,
+                                    ⟨"C", 0, "{0} rains"⟩, ⟨"D", 3, "{0} gave {2} to {1}, and {0} is glad"⟩,
+                                    ⟨"E", 0, "it rains"⟩, ⟨"F", 1, "an event"⟩] }) =
+  [("READ-WF-SIG", none,
+    "The template \"{0} caused\" of the predicate \"A\" must have a place for each of the 2 " ++
+    "arguments of the predicate, from \"{0}\" to \"{1}\", and no other place."),
+   ("READ-WF-SIG", none,
+    "The template \"{0} is before {1}\" of the predicate \"B\" must have the place \"{0}\" for " ++
+    "the argument of the predicate, and no other place."),
+   ("READ-WF-SIG", none,
+    "The template \"{0} rains\" of the predicate \"C\" must have no place such as \"{0}\": the " ++
+    "predicate has no argument."),
+   ("READ-WF-SIG", none,
+    "The template \"an event\" of the predicate \"F\" must have the place \"{0}\" for the " ++
+    "argument of the predicate, and no other place.")]
+#guard ((validate blocks (formal [] { preds := [⟨"A", 2, "{0} caused"⟩]
+                                      consts := [⟨"A", "the first thing"⟩] })).map
+    fun finding => (finding.evidence, finding.repairs)) =
+  [([("symbol", .text "A")], ["Give the predicate or the constant another symbol."]),
+   ([("symbol", .text "A"), ("arity", .count 2)],
+    ["Correct the template, or the number of the arguments of the predicate."])]
+
+-- A form is the form of a proposition of the map. No unit expresses a proposition that the
+-- map does not have, so the words of its lexical map have no finding of their own.
+#guard found (formal [{ first with prop := "P9" }]) =
+  [("READ-WF-RESOLVE", none,
+    "The section forms has a form of the proposition \"P9\", and the reading has no such " ++
+    "proposition.")]
+#guard ((validate blocks (formal [{ prop := "P9", text := some "true" }])).map
+    fun finding => (finding.evidence, finding.repairs)) =
+  [([("id", .text "P9")], ["Give the proposition in the field map.props, or correct the id."])]
+-- The other faults of such a form have their findings.
+#guard (found (formal [{ prop := "P9", text := some "Evnt", lex := [entry "Event" 30 40] }])).map
+    (·.1) = ["READ-WF-RESOLVE", "READ-WF-FORM", "READ-WF-SPAN"]
+-- A text that is no form of the language for the signature. The finding is at the first unit
+-- that expresses the proposition, and it has the fault of the parser with its place.
+#guard found (formal [{ first with text := some "all e. Evnt(e) -> ex c. Causes(c, e)" }]) =
+  [("READ-WF-FORM", some (1, 0, 5),
+    "The form of the proposition \"P1\" is no form of the language. The signature has no " ++
+    "predicate \"Evnt\". The fault is at the character 7 of \"all e. Evnt(e) -> ex c. " ++
+    "Causes(c, e)\".")]
+-- Each alternative is a form too: a free variable, and a predicate with one argument more.
+#guard found (formal [{ first with alts := [{ text := "Event(e)", status := .live },
+                                            { text := "true", status := .remote },
+                                            { text := "all e. Event(e, e)", status := .remote }] }]) =
+  [("READ-WF-FORM", some (1, 0, 5),
+    "The alternative 1 of the form of the proposition \"P1\" is no form of the language. The " ++
+    "name \"e\" is no variable of a quantifier around it and no constant of the signature. " ++
+    "The fault is at the character 6 of \"Event(e)\"."),
+   ("READ-WF-FORM", some (1, 0, 5),
+    "The alternative 3 of the form of the proposition \"P1\" is no form of the language. The " ++
+    "predicate \"Event\" has 1 argument in the signature, and 2 here. The fault is at the " ++
+    "character 7 of \"all e. Event(e, e)\".")]
+#guard ((validate blocks (formal [{ first with
+    text := some "Event(", alts := [{ text := "Event)", status := .live }] }])).map
+    fun finding => (finding.evidence, finding.repairs)) =
+  [([("prop", .text "P1"), ("form", .text "Event("), ("at", .count 6)],
+    ["Correct the text of the form, or the signature."]),
+   ([("prop", .text "P1"), ("form", .text "Event)"), ("at", .count 0), ("alt", .count 1)],
+    ["Correct the text of the form, or the signature."])]
+-- The form of a proposition that no unit expresses has no place.
+#guard found { formal [{ prop := "P1", text := some "Event" }] with units := reading.units } =
+  [("READ-WF-FORM", none,
+    "The form of the proposition \"P1\" is no form of the language. The predicate \"Event\" " ++
+    "has 1 argument in the signature, and 0 here. The fault is at the character 0 of " ++
+    "\"Event\".")]
+
+-- Each symbol of a form has an entry in the lexical map: the symbols of the alternatives
+-- too. A symbol of a text that is no form needs none.
+#guard found (formal [{ first with
+    lex := [entry "Event" 1 2]
+    alts := [{ text := "all e. Before(e, e)", status := .remote },
+             { text := "all e. Before(e)", status := .remote }] }]) =
+  [("READ-WF-FORM", some (1, 0, 5),
+    "The alternative 2 of the form of the proposition \"P1\" is no form of the language. The " ++
+    "predicate \"Before\" has 2 arguments in the signature, and 1 here. The fault is at the " ++
+    "character 7 of \"all e. Before(e)\"."),
+   ("READ-WF-LEX", some (1, 0, 5),
+    "A form of the proposition \"P1\" has the symbol \"Causes\", and the lexical map of the " ++
+    "proposition has no entry for it."),
+   ("READ-WF-LEX", some (1, 0, 5),
+    "A form of the proposition \"P1\" has the symbol \"Before\", and the lexical map of the " ++
+    "proposition has no entry for it.")]
+-- An implicit symbol has an entry with no words.
+#guard found (formal [{ first with lex := [entry "Event" 1 2, { sym := "Causes", place := none }] }]) = []
+-- An entry names a symbol of the signature.
+#guard found (formal [{ first with lex := first.lex ++ [{ sym := "Cause", place := none },
+                                                        entry "Cause" 4 5] }]) =
+  [("READ-WF-RESOLVE", some (1, 0, 5),
+    "The lexical map of the proposition \"P1\" names the symbol \"Cause\", and the signature " ++
+    "has no such symbol.")]
+-- The words of an entry are words of the document. Words that are no words of the document
+-- are in no unit, and they have the one finding.
+#guard found (formal [{ first with lex := [entry "Event" 1 2, entry "Causes" 30 40,
+                                          entry "Causes" 30 40] }]) =
+  [("READ-WF-SPAN", none,
+    "The lexical map of the proposition \"P1\" has the words [30, 40) of p01, and the " ++
+    "paragraph has 34 words.")]
+-- The words of an entry are in a unit that expresses the proposition: the unit `u2`
+-- expresses another proposition, and the full stop after the unit `u1` is in no unit.
+#guard found (formal [{ first with lex := [entry "Event" 12 14, entry "Causes" 2 6,
+                                          entry "Event" 12 14] }]) =
+  [("READ-WF-LEX", some (1, 12, 14),
+    "The lexical map of the proposition \"P1\" gives the symbol \"Event\" the words [12, 14) " ++
+    "of p01, and these words are in no unit that expresses the proposition."),
+   ("READ-WF-LEX", some (1, 2, 6),
+    "The lexical map of the proposition \"P1\" gives the symbol \"Causes\" the words [2, 6) " ++
+    "of p01, and these words are in no unit that expresses the proposition.")]
+#guard ((validate blocks (formal [{ first with lex := [entry "Event" 12 14, entry "Cause" 2 5] }])).map
+    fun finding => (finding.check, finding.evidence, finding.repairs)) =
+  [("READ-WF-RESOLVE", [("prop", .text "P1"), ("symbol", .text "Cause")],
+    ["Give the symbol in the field forms.sig, or correct the name."]),
+   ("READ-WF-LEX", [("prop", .text "P1"), ("symbol", .text "Causes")],
+    ["Give the words that express the symbol in the field lex of the proposition, or give " ++
+     "the symbol with \"implicit\": true."]),
+   ("READ-WF-LEX", [("prop", .text "P1"), ("symbol", .text "Event"), ("para", .text "p01"),
+                    ("start", .count 12), ("stop", .count 14)],
+    ["Give words of a unit that expresses the proposition: a unit names the propositions " ++
+     "that it expresses in its field props. Or give the symbol with \"implicit\": true."])]
+-- Two units can express one proposition: the words of an entry are in one of them.
+#guard found { formal [{ first with lex := [entry "Event" 12 14, entry "Causes" 2 5] }] with
+    units := mapped.units.map fun unit =>
+      if unit.id == "u2" then { unit with props := ["C1", "P1"] } else unit } = []
+
 /-! ## The record of the reader -/
 
 #guard found { reader := { reading.reader with saw := [.text, .intent, .findings] } } =
@@ -349,6 +506,13 @@ def unmarked (id : String) (prems : List String) (concl : String) : Arg.Step :=
 
 example : (found { reading with units := [unit "u1" 0 5, unit "u2" 30 35], answers := [],
                                 gist := none }).map (·.1) = ["READ-WF-SPAN"] := by
+  decide +kernel
+example : (found (formal [{ first with text := some "all e. Event(e) -> Causes(e)"
+                                       lex := [entry "Event" 1 2] }])).map (·.1) =
+    ["READ-WF-FORM"] := by
+  decide +kernel
+example : (found (formal [{ first with lex := [entry "Event" 12 14] }])).map (·.1) =
+    ["READ-WF-LEX", "READ-WF-LEX"] := by
   decide +kernel
 
 end BarocoTest.Read.Wf

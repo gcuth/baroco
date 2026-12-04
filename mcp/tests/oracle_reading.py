@@ -19,6 +19,7 @@ from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from tests import oracle_logic as logic
 from tests import oracle_oblig as oblig
 from tests import oracle_syntax as syntax
 
@@ -182,9 +183,10 @@ def normal_unit(unit: Json) -> Json:
 
 
 EMPTY_MAP: Json = {"props": {}, "steps": [], "attacks": []}
+"""A map with no item and no thesis: a reading with such a map has no layer L5."""
+
 EMPTY_FORMS: Json = {"sig": {"preds": {}, "consts": {}}, "props": {}}
 """Layer L6 with no symbol and no form: a reading with this layer has no field `forms`."""
-"""A map with no item and no thesis: a reading with such a map has no layer L5."""
 
 
 ABSENT: tuple[tuple[str, object], ...] = (
@@ -883,6 +885,170 @@ def attack_faults(reading: Json) -> list[Fault]:
     return found
 
 
+def signature_faults(reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-SIG`: the faults of the signature of the forms.
+
+    A symbol is a predicate or a constant, and not the two. The template of a
+    predicate has a place for each argument of the predicate, and no other
+    place.
+    """
+    signature = forms_of(reading)["sig"]
+    found = [
+        Fault(
+            "READ-WF-SIG",
+            "error",
+            None,
+            f'The signature has the symbol "{name}" as a predicate and as a constant. A symbol '
+            "names one thing.",
+            {"symbol": name},
+            "Give the predicate or the constant another symbol.",
+        )
+        for name in signature["preds"]
+        if name in signature["consts"]
+    ]
+    for name, pred in signature["preds"].items():
+        arity, places = pred["arity"], logic.places_of(pred["say"])
+        if set(places) == set(range(arity)):
+            continue
+        if arity == 0:
+            needs = 'no place such as "{0}": the predicate has no argument.'
+        elif arity == 1:
+            needs = 'the place "{0}" for the argument of the predicate, and no other place.'
+        else:
+            needs = (
+                f"a place for each of the {arity} arguments of the predicate, from "
+                f'"{{0}}" to "{{{arity - 1}}}", and no other place.'
+            )
+        found.append(
+            Fault(
+                "READ-WF-SIG",
+                "error",
+                None,
+                f'The template "{pred["say"]}" of the predicate "{name}" must have {needs}',
+                {"symbol": name, "arity": arity},
+                "Correct the template, or the number of the arguments of the predicate.",
+            )
+        )
+    return found
+
+
+def text_faults(
+    signature: Json, prop: str, place: Place | None, texts: Sequence[str]
+) -> tuple[list[Fault], list[str]]:
+    """Return the faults of `READ-WF-FORM` for the texts of the forms of a proposition.
+
+    A text with a fault is no form of the language for the signature. The
+    texts are the form of the proposition, and then its alternatives. The
+    result has also the symbols of the texts that are forms.
+    """
+    found: list[Fault] = []
+    symbols: list[str] = []
+    for index, source in enumerate(texts):
+        try:
+            symbols += logic.symbols_of(logic.parse(signature, source))
+        except logic.FormFault as fault:
+            subject = (
+                f'The form of the proposition "{prop}"'
+                if index == 0
+                else f'The alternative {index} of the form of the proposition "{prop}"'
+            )
+            message = (
+                f"{subject} is no form of the language. {fault.message} The fault is at the "
+                f'character {fault.place} of "{source}".'
+            )
+            evidence = {"prop": prop, "form": source, "at": fault.place}
+            evidence |= {"alt": index} if index else {}
+            repair = "Correct the text of the form, or the signature."
+            found.append(Fault("READ-WF-FORM", "error", place, message, evidence, repair))
+    return found, unique(symbols)
+
+
+def lex_faults(
+    text: Text, reading: Json, prop: str, place: Place | None, symbols: Sequence[str]
+) -> list[Fault]:
+    """Return the faults of the lexical map of the forms of a proposition.
+
+    `READ-WF-RESOLVE`: an entry with a symbol that the signature does not
+    have. `READ-WF-SPAN`: words that are no words of the document.
+    `READ-WF-LEX`: a symbol of a form with no entry, and an entry whose words
+    are in no unit that expresses the proposition. A proposition that the map
+    does not have has no fault of the last sort. The forms of the proposition
+    have the symbols `symbols`.
+    """
+    forms = forms_of(reading)
+    declared = [*forms["sig"]["preds"], *forms["sig"]["consts"]]
+    lex: list[Json] = forms["props"][prop].get("lex", [])
+    subject = f'The lexical map of the proposition "{prop}"'
+    found: list[Fault] = []
+    for name in unique([entry["sym"] for entry in lex]):
+        if name not in declared:
+            message = f'{subject} names the symbol "{name}", and the signature has no such symbol.'
+            repair = "Give the symbol in the field forms.sig, or correct the name."
+            evidence = {"prop": prop, "symbol": name}
+            found.append(Fault("READ-WF-RESOLVE", "error", place, message, evidence, repair))
+    words = unique([place_of(entry) for entry in lex if "para" in entry])
+    spans = [span_fault(text, subject, ("prop", prop), item) for item in words]
+    found += [fault for fault in spans if fault]
+    for name in symbols:
+        if not any(entry["sym"] == name for entry in lex):
+            message = (
+                f'A form of the proposition "{prop}" has the symbol "{name}", and the lexical '
+                "map of the proposition has no entry for it."
+            )
+            repair = (
+                "Give the words that express the symbol in the field lex of the proposition, or "
+                'give the symbol with "implicit": true.'
+            )
+            evidence = {"prop": prop, "symbol": name}
+            found.append(Fault("READ-WF-LEX", "error", place, message, evidence, repair))
+    for entry in unique(lex) if prop in map_of(reading)["props"] else []:
+        if "para" not in entry or not is_inside(text, place_of(entry)):
+            continue
+        if expressed_in(reading["units"], prop, entry):
+            continue
+        para, (start, stop) = entry["para"], entry["span"]
+        message = (
+            f'{subject} gives the symbol "{entry["sym"]}" the words [{start}, {stop}) of '
+            f"{para}, and these words are in no unit that expresses the proposition."
+        )
+        repair = (
+            "Give words of a unit that expresses the proposition: a unit names the propositions "
+            'that it expresses in its field props. Or give the symbol with "implicit": true.'
+        )
+        evidence = {"prop": prop, "symbol": entry["sym"]}
+        evidence |= {"para": para, "start": start, "stop": stop}
+        found.append(Fault("READ-WF-LEX", "error", place_of(entry), message, evidence, repair))
+    return found
+
+
+def forms_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of the forms of the propositions of a reading.
+
+    `READ-WF-RESOLVE`: a form of a proposition that the map does not have.
+    Then the faults of the texts of the forms and of the lexical map. A fault
+    of the forms of a proposition is at the first unit that expresses the
+    proposition.
+    """
+    forms = forms_of(reading)
+    found: list[Fault] = []
+    for prop, form in forms["props"].items():
+        expressing = [unit for unit in reading["units"] if prop in unit.get("props", [])]
+        place = shown(text, place_of(expressing[0])) if expressing else None
+        texts = [] if form["form"] is None else [form["form"]]
+        texts += [alt["form"] for alt in form.get("alts", [])]
+        if prop not in map_of(reading)["props"]:
+            message = (
+                f'The section forms has a form of the proposition "{prop}", and the reading '
+                "has no such proposition."
+            )
+            found.append(
+                Fault("READ-WF-RESOLVE", "error", None, message, {"id": prop}, PROP_REPAIR)
+            )
+        faults, symbols = text_faults(forms["sig"], prop, place, texts)
+        found += faults + lex_faults(text, reading, prop, place, symbols)
+    return found
+
+
 def form_faults(text: Text, reading: Json) -> list[Fault]:
     """Return the faults of the checks `READ-WF-*` for a reading, in the order of the checks."""
     return (
@@ -892,6 +1058,8 @@ def form_faults(text: Text, reading: Json) -> list[Fault]:
         + ctx_faults(text, reading)
         + attack_faults(reading)
         + reader_faults(reading)
+        + signature_faults(reading)
+        + forms_faults(text, reading)
     )
 
 

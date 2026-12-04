@@ -1,3 +1,5 @@
+import Baroco.Logic.Parse
+import Baroco.Logic.Say
 import Baroco.Read.Place
 import Baroco.Read.Reading
 
@@ -24,7 +26,21 @@ sure that each name names something (the specification, section 7.4):
   attack that undermines names the premise that it denies: a premise of its
   target that no step argues for. No other attack names a premise;
 * `READ-WF-READER`: a reader with the independence `fresh` saw only what a
-  blind packet holds.
+  blind packet holds;
+* `READ-WF-SIG`: a symbol of the signature of the forms is a predicate or a
+  constant, and not the two. The template of a predicate has a place for
+  each argument of the predicate, and no other place;
+* `READ-WF-FORM`: the text of a form is a form of the language for the
+  signature of the reading: it parses, each of its names is a variable of a
+  quantifier around it or a constant, and each predicate has its number of
+  arguments. So the form is closed;
+* `READ-WF-LEX`: each symbol of a form has an entry in the lexical map of
+  its proposition. The words of an entry are in a unit that expresses the
+  proposition, or the entry is implicit.
+
+The checks of the names and of the spans read the forms too: a form is the
+form of a proposition of the map, an entry of a lexical map names a symbol of
+the signature, and its words are words of the document.
 
 Each finding is an error and names the reader. A reading with no finding is
 well-formed: only such a reading takes part in the other checks, in a
@@ -324,12 +340,120 @@ private def readerFindings (reading : Reading) : List Finding :=
       [("saw", .texts seen)]
       "Give the independence shared, or correct the field saw."]
 
+/-! ## Forms -/
+
+/-- The findings of `READ-WF-SIG`: a symbol that the signature has as a predicate and as a
+constant, and a template of a predicate that does not have a place for each argument of the
+predicate, or that has another place. -/
+private def signatureFindings (reading : Reading) : List Finding :=
+  let sig := reading.forms.sig
+  ((sig.preds.filter fun pred => sig.consts.any (·.name == pred.name)).map fun pred =>
+    fault reading "READ-WF-SIG" none
+      (s!"The signature has the symbol \"{pred.name}\" as a predicate and as a constant. A " ++
+       "symbol names one thing.")
+      [("symbol", .text pred.name)] "Give the predicate or the constant another symbol.") ++
+  sig.preds.filterMap fun pred =>
+    let places := Logic.placesOf pred.say
+    if (List.range pred.arity).all places.contains && places.all (· < pred.arity) then none
+    else
+      let needs :=
+        if pred.arity == 0 then "no place such as \"{0}\": the predicate has no argument."
+        else if pred.arity == 1 then
+          "the place \"{0}\" for the argument of the predicate, and no other place."
+        else
+          s!"a place for each of the {pred.arity} arguments of the predicate, from \"\{0}\" " ++
+          s!"to \"\{{pred.arity - 1}}\", and no other place."
+      some <| fault reading "READ-WF-SIG" none
+        s!"The template \"{pred.say}\" of the predicate \"{pred.name}\" must have {needs}"
+        [("symbol", .text pred.name), ("arity", .count pred.arity)]
+        "Correct the template, or the number of the arguments of the predicate."
+
+/-- Are the words of a place in a unit of the reading that expresses a proposition? -/
+private def isExpressedAt (reading : Reading) (prop : String) (place : Place) : Bool :=
+  reading.units.any fun unit =>
+    unit.props.contains prop && unit.place.para == place.para &&
+      unit.place.span.start ≤ place.span.start && place.span.stop ≤ unit.place.span.stop
+
+/-- The findings of `READ-WF-FORM` for the forms of a proposition: a text that is no form of
+the language for the signature of the reading. `parsed` has each text of the forms with its
+form or its fault: the form of the proposition, and then its alternatives. -/
+private def textFindings (reading : Reading) (place : Option Place) (form : PropForm)
+    (parsed : List (String × Except Logic.Fault Logic.Form)) : List Finding :=
+  parsed.zipIdx.filterMap fun ((text, result), index) =>
+    match result with
+    | .ok _ => none
+    | .error found =>
+      let subject :=
+        if index == 0 then s!"The form of the proposition \"{form.prop}\""
+        else s!"The alternative {index} of the form of the proposition \"{form.prop}\""
+      some <| fault reading "READ-WF-FORM" place
+        (s!"{subject} is no form of the language. {found.message} The fault is at the " ++
+         s!"character {found.place} of \"{text}\".")
+        ([("prop", .text form.prop), ("form", .text text), ("at", .count found.place)] ++
+         (if index == 0 then [] else [("alt", .count index)]))
+        "Correct the text of the form, or the signature."
+
+/-- The findings of the lexical map of the forms of a proposition, whose forms have the
+symbols `symbols`. `READ-WF-RESOLVE`: an entry with a symbol that the signature does not
+have. `READ-WF-SPAN`: words that are no words of the document. `READ-WF-LEX`: a symbol of a
+form with no entry, and an entry whose words are in no unit that expresses the
+proposition. A proposition that the map does not have has no finding of the last sort: no
+unit expresses it, and the finding of its name says so. -/
+private def lexFindings (sizes : List (ParaId × Nat)) (reading : Reading) (place : Option Place)
+    (form : PropForm) (symbols : List String) : List Finding :=
+  let named : String × Datum := ("prop", .text form.prop)
+  let subject := s!"The lexical map of the proposition \"{form.prop}\""
+  (((form.lex.map (·.sym)).eraseDups.filter (!reading.forms.sig.symbols.contains ·)).map fun sym =>
+    fault reading "READ-WF-RESOLVE" place
+      s!"{subject} names the symbol \"{sym}\", and the signature has no such symbol."
+      [named, ("symbol", .text sym)]
+      "Give the symbol in the field forms.sig, or correct the name.") ++
+  ((form.lex.filterMap (·.place)).eraseDups.filterMap (spanFinding sizes reading subject named)) ++
+  ((symbols.filter fun sym => !form.lex.any (·.sym == sym)).map fun sym =>
+    fault reading "READ-WF-LEX" place
+      (s!"A form of the proposition \"{form.prop}\" has the symbol \"{sym}\", and the " ++
+       "lexical map of the proposition has no entry for it.")
+      [named, ("symbol", .text sym)]
+      ("Give the words that express the symbol in the field lex of the proposition, or " ++
+       "give the symbol with \"implicit\": true.")) ++
+  (if reading.map.props.any (·.id == form.prop) then form.lex.eraseDups else []).filterMap
+    fun entry => entry.place.bind fun words =>
+      if !isInside sizes words || isExpressedAt reading form.prop words then none
+      else
+        some <| fault reading "READ-WF-LEX" (some words)
+          (s!"{subject} gives the symbol \"{entry.sym}\" the words [{words.span.start}, " ++
+           s!"{words.span.stop}) of {words.para}, and these words are in no unit that " ++
+           "expresses the proposition.")
+          ([named, ("symbol", .text entry.sym)] ++ placeEvidence words)
+          ("Give words of a unit that expresses the proposition: a unit names the " ++
+           "propositions that it expresses in its field props. Or give the symbol with " ++
+           "\"implicit\": true.")
+
+/-- The findings of the forms of the propositions. `READ-WF-RESOLVE`: a form of a
+proposition that the map does not have. Then the findings of the texts of the forms
+(`textFindings`) and of the lexical map (`lexFindings`). A finding about the forms of a
+proposition is at the first unit that expresses the proposition. -/
+private def formFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
+  reading.forms.props.flatMap fun form =>
+    let place := (reading.units.find? (·.props.contains form.prop)).bind fun unit =>
+      shownPlace sizes unit.place
+    let parsed := form.texts.map fun text => (text, Logic.parse reading.forms.sig text)
+    let symbols := (parsed.flatMap fun (_, result) =>
+      (result.toOption.map (·.symbols reading.forms.sig)).getD []).eraseDups
+    (if reading.map.props.any (·.id == form.prop) then [] else
+      [fault reading "READ-WF-RESOLVE" none
+        (s!"The section forms has a form of the proposition \"{form.prop}\", and the reading " ++
+         "has no such proposition.")
+        [("id", .text form.prop)] propRepair]) ++
+    textFindings reading place form parsed ++ lexFindings sizes reading place form symbols
+
 /-- The findings of the checks `READ-WF-*` for a reading of a document with the blocks
 `blocks`. A reading with no finding is well-formed. -/
 def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
-    ctxFindings blocks sizes reading ++ attackFindings reading ++ readerFindings reading
+    ctxFindings blocks sizes reading ++ attackFindings reading ++ readerFindings reading ++
+    signatureFindings reading ++ formFindings sizes reading
 
 /-- The readings that are well-formed. Only such a reading takes part in a comparison, only
 its live alternatives are findings, and a style rule reads only such a reading. -/

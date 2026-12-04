@@ -45,19 +45,21 @@ def thingName (thing : Nat) : String :=
   (["a", "b", "c", "d", "e", "f", "g", "h"][thing]?).getD s!"a{thing + 1}"
 
 /-- The numbers of the places of a template, in the order of the text: `{0} caused {1}` has
-the places 0 and 1. A place is `{`, the digits of a number and `}`. -/
+the places 0 and 1. A place is `{`, a number in decimal digits and `}`. The number is as
+`fill` writes it: it has no zero before its first digit, so `{01}` is no place. -/
 def placesOf (template : String) : List Nat :=
   go none template.toList
 where
   /-- The places in some characters. The state has the number of the place that started
-  before them, and whether the place has a digit: there is no state if no `{` with digits
-  only is before them. -/
+  before them, and whether the place has a digit: there is no state if no `{` with the
+  digits of a number only is before them. -/
   go : Option (Nat × Bool) → List Char → List Nat
     | _, [] => []
     | _, '{' :: rest => go (some (0, false)) rest
     | some (number, true), '}' :: rest => number :: go none rest
-    | some (number, _), c :: rest =>
-      if c.isDigit then go (some (number * 10 + (c.toNat - '0'.toNat), true)) rest
+    | some (number, hasDigit), c :: rest =>
+      if c.isDigit && !(hasDigit && number == 0) then
+        go (some (number * 10 + (c.toNat - '0'.toNat), true)) rest
       else go none rest
     | none, _ :: rest => go none rest
 

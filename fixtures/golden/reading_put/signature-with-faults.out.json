@@ -1,0 +1,141 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "e586480e47bdecbe",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The signature has the symbol \"Event\" as a predicate and as a constant. A symbol names one thing.",
+      "evidence": {
+        "symbol": "Event"
+      },
+      "repairs": [
+        "Give the predicate or the constant another symbol."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d13f88b93e55198f",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The signature has the symbol \"god\" as a predicate and as a constant. A symbol names one thing.",
+      "evidence": {
+        "symbol": "god"
+      },
+      "repairs": [
+        "Give the predicate or the constant another symbol."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "9f7c349acb57cea4",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"{0} existed before {1}, as {2} did\" of the predicate \"Before\" must have a place for each of the 2 arguments of the predicate, from \"{0}\" to \"{1}\", and no other place.",
+      "evidence": {
+        "symbol": "Before",
+        "arity": 2
+      },
+      "repairs": [
+        "Correct the template, or the number of the arguments of the predicate."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "08556cc1bc6f3563",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"{0} caused {0}\" of the predicate \"Causes\" must have a place for each of the 2 arguments of the predicate, from \"{0}\" to \"{1}\", and no other place.",
+      "evidence": {
+        "symbol": "Causes",
+        "arity": 2
+      },
+      "repairs": [
+        "Correct the template, or the number of the arguments of the predicate."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "39ea45758c6ac2ad",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"an event\" of the predicate \"Event\" must have the place \"{0}\" for the argument of the predicate, and no other place.",
+      "evidence": {
+        "symbol": "Event",
+        "arity": 1
+      },
+      "repairs": [
+        "Correct the template, or the number of the arguments of the predicate."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "3ac68667df77fa8b",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"{00} is old\" of the predicate \"Old\" must have the place \"{0}\" for the argument of the predicate, and no other place.",
+      "evidence": {
+        "symbol": "Old",
+        "arity": 1
+      },
+      "repairs": [
+        "Correct the template, or the number of the arguments of the predicate."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f9c20895e6373e29",
+      "check": "READ-WF-SIG",
+      "severity": "error",
+      "message": "The template \"it rains on {0}\" of the predicate \"Rain\" must have no place such as \"{0}\": the predicate has no argument.",
+      "evidence": {
+        "symbol": "Rain",
+        "arity": 0
+      },
+      "repairs": [
+        "Correct the template, or the number of the arguments of the predicate."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 7,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 7 errors. Correct the sections and send them again.\nREAD-WF-SIG error: The signature has the symbol \"Event\" as a predicate and as a constant. A symbol names one thing.\nREAD-WF-SIG error: The signature has the symbol \"god\" as a predicate and as a constant. A symbol names one thing.\nREAD-WF-SIG error: The template \"{0} existed before {1}, as {2} did\" of the predicate \"Before\" must have a place for each of the 2 arguments of the predicate, from \"{0}\" to \"{1}\", and no other place.\nREAD-WF-SIG error: The template \"{0} caused {0}\" of the predicate \"Causes\" must have a place for each of the 2 arguments of the predicate, from \"{0}\" to \"{1}\", and no other place.\nREAD-WF-SIG error: The template \"an event\" of the predicate \"Event\" must have the place \"{0}\" for the argument of the predicate, and no other place.\nREAD-WF-SIG error: The template \"{00} is old\" of the predicate \"Old\" must have the place \"{0}\" for the argument of the predicate, and no other place.\nREAD-WF-SIG error: The template \"it rains on {0}\" of the predicate \"Rain\" must have no place such as \"{0}\": the predicate has no argument."
+}

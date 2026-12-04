@@ -1,0 +1,684 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "d5cd381e3f52b105",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The form of the proposition \"C2\" is no form of the language. The form has \"y\" where a comma or a closing bracket must come. The fault is at the character 32 of \"ex x. all y. y != x -> Before(x y)\".",
+      "evidence": {
+        "prop": "C2",
+        "form": "ex x. all y. y != x -> Before(x y)",
+        "at": 32
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "392d47ad13357b80",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 1 of the form of the proposition \"P1\" is no form of the language. The character \"#\" is no part of a form. The fault is at the character 18 of \"all e. Event(e) & #\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event(e) & #",
+        "at": 18,
+        "alt": 1
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "85b8118e67162118",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 2 of the form of the proposition \"P1\" is no form of the language. The character \"1\" is no part of a form. The fault is at the character 0 of \"1 = 1\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "1 = 1",
+        "at": 0,
+        "alt": 2
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "275cbf55f02767e7",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 3 of the form of the proposition \"P1\" is no form of the language. The character \"_\" is no part of a form. The fault is at the character 0 of \"_x\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "_x",
+        "at": 0,
+        "alt": 3
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e497529572dca6ac",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 4 of the form of the proposition \"P1\" is no form of the language. The character \"<\" is no part of a form. The fault is at the character 9 of \"all e. e < e\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. e < e",
+        "at": 9,
+        "alt": 4
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "dcf5fd2e5c6e5fa7",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 5 of the form of the proposition \"P1\" is no form of the language. The character \"-\" is no part of a form. The fault is at the character 16 of \"all e. Event(e) - Event(e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event(e) - Event(e)",
+        "at": 16,
+        "alt": 5
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e0a8e16e34d80fd0",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 6 of the form of the proposition \"P1\" is no form of the language. The character \"!\" is no part of a form. The fault is at the character 9 of \"all e. e ! e\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. e ! e",
+        "at": 9,
+        "alt": 6
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "4768e1def0fef004",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 7 of the form of the proposition \"P1\" is no form of the language. The character \"∧\" is no part of a form. The fault is at the character 9 of \"Event(e) ∧ x\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "Event(e) ∧ x",
+        "at": 9,
+        "alt": 7
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "c6d49437990382ac",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 8 of the form of the proposition \"P1\" is no form of the language. The character \"\"\" is no part of a form. The fault is at the character 6 of \"Event(\"e\")\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "Event(\"e\")",
+        "at": 6,
+        "alt": 8
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ddea8c051a8ac78b",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 9 of the form of the proposition \"P1\" is no form of the language. The character \"é\" is no part of a form. The fault is at the character 4 of \"all é. Event(é)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all é. Event(é)",
+        "at": 4,
+        "alt": 9
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "68a9ba0f4ab339e3",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 10 of the form of the proposition \"P1\" is no form of the language. The form ends where a form must come. The fault is at the character 17 of \"all e. Event(e) &\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event(e) &",
+        "at": 17,
+        "alt": 10
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5d37948cda904d49",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 11 of the form of the proposition \"P1\" is no form of the language. The form has \")\" where a form must come. The fault is at the character 18 of \"all e. Event(e) & )\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event(e) & )",
+        "at": 18,
+        "alt": 11
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f848fd15ebb321de",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 12 of the form of the proposition \"P1\" is no form of the language. The form has \".\" where the name of a variable must come. The fault is at the character 4 of \"all . Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all . Rain",
+        "at": 4,
+        "alt": 12
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "04f6694296b78e2d",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 13 of the form of the proposition \"P1\" is no form of the language. The form has \"Event\" where a comma or a full stop must come. The fault is at the character 6 of \"all e Event(e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e Event(e)",
+        "at": 6,
+        "alt": 13
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "ab0966f14738e28e",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 14 of the form of the proposition \"P1\" is no form of the language. The form ends where the name of a variable must come. The fault is at the character 6 of \"all e,\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e,",
+        "at": 6,
+        "alt": 14
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5ad715ff06aa3a82",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 15 of the form of the proposition \"P1\" is no form of the language. The form ends where a comma or a full stop must come. The fault is at the character 5 of \"all e\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e",
+        "at": 5,
+        "alt": 15
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "97a6f9a762a8f2d8",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 16 of the form of the proposition \"P1\" is no form of the language. The quantifier binds one variable two times. The fault is at the character 0 of \"all e, e. Event(e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e, e. Event(e)",
+        "at": 0,
+        "alt": 16
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f7a3562ed81f0015",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 17 of the form of the proposition \"P1\" is no form of the language. The quantifier binds one variable two times. The fault is at the character 7 of \"Rain & ex x, y, x. Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "Rain & ex x, y, x. Rain",
+        "at": 7,
+        "alt": 17
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "de337abd88a64b9b",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 18 of the form of the proposition \"P1\" is no form of the language. The form ends where a closing square bracket must come. The fault is at the character 9 of \"box[ Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "box[ Rain",
+        "at": 9,
+        "alt": 18
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b363d04acd337509",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 19 of the form of the proposition \"P1\" is no form of the language. The form has \"]\" where the name of a modality must come. The fault is at the character 4 of \"box[] Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "box[] Rain",
+        "at": 4,
+        "alt": 19
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "2b9e98cceef384bb",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 20 of the form of the proposition \"P1\" is no form of the language. The form has \"Rain\" where a closing square bracket must come. The fault is at the character 6 of \"dia[k Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "dia[k Rain",
+        "at": 6,
+        "alt": 20
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "5917951e0935453a",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 21 of the form of the proposition \"P1\" is no form of the language. The form ends where a closing bracket must come. The fault is at the character 16 of \"(all e. Event(e)\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "(all e. Event(e)",
+        "at": 16,
+        "alt": 21
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "70b96dbd99b3ff8a",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 22 of the form of the proposition \"P1\" is no form of the language. The form ends before this place, and the text has more characters. The fault is at the character 6 of \"(Rain))\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "(Rain))",
+        "at": 6,
+        "alt": 22
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "e28e8bd3491d3271",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 23 of the form of the proposition \"P1\" is no form of the language. The form ends before this place, and the text has more characters. The fault is at the character 14 of \"Rain <-> Rain <-> Rain\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "Rain <-> Rain <-> Rain",
+        "at": 14,
+        "alt": 23
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "b1b6b52860fcf057",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The alternative 24 of the form of the proposition \"P1\" is no form of the language. The form has \")\" where the name of a term must come. The fault is at the character 13 of \"all e. Event()\".",
+      "evidence": {
+        "prop": "P1",
+        "form": "all e. Event()",
+        "at": 13,
+        "alt": 24
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 25,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 25 errors. Correct the sections and send them again.\nREAD-WF-FORM error p01 [28, 33) \"something existed before anything else\": The form of the proposition \"C2\" is no form of the language. The form has \"y\" where a comma or a closing bracket must come. The fault is at the character 32 of \"ex x. all y. y != x -> Before(x y)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 1 of the form of the proposition \"P1\" is no form of the language. The character \"#\" is no part of a form. The fault is at the character 18 of \"all e. Event(e) & #\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 2 of the form of the proposition \"P1\" is no form of the language. The character \"1\" is no part of a form. The fault is at the character 0 of \"1 = 1\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 3 of the form of the proposition \"P1\" is no form of the language. The character \"_\" is no part of a form. The fault is at the character 0 of \"_x\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 4 of the form of the proposition \"P1\" is no form of the language. The character \"<\" is no part of a form. The fault is at the character 9 of \"all e. e < e\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 5 of the form of the proposition \"P1\" is no form of the language. The character \"-\" is no part of a form. The fault is at the character 16 of \"all e. Event(e) - Event(e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 6 of the form of the proposition \"P1\" is no form of the language. The character \"!\" is no part of a form. The fault is at the character 9 of \"all e. e ! e\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 7 of the form of the proposition \"P1\" is no form of the language. The character \"∧\" is no part of a form. The fault is at the character 9 of \"Event(e) ∧ x\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 8 of the form of the proposition \"P1\" is no form of the language. The character \"\"\" is no part of a form. The fault is at the character 6 of \"Event(\"e\")\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 9 of the form of the proposition \"P1\" is no form of the language. The character \"é\" is no part of a form. The fault is at the character 4 of \"all é. Event(é)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 10 of the form of the proposition \"P1\" is no form of the language. The form ends where a form must come. The fault is at the character 17 of \"all e. Event(e) &\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 11 of the form of the proposition \"P1\" is no form of the language. The form has \")\" where a form must come. The fault is at the character 18 of \"all e. Event(e) & )\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 12 of the form of the proposition \"P1\" is no form of the language. The form has \".\" where the name of a variable must come. The fault is at the character 4 of \"all . Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 13 of the form of the proposition \"P1\" is no form of the language. The form has \"Event\" where a comma or a full stop must come. The fault is at the character 6 of \"all e Event(e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 14 of the form of the proposition \"P1\" is no form of the language. The form ends where the name of a variable must come. The fault is at the character 6 of \"all e,\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 15 of the form of the proposition \"P1\" is no form of the language. The form ends where a comma or a full stop must come. The fault is at the character 5 of \"all e\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 16 of the form of the proposition \"P1\" is no form of the language. The quantifier binds one variable two times. The fault is at the character 0 of \"all e, e. Event(e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 17 of the form of the proposition \"P1\" is no form of the language. The quantifier binds one variable two times. The fault is at the character 7 of \"Rain & ex x, y, x. Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 18 of the form of the proposition \"P1\" is no form of the language. The form ends where a closing square bracket must come. The fault is at the character 9 of \"box[ Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 19 of the form of the proposition \"P1\" is no form of the language. The form has \"]\" where the name of a modality must come. The fault is at the character 4 of \"box[] Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 20 of the form of the proposition \"P1\" is no form of the language. The form has \"Rain\" where a closing square bracket must come. The fault is at the character 6 of \"dia[k Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 21 of the form of the proposition \"P1\" is no form of the language. The form ends where a closing bracket must come. The fault is at the character 16 of \"(all e. Event(e)\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 22 of the form of the proposition \"P1\" is no form of the language. The form ends before this place, and the text has more characters. The fault is at the character 6 of \"(Rain))\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 23 of the form of the proposition \"P1\" is no form of the language. The form ends before this place, and the text has more characters. The fault is at the character 14 of \"Rain <-> Rain <-> Rain\".\nREAD-WF-FORM error p01 [0, 5) \"Every event has a cause\": The alternative 24 of the form of the proposition \"P1\" is no form of the language. The form has \")\" where the name of a term must come. The fault is at the character 13 of \"all e. Event()\"."
+}
