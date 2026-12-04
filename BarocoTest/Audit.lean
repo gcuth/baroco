@@ -1,12 +1,14 @@
 import Lean
 import Baroco
+import Baroco.Logic.Tactic
 
 /-!
 # Audit of the compiled library
 
 `scripts/forbidden.sh` reads the text of the sources. This module reads the
 compiled environment, so it also finds a fault that a macro or an imported
-tactic hides.
+tactic hides. The environment has each module of the executable (`Baroco`),
+and the tactic set of the logic, which no module of the executable imports.
 
 For each declaration in a module of `Baroco`, the audit rejects:
 
