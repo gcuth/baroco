@@ -28,6 +28,7 @@ import Baroco.Lexicon.Audit
 import Baroco.Lexicon.Lex
 import Baroco.Lexicon.Trigger
 import Baroco.Logic.Den
+import Baroco.Logic.FinModel
 import Baroco.Logic.Form
 import Baroco.Logic.Parse
 import Baroco.Logic.Prop
