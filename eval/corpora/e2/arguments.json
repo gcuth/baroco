@@ -1,0 +1,1664 @@
+[
+  {
+    "id": "p01",
+    "class": "propositional",
+    "status": "valid",
+    "name": "modus ponens",
+    "text": "If it rains, the street is wet. It rains. So the street is wet.",
+    "sig": {
+      "preds": {
+        "Rain": {
+          "arity": 0,
+          "say": "it rains"
+        },
+        "Wet": {
+          "arity": 0,
+          "say": "the street is wet"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Rain -> Wet",
+      "Rain"
+    ],
+    "conclusion": "Wet"
+  },
+  {
+    "id": "p02",
+    "class": "propositional",
+    "status": "valid",
+    "name": "modus tollens",
+    "text": "If it rains, the street is wet. The street is not wet. So it does not rain.",
+    "sig": {
+      "preds": {
+        "Rain": {
+          "arity": 0,
+          "say": "it rains"
+        },
+        "Wet": {
+          "arity": 0,
+          "say": "the street is wet"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Rain -> Wet",
+      "~Wet"
+    ],
+    "conclusion": "~Rain"
+  },
+  {
+    "id": "p03",
+    "class": "propositional",
+    "status": "valid",
+    "name": "hypothetical syllogism",
+    "text": "If it rains, the street is wet. If the street is wet, the road is slippery. So if it rains, the road is slippery.",
+    "sig": {
+      "preds": {
+        "Rain": {
+          "arity": 0,
+          "say": "it rains"
+        },
+        "Wet": {
+          "arity": 0,
+          "say": "the street is wet"
+        },
+        "Slippery": {
+          "arity": 0,
+          "say": "the road is slippery"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Rain -> Wet",
+      "Wet -> Slippery"
+    ],
+    "conclusion": "Rain -> Slippery"
+  },
+  {
+    "id": "p04",
+    "class": "propositional",
+    "status": "valid",
+    "name": "disjunctive syllogism",
+    "text": "The key is in the car or it is in the house. The key is not in the car. So the key is in the house.",
+    "sig": {
+      "preds": {
+        "Car": {
+          "arity": 0,
+          "say": "the key is in the car"
+        },
+        "House": {
+          "arity": 0,
+          "say": "the key is in the house"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Car | House",
+      "~Car"
+    ],
+    "conclusion": "House"
+  },
+  {
+    "id": "p05",
+    "class": "propositional",
+    "status": "valid",
+    "name": "constructive dilemma",
+    "text": "If the bank fails, the firm loses its money. If the bank survives, the firm pays its debt. The bank fails or it survives. So the firm loses its money or it pays its debt.",
+    "sig": {
+      "preds": {
+        "Fails": {
+          "arity": 0,
+          "say": "the bank fails"
+        },
+        "Survives": {
+          "arity": 0,
+          "say": "the bank survives"
+        },
+        "Loses": {
+          "arity": 0,
+          "say": "the firm loses its money"
+        },
+        "Pays": {
+          "arity": 0,
+          "say": "the firm pays its debt"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Fails -> Loses",
+      "Survives -> Pays",
+      "Fails | Survives"
+    ],
+    "conclusion": "Loses | Pays"
+  },
+  {
+    "id": "p06",
+    "class": "propositional",
+    "status": "valid",
+    "name": "contraposition",
+    "text": "If the test is positive, the patient has the disease. So if the patient does not have the disease, the test is not positive.",
+    "sig": {
+      "preds": {
+        "Positive": {
+          "arity": 0,
+          "say": "the test is positive"
+        },
+        "Disease": {
+          "arity": 0,
+          "say": "the patient has the disease"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Positive -> Disease"
+    ],
+    "conclusion": "~Disease -> ~Positive"
+  },
+  {
+    "id": "p07",
+    "class": "propositional",
+    "status": "valid",
+    "name": "De Morgan",
+    "text": "It is not the case that the door is open and the alarm is on. So the door is not open or the alarm is not on.",
+    "sig": {
+      "preds": {
+        "Open": {
+          "arity": 0,
+          "say": "the door is open"
+        },
+        "Alarm": {
+          "arity": 0,
+          "say": "the alarm is on"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "~(Open & Alarm)"
+    ],
+    "conclusion": "~Open | ~Alarm"
+  },
+  {
+    "id": "p08",
+    "class": "propositional",
+    "status": "valid",
+    "name": "exportation",
+    "text": "If the switch is on and the fuse is good, the lamp burns. So if the switch is on, then the lamp burns if the fuse is good.",
+    "sig": {
+      "preds": {
+        "On": {
+          "arity": 0,
+          "say": "the switch is on"
+        },
+        "Fuse": {
+          "arity": 0,
+          "say": "the fuse is good"
+        },
+        "Burns": {
+          "arity": 0,
+          "say": "the lamp burns"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "(On & Fuse) -> Burns"
+    ],
+    "conclusion": "On -> (Fuse -> Burns)"
+  },
+  {
+    "id": "p09",
+    "class": "propositional",
+    "status": "valid",
+    "name": "chain of biconditionals",
+    "text": "The shop is open if and only if the owner is in. The owner is in if and only if the light is on. So the shop is open if and only if the light is on.",
+    "sig": {
+      "preds": {
+        "Open": {
+          "arity": 0,
+          "say": "the shop is open"
+        },
+        "In": {
+          "arity": 0,
+          "say": "the owner is in"
+        },
+        "Light": {
+          "arity": 0,
+          "say": "the light is on"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Open <-> In",
+      "In <-> Light"
+    ],
+    "conclusion": "Open <-> Light"
+  },
+  {
+    "id": "p10",
+    "class": "propositional",
+    "status": "valid",
+    "name": "reductio",
+    "text": "If the witness tells the truth, the suspect was at home. If the witness tells the truth, the suspect was not at home. So the witness does not tell the truth.",
+    "sig": {
+      "preds": {
+        "Truth": {
+          "arity": 0,
+          "say": "the witness tells the truth"
+        },
+        "Home": {
+          "arity": 0,
+          "say": "the suspect was at home"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Truth -> Home",
+      "Truth -> ~Home"
+    ],
+    "conclusion": "~Truth"
+  },
+  {
+    "id": "p11",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "affirming the consequent",
+    "text": "If it rains, the street is wet. The street is wet. So it rains.",
+    "sig": {
+      "preds": {
+        "Rain": {
+          "arity": 0,
+          "say": "it rains"
+        },
+        "Wet": {
+          "arity": 0,
+          "say": "the street is wet"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Rain -> Wet",
+      "Wet"
+    ],
+    "conclusion": "Rain"
+  },
+  {
+    "id": "p12",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "denying the antecedent",
+    "text": "If it rains, the street is wet. It does not rain. So the street is not wet.",
+    "sig": {
+      "preds": {
+        "Rain": {
+          "arity": 0,
+          "say": "it rains"
+        },
+        "Wet": {
+          "arity": 0,
+          "say": "the street is wet"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Rain -> Wet",
+      "~Rain"
+    ],
+    "conclusion": "~Wet"
+  },
+  {
+    "id": "p13",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "two conditionals with one consequent",
+    "text": "If the cat is in, the bowl is empty. If the dog is in, the bowl is empty. So if the cat is in, the dog is in.",
+    "sig": {
+      "preds": {
+        "Cat": {
+          "arity": 0,
+          "say": "the cat is in"
+        },
+        "Dog": {
+          "arity": 0,
+          "say": "the dog is in"
+        },
+        "Empty": {
+          "arity": 0,
+          "say": "the bowl is empty"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Cat -> Empty",
+      "Dog -> Empty"
+    ],
+    "conclusion": "Cat -> Dog"
+  },
+  {
+    "id": "p14",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "affirming a disjunct",
+    "text": "The key is in the car or it is in the house. The key is in the car. So the key is not in the house.",
+    "sig": {
+      "preds": {
+        "Car": {
+          "arity": 0,
+          "say": "the key is in the car"
+        },
+        "House": {
+          "arity": 0,
+          "say": "the key is in the house"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Car | House",
+      "Car"
+    ],
+    "conclusion": "~House"
+  },
+  {
+    "id": "p15",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "conversion of a conditional",
+    "text": "If the test is positive, the patient has the disease. So if the patient has the disease, the test is positive.",
+    "sig": {
+      "preds": {
+        "Positive": {
+          "arity": 0,
+          "say": "the test is positive"
+        },
+        "Disease": {
+          "arity": 0,
+          "say": "the patient has the disease"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Positive -> Disease"
+    ],
+    "conclusion": "Disease -> Positive"
+  },
+  {
+    "id": "p16",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "denial of a conjunction",
+    "text": "It is not the case that the door is open and the alarm is on. So the door is not open and the alarm is not on.",
+    "sig": {
+      "preds": {
+        "Open": {
+          "arity": 0,
+          "say": "the door is open"
+        },
+        "Alarm": {
+          "arity": 0,
+          "say": "the alarm is on"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "~(Open & Alarm)"
+    ],
+    "conclusion": "~Open & ~Alarm"
+  },
+  {
+    "id": "p17",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "disjunction in a consequent",
+    "text": "If the engine runs, the tank has fuel or the battery has power. The tank has no fuel. So the battery has power.",
+    "sig": {
+      "preds": {
+        "Runs": {
+          "arity": 0,
+          "say": "the engine runs"
+        },
+        "Fuel": {
+          "arity": 0,
+          "say": "the tank has fuel"
+        },
+        "Power": {
+          "arity": 0,
+          "say": "the battery has power"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Runs -> (Fuel | Power)",
+      "~Fuel"
+    ],
+    "conclusion": "Power"
+  },
+  {
+    "id": "p18",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "importation of the wrong conditional",
+    "text": "If the switch is on, then the lamp burns if the fuse is good. So if the fuse is good whenever the switch is on, the lamp burns.",
+    "sig": {
+      "preds": {
+        "On": {
+          "arity": 0,
+          "say": "the switch is on"
+        },
+        "Fuse": {
+          "arity": 0,
+          "say": "the fuse is good"
+        },
+        "Burns": {
+          "arity": 0,
+          "say": "the lamp burns"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "On -> (Fuse -> Burns)"
+    ],
+    "conclusion": "(On -> Fuse) -> Burns"
+  },
+  {
+    "id": "p19",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "biconditional as a conjunction",
+    "text": "The shop is open if and only if the owner is in. So the shop is open and the owner is in.",
+    "sig": {
+      "preds": {
+        "Open": {
+          "arity": 0,
+          "say": "the shop is open"
+        },
+        "In": {
+          "arity": 0,
+          "say": "the owner is in"
+        },
+        "Light": {
+          "arity": 0,
+          "say": "the light is on"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "Open <-> In"
+    ],
+    "conclusion": "Open & In"
+  },
+  {
+    "id": "p20",
+    "class": "propositional",
+    "status": "invalid",
+    "name": "chain of disjunctions",
+    "text": "The first lamp is on or the second lamp is on. The second lamp is on or the third lamp is on. So the first lamp is on or the third lamp is on.",
+    "sig": {
+      "preds": {
+        "First": {
+          "arity": 0,
+          "say": "the first lamp is on"
+        },
+        "Second": {
+          "arity": 0,
+          "say": "the second lamp is on"
+        },
+        "Third": {
+          "arity": 0,
+          "say": "the third lamp is on"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "First | Second",
+      "Second | Third"
+    ],
+    "conclusion": "First | Third"
+  },
+  {
+    "id": "m01",
+    "class": "monadic",
+    "status": "valid",
+    "name": "Barbara",
+    "text": "Each whale is a mammal. Each mammal is an animal. So each whale is an animal.",
+    "sig": {
+      "preds": {
+        "Whale": {
+          "arity": 1,
+          "say": "{0} is a whale"
+        },
+        "Mammal": {
+          "arity": 1,
+          "say": "{0} is a mammal"
+        },
+        "Animal": {
+          "arity": 1,
+          "say": "{0} is an animal"
+        },
+        "Dog": {
+          "arity": 1,
+          "say": "{0} is a dog"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Whale(x) -> Mammal(x)",
+      "all x. Mammal(x) -> Animal(x)"
+    ],
+    "conclusion": "all x. Whale(x) -> Animal(x)"
+  },
+  {
+    "id": "m02",
+    "class": "monadic",
+    "status": "valid",
+    "name": "Celarent",
+    "text": "No reptile has fur. Each snake is a reptile. So no snake has fur.",
+    "sig": {
+      "preds": {
+        "Reptile": {
+          "arity": 1,
+          "say": "{0} is a reptile"
+        },
+        "Fur": {
+          "arity": 1,
+          "say": "{0} has fur"
+        },
+        "Snake": {
+          "arity": 1,
+          "say": "{0} is a snake"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Reptile(x) -> ~Fur(x)",
+      "all x. Snake(x) -> Reptile(x)"
+    ],
+    "conclusion": "all x. Snake(x) -> ~Fur(x)"
+  },
+  {
+    "id": "m03",
+    "class": "monadic",
+    "status": "valid",
+    "name": "Darii",
+    "text": "Each poet is a writer. Some doctors are poets. So some doctors are writers.",
+    "sig": {
+      "preds": {
+        "Poet": {
+          "arity": 1,
+          "say": "{0} is a poet"
+        },
+        "Writer": {
+          "arity": 1,
+          "say": "{0} is a writer"
+        },
+        "Doctor": {
+          "arity": 1,
+          "say": "{0} is a doctor"
+        },
+        "Rich": {
+          "arity": 1,
+          "say": "{0} is rich"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Poet(x) -> Writer(x)",
+      "ex x. Doctor(x) & Poet(x)"
+    ],
+    "conclusion": "ex x. Doctor(x) & Writer(x)"
+  },
+  {
+    "id": "m04",
+    "class": "monadic",
+    "status": "valid",
+    "name": "Ferio",
+    "text": "No miser is generous. Some merchants are misers. So some merchants are not generous.",
+    "sig": {
+      "preds": {
+        "Miser": {
+          "arity": 1,
+          "say": "{0} is a miser"
+        },
+        "Generous": {
+          "arity": 1,
+          "say": "{0} is generous"
+        },
+        "Merchant": {
+          "arity": 1,
+          "say": "{0} is a merchant"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Miser(x) -> ~Generous(x)",
+      "ex x. Merchant(x) & Miser(x)"
+    ],
+    "conclusion": "ex x. Merchant(x) & ~Generous(x)"
+  },
+  {
+    "id": "m05",
+    "class": "monadic",
+    "status": "valid",
+    "name": "Baroco",
+    "text": "Each informative thing is useful. Some websites are not useful. So some websites are not informative.",
+    "sig": {
+      "preds": {
+        "Informative": {
+          "arity": 1,
+          "say": "{0} is informative"
+        },
+        "Useful": {
+          "arity": 1,
+          "say": "{0} is useful"
+        },
+        "Website": {
+          "arity": 1,
+          "say": "{0} is a website"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Informative(x) -> Useful(x)",
+      "ex x. Website(x) & ~Useful(x)"
+    ],
+    "conclusion": "ex x. Website(x) & ~Informative(x)"
+  },
+  {
+    "id": "m06",
+    "class": "monadic",
+    "status": "valid",
+    "name": "instance of a universal claim",
+    "text": "Each human is mortal. Socrates is a human. So Socrates is mortal.",
+    "sig": {
+      "preds": {
+        "Human": {
+          "arity": 1,
+          "say": "{0} is a human"
+        },
+        "Mortal": {
+          "arity": 1,
+          "say": "{0} is mortal"
+        }
+      },
+      "consts": {
+        "socrates": {
+          "say": "Socrates"
+        }
+      }
+    },
+    "premises": [
+      "all x. Human(x) -> Mortal(x)",
+      "Human(socrates)"
+    ],
+    "conclusion": "Mortal(socrates)"
+  },
+  {
+    "id": "m07",
+    "class": "monadic",
+    "status": "valid",
+    "name": "existential generalisation",
+    "text": "The moon is a satellite. So something is a satellite.",
+    "sig": {
+      "preds": {
+        "Satellite": {
+          "arity": 1,
+          "say": "{0} is a satellite"
+        }
+      },
+      "consts": {
+        "moon": {
+          "say": "the moon"
+        }
+      }
+    },
+    "premises": [
+      "Satellite(moon)"
+    ],
+    "conclusion": "ex x. Satellite(x)"
+  },
+  {
+    "id": "m08",
+    "class": "monadic",
+    "status": "valid",
+    "name": "from each thing to some thing",
+    "text": "Each thing is extended. So something is extended.",
+    "sig": {
+      "preds": {
+        "Extended": {
+          "arity": 1,
+          "say": "{0} is extended"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Extended(x)"
+    ],
+    "conclusion": "ex x. Extended(x)"
+  },
+  {
+    "id": "m09",
+    "class": "monadic",
+    "status": "valid",
+    "name": "distribution of a universal claim",
+    "text": "Each person who came was invited. Each person came. So each person was invited.",
+    "sig": {
+      "preds": {
+        "Came": {
+          "arity": 1,
+          "say": "{0} came"
+        },
+        "Invited": {
+          "arity": 1,
+          "say": "{0} was invited"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Came(x) -> Invited(x)",
+      "all x. Came(x)"
+    ],
+    "conclusion": "all x. Invited(x)"
+  },
+  {
+    "id": "m10",
+    "class": "monadic",
+    "status": "valid",
+    "name": "denial of an existential claim",
+    "text": "It is not the case that something is perfect. So each thing is not perfect.",
+    "sig": {
+      "preds": {
+        "Perfect": {
+          "arity": 1,
+          "say": "{0} is perfect"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "~(ex x. Perfect(x))"
+    ],
+    "conclusion": "all x. ~Perfect(x)"
+  },
+  {
+    "id": "m11",
+    "class": "monadic",
+    "status": "valid",
+    "name": "distribution of an existential claim",
+    "text": "Something is red or round. So something is red or something is round.",
+    "sig": {
+      "preds": {
+        "Red": {
+          "arity": 1,
+          "say": "{0} is red"
+        },
+        "Round": {
+          "arity": 1,
+          "say": "{0} is round"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "ex x. Red(x) | Round(x)"
+    ],
+    "conclusion": "(ex x. Red(x)) | (ex x. Round(x))"
+  },
+  {
+    "id": "m12",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "undistributed middle",
+    "text": "Each whale is an animal. Each dog is an animal. So each dog is a whale.",
+    "sig": {
+      "preds": {
+        "Whale": {
+          "arity": 1,
+          "say": "{0} is a whale"
+        },
+        "Mammal": {
+          "arity": 1,
+          "say": "{0} is a mammal"
+        },
+        "Animal": {
+          "arity": 1,
+          "say": "{0} is an animal"
+        },
+        "Dog": {
+          "arity": 1,
+          "say": "{0} is a dog"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Whale(x) -> Animal(x)",
+      "all x. Dog(x) -> Animal(x)"
+    ],
+    "conclusion": "all x. Dog(x) -> Whale(x)"
+  },
+  {
+    "id": "m13",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "illicit major",
+    "text": "Each poet is a writer. No doctor is a poet. So no doctor is a writer.",
+    "sig": {
+      "preds": {
+        "Poet": {
+          "arity": 1,
+          "say": "{0} is a poet"
+        },
+        "Writer": {
+          "arity": 1,
+          "say": "{0} is a writer"
+        },
+        "Doctor": {
+          "arity": 1,
+          "say": "{0} is a doctor"
+        },
+        "Rich": {
+          "arity": 1,
+          "say": "{0} is rich"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Poet(x) -> Writer(x)",
+      "all x. Doctor(x) -> ~Poet(x)"
+    ],
+    "conclusion": "all x. Doctor(x) -> ~Writer(x)"
+  },
+  {
+    "id": "m14",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "existential import",
+    "text": "Each unicorn has a horn. Each thing with a horn is an animal. So some unicorn is an animal.",
+    "sig": {
+      "preds": {
+        "Unicorn": {
+          "arity": 1,
+          "say": "{0} is a unicorn"
+        },
+        "Horned": {
+          "arity": 1,
+          "say": "{0} has a horn"
+        },
+        "Animal": {
+          "arity": 1,
+          "say": "{0} is an animal"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Unicorn(x) -> Horned(x)",
+      "all x. Horned(x) -> Animal(x)"
+    ],
+    "conclusion": "ex x. Unicorn(x) & Animal(x)"
+  },
+  {
+    "id": "m15",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "two existential claims as one",
+    "text": "Something is red. Something is round. So something is red and round.",
+    "sig": {
+      "preds": {
+        "Red": {
+          "arity": 1,
+          "say": "{0} is red"
+        },
+        "Round": {
+          "arity": 1,
+          "say": "{0} is round"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "ex x. Red(x)",
+      "ex x. Round(x)"
+    ],
+    "conclusion": "ex x. Red(x) & Round(x)"
+  },
+  {
+    "id": "m16",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "universal claim over a disjunction",
+    "text": "Each number is even or odd. So each number is even or each number is odd.",
+    "sig": {
+      "preds": {
+        "Even": {
+          "arity": 1,
+          "say": "{0} is even"
+        },
+        "Odd": {
+          "arity": 1,
+          "say": "{0} is odd"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Even(x) | Odd(x)"
+    ],
+    "conclusion": "(all x. Even(x)) | (all x. Odd(x))"
+  },
+  {
+    "id": "m17",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "from one thing to each thing",
+    "text": "The moon is a satellite. So each thing is a satellite.",
+    "sig": {
+      "preds": {
+        "Satellite": {
+          "arity": 1,
+          "say": "{0} is a satellite"
+        }
+      },
+      "consts": {
+        "moon": {
+          "say": "the moon"
+        }
+      }
+    },
+    "premises": [
+      "Satellite(moon)"
+    ],
+    "conclusion": "all x. Satellite(x)"
+  },
+  {
+    "id": "m18",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "from some thing to a named thing",
+    "text": "Something is a spy. So the ambassador is a spy.",
+    "sig": {
+      "preds": {
+        "Spy": {
+          "arity": 1,
+          "say": "{0} is a spy"
+        }
+      },
+      "consts": {
+        "ambassador": {
+          "say": "the ambassador"
+        }
+      }
+    },
+    "premises": [
+      "ex x. Spy(x)"
+    ],
+    "conclusion": "Spy(ambassador)"
+  },
+  {
+    "id": "m19",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "affirming the consequent of an instance",
+    "text": "Each human is mortal. Socrates is mortal. So Socrates is a human.",
+    "sig": {
+      "preds": {
+        "Human": {
+          "arity": 1,
+          "say": "{0} is a human"
+        },
+        "Mortal": {
+          "arity": 1,
+          "say": "{0} is mortal"
+        }
+      },
+      "consts": {
+        "socrates": {
+          "say": "Socrates"
+        }
+      }
+    },
+    "premises": [
+      "all x. Human(x) -> Mortal(x)",
+      "Mortal(socrates)"
+    ],
+    "conclusion": "Human(socrates)"
+  },
+  {
+    "id": "m20",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "two particular premises",
+    "text": "Some doctors are poets. Some poets are rich. So some doctors are rich.",
+    "sig": {
+      "preds": {
+        "Poet": {
+          "arity": 1,
+          "say": "{0} is a poet"
+        },
+        "Writer": {
+          "arity": 1,
+          "say": "{0} is a writer"
+        },
+        "Doctor": {
+          "arity": 1,
+          "say": "{0} is a doctor"
+        },
+        "Rich": {
+          "arity": 1,
+          "say": "{0} is rich"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "ex x. Doctor(x) & Poet(x)",
+      "ex x. Poet(x) & Rich(x)"
+    ],
+    "conclusion": "ex x. Doctor(x) & Rich(x)"
+  },
+  {
+    "id": "m21",
+    "class": "monadic",
+    "status": "invalid",
+    "name": "universal claim with no instance",
+    "text": "Each ghost is invisible. So some ghost is invisible.",
+    "sig": {
+      "preds": {
+        "Ghost": {
+          "arity": 1,
+          "say": "{0} is a ghost"
+        },
+        "Invisible": {
+          "arity": 1,
+          "say": "{0} is invisible"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Ghost(x) -> Invisible(x)"
+    ],
+    "conclusion": "ex x. Ghost(x) & Invisible(x)"
+  },
+  {
+    "id": "r01",
+    "class": "relational",
+    "status": "valid",
+    "name": "quantifier shift in the valid direction",
+    "text": "One person is loved by each person. So each person loves some person.",
+    "sig": {
+      "preds": {
+        "Loves": {
+          "arity": 2,
+          "say": "{0} loves {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "ex y. all x. Loves(x, y)"
+    ],
+    "conclusion": "all x. ex y. Loves(x, y)"
+  },
+  {
+    "id": "r02",
+    "class": "relational",
+    "status": "valid",
+    "name": "instance of transitivity",
+    "text": "If one person is older than a second, and the second is older than a third, the first is older than the third. Ann is older than Ben. Ben is older than Carl. So Ann is older than Carl.",
+    "sig": {
+      "preds": {
+        "Older": {
+          "arity": 2,
+          "say": "{0} is older than {1}"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        },
+        "carl": {
+          "say": "Carl"
+        }
+      }
+    },
+    "premises": [
+      "all x, y, z. (Older(x, y) & Older(y, z)) -> Older(x, z)",
+      "Older(ann, ben)",
+      "Older(ben, carl)"
+    ],
+    "conclusion": "Older(ann, carl)"
+  },
+  {
+    "id": "r03",
+    "class": "relational",
+    "status": "valid",
+    "name": "instance of symmetry",
+    "text": "If one person is married to a second, the second is married to the first. Ann is married to Ben. So Ben is married to Ann.",
+    "sig": {
+      "preds": {
+        "Married": {
+          "arity": 2,
+          "say": "{0} is married to {1}"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. Married(x, y) -> Married(y, x)",
+      "Married(ann, ben)"
+    ],
+    "conclusion": "Married(ben, ann)"
+  },
+  {
+    "id": "r04",
+    "class": "relational",
+    "status": "valid",
+    "name": "an asymmetric relation is irreflexive",
+    "text": "If one thing is heavier than a second, the second is not heavier than the first. So nothing is heavier than itself.",
+    "sig": {
+      "preds": {
+        "Heavier": {
+          "arity": 2,
+          "say": "{0} is heavier than {1}"
+        }
+      },
+      "consts": {
+        "anvil": {
+          "say": "the anvil"
+        },
+        "brick": {
+          "say": "the brick"
+        },
+        "crate": {
+          "say": "the crate"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. Heavier(x, y) -> ~Heavier(y, x)"
+    ],
+    "conclusion": "all x. ~Heavier(x, x)"
+  },
+  {
+    "id": "r05",
+    "class": "relational",
+    "status": "valid",
+    "name": "the head of a horse",
+    "text": "Each horse is an animal. So each head of a horse is the head of an animal.",
+    "sig": {
+      "preds": {
+        "Horse": {
+          "arity": 1,
+          "say": "{0} is a horse"
+        },
+        "Animal": {
+          "arity": 1,
+          "say": "{0} is an animal"
+        },
+        "HeadOf": {
+          "arity": 2,
+          "say": "{0} is the head of {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Horse(x) -> Animal(x)"
+    ],
+    "conclusion": "all x. (ex y. Horse(y) & HeadOf(x, y)) -> (ex y. Animal(y) & HeadOf(x, y))"
+  },
+  {
+    "id": "r06",
+    "class": "relational",
+    "status": "valid",
+    "name": "substitution of identicals",
+    "text": "The morning star is the evening star. The morning star is a planet. So the evening star is a planet.",
+    "sig": {
+      "preds": {
+        "Planet": {
+          "arity": 1,
+          "say": "{0} is a planet"
+        }
+      },
+      "consts": {
+        "morning": {
+          "say": "the morning star"
+        },
+        "evening": {
+          "say": "the evening star"
+        }
+      }
+    },
+    "premises": [
+      "morning = evening",
+      "Planet(morning)"
+    ],
+    "conclusion": "Planet(evening)"
+  },
+  {
+    "id": "r07",
+    "class": "relational",
+    "status": "valid",
+    "name": "symmetry and transitivity with one link",
+    "text": "If one town is linked to a second, the second is linked to the first. If one town is linked to a second, and the second is linked to a third, the first is linked to the third. Ashford is linked to Barton. So Ashford is linked to Ashford.",
+    "sig": {
+      "preds": {
+        "Linked": {
+          "arity": 2,
+          "say": "{0} is linked to {1}"
+        }
+      },
+      "consts": {
+        "ashford": {
+          "say": "Ashford"
+        },
+        "barton": {
+          "say": "Barton"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. Linked(x, y) -> Linked(y, x)",
+      "all x, y, z. (Linked(x, y) & Linked(y, z)) -> Linked(x, z)",
+      "Linked(ashford, barton)"
+    ],
+    "conclusion": "Linked(ashford, ashford)"
+  },
+  {
+    "id": "r08",
+    "class": "relational",
+    "status": "valid",
+    "name": "a relation with a property of its second place",
+    "text": "Each person has a parent. Each thing with a parent was born. So each person was born.",
+    "sig": {
+      "preds": {
+        "Parent": {
+          "arity": 2,
+          "say": "{0} is a parent of {1}"
+        },
+        "Born": {
+          "arity": 1,
+          "say": "{0} was born"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. ex y. Parent(y, x)",
+      "all x, y. Parent(y, x) -> Born(x)"
+    ],
+    "conclusion": "all x. Born(x)"
+  },
+  {
+    "id": "r09",
+    "class": "relational",
+    "status": "valid",
+    "name": "the first cause (the specification, appendix C)",
+    "text": "One thing caused each event. If a thing caused each event, it existed before each other thing. So one thing existed before each other thing.",
+    "sig": {
+      "preds": {
+        "Event": {
+          "arity": 1,
+          "say": "{0} is an event"
+        },
+        "Causes": {
+          "arity": 2,
+          "say": "{0} caused {1}"
+        },
+        "Before": {
+          "arity": 2,
+          "say": "{0} existed before {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "ex c. all e. Event(e) -> Causes(c, e)",
+      "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)"
+    ],
+    "conclusion": "ex x. all y. y != x -> Before(x, y)"
+  },
+  {
+    "id": "r10",
+    "class": "relational",
+    "status": "valid",
+    "name": "a reflexive relation is serial",
+    "text": "Each thing is as old as itself. So each thing is as old as something.",
+    "sig": {
+      "preds": {
+        "SameAge": {
+          "arity": 2,
+          "say": "{0} is as old as {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. SameAge(x, x)"
+    ],
+    "conclusion": "all x. ex y. SameAge(x, y)"
+  },
+  {
+    "id": "r11",
+    "class": "relational",
+    "status": "valid",
+    "name": "at most one",
+    "text": "At most one person is the winner. Ann is the winner. Ben is the winner. So Ann is Ben.",
+    "sig": {
+      "preds": {
+        "Winner": {
+          "arity": 1,
+          "say": "{0} is the winner"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. (Winner(x) & Winner(y)) -> x = y",
+      "Winner(ann)",
+      "Winner(ben)"
+    ],
+    "conclusion": "ann = ben"
+  },
+  {
+    "id": "r12",
+    "class": "relational",
+    "status": "invalid",
+    "name": "quantifier shift",
+    "text": "Each person loves some person. So one person is loved by each person.",
+    "sig": {
+      "preds": {
+        "Loves": {
+          "arity": 2,
+          "say": "{0} loves {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. ex y. Loves(x, y)"
+    ],
+    "conclusion": "ex y. all x. Loves(x, y)"
+  },
+  {
+    "id": "r13",
+    "class": "relational",
+    "status": "invalid",
+    "name": "a relation taken as symmetric",
+    "text": "Ann admires Ben. So Ben admires Ann.",
+    "sig": {
+      "preds": {
+        "Admires": {
+          "arity": 2,
+          "say": "{0} admires {1}"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        }
+      }
+    },
+    "premises": [
+      "Admires(ann, ben)"
+    ],
+    "conclusion": "Admires(ben, ann)"
+  },
+  {
+    "id": "r14",
+    "class": "relational",
+    "status": "invalid",
+    "name": "a relation taken as transitive",
+    "text": "Ann is a friend of Ben. Ben is a friend of Carl. So Ann is a friend of Carl.",
+    "sig": {
+      "preds": {
+        "Friend": {
+          "arity": 2,
+          "say": "{0} is a friend of {1}"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        },
+        "carl": {
+          "say": "Carl"
+        }
+      }
+    },
+    "premises": [
+      "Friend(ann, ben)",
+      "Friend(ben, carl)"
+    ],
+    "conclusion": "Friend(ann, carl)"
+  },
+  {
+    "id": "r15",
+    "class": "relational",
+    "status": "invalid",
+    "name": "a serial relation taken as reflexive at one place",
+    "text": "Each person loves some person. So some person loves that same person.",
+    "sig": {
+      "preds": {
+        "Loves": {
+          "arity": 2,
+          "say": "{0} loves {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. ex y. Loves(x, y)"
+    ],
+    "conclusion": "ex x. Loves(x, x)"
+  },
+  {
+    "id": "r16",
+    "class": "relational",
+    "status": "invalid",
+    "name": "symmetry and transitivity with no link",
+    "text": "If one town is linked to a second, the second is linked to the first. If one town is linked to a second, and the second is linked to a third, the first is linked to the third. So each town is linked to itself.",
+    "sig": {
+      "preds": {
+        "Linked": {
+          "arity": 2,
+          "say": "{0} is linked to {1}"
+        }
+      },
+      "consts": {
+        "ashford": {
+          "say": "Ashford"
+        },
+        "barton": {
+          "say": "Barton"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. Linked(x, y) -> Linked(y, x)",
+      "all x, y, z. (Linked(x, y) & Linked(y, z)) -> Linked(x, z)"
+    ],
+    "conclusion": "all x. Linked(x, x)"
+  },
+  {
+    "id": "r17",
+    "class": "relational",
+    "status": "invalid",
+    "name": "a property of one of two things",
+    "text": "Ann is the winner. Ann is not Ben. So Ben is not the winner.",
+    "sig": {
+      "preds": {
+        "Winner": {
+          "arity": 1,
+          "say": "{0} is the winner"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        }
+      }
+    },
+    "premises": [
+      "Winner(ann)",
+      "ann != ben"
+    ],
+    "conclusion": "~Winner(ben)"
+  },
+  {
+    "id": "r18",
+    "class": "relational",
+    "status": "invalid",
+    "name": "two things taken as one",
+    "text": "Some person admires some person. So some person admires that same person.",
+    "sig": {
+      "preds": {
+        "Admires": {
+          "arity": 2,
+          "say": "{0} admires {1}"
+        }
+      },
+      "consts": {
+        "ann": {
+          "say": "Ann"
+        },
+        "ben": {
+          "say": "Ben"
+        }
+      }
+    },
+    "premises": [
+      "ex x. ex y. Admires(x, y)"
+    ],
+    "conclusion": "ex x. Admires(x, x)"
+  },
+  {
+    "id": "r19",
+    "class": "relational",
+    "status": "invalid",
+    "name": "quantifier shift under a condition",
+    "text": "Each lock is opened by some key. So one key opens each lock.",
+    "sig": {
+      "preds": {
+        "Lock": {
+          "arity": 1,
+          "say": "{0} is a lock"
+        },
+        "Opens": {
+          "arity": 2,
+          "say": "{0} opens {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. Lock(x) -> ex y. Opens(y, x)"
+    ],
+    "conclusion": "ex y. all x. Lock(x) -> Opens(y, x)"
+  },
+  {
+    "id": "r20",
+    "class": "relational",
+    "status": "invalid",
+    "name": "a step that only an infinite situation refutes",
+    "text": "Each number is smaller than some number. If one number is smaller than a second, and the second is smaller than a third, the first is smaller than the third. So some number is smaller than itself.",
+    "sig": {
+      "preds": {
+        "Smaller": {
+          "arity": 2,
+          "say": "{0} is smaller than {1}"
+        }
+      },
+      "consts": {}
+    },
+    "premises": [
+      "all x. ex y. Smaller(x, y)",
+      "all x, y, z. (Smaller(x, y) & Smaller(y, z)) -> Smaller(x, z)"
+    ],
+    "conclusion": "ex x. Smaller(x, x)"
+  },
+  {
+    "id": "r21",
+    "class": "relational",
+    "status": "invalid",
+    "name": "an asymmetric relation at a third thing",
+    "text": "If one thing is heavier than a second, the second is not heavier than the first. The anvil is heavier than the brick. So the brick is not heavier than the crate.",
+    "sig": {
+      "preds": {
+        "Heavier": {
+          "arity": 2,
+          "say": "{0} is heavier than {1}"
+        }
+      },
+      "consts": {
+        "anvil": {
+          "say": "the anvil"
+        },
+        "brick": {
+          "say": "the brick"
+        },
+        "crate": {
+          "say": "the crate"
+        }
+      }
+    },
+    "premises": [
+      "all x, y. Heavier(x, y) -> ~Heavier(y, x)",
+      "Heavier(anvil, brick)"
+    ],
+    "conclusion": "~Heavier(brick, crate)"
+  }
+]

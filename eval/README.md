@@ -1,6 +1,35 @@
 # Evaluation
 
-This directory has the evaluation sets of the specification, section 17.2, and their scripts. This build has the set E3.
+This directory has the evaluation sets of the specification, section 17.2, and their scripts. This build has the sets E2 and E3.
+
+## E2: arguments with a known status
+
+The set shows how frequently the checks of tier T4 give a verdict, and that a verdict is never wrong.
+
+- `corpora/e2/arguments.json` has 62 short arguments: 32 are valid, and 30 are not. The arguments were written for this project. Most of them are standard forms of a textbook of logic, such as modus ponens, the syllogism Baroco, and the quantifier shift.
+- An argument has its text (`text`: a sentence for each premise, and then the conclusion), its forms (`premises` and `conclusion`, in the language of the forms), the signature of the forms (`sig`), its status (`status`: `valid` or `invalid`), and its class.
+- The classes are those of the specification: `propositional` (20 arguments: forms with no quantifier and no term), `monadic` (21: forms with predicates of one argument) and `relational` (21: forms with a relation or with identity). Each class has valid and invalid arguments.
+- One argument, `r20`, is not valid, and only a situation with no last thing refutes it: each number is smaller than some number, the relation is transitive, and no number is smaller than itself. The search reads situations with 4 things at most, so the checks cannot give this argument a verdict. It is in the set to show the limit.
+
+Run each command from the root of the repository, after `lake build`.
+
+1. `uv run --project mcp python eval/e2.py check` reads the set and prints its size, or its faults.
+2. `uv run --project mcp python eval/e2.py measure WORKSPACE` gives each argument to the tools of the server as a document of the workspace directory `WORKSPACE`, with a reading: a unit for each sentence, a proposition for each unit, one step from the premises to the conclusion, and the forms of the set. It calls `check` with the tier T4, which runs Lean on the proof file of each step that needs a proof. This takes about 20 seconds.
+
+```
+E2: 62 arguments, 32 valid and 30 invalid.
+With a verdict: 61 of 62 (0.98). The threshold of milestone M5 is 0.70: met.
+By class: propositional 20 of 20 (1.00); monadic 21 of 21 (1.00); relational 20 of 21 (0.95).
+Wrong verdicts: 0.
+Tactic set: a proof for 22 of 22 (1.00) of the valid arguments that the truth table does not show. Under 0.70, the specification asks for a tableau prover.
+No verdict: r20 (budget).
+```
+
+These numbers are results: they are the measures of this build with Lean 4.36.0. `mcp/tests/test_eval_e2.py` runs the measure with each run of the checks of the project, and it holds the two conditions of the specification, section 17.3: no wrong verdict, and a verdict for 0.7 of the arguments at least.
+
+- A verdict is `valid` with the truth table or with a proof that Lean checked, `invalid` with a countermodel, or `unknown`. A wrong verdict is a verdict other than `unknown` that is not the status of the argument. The checks give `valid` only with a certificate and `invalid` only with a countermodel, so a wrong verdict shows a fault of the set or of the build.
+- The coverage of the tactic set is the share of the valid arguments with a proof, among those that the truth table does not show. The specification, section 11.6, asks for a tableau prover if this share is under 0.7. It is 1.00 for this set, so this build has no tableau prover.
+- The set is small, and its arguments are short. A text with long forms can need more than the tactic set finds.
 
 ## E3: seeded defects
 

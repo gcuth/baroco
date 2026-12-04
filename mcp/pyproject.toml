@@ -1,6 +1,6 @@
 [project]
 name = "baroco-mcp"
-version = "0.135.1"
+version = "0.136.0"
 description = "MCP server for baroco, a local checker for argumentative prose."
 license = "MIT"
 authors = [{ name = "Galen Cuthbertson" }]
