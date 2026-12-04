@@ -21,8 +21,8 @@ A record of a run has three fields: `elaborated` (Lean accepted the file),
 run used its time).
 
 The record of a step in a response of tier T4 has its verdict: `verdict`,
-`certificate` or `stage`, `consistency`, `idle`, `alternatives` and
-`liberties` (`Baroco.Validity.StepResult`).
+`certificate` or `stage`, `consistency`, `idle`, `alternatives`, `identified`
+and `liberties` (`Baroco.Validity.StepResult`).
 -/
 
 namespace Baroco.Wire
@@ -73,7 +73,9 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
 certificate of the verdict or the stage at which the procedure stopped, the consistency of
 its premises, the liberties of its forms and, for a step that the truth table or a proof
 shows, the premises that its conclusion does not need. A step with live alternatives of its
-forms has the verdict of the step with each of them. -/
+forms has the verdict of the step with each of them. A step that is not valid has, for each
+pair of its symbols that the reading gives to one word in two places, the verdict of the step
+with one symbol for the two. -/
 def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   let named (name : String) (value : Option String) : List (String × Json) :=
     (value.map fun text => (name, (text : Json))).toList
@@ -92,6 +94,13 @@ def verdictFields (result : Validity.StepResult) : List (String × Json) :=
         ("verdict", (Validity.verdictName alt.result.verdict : Json))] ++
        named "certificate" (Validity.certificateOf? alt.result.verdict) ++
        named "stage" (Validity.stageOf? alt.result.verdict)).toArray)]) ++
+  (if result.identified.isEmpty then [] else
+    [("identified", Json.arr (result.identified.map fun pair => Json.mkObj <|
+       [("symbols", texts [pair.first.sym, pair.second.sym]),
+        ("lemma", (pair.first.lemma : Json)),
+        ("verdict", (Validity.verdictName pair.result.verdict : Json))] ++
+       named "certificate" (Validity.certificateOf? pair.result.verdict) ++
+       named "stage" (Validity.stageOf? pair.result.verdict)).toArray)]) ++
   [("liberties", Json.arr (result.liberties.map libertyJson).toArray)]
 
 end Baroco.Wire

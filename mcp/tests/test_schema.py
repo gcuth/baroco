@@ -898,6 +898,24 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "one-word-with-two-symbols"),
+        "pair-of-symbols-with-no-lemma",
+        lambda r: r["steps"][0]["identified"][0].pop("lemma"),
+    ),
+    (
+        "check",
+        expected("check", "one-word-with-two-symbols"),
+        "pair-of-symbols-with-one-symbol",
+        lambda r: r["steps"][0]["identified"][0]["symbols"].pop(),
+    ),
+    (
+        "check",
+        expected("check", "one-word-with-two-symbols"),
+        "no-pair-of-symbols-in-the-list",
+        lambda r: r["steps"][0].update(identified=[]),
+    ),
+    (
+        "check",
         expected("check", "verdicts-of-the-worked-example"),
         "alternative-with-no-verdict",
         lambda r: r["steps"][0]["alternatives"][0].pop("verdict"),

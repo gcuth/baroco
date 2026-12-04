@@ -77,11 +77,26 @@ def oneCausedEach : Form := .ex (.all (.imp (.atom 0 [.var 0]) (.atom 1 [.var 1,
 -- A number with no declaration in the signature has no name.
 #guard (Form.atom 7 [.const 3, .const 0]).symbols sig = ["socrates"] && eachHasACause.symbols {} = []
 
+/-! ## A form with other numbers of its symbols -/
+
+-- The predicate 1 becomes the predicate 0, and each other symbol stays.
+#guard eachHasACause.rename (fun p => if p == 1 then 0 else p) id =
+  .all (.imp (.atom 0 [.var 0]) (.ex (.atom 0 [.var 0, .var 1])))
+#guard eachHasACause.rename id id = eachHasACause
+-- The constant 0 becomes the constant 3, in an atom and in an equation.
+#guard (Form.and (.eq (.const 0) (.var 0)) (.atom 2 [.const 0, .const 1])).rename id
+    (fun c => if c == 0 then 3 else c) =
+  .and (.eq (.const 3) (.var 0)) (.atom 2 [.const 3, .const 1])
+-- Each operator keeps its place.
+#guard (Form.iff (.not (.box 0 (.atom 1 []))) (.dia 2 (.or .fls (.atom 0 [])))).rename (· + 1) id =
+  .iff (.not (.box 0 (.atom 2 []))) (.dia 2 (.or .fls (.atom 1 [])))
+
 /-! ## The kernel evaluates the functions -/
 
 example : eachHasACause.isClosed = true ∧ eachHasACause.fits sig = true := by decide +kernel
 example : (Form.all (.atom 1 [.var 0, .var 1])).isClosed = false := by decide +kernel
 example : (Form.dia 1 (.all .fls)).isModal = true ∧ eachHasACause.size = 5 := by decide +kernel
 example : (eachHasACause.symbols sig).length = 2 := by decide +kernel
+example : (eachHasACause.rename (fun _ => 0) id).symbols sig = ["Event"] := by decide +kernel
 
 end BarocoTest.Logic.Form

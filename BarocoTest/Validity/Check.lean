@@ -19,10 +19,8 @@ open BarocoTest.State.Step (obligation)
 open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
 open BarocoTest.Validity.Steps (worked withForms without premise secondRun runsOf stepped step
   weaker third thirdGoal second bridged shared sharedForm eachHasACause oneCausedEach live
-  withAlts)
-
-/-- The document of the worked example, and a paragraph of three words. -/
-def doc : Doc := Doc.of blocks { classes := [] }
+  withAlts doc parsed twoEvents twoCauses firstOnly secondOccurs sensed oneCause)
+open BarocoTest.Read.Wf (entry)
 
 /-- The obligations of the two connectives that signal the steps of the worked example. -/
 def found : Asked :=
@@ -64,9 +62,10 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
 
 -- The checks of the tier are those of the table of repairs.
 #guard checks =
-  ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-ALT", "LOG-UNKNOWN"]
+  ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-ALT", "LOG-EQUIVOC",
+   "LOG-UNKNOWN"]
 #guard checks.all fun check => !(repairsOf check).isEmpty
-#guard (repairsOf "LOG-EQUIVOC").isEmpty
+#guard (repairsOf "LOG-DRIFT").isEmpty
 
 /-! ## A step with no verdict -/
 
@@ -367,6 +366,51 @@ def oneCause : String := "for some thing x: for each thing y: if y is an event, 
 #guard (shown { live with units := live.units.map fun unit =>
     if unit.id == "u1" then { unit with props := [] } else unit } (secondRun proved)).map
     (·.2.2.1) = ["p01 [6, 7)", "p01 [7, 14)"]
+
+/-! ## One word with two symbols -/
+
+-- The first step is not valid, and it is valid with one symbol for the word `event`. The
+-- finding is at the second of the two places of the word.
+#guard shown (firstOnly twoEvents) =
+  [("LOG-EQUIVOC", "warn", "p01 [13, 14)",
+    "The step s1 is not valid, and it is valid if the symbols Event and Occurs are one " ++
+    "symbol. The reading gives the two symbols to the word \"event\": Event at p01 [1, 2), " ++
+    "and Occurs at p01 [13, 14). So the step works only if the word means one thing in the " ++
+    "two places, and the reading says that it does not.")]
+#guard evidence (firstOnly twoEvents) =
+  [([("step", .text "s1"), ("symbols", .texts ["Event", "Occurs"]), ("lemma", .text "event"),
+     ("places", .texts ["p01 [1, 2)", "p01 [13, 14)"])], ["b1"])]
+#guard (kept (firstOnly twoEvents)).map (·.repairs) = [repairsOf "LOG-EQUIVOC"]
+-- The step has its finding of `LOG-GAP` too.
+#guard (gaps (firstOnly twoEvents)).length = 1
+-- The second step waits for the proof of the step with one symbol: it has no finding of the
+-- word before the proof.
+#guard ((shown twoEvents).map (·.1)) = ["LOG-EQUIVOC"]
+#guard ((shown twoEvents (runsOf [secondOccurs] proved)).map fun finding =>
+    (finding.1, finding.2.2.1)) =
+  [("LOG-EQUIVOC", "p01 [13, 14)"), ("LOG-EQUIVOC", "p01 [19, 20)")]
+#guard ((shown twoEvents (runsOf [secondOccurs] failed)).map (·.1)) = ["LOG-EQUIVOC"]
+-- One symbol for the two that does not make the step valid gives no finding.
+#guard shown (firstOnly (sensed
+    { prop := "P1", text := some "all e. Event(e) -> ex c. Causes(c, e)"
+      lex := [entry "Event" 1 2, entry "Causes" 2 5] }
+    { prop := "C1", text := some "ex c. all e. Occurs(e) -> Causes(c, e)"
+      lex := [entry "Causes" 11 12, entry "Occurs" 13 14] })) = []
+-- Two forms of one word have one lemma in a syntax annotation: the finding rests on the
+-- reader of the annotation too.
+#guard shown (firstOnly twoCauses) = []
+#guard ((validityOf parsed found noRun (firstOnly twoCauses)).findings.filter
+    (·.check == "LOG-EQUIVOC")).map
+    (fun finding => (wordsOf finding, finding.readers, (finding.message.splitOn ". ")[1]?)) =
+  [("p01 [11, 12)", ["b1", "s1"],
+    some ("The reading gives the two symbols to the word \"cause\": Causes at p01 [4, 5), " ++
+          "and Makes at p01 [11, 12)"))]
+-- The first of the two words is the later one in the text: the finding is at this word.
+#guard (shown (firstOnly (sensed
+    { prop := "P1", text := some "ex c. all e. Event(e) -> Causes(c, e)"
+      lex := [entry "Event" 13 14, entry "Causes" 2 5] }
+    { prop := "C1", text := some "ex c. all e. Occurs(e) -> Causes(c, e)"
+      lex := [entry "Causes" 11 12, entry "Occurs" 1 2] }))).map (·.2.2.1) = ["p01 [13, 14)"]
 
 /-! ## The words of a finding -/
 

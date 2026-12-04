@@ -6356,6 +6356,30 @@ def asked_of(
     return obligations, by_syntax
 
 
+OPEN_CLASSES = ("ADJ", "ADV", "INTJ", "NOUN", "PROPN", "VERB")
+"""The open classes of Universal Dependencies: the parts of speech of the content words."""
+
+
+def words_of(records: Sequence[Json]) -> valid.Words:
+    """Return what tier T4 reads of the words of a version: the lemma of each word.
+
+    In a paragraph with a syntax annotation in force, the lemma is the lemma
+    of the row, and only a word of an open class has one. In each other
+    paragraph, the lemma is the key of the form. A punctuation mark has none.
+    """
+    lemmas: dict[str, list[str | None]] = {}
+    for record in records:
+        rows: Sequence[syntax.Word] | None = record.get("rows")
+        lemmas[record["para"]] = [
+            None
+            if not LEXICAL.search(word["form"]) or (rows and rows[number].upos not in OPEN_CLASSES)
+            else key(rows[number].lemma if rows else word["form"])
+            for number, word in enumerate(record["words"])
+        ]
+    readers = {record["para"]: record["reader"] for record in records if "reader" in record}
+    return valid.Words(lemmas, readers)
+
+
 def validity_layer(
     records: Sequence[Json],
     texts: Sequence[str],
@@ -6382,7 +6406,7 @@ def validity_layer(
     found: list[Json] = []
     for source in sound_readings(records, stored):
         closed = {item["para"] for item in rstate.blocked(shape, obligations, source)}
-        results = valid.results_of(proofs, source)
+        results = valid.results_of(proofs, words_of(records), source)
         of_steps = [
             fault
             for result in results
@@ -10358,6 +10382,133 @@ def bridge_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("check", "bridge-premises-of-a-valid-step"): worked_asked(
             with_bridges(["true"], "s2"), proofs={second: PROVED}
         ),
+    }
+
+
+def worked_annotation() -> str:
+    """Return a syntax annotation of the paragraph of the worked example.
+
+    The annotation has the four sentences of the paragraph, and no tree: each
+    word depends on the first word of its sentence. The noun `cause` and the
+    two forms of the verb `cause` have their lemma and their part of speech.
+    Each other word has the part of speech `X`, which is no open class.
+    """
+    content = {4: "NOUN", 11: "VERB", 17: "VERB"}
+    sentences: list[list[str]] = []
+    for start, stop in ((0, 6), (6, 15), (15, 27), (27, 34)):
+        rows: list[str] = []
+        for number in range(start, stop):
+            form: str = WORKED_RECORDS[0]["words"][number]["form"]
+            local = number - start + 1
+            if not LEXICAL.search(form):
+                rows.append(row(local, form, "PUNCT", 1, "punct"))
+            elif local == 1:
+                rows.append(row(local, form, "X", 0, "root"))
+            elif number in content:
+                rows.append(row(local, form, content[number], 1, "dep", lemma="cause"))
+            else:
+                rows.append(row(local, form, "X", 1, "dep"))
+        sentences.append(rows)
+    return conllu(*sentences)
+
+
+def sense_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of one word with two symbols, in `check` (`LOG-EQUIVOC`)."""
+    stored = worked_stored()
+    forms: Json = WORKED_FORMS["props"]
+    one_cause: Json = {"form": forms["C1"]["form"], "lex": forms["P1"]["lex"]}
+    occurs: Json = {"Occurs": {"arity": 1, "say": "{0} occurs"}}
+    makes: Json = {"Makes": {"arity": 2, "say": "{0} made {1}"}}
+
+    def sensed(preds: Json, premise: Json, conclusion: Json) -> Json:
+        """Return the readings with other forms of the propositions of the first step."""
+        sections = {
+            "forms": {
+                "sig": {"preds": preds, "consts": {}},
+                "props": {"P1": premise, "C1": conclusion},
+            }
+        }
+        return {"b1": worked_changed(sections, stored)}
+
+    def asked(readings: Json, proofs: Json, annotations: Json | None = None) -> tuple[Json, Json]:
+        fields: Json = {"reader": "b1", "tiers": ["T4"], "profile": SCEPTIC, "proofs": proofs}
+        fields |= {"syntax": annotations} if annotations else {}
+        return (
+            readers_request(WORKED_DRAFT, STARTING, readings, **fields),
+            check(
+                WORKED_DRAFT,
+                STARTING,
+                readings,
+                "b1",
+                SCEPTIC,
+                annotations=annotations,
+                tiers=["T4"],
+                proofs=proofs,
+            ),
+        )
+
+    def proved(readings: Json, annotations: Json | None = None) -> Json:
+        """Return the runs of a server that proves each file that the verdicts wait for."""
+        proofs: Json = {}
+        while files := asked(readings, proofs, annotations)[1]["prove"]:
+            proofs |= dict.fromkeys([item["id"] for item in files], PROVED)
+        return proofs
+
+    # The word `event` has the symbol `Event` in the first premise, and the symbol `Occurs`
+    # in the first conclusion.
+    occurs_lex = [
+        {"sym": "Causes", "para": "p01", "span": [11, 12]},
+        {"sym": "Occurs", "para": "p01", "span": [13, 14]},
+    ]
+    conclusion: Json = {"form": "ex c. all e. Occurs(e) -> Causes(c, e)", "lex": occurs_lex}
+    two_events = sensed(occurs, one_cause, conclusion)
+    # With the first form of the premise, one symbol for the two does not make the step valid.
+    no_help = sensed(occurs, {"form": forms["P1"]["form"], "lex": forms["P1"]["lex"]}, conclusion)
+    # The words `has a cause` have the symbol `Causes`, and the word `caused` has the symbol
+    # `Makes`.
+    makes_lex = [
+        {"sym": "Makes", "para": "p01", "span": [11, 12]},
+        {"sym": "Event", "para": "p01", "span": [13, 14]},
+    ]
+    two_causes = sensed(
+        makes, one_cause, {"form": "ex c. all e. Event(e) -> Makes(c, e)", "lex": makes_lex}
+    )
+    annotations: Json = {"s1": {"p01": worked_annotation()}}
+    return {
+        ("check", "one-word-with-two-symbols"): asked(two_events, {}),
+        ("check", "one-word-with-two-symbols-and-a-proof"): asked(two_events, proved(two_events)),
+        ("check", "one-word-with-two-symbols-and-no-proof"): asked(
+            two_events, dict.fromkeys(worked_awaited(two_events), FAILED)
+        ),
+        ("check", "one-symbol-for-two-that-does-not-close-the-gap"): asked(no_help, {}),
+        ("check", "two-forms-of-one-word"): asked(two_causes, proved(two_causes)),
+        ("check", "two-forms-of-one-word-with-a-syntax-annotation"): asked(
+            two_causes, proved(two_causes, annotations), annotations
+        ),
+    }
+
+
+def alternative_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return more cases of the live alternatives of the forms, in `check` (`LOG-ALT`)."""
+    stored = worked_stored()
+    (second,) = worked_awaited({"b1": stored})
+    forms: Json = WORKED_FORMS["props"]
+
+    def with_premise(form: str, alts: Sequence[Json]) -> Json:
+        premise = forms["P1"] | {"form": form, "alts": list(alts)}
+        return {"b1": worked_changed({"forms": {"props": {"P1": premise}}}, stored)}
+
+    # The two forms of the first premise change places: the step is valid with its first
+    # form, and not valid with its alternative.
+    other_first = with_premise(
+        forms["C1"]["form"], [{"form": forms["P1"]["form"].strip(), "status": "live"}]
+    )
+    remote = with_premise(forms["P1"]["form"], [{"form": forms["C1"]["form"], "status": "remote"}])
+    return {
+        ("check", "alternative-that-makes-a-valid-step-not-valid"): worked_asked(
+            other_first, proofs={second: PROVED}
+        ),
+        ("check", "remote-alternative"): worked_asked(remote, proofs={second: PROVED}),
     }
 
 
@@ -15103,6 +15254,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **validity_cases(),
         **premise_cases(),
         **bridge_cases(),
+        **sense_cases(),
+        **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),
         **inference_cases(),

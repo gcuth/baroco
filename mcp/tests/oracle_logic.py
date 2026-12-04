@@ -310,6 +310,27 @@ def indexed(signature: Json, form: Form) -> Form:
     return read(form)
 
 
+def renamed(form: Form, preds: Mapping[int, int], consts: Mapping[int, int]) -> Form:
+    """Return a form with numbers in which some symbols have other numbers.
+
+    `preds` and `consts` give the new number of a predicate and of a
+    constant. A symbol with no new number keeps its number. With one number
+    for two symbols, the form reads the two as one symbol.
+    """
+
+    def term(part: Form) -> Form:
+        return part if part[0] == "var" else ("const", consts.get(part[1], part[1]))
+
+    def read(part: Form) -> Form:
+        if part[0] == "atom":
+            return ("atom", preds.get(part[1], part[1]), tuple(term(item) for item in part[2]))
+        if part[0] == "eq":
+            return ("eq", term(part[1]), term(part[2]))
+        return (part[0], *(read(inner) for inner in part[1:]))
+
+    return read(form)
+
+
 FALSE: Form = ("fls",)
 """The form that is never true."""
 

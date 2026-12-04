@@ -1,0 +1,360 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "identified": [
+        {
+          "symbols": [
+            "Causes",
+            "Makes"
+          ],
+          "lemma": "cause",
+          "verdict": "valid",
+          "certificate": "table"
+        }
+      ],
+      "liberties": []
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "identified": [
+        {
+          "symbols": [
+            "Makes",
+            "Causes"
+          ],
+          "lemma": "cause",
+          "verdict": "valid",
+          "certificate": "script"
+        }
+      ],
+      "liberties": [
+        "tense-dropped",
+        "donkey-as-universal",
+        "conditional-as-material"
+      ]
+    }
+  ],
+  "prove": [],
+  "findings": [
+    {
+      "key": "2e5a2e873bba70fb",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has one thing: a. a caused a. a is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has one thing: a. a caused a. a is an event. Each other atomic statement is false.",
+        "liberties": []
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "f137a8898156f335",
+      "check": "LOG-EQUIVOC",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "caused",
+      "message": "The step s1 is not valid, and it is valid if the symbols Causes and Makes are one symbol. The reading gives the two symbols to the word \"cause\": Causes at p01 [4, 5), and Makes at p01 [11, 12). So the step works only if the word means one thing in the two places, and the reading says that it does not.",
+      "evidence": {
+        "step": "s1",
+        "symbols": [
+          "Causes",
+          "Makes"
+        ],
+        "lemma": "cause",
+        "places": [
+          "p01 [4, 5)",
+          "p01 [11, 12)"
+        ]
+      },
+      "repairs": [
+        "If the word means two things, use two words in the text, or state the premise that connects the two things.",
+        "If the word means one thing in the two places, give the two places one symbol with reading_put."
+      ],
+      "readers": [
+        "b1",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4533ffd8ba676765",
+      "check": "LOG-EQUIVOC",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "caused",
+      "message": "The step s2 is not valid, and it is valid if the symbols Makes and Causes are one symbol. The reading gives the two symbols to the word \"cause\": Makes at p01 [11, 12), and Causes at p01 [17, 18). So the step works only if the word means one thing in the two places, and the reading says that it does not.",
+      "evidence": {
+        "step": "s2",
+        "symbols": [
+          "Makes",
+          "Causes"
+        ],
+        "lemma": "cause",
+        "places": [
+          "p01 [11, 12)",
+          "p01 [17, 18)"
+        ]
+      },
+      "repairs": [
+        "If the word means two things, use two words in the text, or state the premise that connects the two things.",
+        "If the word means one thing in the two places, give the two places one symbol with reading_put."
+      ],
+      "readers": [
+        "b1",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "66ae2fdf0d7fd247",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The conclusion C2 \"One thing was before each other thing.\" of the step s2 does not follow from its premises C1 \"One thing caused each event.\" and P2 \"The thing that caused each event was before each other thing.\": in one situation, each premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused a. a is an event. b is an event. a made a. a made b. b made a. b made b. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "C1",
+          "P2"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused a. a is an event. b is an event. a made a. a made b. b made a. b made b. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped",
+          "donkey-as-universal",
+          "conditional-as-material"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "2e5a2e873bba70fb",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has one thing: a. a caused a. a is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has one thing: a. a caused a. a is an event. Each other atomic statement is false.",
+        "liberties": []
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "f137a8898156f335",
+      "check": "LOG-EQUIVOC",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "caused",
+      "message": "The step s1 is not valid, and it is valid if the symbols Causes and Makes are one symbol. The reading gives the two symbols to the word \"cause\": Causes at p01 [4, 5), and Makes at p01 [11, 12). So the step works only if the word means one thing in the two places, and the reading says that it does not.",
+      "evidence": {
+        "step": "s1",
+        "symbols": [
+          "Causes",
+          "Makes"
+        ],
+        "lemma": "cause",
+        "places": [
+          "p01 [4, 5)",
+          "p01 [11, 12)"
+        ]
+      },
+      "repairs": [
+        "If the word means two things, use two words in the text, or state the premise that connects the two things.",
+        "If the word means one thing in the two places, give the two places one symbol with reading_put."
+      ],
+      "readers": [
+        "b1",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "4533ffd8ba676765",
+      "check": "LOG-EQUIVOC",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        17,
+        18
+      ],
+      "quote": "caused",
+      "message": "The step s2 is not valid, and it is valid if the symbols Makes and Causes are one symbol. The reading gives the two symbols to the word \"cause\": Makes at p01 [11, 12), and Causes at p01 [17, 18). So the step works only if the word means one thing in the two places, and the reading says that it does not.",
+      "evidence": {
+        "step": "s2",
+        "symbols": [
+          "Makes",
+          "Causes"
+        ],
+        "lemma": "cause",
+        "places": [
+          "p01 [11, 12)",
+          "p01 [17, 18)"
+        ]
+      },
+      "repairs": [
+        "If the word means two things, use two words in the text, or state the premise that connects the two things.",
+        "If the word means one thing in the two places, give the two places one symbol with reading_put."
+      ],
+      "readers": [
+        "b1",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "66ae2fdf0d7fd247",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The conclusion C2 \"One thing was before each other thing.\" of the step s2 does not follow from its premises C1 \"One thing caused each event.\" and P2 \"The thing that caused each event was before each other thing.\": in one situation, each premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused a. a is an event. b is an event. a made a. a made b. b made a. b made b. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s2",
+        "props": [
+          "C1",
+          "P2"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused a. a is an event. b is an event. a made a. a made b. b made a. b made b. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped",
+          "donkey-as-universal",
+          "conditional-as-material"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 1 thing), s2 invalid (countermodel with 2 things).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.\nFound: 4 findings.\nF-0001 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has one thing: a. a caused a. a is an event. Each other atomic statement is false. Readers: b1.\nF-0002 LOG-EQUIVOC warn p01 [11, 12) \"caused\": The step s1 is not valid, and it is valid if the symbols Causes and Makes are one symbol. The reading gives the two symbols to the word \"cause\": Causes at p01 [4, 5), and Makes at p01 [11, 12). So the step works only if the word means one thing in the two places, and the reading says that it does not. Readers: b1, s1.\nF-0003 LOG-EQUIVOC warn p01 [17, 18) \"caused\": The step s2 is not valid, and it is valid if the symbols Makes and Causes are one symbol. The reading gives the two symbols to the word \"cause\": Makes at p01 [11, 12), and Causes at p01 [17, 18). So the step works only if the word means one thing in the two places, and the reading says that it does not. Readers: b1, s1.\nF-0004 LOG-GAP error p01 [27, 28) \"Therefore\": The conclusion C2 \"One thing was before each other thing.\" of the step s2 does not follow from its premises C1 \"One thing caused each event.\" and P2 \"The thing that caused each event was before each other thing.\": in one situation, each premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused a. a is an event. b is an event. a made a. a made b. b made a. b made b. Each other atomic statement is false. Readers: b1.\nRepairs:\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.\n- LOG-EQUIVOC: If the word means two things, use two words in the text, or state the premise that connects the two things. If the word means one thing in the two places, give the two places one symbol with reading_put."
+}

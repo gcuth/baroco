@@ -1,6 +1,6 @@
 import Baroco.Logic.Parse
 import Baroco.Logic.Verdict
-import Baroco.Read.Reading
+import Baroco.Validity.LexMap
 
 /-!
 # The steps of tier T4: their forms and their verdicts
@@ -50,6 +50,14 @@ premises that are not inconsistent. A bridge premise that is the conclusion,
 or the conditional from the premises to the conclusion, closes each gap: it
 is the step itself as a premise (`isStepItself`), and the tier asks nothing
 more about it.
+
+For a step that is not valid, the result says too if the step is valid with
+one symbol for two symbols of one word (step 7). The tier reads each pair of
+symbols of the forms of the step that the lexical maps of its propositions
+give to one lemma in two places (`Baroco.Validity.sharedWord`). The two are
+two predicates with one number of arguments, or two constants. The tier puts
+the first symbol in each place of the second one, and gives the step to the
+verdict procedure.
 
 The functions read a well-formed reading: each text of a form is a form of
 the language for the signature of the reading (`READ-WF-FORM`).
@@ -174,6 +182,22 @@ structure Alternative where
   needs : List PremiseNeed := []
   deriving DecidableEq, Repr
 
+/-- Two symbols of a step that the reading gives to one word in two places, with what tier
+T4 knows of the step if the two are one symbol. -/
+structure Identified where
+  /-- The symbol that stays, with its word. -/
+  first : LexWord
+  /-- The symbol that becomes the first symbol, with its word: the word has the lemma of
+  the word of the first symbol. -/
+  second : LexWord
+  /-- The forms of the premises of the step with one symbol for the two, each one time. -/
+  premises : List Form
+  /-- The form of the conclusion of the step with one symbol for the two. -/
+  conclusion : Form
+  /-- The result of the verdict procedure for these forms. -/
+  result : Result
+  deriving DecidableEq, Repr
+
 /-- The name of a verdict: `valid`, `invalid` or `unknown`. -/
 def verdictName : Logic.Verdict → String
   | .valid _ | .trivial => "valid"
@@ -220,13 +244,18 @@ structure StepResult where
   /-- For a step with a form of each proposition: the live alternatives of these forms, in
   the order of the step, each with the result of the step with it. -/
   alternatives : List Alternative := []
+  /-- For a step that is not valid: each pair of symbols of its forms that the reading gives
+  to one word in two places, in the order of the forms, with the result of the step if the
+  two are one symbol. -/
+  identified : List Identified := []
   deriving DecidableEq, Repr
 
 namespace StepResult
 
 /-- The proof files that the result waits for, each as the premises and the conclusion of
-the file: the file of the verdict, the files of the answers about the premises, and the
-files of the step with each bridge premise. -/
+the file: the file of the verdict, the files of the answers about the premises, the files of the step
+with each bridge premise and with each live alternative, and the files of the step with one
+symbol for two symbols of one word. -/
 def awaited (result : StepResult) : List (List Form × Form) :=
   match result.judged with
   | .judged premises conclusion found =>
@@ -236,9 +265,10 @@ def awaited (result : StepResult) : List (List Form × Form) :=
         match bridge.closing with
         | .judged with_ => with_.awaits (premises ++ [bridge.form]) conclusion
         | .trivial => none) ++
-      result.alternatives.flatMap fun alt =>
+      (result.alternatives.flatMap fun alt =>
         (alt.result.awaits alt.premises alt.conclusion).toList ++
-          alt.needs.filterMap fun item => item.need.awaits item.rest alt.conclusion
+          alt.needs.filterMap fun item => item.need.awaits item.rest alt.conclusion) ++
+      result.identified.filterMap fun pair => pair.result.awaits pair.premises pair.conclusion
   | .unformalised _ => []
 
 /-- The premises that the conclusion of the step does not need: the other premises entail
@@ -329,9 +359,39 @@ def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Readi
                    conclusion, result, repeats, needs }
           | _, _ => none
 
-/-- What tier T4 knows of a step of a reading, with the runs of proof files that the server
-has. -/
-def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
+/-- The pairs of symbols of the forms of a step that the reading gives to one word in two
+places, each with the result of the step if the two are one symbol (the specification,
+section 11.6, step 7). The symbols are in the order of the forms. The two symbols of a pair
+are two predicates with one number of arguments, or two constants: the first one is then in
+each place of the second one. `doc` gives the lemma of each word. -/
+def identifiedOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (reading : Reading)
+    (step : Arg.Step) (premises : List Form) (conclusion : Form) : List Identified :=
+  let sig := reading.forms.sig
+  let words := lexWords doc reading (step.prems ++ [step.concl]).eraseDups
+  let symbols := ((premises ++ [conclusion]).flatMap (Form.symbols sig)).eraseDups
+  let asOne (first second : String) : Option (Form → Form) :=
+    match sig.predIndex? first, sig.predIndex? second with
+    | some stays, some goes =>
+      if (sig.preds[stays]?.map (·.arity)) == (sig.preds[goes]?.map (·.arity)) then
+        some (Form.rename (fun pred => if pred == goes then stays else pred) id)
+      else none
+    | _, _ =>
+      match sig.constIndex? first, sig.constIndex? second with
+      | some stays, some goes =>
+        some (Form.rename id fun const => if const == goes then stays else const)
+      | _, _ => none
+  symbols.zipIdx.flatMap fun (first, index) =>
+    (symbols.drop (index + 1)).filterMap fun second => do
+      let (one, other) ← sharedWord words first second
+      let rename ← asOne first second
+      let forms := (premises.map rename).eraseDups
+      let goal := rename conclusion
+      pure { first := one, second := other, premises := forms, conclusion := goal
+             result := Logic.resultOf runs forms goal limits }
+
+/-- What tier T4 knows of a step of a reading of a document, with the runs of proof files
+that the server has. -/
+def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
     (limits : Logic.Search.Limits := {}) : StepResult :=
   let props := (step.prems ++ [step.concl]).eraseDups
   let liberties := (props.flatMap fun prop =>
@@ -355,15 +415,16 @@ def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
             if isStepItself forms conclusion form then .trivial
             else .judged (Logic.resultOf runs (forms ++ [form]) conclusion limits) }
     { step, judged, liberties, bridges
-      alternatives := alternativesOf runs limits reading step true }
+      alternatives := alternativesOf runs limits reading step true
+      identified := identifiedOf runs limits doc reading step forms conclusion }
   | .judged .. =>
     { step, judged, liberties, alternatives := alternativesOf runs limits reading step false }
   | .unformalised _ => { step, judged, liberties }
 
 /-- What tier T4 knows of each step that the text presents as necessary, in the order of
 the map. -/
-def resultsOf (runs : Runs) (reading : Reading) (limits : Logic.Search.Limits := {}) :
-    List StepResult :=
-  (reading.map.steps.filter (·.mode == .deductive)).map (resultOf runs reading · limits)
+def resultsOf (runs : Runs) (doc : Doc) (reading : Reading)
+    (limits : Logic.Search.Limits := {}) : List StepResult :=
+  (reading.map.steps.filter (·.mode == .deductive)).map (resultOf runs doc reading · limits)
 
 end Baroco.Validity

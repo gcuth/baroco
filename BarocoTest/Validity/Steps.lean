@@ -36,6 +36,12 @@ def forms : Forms :=
 /-- The reading of the worked example with its map and its forms. -/
 def worked : Reading := { mapped with forms }
 
+/-- The document of the worked example, and a paragraph of three words. -/
+def doc : Doc := Doc.of blocks { classes := [] }
+
+/-- What the tier knows of each step of a reading of the document of the tests. -/
+def stepsOf (runs : Runs) (subject : Reading) : List StepResult := resultsOf runs doc subject
+
 /-- The reading with other forms of its propositions: `change` gives the new form of a
 proposition, or nothing for a proposition with no form. -/
 def withForms (change : PropForm → Option PropForm) : Reading :=
@@ -90,59 +96,59 @@ def shown (results : List StepResult) :
 /-! ## The steps of the worked example -/
 
 -- The first step is not valid, and the second step waits for its proof.
-#guard shown (resultsOf noRun worked) =
+#guard shown (stepsOf noRun worked) =
   [("s1", "invalid", some "model", none, some "consistent"),
    ("s2", "unknown", none, some "pending", some "consistent")]
-#guard ((resultsOf noRun worked).map (·.awaited)) = [[], [second]]
+#guard ((stepsOf noRun worked).map (·.awaited)) = [[], [second]]
 -- The countermodel of the first step has two things.
-#guard ((resultsOf noRun worked).filterMap (·.countermodel?)).map (·.n + 1) = [2]
+#guard ((stepsOf noRun worked).filterMap (·.countermodel?)).map (·.n + 1) = [2]
 -- With a run that proves its file, the second step is valid. With a run that proves
 -- nothing, it has no verdict.
-#guard shown (resultsOf (secondRun proved) worked) =
+#guard shown (stepsOf (secondRun proved) worked) =
   [("s1", "invalid", some "model", none, some "consistent"),
    ("s2", "valid", some "script", none, some "consistent")]
-#guard (shown (resultsOf (secondRun failed) worked)).map (·.2) =
+#guard (shown (stepsOf (secondRun failed) worked)).map (·.2) =
   [("invalid", some "model", none, some "consistent"),
    ("unknown", none, some "budget", some "consistent")]
-#guard ((resultsOf (secondRun proved) worked).map (·.awaited)) = [[], []]
+#guard ((stepsOf (secondRun proved) worked).map (·.awaited)) = [[], []]
 -- Each result has the liberties of the forms of its step, in the order of the step, each
 -- one time.
-#guard (resultsOf noRun worked).map (·.liberties) =
+#guard (stepsOf noRun worked).map (·.liberties) =
   [[.tenseDropped], [.tenseDropped, .donkeyAsUniversal, .conditionalAsMaterial]]
 
 /-! ## The steps that have a verdict -/
 
 -- Only a step that the text presents as necessary has a verdict.
-#guard resultsOf noRun { worked with map := { worked.map with
+#guard stepsOf noRun { worked with map := { worked.map with
     steps := worked.map.steps.map fun step => { step with mode := .defeasible } } } = []
-#guard (resultsOf noRun { worked with map := { worked.map with
+#guard (stepsOf noRun { worked with map := { worked.map with
     steps := worked.map.steps.map fun step =>
       if step.id == "s1" then { step with mode := .defeasible } else step } }).map (·.step.id) =
   ["s2"]
 -- A reading with no step, and a reading with no map, have no result.
-#guard resultsOf noRun { worked with map := { worked.map with steps := [] } } = []
-#guard resultsOf noRun { reader := worked.reader } = []
+#guard stepsOf noRun { worked with map := { worked.map with steps := [] } } = []
+#guard stepsOf noRun { reader := worked.reader } = []
 
 /-! ## Propositions with no form -/
 
 -- A step with a proposition that has no form has no verdict. The result names these
 -- propositions in the order of the step: the premises, and then the conclusion.
-#guard shown (resultsOf noRun (without ["C1"])) =
+#guard shown (stepsOf noRun (without ["C1"])) =
   [("s1", "unknown", none, some "unformalised", none),
    ("s2", "unknown", none, some "unformalised", none)]
-#guard (resultsOf noRun (without ["C1"])).map (·.judged) =
+#guard (stepsOf noRun (without ["C1"])).map (·.judged) =
   [.unformalised ["C1"], .unformalised ["C1"]]
-#guard (resultsOf noRun (without ["C2", "P2", "P1"])).map (·.judged) =
+#guard (stepsOf noRun (without ["C2", "P2", "P1"])).map (·.judged) =
   [.unformalised ["P1"], .unformalised ["P2", "C2"]]
-#guard (resultsOf noRun { worked with forms := {} }).map (·.judged) =
+#guard (stepsOf noRun { worked with forms := {} }).map (·.judged) =
   [.unformalised ["P1", "C1"], .unformalised ["C1", "P2", "C2"]]
-#guard ((resultsOf noRun (without ["C1"])).map (·.awaited)) = [[], []]
+#guard ((stepsOf noRun (without ["C1"])).map (·.awaited)) = [[], []]
 -- A proposition that the reader cannot state in the language has no form.
-#guard ((resultsOf noRun (withForms fun form => some
+#guard ((stepsOf noRun (withForms fun form => some
     (if form.prop == "P2" then { prop := "P2", text := none, reason := "an attitude" } else form))).map
     (·.judged)).drop 1 = [.unformalised ["P2"]]
 -- The liberties are those of the forms that the step has.
-#guard (resultsOf noRun (without ["P2"])).map (·.liberties) = [[.tenseDropped], [.tenseDropped]]
+#guard (stepsOf noRun (without ["P2"])).map (·.liberties) = [[.tenseDropped], [.tenseDropped]]
 
 /-! ## Other verdicts -/
 
@@ -151,13 +157,13 @@ def premise (text : String) : Reading :=
   withForms fun form => some (if form.prop == "P1" then { form with text := some text } else form)
 
 -- With the other form of its premise, the first step is valid by the truth table.
-#guard (shown (resultsOf noRun (premise "ex c. all e. Event(e) -> Causes(c, e)"))).take 1 =
+#guard (shown (stepsOf noRun (premise "ex c. all e. Event(e) -> Causes(c, e)"))).take 1 =
   [("s1", "valid", some "table", none, some "consistent")]
 -- A premise with no model: the step is valid for a trivial reason.
-#guard (shown (resultsOf noRun (premise "false"))).take 1 =
+#guard (shown (stepsOf noRun (premise "false"))).take 1 =
   [("s1", "valid", some "trivial", none, some "inconsistent")]
 -- A premise with a modal operator: this build has no check for the step.
-#guard (shown (resultsOf noRun (premise "box (all e. Event(e))"))).take 1 =
+#guard (shown (stepsOf noRun (premise "box (all e. Event(e))"))).take 1 =
   [("s1", "unknown", none, some "unsupported", some "unknown")]
 
 /-! ## The need for each premise of a valid step -/
@@ -182,11 +188,11 @@ def needs (results : List StepResult) : List (List (String × String)) :=
 
 -- The conclusion of the second step needs each of its two premises: a model makes the other
 -- premise true and the conclusion false, so the procedure waits for no file.
-#guard needs (resultsOf (secondRun proved) worked) = [[], [("C1", "needed"), ("P2", "needed")]]
+#guard needs (stepsOf (secondRun proved) worked) = [[], [("C1", "needed"), ("P2", "needed")]]
 -- Only a valid step has an answer for its premises.
-#guard needs (resultsOf noRun worked) = [[], []]
-#guard needs (resultsOf (secondRun failed) worked) = [[], []]
-#guard needs (resultsOf noRun (premise "false")) = [[], []]
+#guard needs (stepsOf noRun worked) = [[], []]
+#guard needs (stepsOf (secondRun failed) worked) = [[], []]
+#guard needs (stepsOf noRun (premise "false")) = [[], []]
 
 /-- The reading with a second conclusion that says less: one thing caused each event, or one
 thing existed before each other thing. -/
@@ -199,9 +205,9 @@ def weaker : Reading :=
 
 -- The truth table shows the second step with the first premise only: the conclusion does
 -- not need the second premise.
-#guard needs (resultsOf noRun weaker) = [[], [("C1", "needed"), ("P2", "idle by the table")]]
-#guard (resultsOf noRun weaker).map (·.idle) = [[], ["P2"]]
-#guard (resultsOf noRun weaker).map (·.awaited) = [[], []]
+#guard needs (stepsOf noRun weaker) = [[], [("C1", "needed"), ("P2", "idle by the table")]]
+#guard (stepsOf noRun weaker).map (·.idle) = [[], ["P2"]]
+#guard (stepsOf noRun weaker).map (·.awaited) = [[], []]
 
 /-- The second step with a third premise. -/
 def third : Arg.Step := step "s3" ["C1", "P2", "P1"] "C2"
@@ -214,35 +220,35 @@ def thirdGoal : List Form × Form :=
 -- The step with a third premise waits for its own proof first. With this proof, it waits
 -- for the proof that its first two premises are enough. With the two proofs, the
 -- conclusion does not need the third premise.
-#guard (resultsOf noRun (stepped [third])).map (·.awaited) = [[thirdGoal]]
-#guard needs (resultsOf (runsOf [thirdGoal] proved) (stepped [third])) =
+#guard (stepsOf noRun (stepped [third])).map (·.awaited) = [[thirdGoal]]
+#guard needs (stepsOf (runsOf [thirdGoal] proved) (stepped [third])) =
   [[("C1", "needed"), ("P2", "needed"), ("P1", "unknown")]]
-#guard (resultsOf (runsOf [thirdGoal] proved) (stepped [third])).map (·.awaited) = [[second]]
-#guard needs (resultsOf (runsOf [thirdGoal, second] proved) (stepped [third])) =
+#guard (stepsOf (runsOf [thirdGoal] proved) (stepped [third])).map (·.awaited) = [[second]]
+#guard needs (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])) =
   [[("C1", "needed"), ("P2", "needed"), ("P1", "idle by a proof")]]
-#guard (resultsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.idle) = [["P1"]]
-#guard (resultsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.awaited) = [[]]
+#guard (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.idle) = [["P1"]]
+#guard (stepsOf (runsOf [thirdGoal, second] proved) (stepped [third])).map (·.awaited) = [[]]
 -- A premise that the step names two times is one premise.
-#guard needs (resultsOf (secondRun proved) (stepped [step "s2" ["C1", "P2", "C1"] "C2"])) =
+#guard needs (stepsOf (secondRun proved) (stepped [step "s2" ["C1", "P2", "C1"] "C2"])) =
   [[("C1", "needed"), ("P2", "needed")]]
 
 /-! ## A conclusion that repeats a premise -/
 
 -- With the other form of its premise, the conclusion of the first step has the form of the
 -- premise. The names of the bound variables do not change a form.
-#guard ((resultsOf noRun (premise "ex c. all e. Event(e) -> Causes(c, e)")).map (·.repeats)).take 1 =
+#guard ((stepsOf noRun (premise "ex c. all e. Event(e) -> Causes(c, e)")).map (·.repeats)).take 1 =
   [["P1"]]
-#guard ((resultsOf noRun (premise "ex x. all y. Event(y) -> Causes(x, y)")).map (·.repeats)).take 1 =
+#guard ((stepsOf noRun (premise "ex x. all y. Event(y) -> Causes(x, y)")).map (·.repeats)).take 1 =
   [["P1"]]
 -- A conclusion that is one of the premises.
-#guard (resultsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])).map (·.repeats) = [["C1"]]
+#guard (stepsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])).map (·.repeats) = [["C1"]]
 -- Such a step has no answer for its premises: the premise that the conclusion repeats is
 -- enough.
-#guard needs (resultsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])) = [[]]
-#guard (resultsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])).map (·.idle) = [[]]
+#guard needs (stepsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])) = [[]]
+#guard (stepsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"])).map (·.idle) = [[]]
 -- A step that is not valid, and a step with no verdict, repeat nothing.
-#guard (resultsOf noRun worked).map (·.repeats) = [[], []]
-#guard (resultsOf (secondRun proved) worked).map (·.repeats) = [[], []]
+#guard (stepsOf noRun worked).map (·.repeats) = [[], []]
+#guard (stepsOf (secondRun proved) worked).map (·.repeats) = [[], []]
 
 /-! ## The bridge premises of a step that is not valid -/
 
@@ -253,7 +259,7 @@ def bridged (texts : List String) (subject : Reading := worked) : Reading :=
 
 /-- What the tier knows of each bridge premise of the first step. -/
 def outcomes (runs : Runs) (subject : Reading) : List BridgeOutcome :=
-  ((resultsOf runs subject).take 1).flatMap fun result => result.bridges.map (·.outcome)
+  ((stepsOf runs subject).take 1).flatMap fun result => result.bridges.map (·.outcome)
 
 /-- One thing causes each thing that some thing causes. -/
 def shared : String := "ex c. all e. (ex d. Causes(d, e)) -> Causes(c, e)"
@@ -286,21 +292,21 @@ def eachHasACause : Form := .all (.imp (.atom 2 [.var 0]) (.ex (.atom 1 [.var 0,
 -- A bridge premise that needs a proof: the result waits for the proof file of the step with
 -- one premise more.
 #guard outcomes noRun (bridged [shared]) = [.unknown]
-#guard ((resultsOf noRun (bridged [shared])).take 1).map (·.awaited) =
+#guard ((stepsOf noRun (bridged [shared])).take 1).map (·.awaited) =
   [[([eachHasACause, sharedForm], oneCausedEach)]]
 #guard outcomes (runsOf [([eachHasACause, sharedForm], oneCausedEach)] proved) (bridged [shared]) =
   [.closes]
 #guard outcomes (runsOf [([eachHasACause, sharedForm], oneCausedEach)] failed) (bridged [shared]) =
   [.unknown]
 -- The bridge premises are in the order of the reading, each with its text and its form.
-#guard ((resultsOf noRun (bridged ["ex e. Event(e)", shared])).take 1).map
+#guard ((stepsOf noRun (bridged ["ex e. Event(e)", shared])).take 1).map
     (·.bridges.map fun bridge => (bridge.text, bridge.form == sharedForm)) =
   [[("ex e. Event(e)", false), (shared, true)]]
 -- Only a step that is not valid has bridge premises: with the other form of its premise,
 -- the first step is valid.
 #guard outcomes noRun (bridged [shared] (premise "ex c. all e. Event(e) -> Causes(c, e)")) = []
 #guard outcomes noRun (bridged [shared] (without ["P1"])) = []
-#guard (resultsOf noRun (bridged [shared])).map (·.bridges.length) = [1, 0]
+#guard (stepsOf noRun (bridged [shared])).map (·.bridges.length) = [1, 0]
 
 /-! ## The live alternatives of the forms -/
 
@@ -324,31 +330,31 @@ def alternatives (results : List StepResult) : List (List (String × Nat × Stri
 
 -- With the live alternative of its premise, the first step is valid, and its conclusion
 -- repeats the premise. The second step does not have this proposition.
-#guard alternatives (resultsOf noRun live) = [[("P1", 1, "valid", ["P1"])], []]
-#guard (resultsOf noRun live).map (·.verdictName) = ["invalid", "unknown"]
+#guard alternatives (stepsOf noRun live) = [[("P1", 1, "valid", ["P1"])], []]
+#guard (stepsOf noRun live).map (·.verdictName) = ["invalid", "unknown"]
 -- A remote alternative is not read.
-#guard alternatives (resultsOf noRun worked) = [[], []]
+#guard alternatives (stepsOf noRun worked) = [[], []]
 -- Each live alternative is read alone, with its number among the alternatives of its
 -- proposition.
-#guard alternatives (resultsOf noRun (withAlts "P1"
+#guard alternatives (stepsOf noRun (withAlts "P1"
     [{ text := "true", status := .remote },
      { text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live },
      { text := "ex e. Event(e)", status := .live }])) =
   [[("P1", 2, "valid", ["P1"]), ("P1", 3, "invalid", [])], []]
 -- An alternative of the conclusion of a step, and of a premise of another step: the first
 -- step is then valid for another reason, and the second step is then not valid.
-#guard alternatives (resultsOf (secondRun proved) (withAlts "C1"
+#guard alternatives (stepsOf (secondRun proved) (withAlts "C1"
     [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }])) =
   [[("C1", 1, "valid", ["P1"])], [("C1", 1, "invalid", [])]]
 -- The answers of step 4 are for an alternative that makes valid a step that is not valid.
 -- With the other form as its first form, the first step is valid: its alternative makes it
 -- not valid, and has no such answer.
-#guard (alternatives (resultsOf noRun (withAlts "P1"
+#guard (alternatives (stepsOf noRun (withAlts "P1"
     [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }]
     (premise "ex c. all e. Event(e) -> Causes(c, e)")))).take 1 =
   [[("P1", 1, "invalid", [])]]
 -- A step with a proposition that has no form has no alternative to read.
-#guard alternatives (resultsOf noRun (without ["C1"] |> withAlts "P1"
+#guard alternatives (stepsOf noRun (without ["C1"] |> withAlts "P1"
     [{ text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live }])) = [[], []]
 /-- An alternative of the first premise that needs a proof: each event has some cause, and
 one thing causes each thing that some thing causes. -/
@@ -357,31 +363,147 @@ def stronger : Reading :=
 
 -- An alternative that needs a proof: the result waits for the proof file of the step with
 -- this form.
-#guard ((resultsOf noRun stronger).take 1).map (·.awaited) =
+#guard ((stepsOf noRun stronger).take 1).map (·.awaited) =
   [[([.and eachHasACause sharedForm], oneCausedEach)]]
-#guard (alternatives (resultsOf noRun stronger)).take 1 = [[("P1", 1, "unknown", [])]]
-#guard (alternatives (resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] failed)
+#guard (alternatives (stepsOf noRun stronger)).take 1 = [[("P1", 1, "unknown", [])]]
+#guard (alternatives (stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] failed)
     stronger)).take 1 = [[("P1", 1, "unknown", [])]]
 -- With this proof, the alternative makes the step valid, and the conclusion needs the
 -- premise: the tier waits for no file more.
-#guard (alternatives (resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
+#guard (alternatives (stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
     stronger)).take 1 = [[("P1", 1, "valid", [])]]
-#guard ((resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
+#guard ((stepsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
     stronger).take 1).map (·.awaited) = [[]]
 -- The conclusion of the step with an alternative needs each premise, or not: the answers
 -- are those of step 4 for the forms of the alternative.
-#guard ((resultsOf noRun (withAlts "P1"
+#guard ((stepsOf noRun (withAlts "P1"
     [{ text := "(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))", status := .live }])).take 1).map
     (·.alternatives.map fun alt => alt.needs.map fun item => (item.prop, item.need == .idle .table)) =
   [[[("P1", false)]]]
+
+/-! ## Two symbols for one word -/
+
+/-- The signature of the worked example with two predicates more: `Occurs` and `Makes` have
+the numbers 3 and 4. -/
+def wideSig : Logic.Signature :=
+  { sig with preds := sig.preds ++ [⟨"Occurs", 1, "{0} occurs"⟩, ⟨"Makes", 2, "{0} made {1}"⟩] }
+
+/-- The reading of the worked example with the signature `wideSig`, and with the forms
+`premise` and `conclusion` of the propositions of its first step. -/
+def sensed (premise conclusion : PropForm) (signature : Logic.Signature := wideSig) : Reading :=
+  { worked with forms := { sig := signature, props := forms.props.map fun form =>
+      if form.prop == "P1" then premise else if form.prop == "C1" then conclusion else form } }
+
+/-- The first premise with the form that makes the first step valid. -/
+def oneCause : PropForm :=
+  { prop := "P1", text := some "ex c. all e. Event(e) -> Causes(c, e)"
+    lex := [entry "Event" 1 2, entry "Causes" 2 5] }
+
+/-- The reading gives two symbols to the word `event`: `Event` in the first premise, and
+`Occurs` in the first conclusion. -/
+def twoEvents : Reading :=
+  sensed oneCause { prop := "C1", text := some "ex c. all e. Occurs(e) -> Causes(c, e)"
+                    lex := [entry "Causes" 11 12, entry "Occurs" 13 14] }
+
+/-- The reading gives two symbols to two forms of the word `cause`: `Causes` for the words
+`has a cause`, and `Makes` for the word `caused`. -/
+def twoCauses : Reading :=
+  sensed oneCause { prop := "C1", text := some "ex c. all e. Event(e) -> Makes(c, e)"
+                    lex := [entry "Makes" 11 12, entry "Event" 13 14] }
+
+/-- The document with a syntax annotation of its first paragraph: the word 4 is the noun
+`cause`, the word 11 is a form of the verb `cause`, and each other word has a part of speech
+that is no open class. -/
+def parsed : Doc :=
+  Doc.of blocks { classes := [] } <| (blocks.take 1).map fun block =>
+    (block.id, { reader := "s1", rows := block.words.map fun word =>
+      let (lemma, upos) : String × Syntax.Upos :=
+        if word.index == 4 then ("cause", .noun)
+        else if word.index == 11 then ("cause", .verb) else (word.form, .x)
+      { word := word.index, sentence := 0, form := word.form, lemma, upos, features := []
+        head := none, relation := .root } })
+
+/-- The first step only. -/
+def firstOnly (subject : Reading) : Reading := stepped [step "s1" ["P1"] "C1"] subject
+
+/-- For each pair of symbols of each result that the tier reads as one symbol: the two
+symbols with the numbers of their words, the lemma of the two words, and the verdict of the
+step with one symbol for the two, as text. -/
+def identified (results : List StepResult) : List (List String) :=
+  results.map fun result => result.identified.map fun pair =>
+    s!"{pair.first.sym} {pair.first.place.span.start}, {pair.second.sym} " ++
+    s!"{pair.second.place.span.start}, {pair.first.lemma}: {verdictName pair.result.verdict}"
+
+-- The readings of the tests are well-formed.
+#guard validate blocks twoEvents = [] && validate blocks twoCauses = []
+
+-- The first step is not valid with two symbols for the word `event`. With one symbol, its
+-- conclusion has the form of its premise: the truth table shows the step.
+#guard (stepsOf noRun (firstOnly twoEvents)).map (·.verdictName) = ["invalid"]
+#guard identified (stepsOf noRun (firstOnly twoEvents)) =
+  [["Event 1, Occurs 13, event: valid"]]
+-- The first symbol of the step stays, and the second symbol becomes the first one.
+#guard (stepsOf noRun (firstOnly twoEvents)).map
+    (·.identified.map fun pair => (pair.premises, pair.conclusion)) =
+  [[([oneCausedEach], oneCausedEach)]]
+-- The worked example has one symbol for each word.
+#guard identified (stepsOf noRun worked) = [[], []]
+-- Only a step that is not valid is read: a step with its premise as its conclusion is
+-- valid, and a step with a proposition that has no form has no verdict.
+#guard identified (stepsOf noRun (stepped [step "s1" ["P1", "C1"] "C1"] twoEvents)) = [[]]
+#guard identified (stepsOf noRun (firstOnly { twoEvents with forms := { twoEvents.forms with
+    props := twoEvents.forms.props.filter (·.prop != "C1") } })) = [[]]
+-- The words `has a cause` and `caused` have no form in common. With a syntax annotation, the
+-- two have the lemma `cause`.
+#guard identified (stepsOf noRun (firstOnly twoCauses)) = [[]]
+#guard identified (resultsOf noRun parsed (firstOnly twoCauses)) =
+  [["Causes 4, Makes 11, cause: valid"]]
+-- With this annotation, the word `event` is of no open class: the tier does not read it.
+#guard identified (resultsOf noRun parsed (firstOnly twoEvents)) = [[]]
+-- Two predicates with different numbers of arguments are not one symbol: the reading gives
+-- the word `event` to `Event` and to `Makes`.
+#guard identified (stepsOf noRun (firstOnly (sensed oneCause
+    { prop := "C1", text := some "ex c. all e. Event(e) -> Makes(c, e)"
+      lex := [entry "Event" 13 14, entry "Makes" 13 14] }))) = [[]]
+-- Two symbols for one word, where one symbol for the two does not make the step valid.
+#guard identified (stepsOf noRun (firstOnly (sensed
+    { prop := "P1", text := some "all e. Event(e) -> ex c. Causes(c, e)"
+      lex := [entry "Event" 1 2, entry "Causes" 2 5] }
+    { prop := "C1", text := some "ex c. all e. Occurs(e) -> Causes(c, e)"
+      lex := [entry "Causes" 11 12, entry "Occurs" 13 14] }))) =
+  [["Event 1, Occurs 13, event: invalid"]]
+-- Two constants for one word.
+#guard identified (stepsOf noRun (firstOnly (sensed
+    { prop := "P1", text := some "Event(a)", lex := [entry "a" 0 1, entry "Event" 1 2] }
+    { prop := "C1", text := some "Event(b)", lex := [entry "b" 12 13, entry "Event" 13 14] }
+    { wideSig with consts := [⟨"a", "the first thing"⟩, ⟨"b", "the second thing"⟩] }))) =
+  [["a 0, b 12, every: valid"]]
+
+/-- The forms of the second step with the predicate `Occurs` in the place of `Event`. -/
+def secondOccurs : List Form × Form :=
+  let occurs (form : Form) : Form := form.rename (fun pred => if pred == 2 then 3 else pred) id
+  (second.1.map occurs, occurs second.2)
+
+-- The second step has the word `event` with two symbols too: `Occurs` in its first premise,
+-- and `Event` in its second premise. With one symbol, the step needs a proof: the result
+-- waits for the proof file of the step with one symbol.
+#guard (identified (stepsOf noRun twoEvents)).drop 1 =
+  [["Occurs 13, Event 19, event: unknown"]]
+#guard ((stepsOf noRun twoEvents).map (·.awaited)).drop 1 = [[secondOccurs]]
+#guard (identified (stepsOf (runsOf [secondOccurs] proved) twoEvents)).drop 1 =
+  [["Occurs 13, Event 19, event: valid"]]
+#guard ((stepsOf (runsOf [secondOccurs] proved) twoEvents).map (·.awaited)).drop 1 = [[]]
 
 /-! ## The kernel evaluates the results -/
 
 -- The examples do not read the second step of the worked example: the kernel takes much
 -- time for the search for its countermodel, which reads each domain to its end.
-example : (shown (resultsOf noRun (stepped [step "s1" ["P1"] "C1"]))).map (·.2.1) =
+example : (shown (stepsOf noRun (stepped [step "s1" ["P1"] "C1"]))).map (·.2.1) =
     ["invalid"] := by
   decide +kernel
-example : (resultsOf noRun weaker).map (·.idle) = [[], ["P2"]] := by decide +kernel
+example : (stepsOf noRun weaker).map (·.idle) = [[], ["P2"]] := by decide +kernel
+example : identified (stepsOf noRun (firstOnly twoEvents)) =
+    [["Event 1, Occurs 13, event: valid"]] := by
+  decide +kernel
 
 end BarocoTest.Validity.Steps

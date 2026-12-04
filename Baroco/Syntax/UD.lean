@@ -89,6 +89,12 @@ def Upos.name : Upos → String
 /-- The part of speech with the tag `name`. -/
 def Upos.parse (name : String) : Option Upos := Upos.all.find? (·.name == name)
 
+/-- Is the part of speech an open class: a class of content words, to which a language adds
+new words? These are the six open classes of Universal Dependencies. -/
+def Upos.isOpen : Upos → Bool
+  | .adj | .adv | .intj | .noun | .propn | .verb => true
+  | .adp | .aux | .cconj | .det | .num | .part | .pron | .punct | .sconj | .sym | .x => false
+
 /-- A relation of a word to its head: one of the 37 universal relations, or one of the
 subtypes of English. -/
 inductive Relation where

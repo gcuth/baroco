@@ -50,6 +50,10 @@ The checks of this build:
   each other proposition, a step that is not valid is valid, or a valid step
   is not valid. An alternative that makes the step valid has the findings of
   `LOG-IDLE` and of `LOG-CIRCULAR` for its forms too.
+* `LOG-EQUIVOC`, a warning: a step that is not valid is valid with one
+  symbol for two symbols that the reading gives to one word in two places.
+  The step works only if the word means one thing in the two places, and the
+  reading says that it does not.
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -86,6 +90,11 @@ def repairs : List (String × List String) :=
     ["Say in the text which of the two things the sentence means.",
      "If the sentence cannot have the other form, give the alternative the status remote " ++
        "with reading_put."]),
+   ("LOG-EQUIVOC",
+    ["If the word means two things, use two words in the text, or state the premise that " ++
+       "connects the two things.",
+     "If the word means one thing in the two places, give the two places one symbol with " ++
+       "reading_put."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -135,12 +144,13 @@ def conclusionPlace (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.
 
 /-- A finding of a check of tier T4 about a step, at the words `place`: it rests on the
 reading and, if only a syntax annotation raises the obligation of the marker of the step, on
-the reader of this annotation. It has the repairs of its check. -/
+the reader of this annotation. `alsoBy` has the other readers that it rests on. It has the
+repairs of its check. -/
 private def faultAt (place : Option Place) (doc : Doc) (found : Asked) (reading : Reading)
     (step : Arg.Step) (check : String) (severity : Severity) (message : String)
-    (evidence : List (String × Datum)) : Finding :=
+    (evidence : List (String × Datum)) (alsoBy : List String := []) : Finding :=
   let reader := reading.reader.id
-  let others := annotators doc found.bySyntax (markerOf found step).toList
+  let others := (annotators doc found.bySyntax (markerOf found step).toList ++ alsoBy).eraseDups
   { check, severity, message, place
     evidence := ("step", .text step.id) :: evidence
     repairs := repairsOf check
@@ -379,6 +389,37 @@ private def alternativeFindings (doc : Doc) (found : Asked) (reading : Reading)
       (idleFinding doc found reading step alt.needs (some alt)).toList ++
       (repeatFinding doc found reading step alt.repeats (some alt)).toList
 
+/-- The findings of `LOG-EQUIVOC` for a step that is not valid (step 7): the step is valid
+with one symbol for two symbols that the reading gives to one word in two places. The
+finding is at the later of the two places in the text. It rests on the reader of the syntax
+annotation of each of the two paragraphs too: the lemma of a word is from this annotation. -/
+private def equivocFindings (doc : Doc) (found : Asked) (reading : Reading)
+    (result : StepResult) : List Finding :=
+  let step := result.step
+  let order (place : Place) : Nat × Nat :=
+    ((doc.paras.findIdx? (·.block.id == place.para)).getD 0, place.span.start)
+  let text (place : Place) : String :=
+    s!"{place.para} [{place.span.start}, {place.span.stop})"
+  result.identified.filterMap fun pair =>
+    match pair.result.verdict with
+    | .valid _ =>
+      let (first, second) := (pair.first, pair.second)
+      let (para, word) := order first.place
+      let (otherPara, otherWord) := order second.place
+      let later :=
+        if otherPara < para || (otherPara == para && otherWord < word) then first.place
+        else second.place
+      some <| faultAt (some later) doc found reading step "LOG-EQUIVOC" .warn
+        (s!"The step {step.id} is not valid, and it is valid if the symbols {first.sym} and " ++
+         s!"{second.sym} are one symbol. The reading gives the two symbols to the word " ++
+         s!"\"{first.lemma}\": {first.sym} at {text first.place}, and {second.sym} at " ++
+         s!"{text second.place}. So the step works only if the word means one thing in the " ++
+         "two places, and the reading says that it does not.")
+        [("symbols", .texts [first.sym, second.sym]), ("lemma", .text first.lemma),
+         ("places", .texts [text first.place, text second.place])]
+        ([first.place, second.place].filterMap fun place => doc.readerOf place.para)
+    | _ => none
+
 /-- The findings of the checks of tier T4 for the result of a step. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : List Finding :=
@@ -387,6 +428,7 @@ def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.S
     (repeatFinding doc found reading result.step result.repeats).toList ++
     (gapFinding doc found reading result).toList ++
     alternativeFindings doc found reading result ++
+    equivocFindings doc found reading result ++
     (unknownFinding doc found reading limits result).toList
 
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files
@@ -394,7 +436,7 @@ that the server has. `found` has the obligations of the document. -/
 def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Reading)
     (limits : Logic.Search.Limits := {}) : Known :=
   let blocked := blockedParas doc found reading
-  let steps := resultsOf runs reading limits
+  let steps := resultsOf runs doc reading limits
   { reader := reading.reader.id
     steps
     findings := (steps.flatMap (findingsOf doc found reading limits) ++

@@ -164,6 +164,29 @@ where
     | .not a | .all a | .ex a | .box _ a | .dia _ a => go a
     | .imp a b | .and a b | .or a b | .iff a b => go a ++ go b
 
+/-- A term with other numbers of its constants: the constant `c` becomes the constant
+`const c`. -/
+def Term.rename (const : Nat → Nat) : Term → Term
+  | .var i => .var i
+  | .const c => .const (const c)
+
+/-- A form with other numbers of its symbols: the predicate `p` becomes the predicate
+`pred p`, and the constant `c` becomes the constant `const c`. With a function that gives one
+number to two symbols, the form reads the two as one symbol. -/
+def Form.rename (pred const : Nat → Nat) : Form → Form
+  | .atom p args => .atom (pred p) (args.map (Term.rename const))
+  | .eq a b => .eq (a.rename const) (b.rename const)
+  | .fls => .fls
+  | .imp a b => .imp (a.rename pred const) (b.rename pred const)
+  | .and a b => .and (a.rename pred const) (b.rename pred const)
+  | .or a b => .or (a.rename pred const) (b.rename pred const)
+  | .not a => .not (a.rename pred const)
+  | .iff a b => .iff (a.rename pred const) (b.rename pred const)
+  | .all body => .all (body.rename pred const)
+  | .ex body => .ex (body.rename pred const)
+  | .box m a => .box m (a.rename pred const)
+  | .dia m a => .dia m (a.rename pred const)
+
 /-- Does a term fit a signature: is it a variable, or a constant that the signature
 declares? -/
 def Term.fits (sig : Signature) : Term → Bool

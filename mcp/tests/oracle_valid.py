@@ -42,6 +42,16 @@ REPAIRS: dict[str, tuple[str, ...]] = {
             "with reading_put."
         ),
     ),
+    "LOG-EQUIVOC": (
+        (
+            "If the word means two things, use two words in the text, or state the premise that "
+            "connects the two things."
+        ),
+        (
+            "If the word means one thing in the two places, give the two places one symbol with "
+            "reading_put."
+        ),
+    ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
         (
@@ -102,6 +112,118 @@ class StepResult:
     alternatives: tuple["Alternative", ...] = ()
     """For a step with a form of each proposition: the live alternatives of these forms, in
     the order of the step, each with the result of the step with it."""
+    identified: tuple["Identified", ...] = ()
+    """For a step that is not valid: each pair of symbols of its forms that the reading gives
+    to one word in two places, with the result of the step if the two are one symbol."""
+
+
+@dataclass(frozen=True, slots=True)
+class Words:
+    """What tier T4 reads of the words of a document."""
+
+    lemmas: Mapping[str, Sequence[str | None]]
+    """For each paragraph, the lemma of each word as a key, or `None` for a word that the
+    tier does not read: a punctuation mark or, in a paragraph with a syntax annotation in
+    force, a word of no open class."""
+    readers: Mapping[str, str]
+    """The reader of the syntax annotation in force for each paragraph that has one."""
+
+
+LexWord = tuple[str, str, reading.Place]
+"""A word of the lexical map of a symbol: the symbol, the lemma, and the place of the word."""
+
+
+@dataclass(frozen=True, slots=True)
+class Identified:
+    """Two symbols of a step that the reading gives to one word in two places.
+
+    It has what tier T4 knows of the step if the two are one symbol.
+    """
+
+    first: LexWord
+    """The symbol that stays, with its word."""
+    second: LexWord
+    """The symbol that becomes the first symbol, with its word."""
+    premises: tuple[logic.Form, ...]
+    conclusion: logic.Form
+    result: logic.Result
+    readers: tuple[str, ...]
+    """The readers of the syntax annotations that give the lemma of the two words."""
+
+
+def lex_words(words: Words, source: Json, props: Sequence[str]) -> list[LexWord]:
+    """Return the words of the lexical maps of some propositions, in the order of the maps."""
+    forms = reading.forms_of(source)["props"]
+    found: list[LexWord] = []
+    for prop in props:
+        for entry in forms.get(prop, {}).get("lex", []):
+            lemmas = words.lemmas.get(entry.get("para", ""), [])
+            start, stop = entry.get("span", (0, 0))
+            for number in range(start, min(stop, len(lemmas))):
+                lemma = lemmas[number]
+                if lemma is not None:
+                    found.append((entry["sym"], lemma, (entry["para"], number, number + 1)))
+    return found
+
+
+def shared_word(
+    found: Sequence[LexWord], first: str, second: str
+) -> tuple[LexWord, LexWord] | None:
+    """Return a lemma that two symbols have in two places, as the two words, if there is one."""
+    for one in found:
+        for other in found:
+            same = one[1] == other[1] and one[2] != other[2]
+            if one[0] == first and other[0] == second and same:
+                return one, other
+    return None
+
+
+def identified_of(
+    runs: Mapping[str, Json],
+    words: Words,
+    source: Json,
+    step: Json,
+    forms: tuple[Sequence[logic.Form], logic.Form],
+) -> tuple[Identified, ...]:
+    """Return the pairs of symbols of a step that one word has, each with its result: step 7.
+
+    The two symbols of a pair are two predicates with one number of
+    arguments, or two constants. The first symbol is then in each place of
+    the second one, and the step goes to the verdict procedure.
+    """
+    signature = reading.forms_of(source)["sig"]
+    preds: dict[str, Json] = signature.get("preds") or {}
+    consts: dict[str, Json] = signature.get("consts") or {}
+    props = reading.unique([*step["prems"], step["concl"]])
+    texts = [reading.forms_of(source)["props"][prop]["form"] for prop in props]
+    symbols = reading.unique(
+        [name for text in texts for name in logic.symbols_of(logic.parse(signature, text))]
+    )
+    in_map = lex_words(words, source, props)
+    found: list[Identified] = []
+    for index, first in enumerate(symbols):
+        for second in symbols[index + 1 :]:
+            pair = shared_word(in_map, first, second)
+            if first in preds and second in preds:
+                same_kind = preds[first]["arity"] == preds[second]["arity"]
+                numbers = {list(preds).index(second): list(preds).index(first)}
+                new_preds, new_consts = numbers, dict[int, int]()
+            else:
+                same_kind = first in consts and second in consts
+                numbers = (
+                    {list(consts).index(second): list(consts).index(first)} if same_kind else {}
+                )
+                new_preds, new_consts = dict[int, int](), numbers
+            if pair is None or not same_kind:
+                continue
+            premises = tuple(
+                dict.fromkeys(logic.renamed(form, new_preds, new_consts) for form in forms[0])
+            )
+            conclusion = logic.renamed(forms[1], new_preds, new_consts)
+            by = tuple(words.readers[word[2][0]] for word in pair if word[2][0] in words.readers)
+            result = logic.result_of(runs, premises, conclusion)
+            found.append(Identified(pair[0], pair[1], premises, conclusion, result, by))
+    return tuple(found)
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,10 +306,11 @@ def alternatives_of(
     return tuple(found)
 
 
-def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
+def results_of(runs: Mapping[str, Json], words: Words, source: Json) -> list[StepResult]:
     """Return what tier T4 knows of each deductive step of a reading, in the order of the map.
 
-    A premise that a step names two times is one premise.
+    A premise that a step names two times is one premise. `words` gives the
+    lemma of each word of the document.
     """
     forms = reading.forms_of(source)["props"]
     found: list[StepResult] = []
@@ -215,6 +338,11 @@ def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
         alternatives = alternatives_of(
             runs, source, step, given, deep=result.verdict[0] == "invalid"
         )
+        identified = (
+            identified_of(runs, words, source, step, (premises, conclusion))
+            if result.verdict[0] == "invalid"
+            else ()
+        )
         bridges: list[tuple[str, logic.Form, logic.Result | None]] = []
         signature = reading.forms_of(source)["sig"]
         texts: list[str] = reading.forms_of(source).get("bridges", {}).get(step["id"], [])
@@ -238,6 +366,7 @@ def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
                 needs,
                 tuple(bridges),
                 alternatives,
+                identified,
             )
         )
     return found
@@ -311,6 +440,9 @@ def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
             for _, rest, need in alt.needs
             if need[0] == "unknown" and need[1][0] == "pending"
         ]
+    for pair in found.identified:
+        goal = logic.awaits(pair.premises, pair.conclusion, pair.result)
+        waiting += [goal] if goal else []
     return [*([own] if own else []), *waiting]
 
 
@@ -376,6 +508,23 @@ def fields_of(found: StepResult) -> Json:
                 if value is not None
             }
             for alt in found.alternatives
+        ]
+    if found.identified:
+        fields["identified"] = [
+            {
+                "symbols": [pair.first[0], pair.second[0]],
+                "lemma": pair.first[1],
+                "verdict": verdict_name(pair.result.verdict),
+            }
+            | {
+                name: value
+                for name, value in (
+                    ("certificate", certificate_name(pair.result.verdict)),
+                    ("stage", stage_name(pair.result.verdict)),
+                )
+                if value is not None
+            }
+            for pair in found.identified
         ]
     return fields | {"liberties": list(found.liberties)}
 
@@ -680,6 +829,37 @@ class Raw:
     at: str = "step"
     """Where the finding is: `step` for the words of the step, `conclusion` for the unit of
     its conclusion, or the id of a proposition for the first unit that expresses it."""
+    place: reading.Place | None = None
+    """The words of the finding, for a finding at words that `at` does not name."""
+    readers: tuple[str, ...] = ()
+    """The readers that the finding rests on, with the reader of the reading and the reader
+    of the marker of the step."""
+
+
+def equivoc_raw(text: reading.Text, found: StepResult) -> list[Raw]:
+    """Return the findings of `LOG-EQUIVOC` for a step that is not valid: step 7.
+
+    The step is valid with one symbol for two symbols that the reading gives
+    to one word in two places. The finding is at the later of the two places.
+    """
+    step = found.step
+    raw: list[Raw] = []
+    for pair in found.identified:
+        if pair.result.verdict[0] != "valid":
+            continue
+        (first, lemma, one), (second, _, other) = pair.first, pair.second
+        at_one, at_other = (f"{place[0]} [{place[1]}, {place[2]})" for place in (one, other))
+        message = (
+            f"The step {step['id']} is not valid, and it is valid if the symbols {first} and "
+            f"{second} are one symbol. The reading gives the two symbols to the word "
+            f'"{lemma}": {first} at {at_one}, and {second} at {at_other}. So the step works '
+            "only if the word means one thing in the two places, and the reading says that it "
+            "does not."
+        )
+        evidence = {"symbols": [first, second], "lemma": lemma, "places": [at_one, at_other]}
+        later = max(other, one, key=lambda place: (text.order.index(place[0]), place[1]))
+        raw.append(Raw("LOG-EQUIVOC", "warn", message, evidence, place=later, readers=pair.readers))
+    return raw
 
 
 def step_four_raw(
@@ -760,6 +940,7 @@ def faults_of(
         *step_four_raw(step, found.needs, found.repeats),
         *([Raw("LOG-GAP", "error", *gap)] if gap else []),
         *alternative_raw(source, found),
+        *equivoc_raw(text, found),
     ]
     if unknown:
         message = f"The step {step['id']} has no verdict: {unknown[0]}."
@@ -769,11 +950,12 @@ def faults_of(
         reading.Fault(
             item.check,
             item.severity,
-            places[item.at] if item.at in places else prop_place(text, source, item.at) or own,
+            item.place
+            or (places[item.at] if item.at in places else prop_place(text, source, item.at) or own),
             item.message,
             {"step": step["id"]} | item.evidence,
             REPAIRS[item.check][0],
-            annotators,
+            tuple(sorted({*annotators, *item.readers})),
             REPAIRS[item.check],
         )
         for item in raw

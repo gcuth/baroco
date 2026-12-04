@@ -73,6 +73,11 @@ open Baroco.Syntax
 #guard (readFeatures "Mood=Ind|Tense=Pres|VerbForm=Fin").bind (·.get "VerbForm") = some "Fin"
 #guard (readFeatures "Number=Sing").bind (·.get "VerbForm") = none
 
+/-! ## The open classes -/
+
+-- The six open classes of Universal Dependencies: the classes of the content words.
+#guard (Upos.all.filter (·.isOpen)).map (·.name) = ["ADJ", "ADV", "INTJ", "NOUN", "PROPN", "VERB"]
+
 /-! ## The kernel evaluates the readers -/
 
 example : readLabel "obl:agent" = .known .oblAgent := by decide +kernel
