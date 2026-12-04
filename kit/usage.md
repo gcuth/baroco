@@ -31,6 +31,8 @@ A blind reading is the work of a new agent that has only the handle of the docum
 |---|---|
 | `read-blind` | a blind reader of the document |
 | `annotate-syntax` | a syntax reader, who gives the annotation of each paragraph |
+| `formalise` | the reader of an argument map, who gives the forms of its propositions |
+| `review-forms` | a reviewer of the forms: a new agent with the words of the text and the forms in words |
 | `triage` | the owner or the drafting session, to decide about each finding |
 | `revise` | the drafting session, to make the next version and to get its layers |
 
@@ -593,7 +595,7 @@ The line `Commitments of the author` and the field `commitments` say what the ti
 
 The lines `Forms in words` and the field `renderings` have each form of the reading in controlled English, with the units that express its proposition and their text. Read each line: if the form says more than the words of its unit, or less, correct the form with `reading_put`. A reader who did not write the forms sees such a difference best.
 
-This reader is a reviewer. Give the reviewer the text and the lines `Forms in words`, and nothing more of the reading. For each form, the reviewer answers one question: does the form say what the words of its unit say? The answers go to the section `reviews` of a reading of the reviewer, with `reading_put`: `{"b1": {"P1": {"say": "<the form in words>", "answer": "more", "note": "<why>"}}}`. The field `say` has the words of the line as they are, and the answer is `same`, `more` (the form says more than the words), `less` or `different`. The record of the reviewer has a name of its own, such as `r1`, the role `formaliser`, `readings` in the field `saw`, and the independence `shared`. Call `check` again on the reading with the forms: an answer other than `same` is a finding of `LOG-ROUNDTRIP`. After a change of a form, its review is for another form: the line `Reviews of another form` names it, and the reviewer reviews the new form.
+This reader is a reviewer: a new agent, with the protocol of the topic `review-forms`. Give the reviewer the handle, the name of the reader with the forms, a name for its own reader, and the lines `Forms in words`, and nothing more of the reading. For each form, the reviewer answers one question: does the form say what the words of its unit say? The answers go to the section `reviews` of a reading of the reviewer, with `reading_put`: `{"b1": {"P1": {"say": "<the form in words>", "answer": "more", "note": "<why>"}}}`. The field `say` has the words of the line as they are, and the answer is `same`, `more` (the form says more than the words), `less` or `different`. The record of the reviewer has a name of its own, such as `r1`, the role `formaliser`, `readings` in the field `saw`, and the independence `shared`. Call `check` again on the reading with the forms: an answer other than `same` is a finding of `LOG-ROUNDTRIP`. After a change of a form, its review is for another form: the line `Reviews of another form` names it, and the reviewer reviews the new form.
 
 A proof can use much time. To run the proofs of some steps only, give their ids in the argument `steps`: `check` with `steps: ["s2"]` runs the proofs of the step `s2`, and each other step that needs a proof stays `unknown`. The verdicts and the findings are the same with this argument and without it.
 

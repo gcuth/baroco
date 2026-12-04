@@ -32,6 +32,10 @@ structure Kit where
   readBlind : String
   /-- The protocol text of a syntax reader. -/
   annotateSyntax : String
+  /-- The protocol text of a reader who gives the forms of the propositions. -/
+  formalise : String
+  /-- The protocol text of a reader who reviews the forms of another reader. -/
+  reviewForms : String
   /-- The protocol text of the decisions about the findings. -/
   triage : String
   /-- The protocol text of a revision. -/
@@ -43,6 +47,8 @@ def Kit.topics (kit : Kit) : List Command.Topic :=
   [{ name := "usage", text := kit.usage },
    { name := "read-blind", text := kit.readBlind },
    { name := "annotate-syntax", text := kit.annotateSyntax },
+   { name := "formalise", text := kit.formalise },
+   { name := "review-forms", text := kit.reviewForms },
    { name := "triage", text := kit.triage },
    { name := "revise", text := kit.revise }]
 

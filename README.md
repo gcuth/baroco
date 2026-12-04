@@ -170,10 +170,12 @@ The texts that `guide` serves are in `kit/`. The topic `usage` is `kit/usage.md`
 |---|---|---|
 | `read-blind` | `read-blind.md` | a blind reader: a new agent that has the text and nothing else |
 | `annotate-syntax` | `annotate-syntax.md` | a syntax reader: gives the annotation of each paragraph |
+| `formalise` | `formalise.md` | the reader of an argument map: gives the forms of its propositions |
+| `review-forms` | `review-forms.md` | a reviewer: a new agent that has the words of the text and the forms of another reader in words |
 | `triage` | `triage.md` | the owner or the drafting session: decides what is at fault for each finding |
 | `revise` | `revise.md` | the drafting session: makes the next version, and gets its layers |
 
-The texts are compiled into the executable, so an edit of a text needs `lake build`. The protocol text for the forms of logic comes with milestone M5.
+The texts are compiled into the executable, so an edit of a text needs `lake build`. The specification names five protocol texts. The sixth one, `review-forms`, is for the fresh agent of the round-trip review (the specification, section 11.8): this agent gets the lines `Forms in words` of a response of `check` from the session that starts it, and it calls no tool that gives a finding or a verdict.
 
 A text has sections: a section starts at a heading of the second level, and it ends before the next one. A line of a fenced block is no heading. `guide` with no topic lists the sections of each topic, and `guide` with a topic and the field `section` gives the text of one section, with its heading. So a reader gets the part of the usage text that its work needs: a blind reader calls `guide` for the section `Readings`, which is a small part of the text. The name of a section is the text of its heading, letter for letter. A section that the topic does not have is the rejection `unknown-section`, and its message names the sections. A section with no topic is the rejection `no-topic`.
 

@@ -23,6 +23,8 @@ def kit : Kit :=
   { usage := include_str "kit/usage.md"
     readBlind := include_str "kit/protocols/read-blind.md"
     annotateSyntax := include_str "kit/protocols/annotate-syntax.md"
+    formalise := include_str "kit/protocols/formalise.md"
+    reviewForms := include_str "kit/protocols/review-forms.md"
     triage := include_str "kit/protocols/triage.md"
     revise := include_str "kit/protocols/revise.md" }
 

@@ -66,6 +66,8 @@ async def test_guide_lists_the_topics(tmp_path: Path) -> None:
         ("usage", "Usage of baroco"),
         ("read-blind", "Protocol: read as a blind reader"),
         ("annotate-syntax", "Protocol: annotate the syntax of a document"),
+        ("formalise", "Protocol: give the forms of the propositions"),
+        ("review-forms", "Protocol: review the forms of another reader"),
         ("triage", "Protocol: decide about each finding"),
         ("revise", "Protocol: revise the text of a document"),
     ]
@@ -136,7 +138,9 @@ async def test_guide_serves_each_section_of_the_usage_text(tmp_path: Path) -> No
     assert 'The topic "usage" has no section "Style rules". Its sections are: ' in block.text
 
 
-@pytest.mark.parametrize("name", ["read-blind", "annotate-syntax", "triage", "revise"])
+@pytest.mark.parametrize(
+    "name", ["read-blind", "annotate-syntax", "formalise", "review-forms", "triage", "revise"]
+)
 def test_each_protocol_text_names_sections_that_the_usage_text_has(name: str) -> None:
     """A protocol text sends its reader to sections of the usage text by their names."""
     sections = {section for section, _ in sections_of(text_of_topic("usage"))}
@@ -178,8 +182,8 @@ async def test_an_unknown_topic_is_an_error_that_lists_the_topics(tmp_path: Path
     assert result.is_error
     assert isinstance(block, TextContent)
     assert block.text.endswith(
-        'There is no topic "style". The topics are: usage, read-blind, annotate-syntax, triage, '
-        "revise."
+        'There is no topic "style". The topics are: usage, read-blind, annotate-syntax, '
+        "formalise, review-forms, triage, revise."
     )
 
 

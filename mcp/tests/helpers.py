@@ -35,6 +35,8 @@ PROTOCOL_TOOLS = {
         "lexicon",
         "blind_packet",
     },
+    "formalise": {"guide", "words", "reading_put", "check"},
+    "review-forms": {"guide", "reading_put"},
     "revise": {
         "guide",
         "doc_revise",
