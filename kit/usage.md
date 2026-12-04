@@ -594,6 +594,7 @@ The field `steps` of the result has the verdict of each such step, with the cons
 | `LOG-INCONSISTENT` | error | the premises of a step are inconsistent: the truth table or a proof shows that no situation makes each of them true. The step is valid for a trivial reason, and it gives no support to its conclusion | the marker of the step |
 | `LOG-IDLE` | note | the conclusion of a valid step does not need one of its premises: the other premises of the step entail the conclusion | the marker of the step |
 | `LOG-CIRCULAR` | note | the conclusion of a valid step is one of its premises, or it has the form of one of its premises; or valid steps form a circle, in which each step has a premise that another step of the circle concludes | the last unit that expresses the conclusion of the step, or of the first step of the circle |
+| `LOG-GAP` | error | a step is not valid: in one situation, each premise is true and the conclusion is false. The message has this situation in words: its things, and each atomic fact | the marker of the step |
 | `LOG-UNKNOWN` | note | a step that the text presents as necessary has no verdict. The message and the field `stage` of the evidence say why: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof file of the step has no run (`pending`), or the search found no countermodel and the run gave no proof (`budget`) | the marker of the step |
 
 ```
@@ -601,10 +602,12 @@ Checks of tier T4 on the reading of b1, for the profile sceptic.
 The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
 Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (no proof).
-Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.
-Found: 1 finding.
-F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
+Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.
+Found: 2 findings.
+F-0001 LOG-GAP error p01 [6, 7) "So": The conclusion C1 "One thing caused each event." of the step s1 does not follow from its premise P1 "Each event has some cause.": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.
+F-0002 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
 Repairs:
+- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.
 - LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
 
@@ -612,7 +615,7 @@ A finding is at the connective that signals its step, or at the last unit that e
 
 A step can need a proof that Lean checks. The server runs Lean on the proof of such a step, with 20 seconds for each proof, and it keeps the run: a second check does not run the proof again. The argument `budget` gives another number of seconds for each proof, 600 at most. Give a larger budget if a message says that the run of a proof used its time. If a step has the stage `pending`, the server has no Lean, and it ran no proof.
 
-A step that is not valid has no finding yet.
+For `LOG-GAP`, read the situation of the message: it makes each premise of the step true and its conclusion false. See if the sentences of the text permit this situation. If they do, the text needs a premise that it does not state, or the conclusion does not follow. If they do not, a form says less than its sentence: correct the form with `reading_put`, and call `check` again.
 
 ## Reader state
 

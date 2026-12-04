@@ -1,4 +1,5 @@
 import Baroco.Logic.FinModel
+import Baroco.Sort
 
 /-!
 # Forms and models in words
@@ -120,9 +121,18 @@ def listed (names : List String) : String :=
   | [only] => only
   | last :: before => s!"{", ".intercalate before.reverse} and {last}"
 
+/-- Is a row of numbers before another row, in the order of a dictionary? -/
+def rowBefore : List Nat → List Nat → Bool
+  | [], [] => false
+  | [], _ :: _ => true
+  | _ :: _, [] => false
+  | first :: rest, other :: others => first < other || (first == other && rowBefore rest others)
+
 /-- A finite model in words, as sentences: the names of its things, the thing of each
 constant of the signature, and each atomic fact of the tables of the predicates of the
-signature. A row of a table with a number that is no thing of the model is no fact. -/
+signature. The facts of a predicate are in the order of their things, each one time, so the
+text does not show the order in which a search found the model. A row of a table with a
+number that is no thing of the model is no fact. -/
 def sayModel (sig : Signature) (M : FinModel) : List String :=
   let count := M.n + 1
   let things := (List.range count).map thingName
@@ -132,7 +142,8 @@ def sayModel (sig : Signature) (M : FinModel) : List String :=
   let constants := sig.consts.zipIdx.map fun (const, index) =>
     s!"{const.say} is {thingName (M.thing index).val}."
   let facts := sig.preds.zipIdx.flatMap fun (pred, index) =>
-    ((M.table index).filter fun row => row.length == pred.arity && row.all (· < count)).map
+    (sortBy rowBefore ((M.table index).eraseDups.filter fun row =>
+      row.length == pred.arity && row.all (· < count))).map
       fun row => fill pred.say (row.map thingName) ++ "."
   [head] ++ constants ++ facts ++ ["Each other atomic statement is false."]
 

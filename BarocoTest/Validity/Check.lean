@@ -36,22 +36,35 @@ def wordsOf (finding : Finding) : String :=
   | some found => s!"{found.para} [{found.span.start}, {found.span.stop})"
   | none => "-"
 
-/-- The check, the severity, the words and the message of each finding of a reading. -/
+/-- The findings of a reading without those of the check `LOG-GAP`. The first step of the
+worked example is not valid, and most tests are about another check: the findings of
+`LOG-GAP` have tests of their own (`gaps`). -/
+def kept (subject : Reading) (runs : Logic.Runs := noRun) (asked : Asked := found) :
+    List Finding :=
+  (validityOf doc asked runs subject).findings.filter (·.check != "LOG-GAP")
+
+/-- The findings of the check `LOG-GAP` of a reading. -/
+def gaps (subject : Reading) (runs : Logic.Runs := noRun) : List Finding :=
+  (validityOf doc found runs subject).findings.filter (·.check == "LOG-GAP")
+
+/-- The check, the severity, the words and the message of each finding of a reading, without
+the findings of `LOG-GAP`. -/
 def shown (subject : Reading) (runs : Logic.Runs := noRun) (asked : Asked := found) :
     List (String × String × String × String) :=
-  (validityOf doc asked runs subject).findings.map fun finding =>
+  (kept subject runs asked).map fun finding =>
     (finding.check, finding.severity.toString, wordsOf finding, finding.message)
 
-/-- The evidence and the readers of each finding of a reading. -/
+/-- The evidence and the readers of each finding of a reading, without the findings of
+`LOG-GAP`. -/
 def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
     List (List (String × Datum) × List String) :=
-  (validityOf doc found runs subject).findings.map fun finding =>
+  (kept subject runs).map fun finding =>
     (finding.evidence, finding.readers)
 
 -- The checks of the tier are those of the table of repairs.
-#guard checks = ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-UNKNOWN"]
+#guard checks = ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-UNKNOWN"]
 #guard checks.all fun check => !(repairsOf check).isEmpty
-#guard (repairsOf "LOG-GAP").isEmpty
+#guard (repairsOf "LOG-ALT").isEmpty
 
 /-! ## A step with no verdict -/
 
@@ -63,9 +76,8 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
     "model with 4 things or less is a countermodel, and Lean did not run the proof of the " ++
     "step.")]
 #guard evidence worked = [([("step", .text "s2"), ("stage", .text "pending")], ["b1"])]
-#guard (validityOf doc found noRun worked).findings.map (·.repairs) = [repairsOf "LOG-UNKNOWN"]
--- With a proof, the step has a verdict and no finding. The first step is not valid: its
--- finding comes with the check `LOG-GAP`.
+#guard (kept worked).map (·.repairs) = [repairsOf "LOG-UNKNOWN"]
+-- With a proof, the step has a verdict and no finding.
 #guard shown worked (secondRun proved) = []
 #guard (validityOf doc found (secondRun proved) worked).steps.map (·.verdictName) =
   ["invalid", "valid"]
@@ -152,7 +164,7 @@ def absurd : Reading :=
   [("LOG-IDLE", "note", "p01 [27, 28)",
     "The step s2 does not need its premise P2: its other premises entail its conclusion.")]
 #guard evidence weaker = [([("step", .text "s2"), ("props", .texts ["P2"])], ["b1"])]
-#guard (validityOf doc found noRun weaker).findings.map (·.repairs) = [repairsOf "LOG-IDLE"]
+#guard (kept weaker).map (·.repairs) = [repairsOf "LOG-IDLE"]
 -- A proof shows the step with a third premise, and a second proof shows it without this
 -- premise. The step has no marker: the finding is at the unit of its conclusion.
 #guard shown (stepped [third]) (runsOf [thirdGoal, second] proved) =
@@ -224,6 +236,42 @@ def circle : Reading :=
 #guard (shown (stepped [step "s1" ["P1"] "C1", step "s5" ["C1"] "P1"])).map (·.1) =
   ["LOG-UNKNOWN"]
 
+/-! ## A step that is not valid -/
+
+/-- The situation of the countermodel of the first step of the worked example, in words. -/
+def situation : String :=
+  "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an " ++
+  "event. Each other atomic statement is false."
+
+-- The first step of the worked example is not valid. The finding is an error at the
+-- connective that signals the step, and it has the countermodel in words.
+#guard (gaps worked).map (fun finding => (finding.severity.toString, wordsOf finding)) =
+  [("error", "p01 [6, 7)")]
+#guard (gaps worked).map (·.message) =
+  ["The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from " ++
+   "its premise P1 \"Each event has some cause.\": in one situation, the premise is true and " ++
+   s!"the conclusion is false. {situation}"]
+#guard (gaps worked).map (·.evidence) =
+  [[("step", .text "s1"), ("props", .texts ["P1"]), ("verdict", .text "invalid"),
+    ("countermodel", .text situation), ("liberties", .texts ["tense-dropped"])]]
+#guard (gaps worked).map (·.repairs) = [repairsOf "LOG-GAP"]
+#guard (gaps worked).map (·.readers) = [["b1"]]
+-- A step with two premises, and a step with no premise.
+#guard (gaps (stepped [step "s6" ["P1", "P2"] "C2"])).map (·.message.startsWith <|
+    "The conclusion C2 \"One thing was before each other thing.\" of the step s6 does not " ++
+    "follow from its premises P1 \"Each event has some cause.\" and P2 \"What caused each " ++
+    "event was before each other thing.\": in one situation, each premise is true and the " ++
+    "conclusion is false. The situation has ") = [true]
+#guard (gaps (stepped [step "s7" [] "C1"])).map (·.message) =
+  ["The conclusion C1 \"One thing caused each event.\" of the step s7 is false in one " ++
+   "situation, and the step has no premise. The situation has one thing: a. a is an event. " ++
+   "Each other atomic statement is false."]
+-- A step that is valid, and a step with no verdict, have no such finding.
+#guard gaps (premise "ex c. all e. Event(e) -> Causes(c, e)") (secondRun proved) = []
+#guard (gaps (without ["P1"])).isEmpty
+-- The liberty with a note has its note in the evidence.
+#guard libertyText .tenseDropped = "tense-dropped" && libertyText (.other "a note") = "other: a note"
+
 /-! ## The words of a finding -/
 
 /-- The reading with steps that the text does not signal. -/
@@ -265,18 +313,21 @@ def more : Asked :=
 def other (name : String) (independence : Independence := .fresh) : Reading :=
   { worked with reader := { worked.reader with id := name, independence } }
 
-/-- The flags of the findings of each reading of a version. -/
+/-- The flags of the findings of each reading of a version: the worked example has a
+finding for each of its two steps. -/
 def flags (readings : List Reading) : List (String × List (List String)) :=
   (validity doc found noRun readings).map fun one => (one.reader, one.findings.map (·.flags))
 
--- One reader: the finding has no flag.
-#guard flags [worked] = [("b1", [[]])]
+-- One reader: the findings have no flag.
+#guard flags [worked] = [("b1", [[], []])]
 -- Two fresh readers with one finding at the same words corroborate each other.
-#guard flags [worked, other "b2"] = [("b1", [[corroborated]]), ("b2", [[corroborated]])]
+#guard flags [worked, other "b2"] =
+  [("b1", [[corroborated], [corroborated]]), ("b2", [[corroborated], [corroborated]])]
 -- A reader who is not independent.
-#guard flags [worked, other "a1" .shared] = [("b1", [[]]), ("a1", [[notIndependent]])]
+#guard flags [worked, other "a1" .shared] =
+  [("b1", [[], []]), ("a1", [[notIndependent], [notIndependent]])]
 -- A reading that is not well-formed has no part in the tier.
-#guard flags [worked, { other "b2" with units := [] }] = [("b1", [[]])]
+#guard flags [worked, { other "b2" with units := [] }] = [("b1", [[], []])]
 #guard validity doc found noRun [] = []
 
 /-! ## The kernel evaluates the checks -/
@@ -291,5 +342,7 @@ example : (shown (stepped [step "s1" ["P1"] "C1"] (without ["P1"]))).map (·.1) 
   decide +kernel
 example : (shown weaker).map (·.1) = ["LOG-IDLE"] := by decide +kernel
 example : (shown circle).map (·.1) = ["LOG-CIRCULAR"] := by decide +kernel
+example : (gaps (stepped [step "s1" ["P1"] "C1"])).map (·.check) = ["LOG-GAP"] := by
+  decide +kernel
 
 end BarocoTest.Validity.Check

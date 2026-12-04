@@ -1,5 +1,6 @@
 import Baroco.Circle
 import Baroco.Counted
+import Baroco.Logic.Say
 import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
 import Baroco.Read.Wf
@@ -38,6 +39,9 @@ The checks of this build:
   circle, in which each step has a premise that another step of the circle
   concludes. A step with a conclusion that repeats a premise has no finding
   of `LOG-IDLE`.
+* `LOG-GAP`, an error: a step is not valid. The finding has the countermodel
+  in words: a situation in which each premise is true and the conclusion is
+  false (the specification, section 11.8).
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -66,6 +70,10 @@ def repairs : List (String × List String) :=
    ("LOG-CIRCULAR",
     ["Give a reason for the conclusion that does not rest on the conclusion.",
      "If the sentence only says a premise again, do not present it as a conclusion."]),
+   ("LOG-GAP",
+    ["State the premise that the step needs, and give a reason for it.",
+     "Remove the sign of the inference, and give another reason for the conclusion.",
+     "If a form does not say what its sentence says, correct the form with reading_put."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -250,12 +258,46 @@ private def circleFindings (doc : Doc) (found : Asked) (reading : Reading)
          "their conclusions.")
         [("steps", .texts circle)]
 
+/-- A liberty as text for the evidence of a finding: its name, and the note of the liberty
+`other`. -/
+def libertyText : Liberty → String
+  | .other note => s!"{Liberty.otherName}: {note}"
+  | plain => plain.name
+
+/-- The finding of `LOG-GAP` for a step that is not valid, with its countermodel in words:
+the things of a situation, its atomic facts, and what is true and false in it. -/
+private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
+    Option Finding :=
+  result.countermodel?.map fun model =>
+    let step := result.step
+    let premises := step.prems.eraseDups
+    let conclusion := reading.map.propText step.concl
+    let situation := " ".intercalate (Logic.sayModel reading.forms.sig model)
+    let start :=
+      match premises with
+      | [] =>
+        s!"The conclusion {conclusion} of the step {step.id} is false in one situation, and " ++
+        "the step has no premise."
+      | [only] =>
+        s!"The conclusion {conclusion} of the step {step.id} does not follow from its " ++
+        s!"premise {reading.map.propText only}: in one situation, the premise is true and " ++
+        "the conclusion is false."
+      | _ =>
+        s!"The conclusion {conclusion} of the step {step.id} does not follow from its " ++
+        s!"premises {joined (premises.map reading.map.propText)}: in one situation, each " ++
+        "premise is true and the conclusion is false."
+    fault doc found reading step "LOG-GAP" .error s!"{start} {situation}"
+      [("props", .texts premises), ("verdict", .text "invalid"),
+       ("countermodel", .text situation),
+       ("liberties", .texts (result.liberties.map libertyText))]
+
 /-- The findings of the checks of tier T4 for the result of a step. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : List Finding :=
   (inconsistentFinding doc found reading result).toList ++
     (idleFinding doc found reading result).toList ++
     (repeatFinding doc found reading result).toList ++
+    (gapFinding doc found reading result).toList ++
     (unknownFinding doc found reading limits result).toList
 
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files

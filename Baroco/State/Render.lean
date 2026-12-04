@@ -33,8 +33,7 @@ def listed (title : String) (items : List String) : List String :=
 
 /-- A proposition as text: its id and its gloss. A proposition that the map does not have
 has its id only. -/
-def propText (frame : Frame) (prop : String) : String :=
-  prop ++ (((frame.reading.map.prop? prop).map fun found => s!" \"{found.gloss}\"").getD "")
+def propText (frame : Frame) (prop : String) : String := frame.reading.map.propText prop
 
 /-- A commitment as text: its unit, its holder, its proposition, its ground, and the verdict
 of the profile if the profile does not accept the ground. A denial has the word `not` before

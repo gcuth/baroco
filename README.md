@@ -31,7 +31,7 @@ With an argument map in each of the two readings (a proposition for each unit an
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
-| `Baroco/Validity/` | the checks of the validity of the steps (tier T4): the forms and the verdict of each step that the text presents as necessary, with the liberties of its forms, the premises that its conclusion repeats and those that it does not need, and the findings `LOG-INCONSISTENT`, `LOG-IDLE`, `LOG-CIRCULAR` and `LOG-UNKNOWN` |
+| `Baroco/Validity/` | the checks of the validity of the steps (tier T4): the forms and the verdict of each step that the text presents as necessary, with the liberties of its forms, the premises that its conclusion repeats and those that it does not need, and the findings `LOG-INCONSISTENT`, `LOG-IDLE`, `LOG-CIRCULAR`, `LOG-GAP` and `LOG-UNKNOWN` |
 | `Baroco/Circle.lean` | the circles of a relation: the sets of names that lead to each other. The definitions of terms and the steps of a map can form circles |
 | `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, the meaning of a form (its truth in a model, and entailment), the test of validity by propositional reasoning, with the proof that a step with this test is valid, the finite models, with the proofs that such a model refutes a step or shows that premises are consistent, the search for such a model, the tactic set `baroco_fo` for a proof that Lean checks (`Logic/Tactic.lean`, which no module of the executable imports), the text of the proof file of a step, the texts of a form and of a finite model in controlled English, and the verdict procedure for the premises and the conclusion of a step (`Logic/Verdict.lean`): the consistency of the premises, the verdict valid, invalid or unknown, and the need for each premise of a valid step, from the truth table, from the search and from the record of a run of Lean on the proof file. The checks of tier T4 are the work of milestone M5, which is in progress |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
@@ -1043,6 +1043,7 @@ The MCP server runs the proof files of a `check` with the tier T4 (`mcp/baroco_m
 | `LOG-INCONSISTENT` | error | the premises of a step are inconsistent: the truth table or a proof shows that no situation makes each of them true. The step is valid for a trivial reason, and it gives no support to its conclusion | the marker of the step |
 | `LOG-IDLE` | note | the conclusion of a valid step does not need one of its premises: the other premises of the step entail the conclusion | the marker of the step |
 | `LOG-CIRCULAR` | note | the conclusion of a valid step is one of its premises, or it has the form of one of its premises; or valid steps form a circle, in which each step has a premise that another step of the circle concludes | the last unit that expresses the conclusion of the step, or of the first step of the circle |
+| `LOG-GAP` | error | a step is not valid: in one situation, each premise is true and the conclusion is false. The message has this situation in words: its things, and each atomic fact | the marker of the step |
 | `LOG-UNKNOWN` | note | a step that the text presents as necessary has no verdict. The message and the field `stage` of the evidence say why: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof file of the step has no run (`pending`), or the search found no countermodel and the run gave no proof (`budget`) | the marker of the step |
 
 A finding of the tier is at the words of the marker of its step: the connective that signals the step. A step with no marker has its findings at the last unit that expresses its conclusion. A finding of `LOG-CIRCULAR` is about what the conclusion says: it is at the last unit that expresses the conclusion, and at the marker only if the conclusion has no unit. An obligation with no answer blocks the tier for its paragraph, as it blocks tier T3: the response has no finding at the words of such a paragraph, and it has the verdict of each step. Each check has its repairs in one table (`Baroco/Validity/Check.lean`).
@@ -1055,16 +1056,20 @@ The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
 Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (proof not run).
 Proof files with no run: 1.
-Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.
-Found: 1 finding.
-F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.
+Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.
+Found: 2 findings.
+F-0001 LOG-GAP error p01 [6, 7) "So": The conclusion C1 "One thing caused each event." of the step s1 does not follow from its premise P1 "Each event has some cause.": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.
+F-0002 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.
 Repairs:
+- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.
 - LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
 
 With the run of the proof file of the second step, this step is valid, and the line is `Verdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked).`
 
-A step that is not valid has no finding in this build: the check `LOG-GAP` and the other checks of the specification, section 11.6, are the next tasks of milestone M5. The labels of the steps do not read the verdicts yet.
+A finding of `LOG-GAP` has the countermodel of its step in words (`Baroco/Logic/Say.lean`; the specification, section 11.8). The text names the things of the situation (`a`, `b`, and so on), gives the thing of each constant, and gives each atomic fact with the template of its predicate, in the order of the predicates of the signature. The facts of a predicate are in the order of their things, so the text does not show the order in which the search found the model. The evidence of the finding has the premises of the step (`props`), the verdict (`verdict`), the same text (`countermodel`), and the liberties of the forms of the step (`liberties`): the simplifications that the verdict rests on. The specification gives a finding the ids of related findings (`related`): this build has no such field.
+
+The checks `LOG-ALT`, `LOG-EQUIVOC`, `LOG-DRIFT` and `LOG-ROUNDTRIP` of the specification, and the bridge premises of a step, are the next tasks of milestone M5. The labels of the steps do not read the verdicts yet.
 
 ## Blind packet
 

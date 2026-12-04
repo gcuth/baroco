@@ -9,6 +9,7 @@
     "LOG-INCONSISTENT",
     "LOG-IDLE",
     "LOG-CIRCULAR",
+    "LOG-GAP",
     "LOG-UNKNOWN"
   ],
   "scope": [
@@ -61,25 +62,31 @@
   "prove": [],
   "findings": [
     {
-      "key": "ed4a5ca92bc01920",
-      "check": "LOG-IDLE",
-      "severity": "note",
+      "key": "dc395a42e62dfdd7",
+      "check": "LOG-GAP",
+      "severity": "error",
       "para": "p01",
       "span": [
-        28,
-        33
+        6,
+        7
       ],
-      "quote": "something existed before anything else",
-      "message": "The step s3 does not need its premise P1: its other premises entail its conclusion.",
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
       "evidence": {
-        "step": "s3",
+        "step": "s1",
         "props": [
           "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped"
         ]
       },
       "repairs": [
-        "Remove the premise from the step, or say what the step needs it for.",
-        "If the conclusion needs the premise, correct the forms with reading_put."
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
       ],
       "readers": [
         "b1"
@@ -88,10 +95,7 @@
       "blame": "open",
       "status": "open",
       "id": "F-0001"
-    }
-  ],
-  "findings_total": 1,
-  "append": [
+    },
     {
       "key": "ed4a5ca92bc01920",
       "check": "LOG-IDLE",
@@ -119,8 +123,75 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked), s3 valid (proof that Lean checked).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.\nFound: 1 finding.\nF-0001 LOG-IDLE note p01 [28, 33) \"something existed before anything else\": The step s3 does not need its premise P1: its other premises entail its conclusion. Readers: b1.\nRepairs:\n- LOG-IDLE: Remove the premise from the step, or say what the step needs it for. If the conclusion needs the premise, correct the forms with reading_put."
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "dc395a42e62dfdd7",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "ed4a5ca92bc01920",
+      "check": "LOG-IDLE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The step s3 does not need its premise P1: its other premises entail its conclusion.",
+      "evidence": {
+        "step": "s3",
+        "props": [
+          "P1"
+        ]
+      },
+      "repairs": [
+        "Remove the premise from the step, or say what the step needs it for.",
+        "If the conclusion needs the premise, correct the forms with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked), s3 valid (proof that Lean checked).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.\nF-0002 LOG-IDLE note p01 [28, 33) \"something existed before anything else\": The step s3 does not need its premise P1: its other premises entail its conclusion. Readers: b1.\nRepairs:\n- LOG-IDLE: Remove the premise from the step, or say what the step needs it for. If the conclusion needs the premise, correct the forms with reading_put.\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put."
 }

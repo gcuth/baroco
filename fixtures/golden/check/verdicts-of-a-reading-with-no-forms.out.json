@@ -9,6 +9,7 @@
     "LOG-INCONSISTENT",
     "LOG-IDLE",
     "LOG-CIRCULAR",
+    "LOG-GAP",
     "LOG-UNKNOWN"
   ],
   "scope": [
@@ -169,5 +170,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (no form), s2 unknown (no form).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the reading has no form of the propositions P1 and C1. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [27, 28) \"Therefore\": The step s2 has no verdict: the reading has no form of the propositions C1, P2 and C2. Readers: b1.\nRepairs:\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (no form), s2 unknown (no form).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the reading has no form of the propositions P1 and C1. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [27, 28) \"Therefore\": The step s2 has no verdict: the reading has no form of the propositions C1, P2 and C2. Readers: b1.\nRepairs:\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
 }

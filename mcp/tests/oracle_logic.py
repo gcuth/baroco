@@ -626,6 +626,68 @@ def countermodel(
     return satisfy([*premises, ("not", conclusion)], max_domain, budget)
 
 
+# ---------------------------------------------------------------- models in words
+
+THINGS = "abcdefgh"
+"""The names of the first things of a model."""
+
+
+def thing_name(thing: int) -> str:
+    """Return the name of a thing in the text of a model: `a`, `b`, and so on."""
+    return THINGS[thing] if thing < len(THINGS) else f"a{thing + 1}"
+
+
+def listed(names: Sequence[str]) -> str:
+    """Return the names of some things as a list in words: `a`, `a and b`, `a, b and c`."""
+    if not names:
+        return "nothing"
+    return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def fill(template: str, texts: Sequence[str]) -> str:
+    """Return a template with texts in the places of its arguments."""
+    for index, text in enumerate(texts):
+        template = template.replace("{" + str(index) + "}", text)
+    return template
+
+
+def say_model(signature: Json, model: Model) -> list[str]:
+    """Return a finite model in words, as sentences.
+
+    The sentences name the things of the model, the thing of each constant of
+    the signature, and each atomic fact of the predicates of the signature.
+    The facts of a predicate are in the order of their things, each one time.
+    """
+    count = model["n"] + 1
+    names = [thing_name(thing) for thing in range(count)]
+    head = (
+        f"The situation has one thing: {listed(names)}."
+        if count == 1
+        else f"The situation has {count} things: {listed(names)}."
+    )
+    given: list[int] = model["const"]
+    consts: Json = signature.get("consts") or {}
+    preds: Json = signature.get("preds") or {}
+    constants: list[str] = []
+    for index, const in enumerate(consts.values()):
+        thing = given[index] if index < len(given) and given[index] < count else 0
+        constants.append(f"{const['say']} is {thing_name(thing)}.")
+    facts: list[str] = []
+    tables: list[tuple[int, list[list[int]]]] = model["pred"]
+    for index, pred in enumerate(preds.values()):
+        none: list[list[int]] = []
+        table = next((rows for number, rows in tables if number == index), none)
+        rows = sorted(
+            {
+                tuple(row)
+                for row in table
+                if len(row) == pred["arity"] and all(item < count for item in row)
+            }
+        )
+        facts += [fill(pred["say"], [thing_name(item) for item in row]) + "." for row in rows]
+    return [head, *constants, *facts, "Each other atomic statement is false."]
+
+
 # ---------------------------------------------------------------- proof files
 
 

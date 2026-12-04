@@ -609,3 +609,54 @@ def test_need_for_a_premise_of_a_valid_step() -> None:
         ("unproved", True, True),
     )
     assert logic.need_of({}, [letter(0)], letter(1), budget=0) == ("unknown", ("pending", False))
+
+
+def test_model_in_words_has_its_things_and_its_facts() -> None:
+    """The text of a model names its things, the thing of each constant, and each fact."""
+    two_events: logic.Model = {
+        "n": 1,
+        "pred": [[0, [[0], [1]]], [1, [[0, 1], [1, 0]]]],
+        "const": [1],
+    }
+    assert logic.say_model(SIGNATURE, two_events) == [
+        "The situation has 2 things: a and b.",
+        "Socrates is b.",
+        "Plato is a.",
+        "a is an event.",
+        "b is an event.",
+        "a caused b.",
+        "b caused a.",
+        "Each other atomic statement is false.",
+    ]
+    # A model with one thing, with a fact of a predicate with no argument.
+    rain: logic.Model = {"n": 0, "pred": [[3, [[]]]], "const": []}
+    assert logic.say_model(SIGNATURE, rain) == [
+        "The situation has one thing: a.",
+        "Socrates is a.",
+        "Plato is a.",
+        "it rains.",
+        "Each other atomic statement is false.",
+    ]
+    # The facts of a predicate are in the order of their things, each one time. A row with a
+    # number that is no thing, or with a wrong number of things, is no fact.
+    rows: logic.Model = {
+        "n": 1,
+        "pred": [[1, [[1, 1], [1, 0], [0, 1], [1, 0], [0, 5], [0]]], [7, [[0]]]],
+        "const": [4],
+    }
+    assert logic.say_model({"preds": {"R": {"arity": 2, "say": "{0} has {1}"}}}, rows) == [
+        "The situation has 2 things: a and b.",
+        "Each other atomic statement is false.",
+    ]
+    only = {"preds": {"Q": {"arity": 1, "say": "x"}, "R": {"arity": 2, "say": "{1} has {0}"}}}
+    assert logic.say_model(only, rows) == [
+        "The situation has 2 things: a and b.",
+        "b has a.",
+        "a has b.",
+        "b has b.",
+        "Each other atomic statement is false.",
+    ]
+    assert logic.thing_name(7) == "h"
+    assert logic.thing_name(8) == "a9"
+    assert logic.listed([]) == "nothing"
+    assert logic.listed(["a", "b", "c"]) == "a, b and c"

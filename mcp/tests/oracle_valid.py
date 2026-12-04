@@ -30,6 +30,11 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Give a reason for the conclusion that does not rest on the conclusion.",
         "If the sentence only says a premise again, do not present it as a conclusion.",
     ),
+    "LOG-GAP": (
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put.",
+    ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
         (
@@ -270,6 +275,56 @@ def named(props: Sequence[str]) -> str:
     return f"the proposition{'' if len(props) == 1 else 's'} {and_list(props)}"
 
 
+def prop_text(source: Json, prop: str) -> str:
+    """Return a proposition as text: its id and its gloss, or its id if the map has no gloss."""
+    found: Json | None = reading.map_of(source)["props"].get(prop)
+    return f'{prop} "{found["gloss"]}"' if found else prop
+
+
+def liberty_text(liberty: str | Json) -> str:
+    """Return a liberty as text for the evidence of a finding: its name, and its note."""
+    return liberty if isinstance(liberty, str) else f"other: {liberty['other']}"
+
+
+def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
+    """Return the message and the evidence of `LOG-GAP` for a step that is not valid.
+
+    The message has the countermodel in words: the things of a situation, its
+    atomic facts, and what is true and false in it.
+    """
+    if found.result is None or found.result.verdict[0] != "invalid":
+        return None
+    step = found.step
+    premises: list[str] = reading.unique(step["prems"])
+    conclusion = prop_text(source, step["concl"])
+    model: logic.Model = found.result.verdict[1]
+    situation = " ".join(logic.say_model(reading.forms_of(source)["sig"], model))
+    if not premises:
+        start = (
+            f"The conclusion {conclusion} of the step {step['id']} is false in one situation, "
+            "and the step has no premise."
+        )
+    elif len(premises) == 1:
+        start = (
+            f"The conclusion {conclusion} of the step {step['id']} does not follow from its "
+            f"premise {prop_text(source, premises[0])}: in one situation, the premise is true "
+            "and the conclusion is false."
+        )
+    else:
+        start = (
+            f"The conclusion {conclusion} of the step {step['id']} does not follow from its "
+            f"premises {and_list([prop_text(source, prop) for prop in premises])}: in one "
+            "situation, each premise is true and the conclusion is false."
+        )
+    evidence = {
+        "props": premises,
+        "verdict": "invalid",
+        "countermodel": situation,
+        "liberties": [liberty_text(item) for item in found.liberties],
+    }
+    return f"{start} {situation}", evidence
+
+
 def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:
     """Return why a step has no verdict, as the end of a sentence, with the evidence for it."""
     if found.result is None:
@@ -383,6 +438,9 @@ def faults_of(
         message = f"{start} The step is valid, and it gives no new support to its conclusion."
         evidence = {"props": repeated}
         faults.append(fault("LOG-CIRCULAR", "note", message, evidence, at_conclusion=True))
+    gap = gap_of(source, found)
+    if gap:
+        faults.append(fault("LOG-GAP", "error", *gap))
     unknown = unknown_reason(source, found)
     if unknown:
         reason, evidence = unknown

@@ -102,6 +102,11 @@ def twoEvents : FinModel :=
 #guard sayModel { preds := [⟨"Event", 1, "{0} is an event"⟩] }
     { n := 0, pred := [(0, [[0], [3], [0, 0]]), (5, [[0]])] } =
   ["The situation has one thing: a.", "a is an event.", "Each other atomic statement is false."]
+-- The facts of a predicate are in the order of their things, each one time: the order of
+-- the rows of a table does not change the text.
+#guard sayModel sig { n := 1, pred := [(1, [[1, 1], [1, 0], [0, 1], [1, 0]]), (0, [[1], [0]])] } =
+  ["The situation has 2 things: a and b.", "Socrates is a.", "a is an event.", "b is an event.",
+   "a caused b.", "b caused a.", "b caused b.", "Each other atomic statement is false."]
 #guard listed [] = "nothing" && listed ["a"] = "a" && listed ["a", "b", "c"] = "a, b and c"
 #guard thingName 0 = "a" && thingName 7 = "h" && thingName 8 = "a9"
 

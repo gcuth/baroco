@@ -149,6 +149,11 @@ def ids (map : ArgMap) : List String :=
 /-- The proposition with the id `id`, if the map has one. -/
 def prop? (map : ArgMap) (id : String) : Option Proposition := map.props.find? (·.id == id)
 
+/-- A proposition as text: its id and its gloss, as in `P1 "Each event has some cause."`. A
+proposition that the map does not have has its id only. -/
+def propText (map : ArgMap) (id : String) : String :=
+  id ++ (((map.prop? id).map fun found => s!" \"{found.gloss}\"").getD "")
+
 /-- The step with the id `id`, if the map has one. -/
 def step? (map : ArgMap) (id : String) : Option Step := map.steps.find? (·.id == id)
 

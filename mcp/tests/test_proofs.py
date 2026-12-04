@@ -104,9 +104,18 @@ def verdicts(result: CallToolResult) -> list[tuple[str, str, str]]:
 
 
 def messages(result: CallToolResult) -> list[str]:
-    """Return the check and the end of the message of each finding of a result."""
-    findings = cast("list[dict[str, str]]", result.structured_content["findings"])
-    return [f"{item['check']}: {item['message'].rsplit(', and ', 1)[-1]}" for item in findings]
+    """Return the check and the end of the message of each finding about the second step.
+
+    The first step of the worked example is not valid: each result has its
+    finding of `LOG-GAP`, which needs no proof.
+    """
+    findings = cast("list[dict[str, Any]]", result.structured_content["findings"])
+    assert [item["check"] for item in findings if item["evidence"]["step"] == "s1"] == ["LOG-GAP"]
+    return [
+        f"{item['check']}: {item['message'].rsplit(', and ', 1)[-1]}"
+        for item in findings
+        if item["evidence"]["step"] != "s1"
+    ]
 
 
 def stored(workspace: Path, handle: str) -> list[dict[str, Any]]:
@@ -131,7 +140,7 @@ async def test_check_runs_the_proof_of_a_step_and_keeps_the_run(tmp_path: Path) 
         first = await checked(client, handle)
         second = await checked(client, handle)
     assert verdicts(first) == [("s1", "invalid", "model"), ("s2", "valid", "script")]
-    assert first.structured_content["findings"] == []
+    assert messages(first) == []
     # The proof files are for the server: the result of the tool does not have them.
     assert "prove" not in first.structured_content
     (text,) = first.content
@@ -208,7 +217,7 @@ async def test_check_runs_the_proofs_of_a_step_one_after_the_other(tmp_path: Pat
         handle = await opened(client, DENIAL)
         shown = await checked(client, handle)
     assert verdicts(shown) == [("s1", "invalid", "model"), ("s2", "valid", "trivial")]
-    assert [item["check"] for item in shown.structured_content["findings"]] == ["LOG-INCONSISTENT"]
+    assert [message.split(":")[0] for message in messages(shown)] == ["LOG-INCONSISTENT"]
     assert runs(tmp_path) == ["    Form.fls := by"]
     other = tmp_path / "other"
     other.mkdir()
@@ -282,7 +291,7 @@ async def test_check_proves_the_second_step_of_the_worked_example(tmp_path: Path
         handle = await opened(client)
         result = await checked(client, handle)
     assert verdicts(result) == [("s1", "invalid", "model"), ("s2", "valid", "script")]
-    assert result.structured_content["findings"] == []
+    assert messages(result) == []
     (record,) = stored(tmp_path, handle)
     assert record["elaborated"]
     assert set(record["axioms"]) <= {"propext", "Classical.choice", "Quot.sound"}
