@@ -31,6 +31,7 @@ import Baroco.Logic.Den
 import Baroco.Logic.FinModel
 import Baroco.Logic.Form
 import Baroco.Logic.Parse
+import Baroco.Logic.Proof
 import Baroco.Logic.Prop
 import Baroco.Logic.Search
 import Baroco.Oblig.Discharge
