@@ -258,6 +258,7 @@ def merged (stored sent : Reading) (remove : List String := []) : Reading :=
         thesis := sent.map.thesis <|> stored.map.thesis }
     forms := stored.forms.merged sent.forms
       (remove.filter fun id => !sent.map.props.any (·.id == id))
+      (remove.filter fun id => !sent.map.steps.any (·.id == id))
     gist := sent.gist <|> stored.gist }
 
 /-- The reading after a call: the stored reading, if the reader has one, with the sections

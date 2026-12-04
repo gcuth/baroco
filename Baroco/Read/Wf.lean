@@ -40,7 +40,9 @@ sure that each name names something (the specification, section 7.4):
 
 The checks of the names and of the spans read the forms too: a form is the
 form of a proposition of the map, an entry of a lexical map names a symbol of
-the signature, and its words are words of the document.
+the signature, and its words are words of the document. The bridge premises
+of a step are those of a step of the map, and each of them is a form of the
+language.
 
 Each finding is an error and names the reader. A reading with no finding is
 well-formed: only such a reading takes part in the other checks, in a
@@ -447,13 +449,39 @@ private def formFindings (sizes : List (ParaId × Nat)) (reading : Reading) : Li
         [("id", .text form.prop)] propRepair]) ++
     textFindings reading place form parsed ++ lexFindings sizes reading place form symbols
 
+/-- The findings of the bridge premises of the steps. `READ-WF-RESOLVE`: bridge premises of
+a step that the map does not have. `READ-WF-FORM`: a text that is no form of the language
+for the signature of the reading. A finding about a bridge premise is at the first word of
+the marker of its step. A bridge premise is a premise that the text does not state, so its
+symbols need no entry of a lexical map. -/
+private def bridgeFindings (sizes : List (ParaId × Nat)) (reading : Reading) : List Finding :=
+  reading.forms.bridges.flatMap fun (id, texts) =>
+    let step := reading.map.step? id
+    let place := step.bind (stepPlace sizes)
+    (if step.isSome then [] else
+      [fault reading "READ-WF-RESOLVE" none
+        (s!"The section forms has bridge premises for the step \"{id}\", and the reading " ++
+         "has no such step.")
+        [("id", .text id)] "Give the step in the field map.steps, or correct the id."]) ++
+    texts.zipIdx.filterMap fun (text, index) =>
+      match Logic.parse reading.forms.sig text with
+      | .ok _ => none
+      | .error found =>
+        some <| fault reading "READ-WF-FORM" place
+          (s!"The bridge premise {index + 1} of the step \"{id}\" is no form of the " ++
+           s!"language. {found.message} The fault is at the character {found.place} of " ++
+           s!"\"{text}\".")
+          [("step", .text id), ("form", .text text), ("at", .count found.place),
+           ("bridge", .count (index + 1))]
+          "Correct the text of the form, or the signature."
+
 /-- The findings of the checks `READ-WF-*` for a reading of a document with the blocks
 `blocks`. A reading with no finding is well-formed. -/
 def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
     ctxFindings blocks sizes reading ++ attackFindings reading ++ readerFindings reading ++
-    signatureFindings reading ++ formFindings sizes reading
+    signatureFindings reading ++ formFindings sizes reading ++ bridgeFindings sizes reading
 
 /-- The readings that are well-formed. Only such a reading takes part in a comparison, only
 its live alternatives are findings, and a style rule reads only such a reading. -/

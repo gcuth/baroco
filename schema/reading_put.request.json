@@ -105,7 +105,7 @@
       ]
     },
     "forms": {
-      "description": "The forms of layer L6. A symbol takes the place of the stored symbol with its name, and the form of a proposition takes the place of its stored form.",
+      "description": "The forms of layer L6. A symbol takes the place of the stored symbol with its name, the form of a proposition takes the place of its stored form, and the bridge premises of a step take the place of the stored ones of this step: an empty list removes them.",
       "oneOf": [
         {
           "$ref": "urn:baroco:schema:reading#/$defs/forms"
@@ -127,7 +127,7 @@
       ]
     },
     "remove": {
-      "description": "The ids of the stored chains, units and items of the map that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays. The stored form of a proposition goes with the proposition.",
+      "description": "The ids of the stored chains, units and items of the map that the call removes, and the ids of the obligations whose stored answers it removes. An item that the same call sends stays. The stored form of a proposition goes with the proposition, and the stored bridge premises of a step go with the step.",
       "type": [
         "array",
         "null"

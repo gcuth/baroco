@@ -1,0 +1,28 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "d986052bd367e4a9",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has bridge premises for the step \"s9\", and the reading has no such step.",
+      "evidence": {
+        "id": "s9"
+      },
+      "repairs": [
+        "Give the step in the field map.steps, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error: The section forms has bridge premises for the step \"s9\", and the reading has no such step."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "1be53a62ce6eedef",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The bridge premise 2 of the step \"s1\" is no form of the language. The signature has no predicate \"Evnt\". The fault is at the character 7 of \"all e. Evnt(e)\".",
+      "evidence": {
+        "step": "s1",
+        "form": "all e. Evnt(e)",
+        "at": 7,
+        "bridge": 2
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "f177b44860649833",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The bridge premise 3 of the step \"s1\" is no form of the language. The form ends where the name of a term must come. The fault is at the character 6 of \"Event(\".",
+      "evidence": {
+        "step": "s1",
+        "form": "Event(",
+        "at": 6,
+        "bridge": 3
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "d986052bd367e4a9",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The section forms has bridge premises for the step \"s9\", and the reading has no such step.",
+      "evidence": {
+        "id": "s9"
+      },
+      "repairs": [
+        "Give the step in the field map.steps, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    },
+    {
+      "key": "2e167871ae898233",
+      "check": "READ-WF-FORM",
+      "severity": "error",
+      "message": "The bridge premise 1 of the step \"s9\" is no form of the language. The predicate \"Event\" has 1 argument in the signature, and 0 here. The fault is at the character 0 of \"Event\".",
+      "evidence": {
+        "step": "s9",
+        "form": "Event",
+        "at": 0,
+        "bridge": 1
+      },
+      "repairs": [
+        "Correct the text of the form, or the signature."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 4,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 4 errors. Correct the sections and send them again.\nREAD-WF-FORM error p01 [6, 7) \"So\": The bridge premise 2 of the step \"s1\" is no form of the language. The signature has no predicate \"Evnt\". The fault is at the character 7 of \"all e. Evnt(e)\".\nREAD-WF-FORM error p01 [6, 7) \"So\": The bridge premise 3 of the step \"s1\" is no form of the language. The form ends where the name of a term must come. The fault is at the character 6 of \"Event(\".\nREAD-WF-RESOLVE error: The section forms has bridge premises for the step \"s9\", and the reading has no such step.\nREAD-WF-FORM error: The bridge premise 1 of the step \"s9\" is no form of the language. The predicate \"Event\" has 1 argument in the signature, and 0 here. The fault is at the character 0 of \"Event\"."
+}

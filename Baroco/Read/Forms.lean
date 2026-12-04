@@ -142,23 +142,37 @@ structure Forms where
   sig : Logic.Signature := {}
   /-- The forms, in the order of the ids of their propositions. -/
   props : List PropForm := []
+  /-- The bridge premises that the reader proposes for the gaps of steps: the id of a step,
+  and the texts of the forms, in the order of the ids of the steps. A bridge premise is a
+  premise that the text does not state, and that the step needs to be valid. -/
+  bridges : List (String × List String) := []
   deriving DecidableEq, Repr
 
 namespace Forms
 
-/-- Has the layer nothing: no symbol and no form? -/
+/-- Has the layer nothing: no symbol, no form and no bridge premise? -/
 def isEmpty (forms : Forms) : Bool :=
-  forms.sig.preds.isEmpty && forms.sig.consts.isEmpty && forms.props.isEmpty
+  forms.sig.preds.isEmpty && forms.sig.consts.isEmpty && forms.props.isEmpty &&
+    forms.bridges.isEmpty
+
+/-- The texts of the bridge premises that the reader proposes for the step with the id
+`step`. -/
+def bridgesOf (forms : Forms) (step : String) : List String :=
+  (forms.bridges.lookup step).getD []
 
 /-- The form of the proposition with the id `prop`, if the layer has one. -/
 def of? (forms : Forms) (prop : String) : Option PropForm := forms.props.find? (·.prop == prop)
 
 /-- The stored layer with the layer of a call. A symbol of the call takes the place of the
-stored symbol with its name, and a form of the call takes the place of the stored form of
-its proposition. A stored form goes if its proposition is one of the ids `remove`. The
-symbols are then in the order of their names, and the forms in the order of the ids of
-their propositions. -/
-def merged (stored sent : Forms) (remove : List String := []) : Forms :=
+stored symbol with its name, a form of the call takes the place of the stored form of its
+proposition, and the bridge premises of a step of the call take the place of the stored ones
+of this step. A stored form goes if its proposition is one of the ids `remove`, and the
+stored bridge premises of a step go if the step is one of the ids `steps`. A step with no
+bridge premise has no line. The symbols are then in the order of their names, the forms in
+the order of the ids of their propositions, and the bridge premises in the order of the ids
+of their steps. -/
+def merged (stored sent : Forms) (remove : List String := []) (steps : List String := []) :
+    Forms :=
   let kept {α : Type} (key : α → String) (old new : List α) : List α :=
     old.filter fun item => !new.any fun other => key other == key item
   { sig :=
@@ -167,7 +181,10 @@ def merged (stored sent : Forms) (remove : List String := []) : Forms :=
         consts := Baroco.sortBy (fun first second => first.name < second.name)
           (kept (·.name) stored.sig.consts sent.sig.consts ++ sent.sig.consts) }
     props := Baroco.sortBy (fun first second => first.prop < second.prop)
-      (kept (·.prop) (stored.props.filter (!remove.contains ·.prop)) sent.props ++ sent.props) }
+      (kept (·.prop) (stored.props.filter (!remove.contains ·.prop)) sent.props ++ sent.props)
+    bridges := Baroco.sortBy (fun first second => first.1 < second.1)
+      ((kept (·.1) (stored.bridges.filter (!steps.contains ·.1)) sent.bridges ++
+        sent.bridges).filter (!·.2.isEmpty)) }
 
 /-- The paragraphs of the words that the lexical maps of the forms name. -/
 def namedParas (forms : Forms) : List ParaId :=

@@ -41,7 +41,10 @@ The checks of this build:
   of `LOG-IDLE`.
 * `LOG-GAP`, an error: a step is not valid. The finding has the countermodel
   in words: a situation in which each premise is true and the conclusion is
-  false (the specification, section 11.8).
+  false (the specification, section 11.8). It says what each bridge premise
+  of the reading does to the gap: the premise closes it, closes it for a
+  trivial reason, is inconsistent with the premises of the step, or does not
+  close it.
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -264,8 +267,25 @@ def libertyText : Liberty → String
   | .other note => s!"{Liberty.otherName}: {note}"
   | plain => plain.name
 
+/-- What the bridge premises of the reading do to the gap of a step that is not valid, as
+sentences: the number of the premises, and a sentence for each of them, with the premise in
+controlled English. A step with no bridge premise has no sentence. -/
+private def bridgeSentences (reading : Reading) (result : StepResult) : List String :=
+  if result.bridges.isEmpty then [] else
+    s!"The reading proposes {counted result.bridges.length "bridge premise"} for the step." ::
+    result.bridges.zipIdx.map fun (bridge, index) =>
+      let said := s!"ridge premise {index + 1} (\"{Logic.say reading.forms.sig bridge.form}\")"
+      match bridge.outcome with
+      | .closes => s!"B{said} closes the gap: with it, the step is valid."
+      | .trivial =>
+        s!"B{said} is the step itself as a premise: it closes the gap for a trivial reason."
+      | .clashes => s!"B{said} is inconsistent with the premises of the step."
+      | .stays => s!"B{said} does not close the gap."
+      | .unknown => s!"The checks do not know if b{said} closes the gap."
+
 /-- The finding of `LOG-GAP` for a step that is not valid, with its countermodel in words:
-the things of a situation, its atomic facts, and what is true and false in it. -/
+the things of a situation, its atomic facts, and what is true and false in it. The message
+says too what each bridge premise of the reading does to the gap. -/
 private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
     Option Finding :=
   result.countermodel?.map fun model =>
@@ -286,10 +306,16 @@ private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result :
         s!"The conclusion {conclusion} of the step {step.id} does not follow from its " ++
         s!"premises {joined (premises.map reading.map.propText)}: in one situation, each " ++
         "premise is true and the conclusion is false."
-    fault doc found reading step "LOG-GAP" .error s!"{start} {situation}"
-      [("props", .texts premises), ("verdict", .text "invalid"),
-       ("countermodel", .text situation),
-       ("liberties", .texts (result.liberties.map libertyText))]
+    let texts (outcome : BridgeOutcome) : List String :=
+      (result.bridges.filter (·.outcome == outcome)).map (·.text)
+    let named (name : String) (found : List String) : List (String × Datum) :=
+      if found.isEmpty then [] else [(name, .texts found)]
+    fault doc found reading step "LOG-GAP" .error
+      (" ".intercalate (start :: situation :: bridgeSentences reading result))
+      ([("props", .texts premises), ("verdict", .text "invalid"),
+        ("countermodel", .text situation),
+        ("liberties", .texts (result.liberties.map libertyText))] ++
+       named "bridges" (texts .closes) ++ named "trivial" (texts .trivial))
 
 /-- The findings of the checks of tier T4 for the result of a step. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)

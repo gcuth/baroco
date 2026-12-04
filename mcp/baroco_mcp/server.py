@@ -1026,7 +1026,9 @@ def reader_tools(context: Context) -> list[Tool]:
                 symbol of a constant in `consts`, its words `say`) and `props` (for
                 the id of a proposition, its `form` as text, and if the reader gives
                 them its `alts`, its `liberties` and its lexical map `lex`; or
-                `"form": null` with a `reason`). For example
+                `"form": null` with a `reason`), and `bridges` (for the id of a step,
+                the forms of the premises that the text does not state and that the
+                step needs). For example
                 `{"sig": {"preds": {"Rain": {"arity": 0, "say": "it rains"}}},
                 "props": {"P1": {"form": "Rain", "lex": [{"sym": "Rain", "para": "p01",
                 "span": [1, 2]}]}}}`. The section "Readings" of the usage text has the
@@ -1035,7 +1037,8 @@ def reader_tools(context: Context) -> list[Tool]:
                 `unargued` (lists of ids of units).
             remove: The ids of stored chains, units and items of the map to remove, and
                 the ids of obligations whose stored answers to remove. The stored form
-                of a proposition goes with the proposition.
+                of a proposition goes with the proposition, and the stored bridge
+                premises of a step go with the step.
 
         """
         async with writing:

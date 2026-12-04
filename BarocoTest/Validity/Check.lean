@@ -18,7 +18,7 @@ open BarocoTest.Read.Wf (blocks)
 open BarocoTest.State.Step (obligation)
 open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
 open BarocoTest.Validity.Steps (worked withForms without premise secondRun runsOf stepped step
-  weaker third thirdGoal second)
+  weaker third thirdGoal second bridged shared sharedForm eachHasACause oneCausedEach)
 
 /-- The document of the worked example, and a paragraph of three words. -/
 def doc : Doc := Doc.of blocks { classes := [] }
@@ -269,6 +269,47 @@ def situation : String :=
 -- A step that is valid, and a step with no verdict, have no such finding.
 #guard gaps (premise "ex c. all e. Event(e) -> Causes(c, e)") (secondRun proved) = []
 #guard (gaps (without ["P1"])).isEmpty
+-- The bridge premises that the reader proposes for the gap: the message says what each of
+-- them does, with the premise in words, and the evidence has the texts of those that close
+-- the gap.
+#guard (gaps (bridged ["ex e. Event(e)"])).map (·.message) =
+  ["The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from " ++
+   "its premise P1 \"Each event has some cause.\": in one situation, the premise is true and " ++
+   s!"the conclusion is false. {situation} The reading proposes 1 bridge premise for the " ++
+   "step. Bridge premise 1 (\"for some thing x: x is an event\") does not close the gap."]
+#guard (gaps (bridged ["ex e. Event(e)"])).map (·.evidence.map (·.1)) =
+  [["step", "props", "verdict", "countermodel", "liberties"]]
+
+/-- The end of the message of the finding of `LOG-GAP` of a reading: the sentences about its
+bridge premises. -/
+def bridgeText (subject : Reading) (runs : Logic.Runs := noRun) : List String :=
+  (gaps subject runs).map fun finding =>
+    ((finding.message.splitOn " The reading proposes ").drop 1).headD ""
+
+#guard bridgeText (bridged ["(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))",
+                            "ex c. all e. Event(e) -> Causes(c, e)", "ex e. Event(e)",
+                            "~(all e. Event(e) -> ex c. Causes(c, e))", shared]) =
+  ["5 bridge premises for the step. " ++
+   "Bridge premise 1 (\"(for some thing x: for each thing y: if y is an event, then x caused " ++
+   "y) and (for some thing x: x is an event)\") closes the gap: with it, the step is valid. " ++
+   "Bridge premise 2 (\"for some thing x: for each thing y: if y is an event, then x caused " ++
+   "y\") is the step itself as a premise: it closes the gap for a trivial reason. " ++
+   "Bridge premise 3 (\"for some thing x: x is an event\") does not close the gap. " ++
+   "Bridge premise 4 (\"it is not so that (for each thing x: if x is an event, then (for " ++
+   "some thing y: y caused x))\") is inconsistent with the premises of the step. " ++
+   "The checks do not know if bridge premise 5 (\"for some thing x: for each thing y: if " ++
+   "(for some thing z: z caused y), then x caused y\") closes the gap."]
+#guard (gaps (bridged ["(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))",
+                       "ex c. all e. Event(e) -> Causes(c, e)", "ex e. Event(e)"])).map
+    (·.evidence.drop 5) =
+  [[("bridges", .texts ["(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))"]),
+    ("trivial", .texts ["ex c. all e. Event(e) -> Causes(c, e)"])]]
+-- With the proof of the step with the bridge premise, this premise closes the gap.
+#guard bridgeText (bridged [shared])
+    (runsOf [([eachHasACause, sharedForm], oneCausedEach)] proved) =
+  ["1 bridge premise for the step. Bridge premise 1 (\"for some thing x: for each thing y: " ++
+   "if (for some thing z: z caused y), then x caused y\") closes the gap: with it, the step " ++
+   "is valid."]
 -- The liberty with a note has its note in the evidence.
 #guard libertyText .tenseDropped = "tense-dropped" && libertyText (.other "a note") = "other: a note"
 

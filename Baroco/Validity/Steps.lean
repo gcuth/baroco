@@ -35,6 +35,16 @@ section 11.6, step 4):
   is enough. A step with premises that are inconsistent has none: each
   premise is then idle for a trivial reason.
 
+For a step that is not valid, the result says what each bridge premise of the
+reading does to the gap (the specification, section 11.6, step 5). A bridge
+premise is a premise that the text does not state, and that the reader
+proposes for the step. The tier gives the step with this premise to the
+verdict procedure: the premise closes the gap if the step is then valid, with
+premises that are not inconsistent. A bridge premise that is the conclusion,
+or the conditional from the premises to the conclusion, closes each gap: it
+is the step itself as a premise (`isStepItself`), and the tier asks nothing
+more about it.
+
 The functions read a well-formed reading: each text of a form is a form of
 the language for the signature of the reading (`READ-WF-FORM`).
 -/
@@ -71,6 +81,67 @@ structure PremiseNeed where
   need : Logic.Need
   deriving DecidableEq, Repr
 
+/-- The parts of a form that the connective `and` joins, in the order of the form. -/
+def conjuncts : Form → List Form
+  | .and first second => conjuncts first ++ conjuncts second
+  | form => [form]
+
+/-- Is a bridge premise the step itself as a premise: the conclusion of the step, or the
+conditional from each premise of the step to its conclusion? Such a premise closes each
+gap. The premises of the conditional can be in each order. -/
+def isStepItself (premises : List Form) (conclusion bridge : Form) : Bool :=
+  bridge == conclusion ||
+  match bridge with
+  | .imp given concluded =>
+    let needed := premises.flatMap conjuncts
+    concluded == conclusion && !needed.isEmpty &&
+      (conjuncts given).all needed.contains && needed.all (conjuncts given).contains
+  | _ => false
+
+/-- What tier T4 knows of a bridge premise for the gap of a step. -/
+inductive Closing where
+  /-- The bridge premise is the step itself as a premise (`isStepItself`). -/
+  | trivial
+  /-- The result of the verdict procedure for the step with the bridge premise as one more
+  premise. -/
+  | judged (result : Result)
+  deriving DecidableEq, Repr
+
+/-- What a bridge premise does to the gap of its step. -/
+inductive BridgeOutcome where
+  /-- With the bridge premise, the step is valid, and its premises are consistent. -/
+  | closes
+  /-- The bridge premise is the step itself as a premise. -/
+  | trivial
+  /-- The bridge premise is inconsistent with the premises of the step. -/
+  | clashes
+  /-- With the bridge premise, the step is not valid. -/
+  | stays
+  /-- The checks do not know. -/
+  | unknown
+  deriving DecidableEq, Repr
+
+/-- A bridge premise that the reader proposes for a step that is not valid. -/
+structure Bridge where
+  /-- The text of the form, as the reader gave it. -/
+  text : String
+  /-- The form. -/
+  form : Form
+  /-- What the tier knows of the step with this premise. -/
+  closing : Closing
+  deriving DecidableEq, Repr
+
+/-- What the bridge premise does to the gap of its step. -/
+def Bridge.outcome (bridge : Bridge) : BridgeOutcome :=
+  match bridge.closing with
+  | .trivial => .trivial
+  | .judged found =>
+    match found.verdict with
+    | .valid _ => .closes
+    | .trivial => .clashes
+    | .invalid _ => .stays
+    | .unknown _ => .unknown
+
 /-- What tier T4 knows of a step that the text presents as necessary. -/
 structure StepResult where
   /-- The step. -/
@@ -86,17 +157,25 @@ structure StepResult where
   /-- For a valid step whose conclusion repeats no premise: what the tier knows of the need
   for each premise, in the order of the step. -/
   needs : List PremiseNeed := []
+  /-- For a step that is not valid: the bridge premises that the reader proposes for it, in
+  the order of the reading. -/
+  bridges : List Bridge := []
   deriving DecidableEq, Repr
 
 namespace StepResult
 
 /-- The proof files that the result waits for, each as the premises and the conclusion of
-the file: the file of the verdict, and the files of the answers about the premises. -/
+the file: the file of the verdict, the files of the answers about the premises, and the
+files of the step with each bridge premise. -/
 def awaited (result : StepResult) : List (List Form × Form) :=
   match result.judged with
   | .judged premises conclusion found =>
     (found.awaits premises conclusion).toList ++
-      result.needs.filterMap fun item => item.need.awaits item.rest conclusion
+      (result.needs.filterMap fun item => item.need.awaits item.rest conclusion) ++
+      result.bridges.filterMap fun bridge =>
+        match bridge.closing with
+        | .judged with_ => with_.awaits (premises ++ [bridge.form]) conclusion
+        | .trivial => none
   | .unformalised _ => []
 
 /-- The premises that the conclusion of the step does not need: the other premises entail
@@ -186,6 +265,14 @@ def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
         let rest := (premises.filter (· != prop)).filterMap (formOf? reading)
         { prop, rest, need := Logic.needOf runs rest conclusion limits }
     { step, judged, liberties, repeats, needs }
+  | .judged forms conclusion { verdict := .invalid _, .. } =>
+    let bridges := (reading.forms.bridgesOf step.id).filterMap fun text =>
+      (Logic.parse reading.forms.sig text).toOption.map fun form =>
+        { text, form
+          closing :=
+            if isStepItself forms conclusion form then .trivial
+            else .judged (Logic.resultOf runs (forms ++ [form]) conclusion limits) }
+    { step, judged, liberties, bridges }
   | _ => { step, judged, liberties }
 
 /-- What tier T4 knows of each step that the text presents as necessary, in the order of

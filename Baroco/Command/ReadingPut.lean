@@ -57,17 +57,19 @@ private def removed (fields : Wire.Fields) : Wire.Decoded (List String) :=
 
 /-- The numbers of the items of a reading, as text: `1 chain, 4 units, 4 answers, a gist`. A
 reading with a map has the numbers of the map too: `a map with 4 propositions, 2 steps and
-0 attacks`. A reading with layer L6 has the number of its forms: `the forms of 4
-propositions`. -/
+0 attacks`. A reading with layer L6 has the number of its forms, and the number of its
+bridge premises if it has one: `the forms of 4 propositions and 1 bridge premise`. -/
 private def sizeText (reading : Reading) : String :=
   let map := reading.map
+  let bridges := (reading.forms.bridges.map (·.2.length)).sum
   s!"{counted reading.chains.length "chain"}, {counted reading.units.length "unit"}, " ++
   s!"{counted reading.answers.length "answer"}" ++
   (if map.isEmpty then "" else
     s!", a map with {counted map.props.length "proposition"}, " ++
     s!"{counted map.steps.length "step"} and {counted map.attacks.length "attack"}") ++
   (if reading.forms.isEmpty then "" else
-    s!", the forms of {counted reading.forms.props.length "proposition"}") ++
+    s!", the forms of {counted reading.forms.props.length "proposition"}" ++
+    (if bridges == 0 then "" else s!" and {counted bridges "bridge premise"}")) ++
   (if reading.gist.isSome then ", a gist" else "")
 
 /-- The numbers of the items of a reading, as a response has them. -/
@@ -76,6 +78,7 @@ private def sizeJson (reading : Reading) : Json :=
     ("answers", reading.answers.length), ("props", reading.map.props.length),
     ("steps", reading.map.steps.length), ("attacks", reading.map.attacks.length),
     ("thesis", reading.map.thesis.isSome), ("forms", reading.forms.props.length),
+    ("bridges", ((reading.forms.bridges.map (·.2.length)).sum : Nat)),
     ("gist", reading.gist.isSome)]
 
 /-- The line of text with the numbers of the obligations: all of them, the open ones, and

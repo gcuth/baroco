@@ -62,7 +62,7 @@ names a removed item. A chain goes if each of its mentions is removed. A gist go
 thesis is removed. A step goes if the answer to its marker or the unit of its context is
 removed, and an attack goes with each of its two steps. A form goes if a place of its
 lexical map is removed, or if the place was in a unit that expresses the proposition and
-is in no such unit now. -/
+is in no such unit now. The bridge premises of a step go with the step. -/
 def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
   let gone (place : Place) : Bool := stale.contains place.para
   let chains := reading.chains.filterMap fun chain =>
@@ -87,7 +87,10 @@ def Reading.without (reading : Reading) (stale : List ParaId) : Reading :=
     !gone place && (!expressedIn reading.units form.prop place || expressedIn units form.prop place)
   { reading with
     chains, units, answers
-    forms := { reading.forms with props := reading.forms.props.filter keeps }
+    forms := { reading.forms with
+      props := reading.forms.props.filter keeps
+      bridges := reading.forms.bridges.filter fun (step, _) =>
+        hasStep step || !reading.map.steps.any (·.id == step) }
     map := { reading.map with
       steps
       attacks := reading.map.attacks.filter fun attack => hasStep attack.src && hasStep attack.tgt }

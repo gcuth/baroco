@@ -717,22 +717,28 @@ private def propForm (prop : String) (cursor : Cursor) : Decoded PropForm := do
       | some list => (← list.array).mapM lexEntry
     pure { prop, text := some (← formText formCursor), alts, liberties, lex }
 
-/-- Layer L6 at a cursor: the signature, and the forms of the propositions. -/
+/-- Layer L6 at a cursor: the signature, the forms of the propositions, and the bridge
+premises of the steps. -/
 private def formsOf (cursor : Cursor) : Decoded Forms := do
-  let fields ← cursor.object ["sig", "props"]
+  let fields ← cursor.object ["sig", "props", "bridges"]
   let sig ← match fields.optional "sig" with
     | some found => signature found
     | none => pure {}
-  let props ← match fields.optional "props" with
+  let named {α : Type} (name : String) (read : String → Cursor → Decoded α) :
+      Decoded (List α) :=
+    match fields.optional name with
     | none => pure []
     | some found => do
       let own ← found.anyObject
-      own.fields.toList.mapM fun (name, _) => do
-        unless isId name do
+      own.fields.toList.mapM fun (id, _) => do
+        unless isId id do
           throw <| badRequest <|
-            s!"The field \"{found.path}\" has the name \"{name}\", which is not {idRule}."
-        propForm name (← own.required name)
-  pure { sig, props }
+            s!"The field \"{found.path}\" has the name \"{id}\", which is not {idRule}."
+        read id (← own.required id)
+  let props ← named "props" propForm
+  let bridges ← named "bridges" fun step list => do
+    pure (step, ← (← list.array).mapM formText)
+  pure { sig, props, bridges }
 
 /-- The JSON form of a liberty: its name, or an object with the note of the liberty
 `other`. -/
@@ -761,15 +767,18 @@ private def propFormJson (form : PropForm) : Json :=
                          ("span", spanJson place.span)]
            | none => Json.mkObj [("sym", (entry.sym : Json)), ("implicit", true)]).toArray)])
 
-/-- The JSON form of layer L6. -/
+/-- The JSON form of layer L6. A layer with no bridge premise has no field for them. -/
 private def formsJson (forms : Forms) : Json :=
-  Json.mkObj
+  Json.mkObj <|
     [("sig", Json.mkObj
        [("preds", Json.mkObj (forms.sig.preds.map fun pred =>
           (pred.name, Json.mkObj [("arity", (pred.arity : Json)), ("say", pred.say)]))),
         ("consts", Json.mkObj (forms.sig.consts.map fun const =>
           (const.name, Json.mkObj [("say", (const.say : Json))])))]),
-     ("props", Json.mkObj (forms.props.map fun form => (form.prop, propFormJson form)))]
+     ("props", Json.mkObj (forms.props.map fun form => (form.prop, propFormJson form)))] ++
+    (if forms.bridges.isEmpty then [] else
+      [("bridges", Json.mkObj (forms.bridges.map fun (step, texts) =>
+        (step, Json.arr (texts.map fun (text : String) => (text : Json)).toArray)))])
 
 /-! ## A reading -/
 

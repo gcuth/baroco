@@ -361,13 +361,17 @@ def forms_of(reading: Json) -> Json:
     return forms
 
 
-def merged_forms(old: Json, sent: Json, gone: Collection[str]) -> Json:
+def merged_forms(old: Json, sent: Json, gone: Collection[str], steps: Collection[str]) -> Json:
     """Return a stored layer L6 with the layer of a call.
 
     A symbol of the call takes the place of the stored symbol with its name,
-    and a form of the call takes the place of the stored form of its
-    proposition. A stored form goes if its proposition is in `gone`. The
-    symbols and the forms are in the order of their names.
+    a form of the call takes the place of the stored form of its proposition,
+    and the bridge premises of a step of the call take the place of the stored
+    ones of this step. A stored form goes if its proposition is in `gone`, and
+    stored bridge premises go if their step is in `steps`. A step with no
+    bridge premise has no line. The symbols, the forms and the bridge premises
+    are in the order of their names. A layer with no bridge premise has no
+    field for them.
     """
     signature: Json = sent.get("sig") or {}
     sent_preds: Json = signature.get("preds") or {}
@@ -384,10 +388,16 @@ def merged_forms(old: Json, sent: Json, gone: Collection[str]) -> Json:
     props: Json = {name: form for name, form in old_props.items() if name not in gone} | {
         name: normal_form(form) for name, form in sent_props.items()
     }
+    old_bridges: Json = old.get("bridges") or {}
+    sent_bridges: Json = sent.get("bridges") or {}
+    bridges: Json = {name: texts for name, texts in old_bridges.items() if name not in steps} | {
+        name: [str(text).strip() for text in texts] for name, texts in sent_bridges.items()
+    }
+    kept = {name: texts for name, texts in sorted(bridges.items()) if texts}
     return {
         "sig": {"preds": dict(sorted(preds.items())), "consts": dict(sorted(consts.items()))},
         "props": dict(sorted(props.items())),
-    }
+    } | ({"bridges": kept} if kept else {})
 
 
 def unit_order(unit: Json) -> tuple[int, int, int, str]:
@@ -436,8 +446,13 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
     sent_map: Json = sent.get("map") or {}
     sent_props: Json = sent_map.get("props") or {}
     sent_forms: Json = sent.get("forms") or {}
+    given_steps: list[Json] = sent_map.get("steps") or []
+    sent_steps = [step["id"] for step in given_steps]
     forms = merged_forms(
-        forms_of(old), sent_forms, [name for name in remove if name not in sent_props]
+        forms_of(old),
+        sent_forms,
+        [name for name in remove if name not in sent_props],
+        [name for name in remove if name not in sent_steps],
     )
     return (
         {
@@ -1049,6 +1064,42 @@ def forms_faults(text: Text, reading: Json) -> list[Fault]:
     return found
 
 
+def bridge_faults(text: Text, reading: Json) -> list[Fault]:
+    """Return the faults of the bridge premises of the steps of a reading.
+
+    `READ-WF-RESOLVE`: bridge premises of a step that the map does not have.
+    `READ-WF-FORM`: a text that is no form of the language for the signature.
+    A fault of a bridge premise is at the first word of the marker of its
+    step.
+    """
+    forms = forms_of(reading)
+    steps = {step["id"]: step for step in map_of(reading)["steps"]}
+    found: list[Fault] = []
+    for name, texts in forms.get("bridges", {}).items():
+        place = step_place(text, steps[name]) if name in steps else None
+        if name not in steps:
+            message = (
+                f'The section forms has bridge premises for the step "{name}", and the reading '
+                "has no such step."
+            )
+            found.append(
+                Fault("READ-WF-RESOLVE", "error", None, message, {"id": name}, STEP_REPAIR)
+            )
+        for number, source in enumerate(texts, start=1):
+            try:
+                logic.parse(forms["sig"], source)
+            except logic.FormFault as fault:
+                message = (
+                    f'The bridge premise {number} of the step "{name}" is no form of the '
+                    f"language. {fault.message} The fault is at the character {fault.place} of "
+                    f'"{source}".'
+                )
+                evidence = {"step": name, "form": source, "at": fault.place, "bridge": number}
+                repair = "Correct the text of the form, or the signature."
+                found.append(Fault("READ-WF-FORM", "error", place, message, evidence, repair))
+    return found
+
+
 def form_faults(text: Text, reading: Json) -> list[Fault]:
     """Return the faults of the checks `READ-WF-*` for a reading, in the order of the checks."""
     return (
@@ -1060,6 +1111,7 @@ def form_faults(text: Text, reading: Json) -> list[Fault]:
         + reader_faults(reading)
         + signature_faults(reading)
         + forms_faults(text, reading)
+        + bridge_faults(text, reading)
     )
 
 
@@ -1531,7 +1583,14 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
             result["map"] = left
     if "forms" in reading:
         before: list[Json] = reading["units"]
-        forms = reading["forms"] | {
+        had = {step["id"] for step in map_of(reading)["steps"]}
+        has = {step["id"] for step in map_of(result)["steps"]}
+        bridges = {
+            name: texts
+            for name, texts in reading["forms"].get("bridges", {}).items()
+            if name in has or name not in had
+        }
+        forms = {name: part for name, part in reading["forms"].items() if name != "bridges"} | {
             "props": {
                 name: form
                 for name, form in reading["forms"]["props"].items()
@@ -1548,6 +1607,7 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
                 )
             }
         }
+        forms |= {"bridges": bridges} if bridges else {}
         result = {name: value for name, value in result.items() if name != "forms"}
         if forms != EMPTY_FORMS:
             result["forms"] = forms

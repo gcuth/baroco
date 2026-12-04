@@ -6891,6 +6891,8 @@ def size_text(merged: Json) -> str:
         )
     if "forms" in merged:
         size += f", the forms of {plural(len(merged['forms']['props']), 'proposition')}"
+        bridges = sum(len(texts) for texts in merged["forms"].get("bridges", {}).values())
+        size += f" and {plural(bridges, 'bridge premise')}" if bridges else ""
     return size + (", a gist" if "gist" in merged else "")
 
 
@@ -7003,6 +7005,9 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
             "attacks": len(own["attacks"]),
             "thesis": "thesis" in own,
             "forms": len(reading.forms_of(merged)["props"]),
+            "bridges": sum(
+                len(texts) for texts in reading.forms_of(merged).get("bridges", {}).values()
+            ),
             "gist": "gist" in merged,
         },
         "obligations": numbers,
@@ -10026,6 +10031,59 @@ TIMED_OUT: Json = {"elaborated": False, "axioms": [], "stopped": True}
 """The record of a run of a proof file that used its time."""
 
 
+def worked_stored() -> Json:
+    """Return the stored reading of the worked example with its map and its forms."""
+    mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    stored: Json = reading_put(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS})["reading"]
+    return stored
+
+
+def worked_changed(sections: Json, record: Json) -> Json:
+    """Return a stored reading of the worked example after a call with some sections."""
+    changed: Json = reading_put(WORKED_DRAFT, STARTING, {"reader": B1} | sections, stored=record)[
+        "reading"
+    ]
+    return changed
+
+
+def worked_asked(
+    readings: Json, tiers: Sequence[str] = ("T4",), proofs: Json | None = None
+) -> tuple[Json, Json]:
+    """Return a case of `check` on the reading of the reader `b1` of the worked example."""
+    fields: Json = {"reader": "b1", "tiers": list(tiers), "profile": SCEPTIC}
+    fields |= {} if proofs is None else {"proofs": proofs}
+    return (
+        readers_request(WORKED_DRAFT, STARTING, readings, **fields),
+        check(WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=tiers, proofs=proofs),
+    )
+
+
+def worked_awaited(readings: Json, proofs: Json | None = None) -> list[str]:
+    """Return the ids of the proof files that a response of tier T4 asks for."""
+    response = check(WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=["T4"], proofs=proofs)
+    return [item["id"] for item in response["prove"]]
+
+
+def worked_proved(readings: Json) -> Json:
+    """Return the runs of a server that proves each file that the verdicts wait for."""
+    proofs: Json = {}
+    while files := worked_awaited(readings, proofs):
+        proofs |= dict.fromkeys(files, PROVED)
+    return proofs
+
+
+def unmarked_step(name: str, prems: Sequence[str], concl: str) -> Json:
+    """Return a step that the text presents as necessary and does not signal."""
+    return {
+        "id": name,
+        "prems": list(prems),
+        "concl": concl,
+        "mode": "deductive",
+        "marker": None,
+        "ctx": "root",
+    }
+
+
 def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of tier T4 in `check`: the verdicts of the steps of a reading.
 
@@ -10035,17 +10093,7 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """
     mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
     with_map: Json = reading_put(WORKED_DRAFT, STARTING, mapped)["reading"]
-    stored: Json = reading_put(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS})["reading"]
-
-    def asked(
-        readings: Json, tiers: Sequence[str] = ("T4",), proofs: Json | None = None
-    ) -> tuple[Json, Json]:
-        fields: Json = {"reader": "b1", "tiers": list(tiers), "profile": SCEPTIC}
-        fields |= {} if proofs is None else {"proofs": proofs}
-        return (
-            readers_request(WORKED_DRAFT, STARTING, readings, **fields),
-            check(WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=tiers, proofs=proofs),
-        )
+    stored = worked_stored()
 
     def refused(message: str, proofs: object) -> tuple[Json, Json]:
         fields: Json = {"reader": "b1", "tiers": ["T4"], "profile": SCEPTIC, "proofs": proofs}
@@ -10054,18 +10102,9 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
 
     def with_forms(change: Json, record: Json = stored) -> Json:
         """Return the stored reading with other forms of some propositions."""
-        sent: Json = {"reader": B1, "forms": {"props": change}}
-        changed: Json = reading_put(WORKED_DRAFT, STARTING, sent, stored=record)["reading"]
-        return changed
+        return worked_changed({"forms": {"props": change}}, record)
 
-    def awaited(readings: Json, proofs: Json | None = None) -> list[str]:
-        """Return the ids of the proof files that a response of the tier asks for."""
-        response = check(
-            WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=["T4"], proofs=proofs
-        )
-        return [item["id"] for item in response["prove"]]
-
-    (second,) = awaited({"b1": stored})
+    (second,) = worked_awaited({"b1": stored})
     words: list[Json] = WORKED_FORMS["props"]["P2"]["lex"]
     # The second premise of the second step denies the first one: with the same text, and
     # in other words.
@@ -10075,7 +10114,7 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     reworded = with_forms(
         {"P2": {"form": "all c. ex e. Event(e) & ~Causes(c, e)", "lex": words[:2]}}
     )
-    (inconsistent,) = awaited({"b1": reworded})
+    (inconsistent,) = worked_awaited({"b1": reworded})
     modal = with_forms(
         {
             "P1": {
@@ -10150,28 +10189,83 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         mapped | {"reader": B1 | {"id": "b2"}, "forms": WORKED_FORMS},
     )["reading"]
 
+    return {
+        ("check", "verdicts-of-the-worked-example"): worked_asked({"b1": stored}),
+        ("check", "verdicts-with-a-proof"): worked_asked({"b1": stored}, proofs={second: PROVED}),
+        ("check", "verdicts-with-a-proof-that-lean-did-not-accept"): worked_asked(
+            {"b1": stored}, proofs={second: FAILED}
+        ),
+        ("check", "verdicts-with-a-proof-that-used-its-time"): worked_asked(
+            {"b1": stored}, proofs={second: TIMED_OUT}
+        ),
+        ("check", "verdicts-with-a-proof-with-another-axiom"): worked_asked(
+            {"b1": stored}, proofs={second: PROVED | {"axioms": ["propext", "Lean.ofReduceBool"]}}
+        ),
+        ("check", "verdicts-with-the-run-of-another-file"): worked_asked(
+            {"b1": stored}, proofs={inconsistent: PROVED}
+        ),
+        ("check", "verdicts-and-coherence"): worked_asked(
+            {"b1": stored}, tiers=["T3", "T4"], proofs={second: PROVED}
+        ),
+        ("check", "verdicts-of-a-reading-with-no-forms"): worked_asked({"b1": with_map}),
+        ("check", "verdicts-with-propositions-that-have-no-form"): worked_asked({"b1": no_form}),
+        ("check", "verdicts-with-premises-that-the-truth-table-shows-inconsistent"): worked_asked(
+            {"b1": denial}
+        ),
+        ("check", "verdicts-with-premises-that-need-a-proof-of-their-inconsistency"): worked_asked(
+            {"b1": reworded}
+        ),
+        ("check", "verdicts-with-premises-that-a-proof-shows-inconsistent"): worked_asked(
+            {"b1": reworded}, proofs={inconsistent: PROVED}
+        ),
+        ("check", "verdicts-with-no-proof-that-the-premises-are-inconsistent"): worked_asked(
+            {"b1": reworded}, proofs={inconsistent: FAILED}
+        ),
+        ("check", "verdicts-with-a-modal-form"): worked_asked({"b1": modal}),
+        ("check", "verdicts-with-the-other-form-of-a-premise"): worked_asked(
+            {"b1": other_form}, proofs={second: PROVED}
+        ),
+        ("check", "verdicts-of-a-map-with-no-necessary-step"): worked_asked({"b1": probable}),
+        ("check", "verdicts-of-a-step-with-no-marker"): worked_asked(
+            {"b1": unmarked}, proofs={second: PROVED}
+        ),
+        ("check", "verdicts-in-a-blocked-paragraph"): worked_asked({"b1": open_reading}),
+        ("check", "verdicts-of-two-fresh-readers"): worked_asked({"b1": stored, "b2": another}),
+        ("check", "proofs-with-a-name-that-is-no-id"): refused(
+            'The field "proofs" has the name "s2", which is not the id of a proof file: a '
+            "SHA-256 of 64 hexadecimal digits in lower case.",
+            {"s2": PROVED},
+        ),
+        ("check", "proof-with-no-field"): refused(
+            f'The value at "proofs.{second}" has no field "stopped".',
+            {second: {"elaborated": True, "axioms": []}},
+        ),
+        ("check", "proof-with-axioms-that-are-no-list"): refused(
+            f'The field "proofs.{second}.axioms" must be a list.',
+            {second: PROVED | {"axioms": "propext"}},
+        ),
+        ("check", "proof-with-an-unknown-field"): refused(
+            f'The value at "proofs.{second}" has the unknown field "seconds". Its fields are: '
+            '"elaborated", "axioms", "stopped".',
+            {second: PROVED | {"seconds": 2.5}},
+        ),
+        ("check", "proofs-that-are-no-object"): refused(
+            'The field "proofs" must be an object.', [PROVED]
+        ),
+    }
+
+
+def premise_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of step 4 of tier T4: idle premises and circular steps."""
+    stored = worked_stored()
+    (second,) = worked_awaited({"b1": stored})
+
+    def with_forms(change: Json) -> Json:
+        return worked_changed({"forms": {"props": change}}, stored)
+
     def with_steps(steps: Sequence[Json], record: Json, remove: Sequence[str] = ()) -> Json:
         """Return a stored reading with more steps, and without the steps `remove`."""
-        sent: Json = {"reader": B1, "map": {"steps": list(steps)}, "remove": list(remove)}
-        changed: Json = reading_put(WORKED_DRAFT, STARTING, sent, stored=record)["reading"]
-        return changed
-
-    def unmarked_step(name: str, prems: Sequence[str], concl: str) -> Json:
-        return {
-            "id": name,
-            "prems": list(prems),
-            "concl": concl,
-            "mode": "deductive",
-            "marker": None,
-            "ctx": "root",
-        }
-
-    def each_proved(readings: Json) -> Json:
-        """Return the runs of a server that proves each file that the verdicts wait for."""
-        proofs: Json = {}
-        while files := awaited(readings, proofs):
-            proofs |= dict.fromkeys(files, PROVED)
-        return proofs
+        return worked_changed({"map": {"steps": list(steps)}, "remove": list(remove)}, record)
 
     implicit: list[Json] = [{"sym": name, "implicit": True} for name in ("Causes", "Event")]
     # A second conclusion that says less: the truth table shows it from the first premise.
@@ -10210,84 +10304,58 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     circle = with_steps([unmarked_step("s5", ["C1"], "P1")], two_ways, remove=["s2"])
     with_third: Json = {"b1": with_steps([third], stored)}
     third_alone: Json = {"b1": with_steps([third], stored, remove=["s2"])}
-    (third_file,) = awaited(third_alone)
+    (third_file,) = worked_awaited(third_alone)
     begged: Json = {"b1": with_steps([unmarked_step("s4", ["P1", "C1"], "C1")], stored)}
+
     return {
-        ("check", "idle-premise-that-the-truth-table-shows"): asked({"b1": weaker}),
-        ("check", "idle-premise-that-a-proof-shows"): asked(
-            with_third, proofs=each_proved(with_third)
+        ("check", "idle-premise-that-the-truth-table-shows"): worked_asked({"b1": weaker}),
+        ("check", "idle-premise-that-a-proof-shows"): worked_asked(
+            with_third, proofs=worked_proved(with_third)
         ),
-        ("check", "idle-premise-that-waits-for-a-proof"): asked(
+        ("check", "idle-premise-that-waits-for-a-proof"): worked_asked(
             third_alone, proofs={third_file: PROVED}
         ),
-        ("check", "idle-premise-with-no-proof"): asked(
+        ("check", "idle-premise-with-no-proof"): worked_asked(
             third_alone, proofs={third_file: PROVED, second: FAILED}
         ),
-        ("check", "two-idle-premises"): asked({"b1": with_steps([third], weaker)}),
-        ("check", "conclusion-that-needs-no-premise"): asked({"b1": tautology}),
-        ("check", "conclusion-that-is-a-premise"): asked(begged, proofs={second: PROVED}),
-        ("check", "steps-in-a-circle"): asked({"b1": circle}),
-        ("check", "verdicts-of-the-worked-example"): asked({"b1": stored}),
-        ("check", "verdicts-with-a-proof"): asked({"b1": stored}, proofs={second: PROVED}),
-        ("check", "verdicts-with-a-proof-that-lean-did-not-accept"): asked(
-            {"b1": stored}, proofs={second: FAILED}
+        ("check", "two-idle-premises"): worked_asked({"b1": with_steps([third], weaker)}),
+        ("check", "conclusion-that-needs-no-premise"): worked_asked({"b1": tautology}),
+        ("check", "conclusion-that-is-a-premise"): worked_asked(begged, proofs={second: PROVED}),
+        ("check", "steps-in-a-circle"): worked_asked({"b1": circle}),
+    }
+
+
+def bridge_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the bridge premises of a step that is not valid, in `check`."""
+    stored = worked_stored()
+    (second,) = worked_awaited({"b1": stored})
+
+    def with_bridges(texts: Sequence[str], step: str = "s1") -> Json:
+        """Return the readings of the worked example with bridge premises for a step."""
+        return {"b1": worked_changed({"forms": {"bridges": {step: list(texts)}}}, stored)}
+
+    # A bridge premise for each thing that a bridge premise can do to the gap of its step.
+    each_sort = with_bridges(
+        [
+            "(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))",
+            WORKED_FORMS["props"]["C1"]["form"],
+            "(all e. Event(e) -> ex c. Causes(c, e)) -> ex c. all e. Event(e) -> Causes(c, e)",
+            "ex e. Event(e)",
+            "~(all e. Event(e) -> ex c. Causes(c, e))",
+            SHARED_CAUSE,
+        ]
+    )
+    one_bridge = with_bridges([SHARED_CAUSE])
+    return {
+        ("check", "bridge-premises"): worked_asked(each_sort, proofs={second: PROVED}),
+        ("check", "bridge-premise-that-a-proof-shows"): worked_asked(
+            one_bridge, proofs=worked_proved(one_bridge)
         ),
-        ("check", "verdicts-with-a-proof-that-used-its-time"): asked(
-            {"b1": stored}, proofs={second: TIMED_OUT}
+        ("check", "bridge-premise-with-no-proof"): worked_asked(
+            one_bridge, proofs=dict.fromkeys(worked_awaited(one_bridge), FAILED)
         ),
-        ("check", "verdicts-with-a-proof-with-another-axiom"): asked(
-            {"b1": stored}, proofs={second: PROVED | {"axioms": ["propext", "Lean.ofReduceBool"]}}
-        ),
-        ("check", "verdicts-with-the-run-of-another-file"): asked(
-            {"b1": stored}, proofs={inconsistent: PROVED}
-        ),
-        ("check", "verdicts-and-coherence"): asked(
-            {"b1": stored}, tiers=["T3", "T4"], proofs={second: PROVED}
-        ),
-        ("check", "verdicts-of-a-reading-with-no-forms"): asked({"b1": with_map}),
-        ("check", "verdicts-with-propositions-that-have-no-form"): asked({"b1": no_form}),
-        ("check", "verdicts-with-premises-that-the-truth-table-shows-inconsistent"): asked(
-            {"b1": denial}
-        ),
-        ("check", "verdicts-with-premises-that-need-a-proof-of-their-inconsistency"): asked(
-            {"b1": reworded}
-        ),
-        ("check", "verdicts-with-premises-that-a-proof-shows-inconsistent"): asked(
-            {"b1": reworded}, proofs={inconsistent: PROVED}
-        ),
-        ("check", "verdicts-with-no-proof-that-the-premises-are-inconsistent"): asked(
-            {"b1": reworded}, proofs={inconsistent: FAILED}
-        ),
-        ("check", "verdicts-with-a-modal-form"): asked({"b1": modal}),
-        ("check", "verdicts-with-the-other-form-of-a-premise"): asked(
-            {"b1": other_form}, proofs={second: PROVED}
-        ),
-        ("check", "verdicts-of-a-map-with-no-necessary-step"): asked({"b1": probable}),
-        ("check", "verdicts-of-a-step-with-no-marker"): asked(
-            {"b1": unmarked}, proofs={second: PROVED}
-        ),
-        ("check", "verdicts-in-a-blocked-paragraph"): asked({"b1": open_reading}),
-        ("check", "verdicts-of-two-fresh-readers"): asked({"b1": stored, "b2": another}),
-        ("check", "proofs-with-a-name-that-is-no-id"): refused(
-            'The field "proofs" has the name "s2", which is not the id of a proof file: a '
-            "SHA-256 of 64 hexadecimal digits in lower case.",
-            {"s2": PROVED},
-        ),
-        ("check", "proof-with-no-field"): refused(
-            f'The value at "proofs.{second}" has no field "stopped".',
-            {second: {"elaborated": True, "axioms": []}},
-        ),
-        ("check", "proof-with-axioms-that-are-no-list"): refused(
-            f'The field "proofs.{second}.axioms" must be a list.',
-            {second: PROVED | {"axioms": "propext"}},
-        ),
-        ("check", "proof-with-an-unknown-field"): refused(
-            f'The value at "proofs.{second}" has the unknown field "seconds". Its fields are: '
-            '"elaborated", "axioms", "stopped".',
-            {second: PROVED | {"seconds": 2.5}},
-        ),
-        ("check", "proofs-that-are-no-object"): refused(
-            'The field "proofs" must be an object.', [PROVED]
+        ("check", "bridge-premises-of-a-valid-step"): worked_asked(
+            with_bridges(["true"], "s2"), proofs={second: PROVED}
         ),
     }
 
@@ -11808,6 +11876,10 @@ def form_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+SHARED_CAUSE = "ex c. all e. (ex d. Causes(d, e)) -> Causes(c, e)"
+"""A bridge premise for the first step of the worked example: one thing causes each thing
+that some thing causes. With it, the step is valid."""
+
 # Texts that are no forms of the language, each with a fault of its own: a character that is
 # no part of a form, a token that the grammar does not permit at its place, the end of the
 # text before the end of a form, and a name that the signature does not have.
@@ -11952,7 +12024,58 @@ def form_fault_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         }
     }
     other_arity: Json = {"sig": {"preds": {"Event": {"arity": 2, "say": "{0} is an event of {1}"}}}}
+    # Bridge premises for the two steps of the worked example, and the same reading in store.
+    bridges: Json = {"s1": [f" {SHARED_CAUSE} ", "ex e. Event(e)"], "s2": ["true"]}
+    bridged: Json = reading_put(
+        WORKED_DRAFT, STARTING, {"reader": B1, "forms": {"bridges": bridges}}, stored=with_forms
+    )["reading"]
+    stale_record: Json = bridged | {"paras": bridged["paras"] | {"p01": "0" * 64}}
+
+    def refused(forms: Json, message: str) -> tuple[Json, Json]:
+        request = reading_request(
+            WORKED_DRAFT, STARTING, {"reader": B1, "forms": forms}, stored=with_forms
+        )
+        return request, rejected("bad-request", message)
+
     return {
+        ("reading_put", "bridge-premises"): put({"forms": {"bridges": bridges}}, with_forms),
+        ("reading_put", "bridge-premises-the-same-again"): put(
+            {"forms": {"bridges": bridges}}, bridged
+        ),
+        ("reading_put", "bridge-premises-of-a-step-again"): put(
+            {"forms": {"bridges": {"s1": ["false"]}}}, bridged
+        ),
+        ("reading_put", "bridge-premises-of-a-step-that-are-null"): refused(
+            {"bridges": {"s1": None}}, 'The field "forms.bridges.s1" must be a list.'
+        ),
+        ("reading_put", "bridge-premises-of-a-step-no-more"): put(
+            {"forms": {"bridges": {"s1": []}}}, bridged
+        ),
+        ("reading_put", "remove-a-step-with-bridge-premises"): put({"remove": ["s2"]}, bridged),
+        ("reading_put", "bridge-premises-of-a-stale-paragraph"): put({}, stale_record),
+        ("reading_put", "bridge-premises-of-no-step"): put(
+            {"forms": {"bridges": {"s9": ["true"], "s1": ["true"]}}}, with_forms
+        ),
+        ("reading_put", "bridge-premises-that-are-no-forms"): put(
+            {"forms": {"bridges": {"s1": ["true", "all e. Evnt(e)", "Event("], "s9": ["Event"]}}},
+            with_forms,
+        ),
+        ("reading_put", "bridge-premises-that-are-no-object"): refused(
+            {"bridges": ["true"]}, 'The field "forms.bridges" must be an object.'
+        ),
+        ("reading_put", "bridge-premises-that-are-no-list"): refused(
+            {"bridges": {"s1": "true"}}, 'The field "forms.bridges.s1" must be a list.'
+        ),
+        ("reading_put", "bridge-premise-of-spaces"): refused(
+            {"bridges": {"s1": ["true", "  "]}},
+            'The field "forms.bridges.s1[1]" must be the text of a form.',
+        ),
+        ("reading_put", "bridge-premises-of-no-id"): refused(
+            {"bridges": {"the first step": ["true"]}},
+            'The field "forms.bridges" has the name "the first step", which is not '
+            + ID_RULE
+            + ".",
+        ),
         ("reading_put", "forms-that-are-no-forms"): put({"forms": with_texts(NO_FORMS[:half])}),
         ("reading_put", "more-forms-that-are-no-forms"): put(
             {"forms": with_texts([*SOME_FORMS[:5], *NO_FORMS[half:], *SOME_FORMS[5:]])}
@@ -14977,6 +15100,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **state_cases(),
         **check_cases(),
         **validity_cases(),
+        **premise_cases(),
+        **bridge_cases(),
         **pointer_cases(),
         **claim_cases(),
         **inference_cases(),

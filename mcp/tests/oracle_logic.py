@@ -688,6 +688,88 @@ def say_model(signature: Json, model: Model) -> list[str]:
     return [head, *constants, *facts, "Each other atomic statement is false."]
 
 
+# ---------------------------------------------------------------- forms in words
+
+VARIABLES = "xyzuvw"
+"""The names of the variables of the first quantifiers, from the outermost one inwards."""
+
+
+def variable_name(level: int) -> str:
+    """Return the name of the variable of the quantifier at a depth, from 0."""
+    return VARIABLES[level] if level < len(VARIABLES) else f"x{level + 1}"
+
+
+def say_term(signature: Json, depth: int, term: Form) -> str:
+    """Return the text of a term with `depth` quantifiers around it."""
+    number: int = term[1]
+    if term[0] == "var":
+        if number < depth:
+            return variable_name(depth - 1 - number)
+        return f"the free variable {number - depth}"
+    declared: Json = signature.get("consts") or {}
+    consts: list[Json] = list(declared.values())
+    return str(consts[number]["say"]) if number < len(consts) else f"the constant {number}"
+
+
+def is_compound(form: Form) -> bool:
+    """Say whether the text of a form needs brackets as a part of a connective."""
+    return form[0] in ("imp", "and", "or", "iff", "all", "ex")
+
+
+CONNECTIVES = {
+    "imp": "if {0}, then {1}",
+    "and": "{0} and {1}",
+    "or": "{0} or {1}",
+    "iff": "{0} if and only if {1}",
+    "box": "it is necessary that {0}",
+    "dia": "it is possible that {0}",
+    "not": "it is not so that {0}",
+}
+"""The text of each connective and of each modal operator, with places for its parts."""
+
+
+def say_atom(signature: Json, pred: int, texts: Sequence[str]) -> str:
+    """Return the text of a predicate with the texts of its arguments."""
+    declared: Json = signature.get("preds") or {}
+    preds: list[Json] = list(declared.values())
+    if pred < len(preds):
+        return fill(str(preds[pred]["say"]), texts)
+    return f"the predicate {pred} is true" + (f" of {', '.join(texts)}" if texts else "")
+
+
+def say_at(signature: Json, depth: int, form: Form) -> str:
+    """Return the text of a form with `depth` quantifiers around it.
+
+    A part of a connective that has a connective or a quantifier of its own is
+    in brackets. The denial of an equation is `x is not y`.
+    """
+    kind = form[0]
+    if kind == "atom":
+        return say_atom(signature, form[1], [say_term(signature, depth, term) for term in form[2]])
+    if kind == "fls":
+        return "a contradiction is true"
+    if kind == "not" and form[1] == FALSE:
+        return "no contradiction is true"
+    if kind == "eq" or (kind == "not" and form[1][0] == "eq"):
+        left, right = form[1:] if kind == "eq" else form[1][1:]
+        between = "is" if kind == "eq" else "is not"
+        return f"{say_term(signature, depth, left)} {between} {say_term(signature, depth, right)}"
+    if kind in ("all", "ex"):
+        word = "each" if kind == "all" else "some"
+        return f"for {word} thing {variable_name(depth)}: {say_at(signature, depth + 1, form[1])}"
+    parts: list[Form] = list(form[1:])
+    texts = [say_at(signature, depth, part) for part in parts]
+    bracketed = [
+        f"({text})" if is_compound(part) else text for part, text in zip(parts, texts, strict=True)
+    ]
+    return fill(CONNECTIVES[kind], bracketed)
+
+
+def say(signature: Json, form: Form) -> str:
+    """Return a form with numbers in controlled English, with the templates of a signature."""
+    return say_at(signature, 0, form)
+
+
 # ---------------------------------------------------------------- proof files
 
 

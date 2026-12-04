@@ -492,6 +492,42 @@ def formal (props : List PropForm := [first]) (signature : Logic.Signature := si
     units := mapped.units.map fun unit =>
       if unit.id == "u2" then { unit with props := ["C1", "P1"] } else unit } = []
 
+/-! ## The bridge premises of the steps -/
+
+/-- The reading of the worked example with the form of its first proposition, and with the
+bridge premises `bridges`. -/
+def bridged (bridges : List (String × List String)) : Reading :=
+  { formal with forms := { formal.forms with bridges } }
+
+-- Bridge premises of a step of the map, each a form of the language. A symbol of a bridge
+-- premise needs no entry of a lexical map: the text does not state the premise.
+#guard found (bridged [("s1", ["ex c. all e. Event(e) -> Causes(c, e)", "all x. Before(x, x)"]),
+                       ("s2", ["true"])]) = []
+-- Bridge premises of a step that the map does not have.
+#guard found (bridged [("s9", ["true"])]) =
+  [("READ-WF-RESOLVE", none,
+    "The section forms has bridge premises for the step \"s9\", and the reading has no such " ++
+    "step.")]
+#guard ((validate blocks (bridged [("s9", ["true"])])).map fun finding =>
+    (finding.evidence, finding.repairs)) =
+  [([("id", .text "s9")], ["Give the step in the field map.steps, or correct the id."])]
+-- A text that is no form of the language: the finding is at the first word of the marker of
+-- the step.
+#guard found (bridged [("s1", ["true", "all e. Evnt(e)", "Event("])]) =
+  [("READ-WF-FORM", some (1, 6, 7),
+    "The bridge premise 2 of the step \"s1\" is no form of the language. The signature has " ++
+    "no predicate \"Evnt\". The fault is at the character 7 of \"all e. Evnt(e)\"."),
+   ("READ-WF-FORM", some (1, 6, 7),
+    "The bridge premise 3 of the step \"s1\" is no form of the language. The form ends where " ++
+    "the name of a term must come. The fault is at the character 6 of \"Event(\".")]
+#guard ((validate blocks (bridged [("s2", ["Event(e)"])])).map fun finding =>
+    (finding.place.map (·.span.start), finding.evidence, finding.repairs)) =
+  [(some 27, [("step", .text "s2"), ("form", .text "Event(e)"), ("at", .count 6),
+              ("bridge", .count 1)],
+    ["Correct the text of the form, or the signature."])]
+-- The two faults of the bridge premises of one step.
+#guard (found (bridged [("s9", ["Event"])])).map (·.1) = ["READ-WF-RESOLVE", "READ-WF-FORM"]
+
 /-! ## The record of the reader -/
 
 #guard found { reader := { reading.reader with saw := [.text, .intent, .findings] } } =

@@ -61,6 +61,30 @@ def stored : Forms :=
 #guard (stored.merged { props := [formOf "P1" "true"] } ["P1"]).props.map (·.text) =
   [some "true", some "Event(socrates)"]
 
+/-! ## Bridge premises -/
+
+/-- A layer with the bridge premises of two steps. -/
+def bridged : Forms :=
+  { stored with bridges := [("s1", ["Event(socrates)", "true"]), ("s2", ["false"])] }
+
+#guard !({ bridges := [("s1", ["true"])] } : Forms).isEmpty
+#guard bridged.bridgesOf "s1" = ["Event(socrates)", "true"] && bridged.bridgesOf "s9" = []
+-- The bridge premises of a step of a call take the place of the stored ones of this step.
+-- The steps are in the order of their ids.
+#guard (bridged.merged { bridges := [("s2", ["true"]), ("s0", ["false", "true"])] }).bridges =
+  [("s0", ["false", "true"]), ("s1", ["Event(socrates)", "true"]), ("s2", ["true"])]
+-- A step with no bridge premise in a call has none after the call.
+#guard (bridged.merged { bridges := [("s1", [])] }).bridges = [("s2", ["false"])]
+#guard (({} : Forms).merged { bridges := [("s1", [])] }).isEmpty
+-- The stored bridge premises of a step go with the step. The form of a proposition does not
+-- go with a step, and a bridge premise does not go with a proposition.
+#guard (bridged.merged {} [] ["s1"]).bridges = [("s2", ["false"])]
+#guard (bridged.merged {} [] ["s1"]).props = bridged.props
+#guard (bridged.merged {} ["P1"] []).bridges = bridged.bridges
+#guard (bridged.merged { bridges := [("s1", ["true"])] } [] ["s1"]).bridges =
+  [("s1", ["true"]), ("s2", ["false"])]
+#guard bridged.merged {} = bridged
+
 /-! ## The forms of a stored reading -/
 
 /-- A unit that the author asserts, with the propositions that it expresses. -/
@@ -102,5 +126,21 @@ def kept (stale : List Nat) (from? : Reading := reading) : List String :=
 -- Words that are in no unit of the proposition do not go with a unit: the form has a fault
 -- of its own, which a check of the forms finds.
 #guard kept [] { reading with units := [unit "u9" 0 9 ["P9"]] } = ["P1", "P2", "P3", "P4"]
+
+/-- The reading with two steps and a bridge premise for each of them. The second step is in
+the context of the supposition of the first paragraph. -/
+def stepped : Reading :=
+  { reading with
+    map := { steps := [{ id := "s1", prems := ["P1"], concl := "P2", mode := .deductive
+                         marker := none, ctx := .root },
+                       { id := "s2", prems := ["P2"], concl := "P3", mode := .deductive
+                         marker := none, ctx := .within "u1" }] }
+    forms := { reading.forms with bridges := [("s1", ["true"]), ("s2", ["false"])] } }
+
+-- The bridge premises of a step go with the step: the second step goes with the unit of
+-- its context.
+#guard (stepped.without []).forms.bridges = [("s1", ["true"]), ("s2", ["false"])]
+#guard (stepped.without [⟨1⟩]).forms.bridges = [("s1", ["true"])]
+#guard (stepped.without [⟨2⟩]).forms.bridges = [("s1", ["true"]), ("s2", ["false"])]
 
 end BarocoTest.Read.Forms

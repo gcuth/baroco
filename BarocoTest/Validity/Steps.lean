@@ -14,6 +14,7 @@ open Baroco.Logic (Form Runs)
 open Baroco.Validity
 open BarocoTest.Read.Wf (mapped entry sig blocks)
 open BarocoTest.Logic.Verdict (noRun proved failed)
+open BarocoTest.Logic.Search (letter)
 
 /-- The forms of the worked example of the specification, appendix C. The signature has the
 predicates `Before`, `Causes` and `Event`, with the numbers 0, 1 and 2. -/
@@ -242,6 +243,64 @@ def thirdGoal : List Form × Form :=
 -- A step that is not valid, and a step with no verdict, repeat nothing.
 #guard (resultsOf noRun worked).map (·.repeats) = [[], []]
 #guard (resultsOf (secondRun proved) worked).map (·.repeats) = [[], []]
+
+/-! ## The bridge premises of a step that is not valid -/
+
+/-- The reading of the worked example with the bridge premises `texts` for its first
+step. -/
+def bridged (texts : List String) (subject : Reading := worked) : Reading :=
+  { subject with forms := { subject.forms with bridges := [("s1", texts)] } }
+
+/-- What the tier knows of each bridge premise of the first step. -/
+def outcomes (runs : Runs) (subject : Reading) : List BridgeOutcome :=
+  ((resultsOf runs subject).take 1).flatMap fun result => result.bridges.map (·.outcome)
+
+/-- One thing causes each thing that some thing causes. -/
+def shared : String := "ex c. all e. (ex d. Causes(d, e)) -> Causes(c, e)"
+
+/-- The form of the bridge premise `shared`. -/
+def sharedForm : Form :=
+  .ex (.all (.imp (.ex (.atom 1 [.var 0, .var 1])) (.atom 1 [.var 1, .var 0])))
+
+/-- The premise of the first step, and its form. -/
+def eachHasACause : Form := .all (.imp (.atom 2 [.var 0]) (.ex (.atom 1 [.var 0, .var 1])))
+
+-- A bridge premise that is the conclusion of the step, or the conditional from the
+-- premises to the conclusion, is the step itself as a premise: the tier asks nothing more.
+#guard outcomes noRun (bridged ["ex c. all e. Event(e) -> Causes(c, e)"]) = [.trivial]
+#guard outcomes noRun (bridged ["(all e. Event(e) -> ex c. Causes(c, e)) -> " ++
+                                "ex c. all e. Event(e) -> Causes(c, e)"]) = [.trivial]
+#guard isStepItself [letter 0, .and (letter 1) (letter 2)] (letter 3)
+  (.imp (.and (.and (letter 2) (letter 0)) (letter 1)) (letter 3))
+#guard !isStepItself [letter 0, letter 1] (letter 3) (.imp (letter 0) (letter 3))
+#guard !isStepItself [letter 0] (letter 3) (.imp (.and (letter 0) (letter 1)) (letter 3))
+#guard !isStepItself [letter 0] (letter 3) (.imp (letter 0) (letter 1))
+#guard isStepItself [] (letter 3) (letter 3) && !isStepItself [] (letter 3) (letter 0)
+-- The truth table shows the step with a bridge premise that has the conclusion as a part.
+#guard outcomes noRun (bridged ["(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))"]) =
+  [.closes]
+-- A bridge premise that does not close the gap: a countermodel of the step makes it true.
+#guard outcomes noRun (bridged ["ex e. Event(e)"]) = [.stays]
+-- A bridge premise that the premises of the step deny.
+#guard outcomes noRun (bridged ["~(all e. Event(e) -> ex c. Causes(c, e))"]) = [.clashes]
+-- A bridge premise that needs a proof: the result waits for the proof file of the step with
+-- one premise more.
+#guard outcomes noRun (bridged [shared]) = [.unknown]
+#guard ((resultsOf noRun (bridged [shared])).take 1).map (·.awaited) =
+  [[([eachHasACause, sharedForm], oneCausedEach)]]
+#guard outcomes (runsOf [([eachHasACause, sharedForm], oneCausedEach)] proved) (bridged [shared]) =
+  [.closes]
+#guard outcomes (runsOf [([eachHasACause, sharedForm], oneCausedEach)] failed) (bridged [shared]) =
+  [.unknown]
+-- The bridge premises are in the order of the reading, each with its text and its form.
+#guard ((resultsOf noRun (bridged ["ex e. Event(e)", shared])).take 1).map
+    (·.bridges.map fun bridge => (bridge.text, bridge.form == sharedForm)) =
+  [[("ex e. Event(e)", false), (shared, true)]]
+-- Only a step that is not valid has bridge premises: with the other form of its premise,
+-- the first step is valid.
+#guard outcomes noRun (bridged [shared] (premise "ex c. all e. Event(e) -> Causes(c, e)")) = []
+#guard outcomes noRun (bridged [shared] (without ["P1"])) = []
+#guard (resultsOf noRun (bridged [shared])).map (·.bridges.length) = [1, 0]
 
 /-! ## The kernel evaluates the results -/
 

@@ -115,7 +115,7 @@ def whole : Json := put [("chains", chains), ("units", units), ("answers", answe
 #guard field whole "accepted" = some "true" && field whole "changed" = some "true"
 #guard field whole "reader" = some "\"b1\""
 #guard field whole "counts" =
-  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":0,\"steps\":0," ++
+  some ("{\"answers\":4,\"attacks\":0,\"bridges\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":0,\"steps\":0," ++
         "\"thesis\":false,\"units\":4}")
 #guard field whole "obligations" =
   some ("[{\"kind\":\"UNIT\",\"na\":0,\"open\":0,\"total\":4}," ++
@@ -240,7 +240,7 @@ def mapped : Json := put [("map", argMap)] (record whole)
 -- record for the workspace has the map.
 #guard field mapped "accepted" = some "true" && field mapped "changed" = some "true"
 #guard field mapped "counts" =
-  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":4,\"steps\":2," ++
+  some ("{\"answers\":4,\"attacks\":0,\"bridges\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":4,\"steps\":2," ++
         "\"thesis\":true,\"units\":4}")
 #guard (lines mapped).head? =
   some ("Accepted the reading of the reader b1: 1 chain, 4 units, 4 answers, a map with " ++
@@ -253,7 +253,7 @@ def mapped : Json := put [("map", argMap)] (record whole)
 #guard field (put [("map", argMap)] (record mapped)) "changed" = some "false"
 -- A call can remove a step by its id, and the other items stay.
 #guard field (put [("remove", json "[\"s2\"]")] (record mapped)) "counts" =
-  some ("{\"answers\":4,\"attacks\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":4,\"steps\":1," ++
+  some ("{\"answers\":4,\"attacks\":0,\"bridges\":0,\"chains\":1,\"forms\":0,\"gist\":true,\"props\":4,\"steps\":1," ++
         "\"thesis\":true,\"units\":4}")
 -- A map that names a proposition that the reading does not have rejects the call.
 #guard (items (put [("map", json ("{\"steps\": [{\"id\": \"s3\", \"prems\": [\"P9\"], " ++

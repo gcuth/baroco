@@ -88,6 +88,10 @@ class StepResult:
     needs: tuple[tuple[str, tuple[logic.Form, ...], logic.Answer], ...] = ()
     """For a valid step whose conclusion repeats no premise: each premise, with the forms
     of the other premises and with what the checks know of the need for it."""
+    bridges: tuple[tuple[str, logic.Form, logic.Result | None], ...] = ()
+    """For a step that is not valid: each bridge premise of the reading, with its text, its
+    form, and the result of the step with this premise. A bridge premise that is the step
+    itself as a premise has no result."""
 
 
 def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
@@ -125,10 +129,73 @@ def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
             for prop in [] if repeats else names:
                 rest = tuple(given[other] for other in names if other != prop)
                 needs.append((prop, rest, logic.need_of(runs, rest, conclusion)))
+        bridges: list[tuple[str, logic.Form, logic.Result | None]] = []
+        signature = reading.forms_of(source)["sig"]
+        texts: list[str] = reading.forms_of(source).get("bridges", {}).get(step["id"], [])
+        for text in texts if result.verdict[0] == "invalid" else []:
+            bridge = logic.indexed(signature, logic.parse(signature, text))
+            with_bridge = (
+                None
+                if is_step_itself(premises, conclusion, bridge)
+                else logic.result_of(runs, [*premises, bridge], conclusion)
+            )
+            bridges.append((text, bridge, with_bridge))
         found.append(
-            StepResult(step, (), premises, conclusion, result, liberties, repeats, tuple(needs))
+            StepResult(
+                step,
+                (),
+                premises,
+                conclusion,
+                result,
+                liberties,
+                repeats,
+                tuple(needs),
+                tuple(bridges),
+            )
         )
     return found
+
+
+def conjuncts(form: logic.Form) -> list[logic.Form]:
+    """Return the parts of a form that the connective `and` joins."""
+    if form[0] != "and":
+        return [form]
+    return [part for side in form[1:] for part in conjuncts(side)]
+
+
+def is_step_itself(
+    premises: Sequence[logic.Form], conclusion: logic.Form, bridge: logic.Form
+) -> bool:
+    """Say whether a bridge premise is the step itself as a premise.
+
+    Such a premise is the conclusion of the step, or the conditional from
+    each premise of the step to its conclusion, with the premises in each
+    order.
+    """
+    if bridge == conclusion:
+        return True
+    needed = {part for premise in premises for part in conjuncts(premise)}
+    return (
+        bridge[0] == "imp"
+        and bridge[2] == conclusion
+        and bool(needed)
+        and set(conjuncts(bridge[1])) == needed
+    )
+
+
+def outcome_of(bridge: tuple[str, logic.Form, logic.Result | None]) -> str:
+    """Return what a bridge premise does to the gap of its step.
+
+    `closes`: with it, the step is valid. `trivial`: it is the step itself as
+    a premise. `clashes`: it is inconsistent with the premises of the step.
+    `stays`: with it, the step is not valid. `unknown`: the checks do not
+    know.
+    """
+    with_bridge = bridge[2]
+    if with_bridge is None:
+        return "trivial"
+    names = {"valid": "closes", "trivial": "clashes", "invalid": "stays", "unknown": "unknown"}
+    return names[with_bridge.verdict[0]]
 
 
 def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
@@ -145,6 +212,10 @@ def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
         for _, rest, need in found.needs
         if need[0] == "unknown" and need[1][0] == "pending"
     ]
+    for _, bridge, with_bridge in found.bridges:
+        premises = [*found.premises, bridge]
+        goal = with_bridge and logic.awaits(premises, found.conclusion, with_bridge)
+        waiting += [goal] if goal else []
     return [*([own] if own else []), *waiting]
 
 
@@ -322,7 +393,36 @@ def gap_of(source: Json, found: StepResult) -> tuple[str, Json] | None:
         "countermodel": situation,
         "liberties": [liberty_text(item) for item in found.liberties],
     }
-    return f"{start} {situation}", evidence
+    for name, outcome in (("bridges", "closes"), ("trivial", "trivial")):
+        texts = [bridge[0] for bridge in found.bridges if outcome_of(bridge) == outcome]
+        evidence |= {name: texts} if texts else {}
+    return " ".join([start, situation, *bridge_sentences(source, found)]), evidence
+
+
+def bridge_sentences(source: Json, found: StepResult) -> list[str]:
+    """Return what the bridge premises of a reading do to the gap of a step, as sentences."""
+    if not found.bridges:
+        return []
+    signature = reading.forms_of(source)["sig"]
+    count = len(found.bridges)
+    lines = [
+        f"The reading proposes {count} bridge premise{'' if count == 1 else 's'} for the step."
+    ]
+    ends = {
+        "closes": "closes the gap: with it, the step is valid.",
+        "trivial": "is the step itself as a premise: it closes the gap for a trivial reason.",
+        "clashes": "is inconsistent with the premises of the step.",
+        "stays": "does not close the gap.",
+    }
+    for number, bridge in enumerate(found.bridges, start=1):
+        said = f'ridge premise {number} ("{logic.say(signature, bridge[1])}")'
+        outcome = outcome_of(bridge)
+        lines.append(
+            f"The checks do not know if b{said} closes the gap."
+            if outcome == "unknown"
+            else f"B{said} {ends[outcome]}"
+        )
+    return lines
 
 
 def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:

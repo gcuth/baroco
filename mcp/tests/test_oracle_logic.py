@@ -660,3 +660,58 @@ def test_model_in_words_has_its_things_and_its_facts() -> None:
     assert logic.thing_name(8) == "a9"
     assert logic.listed([]) == "nothing"
     assert logic.listed(["a", "b", "c"]) == "a, b and c"
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        (
+            "all e. Event(e) -> ex c. Causes(c, e)",
+            "for each thing x: if x is an event, then (for some thing y: y caused x)",
+        ),
+        (
+            "ex c. all e. Event(e) -> Causes(c, e)",
+            "for some thing x: for each thing y: if y is an event, then x caused y",
+        ),
+        (
+            "ex x. all y. y != x -> Before(x, y)",
+            "for some thing x: for each thing y: if y is not x, then x existed before y",
+        ),
+        ("Event(socrates)", "Socrates is an event"),
+        ("Rain", "it rains"),
+        ("Rain & Event(socrates)", "it rains and Socrates is an event"),
+        ("Rain & Rain | Rain", "(it rains and it rains) or it rains"),
+        ("Rain <-> (Rain -> Rain)", "it rains if and only if (if it rains, then it rains)"),
+        ("(ex x. Event(x)) -> Rain", "if (for some thing x: x is an event), then it rains"),
+        ("~Rain", "it is not so that it rains"),
+        ("~(Rain | Rain)", "it is not so that (it rains or it rains)"),
+        ("all x. x = socrates", "for each thing x: x is Socrates"),
+        ("ex x. x != socrates", "for some thing x: x is not Socrates"),
+        ("~~Rain", "it is not so that it is not so that it rains"),
+        ("false", "a contradiction is true"),
+        ("true", "no contradiction is true"),
+        ("box Rain", "it is necessary that it rains"),
+        ("dia (Rain & Rain)", "it is possible that (it rains and it rains)"),
+        (
+            "all a, b, c, d, e, f, g. Causes(a, g)",
+            (
+                "for each thing x: for each thing y: for each thing z: for each thing u: for "
+                "each thing v: for each thing w: for each thing x7: x caused x7"
+            ),
+        ),
+    ],
+)
+def test_form_in_words_has_the_templates_of_the_signature(text: str, said: str) -> None:
+    """The text of a form in controlled English is the text that the library gives."""
+    assert logic.say(SIGNATURE, numbered(text)) == said
+
+
+def test_form_in_words_names_a_part_that_the_signature_does_not_have() -> None:
+    """A predicate, a constant or a variable with no declaration has a text with its number."""
+    assert logic.say(SIGNATURE, ("atom", 9, (("const", 3),))) == (
+        "the predicate 9 is true of the constant 3"
+    )
+    assert logic.say(SIGNATURE, ("atom", 9, ())) == "the predicate 9 is true"
+    assert logic.say(SIGNATURE, ("atom", 0, (("var", 0),))) == "the free variable 0 is an event"
+    assert logic.variable_name(5) == "w"
+    assert logic.variable_name(6) == "x7"

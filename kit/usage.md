@@ -337,7 +337,8 @@ The argument `forms` has the forms of the propositions of the map (layer L6): wh
                            "liberties": ["tense-dropped"],
                            "lex": [{"sym": "Event", "para": "p01", "span": [1, 2]},
                                    {"sym": "Causes", "para": "p01", "span": [2, 5]}]},
-                    "P9": {"form": null, "reason": "The sentence is about what a person believes."}}}
+                    "P9": {"form": null, "reason": "The sentence is about what a person believes."}},
+          "bridges": {"s1": ["ex c. all e. (ex d. Causes(d, e)) -> Causes(c, e)"]}}
 ```
 
 - The signature declares each symbol of the forms. A predicate has the number of its arguments and a template that says it in English: `{0}` is the place of the first argument. Give the template a place for each argument, and no other place. A constant has the words that name its thing. A symbol is a letter of ASCII, and then letters of ASCII, digits and `_`. The words `all`, `ex`, `box`, `dia`, `true` and `false` are no symbols. A symbol is a predicate or a constant, and not the two.
@@ -346,7 +347,8 @@ The argument `forms` has the forms of the propositions of the map (layer L6): wh
 - A liberty is a simplification that the form makes: `tense-dropped`, `domain-restricted`, `generic-as-universal`, `conditional-as-material`, `donkey-as-universal`, `definite-as-unique-existential`, `definite-as-constant`, `plural-as-distributive`, `event-reified`, `attitude-as-atom`, `vague-as-sharp`, `or-as-inclusive`, `or-as-exclusive` or `modal-dropped`. Another liberty is `{"other": "<a note that says which>"}`.
 - The lexical map links a symbol of the form to the words that express it. A symbol with no words in the text is implicit: `{"sym": "Before", "implicit": true}`. Give an entry for each symbol of the form and of its alternatives. The words of an entry are in a unit that expresses the proposition: name the proposition in the field `props` of this unit.
 - A proposition that you cannot state in the language has `"form": null` and a reason, and no other field.
-- A symbol takes the place of the stored symbol with its name, and the form of a proposition takes the place of its stored form. The stored form of a proposition goes with the proposition: with an id of `remove`.
+- A bridge premise is a premise that the text does not state, and that a step needs: `bridges` has, for the id of a step, the forms that you propose for its gap. Give a bridge premise for a step with the finding `LOG-GAP`, if you see what the author takes as given. Do not give the conclusion of the step, or the conditional from its premises to its conclusion: such a premise closes each gap. `check` says what each bridge premise does to the gap.
+- A symbol takes the place of the stored symbol with its name, the form of a proposition takes the place of its stored form, and the bridge premises of a step take the place of the stored ones of this step: an empty list removes them. The stored form of a proposition goes with the proposition, and the stored bridge premises of a step go with the step: with an id of `remove`.
 
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads, and an inference with no step in a reading with a map (`READ-INFER-NOSTEP`). Its section "Readers" has the record of each reader.
 
@@ -615,7 +617,7 @@ A finding is at the connective that signals its step, or at the last unit that e
 
 A step can need a proof that Lean checks. The server runs Lean on the proof of such a step, with 20 seconds for each proof, and it keeps the run: a second check does not run the proof again. The argument `budget` gives another number of seconds for each proof, 600 at most. Give a larger budget if a message says that the run of a proof used its time. If a step has the stage `pending`, the server has no Lean, and it ran no proof.
 
-For `LOG-GAP`, read the situation of the message: it makes each premise of the step true and its conclusion false. See if the sentences of the text permit this situation. If they do, the text needs a premise that it does not state, or the conclusion does not follow. If they do not, a form says less than its sentence: correct the form with `reading_put`, and call `check` again.
+For `LOG-GAP`, read the situation of the message: it makes each premise of the step true and its conclusion false. The message says too what each bridge premise of the reading does to the gap: `Bridge premise 1 ("...") closes the gap: with it, the step is valid.` Such a premise is what the text needs to state. See if the sentences of the text permit this situation. If they do, the text needs a premise that it does not state, or the conclusion does not follow. If they do not, a form says less than its sentence: correct the form with `reading_put`, and call `check` again.
 
 ## Reader state
 

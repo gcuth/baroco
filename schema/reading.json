@@ -1846,7 +1846,7 @@
       "pattern": "\\S"
     },
     "forms": {
-      "description": "The forms of the propositions of a reading (layer L6). Each section can be absent.",
+      "description": "The forms of the propositions of a reading (layer L6), and the bridge premises of its steps. Each section can be absent.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1922,6 +1922,22 @@
           },
           "additionalProperties": {
             "$ref": "#/$defs/propForm"
+          }
+        },
+        "bridges": {
+          "description": "The bridge premises: for the id of a step of the map, the forms that the reader proposes for the gap of the step. A bridge premise is a premise that the text does not state, and that the step needs to be valid. A stored reading has no step with no bridge premise here.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/formText"
+            }
           }
         }
       }

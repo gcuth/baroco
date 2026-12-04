@@ -72,6 +72,7 @@
             "attacks",
             "thesis",
             "forms",
+            "bridges",
             "gist"
           ],
           "additionalProperties": false,
@@ -104,6 +105,11 @@
             "forms": {
               "$ref": "urn:baroco:schema:common#/$defs/count",
               "description": "The number of propositions with a form of layer L6, or with a reason for no form."
+            },
+            "bridges": {
+              "description": "The number of the bridge premises of the steps.",
+              "type": "integer",
+              "minimum": 0
             },
             "gist": {
               "description": "Does the reading have a gist?",
