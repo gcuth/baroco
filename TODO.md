@@ -374,7 +374,7 @@ Accept (§18): the M4 threshold; the background probe lists the technical terms 
 Accept (§18): the M5 threshold; appendix C gives the stated findings; the coverage of the tactic set is reported.
 
 - [x] **M5.1** (v0.118.1) `Logic/Form.lean`: `Term`, `Form`, signature.
-- [ ] **M5.2** `Logic/Parse.lean`: lexer and grammar of §11.3; names to de Bruijn indices; closed forms; arities; `box` and `dia` parse and the checker rejects them.
+- [x] **M5.2** (v0.118.2) `Logic/Parse.lean`: lexer and grammar of §11.3; names to de Bruijn indices; closed forms; arities; `box` and `dia` parse and the checker rejects them.
 - [ ] **M5.3** `Logic/Den.lean`: `Model`, `Form.den`, `Entails`.
 - [ ] **M5.4** `Logic/Prop.lean`: `propValid` and the proof `propValid_sound`.
 - [ ] **M5.5** `Logic/FinModel.lean`: `FinModel`, `evalFin`, the proof `evalFin_iff`.
