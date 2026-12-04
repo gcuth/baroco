@@ -381,7 +381,7 @@ Accept (§18): the M5 threshold; appendix C gives the stated findings; the cover
 - [x] **M5.5** (v0.118.5) `Logic/FinModel.lean`: `FinModel`, `evalFin`, the proof `evalFin_iff`.
 - [x] **M5.6** (v0.118.6) `countermodel_refutes` and `model_satisfies`, proved.
 - [x] **M5.7** (v0.118.7) `Logic/Search.lean`: search for finite models and countermodels, sizes 1 to `max_domain`, with a budget.
-- [ ] **M5.8** Random tests: `propValid` and the search against brute-force enumeration (§17.1).
+- [x] **M5.8** (v0.118.8) Random tests: `propValid` and the search against brute-force enumeration (§17.1).
 - [ ] **M5.9** `Logic/Tactic.lean`: the macro `baroco_fo` with its three scripts.
 - [ ] **M5.10** Proof runner: write the Lean file for a step, run `lake env lean` with a budget, read `#print axioms`, reject each axiom outside the permitted three (§11.6 step 3c).
 - [ ] **M5.11** `Logic/Say.lean`: forms and countermodels in controlled English (§11.8).
