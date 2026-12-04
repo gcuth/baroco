@@ -74,6 +74,26 @@ example : ¬ oneCausedEach.den twoEvents.toModel [] := fun holds =>
 example : (Form.ex (.atom 1 [.var 0, .const 0])).den three.toModel [] :=
   (evalFin_iff three [] _).mp (by decide +kernel)
 
+/-! ## A finite model refutes a step, and shows that premises are consistent -/
+
+-- The first step of the worked example is not valid: the model of the two events has the
+-- premise, and it does not have the conclusion.
+example : ¬ Entails [eachHasACause] oneCausedEach :=
+  countermodel_refutes twoEvents (by decide +kernel)
+-- A step with no premise that is not a law of logic.
+example : ¬ Entails [] (.atom 0 [.const 0]) := countermodel_refutes { n := 0 } (by decide +kernel)
+-- Each thing is the one thing: true in a domain of one thing, and not in a domain of two.
+example : ¬ Entails [] (.all (.all (.eq (.var 0) (.var 1)))) :=
+  countermodel_refutes { n := 1 } (by decide +kernel)
+-- The premises of the worked example are consistent: a model with one thing and no event.
+example : ¬ Entails [eachHasACause,
+    .all (.imp (.all (.imp (.atom 0 [.var 0]) (.atom 1 [.var 1, .var 0])))
+      (.all (.imp (Form.ne (.var 0) (.var 1)) (.atom 2 [.var 1, .var 0]))))] .fls :=
+  model_satisfies { n := 0 } (by decide +kernel)
+-- A form and its denial have no model: the condition of the theorem is false for each one.
+#guard !([Form.atom 0 [], .not (.atom 0 [])].all (·.evalFin { n := 0, pred := [(0, [[]])] } []))
+#guard !([Form.atom 0 [], .not (.atom 0 [])].all (·.evalFin { n := 0 } []))
+
 /-! ## The kernel evaluates the computation -/
 
 example : eachHasACause.evalFin twoEvents [] = true ∧ oneCausedEach.evalFin twoEvents [] = false := by

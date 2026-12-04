@@ -12,7 +12,9 @@ has the number of its thing.
 is the proof that this computation agrees with the meaning of the form
 (`Form.den`) in the model that the data describes (`FinModel.toModel`). So a
 finite model in which the premises of a step are true and its conclusion is
-false refutes the step, and the kernel can check this by computation.
+false refutes the step (`countermodel_refutes`), and a finite model in which
+some premises are true shows that they are consistent (`model_satisfies`).
+The kernel can check the two conditions by computation.
 
 The data can have a number that is no thing of the domain. A row of a table
 with such a number is true of no things. A constant with such a number, or
@@ -130,5 +132,21 @@ theorem evalFin_iff (M : FinModel) :
     simpa [Form.evalFin, Form.den] using evalFin_iff M env a
   | env, .dia _ a => by
     simpa [Form.evalFin, Form.den] using evalFin_iff M env a
+
+/-- A finite model in which each premise is true and the conclusion is false refutes a step:
+the premises do not entail the conclusion. -/
+theorem countermodel_refutes {Γ : List Form} {φ : Form} (M : FinModel)
+    (refutes : (Γ.all (·.evalFin M []) && !φ.evalFin M []) = true) : ¬ Entails Γ φ := by
+  intro entails
+  have ⟨premises, conclusion⟩ := (Bool.and_eq_true _ _).mp refutes
+  have holds := entails (Fin (M.n + 1)) M.toModel fun γ isPremise =>
+    (evalFin_iff M [] γ).mp (List.all_eq_true.mp premises γ isPremise)
+  simp [(evalFin_iff M [] φ).mpr holds] at conclusion
+
+/-- A finite model in which each premise is true shows that the premises are consistent:
+they do not entail the form that is never true. -/
+theorem model_satisfies {Γ : List Form} (M : FinModel)
+    (satisfies : Γ.all (·.evalFin M []) = true) : ¬ Entails Γ .fls :=
+  countermodel_refutes M (by simp [satisfies, Form.evalFin])
 
 end Baroco.Logic

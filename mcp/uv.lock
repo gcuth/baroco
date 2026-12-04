@@ -107,7 +107,7 @@ wheels = [
 
 [[package]]
 name = "baroco-mcp"
-version = "0.118.5"
+version = "0.118.6"
 source = { editable = "." }
 dependencies = [
     { name = "mcp" },

@@ -378,7 +378,7 @@ Accept (§18): the M5 threshold; appendix C gives the stated findings; the cover
 - [x] **M5.3** (v0.118.3) `Logic/Den.lean`: `Model`, `Form.den`, `Entails`.
 - [x] **M5.4** (v0.118.4) `Logic/Prop.lean`: `propValid` and the proof `propValid_sound`.
 - [x] **M5.5** (v0.118.5) `Logic/FinModel.lean`: `FinModel`, `evalFin`, the proof `evalFin_iff`.
-- [ ] **M5.6** `countermodel_refutes` and `model_satisfies`, proved.
+- [x] **M5.6** (v0.118.6) `countermodel_refutes` and `model_satisfies`, proved.
 - [ ] **M5.7** `Logic/Search.lean`: search for finite models and countermodels, sizes 1 to `max_domain`, with a budget.
 - [ ] **M5.8** Random tests: `propValid` and the search against brute-force enumeration (§17.1).
 - [ ] **M5.9** `Logic/Tactic.lean`: the macro `baroco_fo` with its three scripts.
