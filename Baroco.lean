@@ -33,6 +33,7 @@ import Baroco.Logic.Form
 import Baroco.Logic.Parse
 import Baroco.Logic.Proof
 import Baroco.Logic.Prop
+import Baroco.Logic.Say
 import Baroco.Logic.Search
 import Baroco.Oblig.Discharge
 import Baroco.Oblig.Gen

@@ -386,7 +386,7 @@ Accept (§18): the M5 threshold; appendix C gives the stated findings; the cover
 - [x] **M5.8** (v0.118.8) Random tests: `propValid` and the search against brute-force enumeration (§17.1).
 - [x] **M5.9** (v0.118.9) `Logic/Tactic.lean`: the macro `baroco_fo` with its three scripts.
 - [x] **M5.10** (v0.118.10) Proof runner: write the Lean file for a step, run `lake env lean` with a budget, read `#print axioms`, reject each axiom outside the permitted three (§11.6 step 3c).
-- [ ] **M5.11** `Logic/Say.lean`: forms and countermodels in controlled English (§11.8).
+- [x] **M5.11** (v0.118.11) `Logic/Say.lean`: forms and countermodels in controlled English (§11.8).
 - [ ] **M5.12** L6 wire format and `READ-WF-*` for forms: signature, forms, alternatives, liberties, lexical map, `"form": null` with a reason (§11.4).
 - [ ] **M5.13** `Logic/Verdict.lean`, steps 1 to 3: well-formedness, consistency (`LOG-INCONSISTENT`), validity; verdicts valid, invalid, unknown (`LOG-UNKNOWN`).
 - [ ] **M5.14** Verdict step 4: `LOG-IDLE`, `LOG-CIRCULAR`.
