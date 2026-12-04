@@ -23,10 +23,12 @@ from typing import Any, cast
 
 from tests import oracle_diff as compare
 from tests import oracle_intent as intent
+from tests import oracle_logic as logic
 from tests import oracle_oblig as oblig
 from tests import oracle_reading as reading
 from tests import oracle_state as rstate
 from tests import oracle_syntax as syntax
+from tests import oracle_valid as valid
 
 Json = dict[str, Any]
 Splits = dict[str, dict[int, tuple[str, ...]]]
@@ -6336,6 +6338,68 @@ def scope_line(scope: Sequence[str], with_words: int) -> str:
     )
 
 
+def asked_of(
+    records: Sequence[Json], texts: Sequence[str], lexicon: Json
+) -> tuple[list[Json], dict[str, str]]:
+    """Return the obligations of a version, and the readers of the obligations by syntax.
+
+    The second result has, for the id of each obligation that only a syntax
+    annotation raises, the reader of the annotation of its paragraph. A
+    finding that reads such an obligation rests on this reader too.
+    """
+    obligations, _ = obligations_of(records, texts, lexicon)
+    before = {item["id"] for item in obligations_of(without_layer(records), texts, lexicon)[0]}
+    annotators = {record["para"]: record["reader"] for record in records if "reader" in record}
+    by_syntax = {
+        item["id"]: annotators[item["para"]] for item in obligations if item["id"] not in before
+    }
+    return obligations, by_syntax
+
+
+def validity_layer(
+    records: Sequence[Json],
+    texts: Sequence[str],
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    proofs: Mapping[str, Json],
+) -> list[Json]:
+    """Return what tier T4 knows of each well-formed reading of a version.
+
+    `proofs` has the record of the run of each proof file that the server
+    has, for the id of the file. The result has an item for each reader with
+    a well-formed reading, in the order of the names: the record of the
+    reader, what the tier knows of each step that the text presents as
+    necessary, and the findings of the checks outside the paragraphs that an
+    open obligation blocks. Each finding has the flag for the independence of
+    its readers.
+    """
+    places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    obligations, by_syntax = asked_of(records, texts, lexicon)
+    found: list[Json] = []
+    for source in sound_readings(records, stored):
+        closed = {item["para"] for item in rstate.blocked(shape, obligations, source)}
+        results = valid.results_of(proofs, source)
+        faults = [
+            fault
+            for result in results
+            for fault in valid.faults_of(shape, obligations, by_syntax, source, result)
+            if fault.place is None or fault.place[0] not in closed
+        ]
+        name = source["reader"]["id"]
+        findings = fault_findings(faults, places, name)
+        found.append({"reader": source["reader"], "results": results, "findings": findings})
+    marked = flagged(found, [item for layer in found for item in layer["findings"]])
+    return [
+        layer
+        | {"findings": [item for item in marked if item["readers"][0] == layer["reader"]["id"]]}
+        for layer in found
+    ]
+
+
 def coherence_layer(
     records: Sequence[Json],
     texts: Sequence[str],
@@ -6358,12 +6422,8 @@ def coherence_layer(
         [record["para"] for record in records],
         {record["para"]: len(record["words"]) for record in records},
     )
-    obligations, _ = obligations_of(records, texts, lexicon)
-    before = {item["id"] for item in obligations_of(without_layer(records), texts, lexicon)[0]}
+    obligations, by_syntax = asked_of(records, texts, lexicon)
     annotators = {record["para"]: record["reader"] for record in records if "reader" in record}
-    by_syntax = {
-        item["id"]: annotators[item["para"]] for item in obligations if item["id"] not in before
-    }
     views = {record["para"]: view_of(record, text) for record, text in places.values()}
     technical = {
         word for word, register in registers_of(lexicon).items() if register == "technical"
@@ -6429,14 +6489,19 @@ def check(  # noqa: PLR0913 - the fields of a request
     *,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     log: Sequence[Json] = (),
+    tiers: Sequence[str] = ("T3",),
+    proofs: Mapping[str, Json] | None = None,
 ) -> Json:
-    """Return the response of `check` at tier T3 for the first version of a draft.
+    """Return the response of `check` for the first version of a draft.
 
     `stored` has the record of the reading of each reader of the version,
-    `reader` names the reader whose reading the tier reads, and `profile` is
+    `reader` names the reader whose reading the tiers read, and `profile` is
     the document of the profile. The response has the findings of the checks
-    in the order of the text, with their ids from the log, and the paragraphs
-    that an open obligation blocks.
+    of the tiers `tiers` in the order of the text, with their ids from the
+    log, and the paragraphs that an open obligation blocks. With the tier T4,
+    it has the verdict of each step that the text presents as necessary, and
+    the proof files that the verdicts wait for: `proofs` has the runs of proof
+    files that the server has.
     """
     _, bare = layers(draft.source, draft.paras, draft.splits)
     records, _ = parsed(bare, draft.paras, annotations or {})
@@ -6449,15 +6514,32 @@ def check(  # noqa: PLR0913 - the fields of a request
         for layer in coherence_layer(records, draft.paras, lexicon, stored, profile)
         if layer["reader"]["id"] == reader
     ]
-    found, new = recorded(in_text_order(own["findings"], records), list(log))
+    logic_layer: Json | None = None
+    if "T4" in tiers:
+        (logic_layer,) = [
+            layer
+            for layer in validity_layer(records, draft.paras, lexicon, stored, proofs or {})
+            if layer["reader"]["id"] == reader
+        ]
+    results: list[valid.StepResult] = logic_layer["results"] if logic_layer else []
+    verdicts = {result.step["id"]: valid.fields_of(result) for result in results}
+    checks: list[str] = [
+        *(rstate.CHECKS if "T3" in tiers else ()),
+        *(valid.CHECKS if logic_layer else ()),
+    ]
+    coherent: list[Json] = own["findings"] if "T3" in tiers else []
+    logical: list[Json] = logic_layer["findings"] if logic_layer else []
+    everything = [*coherent, *logical]
+    found, new = recorded(in_text_order(everything, records), list(log))
     current, _ = reading.current(stored[reader], stamps.get)
     scope = [record["para"] for record in records if record["para"] in reading.scope_of(current)]
     undecided = sum(1 for item in found if item["status"] == "open")
     closed = ", ".join(
         f"{item['para']} ({plural(item['open'], 'open obligation')})" for item in own["blocked"]
     )
+    named = f"tier {tiers[0]}" if len(tiers) == 1 else f"the tiers {' and '.join(tiers)}"
     lines = [
-        f"Checks of tier T3 on the reading of {reader}, for the profile {profile['name']}.",
+        f"Checks of {named} on the reading of {reader}, for the profile {profile['name']}.",
         scope_line(scope, sum(1 for record in records if record["words"])),
         *(
             [f"Not checked: {closed}. Give each answer with reading_put, and call check again."]
@@ -6465,19 +6547,31 @@ def check(  # noqa: PLR0913 - the fields of a request
             else []
         ),
         *steps_line(own["steps"]),
-        f"Checks: {', '.join(rstate.CHECKS)}.",
+        *(valid.verdict_lines(results) if logic_layer else []),
+        f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
     ]
+    prove: Json = (
+        {
+            "prove": [
+                {"id": logic.proof_id(source), "source": source}
+                for source in valid.proof_files(results)
+            ]
+        }
+        if logic_layer
+        else {}
+    )
     return {
         "schema": SCHEMA,
         "reader": reader,
         "profile": profile["name"],
-        "tiers": ["T3"],
-        "checks": list(rstate.CHECKS),
+        "tiers": list(tiers),
+        "checks": checks,
         "scope": scope,
         "blocked": own["blocked"],
-        "steps": own["steps"],
+        "steps": [step | verdicts.get(step["id"], {}) for step in own["steps"]],
+        **prove,
         "findings": found[:FINDING_LIMIT],
         "findings_total": len(found),
         "append": new,
@@ -6518,9 +6612,8 @@ def repair_lines(found: Sequence[Json]) -> list[str]:
     its table.
     """
     listed = {item["check"] for item in found[:FINDING_LIMIT]}
-    lines = [
-        f"- {name}: {' '.join(rstate.REPAIRS[name])}" for name in rstate.CHECKS if name in listed
-    ]
+    repairs = rstate.REPAIRS | valid.REPAIRS
+    lines = [f"- {name}: {' '.join(repairs[name])}" for name in repairs if name in listed]
     return ["Repairs:", *lines] if lines else []
 
 
@@ -9914,6 +10007,209 @@ ASKED: Json = {"reader": "b1", "tiers": ["T3"], "profile": SCEPTIC}
 sceptic."""
 
 
+PROVED: Json = {
+    "elaborated": True,
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "stopped": False,
+}
+"""The record of a run of a proof file that Lean accepted, with the permitted axioms."""
+
+FAILED: Json = {"elaborated": False, "axioms": ["sorryAx"], "stopped": False}
+"""The record of a run of a proof file that Lean did not accept."""
+
+TIMED_OUT: Json = {"elaborated": False, "axioms": [], "stopped": True}
+"""The record of a run of a proof file that used its time."""
+
+
+def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of tier T4 in `check`: the verdicts of the steps of a reading.
+
+    The reading is that of the worked example of the specification, appendix
+    C, with its map and its forms. Its first step is not valid, and its second
+    step needs a proof that Lean checks.
+    """
+    mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    with_map: Json = reading_put(WORKED_DRAFT, STARTING, mapped)["reading"]
+    stored: Json = reading_put(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS})["reading"]
+
+    def asked(
+        readings: Json, tiers: Sequence[str] = ("T4",), proofs: Json | None = None
+    ) -> tuple[Json, Json]:
+        fields: Json = {"reader": "b1", "tiers": list(tiers), "profile": SCEPTIC}
+        fields |= {} if proofs is None else {"proofs": proofs}
+        return (
+            readers_request(WORKED_DRAFT, STARTING, readings, **fields),
+            check(WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=tiers, proofs=proofs),
+        )
+
+    def refused(message: str, proofs: object) -> tuple[Json, Json]:
+        fields: Json = {"reader": "b1", "tiers": ["T4"], "profile": SCEPTIC, "proofs": proofs}
+        request = readers_request(WORKED_DRAFT, STARTING, {"b1": stored}, **fields)
+        return request, rejected("bad-request", message)
+
+    def with_forms(change: Json, record: Json = stored) -> Json:
+        """Return the stored reading with other forms of some propositions."""
+        sent: Json = {"reader": B1, "forms": {"props": change}}
+        changed: Json = reading_put(WORKED_DRAFT, STARTING, sent, stored=record)["reading"]
+        return changed
+
+    def awaited(readings: Json, proofs: Json | None = None) -> list[str]:
+        """Return the ids of the proof files that a response of the tier asks for."""
+        response = check(
+            WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=["T4"], proofs=proofs
+        )
+        return [item["id"] for item in response["prove"]]
+
+    (second,) = awaited({"b1": stored})
+    words: list[Json] = WORKED_FORMS["props"]["P2"]["lex"]
+    # The second premise of the second step denies the first one: with the same text, and
+    # in other words.
+    denial = with_forms(
+        {"P2": {"form": "~(ex c. all e. Event(e) -> Causes(c, e))", "lex": words[:2]}}
+    )
+    reworded = with_forms(
+        {"P2": {"form": "all c. ex e. Event(e) & ~Causes(c, e)", "lex": words[:2]}}
+    )
+    (inconsistent,) = awaited({"b1": reworded})
+    modal = with_forms(
+        {
+            "P1": {
+                "form": "box (all e. Event(e) -> ex c. Causes(c, e))",
+                "lex": WORKED_FORMS["props"]["P1"]["lex"],
+            }
+        }
+    )
+    other_form = with_forms(
+        {
+            "P1": {
+                "form": WORKED_FORMS["props"]["P1"]["alts"][0]["form"],
+                "lex": WORKED_FORMS["props"]["P1"]["lex"],
+            }
+        }
+    )
+    no_form = with_forms(
+        {"C2": {"form": None, "reason": "The sentence is about what was first."}},
+        reading_put(
+            WORKED_DRAFT,
+            STARTING,
+            mapped
+            | {
+                "forms": WORKED_FORMS
+                | {
+                    "props": {
+                        name: form for name, form in WORKED_FORMS["props"].items() if name != "P2"
+                    }
+                }
+            },
+        )["reading"],
+    )
+    probable = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        {
+            "reader": B1,
+            "map": {"steps": [step | {"mode": "defeasible"} for step in WORKED_MAP["steps"]]},
+        },
+        stored=stored,
+    )["reading"]
+    # A step with no marker, from a proposition with no form: its finding is at the last
+    # unit that expresses its conclusion.
+    unmarked = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        {
+            "reader": B1,
+            "map": {
+                "props": {"D1": {"gloss": "An event is a change.", "kind": "definition"}},
+                "steps": [
+                    {
+                        "id": "s3",
+                        "prems": ["D1"],
+                        "concl": "P1",
+                        "mode": "deductive",
+                        "marker": None,
+                        "ctx": "root",
+                    }
+                ],
+            },
+        },
+        stored=stored,
+    )["reading"]
+    # The reading with no answer to the reference of the word `it`: its paragraph is blocked.
+    open_reading = reading_put(
+        WORKED_DRAFT, STARTING, {"reader": B1, "remove": ["O:p01:REF:21"]}, stored=stored
+    )["reading"]
+    another = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        mapped | {"reader": B1 | {"id": "b2"}, "forms": WORKED_FORMS},
+    )["reading"]
+    return {
+        ("check", "verdicts-of-the-worked-example"): asked({"b1": stored}),
+        ("check", "verdicts-with-a-proof"): asked({"b1": stored}, proofs={second: PROVED}),
+        ("check", "verdicts-with-a-proof-that-lean-did-not-accept"): asked(
+            {"b1": stored}, proofs={second: FAILED}
+        ),
+        ("check", "verdicts-with-a-proof-that-used-its-time"): asked(
+            {"b1": stored}, proofs={second: TIMED_OUT}
+        ),
+        ("check", "verdicts-with-a-proof-with-another-axiom"): asked(
+            {"b1": stored}, proofs={second: PROVED | {"axioms": ["propext", "Lean.ofReduceBool"]}}
+        ),
+        ("check", "verdicts-with-the-run-of-another-file"): asked(
+            {"b1": stored}, proofs={inconsistent: PROVED}
+        ),
+        ("check", "verdicts-and-coherence"): asked(
+            {"b1": stored}, tiers=["T3", "T4"], proofs={second: PROVED}
+        ),
+        ("check", "verdicts-of-a-reading-with-no-forms"): asked({"b1": with_map}),
+        ("check", "verdicts-with-propositions-that-have-no-form"): asked({"b1": no_form}),
+        ("check", "verdicts-with-premises-that-the-truth-table-shows-inconsistent"): asked(
+            {"b1": denial}
+        ),
+        ("check", "verdicts-with-premises-that-need-a-proof-of-their-inconsistency"): asked(
+            {"b1": reworded}
+        ),
+        ("check", "verdicts-with-premises-that-a-proof-shows-inconsistent"): asked(
+            {"b1": reworded}, proofs={inconsistent: PROVED}
+        ),
+        ("check", "verdicts-with-no-proof-that-the-premises-are-inconsistent"): asked(
+            {"b1": reworded}, proofs={inconsistent: FAILED}
+        ),
+        ("check", "verdicts-with-a-modal-form"): asked({"b1": modal}),
+        ("check", "verdicts-with-the-other-form-of-a-premise"): asked(
+            {"b1": other_form}, proofs={second: PROVED}
+        ),
+        ("check", "verdicts-of-a-map-with-no-necessary-step"): asked({"b1": probable}),
+        ("check", "verdicts-of-a-step-with-no-marker"): asked(
+            {"b1": unmarked}, proofs={second: PROVED}
+        ),
+        ("check", "verdicts-in-a-blocked-paragraph"): asked({"b1": open_reading}),
+        ("check", "verdicts-of-two-fresh-readers"): asked({"b1": stored, "b2": another}),
+        ("check", "proofs-with-a-name-that-is-no-id"): refused(
+            'The field "proofs" has the name "s2", which is not the id of a proof file: a '
+            "SHA-256 of 64 hexadecimal digits in lower case.",
+            {"s2": PROVED},
+        ),
+        ("check", "proof-with-no-field"): refused(
+            f'The value at "proofs.{second}" has no field "stopped".',
+            {second: {"elaborated": True, "axioms": []}},
+        ),
+        ("check", "proof-with-axioms-that-are-no-list"): refused(
+            f'The field "proofs.{second}.axioms" must be a list.',
+            {second: PROVED | {"axioms": "propext"}},
+        ),
+        ("check", "proof-with-an-unknown-field"): refused(
+            f'The value at "proofs.{second}" has the unknown field "seconds". Its fields are: '
+            '"elaborated", "axioms", "stopped".',
+            {second: PROVED | {"seconds": 2.5}},
+        ),
+        ("check", "proofs-that-are-no-object"): refused(
+            'The field "proofs" must be an object.', [PROVED]
+        ),
+    }
+
+
 def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of `check`, and those of tier T3 in `report` and `doc_status`."""
     stored: Json = reading_put(CIRCLE_DRAFT, CIRCLE_LEXICON, CIRCLE_READING)["reading"]
@@ -10177,7 +10473,7 @@ def check_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             "bad-request", 'The field "tiers" must name one tier at least.', tiers=[]
         ),
         ("check", "tier-of-another-build"): refused(
-            "bad-request", 'The field "tiers[0]" must be "T3".', tiers=["T4"]
+            "bad-request", 'The field "tiers[0]" must be "T3" or "T4".', tiers=["T5"]
         ),
         ("check", "tier-two-times"): refused(
             "bad-request", 'The field "tiers[1]" repeats the tier "T3".', tiers=["T3", "T3"]
@@ -14598,6 +14894,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **state_cases(),
         **check_cases(),
+        **validity_cases(),
         **pointer_cases(),
         **claim_cases(),
         **inference_cases(),

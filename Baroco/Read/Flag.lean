@@ -57,4 +57,12 @@ def flagged (readings : List Reading) (findings : List Finding) : List Finding :
         (if restsOnly .shared readings finding then [notIndependent] else []) ++
         (if isBacked then [corroborated] else []) }
 
+/-- The findings of each reading of a version, each with the flag for the independence of
+its readers: `each` has the findings of one reading in each list, and the result has the
+same lists. The findings of each list are read together, so two fresh readers whose readings
+give one finding at the same words corroborate each other. -/
+def flaggedEach (readings : List Reading) (each : List (List Finding)) : List (List Finding) :=
+  (each.foldl (init := (([] : List (List Finding)), flagged readings each.flatten))
+    fun (done, rest) own => (done ++ [rest.take own.length], rest.drop own.length)).1
+
 end Baroco.Read

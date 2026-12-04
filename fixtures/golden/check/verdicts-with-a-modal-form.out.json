@@ -1,0 +1,172 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "unknown",
+      "stage": "unsupported",
+      "consistency": "unknown",
+      "liberties": [
+        "tense-dropped"
+      ]
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "unknown",
+      "stage": "pending",
+      "consistency": "consistent",
+      "liberties": [
+        "tense-dropped",
+        "donkey-as-universal",
+        "conditional-as-material"
+      ]
+    }
+  ],
+  "prove": [
+    {
+      "id": "9c10c1738bb8f246948fa0330f0be0da7f2bc19638b54189a1d56ad1599204e6",
+      "source": "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    [(Form.ex (Form.all (Form.imp (Form.atom 2 [Term.var 0]) (Form.atom 1 [Term.var 1, Term.var 0])))),\n     (Form.all (Form.imp (Form.all (Form.imp (Form.atom 2 [Term.var 0]) (Form.atom 1 [Term.var 1, Term.var 0]))) (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) (Form.atom 0 [Term.var 1, Term.var 0])))))]\n    (Form.ex (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) (Form.atom 0 [Term.var 1, Term.var 0])))) := by\n  baroco_fo\n\n#print axioms step\n"
+    }
+  ],
+  "findings": [
+    {
+      "key": "62da9de1605fb4eb",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "unsupported",
+        "props": [
+          "P1"
+        ]
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "22b22d1b85779a23",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s2",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "62da9de1605fb4eb",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step.",
+      "evidence": {
+        "step": "s1",
+        "stage": "unsupported",
+        "props": [
+          "P1"
+        ]
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "22b22d1b85779a23",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s2",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 unknown (modal operator), s2 unknown (proof not run).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-UNKNOWN note p01 [6, 7) \"So\": The step s1 has no verdict: the form of the proposition P1 has a modal operator, and this build has no check for a modal step. Readers: b1.\nF-0002 LOG-UNKNOWN note p01 [27, 28) \"Therefore\": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.\nRepairs:\n- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible."
+}

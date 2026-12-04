@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:check.request",
   "title": "Request of check",
-  "description": "Run the checks of some tiers on the reading of one reader. This build has tier T3: the coherence of the text for a reader with a profile.",
+  "description": "Run the checks of some tiers on the reading of one reader. Tier T3 is the coherence of the text for a reader with a profile. Tier T4 is the validity of the steps that the text presents as necessary.",
   "type": "object",
   "required": [
     "schema",
@@ -66,19 +66,33 @@
       "description": "The name of the reader whose reading the checks read."
     },
     "tiers": {
-      "description": "The tiers of the checks: one tier or more, each named once. This build has the tier `T3`.",
+      "description": "The tiers of the checks: one tier or more, each named once. This build has the tiers `T3` and `T4`.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
       "items": {
         "enum": [
-          "T3"
+          "T3",
+          "T4"
         ]
       }
     },
     "profile": {
       "$ref": "urn:baroco:schema:profile",
-      "description": "The profile of the reader that tier T3 assumes. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`."
+      "description": "The profile of the reader that the checks assume. The MCP server reads the file `<name>.json` of the directory `profiles/`; without a name, it reads the profile `specialist`."
+    },
+    "proofs": {
+      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The id of a proof file is the SHA-256 of its text. Tier T4 reads the run of the proof file of a step that the truth table and the search for a countermodel do not decide. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:common#/$defs/proofRun"
+      }
     }
   }
 }

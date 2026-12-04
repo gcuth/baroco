@@ -1,5 +1,6 @@
 import Baroco.Arg.Label
 import Baroco.Doc
+import Baroco.Oblig.Gen
 import Baroco.Report.Finding
 import Baroco.State.Repairs
 import Baroco.State.Step
@@ -56,8 +57,7 @@ def of (doc : Doc) (frame : Frame) (bySyntax : List String := []) : Walk :=
 that only a syntax annotation raises, the reader of the annotation in force for its
 paragraph. -/
 def annotators (walk : Walk) (obligations : List Obligation) : List String :=
-  ((obligations.filter fun obligation => walk.bySyntax.contains obligation.id).filterMap
-    fun obligation => walk.doc.readerOf obligation.para).eraseDups
+  Oblig.annotators walk.doc walk.bySyntax obligations
 
 /-- The state of the reader at the end of the reading. -/
 def last (walk : Walk) : RState := (walk.steps.getLast?.map (·.2)).getD {}
@@ -83,19 +83,5 @@ def fault (walk : Walk) (check : String) (severity : Severity) (place : Option P
     readers := reader :: sortBy (· < ·) (annotators.eraseDups.filter (· != reader)) }
 
 end Walk
-
-/-- Some terms in a message: `"a" and "b"`, or `"a", "b" and "c"`. -/
-def quoted (terms : List String) : String :=
-  match (terms.map fun term => s!"\"{term}\"").reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
-
-/-- Some names in a message: `a and b`, or `a, b and c`. -/
-def joined (names : List String) : String :=
-  match names.reverse with
-  | [] => ""
-  | [only] => only
-  | last :: before => s!"{", ".intercalate before.reverse} and {last}"
 
 end Baroco.State

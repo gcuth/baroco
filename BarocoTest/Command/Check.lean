@@ -155,9 +155,114 @@ def position : Arg.Step :=
 #guard (lines (ask false)).contains
   "Not checked: p02 (1 open obligation). Give each answer with reading_put, and call check again."
 
+/-! ## The verdicts of the steps: tier T4 -/
+
+/-- The reading with a step that the text presents as necessary, from the first sentence to
+the second one, and with the forms `premise` and `conclusion` of its two propositions. -/
+def formal (premise conclusion : String) : Read.Reading :=
+  let implicit : List Read.LexEntry := [⟨"Device", none⟩, ⟨"Works", none⟩]
+  { reading true with
+    units := [{ unit "u1" 1 0 3 with props := ["P"] }, { unit "u2" 2 0 4 with props := ["C"] }]
+    map := { props := ["P", "C"].map fun id => { id, gloss := id }
+             steps := [{ id := "s1", prems := ["P"], concl := "C", mode := .deductive
+                         marker := none, ctx := .root }] }
+    forms := { sig := { preds := [⟨"Device", 1, "{0} is a device"⟩, ⟨"Works", 1, "{0} works"⟩] }
+               props := [{ prop := "C", text := some conclusion, lex := implicit
+                           liberties := [.tenseDropped, .other "the machine is each thing"] },
+                         { prop := "P", text := some premise, lex := implicit }] } }
+
+/-- The response to a request for the checks of the tiers `tiers` on the reading with the
+forms `premise` and `conclusion`, with the runs of proof files `proofs`. -/
+def judge (premise conclusion : String) (tiers : List String := ["T4"])
+    (proofs : List (String × Json) := []) : Json :=
+  ask true [("readings", readings (formal premise conclusion)),
+            ("tiers", Json.arr (tiers.map fun (tier : String) => (tier : Json)).toArray),
+            ("proofs", Json.mkObj proofs)]
+
+/-- The ids of the proof files that a response asks for. -/
+def awaited (response : Json) : List String :=
+  ((response.getObjVal? "prove" >>= (·.getArr?)).toOption.getD #[]).toList.filterMap fun item =>
+    (item.getObjValAs? String "id").toOption
+
+/-- The record of a run that Lean accepted. -/
+def accepted : Json :=
+  Json.mkObj [("elaborated", true), ("stopped", false),
+              ("axioms", Json.arr #["propext", "Classical.choice", "Quot.sound"])]
+
+/-- A step that needs a proof: each thing works, so one thing works. -/
+def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
+
+-- A step that is not valid has a countermodel. The record of the step has its verdict, the
+-- certificate, the consistency of its premises and the liberties of its forms.
+#guard field (judge "all x. Works(x)" "all x. Device(x)") "steps" =
+  some ("[{\"certificate\":\"model\",\"consistency\":\"consistent\",\"id\":\"s1\"," ++
+        "\"label\":\"in\",\"liberties\":[\"tense-dropped\",{\"other\":\"the machine is " ++
+        "each thing\"}],\"verdict\":\"invalid\",\"with_questions\":\"in\"}]")
+#guard (field (judge "all x. Works(x)" "all x. Device(x)") "tiers",
+        field (judge "all x. Works(x)" "all x. Device(x)") "prove") =
+  (some "[\"T4\"]", some "[]")
+#guard field (judge "all x. Works(x)" "all x. Device(x)") "checks" =
+  some (Json.arr (Validity.checks.map fun (name : String) => (name : Json)).toArray).compress
+#guard (lines (judge "all x. Works(x)" "all x. Device(x)")).take 5 =
+  ["Checks of tier T4 on the reading of b1, for the profile sceptic.",
+   "The reading has units or answers for each paragraph.",
+   "Steps: 1. Under the attacks of the map: each step is in. With the critical questions " ++
+     "that the reader raises: the same labels.",
+   "Verdicts: s1 invalid (countermodel with 1 thing).",
+   s!"Checks: {", ".intercalate Validity.checks}."]
+-- A step that the truth table shows.
+#guard (lines (judge "all x. Works(x)" "all x. Works(x)")).contains
+  "Verdicts: s1 valid (truth table)."
+-- Only the tiers of the request give findings: tier T3 has findings for this reading, and
+-- tier T4 has none for a step with a verdict.
+#guard field (judge "all x. Works(x)" "all x. Works(x)") "findings_total" = some "0"
+#guard (field (judge "all x. Works(x)" "all x. Works(x)" ["T4", "T3"]) "tiers",
+        field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "findings_total" ==
+          field (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"]) "findings_total") =
+  (some "[\"T3\",\"T4\"]", true)
+#guard (lines (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"])).take 1 =
+  ["Checks of the tiers T3 and T4 on the reading of b1, for the profile sceptic."]
+#guard field (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"]) "checks" =
+  some (Json.arr ((State.checks ++ Validity.checks).map fun (name : String) =>
+    (name : Json)).toArray).compress
+-- A response of tier T3 only has no verdict and no proof file.
+#guard (field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "prove").isNone
+#guard field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "steps" =
+  some "[{\"id\":\"s1\",\"label\":\"in\",\"with_questions\":\"in\"}]"
+-- A step that needs a proof has no verdict without a run of its proof file: the response
+-- has the file, and a finding.
+#guard (awaited needsProof).length = 1 && (awaited needsProof).all Wire.isSha256
+#guard (((needsProof.getObjVal? "prove" >>= (·.getArr?)).toOption.getD #[]).toList.filterMap
+    fun item => (item.getObjValAs? String "source").toOption).map
+      (fun source => (Wire.proofId source, (source.splitOn "theorem step : Entails").length)) =
+  (awaited needsProof).map (·, 2)
+#guard ((lines needsProof).drop 3).take 2 =
+  ["Verdicts: s1 unknown (proof not run).", "Proof files with no run: 1."]
+#guard found needsProof = [("LOG-UNKNOWN", "p02")]
+-- With the run of the file, the step is valid, and the response asks for no file.
+#guard (lines (judge "all x. Works(x)" "ex x. Works(x)" ["T4"]
+    ((awaited needsProof).map (·, accepted)))).contains
+  "Verdicts: s1 valid (proof that Lean checked)."
+#guard field (judge "all x. Works(x)" "ex x. Works(x)" ["T4"]
+    ((awaited needsProof).map (·, accepted))) "prove" = some "[]"
+-- The run of another file changes nothing.
+#guard awaited (judge "all x. Works(x)" "ex x. Works(x)" ["T4"]
+    [(Wire.proofId "another file", accepted)]) = awaited needsProof
+-- A reading with no form has no verdict for its step.
+#guard (lines (ask true [("readings", readings { formal "true" "true" with forms := {} }),
+                         ("tiers", Json.arr #["T4"])])).contains
+  "Verdicts: s1 unknown (no form)."
+-- A reading with no step that the text presents as necessary.
+#guard (lines (ask true [("readings", readings (argued false)), ("tiers", Json.arr #["T4"])])).contains
+  "Verdicts: no step of the map has the mode deductive."
+
 /-! ## Rejections -/
 
-#guard code (ask true [("tiers", Json.arr #["T4"])]) = some "bad-request"
+#guard code (ask true [("tiers", Json.arr #["T5"])]) = some "bad-request"
+#guard code (judge "true" "true" ["T4"] [("abc", accepted)]) = some "bad-request"
+#guard code (judge "true" "true" ["T4"] [(Wire.proofId "a", Json.mkObj [("elaborated", true)])]) =
+  some "bad-request"
+#guard code (judge "true" "true" ["T4"] [(Wire.proofId "a", accepted)]) = none
 #guard code (ask true [("tiers", Json.arr #[])]) = some "bad-request"
 #guard code (ask true [("tiers", Json.arr #["T3", "T3"])]) = some "bad-request"
 #guard code (ask true [("reader", "b2")]) = some "unknown-reader"

@@ -1,0 +1,207 @@
+import Baroco.Validity.Check
+import BarocoTest.State.Step
+import BarocoTest.Validity.Steps
+
+/-!
+# Tests for `Baroco.Validity.Check`
+-/
+
+namespace BarocoTest.Validity.Check
+
+open Baroco
+open Baroco.Source
+open Baroco.Oblig
+open Baroco.Read
+open Baroco.Report
+open Baroco.Validity
+open BarocoTest.Read.Wf (blocks)
+open BarocoTest.State.Step (obligation)
+open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
+open BarocoTest.Validity.Steps (worked withForms without premise secondRun)
+
+/-- The document of the worked example, and a paragraph of three words. -/
+def doc : Doc := Doc.of blocks { classes := [] }
+
+/-- The obligations of the two connectives that signal the steps of the worked example. -/
+def found : Asked :=
+  { raised := { obligations := [obligation .conn 6 7 (.trigger "so"),
+                                obligation .conn 27 28 (.trigger "therefore")] }
+    bySyntax := [] }
+
+/-- The words of a finding as text, such as `p01 [6, 7)`, or `-` for a finding about the
+document as a whole. -/
+def wordsOf (finding : Finding) : String :=
+  match finding.place with
+  | some found => s!"{found.para} [{found.span.start}, {found.span.stop})"
+  | none => "-"
+
+/-- The check, the severity, the words and the message of each finding of a reading. -/
+def shown (subject : Reading) (runs : Logic.Runs := noRun) (asked : Asked := found) :
+    List (String × String × String × String) :=
+  (validityOf doc asked runs subject).findings.map fun finding =>
+    (finding.check, finding.severity.toString, wordsOf finding, finding.message)
+
+/-- The evidence and the readers of each finding of a reading. -/
+def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
+    List (List (String × Datum) × List String) :=
+  (validityOf doc found runs subject).findings.map fun finding =>
+    (finding.evidence, finding.readers)
+
+-- The checks of the tier are those of the table of repairs.
+#guard checks = ["LOG-INCONSISTENT", "LOG-UNKNOWN"]
+#guard checks.all fun check => !(repairsOf check).isEmpty
+#guard (repairsOf "LOG-GAP").isEmpty
+
+/-! ## A step with no verdict -/
+
+-- The second step of the worked example waits for its proof: the finding is at the
+-- connective that signals the step.
+#guard shown worked =
+  [("LOG-UNKNOWN", "note", "p01 [27, 28)",
+    "The step s2 has no verdict: the truth table does not show that the step is valid, no " ++
+    "model with 4 things or less is a countermodel, and Lean did not run the proof of the " ++
+    "step.")]
+#guard evidence worked = [([("step", .text "s2"), ("stage", .text "pending")], ["b1"])]
+#guard (validityOf doc found noRun worked).findings.map (·.repairs) = [repairsOf "LOG-UNKNOWN"]
+-- With a proof, the step has a verdict and no finding. The first step is not valid: its
+-- finding comes with the check `LOG-GAP`.
+#guard shown worked (secondRun proved) = []
+#guard (validityOf doc found (secondRun proved) worked).steps.map (·.verdictName) =
+  ["invalid", "valid"]
+#guard (validityOf doc found noRun worked).reader = "b1"
+-- A run that gave no proof.
+#guard (shown worked (secondRun failed)).map (·.2.2.2) =
+  ["The step s2 has no verdict: the truth table does not show that the step is valid, no " ++
+   "model with 4 things or less is a countermodel, and the tactic set found no proof of the " ++
+   "step."]
+#guard (shown worked (secondRun timedOut)).map (·.2.2.2) =
+  ["The step s2 has no verdict: the truth table does not show that the step is valid, no " ++
+   "model with 4 things or less is a countermodel, and the run of the proof used its time."]
+#guard (evidence worked (secondRun failed)).map (·.1) =
+  [[("step", .text "s2"), ("stage", .text "budget")]]
+-- A search that used its budget.
+#guard ((validityOf doc found noRun worked { budget := 3 }).findings.map (·.message)).take 1 =
+  ["The step s1 has no verdict: the truth table does not show that the step is valid, the " ++
+   "search for a countermodel used its budget, and Lean did not run the proof of the step."]
+#guard ((validityOf doc found noRun worked { maxDomain := 1 }).findings.map (·.message)).take 1 =
+  ["The step s1 has no verdict: the truth table does not show that the step is valid, no " ++
+   "model with 1 thing or less is a countermodel, and Lean did not run the proof of the step."]
+
+/-! ## Propositions with no form -/
+
+#guard shown (without ["C1"]) =
+  [("LOG-UNKNOWN", "note", "p01 [6, 7)",
+    "The step s1 has no verdict: the reading has no form of the proposition C1."),
+   ("LOG-UNKNOWN", "note", "p01 [27, 28)",
+    "The step s2 has no verdict: the reading has no form of the proposition C1.")]
+#guard (evidence (without ["C1"])).map (·.1) =
+  [[("step", .text "s1"), ("stage", .text "unformalised"), ("props", .texts ["C1"])],
+   [("step", .text "s2"), ("stage", .text "unformalised"), ("props", .texts ["C1"])]]
+#guard ((shown { worked with forms := {} }).map (·.2.2.2)).drop 1 =
+  ["The step s2 has no verdict: the reading has no form of the propositions C1, P2 and C2."]
+-- A proposition that the reader cannot state in the language.
+#guard ((shown (withForms fun form => some
+    (if form.prop == "P2" then { prop := "P2", text := none, reason := "an attitude" } else form))).map
+    (·.2.2.2)) =
+  ["The step s2 has no verdict: the reader cannot state the proposition P2 in the language " ++
+   "of the forms."]
+#guard ((shown (withForms fun form =>
+    if form.prop == "C1" then none
+    else some (if form.prop == "P2" then { prop := "P2", text := none, reason := "an attitude" }
+               else form))).map (·.2.2.2)).drop 1 =
+  ["The step s2 has no verdict: the reading has no form of the proposition C1 and the reader " ++
+   "cannot state the proposition P2 in the language of the forms."]
+
+/-! ## Modal operators -/
+
+#guard (shown (premise "box (all e. Event(e))")).take 1 =
+  [("LOG-UNKNOWN", "note", "p01 [6, 7)",
+    "The step s1 has no verdict: the form of the proposition P1 has a modal operator, and " ++
+    "this build has no check for a modal step.")]
+#guard ((evidence (premise "box (all e. Event(e))")).map (·.1)).take 1 =
+  [[("step", .text "s1"), ("stage", .text "unsupported"), ("props", .texts ["P1"])]]
+
+/-! ## Premises that are not consistent -/
+
+-- A premise with no model. The step is valid for a trivial reason: it has a verdict, so it
+-- has no finding of `LOG-UNKNOWN`.
+#guard (shown (premise "false")).take 1 =
+  [("LOG-INCONSISTENT", "error", "p01 [6, 7)",
+    "The premise P1 of the step s1 is inconsistent: no situation makes it true. So the step " ++
+    "is valid for a trivial reason, and it gives no support to its conclusion.")]
+#guard ((evidence (premise "false")).map (·.1)).take 1 =
+  [[("step", .text "s1"), ("props", .texts ["P1"]), ("by", .text "table")]]
+#guard ((validityOf doc found noRun (premise "false")).findings.map (·.repairs)).take 1 =
+  [repairsOf "LOG-INCONSISTENT"]
+
+/-- The reading with a first conclusion that is never true: the premises of the second step
+are inconsistent. -/
+def absurd : Reading :=
+  withForms fun form => some (if form.prop == "C1" then { form with text := some "false" } else form)
+
+#guard (shown absurd).map (·.2.2.2) =
+  ["The premises C1 and P2 of the step s2 are inconsistent: no situation makes each of them " ++
+   "true. So the step is valid for a trivial reason, and it gives no support to its " ++
+   "conclusion."]
+
+/-! ## The words of a finding -/
+
+/-- The reading with steps that the text does not signal. -/
+def unmarked : Reading :=
+  { without ["C1"] with map := { worked.map with
+      steps := worked.map.steps.map fun step => { step with marker := none } } }
+
+-- A step with no marker has its finding at the last unit that expresses its conclusion.
+#guard (shown unmarked).map (·.2.2.1) = ["p01 [7, 14)", "p01 [28, 33)"]
+#guard (shown { unmarked with
+    units := unmarked.units ++
+      [{ id := "u9", place := ⟨⟨2⟩, ⟨0, 2⟩⟩, force := .assert, holder := .author, ctx := .root
+         props := ["C1"] }] }).map
+    (·.2.2.1) = ["p02 [0, 2)", "p01 [28, 33)"]
+-- A step whose conclusion no unit expresses has a finding about the document as a whole.
+#guard (shown { unmarked with units := unmarked.units.map fun unit => { unit with props := [] } }).map
+    (·.2.2.1) = ["-", "-"]
+-- The marker of a step that is no obligation of the document gives no words.
+#guard (shown (without ["C1"]) noRun { found with raised := {} }).map (·.2.2.1) =
+  ["p01 [7, 14)", "p01 [28, 33)"]
+
+/-! ## A paragraph with an open obligation -/
+
+/-- The obligations of the document with a reference that the reading does not answer. -/
+def more : Asked :=
+  { found with raised := { obligations := found.obligations ++ [obligation .ref 30 31] } }
+
+-- An obligation with no answer blocks its paragraph: the tier gives no finding at its
+-- words, and the result has the verdict of each step.
+#guard shown worked noRun more = []
+#guard (validityOf doc more noRun worked).steps.map (·.verdictName) = ["invalid", "unknown"]
+-- A finding about the document as a whole stays.
+#guard (shown { unmarked with units := unmarked.units.map fun unit => { unit with props := [] } }
+    noRun more).length = 2
+
+/-! ## The readings of a version -/
+
+/-- The reading of the tests of another reader. -/
+def other (name : String) (independence : Independence := .fresh) : Reading :=
+  { worked with reader := { worked.reader with id := name, independence } }
+
+/-- The flags of the findings of each reading of a version. -/
+def flags (readings : List Reading) : List (String × List (List String)) :=
+  (validity doc found noRun readings).map fun one => (one.reader, one.findings.map (·.flags))
+
+-- One reader: the finding has no flag.
+#guard flags [worked] = [("b1", [[]])]
+-- Two fresh readers with one finding at the same words corroborate each other.
+#guard flags [worked, other "b2"] = [("b1", [[corroborated]]), ("b2", [[corroborated]])]
+-- A reader who is not independent.
+#guard flags [worked, other "a1" .shared] = [("b1", [[]]), ("a1", [[notIndependent]])]
+-- A reading that is not well-formed has no part in the tier.
+#guard flags [worked, { other "b2" with units := [] }] = [("b1", [[]])]
+#guard validity doc found noRun [] = []
+
+/-! ## The kernel evaluates the checks -/
+
+example : (shown (premise "false")).map (·.1) = ["LOG-INCONSISTENT", "LOG-UNKNOWN"] := by
+  decide +kernel
+
+end BarocoTest.Validity.Check

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:baroco:schema:check.response",
   "title": "Response of check",
-  "description": "The findings of the checks of some tiers on the reading of one reader, the paragraphs that the checks did not read, and the labels of the steps of the argument map of the reading.",
+  "description": "The findings of the checks of some tiers on the reading of one reader, the paragraphs that the checks did not read, and the labels of the steps of the argument map of the reading. With tier T4, the verdict of each step that the text presents as necessary, and the proof files that the verdicts wait for.",
   "type": "object",
   "required": [
     "schema",
@@ -39,7 +39,8 @@
       "uniqueItems": true,
       "items": {
         "enum": [
-          "T3"
+          "T3",
+          "T4"
         ]
       }
     },
@@ -83,7 +84,7 @@
       }
     },
     "steps": {
-      "description": "The steps of the argument map of the reading, in the order of the map, each with its labels. A step is `in` if each step that attacks it is `out` and each of its premises that the map argues for has an argument that is `in`. It is `out` if a step that attacks it is `in`, or if each argument for one of its premises is `out`. Each other step is `undecided`.",
+      "description": "The steps of the argument map of the reading, in the order of the map, each with its labels. A step is `in` if each step that attacks it is `out` and each of its premises that the map argues for has an argument that is `in`. It is `out` if a step that attacks it is `in`, or if each argument for one of its premises is `out`. Each other step is `undecided`. With tier T4, the record of a step that the text presents as necessary (`mode: deductive`) has its verdict too.",
       "type": "array",
       "items": {
         "type": "object",
@@ -112,6 +113,87 @@
               "undecided"
             ],
             "description": "The label of the step under the attacks of the map and the critical questions that the reader raises: each such question is an attacker with no attacker."
+          },
+          "verdict": {
+            "enum": [
+              "valid",
+              "invalid",
+              "unknown"
+            ],
+            "description": "The verdict of tier T4. `valid`: the premises of the step entail its conclusion. `invalid`: a finite model makes each premise true and the conclusion false. `unknown`: the checks have no verdict."
+          },
+          "certificate": {
+            "enum": [
+              "table",
+              "script",
+              "trivial",
+              "model"
+            ],
+            "description": "What a verdict rests on. For `valid`: `table` (the truth table of propositional reasoning), `script` (a proof of the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
+          },
+          "stage": {
+            "enum": [
+              "unformalised",
+              "unsupported",
+              "pending",
+              "budget"
+            ],
+            "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: a form has a modal operator. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
+          },
+          "consistency": {
+            "enum": [
+              "consistent",
+              "inconsistent",
+              "unknown"
+            ],
+            "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
+          },
+          "liberties": {
+            "description": "The liberties of the forms of the propositions of the step, in the order of the step, each one time: the simplifications that the verdict rests on.",
+            "type": "array",
+            "items": {
+              "$ref": "urn:baroco:schema:reading#/$defs/liberty"
+            }
+          }
+        },
+        "dependentRequired": {
+          "verdict": [
+            "liberties"
+          ],
+          "certificate": [
+            "verdict"
+          ],
+          "stage": [
+            "verdict"
+          ],
+          "consistency": [
+            "verdict"
+          ],
+          "liberties": [
+            "verdict"
+          ]
+        }
+      }
+    },
+    "prove": {
+      "description": "With tier T4: the proof files that the verdicts wait for, each one time, in the order of the steps. The executable starts no process: the server runs Lean on each file, keeps the record of the run, and gives the runs in the field `proofs` of the next request. The result of the MCP tool has no such field.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "The id of the proof file: the SHA-256 of its text.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": {
+            "description": "The text of the Lean file: the statement that the premises of a step entail a form, with literals for the forms, the tactic set as its proof, and the command that prints the axioms of the proof.",
+            "type": "string"
           }
         }
       }

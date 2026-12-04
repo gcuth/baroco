@@ -351,6 +351,15 @@ def asked (doc : Doc) : Asked :=
     bySyntax := (raised.obligations.filter fun obligation =>
       !before.contains obligation.id).map (·.id) }
 
+/-- The readers of the syntax annotations that some obligations rest on: for each obligation
+with an id of `bySyntax`, which only a syntax annotation raises, the reader of the annotation
+in force for its paragraph. A finding that reads such an obligation rests on this reader
+too. -/
+def annotators (doc : Doc) (bySyntax : List String) (obligations : List Obligation) :
+    List String :=
+  ((obligations.filter fun obligation => bySyntax.contains obligation.id).filterMap
+    fun obligation => doc.readerOf obligation.para).eraseDups
+
 /-- The obligations of the paragraph `para` that its syntax annotation adds: the document
 with no annotation of this paragraph raises no obligation with their ids. -/
 def addedBySyntax (doc : Doc) (para : ParaId) : List Obligation :=

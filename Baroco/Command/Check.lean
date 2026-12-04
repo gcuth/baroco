@@ -1,27 +1,34 @@
 import Baroco.Counted
 import Baroco.State.Check
 import Baroco.Style.Rule
+import Baroco.Validity.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 import Baroco.Wire.Profile
+import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
 # The subcommand `check`
 
-`check` runs the checks of a tier on the reading of one reader (the
-specification, section 14). This build has tier T3, the coherence of a text:
-the checks read what a reader with a profile has at each place of the text,
-if the reader takes the text as the reading says. The request names the
-reader in the field `reader` and the tiers in the field `tiers`, and it has
-the document of a profile in the field `profile`.
+`check` runs the checks of some tiers on the reading of one reader (the
+specification, section 14). The request names the reader in the field
+`reader` and the tiers in the field `tiers`, and it has the document of a
+profile in the field `profile`.
+
+* Tier T3 is the coherence of a text: the checks read what a reader with a
+  profile has at each place of the text, if the reader takes the text as the
+  reading says.
+* Tier T4 is the validity of the steps: the checks read the forms of the
+  propositions of each step that the text presents as necessary, and give
+  the step a verdict (`Baroco.Validity`).
 
 The response has the findings in the order of the text. An obligation with
-no answer blocks the tier for its paragraph: the response names each such
+no answer blocks the tiers for its paragraph: the response names each such
 paragraph in the field `blocked`, with the number of its open obligations,
 and it has no finding at the words of such a paragraph. The field `checks`
-names the checks of the tier, so that a response with no finding says what
+names the checks of the tiers, so that a response with no finding says what
 it covers.
 
 The text of a response has a line for each listed finding, and then the
@@ -32,7 +39,14 @@ The field `steps` has the labels of the steps of the argument map of the
 reading: the label of each step under the attacks of the map, and its label
 with the critical questions that the reader raises (the specification,
 section 11.2). The text has one line for them, which names each step that is
-not `in`.
+not `in`. With tier T4, the record of a step that the text presents as
+necessary has its verdict too, and the text has a line with the verdicts.
+
+The executable starts no process. A verdict can need a proof that Lean
+checks: the response of tier T4 has the proof files that the verdicts wait
+for in its field `prove`, and the request has the runs of proof files that
+the server has in its field `proofs` (`Baroco.Wire.Proofs`). A step that
+waits for a proof has the verdict `unknown`.
 
 A finding has its id from the findings log: the request holds the log, and
 the field `append` of the response holds the new records. It has the flag
@@ -48,9 +62,10 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Read
 open Baroco.State
+open Baroco.Validity (StepResult)
 
 /-- The tiers whose checks `check` runs in this build. -/
-def checkTiers : List String := ["T3"]
+def checkTiers : List String := ["T3", "T4"]
 
 /-- The tiers in the field `tiers` of a request: one tier or more, each named once. -/
 private def tiersOf (fields : Wire.Fields) : Wire.Decoded (List String) := do
@@ -87,10 +102,34 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) : List S
        "critical questions that the reader raises: " ++
        s!"{if second == first then "the same labels" else labelText second}."]
 
+/-- The verdict of a step as a part of a line of text, with what the verdict rests on. -/
+private def verdictText (result : StepResult) : String :=
+  let basis :=
+    match result.certificate?, result.stage? with
+    | some "table", _ => "truth table"
+    | some "script", _ => "proof that Lean checked"
+    | some "trivial", _ => "inconsistent premises"
+    | some _, _ =>
+      let things := (result.countermodel?.map fun (model : Logic.FinModel) => model.n + 1).getD 0
+      s!"countermodel with {counted things "thing"}"
+    | none, some "unformalised" => "no form"
+    | none, some "unsupported" => "modal operator"
+    | none, some "pending" => "proof not run"
+    | none, _ => "no proof"
+  s!"{result.step.id} {result.verdictName} ({basis})"
+
+/-- The lines of the verdicts of tier T4: the verdict of each step that the text presents as
+necessary, and the number of the proof files that the verdicts wait for. -/
+private def verdictLines (results : List StepResult) : List String :=
+  let awaited := (results.filterMap (·.awaits)).eraseDups.length
+  [if results.isEmpty then "Verdicts: no step of the map has the mode deductive."
+   else s!"Verdicts: {", ".intercalate (results.map verdictText)}."] ++
+  (if awaited == 0 then [] else [s!"Proof files with no run: {awaited}."])
+
 /-- The subcommand `check`. -/
 def check : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    (["lexicon", "syntax", "log", "readings", "reader", "tiers", "profile"] ++
+    (["lexicon", "syntax", "log", "readings", "reader", "tiers", "profile", "proofs"] ++
       Wire.documentFields)
   let document ← fields.document
   let lexicon ← fields.lexicon
@@ -101,30 +140,44 @@ def check : Wire.Handler := fun request => do
   let reader ← fields.required "reader"
   let tiers ← tiersOf fields
   let profile ← fields.profile
+  let proofs ← fields.proofs
   let (reading, _) ← reader.readingOf blocks current
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
-  let known := coherence doc (Oblig.asked doc) profile (current.map (·.1))
-  let own := (known.find? (·.reader == reading.reader.id)).getD
+  let asked := Oblig.asked doc
+  let readings := current.map (·.1)
+  let own := ((coherence doc asked profile readings).find?
+    (·.reader == reading.reader.id)).getD
     { reader := reading.reader.id, findings := [], blocked := [], steps := [] }
-  let found := Style.placedInOrder doc own.findings ++ own.findings.filter (·.place.isNone)
+  -- What tier T4 knows of the reading, if the request names this tier.
+  let logic := if tiers.contains "T4" then
+      (Validity.validity doc asked (Wire.runsOf proofs) readings).find?
+        (·.reader == reading.reader.id)
+    else none
+  let results := (logic.map (·.steps)).getD []
+  let checks := (if tiers.contains "T3" then checks else []) ++
+    (if logic.isSome then Validity.checks else [])
+  let all := (if tiers.contains "T3" then own.findings else []) ++
+    (logic.map (·.findings)).getD []
+  let found := Style.placedInOrder doc all ++ all.filter (·.place.isNone)
   let entries := log.record blocks found
   let stillOpen := (entries.filter (·.status == .open)).length
   let blockedParas := ", ".intercalate <| own.blocked.map fun (para, count) =>
     s!"{para} ({counted count "open obligation"})"
   let lines :=
-    [s!"Checks of tier {", ".intercalate tiers} on the reading of {reading.reader.id}, for " ++
-       s!"the profile {profile.name}.",
+    [s!"Checks of {if tiers.length == 1 then "tier" else "the tiers"} {joined tiers} on the " ++
+       s!"reading of {reading.reader.id}, for the profile {profile.name}.",
      scopeLine blocks reading] ++
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
     stepsLine own.steps ++
+    (if logic.isSome then verdictLines results else []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
     Wire.findingsLines blocks entries
   let listed := (entries.take Wire.findingLimit).map (·.finding.check)
   let repairLines := (checks.filter listed.contains).map fun check =>
-    s!"- {check}: {" ".intercalate (repairsOf check)}"
+    s!"- {check}: {" ".intercalate (repairsOf check ++ Validity.repairsOf check)}"
   let lines := lines ++ (if repairLines.isEmpty then [] else "Repairs:" :: repairLines)
   let texts (items : List String) : Json :=
     Json.arr (items.map fun (item : String) => (item : Json)).toArray
@@ -137,9 +190,11 @@ def check : Wire.Handler := fun request => do
      ("blocked", Json.arr (own.blocked.map fun (para, count) =>
         Json.mkObj [("para", para.toString), ("open", count)]).toArray),
      ("steps", Json.arr (own.steps.map fun (step, label, second) =>
-        Json.mkObj
-          [("id", step), ("label", label.name), ("with_questions", second.name)]).toArray),
-     ("text", ("\n".intercalate lines : String))] ++
+        Json.mkObj <|
+          [("id", (step : Json)), ("label", label.name), ("with_questions", second.name)] ++
+          ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
+    (if logic.isSome then [("prove", Wire.proveJson (results.filterMap (·.awaits)))] else []) ++
+    [("text", (("\n".intercalate lines : String) : Json))] ++
     Wire.findingsFields blocks entries entries
 
 end Baroco.Command

@@ -745,6 +745,33 @@
       "additionalProperties": {
         "$ref": "urn:baroco:schema:reading"
       }
+    },
+    "proofRun": {
+      "description": "The record of a run of Lean on a proof file. The run proves the step of the file if Lean accepted the file and each axiom is one of `propext`, `Classical.choice` and `Quot.sound`.",
+      "type": "object",
+      "required": [
+        "elaborated",
+        "axioms",
+        "stopped"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "elaborated": {
+          "description": "Whether Lean accepted the file: the run ended with no error, and printed the axioms of the theorem.",
+          "type": "boolean"
+        },
+        "axioms": {
+          "description": "The axioms that Lean printed for the theorem.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stopped": {
+          "description": "Whether the run used its time, so that the server stopped it.",
+          "type": "boolean"
+        }
+      }
     }
   }
 }

@@ -164,6 +164,9 @@ def slow : List Form :=
 -- A countermodel is a model of the premises: with a countermodel, the premises are
 -- consistent, also if the search for a model of the premises used its budget.
 #guard Search.satisfy slow { budget := 6 } = .stopped
+#guard Search.satisfy slow { budget := 18 } = .stopped
+#guard Search.satisfy slow { budget := 19 } =
+  .found { n := 0, pred := [(3, [[]]), (2, [[]]), (1, [[]])], const := [] }
 #guard match resultOf noRun slow (letter 0) { budget := 6 } with
   | { consistency := .consistent model, verdict := .invalid countermodel } => model == countermodel
   | _ => false

@@ -65,16 +65,6 @@ structure Coherence where
   steps : List (String × Arg.Label × Arg.Label)
   deriving DecidableEq, Repr
 
-/-- The paragraphs that a reading reads and that have an obligation with no answer, in the
-order of the text, each with the number of these obligations. `found` has the obligations
-of the document. -/
-def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId × Nat) :=
-  let unanswered := (inScope reading found.obligations).filter fun obligation =>
-    stateOf reading obligation == .unanswered
-  doc.blocks.filterMap fun block =>
-    let count := (unanswered.filter (·.para == block.id)).length
-    if count == 0 then none else some (block.id, count)
-
 /-- The findings of the checks that give a fault of the text, for a walk. -/
 def faultFindings (walk : Walk) : List Finding :=
   termFindings walk ++ pointerFindings walk ++ claimFindings walk ++ inferenceFindings walk ++
@@ -106,10 +96,8 @@ independence of its readers. -/
 def coherence (doc : Doc) (found : Asked) (profile : Profile) (readings : List Reading) :
     List Coherence :=
   let each := (wellFormed doc.blocks readings).map (coherenceOf doc found profile)
-  let marked := flagged readings (each.flatMap (·.findings))
-  (each.foldl (init := (([] : List Coherence), marked)) fun (done, rest) one =>
-    let count := one.findings.length
-    (done ++ [{ one with findings := rest.take count }], rest.drop count)).1
+  (each.zip (flaggedEach readings (each.map (·.findings)))).map fun (one, findings) =>
+    { one with findings }
 
 /-- The findings of tier T3 of a version: those of each reading, in the order of the
 readings. -/

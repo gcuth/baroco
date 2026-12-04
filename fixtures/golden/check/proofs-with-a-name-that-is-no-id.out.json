@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"proofs\" has the name \"s2\", which is not the id of a proof file: a SHA-256 of 64 hexadecimal digits in lower case."
+  }
+}

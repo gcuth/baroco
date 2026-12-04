@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style), M3 (uptake) and M4 (coherence) are complete. This build has four tiers of checks, T0 to T3. Two conditions are open, and only the owner can meet them: the measures of the evaluation set E3 with model readers, for the threshold of M3 and for the threshold of M4 (see "Evaluation"). Milestone M4 gave these parts to the build: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, the style rules that need a reading run, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile. The checks of the logic (tier T4) and the certificates (tier T5) are the work of milestones M5 and M6.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style), M3 (uptake) and M4 (coherence) are complete. This build has four tiers of checks, T0 to T3, and a first part of tier T4: `check` gives a verdict to each step that the text presents as necessary, from the forms of its propositions (see "Validity checks"). Two conditions are open, and only the owner can meet them: the measures of the evaluation set E3 with model readers, for the threshold of M3 and for the threshold of M4 (see "Evaluation"). Milestone M4 gave these parts to the build: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, the style rules that need a reading run, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile. The checks of the logic (tier T4) and the certificates (tier T5) are the work of milestones M5 and M6.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -31,6 +31,7 @@ With an argument map in each of the two readings (a proposition for each unit an
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
+| `Baroco/Validity/` | the checks of the validity of the steps (tier T4): the forms and the verdict of each step that the text presents as necessary, with the liberties of its forms, and the findings `LOG-INCONSISTENT` and `LOG-UNKNOWN` |
 | `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, the meaning of a form (its truth in a model, and entailment), the test of validity by propositional reasoning, with the proof that a step with this test is valid, the finite models, with the proofs that such a model refutes a step or shows that premises are consistent, the search for such a model, the tactic set `baroco_fo` for a proof that Lean checks (`Logic/Tactic.lean`, which no module of the executable imports), the text of the proof file of a step, the texts of a form and of a finite model in controlled English, and the verdict procedure for the premises and the conclusion of a step (`Logic/Verdict.lean`): the consistency of the premises, and the verdict valid, invalid or unknown, from the truth table, from the search and from the record of a run of Lean on the proof file. The checks of tier T4 are the work of milestone M5, which is in progress |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
@@ -917,7 +918,7 @@ The state is that of the part of the reading that is current for the text. A rea
 
 ## Coherence checks
 
-Tier T3 checks the coherence of a text for a reader with a profile. `check` runs the tier on the reading of one reader: the request names the reader in `reader` and the tiers in `tiers` (this build has `T3`), and it has the document of a profile in `profile`. The MCP server takes the name of a profile, and it takes the profile `specialist` if the caller names none. The checks go through the units of the reading as a reader does, and they read the state of this reader at each place (`Baroco/State/`): `reader_state` shows this state.
+Tier T3 checks the coherence of a text for a reader with a profile. `check` runs the tier on the reading of one reader: the request names the reader in `reader` and the tiers in `tiers` (this build has `T3` and `T4`; see "Validity checks" for tier T4), and it has the document of a profile in `profile`. The MCP server takes the name of a profile, and it takes the profile `specialist` if the caller names none. The checks go through the units of the reading as a reader does, and they read the state of this reader at each place (`Baroco/State/`): `reader_state` shows this state.
 
 | Check | Severity | The finding | Its words |
 |---|---|---|---|
@@ -1002,6 +1003,44 @@ A reading with a fault of its form has no part in the tier (`bad-reading`).
 ```
 
 The JSON form has them in the field `coherence`. Without a profile, the report has the line `Tier T3: not run. The request has no profile.`, and the field `coherence` is `null`. The MCP server gives each of the two tools a profile: the profile that the caller names, or `specialist`. The checks of each call compute the findings again, so a report for another profile has the findings of that profile.
+
+## Validity checks
+
+Tier T4 checks the validity of the steps that the text presents as necessary: the steps of the argument map with the mode `deductive`. `check` runs the tier on the reading of one reader if the request names `T4` in `tiers` (`Baroco/Validity/`). The tier reads the forms of the propositions (see "Readings"): the premises of a step are the forms of its premises, and its conclusion is the form of its conclusion. A step that the text presents as probable (`defeasible`) has no verdict.
+
+The verdict procedure is that of the specification, section 11.6, steps 2 and 3 (`Baroco/Logic/Verdict.lean`):
+
+1. The consistency of the premises. A search looks for a finite model of the premises: with one thing, with two things, and so on to four things. A model shows that the premises are consistent. With no model, the truth table of propositional reasoning, and then a proof that Lean checks, can show that the premises are inconsistent. The step is then valid for a trivial reason.
+2. The truth table. Each part of a form that is no connective is a letter. If no row of the table has true premises and a false conclusion, the step is valid.
+3. The countermodel. The search looks for a finite model in which each premise is true and the conclusion is false. With such a model, the step is not valid.
+4. The proof. The executable writes a Lean file that states the step with literals for its forms, and that proves it with the tactic set `baroco_fo`. If Lean accepts the file, with the axioms `propext`, `Classical.choice` and `Quot.sound` only, the step is valid.
+5. If not, the step has no verdict.
+
+The search has a budget of 20,000 values of ground atoms, and no limit of time: a run gives the same result on each machine.
+
+The executable starts no process. A response of the tier has the proof files that its verdicts wait for in the field `prove`: for each file, its id (the SHA-256 of its text) and its text. A request has the runs of proof files that the server has in the field `proofs`: for the id of a file, the record of its run, such as `{"elaborated": true, "axioms": ["propext"], "stopped": false}` (`Baroco/Wire/Proofs.lean`). A step that waits for a proof has the verdict `unknown` with the stage `pending`. The procedure asks for one file at a time for a step: first for the proof that the premises are inconsistent, if the search found no model of them, and then for the proof of the step. In this build, the MCP server does not run the proof files.
+
+| Check | Severity | The finding | Its words |
+|---|---|---|---|
+| `LOG-INCONSISTENT` | error | the premises of a step are inconsistent: the truth table or a proof shows that no situation makes each of them true. The step is valid for a trivial reason, and it gives no support to its conclusion | the marker of the step |
+| `LOG-UNKNOWN` | note | a step that the text presents as necessary has no verdict. The message and the field `stage` of the evidence say why: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof file of the step has no run (`pending`), or the search found no countermodel and the run gave no proof (`budget`) | the marker of the step |
+
+A finding of the tier is at the words of the marker of its step: the connective that signals the step. A step with no marker has its findings at the last unit that expresses its conclusion. An obligation with no answer blocks the tier for its paragraph, as it blocks tier T3: the response has no finding at the words of such a paragraph, and it has the verdict of each step. Each check has its repairs in one table (`Baroco/Validity/Check.lean`).
+
+The record of a step in the field `steps` has its verdict (`valid`, `invalid` or `unknown`), the certificate of the verdict (`table`, `script`, `trivial` for premises that are inconsistent, or `model` for a countermodel) or the stage at which the procedure stopped, the consistency of its premises (`consistent`, `inconsistent` or `unknown`), and the liberties of the forms of its propositions: the simplifications that the verdict rests on. The text has a line with the verdicts:
+
+```
+Checks of tier T4 on the reading of b1, for the profile sceptic.
+The reading has units or answers for each paragraph.
+Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
+Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (proof not run).
+Proof files with no run: 1.
+Checks: LOG-INCONSISTENT, LOG-UNKNOWN.
+Found: 1 finding.
+F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.
+```
+
+A step that is not valid has no finding in this build: the check `LOG-GAP` and the other checks of the specification, section 11.6, are the next tasks of milestone M5. The labels of the steps do not read the verdicts yet.
 
 ## Blind packet
 
@@ -1143,7 +1182,7 @@ uv run --project mcp python eval/e3.py measure /path/to/workspace
 
 Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable.
 
-`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. `mcp/tests/oracle_logic.py` is the model of the language of the forms: a parser of its own, written from the grammar of the specification, which gives the form of a text or the fault of the text with its place. The tests of these models and the Lean tests of the library state the same cases.
+`mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. `mcp/tests/oracle_logic.py` is the model of the logic of the forms: a parser of its own, written from the grammar of the specification, which gives the form of a text or the fault of the text with its place; the truth table; the search for a finite model, which gives the same model as the library for the same forms; the text of a proof file; and the verdict procedure. `mcp/tests/oracle_valid.py` is the model of tier T4: the verdict of each step of a reading, and the findings of the tier. The tests of these models and the Lean tests of the library state the same cases.
 
 ## Rule fixtures
 

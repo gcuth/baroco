@@ -578,7 +578,7 @@
   },
   "reader": "b1",
   "tiers": [
-    "T4"
+    "T5"
   ],
   "profile": {
     "schema": "baroco/0.1",

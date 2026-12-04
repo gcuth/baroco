@@ -1996,39 +1996,7 @@
                 "null"
               ],
               "items": {
-                "oneOf": [
-                  {
-                    "enum": [
-                      "tense-dropped",
-                      "domain-restricted",
-                      "generic-as-universal",
-                      "conditional-as-material",
-                      "donkey-as-universal",
-                      "definite-as-unique-existential",
-                      "definite-as-constant",
-                      "plural-as-distributive",
-                      "event-reified",
-                      "attitude-as-atom",
-                      "vague-as-sharp",
-                      "or-as-inclusive",
-                      "or-as-exclusive",
-                      "modal-dropped"
-                    ]
-                  },
-                  {
-                    "type": "object",
-                    "required": [
-                      "other"
-                    ],
-                    "additionalProperties": false,
-                    "properties": {
-                      "other": {
-                        "type": "string",
-                        "pattern": "\\S"
-                      }
-                    }
-                  }
-                ]
+                "$ref": "#/$defs/liberty"
               }
             },
             "lex": {
@@ -2086,6 +2054,42 @@
                   }
                 ]
               }
+            }
+          }
+        }
+      ]
+    },
+    "liberty": {
+      "description": "A simplification that a form makes: a name of the closed list, or the liberty `other` with a note.",
+      "oneOf": [
+        {
+          "enum": [
+            "tense-dropped",
+            "domain-restricted",
+            "generic-as-universal",
+            "conditional-as-material",
+            "donkey-as-universal",
+            "definite-as-unique-existential",
+            "definite-as-constant",
+            "plural-as-distributive",
+            "event-reified",
+            "attitude-as-atom",
+            "vague-as-sharp",
+            "or-as-inclusive",
+            "or-as-exclusive",
+            "modal-dropped"
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "other"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "other": {
+              "type": "string",
+              "pattern": "\\S"
             }
           }
         }

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"proofs.9c10c1738bb8f246948fa0330f0be0da7f2bc19638b54189a1d56ad1599204e6.axioms\" must be a list."
+  }
+}

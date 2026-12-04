@@ -1,3 +1,4 @@
+import Baroco.Counted
 import Baroco.State.Walk
 
 /-!

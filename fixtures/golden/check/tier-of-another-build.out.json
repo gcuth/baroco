@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"tiers[0]\" must be \"T3\"."
+    "message": "The field \"tiers[0]\" must be \"T3\" or \"T4\"."
   }
 }

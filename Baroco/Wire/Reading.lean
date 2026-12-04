@@ -734,6 +734,12 @@ private def formsOf (cursor : Cursor) : Decoded Forms := do
         propForm name (← own.required name)
   pure { sig, props }
 
+/-- The JSON form of a liberty: its name, or an object with the note of the liberty
+`other`. -/
+def libertyJson : Liberty → Json
+  | .other note => Json.mkObj [(Liberty.otherName, (note : Json))]
+  | plain => (plain.name : Json)
+
 /-- The JSON form of the form of a proposition. A form with no alternative, no liberty or no
 entry of the lexical map has no field for it. -/
 private def propFormJson (form : PropForm) : Json :=
@@ -747,9 +753,7 @@ private def propFormJson (form : PropForm) : Json :=
            [("form", (alt.text : Json)), ("status", alt.status.name)] ++
            (if alt.why.isEmpty then [] else [("why", (alt.why : Json))])).toArray)]) ++
       (if form.liberties.isEmpty then [] else
-        [("liberties", Json.arr (form.liberties.map fun found => match found with
-           | .other note => Json.mkObj [(Liberty.otherName, (note : Json))]
-           | plain => (plain.name : Json)).toArray)]) ++
+        [("liberties", Json.arr (form.liberties.map libertyJson).toArray)]) ++
       (if form.lex.isEmpty then [] else
         [("lex", Json.arr (form.lex.map fun entry => match entry.place with
            | some place =>

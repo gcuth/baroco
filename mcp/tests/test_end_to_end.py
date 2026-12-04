@@ -1325,6 +1325,41 @@ async def test_reading_put_takes_the_forms_of_the_propositions(tmp_path: Path) -
     assert forms["sig"]["preds"]["Causes"] == {"arity": 2, "say": "{0} caused {1}"}
 
 
+async def test_check_gives_the_verdicts_of_the_steps(tmp_path: Path) -> None:
+    """With the tier T4, `check` gives a verdict to each step that the text presents as necessary.
+
+    The first step of the worked example is not valid. The second step needs a
+    proof that Lean checks: the result has its proof file.
+    """
+    sections = oracle.WORKED_READING | {
+        "units": oracle.WORKED_MAP_UNITS,
+        "map": oracle.WORKED_MAP,
+        "forms": oracle.WORKED_FORMS,
+    }
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        await client.call_tool("reading_put", {"doc": handle, **sections})
+        asked = {"doc": handle, "reader": "b1", "tiers": ["T4"], "profile": "sceptic"}
+        checked = await client.call_tool("check", asked)
+    content = checked.structured_content
+    assert [(step["id"], step["verdict"]) for step in content["steps"]] == [
+        ("s1", "invalid"),
+        ("s2", "unknown"),
+    ]
+    assert content["steps"][0]["certificate"] == "model"
+    assert content["steps"][1]["stage"] == "pending"
+    assert content["checks"] == ["LOG-INCONSISTENT", "LOG-UNKNOWN"]
+    assert [finding["check"] for finding in content["findings"]] == ["LOG-UNKNOWN"]
+    (file,) = content["prove"]
+    assert "theorem step : Entails" in file["source"]
+    (text,) = checked.content
+    assert isinstance(text, TextContent)
+    assert "Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (proof not run)." in (
+        text.text.splitlines()
+    )
+
+
 async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None:
     """A reader sends a reading of the worked example in two calls, and corrects a fault.
 
@@ -1605,7 +1640,7 @@ async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -
             "finding_set", {"doc": handle, "finding": found[0]["id"], "status": "fixed"}
         )
         again = await client.call_tool("check", {"doc": handle, **asked, "profile": "sceptic"})
-        other = await client.call_tool("check", {"doc": handle, **asked, "tiers": ["T4"]})
+        other = await client.call_tool("check", {"doc": handle, **asked, "tiers": ["T5"]})
     first = cast("dict[str, Any]", blocked.structured_content)
     assert (first["reader"], first["profile"], first["tiers"]) == ("b1", "specialist", ["T3"])
     assert first["blocked"] == [{"para": "p02", "open": 1}]
@@ -1653,7 +1688,7 @@ async def test_check_gives_the_findings_of_the_technical_terms(tmp_path: Path) -
     (text,) = other.content
     assert other.is_error
     assert isinstance(text, TextContent)
-    assert text.text.endswith(': The field "tiers[0]" must be "T3".')
+    assert text.text.endswith(': The field "tiers[0]" must be "T3" or "T4".')
 
 
 async def test_the_status_and_the_report_have_the_findings_of_tier_3(tmp_path: Path) -> None:

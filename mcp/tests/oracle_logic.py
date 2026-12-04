@@ -1,13 +1,25 @@
-"""An independent model of the language of the forms: the parser of a form.
+"""An independent model of the logic of the forms.
 
-The model follows the specification, section 11.3, and not the Lean source.
+The model follows the specification, sections 11.3 to 11.6, and the
+documents of the library, and not the Lean source.
+
 `parse` gives the form of a text for a signature, or raises the fault of the
-text with the number of its character. The form is a tree of tuples, which
-the model of the checks reads for the symbols of the form.
+text with the number of its character. The form is a tree of tuples with the
+symbols of the signature. `indexed` gives the same form with the numbers of
+the symbols: the checks of the logic read this form.
+
+`result_of` is the verdict procedure for the premises and the conclusion of
+a step: the truth table (`prop_valid`), the search for a finite model
+(`satisfy`), and the record of a run of Lean on the proof file of the step
+(`proof_file`). The search gives the same model as the library for the same
+forms: it reads the domains, the ground atoms and their values in the order
+that the document of `Baroco/Logic/Search.lean` states.
 """
 
+import hashlib
+import itertools
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, NoReturn
 
@@ -270,3 +282,471 @@ def symbols_of(form: Form) -> list[str]:
 
     read(form)
     return list(dict.fromkeys(found))
+
+
+# ---------------------------------------------------------------- forms with numbers
+
+
+def indexed(signature: Json, form: Form) -> Form:
+    """Return a form with the numbers of its symbols in a signature, in place of the symbols.
+
+    The predicates and the constants have their numbers in the order of the
+    signature, from 0. The arguments of an atom are a tuple, so that a form is
+    a key of a dictionary.
+    """
+    preds = list(signature.get("preds") or {})
+    consts = list(signature.get("consts") or {})
+
+    def term(part: Form) -> Form:
+        return part if part[0] == "var" else ("const", consts.index(part[1]))
+
+    def read(part: Form) -> Form:
+        if part[0] == "atom":
+            return ("atom", preds.index(part[1]), tuple(term(item) for item in part[2]))
+        if part[0] == "eq":
+            return ("eq", term(part[1]), term(part[2]))
+        return (part[0], *(read(inner) for inner in part[1:]))
+
+    return read(form)
+
+
+FALSE: Form = ("fls",)
+"""The form that is never true."""
+
+
+def is_modal(form: Form) -> bool:
+    """Say whether a form with numbers has a modal operator."""
+    if form[0] in ("box", "dia"):
+        return True
+    if form[0] in ("atom", "eq", "fls"):
+        return False
+    return any(is_modal(part) for part in form[1:])
+
+
+# ---------------------------------------------------------------- the truth table
+
+MAX_LETTERS = 16
+"""The largest number of letters of a truth table."""
+
+LETTERS = ("atom", "eq", "all", "ex", "box", "dia")
+"""The tops of the forms that are letters for propositional reasoning."""
+
+
+def letters_of(form: Form) -> list[Form]:
+    """Return the letters of a form: its largest parts that are no connective."""
+    if form[0] in LETTERS:
+        return [form]
+    return [letter for part in form[1:] for letter in letters_of(part)]
+
+
+def connective(kind: str, values: Sequence[bool]) -> bool:
+    """Return the truth value of a connective with the truth values of its parts."""
+    if kind == "fls":
+        return False
+    if kind == "not":
+        return not values[0]
+    if kind == "imp":
+        return not values[0] or values[1]
+    if kind == "and":
+        return values[0] and values[1]
+    if kind == "or":
+        return values[0] or values[1]
+    return values[0] == values[1]
+
+
+def eval_prop(row: Mapping[Form, bool], form: Form) -> bool:
+    """Return the truth value of a form in a row of a truth table."""
+    if form[0] in LETTERS:
+        return row[form]
+    return connective(form[0], [eval_prop(row, part) for part in form[1:]])
+
+
+def prop_valid(premises: Sequence[Form], conclusion: Form) -> bool:
+    """Say whether the truth table shows a step: no row has true premises and a false conclusion.
+
+    A step with more than `MAX_LETTERS` letters has the answer `False`.
+    """
+    letters = list(
+        dict.fromkeys(letter for form in [*premises, conclusion] for letter in letters_of(form))
+    )
+    if len(letters) > MAX_LETTERS:
+        return False
+    for values in itertools.product((False, True), repeat=len(letters)):
+        row = dict(zip(letters, values, strict=True))
+        if all(eval_prop(row, form) for form in premises) and not eval_prop(row, conclusion):
+            return False
+    return True
+
+
+# ---------------------------------------------------------------- finite models
+
+Ground = tuple[Any, ...]
+"""A form with no quantifier and no term: `("atom", p, things)`, `("known", value)`, or a
+connective with its parts."""
+
+Model = dict[str, Any]
+"""A finite model: `n` (the largest thing), `pred` (the table of each predicate) and `const`
+(the thing of each constant)."""
+
+
+def neg(a: Ground) -> Ground:
+    """Return the denial of a ground form, with a known value where the form has one."""
+    if a[0] == "known":
+        return ("known", not a[1])
+    return a[1] if a[0] == "not" else ("not", a)
+
+
+def conj(a: Ground, b: Ground) -> Ground:
+    """Return the conjunction of two ground forms, with a known value where the parts give one."""
+    if a[0] == "known":
+        return b if a[1] else a
+    if b[0] == "known":
+        return a if b[1] else b
+    return ("and", a, b)
+
+
+def disj(a: Ground, b: Ground) -> Ground:
+    """Return the disjunction of two ground forms, with a known value where the parts give one."""
+    if a[0] == "known":
+        return a if a[1] else b
+    if b[0] == "known":
+        return b if b[1] else a
+    return ("or", a, b)
+
+
+def same(a: Ground, b: Ground) -> Ground:
+    """Return the ground form that says that two ground forms have one truth value."""
+    if a[0] == "known":
+        return b if a[1] else neg(b)
+    if b[0] == "known":
+        return a if b[1] else neg(a)
+    return ("iff", a, b)
+
+
+def thing_of(consts: Sequence[int], env: Sequence[int], term: Form) -> int:
+    """Return the thing of a term: a variable or a constant with no thing has the thing 0."""
+    things = env if term[0] == "var" else consts
+    number: int = term[1]
+    return things[number] if number < len(things) else 0
+
+
+def joined_ground(kind: str, parts: Sequence[Ground]) -> Ground:
+    """Return the ground form of a connective or of a modal operator with ground parts."""
+    if kind == "not":
+        return neg(parts[0])
+    if kind == "imp":
+        return disj(neg(parts[0]), parts[1])
+    if kind == "and":
+        return conj(parts[0], parts[1])
+    if kind == "or":
+        return disj(parts[0], parts[1])
+    if kind == "iff":
+        return same(parts[0], parts[1])
+    return parts[0]
+
+
+def ground(size: int, consts: Sequence[int], env: tuple[int, ...], form: Form) -> Ground:
+    """Return a form without its quantifiers, for a domain of `size` things.
+
+    A form about each thing is a conjunction, and a form about some thing is a
+    disjunction, in the order of the things. `env` has the things of the
+    variables, innermost first. A modal operator is read as its body.
+    """
+    kind = form[0]
+    if kind == "atom":
+        return ("atom", form[1], tuple(thing_of(consts, env, term) for term in form[2]))
+    if kind == "eq":
+        return ("known", thing_of(consts, env, form[1]) == thing_of(consts, env, form[2]))
+    if kind == "fls":
+        return ("known", False)
+    if kind in ("all", "ex"):
+        done: Ground = ("known", kind == "all")
+        for thing in range(size):
+            part = ground(size, consts, (thing, *env), form[1])
+            done = conj(done, part) if kind == "all" else disj(done, part)
+        return done
+    return joined_ground(kind, [ground(size, consts, env, part) for part in form[1:]])
+
+
+Atom = tuple[int, tuple[int, ...]]
+"""A ground atom: the number of a predicate, and the things of its arguments."""
+
+Values = dict[Atom, bool]
+"""The values that a search gave to ground atoms, in the order in which it gave them."""
+
+
+def value_of(values: Values, form: Ground) -> bool | None:
+    """Return the truth value of a ground form with some values, if these values give it one."""
+    kind = form[0]
+    if kind == "atom":
+        atom: Atom = (form[1], form[2])
+        return values.get(atom)
+    if kind == "known":
+        known: bool = form[1]
+        return known
+    left = value_of(values, form[1])
+    if kind == "not":
+        return None if left is None else not left
+    right = value_of(values, form[2])
+    if kind == "iff":
+        return None if left is None or right is None else left == right
+    decides: bool = kind == "or"
+    if decides in (left, right):
+        return decides
+    return None if left is None or right is None else not decides
+
+
+def pending(values: Values, form: Ground) -> Atom | None:
+    """Return the first ground atom with no value in a part of a ground form with no value."""
+    kind = form[0]
+    if kind == "atom":
+        atom: Atom = (form[1], form[2])
+        return None if atom in values else atom
+    if kind == "known":
+        return None
+    if kind == "not":
+        return pending(values, form[1])
+    return pending(values, form[1] if value_of(values, form[1]) is None else form[2])
+
+
+def solve(goals: Sequence[Ground], budget: int, values: Values) -> tuple[Values | None, int]:
+    """Return values of the ground atoms that make each goal true, and the budget that is left.
+
+    The search gives the value true and then the value false to the first
+    ground atom with no value, and goes back when a goal is false. Each value
+    that it gives takes one from the budget.
+    """
+    if any(value_of(values, goal) is False for goal in goals):
+        return None, budget
+    atoms = (pending(values, goal) for goal in goals)
+    atom = next((item for item in atoms if item is not None), None)
+    if atom is None:
+        return values, budget
+    if budget == 0:
+        return None, 0
+    found, left = solve(goals, budget - 1, values | {atom: True})
+    if found is not None or left == 0:
+        return found, left
+    return solve(goals, left - 1, values | {atom: False})
+
+
+def model_of(size: int, consts: Sequence[int], values: Values) -> Model:
+    """Return the model in which the ground atoms with the value true are true.
+
+    The tables of the predicates, and the rows of a table, are in the order of
+    the values, last value first.
+    """
+    true_of = [key for key, value in reversed(values.items()) if value]
+    preds = list(dict.fromkeys(pred for pred, _ in true_of))
+    tables = [
+        [pred, [list(things) for found, things in true_of if found == pred]] for pred in preds
+    ]
+    return {"n": size - 1, "pred": tables, "const": list(consts)}
+
+
+def choices(size: int, count: int) -> list[list[int]]:
+    """Return each way to give a thing of a domain to each of `count` constants."""
+    if count == 0:
+        return [[]]
+    return [[thing, *rest] for rest in choices(size, count - 1) for thing in range(size)]
+
+
+def eval_fin(model: Model, env: tuple[int, ...], form: Form) -> bool:
+    """Return the truth value of a form with numbers in a finite model."""
+    things = range(model["n"] + 1)
+    kind = form[0]
+
+    def thing(term: Form) -> int:
+        found = thing_of(model["const"], env, term)
+        return found if term[0] == "var" or found in things else 0
+
+    if kind == "atom":
+        tables: list[tuple[int, list[list[int]]]] = model["pred"]
+        none: list[list[int]] = []
+        table = next((rows for pred, rows in tables if pred == form[1]), none)
+        return [thing(term) for term in form[2]] in table
+    if kind == "eq":
+        return thing(form[1]) == thing(form[2])
+    if kind in ("all", "ex"):
+        found = (eval_fin(model, (item, *env), form[1]) for item in things)
+        return all(found) if kind == "all" else any(found)
+    values = [eval_fin(model, env, part) for part in form[1:]]
+    return values[0] if kind in ("box", "dia") else connective(kind, values)
+
+
+MAX_DOMAIN = 4
+"""The largest number of things of a domain that a search reads."""
+
+BUDGET = 20000
+"""The number of values that a search can give to ground atoms."""
+
+
+def const_count(form: Form) -> int:
+    """Return the number of the constants that a form needs: its largest constant, plus one."""
+    kind = form[0]
+    if kind == "const":
+        number: int = form[1]
+        return number + 1
+    if kind in ("var", "fls"):
+        return 0
+    parts: Sequence[Form] = form[2] if kind == "atom" else form[1:]
+    return max((const_count(part) for part in parts), default=0)
+
+
+def satisfy(
+    forms: Sequence[Form], max_domain: int = MAX_DOMAIN, budget: int = BUDGET
+) -> tuple[str, Model | None]:
+    """Search for a finite model in which each form is true.
+
+    The search reads the domains from 1 thing to `max_domain` things, and in a
+    domain each way to give things to the constants. The result is `found`
+    with the model, `absent` if no model with these domains exists, or
+    `stopped` if the search used its budget.
+    """
+    count = max((const_count(form) for form in forms), default=0)
+    for size in range(1, max_domain + 1):
+        for consts in choices(size, count):
+            goals = [ground(size, consts, (), form) for form in forms]
+            values, budget = solve(goals, budget, {})
+            if values is not None:
+                model = model_of(size, consts, values)
+                if all(eval_fin(model, (), form) for form in forms):
+                    return "found", model
+            elif budget == 0:
+                return "stopped", None
+        if budget == 0:
+            return "stopped", None
+    return "absent", None
+
+
+def countermodel(
+    premises: Sequence[Form], conclusion: Form, max_domain: int = MAX_DOMAIN, budget: int = BUDGET
+) -> tuple[str, Model | None]:
+    """Search for a finite model with true premises and a false conclusion."""
+    return satisfy([*premises, ("not", conclusion)], max_domain, budget)
+
+
+# ---------------------------------------------------------------- proof files
+
+
+def literal(form: Form) -> str:
+    """Return a form with numbers as the text of a Lean term."""
+    kind = form[0]
+    if kind in ("var", "const"):
+        return f"Term.{kind} {form[1]}"
+    if kind == "atom":
+        return f"(Form.atom {form[1]} [{', '.join(literal(term) for term in form[2])}])"
+    if kind == "eq":
+        return f"(Form.eq ({literal(form[1])}) ({literal(form[2])}))"
+    if kind == "fls":
+        return "Form.fls"
+    modality = "0 " if kind in ("box", "dia") else ""
+    return f"(Form.{kind} {modality}{' '.join(literal(part) for part in form[1:])})"
+
+
+def proof_file(premises: Sequence[Form], conclusion: Form) -> str:
+    """Return the text of the Lean file that states a step and proves it with the tactic set."""
+    stated = ",\n     ".join(literal(form) for form in premises)
+    return (
+        "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\n"
+        f"theorem step : Entails\n    [{stated}]\n    {literal(conclusion)} := by\n  baroco_fo\n\n"
+        "#print axioms step\n"
+    )
+
+
+def proof_id(source: str) -> str:
+    """Return the id of a proof file: the SHA-256 of its text."""
+    return hashlib.sha256(source.encode()).hexdigest()
+
+
+PERMITTED = ("propext", "Classical.choice", "Quot.sound")
+"""The axioms that a proof of a step can use."""
+
+
+def proves(run: Json) -> bool:
+    """Say whether a run proves its file: Lean accepted the file, with permitted axioms only."""
+    return bool(run["elaborated"]) and all(axiom in PERMITTED for axiom in run["axioms"])
+
+
+# ---------------------------------------------------------------- the verdict of a step
+
+Answer = tuple[Any, ...]
+"""An answer of the verdict procedure: its name, and what it rests on.
+
+The consistency of the premises is `("consistent", model)`, `("inconsistent", how)` or
+`("unknown", why)`. The verdict is `("valid", how)`, `("trivial",)`, `("invalid", model)` or
+`("unknown", why)`. `how` is `table` or `script`. `why` is `("modal",)`,
+`("pending", exhausted)` or `("unproved", exhausted, stopped)`.
+"""
+
+
+@dataclass(frozen=True, slots=True)
+class Result:
+    """What the checks know of a step: the consistency of its premises, and its verdict."""
+
+    consistency: Answer
+    verdict: Answer
+
+
+def script_of(
+    runs: Mapping[str, Json], premises: Sequence[Form], conclusion: Form, *, exhausted: bool
+) -> Answer:
+    """Return what the run of the proof file of a step says: step 3c."""
+    run = runs.get(proof_id(proof_file(premises, conclusion)))
+    if run is None:
+        return ("unknown", ("pending", exhausted))
+    if proves(run):
+        return ("valid", "script")
+    return ("unknown", ("unproved", exhausted, bool(run["stopped"])))
+
+
+def consistency_of(
+    runs: Mapping[str, Json], premises: Sequence[Form], max_domain: int, budget: int
+) -> Answer:
+    """Return what the checks know of the consistency of some premises: step 2."""
+    outcome, model = satisfy(premises, max_domain, budget)
+    if model is not None:
+        return ("consistent", model)
+    if prop_valid(premises, FALSE):
+        return ("inconsistent", "table")
+    name, basis = script_of(runs, premises, FALSE, exhausted=outcome == "absent")
+    return ("inconsistent", basis) if name == "valid" else ("unknown", basis)
+
+
+def result_of(
+    runs: Mapping[str, Json],
+    premises: Sequence[Form],
+    conclusion: Form,
+    max_domain: int = MAX_DOMAIN,
+    budget: int = BUDGET,
+) -> Result:
+    """Return what the checks know of the step with some premises and a conclusion.
+
+    `runs` has the record of the run of each proof file that the server has,
+    for the id of the file.
+    """
+    if any(is_modal(form) for form in [*premises, conclusion]):
+        return Result(("unknown", ("modal",)), ("unknown", ("modal",)))
+    consistency = consistency_of(runs, premises, max_domain, budget)
+    if consistency[0] == "inconsistent":
+        return Result(consistency, ("trivial",))
+    if prop_valid(premises, conclusion):
+        return Result(consistency, ("valid", "table"))
+    outcome, model = countermodel(premises, conclusion, max_domain, budget)
+    if model is not None:
+        known = consistency if consistency[0] == "consistent" else ("consistent", model)
+        return Result(known, ("invalid", model))
+    exhausted = outcome == "absent"
+    if consistency[0] == "unknown" and consistency[1][0] == "pending":
+        return Result(consistency, ("unknown", ("pending", exhausted)))
+    return Result(consistency, script_of(runs, premises, conclusion, exhausted=exhausted))
+
+
+def awaits(
+    premises: Sequence[Form], conclusion: Form, result: Result
+) -> tuple[list[Form], Form] | None:
+    """Return the proof file that a result waits for, as its premises and its conclusion."""
+    for answer, goal in ((result.consistency, FALSE), (result.verdict, conclusion)):
+        if answer[0] == "unknown" and answer[1][0] == "pending":
+            return list(premises), goal
+    return None

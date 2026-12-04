@@ -1,0 +1,84 @@
+import Baroco.Logic.Proof
+import Baroco.Validity.Steps
+import Baroco.Wire.Reading
+import Baroco.Wire.Sha256
+
+/-!
+# The wire format of the proofs: runs, proof files and verdicts
+
+The executable starts no process. For a step that needs a proof, a response
+of tier T4 has the proof file in its field `prove`: the id of the file, and
+its text. The server runs Lean on the file and keeps the record of the run.
+A request has the runs that the server has in its field `proofs`: for the id
+of a proof file, the record of its run.
+
+The id of a proof file is the SHA-256 of its text. The text states the step
+with literals for its forms, so the id is the same for each step with the
+same forms, in each version of each document.
+
+A record of a run has three fields: `elaborated` (Lean accepted the file),
+`axioms` (the axioms that Lean printed for the theorem) and `stopped` (the
+run used its time).
+
+The record of a step in a response of tier T4 has its verdict: `verdict`,
+`certificate` or `stage`, `consistency` and `liberties`
+(`Baroco.Validity.StepResult`).
+-/
+
+namespace Baroco.Wire
+
+open Lean (Json)
+open Baroco.Logic (Form Run Runs)
+open Baroco.Read (Liberty)
+
+/-- The id of a proof file: the SHA-256 of its text. -/
+def proofId (source : String) : String := sha256 source
+
+/-- The record of a run at a cursor. -/
+private def run (cursor : Cursor) : Decoded Run := do
+  let fields ← cursor.object ["elaborated", "axioms", "stopped"]
+  let elaborated ← (← fields.required "elaborated").bool
+  let axioms ← (← (← fields.required "axioms").array).mapM (·.string)
+  let stopped ← (← fields.required "stopped").bool
+  pure { elaborated, axioms, stopped }
+
+/-- The runs of proof files that a request has in its field `proofs`: the id of a proof
+file, and the record of its run. A request with no such field has no run. -/
+def Fields.proofs (fields : Fields) : Decoded (List (String × Run)) :=
+  match fields.optional "proofs" with
+  | none => pure []
+  | some cursor => do
+    let entries ← cursor.anyObject
+    entries.fields.toList.mapM fun (id, _) => do
+      unless isSha256 id do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the name \"{id}\", which is not the id of a " ++
+          "proof file: a SHA-256 of 64 hexadecimal digits in lower case."
+      pure (id, ← run (← entries.required id))
+
+/-- The runs as the verdict procedure reads them: the run of the proof file of a step is
+the run with the id of this file. -/
+def runsOf (known : List (String × Run)) : Runs := fun premises conclusion =>
+  known.lookup (proofId (Logic.proofFile premises conclusion))
+
+/-- The proof files that some steps wait for, as JSON: each file one time, with its id and
+its text. A file is given by the premises and the conclusion that it states. -/
+def proveJson (awaited : List (List Form × Form)) : Json :=
+  let sources := (awaited.map fun (premises, conclusion) =>
+    Logic.proofFile premises conclusion).eraseDups
+  Json.arr (sources.map fun source =>
+    Json.mkObj [("id", proofId source), ("source", source)]).toArray
+
+/-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
+certificate of the verdict or the stage at which the procedure stopped, the consistency of
+its premises, and the liberties of its forms. -/
+def verdictFields (result : Validity.StepResult) : List (String × Json) :=
+  let named (name : String) (value : Option String) : List (String × Json) :=
+    (value.map fun text => (name, (text : Json))).toList
+  [("verdict", (result.verdictName : Json))] ++
+  named "certificate" result.certificate? ++
+  named "stage" result.stage? ++
+  named "consistency" result.consistency? ++
+  [("liberties", Json.arr (result.liberties.map libertyJson).toArray)]
+
+end Baroco.Wire

@@ -81,6 +81,17 @@ def inScope (reading : Reading) (obligations : List Obligation) : List Obligatio
   let scope := reading.scope
   obligations.filter fun obligation => scope.contains obligation.para
 
+/-- The paragraphs that a reading reads and that have an obligation with no answer, in the
+order of the text, each with the number of these obligations. `found` has the obligations
+of the document. Such a paragraph is blocked for the tiers T3 and T4 (the specification,
+section 8.3): the reading does not say enough about its words. -/
+def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId × Nat) :=
+  let unanswered := (inScope reading found.obligations).filter fun obligation =>
+    stateOf reading obligation == .unanswered
+  doc.blocks.filterMap fun block =>
+    let count := (unanswered.filter (·.para == block.id)).length
+    if count == 0 then none else some (block.id, count)
+
 /-- The paragraphs of a document that a reading reads, in the order of the text. -/
 def readParas (blocks : List Block) (reading : Reading) : List ParaId :=
   let scope := reading.scope

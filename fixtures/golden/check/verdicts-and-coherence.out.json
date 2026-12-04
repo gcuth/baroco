@@ -1,0 +1,235 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T3",
+    "T4"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT",
+    "LOG-INCONSISTENT",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "liberties": [
+        "tense-dropped"
+      ]
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "script",
+      "consistency": "consistent",
+      "liberties": [
+        "tense-dropped",
+        "donkey-as-universal",
+        "conditional-as-material"
+      ]
+    }
+  ],
+  "prove": [],
+  "findings": [
+    {
+      "key": "e887be309d986abd",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "P1"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "43f4608b4532ca2e",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "P2"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "findings_total": 3,
+  "append": [
+    {
+      "key": "e887be309d986abd",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1.",
+      "evidence": {
+        "prop": "P1"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "43f4608b4532ca2e",
+      "check": "READ-CLAIM-BARE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "quote": "If something caused every event, it existed before anything else",
+      "message": "The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2.",
+      "evidence": {
+        "prop": "P2"
+      },
+      "repairs": [
+        "Give an argument, a source or an example for the claim.",
+        "If the readers of the text accept the claim, say that the text takes it as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "8db4e030ca587151",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "quote": "something existed before anything else",
+      "message": "The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author.",
+      "evidence": {
+        "prop": "C2",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, or reply to the attack on the step.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    }
+  ],
+  "text": "Checks of the tiers T3 and T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked).\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT, LOG-INCONSISTENT, LOG-UNKNOWN.\nFound: 3 findings.\nF-0001 READ-CLAIM-BARE warn p01 [0, 5) \"Every event has a cause\": The author asserts P1 \"Each event has some cause.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s1. Readers: b1.\nF-0002 READ-CLAIM-BARE warn p01 [15, 26) \"If something caused every event, it existed before anything else\": The author asserts P2 \"The thing that caused each event was before each other thing.\" and gives no ground for it, and the profile sceptic does not accept a claim on the word of the author. The claim is a premise of the step s2. Readers: b1.\nF-0003 ARG-THESIS-OUT error p01 [28, 33) \"something existed before anything else\": The thesis C2 \"One thing was before each other thing.\" is not established: it rests on C1 \"One thing caused each event.\", which rests on P1 \"Each event has some cause.\", and the profile sceptic does not accept the ground of P1: the word of the author. Readers: b1.\nRepairs:\n- READ-CLAIM-BARE: Give an argument, a source or an example for the claim. If the readers of the text accept the claim, say that the text takes it as given.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, or reply to the attack on the step. If the argument does not support the thesis, limit the thesis to what the argument supports."
+}

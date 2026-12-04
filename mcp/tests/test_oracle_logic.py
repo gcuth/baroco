@@ -300,3 +300,289 @@ def test_parser_names_the_place_of_a_fault(text: str, place: int, message: str) 
 def test_form_has_its_symbols_in_the_order_of_the_text(text: str, symbols: list[str]) -> None:
     """The symbols are the predicates and the constants, each one time. A variable is none."""
     assert logic.symbols_of(logic.parse(SIGNATURE, text)) == symbols
+
+
+# ---------------------------------------------------------------- forms with numbers
+
+
+def numbered(text: str) -> logic.Form:
+    """Return the form of a text with the numbers of its symbols in the signature of the tests."""
+    return logic.indexed(SIGNATURE, logic.parse(SIGNATURE, text))
+
+
+def letter(number: int) -> logic.Form:
+    """Return the predicate with a number and with no argument."""
+    return ("atom", number, ())
+
+
+def no(form: logic.Form) -> logic.Form:
+    """Return the denial of a form."""
+    return ("not", form)
+
+
+EACH_HAS_A_CAUSE = numbered("all e. Event(e) -> ex c. Causes(c, e)")
+ONE_CAUSED_EACH = numbered("ex c. all e. Event(e) -> Causes(c, e)")
+CAUSE_IS_FIRST = numbered(
+    "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)"
+)
+ONE_IS_FIRST = numbered("ex x. all y. y != x -> Before(x, y)")
+SECOND = [ONE_CAUSED_EACH, CAUSE_IS_FIRST]
+"""The premises of the second step of the worked example."""
+
+CLASH = [numbered("all x. Event(x)"), numbered("ex x. ~Event(x)")]
+"""Each thing is an event, and one thing is no event."""
+
+SLOW = [
+    ("or", letter(0), letter(1)),
+    (
+        "imp",
+        letter(0),
+        (
+            "and",
+            ("and", ("or", letter(2), letter(3)), ("or", letter(2), no(letter(3)))),
+            ("and", ("or", no(letter(2)), letter(3)), ("or", no(letter(2)), no(letter(3)))),
+        ),
+    ),
+]
+"""Premises for which the search for a model needs more values than the search for a
+countermodel of the step with the conclusion `letter(0)`."""
+
+PROVED: logic.Json = {
+    "elaborated": True,
+    "axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "stopped": False,
+}
+FAILED: logic.Json = {"elaborated": False, "axioms": ["sorryAx"], "stopped": False}
+TIMED_OUT: logic.Json = {"elaborated": False, "axioms": [], "stopped": True}
+
+
+def run_of(premises: list[logic.Form], conclusion: logic.Form, run: logic.Json) -> logic.Json:
+    """Return the runs of a server that has one run: that of the proof file of a step."""
+    return {logic.proof_id(logic.proof_file(premises, conclusion)): run}
+
+
+def test_symbols_of_a_form_have_their_numbers_in_the_signature() -> None:
+    """A predicate and a constant have the numbers of their declarations, from 0."""
+    assert EACH_HAS_A_CAUSE == (
+        "all",
+        ("imp", ("atom", 0, (("var", 0),)), ("ex", ("atom", 1, (("var", 0), ("var", 1))))),
+    )
+    assert numbered("Before(plato, socrates) & plato != socrates") == (
+        "and",
+        ("atom", 2, (("const", 1), ("const", 0))),
+        ("not", ("eq", ("const", 1), ("const", 0))),
+    )
+    assert numbered("box ~dia Wet <-> true") == (
+        "iff",
+        ("box", ("not", ("dia", letter(4)))),
+        ("not", logic.FALSE),
+    )
+    assert logic.is_modal(numbered("all x. Event(x) -> ~dia Rain"))
+    assert not logic.is_modal(EACH_HAS_A_CAUSE)
+
+
+@pytest.mark.parametrize(
+    ("premises", "conclusion"),
+    [
+        ([("imp", letter(0), letter(1)), letter(0)], letter(1)),
+        ([("imp", letter(0), letter(1)), no(letter(1))], no(letter(0))),
+        ([("iff", letter(0), letter(1)), letter(1)], letter(0)),
+        ([], ("or", letter(0), no(letter(0)))),
+        ([], no(logic.FALSE)),
+        ([letter(0), no(letter(0))], letter(7)),
+        ([logic.FALSE], ONE_IS_FIRST),
+        # A form with a quantifier at its top is a letter.
+        ([("imp", EACH_HAS_A_CAUSE, letter(1)), EACH_HAS_A_CAUSE], letter(1)),
+        ([ONE_CAUSED_EACH], ONE_CAUSED_EACH),
+        ([numbered("socrates = plato")], numbered("socrates = plato | Rain")),
+        ([letter(number) for number in range(16)], letter(3)),
+    ],
+)
+def test_truth_table_shows_a_step(premises: list[logic.Form], conclusion: logic.Form) -> None:
+    """No row of the truth table has true premises and a false conclusion."""
+    assert logic.prop_valid(premises, conclusion)
+
+
+@pytest.mark.parametrize(
+    ("premises", "conclusion"),
+    [
+        ([("imp", letter(0), letter(1)), letter(1)], letter(0)),
+        ([], letter(0)),
+        ([letter(0)], ("and", letter(0), letter(1))),
+        ([("or", letter(0), letter(1))], letter(0)),
+        # The truth table does not read a form with a quantifier, or an equation.
+        ([EACH_HAS_A_CAUSE], ONE_CAUSED_EACH),
+        ([numbered("all x. Event(x)")], numbered("Event(socrates)")),
+        ([numbered("socrates = plato")], numbered("plato = socrates")),
+        # A table has 16 letters at most.
+        ([letter(number) for number in range(17)], letter(3)),
+    ],
+)
+def test_truth_table_does_not_show_a_step(
+    premises: list[logic.Form], conclusion: logic.Form
+) -> None:
+    """A row has true premises and a false conclusion, or the table has too many letters."""
+    assert not logic.prop_valid(premises, conclusion)
+
+
+MODELS: list[tuple[list[logic.Form], logic.Model]] = [
+    # The premise of the first step of the worked example, and those of the second step.
+    ([EACH_HAS_A_CAUSE], {"n": 0, "pred": [[1, [[0, 0]]], [0, [[0]]]], "const": []}),
+    (SECOND, {"n": 0, "pred": [[1, [[0, 0]]], [0, [[0]]]], "const": []}),
+    # The first step is not valid: its smallest countermodel has two things.
+    (
+        [EACH_HAS_A_CAUSE, no(ONE_CAUSED_EACH)],
+        {"n": 1, "pred": [[1, [[1, 1], [0, 0]]], [0, [[1], [0]]]], "const": []},
+    ),
+    # Three things that are not the same.
+    ([numbered("ex x, y, z. z != y & z != x & y != x")], {"n": 2, "pred": [], "const": []}),
+    # The things of two constants.
+    (
+        [
+            numbered("socrates != plato"),
+            numbered("Event(plato)"),
+            numbered("~Event(socrates)"),
+        ],
+        {"n": 1, "pred": [[0, [[0]]]], "const": [1, 0]},
+    ),
+    (
+        [
+            numbered("Event(socrates) <-> ~Causes(socrates, plato)"),
+            numbered("Causes(plato, socrates) | all x. Event(x)"),
+        ],
+        {"n": 0, "pred": [[0, [[0]]]], "const": [0, 0]},
+    ),
+    # Each thing has a thing, and no thing has itself.
+    (
+        [numbered("all x. ex y. Causes(x, y)"), numbered("all x. ~Causes(x, x)")],
+        {"n": 1, "pred": [[1, [[1, 0], [0, 1]]]], "const": []},
+    ),
+    (
+        [("imp", letter(0), letter(1)), letter(1), no(letter(0))],
+        {"n": 0, "pred": [[1, [[]]]], "const": []},
+    ),
+    ([], {"n": 0, "pred": [], "const": []}),
+]
+"""Some forms, each with the model that the search of the library gives for them."""
+
+
+@pytest.mark.parametrize(("forms", "model"), MODELS)
+def test_search_gives_the_model_of_the_library(forms: list[logic.Form], model: logic.Json) -> None:
+    """The search gives the model that the search of the library gives for the same forms."""
+    assert logic.satisfy(forms) == ("found", model)
+    assert all(logic.eval_fin(model, (), form) for form in forms)
+
+
+def test_search_says_that_no_model_exists_or_that_it_used_its_budget() -> None:
+    """A search with no model read each domain to its end, or it used its budget."""
+    assert logic.satisfy([letter(0), no(letter(0))]) == ("absent", None)
+    assert logic.satisfy([logic.FALSE]) == ("absent", None)
+    assert logic.satisfy(CLASH) == ("absent", None)
+    assert logic.satisfy([numbered("ex x, y. x != y")], max_domain=1) == ("absent", None)
+    assert logic.satisfy([letter(0)], max_domain=0) == ("absent", None)
+    assert logic.countermodel([ONE_CAUSED_EACH], EACH_HAS_A_CAUSE) == ("absent", None)
+    assert logic.countermodel(SECOND, ONE_IS_FIRST) == ("absent", None)
+    assert logic.countermodel([EACH_HAS_A_CAUSE], ONE_CAUSED_EACH, max_domain=1) == ("absent", None)
+    assert logic.satisfy([letter(0)], budget=0) == ("stopped", None)
+    assert logic.satisfy([letter(0)], budget=1)[0] == "found"
+    assert logic.countermodel(SECOND, ONE_IS_FIRST, budget=50) == ("stopped", None)
+    assert logic.satisfy(SLOW, budget=6) == ("stopped", None)
+    assert logic.satisfy(SLOW, budget=18) == ("stopped", None)
+    assert logic.satisfy(SLOW, budget=19) == (
+        "found",
+        {"n": 0, "pred": [[3, [[]]], [2, [[]]], [1, [[]]]], "const": []},
+    )
+
+
+def test_proof_file_states_a_step_with_literals() -> None:
+    """The text of a proof file is the text that the library writes for the same forms."""
+    assert logic.proof_file(SECOND, ONE_IS_FIRST) == (
+        "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n"
+        "    [(Form.ex (Form.all (Form.imp (Form.atom 0 [Term.var 0]) (Form.atom 1 [Term.var 1, "
+        "Term.var 0])))),\n     (Form.all (Form.imp (Form.all (Form.imp (Form.atom 0 [Term.var 0]) "
+        "(Form.atom 1 [Term.var 1, Term.var 0]))) (Form.all (Form.imp (Form.not (Form.eq "
+        "(Term.var 0) (Term.var 1))) (Form.atom 2 [Term.var 1, Term.var 0])))))]\n"
+        "    (Form.ex (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) "
+        "(Form.atom 2 [Term.var 1, Term.var 0])))) := by\n  baroco_fo\n\n#print axioms step\n"
+    )
+    modal = ("iff", ("box", letter(3)), ("dia", ("eq", ("const", 1), ("var", 0))))
+    assert logic.proof_file([], modal) == (
+        "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    []\n"
+        "    (Form.iff (Form.box 0 (Form.atom 3 [])) (Form.dia 0 (Form.eq (Term.const 1) "
+        "(Term.var 0)))) := by\n  baroco_fo\n\n#print axioms step\n"
+    )
+    assert logic.proof_id("a") == (
+        "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+    )
+
+
+def test_run_proves_its_file_with_permitted_axioms_only() -> None:
+    """A run that Lean did not accept, and a run with another axiom, prove nothing."""
+    assert logic.proves(PROVED)
+    assert logic.proves(PROVED | {"axioms": []})
+    assert not logic.proves(FAILED)
+    assert not logic.proves(TIMED_OUT)
+    assert not logic.proves(PROVED | {"axioms": ["propext", "sorryAx"]})
+
+
+def test_verdict_of_the_steps_of_the_worked_example() -> None:
+    """The first step is not valid, and the second step is valid with a proof."""
+    first = logic.result_of({}, [EACH_HAS_A_CAUSE], ONE_CAUSED_EACH)
+    assert first.verdict[0] == "invalid"
+    assert first.verdict[1]["n"] == 1
+    assert first.consistency[0] == "consistent"
+    assert logic.awaits([EACH_HAS_A_CAUSE], ONE_CAUSED_EACH, first) is None
+    assert logic.result_of({}, [ONE_CAUSED_EACH], ONE_CAUSED_EACH).verdict == ("valid", "table")
+    second = logic.result_of({}, SECOND, ONE_IS_FIRST)
+    assert second.verdict == ("unknown", ("pending", True))
+    assert second.consistency[0] == "consistent"
+    assert logic.awaits(SECOND, ONE_IS_FIRST, second) == (SECOND, ONE_IS_FIRST)
+    proved = logic.result_of(run_of(SECOND, ONE_IS_FIRST, PROVED), SECOND, ONE_IS_FIRST)
+    assert proved.verdict == ("valid", "script")
+    assert logic.awaits(SECOND, ONE_IS_FIRST, proved) is None
+    failed = logic.result_of(run_of(SECOND, ONE_IS_FIRST, FAILED), SECOND, ONE_IS_FIRST)
+    assert failed.verdict == ("unknown", ("unproved", True, False))
+    late = logic.result_of(run_of(SECOND, ONE_IS_FIRST, TIMED_OUT), SECOND, ONE_IS_FIRST)
+    assert late.verdict == ("unknown", ("unproved", True, True))
+    other = logic.result_of(run_of([ONE_CAUSED_EACH], ONE_IS_FIRST, PROVED), SECOND, ONE_IS_FIRST)
+    assert other.verdict == ("unknown", ("pending", True))
+
+
+def test_verdict_of_a_step_with_inconsistent_premises() -> None:
+    """Premises with no model make a step valid for a trivial reason."""
+    contradiction = [letter(0), no(letter(0))]
+    assert logic.result_of({}, contradiction, letter(1)) == logic.Result(
+        ("inconsistent", "table"), ("trivial",)
+    )
+    waiting = logic.result_of({}, CLASH, letter(3))
+    assert waiting == logic.Result(("unknown", ("pending", True)), ("unknown", ("pending", True)))
+    assert logic.awaits(CLASH, letter(3), waiting) == (CLASH, logic.FALSE)
+    shown = logic.result_of(run_of(CLASH, logic.FALSE, PROVED), CLASH, letter(3))
+    assert shown == logic.Result(("inconsistent", "script"), ("trivial",))
+    assert logic.awaits(CLASH, letter(3), shown) is None
+    unproved = logic.result_of(run_of(CLASH, logic.FALSE, FAILED), CLASH, letter(3))
+    assert unproved == logic.Result(
+        ("unknown", ("unproved", True, False)), ("unknown", ("pending", True))
+    )
+    assert logic.awaits(CLASH, letter(3), unproved) == (CLASH, letter(3))
+    both = run_of(CLASH, logic.FALSE, TIMED_OUT) | run_of(CLASH, letter(3), PROVED)
+    assert logic.result_of(both, CLASH, letter(3)) == logic.Result(
+        ("unknown", ("unproved", True, True)), ("valid", "script")
+    )
+    # A step that the truth table shows waits for the answer about its premises too.
+    table = logic.result_of({}, CLASH, CLASH[0])
+    assert table == logic.Result(("unknown", ("pending", True)), ("valid", "table"))
+    assert logic.awaits(CLASH, CLASH[0], table) == (CLASH, logic.FALSE)
+
+
+def test_verdict_of_a_step_with_a_modal_operator_or_with_a_small_budget() -> None:
+    """A modal step has no verdict, and a search that used its budget says so."""
+    modal = logic.result_of({}, [("box", letter(0))], letter(0))
+    assert modal == logic.Result(("unknown", ("modal",)), ("unknown", ("modal",)))
+    assert logic.awaits([("box", letter(0))], letter(0), modal) is None
+    small = logic.result_of({}, [letter(0)], letter(1), budget=0)
+    assert small == logic.Result(("unknown", ("pending", False)), ("unknown", ("pending", False)))
+    # A countermodel is a model of the premises.
+    found = logic.result_of({}, SLOW, letter(0), budget=6)
+    model: logic.Model = {"n": 0, "pred": [[3, [[]]], [2, [[]]], [1, [[]]]], "const": []}
+    assert found == logic.Result(("consistent", model), ("invalid", model))

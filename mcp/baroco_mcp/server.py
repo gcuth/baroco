@@ -708,7 +708,16 @@ def finding_tools(context: Context) -> list[Tool]:
     async def check(
         doc: str, reader: str, tiers: list[str], profile: str | None = None
     ) -> CallToolResult:
-        """Run the checks of a tier on the reading of a reader.
+        """Run the checks of some tiers on the reading of a reader.
+
+        Tier T4 checks the validity of the steps that the text presents as
+        necessary: each step of the argument map with the mode `deductive`.
+        It reads the forms of the propositions, which `reading_put` takes,
+        and it gives each such step a verdict: `valid`, `invalid` with a
+        countermodel, or `unknown`. A finding says that the premises of a
+        step are inconsistent, or why a step has no verdict. In this build,
+        the server does not run Lean on a proof file: a step that needs a
+        proof has the verdict `unknown`.
 
         Tier T3 checks the coherence of the text for a reader with a profile.
         The checks go through the units of the reading as a reader does, and
@@ -749,8 +758,7 @@ def finding_tools(context: Context) -> list[Tool]:
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
             reader: The name of the reader whose reading the checks read, for example `b1`.
-            tiers: The tiers of the checks: `["T3"]`. This build has no other tier for
-                this tool.
+            tiers: The tiers of the checks: `["T3"]`, `["T4"]` or `["T3", "T4"]`.
             profile: The name of the profile of the assumed reader: `specialist`,
                 `layperson` or `sceptic`. Without this argument, the profile is
                 `specialist`.

@@ -1,11 +1,12 @@
-"""The golden cases of `check` cover each check of tier T3.
+"""The golden cases of `check` cover each check of the tiers T3 and T4.
 
 The specification, section 17.1, asks for fixtures of each check: two that
 give a finding at least, and two that give none. The golden cases of `check`
-are these fixtures for the checks of the coherence of a text: the executable
-and the oracle give the same response for each of them. These tests make
-sure that no check is without its cases, and that each finding has the
-repairs of the table of its check.
+are these fixtures for the checks of the coherence of a text and for the
+checks of the validity of its steps: the executable and the oracle give the
+same response for each of them. These tests make sure that no check is
+without its cases, and that each finding has the repairs of the table of its
+check.
 """
 
 import re
@@ -13,7 +14,7 @@ import re
 import pytest
 
 from baroco_mcp import JSON
-from tests import oracle, oracle_reading, oracle_state
+from tests import oracle, oracle_reading, oracle_state, oracle_valid
 from tests.golden import SCHEMAS, expected, results
 from tests.helpers import REPO
 
@@ -23,6 +24,15 @@ MINIMUM = 2
 RESULTS: dict[str, dict[str, JSON]] = {case: expected("check", case) for case in results("check")}
 """The golden responses of `check` that are results."""
 
+TIERS: dict[str, tuple[str, ...]] = {"T3": oracle_state.CHECKS, "T4": oracle_valid.CHECKS}
+"""The checks of each tier of `check`, in the order of the table of their repairs."""
+
+CHECKS = (*oracle_state.CHECKS, *oracle_valid.CHECKS)
+"""The checks of the two tiers."""
+
+REPAIRS = oracle_state.REPAIRS | oracle_valid.REPAIRS
+"""The repairs of each check of the two tiers."""
+
 
 def checks_of(response: dict[str, JSON]) -> set[str]:
     """Return the checks of the findings that a response lists."""
@@ -31,9 +41,9 @@ def checks_of(response: dict[str, JSON]) -> set[str]:
     return {str(item["check"]) for item in findings if isinstance(item, dict)}
 
 
-@pytest.mark.parametrize("check", oracle_state.CHECKS)
+@pytest.mark.parametrize("check", CHECKS)
 def test_a_check_has_cases_with_a_finding_and_cases_with_none(check: str) -> None:
-    """Each check of the tier fires in two golden cases or more, and not in two others."""
+    """Each check of the tiers fires in two golden cases or more, and not in two others."""
     firing = [case for case, response in RESULTS.items() if check in checks_of(response)]
     quiet = [case for case, response in RESULTS.items() if check not in checks_of(response)]
     assert len(firing) >= MINIMUM, f"{check} has a finding in {firing} only"
@@ -42,20 +52,24 @@ def test_a_check_has_cases_with_a_finding_and_cases_with_none(check: str) -> Non
 
 @pytest.mark.parametrize("case", sorted(RESULTS))
 def test_a_response_names_each_check_and_gives_the_repairs_of_its_findings(case: str) -> None:
-    """A response names the checks of the tier, and a finding has the repairs of its check.
+    """A response names the checks of its tiers, and a finding has the repairs of its check.
 
     The text has the repairs of each check with a listed finding, one time.
     """
     response = RESULTS[case]
-    assert response["checks"] == list(oracle_state.CHECKS)
+    tiers = response["tiers"]
+    assert isinstance(tiers, list)
+    checks = [check for tier in tiers for check in TIERS[str(tier)]]
+    assert response["checks"] == checks
     findings = response["findings"]
     assert isinstance(findings, list)
     for item in findings:
         assert isinstance(item, dict)
-        assert item["repairs"] == list(oracle_state.REPAIRS[str(item["check"])])
+        assert item["check"] in checks
+        assert item["repairs"] == list(REPAIRS[str(item["check"])])
     text = str(response["text"])
     for check in checks_of(response):
-        line = f"- {check}: {' '.join(oracle_state.REPAIRS[check])}"
+        line = f"- {check}: {' '.join(REPAIRS[check])}"
         assert text.count(line) == 1
     assert ("Repairs:" in text.splitlines()) == bool(findings)
 
@@ -79,8 +93,8 @@ def test_the_tables_of_the_schemes_use_the_closed_lists_of_the_reading_schema() 
 def test_no_finding_of_a_golden_case_is_of_an_unknown_check() -> None:
     """Each finding of `check` is a finding of a check of the table of the repairs."""
     found = {check for response in RESULTS.values() for check in checks_of(response)}
-    assert found <= set(oracle_state.CHECKS)
-    assert set(oracle_state.REPAIRS) == set(oracle_state.CHECKS)
+    assert found <= set(CHECKS)
+    assert set(REPAIRS) == set(CHECKS)
 
 
 @pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
@@ -134,15 +148,15 @@ def test_each_scheme_has_its_critical_questions() -> None:
 
 @pytest.mark.parametrize("document", ["README.md", "kit/usage.md"])
 def test_a_document_lists_each_check_of_the_tier_with_its_severity(document: str) -> None:
-    """The table of the checks of a document has each check of tier T3, in their order.
+    """The tables of the checks of a document have each check of the two tiers, in their order.
 
     The row of a check names each severity that a finding of the check has in
     a golden case.
     """
     text = (REPO / document).read_text(encoding="utf-8")
-    rows = re.findall(r"^\| `((?:READ|ARG)-[A-Z-]+)` \| ([^|]+) \|", text, re.MULTILINE)
-    listed = {check: cell for check, cell in rows if check in oracle_state.CHECKS}
-    assert list(listed) == list(oracle_state.CHECKS)
+    rows = re.findall(r"^\| `((?:READ|ARG|LOG)-[A-Z-]+)` \| ([^|]+) \|", text, re.MULTILINE)
+    listed = {check: cell for check, cell in rows if check in CHECKS}
+    assert list(listed) == list(CHECKS)
     for response in RESULTS.values():
         findings = response["findings"]
         assert isinstance(findings, list)
