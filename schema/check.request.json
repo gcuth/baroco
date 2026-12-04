@@ -93,6 +93,20 @@
       "additionalProperties": {
         "$ref": "urn:baroco:schema:common#/$defs/proofRun"
       }
+    },
+    "steps": {
+      "description": "For tier T4: the ids of the steps whose proof files the response asks for in its field `prove`. Each one is a step of the reading that the text presents as necessary. With no such field, the response asks for each proof file that an answer of the tier waits for. The verdicts and the findings of a response do not depend on this field.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   }
 }

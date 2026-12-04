@@ -196,6 +196,36 @@ def weaker : String := "(all x. Works(x)) | (all x. Device(x))"
 /-- A step that needs a proof: each thing works, so one thing works. -/
 def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
 
+/-- The response for the reading with a step that needs a proof, with the field `steps` of
+the request. -/
+def limited (steps : Json) (tiers : List String := ["T4"]) : Json :=
+  ask true [("readings", readings (formal "all x. Works(x)" "ex x. Works(x)")),
+            ("tiers", Json.arr (tiers.map fun (tier : String) => (tier : Json)).toArray),
+            ("steps", steps)]
+
+-- The field `steps` of a request names the steps whose proof files the response asks for.
+-- With the step of the reading, the response asks for its file, and it says so.
+#guard awaited (limited (Json.arr #["s1"])) = awaited needsProof
+#guard (lines (limited (Json.arr #["s1"]))).contains
+  "Proof files of the step s1 with no run: 1. The response asks for these files only."
+-- With no step, the response asks for no file, and the verdicts are the same.
+#guard awaited (limited (Json.arr #[])) = [] && (awaited needsProof).length = 1
+#guard field (limited (Json.arr #[])) "steps" = field needsProof "steps"
+#guard (lines (limited (Json.arr #[]))).contains
+  "Proof files of no step with no run: 0. The response asks for these files only."
+-- A request with no such field asks for each file, and has no such line.
+#guard !(lines needsProof).any (·.startsWith "Proof files of")
+-- A step that the reading does not have, or that the text does not present as necessary.
+#guard field (limited (Json.arr #["s9"])) "error" =
+  some ("{\"code\":\"unknown-step\",\"message\":\"The reading of the reader \\\"b1\\\" has no " ++
+        "step \\\"s9\\\" that the text presents as necessary. Such steps are: s1.\"}")
+-- The field is for tier T4: a response of tier T3 only reads its form and no more.
+#guard (field (limited (Json.arr #["s9"]) ["T3"]) "error").isNone
+#guard ((field (limited (Json.arr #["the step"])) "error").map
+    fun text => (text.splitOn "bad-request").length) = some 2
+#guard ((field (limited "s1") "error").map fun text => (text.splitOn "bad-request").length) =
+  some 2
+
 -- A step that is not valid has a countermodel. The record of the step has its verdict, the
 -- certificate, the consistency of its premises and the liberties of its forms.
 #guard field (judge "all x. Works(x)" "all x. Device(x)") "steps" =

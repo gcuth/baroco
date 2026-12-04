@@ -945,18 +945,20 @@ def drift_faults(source: Json, drifts: Sequence[Drift]) -> list[reading.Fault]:
 
 
 def proof_files(
-    results: Sequence[StepResult], commitments: Commitments, drifts: Sequence[Drift]
+    results: Sequence[StepResult], commitments: Commitments | None, drifts: Sequence[Drift]
 ) -> list[str]:
     """Return the texts of the proof files that some answers wait for, each one time.
 
     The files are those of the steps, the file that says that the commitments
     of the author are inconsistent, and those of the pairs of units that are
-    held to say one thing.
+    held to say one thing. With no commitments, the files are for the steps
+    and the pairs only.
     """
     waiting = [goal for found in results for goal in awaited(found)]
-    name, basis = commitments.consistency
-    if name == "unknown" and basis[0] == "pending":
-        waiting.append((list(commitments.forms), logic.FALSE))
+    if commitments is not None:
+        name, basis = commitments.consistency
+        if name == "unknown" and basis[0] == "pending":
+            waiting.append((list(commitments.forms), logic.FALSE))
     waiting += [goal for drift in drifts for goal in drift_awaited(drift)]
     return reading.unique([logic.proof_file(*goal) for goal in waiting])
 

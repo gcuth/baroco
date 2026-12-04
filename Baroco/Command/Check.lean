@@ -84,6 +84,15 @@ private def tiersOf (fields : Wire.Fields) : Wire.Decoded (List String) := do
       throw <| Wire.badRequest s!"The field \"{item.path}\" repeats the tier \"{name}\"."
   pure (checkTiers.filter names.contains)
 
+/-- The steps that a request names in its field `steps`, each one time: the response then
+asks only for the proof files of these steps. A request with no such field names none. -/
+private def stepsOf (fields : Wire.Fields) : Wire.Decoded (Option (List String)) :=
+  match fields.optional "steps" with
+  | none => pure none
+  | some cursor => do
+    let ids ← (← cursor.array).mapM (·.id)
+    pure (some ids.eraseDups)
+
 /-- The labels of some steps as a part of a sentence: each step that is not `in` with its
 label, as in `s2 out, s4 undecided; each other step is in`. -/
 private def labelText (labels : List (String × Arg.Label)) : String :=
@@ -134,7 +143,7 @@ private def renderingLines (blocks : List Source.Block) (known : Validity.Known)
 /-- The subcommand `check`. -/
 def check : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    (["lexicon", "syntax", "log", "readings", "reader", "tiers", "profile", "proofs"] ++
+    (["lexicon", "syntax", "log", "readings", "reader", "tiers", "profile", "proofs", "steps"] ++
       Wire.documentFields)
   let document ← fields.document
   let lexicon ← fields.lexicon
@@ -146,6 +155,7 @@ def check : Wire.Handler := fun request => do
   let tiers ← tiersOf fields
   let profile ← fields.profile
   let proofs ← fields.proofs
+  let steps ← stepsOf fields
   let (reading, _) ← reader.readingOf blocks current
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let asked := Oblig.asked doc
@@ -160,6 +170,29 @@ def check : Wire.Handler := fun request => do
   let logic := if tiers.contains "T4" then known.find? (·.reader == reading.reader.id)
     else none
   let results := (logic.map (·.steps)).getD []
+  -- The proof files that the response asks for: those of the steps of the field `steps`, or
+  -- each file that an answer of the tier waits for.
+  let wanted ← match logic, steps with
+    | none, _ => pure []
+    | some found, none => pure found.awaited
+    | some found, some ids =>
+      match ids.find? fun id => !found.steps.any (·.step.id == id) with
+      | some id =>
+        throw ⟨"unknown-step",
+          s!"The reading of the reader \"{reading.reader.id}\" has no step \"{id}\" that the " ++
+          "text presents as necessary. " ++
+          (if found.steps.isEmpty then "The map has no such step."
+           else s!"Such steps are: {", ".intercalate (found.steps.map (·.step.id))}.")⟩
+      | none => pure ((found.steps.filter (ids.contains ·.step.id)).flatMap (·.awaited))
+  let wantedLine := match logic, steps with
+    | some _, some ids =>
+      let named := match ids with
+        | [] => "no step"
+        | [only] => s!"the step {only}"
+        | more => s!"the steps {joined more}"
+      [s!"Proof files of {named} with no run: {wanted.eraseDups.length}. The response asks " ++
+       "for these files only."]
+    | _, _ => []
   let checks := (if tiers.contains "T3" then checks else []) ++
     (if logic.isSome then Validity.checks else [])
   let all := (if tiers.contains "T3" then own.findings else []) ++
@@ -176,7 +209,8 @@ def check : Wire.Handler := fun request => do
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
     stepsLine own.steps (Validity.provedOf known reading).verdicts.invalid ++
-    ((logic.map fun found => found.lines ++ renderingLines blocks found).getD []) ++
+    ((logic.map fun found =>
+      found.lines ++ wantedLine ++ renderingLines blocks found).getD []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -204,7 +238,7 @@ def check : Wire.Handler := fun request => do
        ("stale_reviews", Wire.staleReviewsJson found.reviews),
        ("commitments", Wire.commitmentsJson found.commitments),
        ("restated", Wire.restatedJson found.drifts),
-       ("prove", Wire.proveJson found.awaited)]).getD []) ++
+       ("prove", Wire.proveJson wanted)]).getD []) ++
     [("text", (("\n".intercalate lines : String) : Json))] ++
     Wire.findingsFields blocks entries entries
 

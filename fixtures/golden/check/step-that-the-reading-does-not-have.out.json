@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-step",
+    "message": "The reading of the reader \"b1\" has no step \"s9\" that the text presents as necessary. Such steps are: s1, s2."
+  }
+}

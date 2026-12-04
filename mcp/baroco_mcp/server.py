@@ -773,11 +773,12 @@ def finding_tools(context: Context) -> list[Tool]:
         return result(response)
 
     @tool
-    async def check(
+    async def check(  # noqa: PLR0913, PLR0917 - the arguments of the tool
         doc: str,
         reader: str,
         tiers: list[str],
         profile: str | None = None,
+        steps: list[str] | None = None,
         budget: float | None = None,
     ) -> CallToolResult:
         """Run the checks of some tiers on the reading of a reader.
@@ -848,6 +849,10 @@ def finding_tools(context: Context) -> list[Tool]:
             profile: The name of the profile of the assumed reader: `specialist`,
                 `layperson` or `sceptic`. Without this argument, the profile is
                 `specialist`.
+            steps: For tier T4, the ids of the steps whose proofs the server runs, for
+                example `["s2"]`. Without this argument, the server runs each proof
+                that an answer of the tier waits for. The verdicts and the findings
+                of the result do not depend on this argument.
             budget: For tier T4, the number of seconds that Lean has for the proof of
                 one step: more than 0, and 600 at most. Without this argument, a
                 proof has 20 seconds.
@@ -870,6 +875,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "reader": reader,
                 "tiers": cast("JSON", tiers),
                 "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
+                "steps": cast("JSON", steps),
             }
 
             async def asked() -> dict[str, JSON]:

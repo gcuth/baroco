@@ -6707,6 +6707,7 @@ def check(  # noqa: PLR0913 - the fields of a request
     log: Sequence[Json] = (),
     tiers: Sequence[str] = ("T3",),
     proofs: Mapping[str, Json] | None = None,
+    steps: Sequence[str] | None = None,
 ) -> Json:
     """Return the response of `check` for the first version of a draft.
 
@@ -6717,7 +6718,8 @@ def check(  # noqa: PLR0913 - the fields of a request
     log, and the paragraphs that an open obligation blocks. With the tier T4,
     it has the verdict of each step that the text presents as necessary, and
     the proof files that the verdicts wait for: `proofs` has the runs of proof
-    files that the server has.
+    files that the server has. With `steps`, the response asks only for the
+    proof files of the steps with these ids.
     """
     _, bare = layers(draft.source, draft.paras, draft.splits)
     records, _ = parsed(bare, draft.paras, annotations or {})
@@ -6756,6 +6758,7 @@ def check(  # noqa: PLR0913 - the fields of a request
         f"{item['para']} ({plural(item['open'], 'open obligation')})" for item in own["blocked"]
     )
     named = f"tier {tiers[0]}" if len(tiers) == 1 else f"the tiers {' and '.join(tiers)}"
+    wanted = wanted_files(logic_layer, steps) if logic_layer else []
     lines = [
         f"Checks of {named} on the reading of {reader}, for the profile {profile['name']}.",
         scope_line(scope, sum(1 for record in records if record["words"])),
@@ -6770,6 +6773,7 @@ def check(  # noqa: PLR0913 - the fields of a request
             if logic_layer
             else []
         ),
+        *(wanted_line(steps, len(wanted)) if logic_layer else []),
         *(
             rendering_lines(logic_layer["renderings"], logic_layer["reviews"], places)
             if logic_layer
@@ -6809,12 +6813,7 @@ def check(  # noqa: PLR0913 - the fields of a request
             ],
             "commitments": valid.commitments_fields(logic_layer["commitments"]),
             "restated": valid.restated_fields(logic_layer["drifts"]),
-            "prove": [
-                {"id": logic.proof_id(source), "source": source}
-                for source in valid.proof_files(
-                    results, logic_layer["commitments"], logic_layer["drifts"]
-                )
-            ],
+            "prove": [{"id": logic.proof_id(source), "source": source} for source in wanted],
         }
         if logic_layer
         else {}
@@ -6834,6 +6833,36 @@ def check(  # noqa: PLR0913 - the fields of a request
         "append": new,
         "text": "\n".join(lines + finding_lines(found, places) + repair_lines(found)),
     }
+
+
+def wanted_files(layer: Json, steps: Sequence[str] | None) -> list[str]:
+    """Return the texts of the proof files that a response of `check` asks for.
+
+    With no steps, these are the files that an answer of tier T4 waits for.
+    With steps, they are the files of the steps with these ids only.
+    """
+    if steps is None:
+        return valid.proof_files(layer["results"], layer["commitments"], layer["drifts"])
+    chosen = [result for result in layer["results"] if result.step["id"] in steps]
+    return valid.proof_files(chosen, None, ())
+
+
+def wanted_line(steps: Sequence[str] | None, count: int) -> list[str]:
+    """Return the line of a response of `check` about the proof files of the steps of a request.
+
+    A request with no field `steps` has no such line.
+    """
+    if steps is None:
+        return []
+    names = reading.unique(list(steps))
+    named = (
+        "no step"
+        if not names
+        else f"the step {names[0]}"
+        if len(names) == 1
+        else f"the steps {rstate.and_list(names)}"
+    )
+    return [f"Proof files of {named} with no run: {count}. The response asks for these files only."]
 
 
 def rendering_lines(
@@ -10344,14 +10373,27 @@ def worked_changed(sections: Json, record: Json) -> Json:
 
 
 def worked_asked(
-    readings: Json, tiers: Sequence[str] = ("T4",), proofs: Json | None = None
+    readings: Json,
+    tiers: Sequence[str] = ("T4",),
+    proofs: Json | None = None,
+    steps: Sequence[str] | None = None,
 ) -> tuple[Json, Json]:
     """Return a case of `check` on the reading of the reader `b1` of the worked example."""
     fields: Json = {"reader": "b1", "tiers": list(tiers), "profile": SCEPTIC}
     fields |= {} if proofs is None else {"proofs": proofs}
+    fields |= {} if steps is None else {"steps": list(steps)}
     return (
         readers_request(WORKED_DRAFT, STARTING, readings, **fields),
-        check(WORKED_DRAFT, STARTING, readings, "b1", SCEPTIC, tiers=tiers, proofs=proofs),
+        check(
+            WORKED_DRAFT,
+            STARTING,
+            readings,
+            "b1",
+            SCEPTIC,
+            tiers=tiers,
+            proofs=proofs,
+            steps=steps,
+        ),
     )
 
 
@@ -10971,6 +11013,41 @@ def review_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "r1": reviewed(reviews({"P1": "less"})),
                 "r2": reviewed(reviews({"P1": "different", "C2": "same"}), "r2"),
             }
+        ),
+    }
+
+
+def chosen_step_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the field `steps` of `check`.
+
+    The response asks only for the proof files of the steps that the request
+    names. The reading has two steps that need a proof: with the other form of
+    its first premise, the first step waits for the proof that its conclusion
+    needs no premise more, and the second step waits for its own proof.
+    """
+    stored = worked_stored()
+    third = unmarked_step("s3", ["C1", "P2", "P1"], "C2")
+    more = {"b1": worked_changed({"map": {"steps": [third]}}, stored)}
+    readings: Json = {"b1": stored}
+
+    def refused(code: str, message: str, steps: object) -> tuple[Json, Json]:
+        fields: Json = {"reader": "b1", "tiers": ["T4"], "profile": SCEPTIC, "steps": steps}
+        return readers_request(WORKED_DRAFT, STARTING, readings, **fields), rejected(code, message)
+
+    return {
+        ("check", "proof-files-of-one-step"): worked_asked(more, steps=["s3"]),
+        ("check", "proof-files-of-two-steps"): worked_asked(more, steps=["s2", "s3", "s2"]),
+        ("check", "proof-files-of-no-step"): worked_asked(more, steps=[]),
+        ("check", "proof-files-of-a-step-that-needs-none"): worked_asked(more, steps=["s1"]),
+        ("check", "steps-in-a-request-of-tier-3"): worked_asked(more, ("T3",), steps=["s9"]),
+        ("check", "step-that-the-reading-does-not-have"): refused(
+            "unknown-step",
+            'The reading of the reader "b1" has no step "s9" that the text presents as '
+            "necessary. Such steps are: s1, s2.",
+            ["s2", "s9"],
+        ),
+        ("check", "steps-that-are-a-name"): refused(
+            "bad-request", 'The field "steps" must be a list.', "s1"
         ),
     }
 
@@ -15850,6 +15927,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **drift_cases(),
         **formal_cases(),
         **review_cases(),
+        **chosen_step_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

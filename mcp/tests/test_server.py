@@ -1205,6 +1205,8 @@ async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
         result = await client.call_tool("check", arguments)
         named = await client.call_tool("check", arguments | {"profile": "sceptic"})
         unknown = await client.call_tool("check", arguments | {"profile": "expert"})
+        limited = await client.call_tool("check", arguments | {"steps": ["s2"]})
+    assert limited.structured_content["request"]["steps"] == ["s2"]
     request = result.structured_content["request"]
     assert sorted(request) == [
         "blocks",
@@ -1228,7 +1230,7 @@ async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
     assert len(request["log"]) == 1
     assert len(named.structured_content["request"]["log"]) == 2  # noqa: PLR2004
     appended = cast("list[dict[str, JSON]]", store.load_log(workspace, handle))[1:]
-    assert [record["reason"] for record in appended] == ["check", "check"]
+    assert [record["reason"] for record in appended] == ["check", "check", "check"]
     # A name of no profile is an error of the tool, and the tool calls no subcommand.
     assert unknown.is_error
     assert text_of(unknown).endswith(
