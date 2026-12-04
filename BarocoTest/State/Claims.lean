@@ -23,9 +23,8 @@ def doc : Doc :=
 /-- The walk of a reader through a reading, for a profile that accepts the sorts of ground
 `grounds`. -/
 def walk (subject : Reading) (grounds : List String := ["defined", "argued"]) : Walk :=
-  Walk.of doc
-    { profile := { name := "sceptic", grounds }, reading := subject, obligations := []
-      order := doc.blocks.map (·.id) }
+  Walk.of doc { reading := subject, obligations := [], order := doc.blocks.map (·.id) }
+    { name := "sceptic", grounds }
 
 /-- A finding as its check, its severity, its words and its evidence. -/
 def shown (finding : Finding) : String × String × String × List (String × Datum) :=

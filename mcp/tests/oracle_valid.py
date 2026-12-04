@@ -557,20 +557,97 @@ def verdict_text(found: StepResult) -> str:
     return f"{found.step['id']} {verdict_of(found)} ({basis}{changes})"
 
 
-def proof_files(results: Sequence[StepResult]) -> list[str]:
-    """Return the texts of the proof files that some results wait for, each one time."""
+@dataclass(frozen=True, slots=True)
+class Commitments:
+    """What tier T4 knows of the commitments of the author of a reading."""
+
+    claims: tuple[tuple[str, bool], ...]
+    """The commitments to a proposition with a form: the proposition, and if the author takes
+    it to be so."""
+    forms: tuple[logic.Form, ...]
+    """The forms of the commitments, each one time: a denial is the denial of the form."""
+    consistency: logic.Answer
+    """What the checks know of the consistency of the forms: step 2."""
+
+
+def commitments_of(
+    runs: Mapping[str, Json], source: Json, claims: Sequence[tuple[str, bool]]
+) -> Commitments:
+    """Return what tier T4 knows of the commitments `claims` of the author of a reading.
+
+    Only a commitment to a proposition with a form is read. A form with a
+    modal operator has no check in this build.
+    """
+    formal = [(claim, form_of(source, claim[0])) for claim in claims]
+    kept = [(claim, form) for claim, form in formal if form is not None]
+    forms = tuple(dict.fromkeys(form if claim[1] else ("not", form) for claim, form in kept))
+    consistency = (
+        ("unknown", ("modal",))
+        if any(logic.is_modal(form) for form in forms)
+        else logic.consistency_of(runs, forms, logic.MAX_DOMAIN, logic.BUDGET)
+    )
+    return Commitments(tuple(claim for claim, _ in kept), forms, consistency)
+
+
+def clash_of(known: Commitments) -> tuple[Sequence[tuple[str, bool]], str] | None:
+    """Return the commitments for the check of tier T3, if the logic refutes them."""
+    name, basis = known.consistency
+    return (known.claims, basis) if name == "inconsistent" else None
+
+
+def commitments_line(known: Commitments) -> str:
+    """Return the line of a response of `check` about the commitments of the author."""
+    if not known.claims:
+        return "Commitments of the author: none with a form."
+    name, basis = known.consistency
+    if name == "consistent":
+        things = basis["n"] + 1
+        said = f"consistent (model with {things} thing{'' if things == 1 else 's'})"
+    elif name == "inconsistent":
+        said = f"inconsistent ({'truth table' if basis == 'table' else 'proof that Lean checked'})"
+    else:
+        why = {"modal": "modal operator", "pending": "proof not run", "unproved": "no proof"}
+        said = f"consistency unknown ({why[basis[0]]})"
+    return f"Commitments of the author: {len(known.claims)} with a form; {said}."
+
+
+def commitments_fields(known: Commitments) -> Json:
+    """Return what tier T4 knows of the commitments of the author, for a response."""
+    name, basis = known.consistency
+    more: Json = {}
+    if name == "inconsistent":
+        more = {"by": basis}
+    elif name == "unknown":
+        more = {"stage": stage_name(known.consistency)}
+    return {
+        "props": [prop for prop, polarity in known.claims if polarity],
+        "denied": [prop for prop, polarity in known.claims if not polarity],
+        "consistency": name,
+    } | more
+
+
+def proof_files(results: Sequence[StepResult], commitments: Commitments) -> list[str]:
+    """Return the texts of the proof files that some answers wait for, each one time.
+
+    The files are those of the steps, and the file that says that the
+    commitments of the author are inconsistent.
+    """
     waiting = [goal for found in results for goal in awaited(found)]
+    name, basis = commitments.consistency
+    if name == "unknown" and basis[0] == "pending":
+        waiting.append((list(commitments.forms), logic.FALSE))
     return reading.unique([logic.proof_file(*goal) for goal in waiting])
 
 
-def verdict_lines(results: Sequence[StepResult]) -> list[str]:
-    """Return the lines of a response of `check` about the verdicts of tier T4."""
-    count = len(proof_files(results))
+def verdict_lines(results: Sequence[StepResult], commitments: Commitments) -> list[str]:
+    """Return the lines of a response of `check` about what tier T4 knows of a reading."""
+    count = len(proof_files(results, commitments))
     listed = ", ".join(verdict_text(found) for found in results)
     return [
         f"Verdicts: {listed}."
         if results
         else "Verdicts: no step of the map has the mode deductive.",
+        commitments_line(commitments),
         *([f"Proof files with no run: {count}."] if count else []),
     ]
 

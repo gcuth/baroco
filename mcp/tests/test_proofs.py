@@ -210,7 +210,9 @@ async def test_check_runs_the_proofs_of_a_step_one_after_the_other(tmp_path: Pat
     """A step can wait for two files: the proof that its premises are inconsistent comes first.
 
     With this proof, the step needs no proof of its own. Without it, the
-    server runs the proof file of the step in a second round.
+    server runs the proof file of the step in a second round. The first
+    round has one file more: the proof that the commitments of the author,
+    which have the premises of the step, are inconsistent.
     """
     workspace = tmp_path / "workspace"
     async with Client(
@@ -220,7 +222,7 @@ async def test_check_runs_the_proofs_of_a_step_one_after_the_other(tmp_path: Pat
         shown = await checked(client, handle)
     assert verdicts(shown) == [("s1", "invalid", "model"), ("s2", "valid", "trivial")]
     assert [message.split(":")[0] for message in messages(shown)] == ["LOG-INCONSISTENT"]
-    assert runs(tmp_path) == ["    Form.fls := by"]
+    assert runs(tmp_path) == ["    Form.fls := by", "    Form.fls := by"]
     other = tmp_path / "other"
     other.mkdir()
     async with Client(
@@ -229,11 +231,10 @@ async def test_check_runs_the_proofs_of_a_step_one_after_the_other(tmp_path: Pat
         handle = await opened(client, DENIAL)
         unknown = await checked(client, handle)
     assert verdicts(unknown) == [("s1", "invalid", "model"), ("s2", "unknown", "budget")]
-    premises, step = runs(other)
-    assert premises == "    Form.fls := by"
+    premises, commitments, step = runs(other)
+    assert premises == commitments == "    Form.fls := by"
     assert step != premises
-    first, second = stored(other / "workspace", handle)
-    assert first["id"] != second["id"]
+    assert len({record["id"] for record in stored(other / "workspace", handle)}) == 3  # noqa: PLR2004
 
 
 async def test_check_gives_the_other_verdicts_if_lean_cannot_start(tmp_path: Path) -> None:

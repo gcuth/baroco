@@ -111,6 +111,7 @@ import Baroco.Syntax.UD
 import Baroco.Syntax.View
 import Baroco.Syntax.Wf
 import Baroco.Validity.Check
+import Baroco.Validity.Commit
 import Baroco.Validity.LexMap
 import Baroco.Validity.Steps
 import Baroco.Version

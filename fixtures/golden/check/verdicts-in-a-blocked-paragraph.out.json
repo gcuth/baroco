@@ -57,6 +57,16 @@
       ]
     }
   ],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "consistent"
+  },
   "prove": [
     {
       "id": "9c10c1738bb8f246948fa0330f0be0da7f2bc19638b54189a1d56ad1599204e6",
@@ -66,5 +76,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (1 open obligation). Give each answer with reading_put, and call check again.\nSteps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.\nVerdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (proof not run).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.\nFound: 0 findings."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (1 open obligation). Give each answer with reading_put, and call check again.\nSteps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.\nVerdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (proof not run).\nCommitments of the author: 4 with a form; consistent (model with 1 thing).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.\nFound: 0 findings."
 }

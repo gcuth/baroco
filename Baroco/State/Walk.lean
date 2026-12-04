@@ -31,12 +31,33 @@ open Baroco.Oblig
 open Baroco.Read
 open Baroco.Report
 
+/-- Commitments of the author that the logic refutes: no situation makes each of their forms
+true (the specification, section 11.7). -/
+structure Clash where
+  /-- The commitments with a form: the proposition, and if the author takes it to be so. -/
+  claims : List (String × Bool)
+  /-- The certificate: `table` for the truth table, or `script` for a proof that Lean
+  checked. -/
+  how : String
+  deriving DecidableEq, Repr
+
+/-- What the logic knows of a reading, for the checks of tier T3: the verdicts of its steps,
+and the commitments of the author if the logic refutes them. -/
+structure Proved where
+  /-- The verdicts of the logic for the steps of the map. -/
+  verdicts : Arg.Verdicts := {}
+  /-- The commitments of the author, if the logic refutes them. -/
+  clash : Option Clash := none
+  deriving DecidableEq, Repr
+
 /-- The walk of a reader through a reading. -/
 structure Walk where
   /-- The document. -/
   doc : Doc
-  /-- The profile, the reading, the obligations of the document and its paragraphs. -/
+  /-- The reading, the obligations of the document and its paragraphs. -/
   frame : Frame
+  /-- The profile of the reader that the checks assume. -/
+  profile : Profile
   /-- The units of the reading in the order of the text, each with the state after it. -/
   steps : List (TextUnit × RState)
   /-- The ids of the obligations that rest on a syntax annotation: the document with no
@@ -46,13 +67,17 @@ structure Walk where
   those of tier T4 for the forms of the reading and the runs of proof files that the server
   has. -/
   verdicts : Arg.Verdicts := {}
+  /-- The commitments of the author, if the logic refutes them: those of tier T4 for the
+  forms of the reading. -/
+  clash : Option Clash := none
 
 namespace Walk
 
-/-- The walk through the reading of a frame. `doc` is the document of the frame, and
-`bySyntax` has the ids of its obligations that rest on a syntax annotation. -/
-def of (doc : Doc) (frame : Frame) (bySyntax : List String := []) : Walk :=
-  { doc, frame, bySyntax, steps := frame.units.zip ((trace frame).map (·.2)) }
+/-- The walk of a reader with the profile `profile` through the reading of a frame. `doc`
+is the document of the frame, and `bySyntax` has the ids of its obligations that rest on a
+syntax annotation. -/
+def of (doc : Doc) (frame : Frame) (profile : Profile) (bySyntax : List String := []) : Walk :=
+  { doc, frame, profile, bySyntax, steps := frame.units.zip ((trace frame).map (·.2)) }
 
 /-- The readers of the syntax annotations that some obligations rest on: for each obligation
 that only a syntax annotation raises, the reader of the annotation in force for its

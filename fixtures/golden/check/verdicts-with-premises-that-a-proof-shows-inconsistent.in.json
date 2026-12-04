@@ -852,6 +852,15 @@
         "Quot.sound"
       ],
       "stopped": false
+    },
+    "1866ad5f3d2fff7da452632383b850faf7c2685d20dc847d1cb3be8574931850": {
+      "elaborated": true,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "stopped": false
     }
   }
 }

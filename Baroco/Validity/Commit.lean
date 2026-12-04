@@ -1,0 +1,85 @@
+import Baroco.State.Walk
+import Baroco.Validity.Steps
+
+/-!
+# The consistency of the commitments of the author
+
+The author of a text is committed to each proposition that the text asserts
+or denies outside a supposition. A text that commits its author to
+propositions of which no situation makes each one true has a fault, and the
+forms of the propositions show it (the specification, section 11.7):
+`commitmentsOf` runs step 2 of the verdict procedure on these forms
+(`Baroco.Logic.consistencyOf`). A model shows that the commitments are
+consistent. The truth table, or a proof that Lean checked, shows that they
+entail the form that is never true.
+
+The commitments are those of the state of a reader at the end of the text
+(`Baroco.State.trace`): the state is the same for each profile. Only a
+commitment to a proposition with a form is read, and a denial is the denial
+of the form.
+
+The finding is that of the check `READ-COMMIT-CLASH` of tier T3
+(`Baroco/State/Dialectic.lean`), which reads what this module knows
+(`Commitments.clash?`).
+-/
+
+namespace Baroco.Validity
+
+open Baroco.Oblig
+open Baroco.Read
+open Baroco.Logic (Form Runs)
+
+/-- The commitments of the author at the end of a reading, outside each supposition: the
+proposition, and if the author takes it to be so. They are in the order of the text, each
+one time. -/
+def claimsOf (doc : Doc) (found : Asked) (reading : Reading) : List (String × Bool) :=
+  let frame : State.Frame :=
+    { reading, obligations := found.obligations, order := doc.blocks.map (·.id) }
+  let last := ((State.trace frame).getLast?.map (·.2)).getD {}
+  ((last.commits.filter fun commit =>
+    commit.holder == .author && commit.ground != .supposed).map fun commit =>
+      (commit.prop, commit.polarity)).eraseDups
+
+/-- What tier T4 knows of the commitments of the author of a reading. -/
+structure Commitments where
+  /-- The commitments to a proposition with a form: the proposition, and if the author takes
+  it to be so. -/
+  claims : List (String × Bool)
+  /-- The forms of the commitments, each one time: a denial is the denial of the form. -/
+  forms : List Form
+  /-- What the checks know of the consistency of the forms. -/
+  consistency : Logic.Consistency
+  deriving DecidableEq, Repr
+
+namespace Commitments
+
+/-- The proof file that the answer waits for, as its premises and its conclusion: the file
+that says that the forms are inconsistent. -/
+def awaited (known : Commitments) : Option (List Form × Form) :=
+  match known.consistency with
+  | .unknown (.pending _) => some (known.forms, .fls)
+  | _ => none
+
+/-- The commitments for the check of tier T3, if the logic refutes them. -/
+def clash? (known : Commitments) : Option State.Clash :=
+  match known.consistency with
+  | .inconsistent .table => some { claims := known.claims, how := "table" }
+  | .inconsistent .script => some { claims := known.claims, how := "script" }
+  | _ => none
+
+end Commitments
+
+/-- What tier T4 knows of the commitments of the author of a reading of a document, with the
+runs of proof files that the server has: step 2 of the verdict procedure for their forms. A
+form with a modal operator has no check in this build. -/
+def commitmentsOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (found : Asked)
+    (reading : Reading) : Commitments :=
+  let formal := (claimsOf doc found reading).filterMap fun (prop, polarity) =>
+    (formOf? reading prop).map fun form => ((prop, polarity), if polarity then form else .not form)
+  let forms := (formal.map (·.2)).eraseDups
+  { claims := formal.map (·.1)
+    forms
+    consistency :=
+      if forms.any (·.isModal) then .unknown .modal else Logic.consistencyOf runs limits forms }
+
+end Baroco.Validity

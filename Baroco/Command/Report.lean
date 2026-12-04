@@ -56,7 +56,7 @@ def report (version : String) : Wire.Handler := fun request => do
   let coherence := (← fields.profile?).map fun profile =>
     let known := Validity.validity doc asked (Wire.runsOf proofs) (readings.map (·.1))
     (profile.name,
-     State.coherence doc asked profile (readings.map (·.1)) (Validity.verdictsOf known))
+     State.coherence doc asked profile (readings.map (·.1)) (Validity.provedOf known))
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))

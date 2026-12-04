@@ -511,8 +511,9 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Mark where the view of the other holder ends.",
     ),
     "READ-COMMIT-CLASH": (
-        "Remove one of the two claims.",
-        "If the two claims use a word in two senses, name the senses.",
+        "Remove one of the claims that the finding names, or limit it.",
+        "If two of the claims use a word in two senses, name the senses.",
+        "If a form says more than its sentence says, correct the form with reading_put.",
     ),
     "READ-BACKGROUND": (
         (
@@ -590,6 +591,10 @@ class Walk:
     """The units in the order of the text, each with the state after it."""
     verdicts: Mapping[str, str]
     """The verdicts of the logic: `valid` or `invalid`, for the id of a step that has one."""
+    clash: tuple[Sequence[tuple[str, bool]], str] | None
+    """The commitments of the author with a form, if the logic refutes them: each as its
+    proposition and if the author takes it to be so, and the certificate (`table` or
+    `script`)."""
 
 
 def state_at(walk: Walk, place: reading.Place) -> Json:
@@ -1174,19 +1179,51 @@ def supposition_faults(walk: Walk) -> list[reading.Fault]:
     return found
 
 
+def author_commits(state: Json) -> list[Json]:
+    """Return the commitments of the author in a state, outside each supposition."""
+    return [
+        item
+        for item in state["commits"]
+        if item["holder"] == "author" and item["ground"] != "supposed"
+    ]
+
+
+def refuted_fault(walk: Walk, own: Sequence[Json]) -> list[reading.Fault]:
+    """Return the finding for commitments of the author that the logic refutes, if it does.
+
+    No situation makes the form of each of these commitments true. The
+    finding is at the last unit that makes one of them.
+    """
+    if walk.clash is None:
+        return []
+    claims, how = walk.clash
+    made = {item["unit"] for item in own if (item["prop"], item["polarity"]) in claims}
+    last = [unit for unit, _ in walk.steps if unit["id"] in made]
+    asserted = [prop for prop, polarity in claims if polarity]
+    denied = [prop for prop, polarity in claims if not polarity]
+    said = [
+        f"{verb} {and_list([prop_text(walk.subject, prop) for prop in props])}"
+        for verb, props in (("asserts", asserted), ("denies", denied))
+        if props
+    ]
+    message = (
+        "The forms of the commitments of the author are inconsistent: no situation makes each "
+        f"of them true. The author {', and '.join(said)}."
+    )
+    evidence = {"props": asserted, "denied": denied, "by": how}
+    place = reading.place_of(last[-1]) if last else None
+    return [fault("READ-COMMIT-CLASH", "error", place, message, evidence)]
+
+
 def clash_faults(walk: Walk) -> list[reading.Fault]:
     """Return a finding for each proposition that the author asserts and denies.
 
     A commitment under a supposition is no commitment outright. The finding
     is at the later one of the first unit that asserts the proposition and
-    the first unit that denies it.
+    the first unit that denies it. A reading with no such proposition has one
+    finding if the logic refutes the commitments of the author with a form.
     """
-    last = walk.steps[-1][1] if walk.steps else empty()
-    own = [
-        item
-        for item in last["commits"]
-        if item["holder"] == "author" and item["ground"] != "supposed"
-    ]
+    own = author_commits(walk.steps[-1][1] if walk.steps else empty())
     units = [unit for unit, _ in walk.steps]
     found: list[reading.Fault] = []
     for prop in reading.unique([item["prop"] for item in own if item["polarity"]]):
@@ -1202,7 +1239,7 @@ def clash_faults(walk: Walk) -> list[reading.Fault]:
         evidence = {"prop": prop, "asserts": asserts[0], "denies": denies[0]}
         place = reading.place_of(later)
         found.append(fault("READ-COMMIT-CLASH", "error", place, message, evidence))
-    return found
+    return found or refuted_fault(walk, own)
 
 
 def dialectic_faults(walk: Walk) -> list[reading.Fault]:

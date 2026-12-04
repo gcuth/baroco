@@ -211,13 +211,30 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
   (some "[\"T4\"]", some "[]")
 #guard field (judge "all x. Works(x)" "all x. Device(x)") "checks" =
   some (Json.arr (Validity.checks.map fun (name : String) => (name : Json)).toArray).compress
-#guard (lines (judge "all x. Works(x)" "all x. Device(x)")).take 5 =
+#guard (lines (judge "all x. Works(x)" "all x. Device(x)")).take 6 =
   ["Checks of tier T4 on the reading of b1, for the profile sceptic.",
    "The reading has units or answers for each paragraph.",
    "Steps: 1. Under the attacks of the map: s1 out. With the critical questions that the " ++
      "reader raises: the same labels. A step that is not valid is out: s1.",
    "Verdicts: s1 invalid (countermodel with 1 thing).",
+   "Commitments of the author: 2 with a form; consistent (model with 1 thing).",
    s!"Checks: {", ".intercalate Validity.checks}."]
+-- The response has what the tier knows of the commitments of the author.
+#guard field (judge "all x. Works(x)" "all x. Device(x)") "commitments" =
+  some "{\"consistency\":\"consistent\",\"denied\":[],\"props\":[\"P\",\"C\"]}"
+-- Commitments that the truth table refutes: the finding is one of tier T3, and a response
+-- of tier T4 only has the line and the record.
+#guard field (judge "all x. Works(x)" "~(all x. Works(x))") "commitments" =
+  some ("{\"by\":\"table\",\"consistency\":\"inconsistent\",\"denied\":[]," ++
+        "\"props\":[\"P\",\"C\"]}")
+#guard (lines (judge "all x. Works(x)" "~(all x. Works(x))")).contains
+  "Commitments of the author: 2 with a form; inconsistent (truth table)."
+#guard (found (judge "all x. Works(x)" "~(all x. Works(x))" ["T3"])).contains
+  ("READ-COMMIT-CLASH", "p02")
+#guard !(found (judge "all x. Works(x)" "~(all x. Works(x))")).contains
+  ("READ-COMMIT-CLASH", "p02")
+-- A response of tier T3 only has no record of the commitments.
+#guard (field (judge "all x. Works(x)" "all x. Device(x)" ["T3"]) "commitments").isNone
 -- A conclusion that repeats its premise: the step is valid, and it has a finding.
 #guard found (judge "all x. Works(x)" "all x. Works(x)") = [("LOG-CIRCULAR", "p02")]
 #guard field (judge "all x. Works(x)" "all x. Works(x)") "steps" =
@@ -250,8 +267,10 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
     fun item => (item.getObjValAs? String "source").toOption).map
       (fun source => (Wire.proofId source, (source.splitOn "theorem step : Entails").length)) =
   (awaited needsProof).map (·, 2)
-#guard ((lines needsProof).drop 3).take 2 =
-  ["Verdicts: s1 unknown (proof not run).", "Proof files with no run: 1."]
+#guard ((lines needsProof).drop 3).take 3 =
+  ["Verdicts: s1 unknown (proof not run).",
+   "Commitments of the author: 2 with a form; consistent (model with 1 thing).",
+   "Proof files with no run: 1."]
 #guard found needsProof = [("LOG-UNKNOWN", "p02")]
 -- With the run of the file, the step is valid, and the response asks for no file.
 #guard (lines (judge "all x. Works(x)" "ex x. Works(x)" ["T4"]

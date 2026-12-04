@@ -14,7 +14,8 @@ specification, section 10.2):
   the state at the end of the text.
 * `READ-ATTR-UNCLEAR`, a warning: a unit that gives the view of another
   holder, where the reader cannot tell if the author holds this view.
-* `READ-COMMIT-CLASH`, an error: the author is committed to a proposition
+* `READ-COMMIT-CLASH`, an error: the logic refutes the commitments of the
+  author that have a form, or the author is committed to a proposition
   and to its denial. A commitment under a supposition is no commitment
   outright, so it takes no part in this check.
 
@@ -49,24 +50,47 @@ def unclearFindings (walk : Walk) : List Finding :=
         [("unit", .text unit.id)]
     else none
 
+/-- The finding of `READ-COMMIT-CLASH` for commitments of the author that the logic refutes:
+no situation makes each of their forms true. The finding is at the last unit that makes one
+of these commitments. -/
+private def refutedFinding (walk : Walk) (own : List Commit) (clash : Clash) : Finding :=
+  let made := own.filter fun commit => clash.claims.contains (commit.prop, commit.polarity)
+  let last := ((walk.steps.map (·.1)).filter fun unit => made.any (·.unit == unit.id)).getLast?
+  let asserted := (clash.claims.filter (·.2)).map (·.1)
+  let denied := (clash.claims.filter (!·.2)).map (·.1)
+  let said (verb : String) (props : List String) : List String :=
+    if props.isEmpty then [] else [s!"{verb} {joined (props.map (propText walk.frame))}"]
+  walk.fault "READ-COMMIT-CLASH" .error (last.map (·.place))
+    ("The forms of the commitments of the author are inconsistent: no situation makes each " ++
+     s!"of them true. The author {", and ".intercalate (said "asserts" asserted ++
+       said "denies" denied)}.")
+    [("props", .texts asserted), ("denied", .texts denied), ("by", .text clash.how)]
+
 /-- The findings of `READ-COMMIT-CLASH`: a proposition that the author takes to be so and to
 be not so, each outside a supposition. There is one finding for a proposition, at the later
-one of the first unit that asserts it and the first unit that denies it. -/
+one of the first unit that asserts it and the first unit that denies it. A reading with no
+such proposition has one finding if the logic refutes the commitments of the author that
+have a form (`Walk.clash`). -/
 def clashFindings (walk : Walk) : List Finding :=
   let own := walk.last.commits.filter fun commit =>
     commit.holder == .author && commit.ground != .supposed
   let props := ((own.filter (·.polarity)).map (·.prop)).eraseDups
-  props.filterMap fun prop =>
-    match own.find? (fun commit => commit.prop == prop && commit.polarity),
-          own.find? (fun commit => commit.prop == prop && !commit.polarity) with
-    | some asserts, some denies =>
-      let later := ((walk.steps.map (·.1)).filter fun unit =>
-        unit.id == asserts.unit || unit.id == denies.unit).getLast?
-      some <| walk.fault "READ-COMMIT-CLASH" .error (later.map (·.place))
-        (s!"The author is committed to {propText walk.frame prop} and to its denial: the " ++
-         s!"unit {asserts.unit} asserts it, and the unit {denies.unit} denies it.")
-        [("prop", .text prop), ("asserts", .text asserts.unit), ("denies", .text denies.unit)]
-    | _, _ => none
+  let plain := clashesOf walk own props
+  if plain.isEmpty then (walk.clash.map (refutedFinding walk own)).toList else plain
+where
+  /-- The findings for a proposition and its denial. -/
+  clashesOf (walk : Walk) (own : List Commit) (props : List String) : List Finding :=
+    props.filterMap fun prop =>
+      match own.find? (fun commit => commit.prop == prop && commit.polarity),
+            own.find? (fun commit => commit.prop == prop && !commit.polarity) with
+      | some asserts, some denies =>
+        let later := ((walk.steps.map (·.1)).filter fun unit =>
+          unit.id == asserts.unit || unit.id == denies.unit).getLast?
+        some <| walk.fault "READ-COMMIT-CLASH" .error (later.map (·.place))
+          (s!"The author is committed to {propText walk.frame prop} and to its denial: the " ++
+           s!"unit {asserts.unit} asserts it, and the unit {denies.unit} denies it.")
+          [("prop", .text prop), ("asserts", .text asserts.unit), ("denies", .text denies.unit)]
+      | _, _ => none
 
 /-- The findings of the checks of the dialectic. -/
 def dialecticFindings (walk : Walk) : List Finding :=

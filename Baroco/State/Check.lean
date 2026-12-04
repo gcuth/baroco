@@ -77,14 +77,16 @@ def walkFindings (walk : Walk) : List Finding :=
   faultFindings walk ++ backgroundFindings faultFindings walk
 
 /-- What tier T3 knows of a well-formed reading of a document, for a profile. `found` has
-the obligations of the document, and `verdicts` has the verdicts of the logic for the steps
-of the reading: the labelling reads them. -/
+the obligations of the document, and `proved` has what the logic knows of the reading: the
+labelling reads the verdicts of the steps, and the check of the commitments reads if the
+logic refutes them. -/
 def coherenceOf (doc : Doc) (found : Asked) (profile : Profile) (reading : Reading)
-    (verdicts : Arg.Verdicts := {}) : Coherence :=
+    (proved : Proved := {}) : Coherence :=
   let blocked := blockedParas doc found reading
   let frame : Frame :=
-    { profile, reading, obligations := found.obligations, order := doc.blocks.map (·.id) }
-  let walk := { Walk.of doc frame found.bySyntax with verdicts }
+    { reading, obligations := found.obligations, order := doc.blocks.map (·.id) }
+  let walk := { Walk.of doc frame profile found.bySyntax with
+    verdicts := proved.verdicts, clash := proved.clash }
   { reader := reading.reader.id
     blocked
     steps := labelsOf walk
@@ -93,12 +95,11 @@ def coherenceOf (doc : Doc) (found : Asked) (profile : Profile) (reading : Readi
 
 /-- What tier T3 knows of a version of a document, for a profile: the result of each
 well-formed reading, in the order of `readings`. Each finding has the flag for the
-independence of its readers. `verdictsOf` gives the verdicts of the logic for the steps of a
-reading. -/
+independence of its readers. `provedOf` gives what the logic knows of a reading. -/
 def coherence (doc : Doc) (found : Asked) (profile : Profile) (readings : List Reading)
-    (verdictsOf : Reading → Arg.Verdicts) : List Coherence :=
+    (provedOf : Reading → Proved) : List Coherence :=
   let each := (wellFormed doc.blocks readings).map fun reading =>
-    coherenceOf doc found profile reading (verdictsOf reading)
+    coherenceOf doc found profile reading (provedOf reading)
   (each.zip (flaggedEach readings (each.map (·.findings)))).map fun (one, findings) =>
     { one with findings }
 

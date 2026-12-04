@@ -381,10 +381,10 @@ def oneCause : String := "for some thing x: for each thing y: if y is an event, 
 #guard (validityOf doc found noRun (without ["C1"])).verdicts = {}
 -- The verdicts of a reading are those of its reader. A reader with no well-formed reading
 -- has none.
-#guard verdictsOf (validity doc found noRun [worked]) worked = { invalid := ["s1"] }
-#guard verdictsOf (validity doc found noRun [worked])
+#guard (provedOf (validity doc found noRun [worked]) worked).verdicts = { invalid := ["s1"] }
+#guard provedOf (validity doc found noRun [worked])
     { worked with reader := { worked.reader with id := "b2" } } = {}
-#guard verdictsOf [] worked = {}
+#guard provedOf [] worked = {}
 
 /-! ## One word with two symbols -/
 

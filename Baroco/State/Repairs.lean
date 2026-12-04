@@ -64,8 +64,9 @@ def repairs : List (String × List String) :=
     ["Say if you hold the view, or reject it.",
      "Mark where the view of the other holder ends."]),
    ("READ-COMMIT-CLASH",
-    ["Remove one of the two claims.",
-     "If the two claims use a word in two senses, name the senses."]),
+    ["Remove one of the claims that the finding names, or limit it.",
+     "If two of the claims use a word in two senses, name the senses.",
+     "If a form says more than its sentence says, correct the form with reading_put."]),
    ("READ-BACKGROUND",
     ["Make sure that the readers of the text know each of these terms, or define the term " ++
        "before its first use."]),

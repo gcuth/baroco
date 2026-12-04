@@ -522,7 +522,7 @@ A finding has a flag for the independence of its readers. `not-independent`: the
 | `READ-SUPP-LEAK` | error | the author asserts outside a supposition, and after it, a proposition that the text has only inside the supposition | the first unit that asserts it |
 | `READ-OBJ-OPEN` | warn | a step of an opponent attacks a step of the author, and the author gives no reply: no attack on the step of the objection, and no concession of its point | the unit that states the objection |
 | `READ-ATTR-UNCLEAR` | warn | a unit gives the view of another holder, and the reader cannot tell if the author holds this view (`endorse: unclear`) | the unit |
-| `READ-COMMIT-CLASH` | error | the author is committed to a proposition and to its denial, each outside a supposition | the later one of the two units |
+| `READ-COMMIT-CLASH` | error | the author is committed to a proposition and to its denial, each outside a supposition; or the logic refutes the commitments of the author that have a form: no situation makes each of them true | the later one of the two units; for the forms, the last unit that makes one of the commitments |
 | `READ-BACKGROUND` | note | no fault: the background terms of the profile that the text needs. Without such a term in the profile, the checks give a finding more | the document as a whole |
 | `ARG-SHAPE` | warn | the form of a step is not correct: a premise has no slot of the scheme of the step, a premise has a slot that the scheme does not have, or the step has more than six premises | the unit that draws the conclusion of the step |
 | `ARG-SLOT-OPEN` | warn | a step of the author has a scheme, and no premise fills a slot that the scheme needs: the argument needs a premise that the text does not state | the unit that draws the conclusion of the step |
@@ -589,6 +589,8 @@ The line `Checks` names the checks of the tier, so a result with no finding says
 - `invalid` has a countermodel (`model`): a finite model with four things at most.
 - `unknown` has a stage: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof of the step has no run (`pending`), or the search found no countermodel and the proof gave no result (`budget`).
 
+The line `Commitments of the author` and the field `commitments` say what the tier knows of the commitments of the author: the propositions with a form that the text asserts (`props`) or denies (`denied`) outside a supposition, and the consistency of their forms. The tier runs step 2 of the verdict procedure on these forms: a model shows that they are `consistent`, and the truth table or a proof that Lean checked shows that they are `inconsistent` (`by`). With no answer, the consistency is `unknown`, with the stage at which the procedure stopped. If the commitments are inconsistent, the check `READ-COMMIT-CLASH` of tier T3 has a finding at the last unit that makes one of them. The tier can ask for one proof file more: the file that says that the commitments are inconsistent. Repair the text, or correct a form that says more than its sentence says.
+
 The field `steps` of the result has the verdict of each such step, with the consistency of its premises, the premises that its conclusion does not need (`idle`), the verdict of the step with each live alternative of its forms (`alternatives`), the verdict of a step that is not valid with one symbol for two symbols of one word (`identified`), and the liberties of its forms: the simplifications that the verdict rests on.
 
 | Check | Severity | The finding | Its words |
@@ -606,6 +608,7 @@ Checks of tier T4 on the reading of b1, for the profile sceptic.
 The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.
 Verdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (no proof).
+Commitments of the author: 4 with a form; consistent (model with 1 thing).
 Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.
 Found: 4 findings.
 F-0001 LOG-ALT warn p01 [0, 5) "Every event has a cause": The step s1 is valid if P1 "Each event has some cause." is read as its alternative 1: "for some thing x: for each thing y: if y is an event, then x caused y". The reader gave this alternative as live. Readers: b1.

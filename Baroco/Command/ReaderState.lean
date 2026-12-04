@@ -65,7 +65,7 @@ def readerState : Wire.Handler := fun request => do
   let (reading, stale) ← reader.readingOf blocks current
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let frame : Frame :=
-    { profile, reading, obligations := (Oblig.asked doc).obligations, order := blocks.map (·.id) }
+    { reading, obligations := (Oblig.asked doc).obligations, order := blocks.map (·.id) }
   let states := trace frame
   let found ← match reading.units.find? (·.id == unit) with
     | some found => pure found
@@ -81,9 +81,9 @@ def readerState : Wire.Handler := fun request => do
     [s!"State after the unit {unit} of the reading of {reading.reader.id}: " ++
        s!"{placeText blocks found.place} ({found.force.name}, {found.holder.name}).",
      s!"Profile: {profile.name} ({grounds})."] ++
-    changeLines "Added by the unit" blocks frame added ++
-    changeLines "Removed by the unit" blocks frame removed ++
-    stateLines blocks frame after
+    changeLines "Added by the unit" blocks frame profile added ++
+    changeLines "Removed by the unit" blocks frame profile removed ++
+    stateLines blocks frame profile after
   pure <| Json.mkObj
     [("reader", (reading.reader.id : Json)),
      ("profile", profile.name),

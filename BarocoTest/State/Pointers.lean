@@ -37,9 +37,8 @@ def reading (chains : List Chain) (answers : List (Key × Answer)) : Reading :=
 
 /-- The walk of a reader through a reading. -/
 def walk (subject : Reading) : Walk :=
-  Walk.of doc
-    { profile := { name := "sceptic", grounds := [] }, reading := subject, obligations
-      order := doc.blocks.map (·.id) }
+  Walk.of doc { reading := subject, obligations, order := doc.blocks.map (·.id) }
+    { name := "sceptic", grounds := [] }
 
 /-- A finding as its check, its severity, its words and its evidence. -/
 def shown (finding : Finding) : String × String × String × List (String × Datum) :=
@@ -114,8 +113,8 @@ def they (cataphoric : Bool := false) : Key × Answer :=
 -- The reading of the tests of the steps has a question with no answer and a promise with
 -- no delivery: the findings are in the order of the obligations.
 #guard ((pointerFindings (Walk.of doc
-    { profile := { name := "sceptic", grounds := [] }, reading := asking, obligations := asked
-      order := doc.blocks.map (·.id) })).map fun finding => (finding.check, finding.evidence)) =
+    { reading := asking, obligations := asked, order := doc.blocks.map (·.id) }
+    { name := "sceptic", grounds := [] })).map fun finding => (finding.check, finding.evidence)) =
   [("READ-QUEST-OPEN", [("obligation", .text "O:p01:QUEST:4")]),
    ("READ-PROM-UNPAID", [("obligation", .text "O:p01:PROM:17")])]
 

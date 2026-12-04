@@ -5,7 +5,7 @@ import Baroco.Logic.Say
 import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
 import Baroco.Read.Wf
-import Baroco.Validity.Steps
+import Baroco.Validity.Commit
 
 /-!
 # The checks of the validity of the steps: tier T4
@@ -118,6 +118,8 @@ structure Known where
   /-- What the tier knows of each step that the text presents as necessary, in the order of
   the map. -/
   steps : List StepResult
+  /-- What the tier knows of the commitments of the author. -/
+  commitments : Commitments
   deriving DecidableEq, Repr
 
 /-- The verdicts of the logic for the labelling of the steps (the specification, section
@@ -128,10 +130,20 @@ def Known.verdicts (known : Known) : Arg.Verdicts :=
     (known.steps.filter (·.verdictName == name)).map (·.step.id)
   { valid := named "valid", invalid := named "invalid" }
 
-/-- The verdicts of the logic for the steps of a reading: those of the result of its reader
-in `known`. A reading that is not well-formed has no result, and no verdict. -/
-def verdictsOf (known : List Known) (reading : Reading) : Arg.Verdicts :=
-  ((known.find? (·.reader == reading.reader.id)).map (·.verdicts)).getD {}
+/-- What the logic knows of the reading, for the checks of tier T3: the verdicts of the
+steps, and the commitments of the author if the logic refutes them. -/
+def Known.proved (known : Known) : State.Proved :=
+  { verdicts := known.verdicts, clash := known.commitments.clash? }
+
+/-- The proof files that the result waits for, each as the premises and the conclusion of
+the file: those of the steps, and the file of the commitments of the author. -/
+def Known.awaited (known : Known) : List (List Logic.Form × Logic.Form) :=
+  known.steps.flatMap (·.awaited) ++ known.commitments.awaited.toList
+
+/-- What the logic knows of a reading, for the checks of tier T3: the result of its reader
+in `known`. A reading that is not well-formed has no result. -/
+def provedOf (known : List Known) (reading : Reading) : State.Proved :=
+  ((known.find? (·.reader == reading.reader.id)).map (·.proved)).getD {}
 
 /-- The obligation of the marker of a step, if the step has a marker and the document has
 its obligation. -/
@@ -453,6 +465,7 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
   let steps := resultsOf runs doc reading limits
   { reader := reading.reader.id
     steps
+    commitments := commitmentsOf runs limits doc found reading
     findings := (steps.flatMap (findingsOf doc found reading limits) ++
         circleFindings doc found reading steps).filter fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }

@@ -65,7 +65,7 @@ end Walk
 /-- The findings of `READ-CLAIM-BARE`: a claim with no ground, for a profile that does not
 accept a claim on the word of the author. -/
 def bareFindings (walk : Walk) : List Finding :=
-  if walk.frame.profile.acceptsBare then [] else
+  if walk.profile.acceptsBare then [] else
     let steps := walk.frame.reading.map.steps
     walk.bareClaims.map fun (prop, unit) =>
       let role :=
@@ -74,7 +74,7 @@ def bareFindings (walk : Walk) : List Finding :=
           s!" The claim is a premise of the step {step.id}."
       walk.fault "READ-CLAIM-BARE" (if role.isSome then .warn else .note) (some unit.place)
         (s!"The author asserts {propText walk.frame prop} and gives no ground for it, and " ++
-         s!"the profile {walk.frame.profile.name} does not accept a claim on the word of the " ++
+         s!"the profile {walk.profile.name} does not accept a claim on the word of the " ++
          s!"author.{role.getD ""}")
         [("prop", .text prop)]
 

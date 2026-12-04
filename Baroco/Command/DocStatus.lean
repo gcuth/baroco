@@ -217,7 +217,7 @@ def docStatus : Wire.Handler := fun request => do
   let coherent := (profile.map fun own =>
     let known := Validity.validity doc found (Wire.runsOf proofs) (readings.map (·.1))
     State.findingsOf (State.coherence doc found own (readings.map (·.1))
-      (Validity.verdictsOf known))).getD []
+      (Validity.provedOf known))).getD []
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))

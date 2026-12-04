@@ -66,7 +66,7 @@ def groundsOf (walk : Walk) (prop : String) : List Ground :=
 
 /-- Does the profile accept a ground that the text gives for a proposition? -/
 def isAccepted (walk : Walk) (prop : String) : Bool :=
-  (walk.groundsOf prop).any walk.frame.profile.accepts
+  (walk.groundsOf prop).any walk.profile.accepts
 
 /-- The propositions of the steps that are established under some labels of the steps. A
 premise with no argument holds if the text has it inside a supposition, or if the profile
@@ -101,7 +101,7 @@ private def leafReason (walk : Walk) (prop named ground : String) : String :=
   match (walk.groundsOf prop).map groundText with
   | [] => s!"the author does not assert {named}"
   | grounds =>
-    s!"the profile {walk.frame.profile.name} does not accept {ground}: {joined grounds}"
+    s!"the profile {walk.profile.name} does not accept {ground}: {joined grounds}"
 
 /-- The next proposition on the way to the fault, for a proposition that the steps `steps`
 do not establish. If one of the steps is `in`, it is a premise of such a step that is not

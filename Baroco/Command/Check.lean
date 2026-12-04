@@ -132,12 +132,28 @@ private def verdictText (result : StepResult) : String :=
     else none
   s!"{result.step.id} {result.verdictName} ({basis}{"".intercalate changes})"
 
-/-- The lines of the verdicts of tier T4: the verdict of each step that the text presents as
-necessary, and the number of the proof files that the verdicts wait for. -/
-private def verdictLines (results : List StepResult) : List String :=
-  let awaited := (results.flatMap (·.awaited)).eraseDups.length
-  [if results.isEmpty then "Verdicts: no step of the map has the mode deductive."
-   else s!"Verdicts: {", ".intercalate (results.map verdictText)}."] ++
+/-- The line of the commitments of the author: the number of the commitments with a form,
+and what the checks know of the consistency of these forms. -/
+private def commitmentsLine (known : Validity.Commitments) : String :=
+  let basis :=
+    match known.consistency with
+    | .consistent model => s!"consistent (model with {counted (model.n + 1) "thing"})"
+    | .inconsistent .table => "inconsistent (truth table)"
+    | .inconsistent .script => "inconsistent (proof that Lean checked)"
+    | .unknown .modal => "consistency unknown (modal operator)"
+    | .unknown (.pending _) => "consistency unknown (proof not run)"
+    | .unknown (.unproved ..) => "consistency unknown (no proof)"
+  if known.claims.isEmpty then "Commitments of the author: none with a form."
+  else s!"Commitments of the author: {known.claims.length} with a form; {basis}."
+
+/-- The lines of tier T4 about what it knows of a reading: the verdict of each step that the
+text presents as necessary, the consistency of the commitments of the author, and the number
+of the proof files that the answers wait for. -/
+private def verdictLines (known : Validity.Known) : List String :=
+  let awaited := known.awaited.eraseDups.length
+  [if known.steps.isEmpty then "Verdicts: no step of the map has the mode deductive."
+   else s!"Verdicts: {", ".intercalate (known.steps.map verdictText)}.",
+   commitmentsLine known.commitments] ++
   (if awaited == 0 then [] else [s!"Proof files with no run: {awaited}."])
 
 /-- The subcommand `check`. -/
@@ -161,7 +177,7 @@ def check : Wire.Handler := fun request => do
   let readings := current.map (·.1)
   -- What tier T4 knows of each reading: the labelling of tier T3 reads the verdicts.
   let known := Validity.validity doc asked (Wire.runsOf proofs) readings
-  let own := ((coherence doc asked profile readings (Validity.verdictsOf known)).find?
+  let own := ((coherence doc asked profile readings (Validity.provedOf known)).find?
     (·.reader == reading.reader.id)).getD
     { reader := reading.reader.id, findings := [], blocked := [], steps := [] }
   -- The findings and the verdicts of tier T4 are in the response if the request names this
@@ -184,8 +200,8 @@ def check : Wire.Handler := fun request => do
      scopeLine blocks reading] ++
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
-    stepsLine own.steps (Validity.verdictsOf known reading).invalid ++
-    (if logic.isSome then verdictLines results else []) ++
+    stepsLine own.steps (Validity.provedOf known reading).verdicts.invalid ++
+    ((logic.map verdictLines).getD []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -208,7 +224,9 @@ def check : Wire.Handler := fun request => do
         Json.mkObj <|
           [("id", (step : Json)), ("label", label.name), ("with_questions", second.name)] ++
           ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
-    (if logic.isSome then [("prove", Wire.proveJson (results.flatMap (·.awaited)))] else []) ++
+    ((logic.map fun found =>
+      [("commitments", Wire.commitmentsJson found.commitments),
+       ("prove", Wire.proveJson found.awaited)]).getD []) ++
     [("text", (("\n".intercalate lines : String) : Json))] ++
     Wire.findingsFields blocks entries entries
 

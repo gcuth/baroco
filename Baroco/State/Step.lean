@@ -55,10 +55,9 @@ open Baroco.Source
 open Baroco.Oblig
 open Baroco.Read
 
-/-- What the steps of the state of a reader read. -/
+/-- What the steps of the state of a reader read. The state after a unit is the same for
+each profile: a profile says which grounds a reader accepts, and not what the text does. -/
 structure Frame where
-  /-- The profile of the reader that the checks assume. -/
-  profile : Profile
   /-- The reading. -/
   reading : Reading
   /-- The obligations of the document. -/

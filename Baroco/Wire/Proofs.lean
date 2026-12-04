@@ -1,5 +1,5 @@
 import Baroco.Logic.Proof
-import Baroco.Validity.Steps
+import Baroco.Validity.Commit
 import Baroco.Wire.Reading
 import Baroco.Wire.Sha256
 
@@ -68,6 +68,27 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
     Logic.proofFile premises conclusion).eraseDups
   Json.arr (sources.map fun source =>
     Json.mkObj [("id", proofId source), ("source", source)]).toArray
+
+/-- What tier T4 knows of the commitments of the author, as JSON: the propositions with a
+form that the author asserts (`props`) and denies (`denied`) outside a supposition, what the
+checks know of the consistency of their forms (`consistent`, `inconsistent` or `unknown`),
+the certificate of an inconsistency (`by`: `table` or `script`), and the stage at which the
+procedure stopped with no answer (`stage`). -/
+def commitmentsJson (known : Validity.Commitments) : Json :=
+  let texts (items : List String) : Json :=
+    Json.arr (items.map fun (item : String) => (item : Json)).toArray
+  let (name, more) : String × List (String × Json) :=
+    match known.consistency with
+    | .consistent _ => ("consistent", [])
+    | .inconsistent .table => ("inconsistent", [("by", "table")])
+    | .inconsistent .script => ("inconsistent", [("by", "script")])
+    | .unknown why =>
+      ("unknown", ((Validity.stageOf? (.unknown why)).map fun stage =>
+        ("stage", (stage : Json))).toList)
+  Json.mkObj <|
+    [("props", texts ((known.claims.filter (·.2)).map (·.1))),
+     ("denied", texts ((known.claims.filter (!·.2)).map (·.1))),
+     ("consistency", (name : Json))] ++ more
 
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of

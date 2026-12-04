@@ -92,7 +92,7 @@ profile does not know, and that the text has not defined at its first use. -/
 def useFindings (walk : Walk) : List Finding :=
   walk.uses.filterMap fun (term, obligation) =>
     let place : Place := ⟨obligation.para, obligation.span⟩
-    if walk.frame.profile.knows term || (walk.stateAt place).defined.contains term then none
+    if walk.profile.knows term || (walk.stateAt place).defined.contains term then none
     else match walk.definitions term with
       | unit :: _ =>
         some <| walk.fault "READ-TERM-LATE" .warn (some place)
@@ -103,7 +103,7 @@ def useFindings (walk : Walk) : List Finding :=
       | [] =>
         some <| walk.fault "READ-TERM-UNDEF" .error (some place)
           (s!"The text uses the term \"{term}\" and does not define it, and the term is not " ++
-           s!"in the background of the profile {walk.frame.profile.name}.")
+           s!"in the background of the profile {walk.profile.name}.")
           [("term", .text term)] (walk.annotators [obligation])
 
 /-- The terms that the text defines, in the order of their first definitions, each with the

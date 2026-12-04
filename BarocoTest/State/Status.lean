@@ -29,7 +29,7 @@ def sceptic : Profile := { name := "sceptic", grounds := ["background", "defined
 
 /-- The walk of a reader through a reading, for a profile. -/
 def walk (subject : Reading) (profile : Profile := specialist) : Walk :=
-  Walk.of doc { profile, reading := subject, obligations := [], order := doc.blocks.map (·.id) }
+  Walk.of doc { reading := subject, obligations := [], order := doc.blocks.map (·.id) } profile
 
 /-- A step with no marker in the root context. -/
 def step (id : String) (prems : List String) (concl : String) : Arg.Step :=

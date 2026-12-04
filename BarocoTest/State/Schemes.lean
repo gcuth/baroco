@@ -21,9 +21,8 @@ def doc : Doc :=
 
 /-- The walk of a reader through a reading. -/
 def walk (subject : Reading) : Walk :=
-  Walk.of doc
-    { profile := { name := "sceptic", grounds := ["bare"] }, reading := subject
-      obligations := [], order := doc.blocks.map (·.id) }
+  Walk.of doc { reading := subject, obligations := [], order := doc.blocks.map (·.id) }
+    { name := "sceptic", grounds := ["bare"] }
 
 /-- A finding as its check, its severity, its words and its evidence. -/
 def shown (finding : Finding) : String × String × String × List (String × Datum) :=

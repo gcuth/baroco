@@ -153,21 +153,27 @@ def labels (results : List Coherence) : List (List (String × String × String))
 -- With no verdict, the step is in. A step that the logic refutes is out, and the text does
 -- not establish its thesis.
 #guard labels (known [inferred]) = [[("s1", "in", "in")]]
-#guard labels [coherenceOf doc (asked doc) profile inferred { invalid := ["s1"] }] =
+#guard labels [coherenceOf doc (asked doc) profile inferred { verdicts := { invalid := ["s1"] } }] =
   [[("s1", "out", "out")]]
-#guard ((coherenceOf doc (asked doc) profile inferred { invalid := ["s1"] }).findings.filter
+#guard ((coherenceOf doc (asked doc) profile inferred { verdicts := { invalid := ["s1"] } }).findings.filter
     (·.check == "ARG-THESIS-OUT")).map (·.message) =
   ["The thesis C \"C\" is not established: the only step that concludes it, s1, is out: the " ++
    "step is not valid."]
 -- With a certificate of its validity, the step is in: the thesis then rests on its premise.
-#guard ((coherenceOf doc (asked doc) profile inferred { valid := ["s1"] }).findings.filter
+#guard ((coherenceOf doc (asked doc) profile inferred { verdicts := { valid := ["s1"] } }).findings.filter
     (·.check == "ARG-THESIS-OUT")).map (·.message) =
   ["The thesis C \"C\" is not established: it rests on P \"P\", and the profile sceptic does " ++
    "not accept the ground of P: the word of the author."]
 -- Each reading has the verdicts of its own steps.
 #guard labels (coherence doc (asked doc) profile [inferred, inferred "b2"] fun subject =>
-    if subject.reader.id == "b2" then { invalid := ["s1"] } else {}) =
+    if subject.reader.id == "b2" then { verdicts := { invalid := ["s1"] } } else {}) =
   [[("s1", "in", "in")], [("s1", "out", "out")]]
+
+-- The check of the commitments reads what the logic knows of them.
+#guard ((coherenceOf doc (asked doc) profile inferred
+    { clash := some { claims := [("P", true), ("C", true)], how := "table" } }).findings.filter
+    (·.check == "READ-COMMIT-CLASH")).map (·.evidence) =
+  [[("props", .texts ["P", "C"]), ("denied", .texts []), ("by", .text "table")]]
 
 /-! ## The kernel evaluates the tier -/
 

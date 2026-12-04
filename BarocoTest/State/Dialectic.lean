@@ -22,9 +22,8 @@ def doc : Doc :=
 
 /-- The walk of a reader through a reading. -/
 def walk (subject : Reading) : Walk :=
-  Walk.of doc
-    { profile := { name := "sceptic", grounds := ["bare"] }, reading := subject
-      obligations := [], order := doc.blocks.map (·.id) }
+  Walk.of doc { reading := subject, obligations := [], order := doc.blocks.map (·.id) }
+    { name := "sceptic", grounds := ["bare"] }
 
 /-- A finding as its check, its severity, its words and its evidence. -/
 def shown (finding : Finding) : String × String × String × List (String × Datum) :=
@@ -110,6 +109,42 @@ def reporting (endorse : Endorse) (more : List TextUnit := []) : Reading :=
       map := { thesis := some "Z" } })).map shown) =
   [("READ-COMMIT-CLASH", "error", "7-12",
     [("prop", .text "P"), ("asserts", .text "u1"), ("denies", .text "u2")])]
+
+/-! ## Commitments that the logic refutes -/
+
+/-- A reading in which the author asserts `P`, denies `Q` and asserts `R`. -/
+def three : Reading :=
+  { reader, units := [{ unit "u1" 0 5 with props := ["P"] },
+                      { unit "u2" 7 12 with force := .deny, props := ["Q"] },
+                      { unit "u3" 13 16 with props := ["R"] }]
+    map := { props := [{ id := "P", gloss := "A view." }], thesis := some "Z" } }
+
+-- The logic refutes the commitments with a form: an error at the last unit that makes one
+-- of them. The message names each commitment, and a denial as a denial.
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("Q", false)], how := "table" } }).map shown =
+  [("READ-COMMIT-CLASH", "error", "7-12",
+    [("props", .texts ["P"]), ("denied", .texts ["Q"]), ("by", .text "table")])]
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("Q", false), ("R", true)], how := "script" } }).map
+    (fun finding => (finding.place.map (·.span.start), finding.message)) =
+  [(some 13,
+    "The forms of the commitments of the author are inconsistent: no situation makes each " ++
+    "of them true. The author asserts P \"A view.\" and R, and denies Q.")]
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("R", true)], how := "table" } }).map (·.message) =
+  ["The forms of the commitments of the author are inconsistent: no situation makes each " ++
+   "of them true. The author asserts P \"A view.\" and R."]
+-- With no such answer of the logic, the reading has no finding.
+#guard dialecticFindings (walk three) = []
+-- A proposition and its denial have the finding of the two units only.
+#guard ((dialecticFindings { walk (reporting .no [{ unit "u2" 7 12 with props := ["P"] }]) with
+    clash := some { claims := [("P", true), ("P", false)], how := "table" } }).map shown) =
+  [("READ-COMMIT-CLASH", "error", "7-12",
+    [("prop", .text "P"), ("asserts", .text "u2"), ("denies", .text "u1")])]
+#guard (dialecticFindings { walk three with
+    clash := some { claims := [("P", true), ("Q", false)], how := "table" } }).all fun finding =>
+  finding.repairs == repairsOf "READ-COMMIT-CLASH" && finding.readers == ["b1"]
 
 /-! ## Each finding -/
 

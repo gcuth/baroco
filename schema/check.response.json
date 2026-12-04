@@ -292,6 +292,55 @@
         }
       }
     },
+    "commitments": {
+      "description": "In a response with the tier T4: what the tier knows of the commitments of the author of the reading. The author is committed to each proposition that the text asserts or denies outside a supposition, and the tier reads the commitments to a proposition with a form.",
+      "type": "object",
+      "required": [
+        "props",
+        "denied",
+        "consistency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "props": {
+          "description": "The propositions with a form that the author asserts.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          }
+        },
+        "denied": {
+          "description": "The propositions with a form that the author denies.",
+          "type": "array",
+          "items": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
+          }
+        },
+        "consistency": {
+          "description": "What the checks know of the forms of the commitments: one situation makes each of them true (`consistent`), no situation does (`inconsistent`), or the checks do not know (`unknown`).",
+          "enum": [
+            "consistent",
+            "inconsistent",
+            "unknown"
+          ]
+        },
+        "by": {
+          "description": "For commitments that are inconsistent: the certificate, which is the truth table or a proof that Lean checked.",
+          "enum": [
+            "table",
+            "script"
+          ]
+        },
+        "stage": {
+          "description": "For no answer: the stage at which the procedure stopped.",
+          "enum": [
+            "unsupported",
+            "pending",
+            "budget"
+          ]
+        }
+      }
+    },
     "prove": {
       "description": "With tier T4: the proof files that the verdicts wait for, each one time, in the order of the steps. The executable starts no process: the server runs Lean on each file, keeps the record of the run, and gives the runs in the field `proofs` of the next request. The result of the MCP tool has no such field.",
       "type": "array",

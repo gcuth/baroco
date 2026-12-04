@@ -898,6 +898,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "verdicts-of-the-worked-example"),
+        "commitments-with-no-consistency",
+        lambda r: r["commitments"].pop("consistency"),
+    ),
+    (
+        "check",
+        expected("check", "commitments-that-the-truth-table-refutes"),
+        "commitments-with-another-certificate",
+        lambda r: r["commitments"].update(by="model"),
+    ),
+    (
+        "check",
         expected("check", "one-word-with-two-symbols"),
         "pair-of-symbols-with-no-lemma",
         lambda r: r["steps"][0]["identified"][0].pop("lemma"),

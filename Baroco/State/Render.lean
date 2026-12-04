@@ -38,11 +38,11 @@ def propText (frame : Frame) (prop : String) : String := frame.reading.map.propT
 /-- A commitment as text: its unit, its holder, its proposition, its ground, and the verdict
 of the profile if the profile does not accept the ground. A denial has the word `not` before
 its proposition. -/
-def commitText (frame : Frame) (commit : Commit) : String :=
+def commitText (frame : Frame) (profile : Profile) (commit : Commit) : String :=
   let ground := match commit.ground with
     | .argued step => s!"argued by {step}"
     | other => other.name
-  let verdict := if frame.profile.accepts commit.ground then "" else ", not accepted"
+  let verdict := if profile.accepts commit.ground then "" else ", not accepted"
   let denial := if commit.polarity then "" else "not "
   s!"{commit.unit} {commit.holder.name}: {denial}{propText frame commit.prop} ({ground}{verdict})"
 
@@ -60,7 +60,7 @@ private def obligationText (blocks : List Block) (frame : Frame) (id : String) :
 
 /-- The items of each field of a state as text, in the order of the fields: the name of an
 item of the field, the title of the list of the field, and the items. -/
-private def fields (blocks : List Block) (frame : Frame) (state : RState) :
+private def fields (blocks : List Block) (frame : Frame) (profile : Profile) (state : RState) :
     List (String × String × List String) :=
   let chain (id : String) : String :=
     id ++ (((frame.reading.chains.find? (·.id == id)).map fun found => s!" \"{found.label}\"").getD "")
@@ -69,7 +69,7 @@ private def fields (blocks : List Block) (frame : Frame) (state : RState) :
       s!" {placeText blocks found.place}").getD "")
   [("term", "Defined terms", state.defined),
    ("chain", "Chains", state.chains.map chain),
-   ("commitment", "Commitments", state.commits.map (commitText frame)),
+   ("commitment", "Commitments", state.commits.map (commitText frame profile)),
    ("supposition", "Open suppositions", state.path.map unit),
    ("question", "Open questions", state.questions.map (obligationText blocks frame)),
    ("promise", "Open promises", state.promises.map (obligationText blocks frame)),
@@ -78,13 +78,14 @@ private def fields (blocks : List Block) (frame : Frame) (state : RState) :
 
 /-- The lines of what a unit added to a state, or of what it removed: one list of the items
 of each field, each with the name of its sort. -/
-def changeLines (title : String) (blocks : List Block) (frame : Frame) (change : RState) :
-    List String :=
-  listed title <| (fields blocks frame change).flatMap fun (name, _, items) =>
+def changeLines (title : String) (blocks : List Block) (frame : Frame) (profile : Profile)
+    (change : RState) : List String :=
+  listed title <| (fields blocks frame profile change).flatMap fun (name, _, items) =>
     items.map (s!"{name} {·}")
 
 /-- The lines of a state: the list of each field. -/
-def stateLines (blocks : List Block) (frame : Frame) (state : RState) : List String :=
-  (fields blocks frame state).flatMap fun (_, title, items) => listed title items
+def stateLines (blocks : List Block) (frame : Frame) (profile : Profile) (state : RState) :
+    List String :=
+  (fields blocks frame profile state).flatMap fun (_, title, items) => listed title items
 
 end Baroco.State

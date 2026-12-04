@@ -54,6 +54,16 @@
       ]
     }
   ],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "consistent"
+  },
   "prove": [],
   "findings": [
     {
@@ -178,5 +188,5 @@
       "id": "F-0002"
     }
   ],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 valid (truth table; invalid with the alternative 1 of P1), s2 valid (proof that Lean checked).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-ALT warn p01 [0, 5) \"Every event has a cause\": The step s1 is not valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The reader gave this alternative as live. Readers: b1.\nF-0002 LOG-CIRCULAR note p01 [7, 14) \"there is something that caused every event\": The conclusion C1 of the step s1 says what its premise P1 says: the two have one form. The step is valid, and it gives no new support to its conclusion. Readers: b1.\nRepairs:\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-ALT: Say in the text which of the two things the sentence means. If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 valid (truth table; invalid with the alternative 1 of P1), s2 valid (proof that Lean checked).\nCommitments of the author: 4 with a form; consistent (model with 1 thing).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-ALT warn p01 [0, 5) \"Every event has a cause\": The step s1 is not valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The reader gave this alternative as live. Readers: b1.\nF-0002 LOG-CIRCULAR note p01 [7, 14) \"there is something that caused every event\": The conclusion C1 of the step s1 says what its premise P1 says: the two have one form. The step is valid, and it gives no new support to its conclusion. Readers: b1.\nRepairs:\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-ALT: Say in the text which of the two things the sentence means. If the sentence cannot have the other form, give the alternative the status remote with reading_put."
 }

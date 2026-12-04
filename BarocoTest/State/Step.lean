@@ -38,7 +38,7 @@ def profile : Profile :=
 /-- The frame of a reading of a document of two paragraphs, with the obligations
 `obligations`. -/
 def frame (reading : Reading) (obligations : List Obligation := []) : Frame :=
-  { profile, reading, obligations, order := [⟨1⟩, ⟨2⟩] }
+  { reading, obligations, order := [⟨1⟩, ⟨2⟩] }
 
 /-- The commitments of a state: the holder, the proposition, the polarity, the name of the
 sort of the ground, and the unit. -/

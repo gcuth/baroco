@@ -6369,6 +6369,23 @@ def asked_of(
     return obligations, by_syntax
 
 
+def commitments_of(
+    shape: reading.Text, obligations: Sequence[Json], source: Json, proofs: Mapping[str, Json]
+) -> valid.Commitments:
+    """Return what tier T4 knows of the commitments of the author of a reading.
+
+    The commitments are those of the state of a reader at the end of the
+    text, outside each supposition, in the order of the text and each one
+    time.
+    """
+    states = rstate.trace(shape, obligations, source)
+    last = states[-1][1] if states else rstate.empty()
+    claims: list[tuple[str, bool]] = reading.unique(
+        [(item["prop"], item["polarity"]) for item in rstate.author_commits(last)]
+    )
+    return valid.commitments_of(proofs, source, claims)
+
+
 OPEN_CLASSES = ("ADJ", "ADV", "INTJ", "NOUN", "PROPN", "VERB")
 """The open classes of Universal Dependencies: the parts of speech of the content words."""
 
@@ -6433,7 +6450,14 @@ def validity_layer(
         ]
         name = source["reader"]["id"]
         findings = fault_findings(faults, places, name)
-        found.append({"reader": source["reader"], "results": results, "findings": findings})
+        found.append(
+            {
+                "reader": source["reader"],
+                "results": results,
+                "commitments": commitments_of(shape, obligations, source, proofs),
+                "findings": findings,
+            }
+        )
     marked = flagged(found, [item for layer in found for item in layer["findings"]])
     return [
         layer
@@ -6502,6 +6526,7 @@ def coherence_layer(  # noqa: PLR0913 - the layers of a version
             place_text,
             steps,
             verdicts,
+            valid.clash_of(commitments_of(shape, obligations, source, proofs)),
         )
         blocked = rstate.blocked(shape, obligations, source)
         closed = {item["para"] for item in blocked}
@@ -6605,17 +6630,18 @@ def check(  # noqa: PLR0913 - the fields of a request
             else []
         ),
         *steps_line(own["steps"], own["refuted"]),
-        *(valid.verdict_lines(results) if logic_layer else []),
+        *(valid.verdict_lines(results, logic_layer["commitments"]) if logic_layer else []),
         f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
     ]
     prove: Json = (
         {
+            "commitments": valid.commitments_fields(logic_layer["commitments"]),
             "prove": [
                 {"id": logic.proof_id(source), "source": source}
-                for source in valid.proof_files(results)
-            ]
+                for source in valid.proof_files(results, logic_layer["commitments"])
+            ],
         }
         if logic_layer
         else {}
@@ -10170,7 +10196,9 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     reworded = with_forms(
         {"P2": {"form": "all c. ex e. Event(e) & ~Causes(c, e)", "lex": words[:2]}}
     )
-    (inconsistent,) = worked_awaited({"b1": reworded})
+    # The response asks for two files: the premises of the second step are inconsistent, and
+    # so are the commitments of the author, which have these premises.
+    inconsistent, clashing = worked_awaited({"b1": reworded})
     modal = with_forms(
         {
             "P1": {
@@ -10272,10 +10300,10 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             {"b1": reworded}
         ),
         ("check", "verdicts-with-premises-that-a-proof-shows-inconsistent"): worked_asked(
-            {"b1": reworded}, proofs={inconsistent: PROVED}
+            {"b1": reworded}, proofs={inconsistent: PROVED, clashing: PROVED}
         ),
         ("check", "verdicts-with-no-proof-that-the-premises-are-inconsistent"): worked_asked(
-            {"b1": reworded}, proofs={inconsistent: FAILED}
+            {"b1": reworded}, proofs={inconsistent: FAILED, clashing: FAILED}
         ),
         ("check", "verdicts-with-a-modal-form"): worked_asked({"b1": modal}),
         ("check", "verdicts-with-the-other-form-of-a-premise"): worked_asked(
@@ -10499,6 +10527,59 @@ def strict_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_status", "proofs-that-are-a-list"): (
             in_worked | {"records": WORKED_WORDS, "proofs": []},
             rejected("bad-request", 'The field "proofs" must be an object.'),
+        ),
+    }
+
+
+def clash_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of commitments of the author that the logic refutes.
+
+    The check `READ-COMMIT-CLASH` of tier T3 reads what tier T4 knows of the
+    forms of the commitments: step 2 of the verdict procedure.
+    """
+    stored = worked_stored()
+    words: list[Json] = WORKED_FORMS["props"]["P2"]["lex"]
+
+    def second_premise(form: str, record: Json = stored) -> Json:
+        """Return the readings with another form of the second premise of the second step."""
+        change = {"P2": {"form": form, "lex": words[:2]}}
+        return {"b1": worked_changed({"forms": {"props": change}}, record)}
+
+    # The second premise is the denial of the first conclusion: with the same text, and in
+    # other words.
+    denial = second_premise("~(ex c. all e. Event(e) -> Causes(c, e))")
+    reworded = second_premise("all c. ex e. Event(e) & ~Causes(c, e)")
+    # The author denies the proposition of the third sentence, and this proposition has the
+    # form of the first conclusion.
+    units = [unit | ({"force": "deny"} if unit["id"] == "u3" else {}) for unit in WORKED_MAP_UNITS]
+    denied = second_premise(
+        WORKED_FORMS["props"]["C1"]["form"], worked_changed({"units": units}, stored)
+    )
+    both = ("T3", "T4")
+    in_report = readers_request(
+        WORKED_DRAFT, STARTING, denial, doc=WORKED_HANDLE, profile=SCEPTIC, format="markdown"
+    )
+    return {
+        ("check", "commitments-that-the-truth-table-refutes"): worked_asked(denial, both),
+        ("check", "commitments-that-a-proof-refutes"): worked_asked(
+            reworded, both, worked_proved(reworded)
+        ),
+        ("check", "commitments-that-wait-for-a-proof"): worked_asked(reworded, both),
+        ("check", "commitments-with-no-proof"): worked_asked(
+            reworded, both, dict.fromkeys(worked_awaited(reworded), FAILED)
+        ),
+        ("check", "commitments-with-a-denial"): worked_asked(denied, ("T3",)),
+        ("report", "commitments-that-the-logic-refutes"): (
+            in_report,
+            report(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=denial,
+                profile=SCEPTIC,
+            ),
         ),
     }
 
@@ -15374,6 +15455,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **bridge_cases(),
         **sense_cases(),
         **strict_cases(),
+        **clash_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

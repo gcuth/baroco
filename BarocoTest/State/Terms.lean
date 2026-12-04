@@ -28,9 +28,8 @@ def profile (background : List String := []) : Profile :=
 def walk (text : String) (terms : Lexicon) (reading : Reading)
     (background : List String := []) : Walk :=
   let doc := Doc.of (segment text.toList) terms
-  Walk.of doc
-    { profile := profile background, reading, obligations := (gen doc).obligations
-      order := doc.blocks.map (·.id) }
+  Walk.of doc { reading, obligations := (gen doc).obligations, order := doc.blocks.map (·.id) }
+    (profile background)
 
 /-- A finding as its check, its severity, its words and its evidence. The words are the
 numbers of the first word and of the word after the last one, such as `1-2`. -/
