@@ -1,16 +1,24 @@
-"""The acceptance of milestone M5: appendix C of the specification, from the text to the report.
+"""The acceptance of milestone M5: appendix C of the specification, and the time of a step.
 
 The specification, section 18, asks that the worked example of appendix C
-gives the findings that the appendix states. This test goes the whole way
-with the tools of the server and with Lean: it opens the text, gives the
+gives the findings that the appendix states. The first test goes the whole
+way with the tools of the server and with Lean: it opens the text, gives the
 reading of the reader `b1` with its argument map and its forms, runs the
 checks of the tiers T3 and T4, and reads the report. The five findings of the
 appendix are in the report, each with its check, its severity and its words.
+
+The second test is the performance condition of the tier (section 14): a
+propositional step has its verdict in less than 0.2 seconds. The other
+conditions of the milestone are those of the evaluation set E2
+(`test_eval_e2.py`).
 """
 
+import itertools
+import time
 from pathlib import Path
 from typing import Any, cast
 
+import e2
 import pytest
 from mcp import Client
 from mcp.types import CallToolResult, TextContent
@@ -41,6 +49,13 @@ STATED = [
 ]
 """The findings of appendix C, in its order: the check, the severity, and the words of each
 place. The fifth finding of the appendix has two places: the report has a finding for each."""
+
+SECONDS = 0.2
+"""The time limit of the performance condition: `check` at tier T4 on a propositional step."""
+
+LETTERS = 8
+"""The number of the letters of the long step of the performance test: its truth table has
+256 rows."""
 
 LIBERTIES = {
     "s1": ["tense-dropped"],
@@ -150,3 +165,58 @@ async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_pat
     for check, severity, spans in STATED:
         for start, stop in spans:
             assert any(f" {check} {severity}, words [{start}, {stop}) " in line for line in lines)
+
+
+def chain(letters: int) -> e2.Item:
+    """Return a propositional argument with a chain of conditionals over some letters.
+
+    The premises say that each letter gives the next one, and that the first
+    letter is true. The conclusion is the last letter: the truth table shows
+    the step, and the conclusion needs each premise.
+    """
+    names = [f"L{number}" for number in range(1, letters + 1)]
+    links = [f"{first} -> {second}" for first, second in itertools.pairwise(names)]
+    premises = (*links, names[0])
+    sentences = [f"Claim {number} is true." for number in range(1, len(premises) + 1)]
+    signature = {
+        "preds": {name: {"arity": 0, "say": f"the letter {name} is true"} for name in names},
+        "consts": {},
+    }
+    text = " ".join([*sentences, "So the last claim is true."])
+    return e2.Item("chain", "propositional", "valid", "", text, signature, premises, names[-1])
+
+
+async def test_a_propositional_step_has_its_verdict_in_a_fifth_of_a_second(tmp_path: Path) -> None:
+    """`check` at tier T4 gives the verdict of a propositional step in less than 0.2 seconds.
+
+    The steps are those of the propositional arguments of the evaluation set
+    E2, and a chain of conditionals over 8 letters. The time is that of the
+    whole call of the tool: the server reads the workspace, and the executable
+    computes the verdict, the need for each premise and the labels of the
+    steps. No such step needs Lean.
+    """
+    items = [item for item in e2.load(e2.CORPUS) if item.kind == "propositional"]
+    elapsed: dict[str, float] = {}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        for item in [*items, chain(LETTERS)]:
+            opened = await client.call_tool("doc_open", {"text": item.text + "\n"})
+            doc = str(opened.structured_content["doc"])
+            asked = await client.call_tool("obligations", {"doc": doc, "kinds": ["UNIT"]})
+            sentences = [
+                {"para": obligation["para"], "span": obligation["span"]}
+                for obligation in cast("list[Json]", asked.structured_content["obligations"])
+            ]
+            put = await client.call_tool(
+                "reading_put", {"doc": doc, **e2.reading_of(item, sentences)}
+            )
+            assert put.structured_content["accepted"], item.name
+            start = time.perf_counter()
+            checked = await client.call_tool(
+                "check", {"doc": doc, "reader": e2.READER["id"], "tiers": ["T4"]}
+            )
+            elapsed[item.name] = time.perf_counter() - start
+            (step,) = cast("list[Json]", checked.structured_content["steps"])
+            assert step["verdict"] == item.status, item.name
+            assert step.get("certificate") in {"table", "model"}, item.name
+    slow = {name: f"{seconds:.2f}" for name, seconds in elapsed.items() if seconds >= SECONDS}
+    assert not slow, f"check at T4 took {SECONDS} seconds or more: {slow}"
