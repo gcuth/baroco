@@ -549,12 +549,16 @@ REPAIRS: dict[str, tuple[str, ...]] = {
     ),
     "ARG-THESIS-OUT": (
         (
-            "Support what the finding names: give a ground for the premise, or reply to the "
-            "attack on the step."
+            "Support what the finding names: give a ground for the premise, reply to the attack "
+            "on the step, or repair the step that is not valid."
         ),
         (
             "If the argument does not support the thesis, limit the thesis to what the argument "
             "supports."
+        ),
+        (
+            "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has "
+            "the situation that refutes the step."
         ),
     ),
 }
@@ -584,6 +588,8 @@ class Walk:
     place_text: Callable[[reading.Place], str]
     steps: Sequence[tuple[Json, Json]]
     """The units in the order of the text, each with the state after it."""
+    verdicts: Mapping[str, str]
+    """The verdicts of the logic: `valid` or `invalid`, for the id of a step that has one."""
 
 
 def state_at(walk: Walk, place: reading.Place) -> Json:
@@ -1349,7 +1355,12 @@ def raised_by(step: Json) -> list[int]:
     return [number for number in reading.unique(step.get("raised", [])) if 1 <= number <= count]
 
 
-def labels_of(subject: Json, *, questions: bool) -> dict[str, str]:
+def is_strict(step: Json, verdicts: Mapping[str, str]) -> bool:
+    """Say whether a step is strict: the text presents it as necessary, and it is valid."""
+    return bool(step["mode"] == "deductive" and verdicts.get(step["id"]) == "valid")
+
+
+def labels_of(subject: Json, verdicts: Mapping[str, str], *, questions: bool) -> dict[str, str]:
     """Return the label of each step of the map of a reading, in the order of the steps.
 
     The labelling is the grounded one. A step is `in` if each step that
@@ -1358,17 +1369,35 @@ def labels_of(subject: Json, *, questions: bool) -> dict[str, str]:
     `in`, or if each argument for one of its premises is `out`. Each other
     step is `undecided`. With `questions`, a critical question that the
     reader raises is an attacker with no attacker: its step is `out`.
+
+    `verdicts` has the verdicts of the logic. A step that is not valid is
+    `out` from the start. An attack on the conclusion or on the inference of
+    a strict step has no effect, and a critical question that brings such an
+    attack has none.
     """
     own = reading.map_of(subject)
     steps: list[Json] = own["steps"]
     names = [step["id"] for step in steps]
+    strict = {step["id"] for step in steps if is_strict(step, verdicts)}
     attackers = {
         name: [
-            item["src"] for item in own["attacks"] if item["tgt"] == name and item["src"] in names
+            item["src"]
+            for item in own["attacks"]
+            if item["tgt"] == name and item["src"] in names
+            if item["how"] == "undermine" or name not in strict
         ]
         for name in names
     }
-    asked = {step["id"] for step in steps if questions and raised_by(step)}
+    asked = {
+        step["id"]
+        for step in steps
+        if questions
+        and any(
+            reading.QUESTIONS[step["scheme"]][number - 1][1] == "undermine"
+            or step["id"] not in strict
+            for number in raised_by(step)
+        )
+    }
     needed = {
         step["id"]: [
             [found["id"] for found in arguers(subject, prop)]
@@ -1377,7 +1406,7 @@ def labels_of(subject: Json, *, questions: bool) -> dict[str, str]:
         ]
         for step in steps
     }
-    labels = dict.fromkeys(names, "undecided")
+    labels = {name: "out" if verdicts.get(name) == "invalid" else "undecided" for name in names}
     changed = True
     while changed:
         changed = False
@@ -1524,17 +1553,18 @@ def word_faults(walk: Walk) -> list[reading.Fault]:
 def strict_faults(walk: Walk) -> list[reading.Fault]:
     """Return the findings of `ARG-STRICT-UNPROVED`.
 
-    The text presents a step as necessary, and no step has a certificate of
-    its validity in this build. So an attack on the conclusion or on the
-    inference of such a step has an effect on it: an attack of the map that
-    rebuts or undercuts, and a critical question of the reader that brings
-    such an attack.
+    The text presents a step as necessary, and the step has no verdict of the
+    logic. So an attack on the conclusion or on the inference of the step has
+    an effect on it: an attack of the map that rebuts or undercuts, and a
+    critical question of the reader that brings such an attack. A step with a
+    verdict has no finding: a valid step is strict, and a step that is not
+    valid has the findings of the logic.
     """
     own = reading.map_of(walk.subject)
     names = {step["id"] for step in own["steps"]}
     found: list[reading.Fault] = []
     for step in own["steps"]:
-        if step["mode"] != "deductive":
+        if step["mode"] != "deductive" or step["id"] in walk.verdicts:
             continue
         effects = [
             f"the attack {attack['id']}"
@@ -1703,9 +1733,14 @@ def thesis_reason(walk: Walk, labels: Mapping[str, str], known: Collection[str],
         reason = f"the argument for {last} is a circle"
     elif len(current) == 1:
         only = current[0]["id"]
-        reason = f"the only step that concludes {last}, {only}, is {labels[only]}"
+        why = ": the step is not valid" if walk.verdicts.get(only) == "invalid" else ""
+        reason = f"the only step that concludes {last}, {only}, is {labels[only]}{why}"
     else:
-        said = ", ".join(f"{step['id']} is {labels[step['id']]}" for step in current)
+        said = ", ".join(
+            f"{step['id']} is {labels[step['id']]}"
+            + (" (not valid)" if walk.verdicts.get(step["id"]) == "invalid" else "")
+            for step in current
+        )
         reason = f"no step that concludes {last} is in: {said}"
     if not chain:
         return reason
@@ -1725,8 +1760,8 @@ def out_faults(walk: Walk) -> list[reading.Fault]:
     thesis.
     """
     subject = walk.subject
-    first = labels_of(subject, questions=False)
-    second = labels_of(subject, questions=True)
+    first = labels_of(subject, walk.verdicts, questions=False)
+    second = labels_of(subject, walk.verdicts, questions=True)
     lenient = {step: "out" if label == "out" else "in" for step, label in first.items()}
     known, questioned = established(walk, first), established(walk, second)
     found: list[reading.Fault] = []

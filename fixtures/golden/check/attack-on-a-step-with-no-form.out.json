@@ -1,0 +1,333 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "specialist",
+  "tiers": [
+    "T3"
+  ],
+  "checks": [
+    "READ-TERM-UNDEF",
+    "READ-TERM-LATE",
+    "READ-TERM-CIRC",
+    "READ-TERM-REDEF",
+    "READ-REF-NONE",
+    "READ-PROM-UNPAID",
+    "READ-BACK-MISSING",
+    "READ-QUEST-OPEN",
+    "READ-CLAIM-BARE",
+    "READ-THESIS-NONE",
+    "READ-ORPHAN",
+    "READ-INFER-UNMARKED",
+    "READ-MARK-NOINFER",
+    "READ-PREM-LATE",
+    "READ-SUPP-OPEN",
+    "READ-SUPP-LEAK",
+    "READ-OBJ-OPEN",
+    "READ-ATTR-UNCLEAR",
+    "READ-COMMIT-CLASH",
+    "READ-BACKGROUND",
+    "ARG-SHAPE",
+    "ARG-SLOT-OPEN",
+    "ARG-CQ",
+    "ARG-THIN",
+    "ARG-BARE",
+    "ARG-STRICT-UNPROVED",
+    "ARG-THESIS-OUT"
+  ],
+  "scope": [
+    "p01",
+    "p02"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "o1",
+      "label": "in",
+      "with_questions": "in"
+    },
+    {
+      "id": "s1",
+      "label": "out",
+      "with_questions": "out"
+    },
+    {
+      "id": "s2",
+      "label": "in",
+      "with_questions": "in"
+    }
+  ],
+  "findings": [
+    {
+      "key": "6d252da4fc15935d",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
+      "evidence": {
+        "step": "s1",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2110a3a85adc96c2",
+      "check": "ARG-STRICT-UNPROVED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The text presents the step s1 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 and the critical question 2 of the reader have an effect on it.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "If the conclusion is not necessary, present the step as probable.",
+        "If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "456ddac18fa0a3b3",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports.",
+        "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "eb0dbe3fdf110ec4",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "C"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "findings_total": 5,
+  "append": [
+    {
+      "key": "6d252da4fc15935d",
+      "check": "ARG-CQ",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim?",
+      "evidence": {
+        "step": "s1",
+        "question": 2
+      },
+      "repairs": [
+        "Answer the question in the text.",
+        "If the text does not answer the question, limit the conclusion to what the step supports."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "2110a3a85adc96c2",
+      "check": "ARG-STRICT-UNPROVED",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The text presents the step s1 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 and the critical question 2 of the reader have an effect on it.",
+      "evidence": {
+        "step": "s1"
+      },
+      "repairs": [
+        "If the conclusion is not necessary, present the step as probable.",
+        "If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "456ddac18fa0a3b3",
+      "check": "ARG-THESIS-OUT",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        13,
+        16
+      ],
+      "quote": "names are rigid",
+      "message": "The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out.",
+      "evidence": {
+        "prop": "C",
+        "status": "out"
+      },
+      "repairs": [
+        "Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid.",
+        "If the argument does not support the thesis, limit the thesis to what the argument supports.",
+        "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "4050272c31b0ed2c",
+      "check": "ARG-BARE",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        31,
+        35
+      ],
+      "quote": "a mind follows rules",
+      "message": "The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition.",
+      "evidence": {
+        "step": "s2"
+      },
+      "repairs": [
+        "Give a source, an example or an argument for a premise of the argument.",
+        "If the readers of the text accept the premises, say that the text takes them as given."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "eb0dbe3fdf110ec4",
+      "check": "READ-OBJ-OPEN",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        9,
+        13
+      ],
+      "quote": "names are not rigid",
+      "message": "The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it.",
+      "evidence": {
+        "unit": "u8",
+        "prop": "C"
+      },
+      "repairs": [
+        "Reply to the objection, or grant its point.",
+        "If the text leaves the objection open, say so."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ],
+  "text": "Checks of tier T3 on the reading of b1, for the profile specialist.\nThe reading has units or answers for each paragraph.\nSteps: 3. Under the attacks of the map: s1 out; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 5 findings.\nF-0001 ARG-CQ warn p01 [13, 16) \"names are rigid\": The reader raises a critical question about the step s1, which has the scheme expert, and the text does not answer it: Is the source an expert in the field of the claim? Readers: b1.\nF-0002 ARG-STRICT-UNPROVED note p01 [13, 16) \"names are rigid\": The text presents the step s1 as necessary, and the step has no certificate of its validity. The labelling takes it as defeasible, so the attack a1 and the critical question 2 of the reader have an effect on it. Readers: b1.\nF-0003 ARG-THESIS-OUT error p01 [13, 16) \"names are rigid\": The thesis C \"Names are rigid.\" is not established: the only step that concludes it, s1, is out. Readers: b1.\nF-0004 ARG-BARE note p01 [31, 35) \"a mind follows rules\": The step s2 rests on the word of the author only: no premise under it has a source, an example or a definition, and none is an example, common knowledge or a supposition. Readers: b1.\nF-0005 READ-OBJ-OPEN warn p02 [9, 13) \"names are not rigid\": The unit u8 states an objection to C \"Names are rigid.\", and the author gives no reply to it. Readers: b1.\nRepairs:\n- READ-OBJ-OPEN: Reply to the objection, or grant its point. If the text leaves the objection open, say so.\n- ARG-CQ: Answer the question in the text. If the text does not answer the question, limit the conclusion to what the step supports.\n- ARG-BARE: Give a source, an example or an argument for a premise of the argument. If the readers of the text accept the premises, say that the text takes them as given.\n- ARG-STRICT-UNPROVED: If the conclusion is not necessary, present the step as probable. If the conclusion is necessary, state each premise that it needs: a step that the checks of the logic prove is strict, and such an attack has no effect on it.\n- ARG-THESIS-OUT: Support what the finding names: give a ground for the premise, reply to the attack on the step, or repair the step that is not valid. If the argument does not support the thesis, limit the thesis to what the argument supports. For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the situation that refutes the step."
+}

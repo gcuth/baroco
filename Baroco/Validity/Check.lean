@@ -1,3 +1,4 @@
+import Baroco.Arg.Attack
 import Baroco.Circle
 import Baroco.Counted
 import Baroco.Logic.Say
@@ -118,6 +119,19 @@ structure Known where
   the map. -/
   steps : List StepResult
   deriving DecidableEq, Repr
+
+/-- The verdicts of the logic for the labelling of the steps (the specification, section
+11.2): a step with the verdict `valid` has a certificate of its validity, and the logic
+refutes a step with a countermodel. A step with no verdict is in no list. -/
+def Known.verdicts (known : Known) : Arg.Verdicts :=
+  let named (name : String) : List String :=
+    (known.steps.filter (·.verdictName == name)).map (·.step.id)
+  { valid := named "valid", invalid := named "invalid" }
+
+/-- The verdicts of the logic for the steps of a reading: those of the result of its reader
+in `known`. A reading that is not well-formed has no result, and no verdict. -/
+def verdictsOf (known : List Known) (reading : Reading) : Arg.Verdicts :=
+  ((known.find? (·.reader == reading.reader.id)).map (·.verdicts)).getD {}
 
 /-- The obligation of the marker of a step, if the step has a marker and the document has
 its obligation. -/

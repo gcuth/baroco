@@ -98,6 +98,19 @@
           "type": "null"
         }
       ]
+    },
+    "proofs": {
+      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The labelling of the steps for tier T3 reads the verdicts of the logic, and a verdict can rest on the run of a proof file. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:common#/$defs/proofRun"
+      }
     }
   }
 }

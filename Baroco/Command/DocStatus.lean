@@ -3,8 +3,10 @@ import Baroco.Read.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Intent
 import Baroco.State.Check
+import Baroco.Validity.Check
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Profile
+import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
@@ -192,11 +194,12 @@ private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: "intent" ::
-      "profile" :: Wire.documentFields)
+      "profile" :: "proofs" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
+  let proofs ← fields.proofs
   let stamps ← wordStamps fields document
   let stored ← fields.annotations document
   let layer := Wire.currentAnnotations document.blocks stored
@@ -210,8 +213,11 @@ def docStatus : Wire.Handler := fun request => do
   let read := readingStates readings found document.blocks
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let profile ← fields.profile?
+  -- The labelling of tier T3 reads the verdicts of the logic for each reading.
   let coherent := (profile.map fun own =>
-    State.findingsOf (State.coherence doc found own (readings.map (·.1)))).getD []
+    let known := Validity.validity doc found (Wire.runsOf proofs) (readings.map (·.1))
+    State.findingsOf (State.coherence doc found own (readings.map (·.1))
+      (Validity.verdictsOf known))).getD []
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))

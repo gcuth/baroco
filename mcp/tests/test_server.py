@@ -11,7 +11,7 @@ import pytest
 from mcp import Client
 from mcp.types import CallToolResult, TextContent
 
-from baroco_mcp import JSON, server, store
+from baroco_mcp import JSON, prover, server, store
 from tests.golden import CASES, expected
 from tests.helpers import LEXICON, settings
 from tests.schemas import faults, load_schemas
@@ -915,6 +915,34 @@ async def test_tools_that_count_tier_3_send_a_profile(
     assert text_of(unknown).endswith(
         ': There is no profile "expert". The profiles are: sceptic, specialist.'
     )
+
+
+@pytest.mark.parametrize("name", ["doc_status", "report"])
+async def test_tools_that_count_tier_3_send_the_runs_of_the_proof_files(
+    stub: Stub, workspace: Path, name: str
+) -> None:
+    """The request of a tool with the findings of tier T3 has the runs of the document.
+
+    The labelling of the steps reads the verdicts of the logic, and a verdict
+    can rest on the run of a proof file. These tools run no proof file: they
+    give the runs that a check of tier T4 made.
+    """
+    handle = "essay-3f9a@v001"
+    proof = "ab" * 32
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    async with Client(server.build_server(settings(stub(ECHO), workspace))) as client:
+        before = await client.call_tool(name, {"doc": handle})
+        run = prover.Run(
+            elaborated=True, axioms=("propext",), stopped=False, seconds=0.5, output=""
+        )
+        record = store.proof_record(proof, run, budget=20.0, version=server.VERSION)
+        store.save_proof(workspace, handle, record, "theorem step : True := by trivial\n")
+        after = await client.call_tool(name, {"doc": handle})
+    assert before.structured_content["request"]["proofs"] == {}
+    assert after.structured_content["request"]["proofs"] == {
+        proof: {"elaborated": True, "axioms": ["propext"], "stopped": False}
+    }
 
 
 @pytest.mark.parametrize("name", ["doc_status", "report", "style_check"])

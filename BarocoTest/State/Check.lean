@@ -37,9 +37,9 @@ def reading (pronoun : Bool) (name : String := "b1") (independence : Independenc
     answers := [(⟨⟨1⟩, .term, 1⟩, .given .background), (⟨⟨2⟩, .term, 3⟩, .given .background)] ++
                (if pronoun then [(⟨⟨2⟩, .ref, 0⟩, .given (.reference .generic))] else []) }
 
-/-- What tier T3 knows of some readings of the document. -/
+/-- What tier T3 knows of some readings of the document, with no verdict of the logic. -/
 def known (readings : List Reading) : List Coherence :=
-  coherence doc (asked doc) profile readings
+  coherence doc (asked doc) profile readings fun _ => {}
 
 /-- The checks and the paragraphs of the findings of a result. -/
 def places (result : Coherence) : List (String × Option ParaId) :=
@@ -133,6 +133,41 @@ def lemmatized : Doc :=
     { reader, units := [unit "u1" 0 3]
       answers := [(⟨⟨1⟩, .term, 1⟩, .given .background)] }).findings.map
     fun finding => (finding.check, finding.readers)) = [("READ-TERM-UNDEF", ["b1", "s1"])]
+
+/-! ## The verdicts of the logic -/
+
+/-- A reading with a step from the first sentence to the second one. -/
+def inferred (name : String := "b1") : Reading :=
+  { reading true name with
+    units := [{ unit "u1" 0 3 with props := ["P"] }, { unit "u2" 0 4 2 with props := ["C"] }]
+    map := { props := ["P", "C"].map fun id => { id, gloss := id }
+             steps := [{ id := "s1", prems := ["P"], concl := "C", mode := .deductive
+                         marker := none, ctx := .root }]
+             thesis := some "C" } }
+
+/-- The labels of the steps of each result. -/
+def labels (results : List Coherence) : List (List (String × String × String)) :=
+  results.map fun result => result.steps.map fun (step, first, second) =>
+    (step, first.name, second.name)
+
+-- With no verdict, the step is in. A step that the logic refutes is out, and the text does
+-- not establish its thesis.
+#guard labels (known [inferred]) = [[("s1", "in", "in")]]
+#guard labels [coherenceOf doc (asked doc) profile inferred { invalid := ["s1"] }] =
+  [[("s1", "out", "out")]]
+#guard ((coherenceOf doc (asked doc) profile inferred { invalid := ["s1"] }).findings.filter
+    (·.check == "ARG-THESIS-OUT")).map (·.message) =
+  ["The thesis C \"C\" is not established: the only step that concludes it, s1, is out: the " ++
+   "step is not valid."]
+-- With a certificate of its validity, the step is in: the thesis then rests on its premise.
+#guard ((coherenceOf doc (asked doc) profile inferred { valid := ["s1"] }).findings.filter
+    (·.check == "ARG-THESIS-OUT")).map (·.message) =
+  ["The thesis C \"C\" is not established: it rests on P \"P\", and the profile sceptic does " ++
+   "not accept the ground of P: the word of the author."]
+-- Each reading has the verdicts of its own steps.
+#guard labels (coherence doc (asked doc) profile [inferred, inferred "b2"] fun subject =>
+    if subject.reader.id == "b2" then { invalid := ["s1"] } else {}) =
+  [[("s1", "in", "in")], [("s1", "out", "out")]]
 
 /-! ## The kernel evaluates the tier -/
 

@@ -18,8 +18,10 @@ which arguments a step needs, after ASPIC+ (the specification, section 11.2):
   on it. A premise with two arguments needs one of them: it does not fall
   with the other one.
 
-The verdicts of the logic come with tier T4. Until then, no step has a
-certificate.
+The verdicts of the logic are those of tier T4 (`Baroco/Validity/`): a step
+with the verdict `valid` has a certificate, and a step with a countermodel is
+refuted. A step with no form of one of its propositions, and a step that
+waits for a proof, has no verdict.
 
 This module is a port of the attack relation of `LangLib/World/Rules.lean`
 of StoryLangLib (commit `47f8343`, MIT licence; the notice is in

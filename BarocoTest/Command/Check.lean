@@ -200,8 +200,12 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
 -- certificate, the consistency of its premises and the liberties of its forms.
 #guard field (judge "all x. Works(x)" "all x. Device(x)") "steps" =
   some ("[{\"certificate\":\"model\",\"consistency\":\"consistent\",\"id\":\"s1\"," ++
-        "\"label\":\"in\",\"liberties\":[\"tense-dropped\",{\"other\":\"the machine is " ++
-        "each thing\"}],\"verdict\":\"invalid\",\"with_questions\":\"in\"}]")
+        "\"label\":\"out\",\"liberties\":[\"tense-dropped\",{\"other\":\"the machine is " ++
+        "each thing\"}],\"verdict\":\"invalid\",\"with_questions\":\"out\"}]")
+-- The labels of tier T3 read the verdicts too: a step that is not valid is out, in a
+-- response of tier T3 only.
+#guard field (judge "all x. Works(x)" "all x. Device(x)" ["T3"]) "steps" =
+  some "[{\"id\":\"s1\",\"label\":\"out\",\"with_questions\":\"out\"}]"
 #guard (field (judge "all x. Works(x)" "all x. Device(x)") "tiers",
         field (judge "all x. Works(x)" "all x. Device(x)") "prove") =
   (some "[\"T4\"]", some "[]")
@@ -210,8 +214,8 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
 #guard (lines (judge "all x. Works(x)" "all x. Device(x)")).take 5 =
   ["Checks of tier T4 on the reading of b1, for the profile sceptic.",
    "The reading has units or answers for each paragraph.",
-   "Steps: 1. Under the attacks of the map: each step is in. With the critical questions " ++
-     "that the reader raises: the same labels.",
+   "Steps: 1. Under the attacks of the map: s1 out. With the critical questions that the " ++
+     "reader raises: the same labels. A step that is not valid is out: s1.",
    "Verdicts: s1 invalid (countermodel with 1 thing).",
    s!"Checks: {", ".intercalate Validity.checks}."]
 -- A conclusion that repeats its premise: the step is valid, and it has a finding.

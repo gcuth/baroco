@@ -91,10 +91,12 @@ def repairs : List (String × List String) :=
      "If the conclusion is necessary, state each premise that it needs: a step that the " ++
        "checks of the logic prove is strict, and such an attack has no effect on it."]),
    ("ARG-THESIS-OUT",
-    ["Support what the finding names: give a ground for the premise, or reply to the " ++
-       "attack on the step.",
+    ["Support what the finding names: give a ground for the premise, reply to the attack " ++
+       "on the step, or repair the step that is not valid.",
      "If the argument does not support the thesis, limit the thesis to what the argument " ++
-       "supports."])]
+       "supports.",
+     "For a step that is not valid, call check with the tier T4: the finding LOG-GAP has the " ++
+       "situation that refutes the step."])]
 
 /-- The repairs of a check. A check that the table does not have has none. -/
 def repairsOf (check : String) : List String := (repairs.lookup check).getD []

@@ -276,6 +276,16 @@ class Context:
     """A tool that reads the workspace and then writes to it holds this lock."""
 
 
+def stored_runs(settings: Settings, doc: str) -> dict[str, JSON]:
+    """Return the runs of the proof files of a document, for a tool that runs no proof file.
+
+    The runs are for the field `proofs` of a request. A run that used its time
+    with less than the usual budget is not in the result: a check of tier T4
+    runs its proof file again.
+    """
+    return store.load_proofs(settings.workspace, doc, version=VERSION, budget=prover.BUDGET)
+
+
 def document_tools(context: Context) -> list[Tool]:
     """Return the tools that make a version of a document."""
     chosen, writing = context.settings, context.writing
@@ -393,8 +403,10 @@ def reading_tools(context: Context) -> list[Tool]:
         record is the record of another text, and it takes no part in a
         check. The layer of syntax has a state for each reader who gave an
         annotation. Tier T3 counts the findings of the checks of the
-        coherence of the text for a profile. The call changes nothing in the
-        workspace.
+        coherence of the text for a profile. The labels of the steps read the
+        verdicts of the logic, with the runs of proof files that a check of
+        tier T4 made: this tool runs no proof file. The call changes nothing
+        in the workspace.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
@@ -413,6 +425,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "readings": store.load_readings(workspace, doc),
             "intent": store.load_intent(workspace, doc),
             "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
+            "proofs": stored_runs(chosen, doc),
         }
         return result(await ask(binary, "doc_status", request))
 
@@ -679,8 +692,10 @@ def finding_tools(context: Context) -> list[Tool]:
         the lexicon overrides, and the words with a register and who decided
         each one. It has the findings of each tier: those of the style rules,
         of each reading and each comparison, and of the checks of the
-        coherence of the text for a profile, for each reading. The other
-        tools list 30 findings at most; the report lists all of them.
+        coherence of the text for a profile, for each reading. The labels of
+        the steps read the verdicts of the logic, with the runs of proof
+        files that a check of tier T4 made: this tool runs no proof file. The
+        other tools list 30 findings at most; the report lists all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
@@ -701,6 +716,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "readings": store.load_readings(workspace, doc),
                 "intent": store.load_intent(workspace, doc),
                 "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
+                "proofs": stored_runs(chosen, doc),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,

@@ -4292,6 +4292,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     readings: Mapping[str, Json] | None = None,
     sheet: Json | None = None,
     profile: Json | None = None,
+    proofs: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
@@ -4303,7 +4304,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     version, and tier T2 has their findings. `sheet` is the record of the
     intent sheet of the version. `profile` is the document of the profile of
     the request: with it and with a reading, tier T3 has the findings of the
-    checks of the coherence of the text.
+    checks of the coherence of the text. `proofs` has the runs of proof files
+    that the server has: the labelling of tier T3 reads the verdicts of the
+    logic.
     """
     _, records = layers(draft.source, draft.paras, draft.splits)
     if stored is None:
@@ -4319,7 +4322,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     about_source = source_findings(draft.source) + faults
     read = reading_layer(with_layer, draft.paras, lexicon, readings or {})
     compared, _ = comparison_layer(with_layer, draft.paras, lexicon, readings or {}, sheet)
-    _, third = coherence_of(with_layer, draft.paras, lexicon, readings or {}, profile)
+    _, third = coherence_of(
+        with_layer, draft.paras, lexicon, readings or {}, profile, proofs=proofs or {}
+    )
     second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         with_layer,
@@ -5198,22 +5203,25 @@ def registered_words(records: Sequence[Json], lexicon: Json) -> list[Json]:
     ]
 
 
-def coherence_of(
+def coherence_of(  # noqa: PLR0913 - the layers of a version
     records: Sequence[Json],
     texts: Sequence[str],
     lexicon: Json,
     stored: Mapping[str, Json],
     profile: Json | None,
+    *,
+    proofs: Mapping[str, Json],
 ) -> tuple[Json | None, list[Json]]:
     """Return what tier T3 knows of a version for a report, and the findings of the tier.
 
     A request with no profile has no check of the tier. With a profile, the
     first value has the name of the profile, and the blocked paragraphs of
-    each reader with a well-formed reading.
+    each reader with a well-formed reading. `proofs` has the runs of proof
+    files that the server has: the labelling reads the verdicts of the logic.
     """
     if profile is None:
         return None, []
-    layer = coherence_layer(records, texts, lexicon, stored, profile)
+    layer = coherence_layer(records, texts, lexicon, stored, profile, proofs=proofs)
     known = {
         "profile": profile["name"],
         "readings": [
@@ -5509,13 +5517,16 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     readings: Mapping[str, Json] | None = None,
     sheet: Json | None = None,
     profile: Json | None = None,
+    proofs: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `report` with the lowest severity `note`.
 
     `annotations` are the syntax annotations of the version, `readings` are
     the records of its readings, `sheet` is the record of its intent sheet,
     and `profile` is the document of the profile of the request: with it,
-    the report has the findings of tier T3.
+    the report has the findings of tier T3. `proofs` has the runs of proof
+    files that the server has: the labelling of tier T3 reads the verdicts of
+    the logic.
     """
     blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
@@ -5524,7 +5535,9 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     read = reading_layer(records, draft.paras, lexicon, readings or {})
     compared, comparisons = comparison_layer(records, draft.paras, lexicon, readings or {}, sheet)
     sources = sound_readings(records, readings or {})
-    coherent, third = coherence_of(records, draft.paras, lexicon, readings or {}, profile)
+    coherent, third = coherence_of(
+        records, draft.paras, lexicon, readings or {}, profile, proofs=proofs or {}
+    )
     second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         records,
@@ -6429,12 +6442,14 @@ def validity_layer(
     ]
 
 
-def coherence_layer(
+def coherence_layer(  # noqa: PLR0913 - the layers of a version
     records: Sequence[Json],
     texts: Sequence[str],
     lexicon: Json,
     stored: Mapping[str, Json],
     profile: Json,
+    *,
+    proofs: Mapping[str, Json],
 ) -> list[Json]:
     """Return what tier T3 knows of each well-formed reading of a version, for a profile.
 
@@ -6443,8 +6458,12 @@ def coherence_layer(
     each reader. The result has an item for each reader with a well-formed
     reading, in the order of the names: the record of the reader, the
     paragraphs that an open obligation blocks, the findings of the checks
-    outside these paragraphs, and the labels of the steps of the map. Each
-    finding has the flag for the independence of its readers.
+    outside these paragraphs, the labels of the steps of the map, and the
+    steps that the logic refutes. Each finding has the flag for the
+    independence of its readers.
+
+    The labelling reads the verdicts of the logic for the steps of a reading:
+    those of tier T4 with the runs of proof files `proofs`.
     """
     places = {record["para"]: (record, text) for record, text in zip(records, texts, strict=True)}
     shape = reading.Text(
@@ -6466,6 +6485,11 @@ def coherence_layer(
     for source in sound_readings(records, stored):
         units = {unit["id"]: unit for unit in source["units"]}
         steps = [(units[name], state) for name, state in rstate.trace(shape, obligations, source)]
+        verdicts = {
+            result.step["id"]: valid.verdict_of(result)
+            for result in valid.results_of(proofs, words_of(records), source)
+            if valid.verdict_of(result) != "unknown"
+        }
         walk = rstate.Walk(
             shape,
             views,
@@ -6477,6 +6501,7 @@ def coherence_layer(
             profile,
             place_text,
             steps,
+            verdicts,
         )
         blocked = rstate.blocked(shape, obligations, source)
         closed = {item["para"] for item in blocked}
@@ -6487,8 +6512,9 @@ def coherence_layer(
         ]
         name = source["reader"]["id"]
         findings = fault_findings(faults, places, name)
-        first = rstate.labels_of(source, questions=False)
-        second = rstate.labels_of(source, questions=True)
+        first = rstate.labels_of(source, verdicts, questions=False)
+        second = rstate.labels_of(source, verdicts, questions=True)
+        refuted = [step for step in first if verdicts.get(step) == "invalid"]
         labelled = [
             {"id": step, "label": label, "with_questions": second[step]}
             for step, label in first.items()
@@ -6499,6 +6525,7 @@ def coherence_layer(
                 "blocked": blocked,
                 "findings": findings,
                 "steps": labelled,
+                "refuted": refuted,
             }
         )
     marked = flagged(found, [item for layer in found for item in layer["findings"]])
@@ -6540,7 +6567,9 @@ def check(  # noqa: PLR0913 - the fields of a request
     stamps = {record["para"]: str(record["sha"]) for record in records}
     (own,) = [
         layer
-        for layer in coherence_layer(records, draft.paras, lexicon, stored, profile)
+        for layer in coherence_layer(
+            records, draft.paras, lexicon, stored, profile, proofs=proofs or {}
+        )
         if layer["reader"]["id"] == reader
     ]
     logic_layer: Json | None = None
@@ -6575,7 +6604,7 @@ def check(  # noqa: PLR0913 - the fields of a request
             if closed
             else []
         ),
-        *steps_line(own["steps"]),
+        *steps_line(own["steps"], own["refuted"]),
         *(valid.verdict_lines(results) if logic_layer else []),
         f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
@@ -6608,12 +6637,13 @@ def check(  # noqa: PLR0913 - the fields of a request
     }
 
 
-def steps_line(steps: Sequence[Json]) -> list[str]:
+def steps_line(steps: Sequence[Json], refuted: Sequence[str]) -> list[str]:
     """Return the line of a response of `check` about the labels of the steps of a map.
 
     The line names each step that is not `in`: under the attacks of the map,
-    and with the critical questions that the reader raises. A map with no step
-    has no such line.
+    and with the critical questions that the reader raises. It names the steps
+    `refuted` that the logic refutes: such a step is `out` from the start. A
+    map with no step has no such line.
     """
 
     def named(field: str) -> str:
@@ -6630,6 +6660,8 @@ def steps_line(steps: Sequence[Json]) -> list[str]:
         f"Steps: {len(steps)}. Under the attacks of the map: {named('label')}. With the critical "
         f"questions that the reader raises: {second}."
     )
+    if refuted:
+        line += f" A step that is not valid is out: {rstate.and_list(refuted)}."
     return [line]
 
 
@@ -10381,6 +10413,92 @@ def bridge_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("check", "bridge-premises-of-a-valid-step"): worked_asked(
             with_bridges(["true"], "s2"), proofs={second: PROVED}
+        ),
+    }
+
+
+def strict_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the labels of the steps with the verdicts of the logic.
+
+    The labelling of tier T3 reads the verdicts of tier T4: a valid step that
+    the text presents as necessary is strict, and a step that is not valid is
+    `out`. The tools `report` and `doc_status` read them too.
+    """
+    # The text presents the step from what an expert said as necessary. The critics rebut
+    # it, and the reader raises the question about its inference.
+    rebuttal: Json = {"id": "a1", "src": "o1", "tgt": "s1", "how": "rebut"}
+    attacked = with_map(with_steps(s1={"mode": "deductive", "raised": [2]}), attacks=[rebuttal])
+    preds: Json = {
+        "Expert": {"arity": 0, "say": "Kripke is a logician"},
+        "Said": {"arity": 0, "say": "Kripke says that names are rigid"},
+        "Rigid": {"arity": 0, "say": "names are rigid"},
+    }
+
+    def formal(expert: str) -> Json:
+        """Return the reading with forms of the propositions of the step."""
+        texts = {"E": expert, "S": "Said", "C": "Rigid"}
+        props: Json = {
+            prop: {
+                "form": text,
+                "lex": [
+                    {"sym": name, "implicit": True}
+                    for name in logic.symbols_of(logic.parse({"preds": preds, "consts": {}}, text))
+                ],
+            }
+            for prop, text in texts.items()
+        }
+        return attacked | {"forms": {"sig": {"preds": preds, "consts": {}}, "props": props}}
+
+    stored = worked_stored()
+    readings: Json = {"b1": stored}
+    (second,) = worked_awaited(readings)
+    proofs: Json = {second: PROVED}
+    in_worked = readers_request(
+        WORKED_DRAFT, STARTING, readings, doc=WORKED_HANDLE, profile=SCEPTIC, proofs=proofs
+    )
+    return {
+        ("check", "attack-on-a-step-with-no-form"): checked(attacked),
+        # With the form `Said -> Rigid` of its first premise, the truth table shows the step.
+        ("check", "attack-on-a-strict-step"): checked(formal("Said -> Rigid")),
+        ("check", "attack-on-a-step-that-is-not-valid"): checked(formal("Expert")),
+        ("check", "labels-with-the-verdicts"): worked_asked(readings, ("T3",), proofs),
+        ("check", "labels-with-no-run-of-a-proof"): worked_asked(readings, ("T3",)),
+        ("report", "thesis-on-a-step-that-is-not-valid"): (
+            in_worked | {"format": "markdown"},
+            report(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                readings=readings,
+                profile=SCEPTIC,
+                proofs=proofs,
+            ),
+        ),
+        ("report", "proofs-with-a-name-that-is-no-id"): (
+            in_worked | {"format": "markdown", "proofs": {"s2": PROVED}},
+            rejected(
+                "bad-request",
+                'The field "proofs" has the name "s2", which is not the id of a proof file: a '
+                "SHA-256 of 64 hexadecimal digits in lower case.",
+            ),
+        ),
+        ("doc_status", "thesis-on-a-step-that-is-not-valid"): (
+            in_worked | {"records": WORKED_WORDS},
+            doc_status(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                readings=readings,
+                profile=SCEPTIC,
+                proofs=proofs,
+            ),
+        ),
+        ("doc_status", "proofs-that-are-a-list"): (
+            in_worked | {"records": WORKED_WORDS, "proofs": []},
+            rejected("bad-request", 'The field "proofs" must be an object.'),
         ),
     }
 
@@ -15255,6 +15373,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **premise_cases(),
         **bridge_cases(),
         **sense_cases(),
+        **strict_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

@@ -42,8 +42,9 @@ structure Walk where
   /-- The ids of the obligations that rest on a syntax annotation: the document with no
   annotation raises no obligation with these ids. -/
   bySyntax : List String := []
-  /-- The verdicts of the logic for the steps of the map (the specification, section 11.2).
-  They come with tier T4: in this build no step has a verdict. -/
+  /-- The verdicts of the logic for the steps of the map (the specification, section 11.2):
+  those of tier T4 for the forms of the reading and the runs of proof files that the server
+  has. -/
   verdicts : Arg.Verdicts := {}
 
 namespace Walk

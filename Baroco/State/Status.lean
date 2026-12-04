@@ -122,17 +122,21 @@ private def nextOf (walk : Walk) (labels : List (String × Arg.Label)) (known se
 
 /-- Why the steps `steps` do not establish their conclusion, if the fault is not below one
 of their premises: no step is `in`, or the argument is a circle. `named` names the
-conclusion in the sentence. -/
-private def stepsReason (labels : List (String × Arg.Label)) (steps : List Arg.Step)
-    (named : String) : String :=
+conclusion in the sentence. The reason says which steps the logic refutes. -/
+private def stepsReason (walk : Walk) (labels : List (String × Arg.Label))
+    (steps : List Arg.Step) (named : String) : String :=
   let labelOf (step : Arg.Step) : String := ((labels.lookup step.id).getD .undecided).name
+  let isRefuted (step : Arg.Step) : Bool := walk.verdicts.invalid.contains step.id
   if steps.any fun step => labels.lookup step.id == some .accepted then
     s!"the argument for {named} is a circle"
   else match steps with
-    | [only] => s!"the only step that concludes {named}, {only.id}, is {labelOf only}"
+    | [only] =>
+      s!"the only step that concludes {named}, {only.id}, is {labelOf only}" ++
+      (if isRefuted only then ": the step is not valid" else "")
     | _ =>
       s!"no step that concludes {named} is in: " ++
-        ", ".intercalate (steps.map fun step => s!"{step.id} is {labelOf step}")
+        ", ".intercalate (steps.map fun step =>
+          s!"{step.id} is {labelOf step}{if isRefuted step then " (not valid)" else ""}")
 
 /-- Why a premise is not established: the propositions that it rests on, down to the first
 one with a fault of its own, and that fault. The search does not go two times to one
@@ -149,7 +153,7 @@ private def descent (walk : Walk) (labels : List (String × Arg.Label)) (known :
       | some next =>
         let (chain, reason) := descent walk labels known fuel (prop :: seen) next
         (next :: chain, reason)
-      | none => ([], stepsReason labels steps prop)
+      | none => ([], stepsReason walk labels steps prop)
 
 /-- Why the thesis `prop` is not established under some labels, as the end of a sentence. -/
 private def thesisReason (walk : Walk) (labels : List (String × Arg.Label))
@@ -162,7 +166,7 @@ private def thesisReason (walk : Walk) (labels : List (String × Arg.Label))
     | [] => "the text argues for it only under a supposition"
     | rooted =>
       match nextOf walk labels known [prop] rooted with
-      | none => stepsReason labels rooted "it"
+      | none => stepsReason walk labels rooted "it"
       | some next =>
         let fuel := (map.steps.flatMap fun step => step.concl :: step.prems).length
         let (chain, reason) := descent walk labels known fuel [prop] next

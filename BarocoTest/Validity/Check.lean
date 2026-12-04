@@ -367,6 +367,25 @@ def oneCause : String := "for some thing x: for each thing y: if y is an event, 
     if unit.id == "u1" then { unit with props := [] } else unit } (secondRun proved)).map
     (·.2.2.1) = ["p01 [6, 7)", "p01 [7, 14)"]
 
+/-! ## The verdicts for the labelling -/
+
+-- A step with a countermodel is not valid, and a step with a proof is valid. A step with no
+-- verdict is in no list.
+#guard (validityOf doc found noRun worked).verdicts = { valid := [], invalid := ["s1"] }
+#guard (validityOf doc found (secondRun proved) worked).verdicts =
+  { valid := ["s2"], invalid := ["s1"] }
+-- A step with premises that are inconsistent is valid.
+#guard ((validityOf doc found noRun (premise "false")).verdicts.valid).take 1 = ["s1"]
+-- A step that the text presents as probable, and a step with a proposition that has no
+-- form, have no verdict.
+#guard (validityOf doc found noRun (without ["C1"])).verdicts = {}
+-- The verdicts of a reading are those of its reader. A reader with no well-formed reading
+-- has none.
+#guard verdictsOf (validity doc found noRun [worked]) worked = { invalid := ["s1"] }
+#guard verdictsOf (validity doc found noRun [worked])
+    { worked with reader := { worked.reader with id := "b2" } } = {}
+#guard verdictsOf [] worked = {}
+
 /-! ## One word with two symbols -/
 
 -- The first step is not valid, and it is valid with one symbol for the word `event`. The

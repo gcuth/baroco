@@ -1,9 +1,11 @@
 import Baroco.Read.Check
+import Baroco.Validity.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Document
 import Baroco.Wire.Handle
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Profile
+import Baroco.Wire.Proofs
 import Baroco.Wire.Report
 
 /-!
@@ -36,11 +38,12 @@ open Baroco.Report
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" :: "readings" ::
-      "intent" :: "profile" :: Wire.documentFields)
+      "intent" :: "profile" :: "proofs" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
   let document ← fields.document
+  let proofs ← fields.proofs
   let stored := (Wire.annotationsFor document.blocks (← fields.annotations document)).map
     fun (annotation, block) => (annotation, block, annotation.current block)
   let layer := stored.filterMap (·.2.2)
@@ -49,8 +52,11 @@ def report (version : String) : Wire.Handler := fun request => do
   let readings := Wire.currentReadings document.blocks (← fields.readings)
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let uptake := Read.uptake doc asked (sheet.map (·.1)) (readings.map (·.1))
+  -- The labelling of tier T3 reads the verdicts of the logic for each reading.
   let coherence := (← fields.profile?).map fun profile =>
-    (profile.name, State.coherence doc asked profile (readings.map (·.1)))
+    let known := Validity.validity doc asked (Wire.runsOf proofs) (readings.map (·.1))
+    (profile.name,
+     State.coherence doc asked profile (readings.map (·.1)) (Validity.verdictsOf known))
   let run := Wire.StyleRun.withSource {
     packs := Style.packs
     settings := ← fields.settings (Style.rules.map (·.id))

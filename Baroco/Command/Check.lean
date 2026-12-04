@@ -93,14 +93,18 @@ private def labelText (labels : List (String × Arg.Label)) : String :=
   else ", ".intercalate named ++
     (if named.length == labels.length then "" else "; each other step is in")
 
-/-- The line of the labels of the steps of a map. A map with no step has no such line. -/
-private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) : List String :=
+/-- The line of the labels of the steps of a map. A map with no step has no such line. The
+line names the steps `refuted` that the logic refutes: such a step is out before the
+labelling starts. -/
+private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted : List String) :
+    List String :=
   if steps.isEmpty then [] else
     let first := steps.map fun (step, label, _) => (step, label)
     let second := steps.map fun (step, _, label) => (step, label)
     [s!"Steps: {steps.length}. Under the attacks of the map: {labelText first}. With the " ++
        "critical questions that the reader raises: " ++
-       s!"{if second == first then "the same labels" else labelText second}."]
+       s!"{if second == first then "the same labels" else labelText second}." ++
+       (if refuted.isEmpty then "" else s!" A step that is not valid is out: {joined refuted}.")]
 
 /-- The verdict of a step as a part of a line of text, with what the verdict rests on, and
 with each live alternative that changes the verdict. -/
@@ -155,13 +159,14 @@ def check : Wire.Handler := fun request => do
   let doc := Doc.of blocks lexicon (Wire.parsesOf layer)
   let asked := Oblig.asked doc
   let readings := current.map (·.1)
-  let own := ((coherence doc asked profile readings).find?
+  -- What tier T4 knows of each reading: the labelling of tier T3 reads the verdicts.
+  let known := Validity.validity doc asked (Wire.runsOf proofs) readings
+  let own := ((coherence doc asked profile readings (Validity.verdictsOf known)).find?
     (·.reader == reading.reader.id)).getD
     { reader := reading.reader.id, findings := [], blocked := [], steps := [] }
-  -- What tier T4 knows of the reading, if the request names this tier.
-  let logic := if tiers.contains "T4" then
-      (Validity.validity doc asked (Wire.runsOf proofs) readings).find?
-        (·.reader == reading.reader.id)
+  -- The findings and the verdicts of tier T4 are in the response if the request names this
+  -- tier.
+  let logic := if tiers.contains "T4" then known.find? (·.reader == reading.reader.id)
     else none
   let results := (logic.map (·.steps)).getD []
   let checks := (if tiers.contains "T3" then checks else []) ++
@@ -179,7 +184,7 @@ def check : Wire.Handler := fun request => do
      scopeLine blocks reading] ++
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
-    stepsLine own.steps ++
+    stepsLine own.steps (Validity.verdictsOf known reading).invalid ++
     (if logic.isSome then verdictLines results else []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++

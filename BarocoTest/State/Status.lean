@@ -104,6 +104,19 @@ def rebuttal (id src tgt : String) : Arg.Attack := { id, src, tgt, how := .rebut
     [rebuttal "a1" "o1" "s1"]))).map (·.message) =
   ["The thesis C2 is not established: it rests on C1 \"One thing caused each event.\", and " ++
    "the only step that concludes C1, s1, is out."]
+-- A step that the logic refutes is out before the labelling starts, and the message says
+-- why the step is out.
+#guard (thesisOutFindings { walk reading with verdicts := { invalid := ["s1"] } }).map shown =
+  [("error", "25-28",
+    "The thesis C2 is not established: it rests on C1 \"One thing caused each event.\", and " ++
+    "the only step that concludes C1, s1, is out: the step is not valid.")]
+#guard (thesisOutFindings { walk (reading units
+    [step "s1" ["P1"] "C1", step "s3" ["P2"] "C1", step "s2" ["C1"] "C2", step "o1" [] "N"]
+    [rebuttal "a1" "o1" "s3"]) with verdicts := { invalid := ["s1"] } }).map (·.message) =
+  ["The thesis C2 is not established: it rests on C1 \"One thing caused each event.\", and " ++
+   "no step that concludes C1 is in: s1 is out (not valid), s3 is out."]
+-- A step with a certificate of its validity stays in.
+#guard thesisOutFindings { walk reading with verdicts := { valid := ["s1", "s2"] } } = []
 -- An attack on the step of the thesis itself.
 #guard (thesisOutFindings (walk (reading (units ++ [critics])
     [step "s1" ["P1"] "C1", step "s2" ["C1", "P2"] "C2", step "o1" [] "N"]
