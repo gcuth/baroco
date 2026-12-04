@@ -12,7 +12,8 @@ specification, section 11.6):
 
 * a step with a form of each of its propositions has the result of the
   verdict procedure (`Baroco.Logic.resultOf`) for the forms of its premises
-  and of its conclusion;
+  and of its conclusion. A premise that the step names two times is one
+  premise;
 * a step with a proposition that has no form has no verdict: the reading has
   no form of the proposition, or the reader cannot state the proposition in
   the language of the forms (`"form": null`).
@@ -22,6 +23,17 @@ verdict: the text does not say that its conclusion follows of necessity.
 
 A result has the liberties of the forms of its step: each verdict lists the
 simplifications that it rests on (the specification, section 11.4).
+
+For a valid step, the result says two more things (the specification,
+section 11.6, step 4):
+
+* the premises that the conclusion repeats: a premise that is the conclusion,
+  or a premise with the form of the conclusion. A form has no names of bound
+  variables, so two texts that differ only in these names have one form;
+* for each premise, if the conclusion needs it (`Baroco.Logic.needOf`). A
+  step whose conclusion repeats a premise has no such answer: this premise
+  is enough. A step with premises that are inconsistent has none: each
+  premise is then idle for a trivial reason.
 
 The functions read a well-formed reading: each text of a form is a form of
 the language for the signature of the reading (`READ-WF-FORM`).
@@ -49,6 +61,16 @@ inductive Judged where
   | judged (premises : List Form) (conclusion : Form) (result : Result)
   deriving DecidableEq, Repr
 
+/-- What tier T4 knows of the need for one premise of a valid step. -/
+structure PremiseNeed where
+  /-- The premise. -/
+  prop : String
+  /-- The forms of the other premises of the step. -/
+  rest : List Form
+  /-- Does the conclusion need the premise? -/
+  need : Logic.Need
+  deriving DecidableEq, Repr
+
 /-- What tier T4 knows of a step that the text presents as necessary. -/
 structure StepResult where
   /-- The step. -/
@@ -58,16 +80,32 @@ structure StepResult where
   /-- The liberties of the forms of the propositions of the step, in the order of the step,
   each one time. -/
   liberties : List Liberty
+  /-- For a valid step: the premises that the conclusion repeats, in the order of the step.
+  Such a premise is the conclusion, or it has the form of the conclusion. -/
+  repeats : List String := []
+  /-- For a valid step whose conclusion repeats no premise: what the tier knows of the need
+  for each premise, in the order of the step. -/
+  needs : List PremiseNeed := []
   deriving DecidableEq, Repr
 
 namespace StepResult
 
-/-- The proof file that the result waits for, as the premises and the conclusion of the
-file. -/
-def awaits (result : StepResult) : Option (List Form × Form) :=
+/-- The proof files that the result waits for, each as the premises and the conclusion of
+the file: the file of the verdict, and the files of the answers about the premises. -/
+def awaited (result : StepResult) : List (List Form × Form) :=
   match result.judged with
-  | .judged premises conclusion found => found.awaits premises conclusion
-  | .unformalised _ => none
+  | .judged premises conclusion found =>
+    (found.awaits premises conclusion).toList ++
+      result.needs.filterMap fun item => item.need.awaits item.rest conclusion
+  | .unformalised _ => []
+
+/-- The premises that the conclusion of the step does not need: the other premises entail
+it. -/
+def idle (result : StepResult) : List String :=
+  result.needs.filterMap fun item =>
+    match item.need with
+    | .idle _ => some item.prop
+    | _ => none
 
 /-- The verdict of the step, if the step has a form of each proposition. -/
 def verdict? (result : StepResult) : Option Logic.Verdict :=
@@ -133,12 +171,22 @@ def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
   let props := (step.prems ++ [step.concl]).eraseDups
   let liberties := (props.flatMap fun prop =>
     ((reading.forms.of? prop).map (·.liberties)).getD []).eraseDups
-  let judged :=
-    match step.prems.mapM (formOf? reading), formOf? reading step.concl with
-    | some premises, some conclusion =>
-      .judged premises conclusion (Logic.resultOf runs premises conclusion limits)
+  let premises := step.prems.eraseDups
+  let judged : Judged :=
+    match premises.mapM (formOf? reading), formOf? reading step.concl with
+    | some forms, some conclusion =>
+      .judged forms conclusion (Logic.resultOf runs forms conclusion limits)
     | _, _ => .unformalised (props.filter fun prop => (formOf? reading prop).isNone)
-  { step, judged, liberties }
+  match judged with
+  | .judged _ conclusion { verdict := .valid _, .. } =>
+    let repeats := premises.filter fun prop =>
+      prop == step.concl || formOf? reading prop == some conclusion
+    let needs := if !repeats.isEmpty then [] else
+      premises.map fun prop =>
+        let rest := (premises.filter (· != prop)).filterMap (formOf? reading)
+        { prop, rest, need := Logic.needOf runs rest conclusion limits }
+    { step, judged, liberties, repeats, needs }
+  | _ => { step, judged, liberties }
 
 /-- What tier T4 knows of each step that the text presents as necessary, in the order of
 the map. -/

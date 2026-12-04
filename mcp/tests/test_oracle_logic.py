@@ -586,3 +586,26 @@ def test_verdict_of_a_step_with_a_modal_operator_or_with_a_small_budget() -> Non
     found = logic.result_of({}, SLOW, letter(0), budget=6)
     model: logic.Model = {"n": 0, "pred": [[3, [[]]], [2, [[]]], [1, [[]]]], "const": []}
     assert found == logic.Result(("consistent", model), ("invalid", model))
+
+
+def test_need_for_a_premise_of_a_valid_step() -> None:
+    """The truth table, the search and a run say if the other premises entail the conclusion."""
+    assert logic.need_of({}, [letter(0)], letter(0)) == ("idle", "table")
+    assert logic.need_of({}, [], ("or", letter(0), no(letter(0)))) == ("idle", "table")
+    # A model makes the other premises true and the conclusion false.
+    assert logic.need_of({}, [("imp", letter(0), letter(1))], letter(1))[0] == "needed"
+    assert logic.need_of({}, [ONE_CAUSED_EACH], ONE_IS_FIRST)[0] == "needed"
+    assert logic.need_of({}, [CAUSE_IS_FIRST], ONE_IS_FIRST)[0] == "needed"
+    # With no countermodel and no truth table, a run of the proof file gives the answer.
+    each, one = numbered("all x. Event(x)"), numbered("ex x. Event(x)")
+    assert logic.need_of({}, [each], one) == ("unknown", ("pending", True))
+    assert logic.need_of(run_of([each], one, PROVED), [each], one) == ("idle", "script")
+    assert logic.need_of(run_of([each], one, FAILED), [each], one) == (
+        "unknown",
+        ("unproved", True, False),
+    )
+    assert logic.need_of(run_of([each], one, TIMED_OUT), [each], one) == (
+        "unknown",
+        ("unproved", True, True),
+    )
+    assert logic.need_of({}, [letter(0)], letter(1), budget=0) == ("unknown", ("pending", False))

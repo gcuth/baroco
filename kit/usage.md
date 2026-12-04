@@ -587,11 +587,13 @@ The line `Checks` names the checks of the tier, so a result with no finding says
 - `invalid` has a countermodel (`model`): a finite model with four things at most.
 - `unknown` has a stage: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof of the step has no run (`pending`), or the search found no countermodel and the proof gave no result (`budget`).
 
-The field `steps` of the result has the verdict of each such step, with the consistency of its premises and the liberties of its forms: the simplifications that the verdict rests on.
+The field `steps` of the result has the verdict of each such step, with the consistency of its premises, the premises that its conclusion does not need (`idle`), and the liberties of its forms: the simplifications that the verdict rests on.
 
 | Check | Severity | The finding | Its words |
 |---|---|---|---|
 | `LOG-INCONSISTENT` | error | the premises of a step are inconsistent: the truth table or a proof shows that no situation makes each of them true. The step is valid for a trivial reason, and it gives no support to its conclusion | the marker of the step |
+| `LOG-IDLE` | note | the conclusion of a valid step does not need one of its premises: the other premises of the step entail the conclusion | the marker of the step |
+| `LOG-CIRCULAR` | note | the conclusion of a valid step is one of its premises, or it has the form of one of its premises; or valid steps form a circle, in which each step has a premise that another step of the circle concludes | the last unit that expresses the conclusion of the step, or of the first step of the circle |
 | `LOG-UNKNOWN` | note | a step that the text presents as necessary has no verdict. The message and the field `stage` of the evidence say why: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof file of the step has no run (`pending`), or the search found no countermodel and the run gave no proof (`budget`) | the marker of the step |
 
 ```
@@ -599,14 +601,14 @@ Checks of tier T4 on the reading of b1, for the profile sceptic.
 The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
 Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (no proof).
-Checks: LOG-INCONSISTENT, LOG-UNKNOWN.
+Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.
 Found: 1 finding.
 F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
 Repairs:
 - LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
 
-A finding is at the connective that signals its step, or at the last unit that expresses the conclusion of a step with no marker. An obligation with no answer blocks the tier for its paragraph, as for tier T3. For `LOG-INCONSISTENT`, read the premises: if the text says what the forms say, the text is at fault; if not, correct a form with `reading_put`. For `LOG-UNKNOWN` with the stage `unformalised`, give the form of each proposition that the message names.
+A finding is at the connective that signals its step, or at the last unit that expresses the conclusion of a step with no marker. An obligation with no answer blocks the tier for its paragraph, as for tier T3. For `LOG-INCONSISTENT`, read the premises: if the text says what the forms say, the text is at fault; if not, correct a form with `reading_put`. For `LOG-UNKNOWN` with the stage `unformalised`, give the form of each proposition that the message names. For `LOG-IDLE`, see if the text needs the premise for another reason, or if a form says less than its sentence. For `LOG-CIRCULAR`, the text gives its conclusion as a reason for itself: read the two sentences, and decide if the forms say what they say. A finding of `LOG-CIRCULAR` is at the unit of the conclusion.
 
 A step can need a proof that Lean checks. The server runs Lean on the proof of such a step, with 20 seconds for each proof, and it keeps the run: a second check does not run the proof again. The argument `budget` gives another number of seconds for each proof, 600 at most. Give a larger budget if a message says that the run of a proof used its time. If a step has the stage `pending`, the server has no Lean, and it ran no proof.
 

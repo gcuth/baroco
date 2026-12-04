@@ -30,11 +30,16 @@ for a step: first for the proof that the premises are inconsistent, if the
 search found no model of them, and then for the proof of the step. So the
 server does not run the proof of a step that is valid for a trivial reason.
 
+For a valid step, `needOf` says if the conclusion needs one of the premises
+(step 4): the truth table, the search for a countermodel and a run of Lean
+say if the other premises entail the conclusion.
+
 A verdict that needs no run of Lean is proved sound here: a step with a
 countermodel is not valid, a step that the truth table shows is valid, and
 premises with a model are consistent (`resultOf_invalid`, `resultOf_table`,
-`resultOf_consistent`, `resultOf_inconsistent`). A verdict from a run rests
-on this run: Lean checked the proof.
+`resultOf_consistent`, `resultOf_inconsistent`). The same holds for the need
+for a premise (`needOf_idle`, `needOf_needed`). A verdict from a run rests on
+this run: Lean checked the proof.
 
 This build has no check for a step with a modal operator: such a step has no
 verdict (`Unknown.modal`).
@@ -160,6 +165,38 @@ def Result.awaits (Γ : List Form) (φ : Form) (result : Result) : Option (List 
   | .unknown (.pending _), _ => some (Γ, .fls)
   | _, .unknown (.pending _) => some (Γ, φ)
   | _, _ => none
+
+/-- What the checks know of the need for one premise of a valid step: do the other premises
+of the step entail its conclusion? -/
+inductive Need where
+  /-- The conclusion needs the premise: each other premise is true in the model, and the
+  conclusion is false in it. -/
+  | needed (model : FinModel)
+  /-- The conclusion does not need the premise: the other premises entail it. -/
+  | idle (how : Proof)
+  /-- The checks do not know. -/
+  | unknown (why : Unknown)
+  deriving DecidableEq, Repr
+
+/-- Step 4 for one premise of a valid step: `rest` has the other premises, and `φ` is the
+conclusion. The truth table comes first. Then the search looks for a countermodel: with one,
+the conclusion needs the premise, and no run of Lean is necessary. With none, the run of the
+proof file says if the other premises entail the conclusion. -/
+def needOf (runs : Runs) (rest : List Form) (φ : Form) (limits : Search.Limits := {}) : Need :=
+  if propValid rest φ then .idle .table
+  else
+    match Search.countermodel rest φ limits with
+    | .found model => .needed model
+    | found =>
+      match scriptOf runs (found == .absent) rest φ with
+      | .ok how => .idle how
+      | .error why => .unknown why
+
+/-- The proof file that the answer about a premise waits for, as the premises and the
+conclusion of the file. -/
+def Need.awaits (rest : List Form) (φ : Form) : Need → Option (List Form × Form)
+  | .unknown (.pending _) => some (rest, φ)
+  | _ => none
 
 /-! ## The verdicts that need no run of Lean are sound -/
 
@@ -307,5 +344,36 @@ theorem resultOf_inconsistent {runs : Runs} {Γ : List Form} {φ : Form} {limits
       split at known
       · simp at known
       · split at known <;> simp at known
+
+/-- A premise that the truth table shows to be idle is idle: the other premises entail the
+conclusion. -/
+theorem needOf_idle {runs : Runs} {rest : List Form} {φ : Form} {limits : Search.Limits}
+    (known : needOf runs rest φ limits = .idle .table) : Entails rest φ := by
+  unfold needOf at known
+  split at known
+  · next shown => exact propValid_sound shown
+  · split at known
+    · simp at known
+    · split at known
+      · next proved =>
+        rw [Need.idle.injEq] at known
+        rw [known] at proved
+        exact absurd proved scriptOf_ne_table
+      · simp at known
+
+/-- The conclusion needs a premise that the procedure finds necessary: the other premises do
+not entail the conclusion. -/
+theorem needOf_needed {runs : Runs} {rest : List Form} {φ : Form} {limits : Search.Limits}
+    {model : FinModel} (known : needOf runs rest φ limits = .needed model) :
+    ¬ Entails rest φ := by
+  unfold needOf at known
+  split at known
+  · simp at known
+  · split at known
+    · next found =>
+      rw [Need.needed.injEq] at known
+      rw [known] at found
+      exact countermodel_refutes model (Search.countermodel_sound found)
+    · split at known <;> simp at known
 
 end Baroco.Logic

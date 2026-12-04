@@ -189,6 +189,10 @@ def accepted : Json :=
   Json.mkObj [("elaborated", true), ("stopped", false),
               ("axioms", Json.arr #["propext", "Classical.choice", "Quot.sound"])]
 
+/-- A conclusion that says less than the premise `all x. Works(x)`: the truth table shows the
+step. -/
+def weaker : String := "(all x. Works(x)) | (all x. Device(x))"
+
 /-- A step that needs a proof: each thing works, so one thing works. -/
 def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
 
@@ -210,24 +214,30 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
      "that the reader raises: the same labels.",
    "Verdicts: s1 invalid (countermodel with 1 thing).",
    s!"Checks: {", ".intercalate Validity.checks}."]
+-- A conclusion that repeats its premise: the step is valid, and it has a finding.
+#guard found (judge "all x. Works(x)" "all x. Works(x)") = [("LOG-CIRCULAR", "p02")]
+#guard field (judge "all x. Works(x)" "all x. Works(x)") "steps" =
+  some ("[{\"certificate\":\"table\",\"consistency\":\"consistent\",\"id\":\"s1\"," ++
+        "\"idle\":[],\"label\":\"in\",\"liberties\":[\"tense-dropped\",{\"other\":\"the " ++
+        "machine is each thing\"}],\"verdict\":\"valid\",\"with_questions\":\"in\"}]")
 -- A step that the truth table shows.
-#guard (lines (judge "all x. Works(x)" "all x. Works(x)")).contains
+#guard (lines (judge "all x. Works(x)" weaker)).contains
   "Verdicts: s1 valid (truth table)."
 -- Only the tiers of the request give findings: tier T3 has findings for this reading, and
 -- tier T4 has none for a step with a verdict.
-#guard field (judge "all x. Works(x)" "all x. Works(x)") "findings_total" = some "0"
-#guard (field (judge "all x. Works(x)" "all x. Works(x)" ["T4", "T3"]) "tiers",
-        field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "findings_total" ==
-          field (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"]) "findings_total") =
+#guard field (judge "all x. Works(x)" weaker) "findings_total" = some "0"
+#guard (field (judge "all x. Works(x)" weaker ["T4", "T3"]) "tiers",
+        field (judge "all x. Works(x)" weaker ["T3"]) "findings_total" ==
+          field (judge "all x. Works(x)" weaker ["T3", "T4"]) "findings_total") =
   (some "[\"T3\",\"T4\"]", true)
-#guard (lines (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"])).take 1 =
+#guard (lines (judge "all x. Works(x)" weaker ["T3", "T4"])).take 1 =
   ["Checks of the tiers T3 and T4 on the reading of b1, for the profile sceptic."]
-#guard field (judge "all x. Works(x)" "all x. Works(x)" ["T3", "T4"]) "checks" =
+#guard field (judge "all x. Works(x)" weaker ["T3", "T4"]) "checks" =
   some (Json.arr ((State.checks ++ Validity.checks).map fun (name : String) =>
     (name : Json)).toArray).compress
 -- A response of tier T3 only has no verdict and no proof file.
-#guard (field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "prove").isNone
-#guard field (judge "all x. Works(x)" "all x. Works(x)" ["T3"]) "steps" =
+#guard (field (judge "all x. Works(x)" weaker ["T3"]) "prove").isNone
+#guard field (judge "all x. Works(x)" weaker ["T3"]) "steps" =
   some "[{\"id\":\"s1\",\"label\":\"in\",\"with_questions\":\"in\"}]"
 -- A step that needs a proof has no verdict without a run of its proof file: the response
 -- has the file, and a finding.

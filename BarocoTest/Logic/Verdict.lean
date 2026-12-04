@@ -171,6 +171,47 @@ def slow : List Form :=
   | { consistency := .consistent model, verdict := .invalid countermodel } => model == countermodel
   | _ => false
 
+/-! ## The need for a premise -/
+
+/-- Each thing is an event. -/
+def eachIsAnEvent : Form := .all (.atom 0 [.var 0])
+
+/-- One thing is an event. -/
+def oneIsAnEvent : Form := .ex (.atom 0 [.var 0])
+
+-- The other premises entail the conclusion by the truth table: the conclusion does not need
+-- the premise. With no other premise, the conclusion is true in each model.
+#guard needOf noRun [letter 0] (letter 0) = .idle .table
+#guard needOf noRun [] (.or (letter 0) (.not (letter 0))) = .idle .table
+-- A model makes the other premises true and the conclusion false: the conclusion needs the
+-- premise. Each premise of the second step of the worked example is such a premise.
+#guard match needOf noRun [.imp (letter 0) (letter 1)] (letter 1) with
+  | .needed model => (Form.imp (letter 0) (letter 1)).evalFin model [] && !(letter 1).evalFin model []
+  | _ => false
+#guard match needOf noRun [oneCausedEach] oneIsFirst, needOf noRun [causeIsFirst] oneIsFirst with
+  | .needed _, .needed _ => true
+  | _, _ => false
+-- With no countermodel and no truth table, a run of the proof file says if the other
+-- premises entail the conclusion: the procedure waits for this file.
+#guard needOf noRun [eachIsAnEvent] oneIsAnEvent = .unknown (.pending true)
+#guard (needOf noRun [eachIsAnEvent] oneIsAnEvent).awaits [eachIsAnEvent] oneIsAnEvent =
+  some ([eachIsAnEvent], oneIsAnEvent)
+#guard needOf (runOf [eachIsAnEvent] oneIsAnEvent proved) [eachIsAnEvent] oneIsAnEvent =
+  .idle .script
+#guard needOf (runOf [eachIsAnEvent] oneIsAnEvent failed) [eachIsAnEvent] oneIsAnEvent =
+  .unknown (.unproved true false)
+#guard needOf (runOf [eachIsAnEvent] oneIsAnEvent timedOut) [eachIsAnEvent] oneIsAnEvent =
+  .unknown (.unproved true true)
+-- Only a result that waits names a file.
+#guard (needOf (runOf [eachIsAnEvent] oneIsAnEvent proved) [eachIsAnEvent] oneIsAnEvent).awaits
+    [eachIsAnEvent] oneIsAnEvent = none
+#guard (needOf (runOf [eachIsAnEvent] oneIsAnEvent failed) [eachIsAnEvent] oneIsAnEvent).awaits
+    [eachIsAnEvent] oneIsAnEvent = none
+#guard (needOf noRun [letter 0] (letter 0)).awaits [letter 0] (letter 0) = none
+#guard (needOf noRun [] (letter 0)).awaits [] (letter 0) = none
+-- A search that used its budget.
+#guard needOf noRun [letter 0] (letter 1) { budget := 0 } = .unknown (.pending false)
+
 /-! ## The kernel evaluates the procedure -/
 
 example : resultOf noRun [.imp (letter 0) (letter 1), letter 0] (letter 1) =
@@ -178,8 +219,10 @@ example : resultOf noRun [.imp (letter 0) (letter 1), letter 0] (letter 1) =
       verdict := .valid .table } := by
   decide +kernel
 example : countermodelSize first = 2 := by decide +kernel
-example : (resultOf (runOf premises oneIsFirst proved) premises oneIsFirst).verdict =
-    .valid .script := by
+-- A step that needs a proof: the search reads each domain to its end.
+example : (resultOf (runOf [eachIsAnEvent] oneIsAnEvent proved) [eachIsAnEvent]
+    oneIsAnEvent).verdict = .valid .script := by
   decide +kernel
+example : needOf noRun [letter 0, letter 1] (letter 0) = .idle .table := by decide +kernel
 
 end BarocoTest.Logic.Verdict

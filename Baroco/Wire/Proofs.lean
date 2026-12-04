@@ -21,7 +21,7 @@ A record of a run has three fields: `elaborated` (Lean accepted the file),
 run used its time).
 
 The record of a step in a response of tier T4 has its verdict: `verdict`,
-`certificate` or `stage`, `consistency` and `liberties`
+`certificate` or `stage`, `consistency`, `idle` and `liberties`
 (`Baroco.Validity.StepResult`).
 -/
 
@@ -71,14 +71,20 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
 
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of
-its premises, and the liberties of its forms. -/
+its premises, the liberties of its forms and, for a step that the truth table or a proof
+shows, the premises that its conclusion does not need. -/
 def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   let named (name : String) (value : Option String) : List (String × Json) :=
     (value.map fun text => (name, (text : Json))).toList
+  let texts (items : List String) : Json :=
+    Json.arr (items.map fun (item : String) => (item : Json)).toArray
   [("verdict", (result.verdictName : Json))] ++
   named "certificate" result.certificate? ++
   named "stage" result.stage? ++
   named "consistency" result.consistency? ++
+  (match result.verdict? with
+   | some (.valid _) => [("idle", texts result.idle)]
+   | _ => []) ++
   [("liberties", Json.arr (result.liberties.map libertyJson).toArray)]
 
 end Baroco.Wire

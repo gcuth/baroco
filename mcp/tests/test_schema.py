@@ -886,6 +886,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "idle-premise-that-the-truth-table-shows"),
+        "idle-premises-with-no-certificate",
+        lambda r: r["steps"][1].pop("certificate"),
+    ),
+    (
+        "check",
+        expected("check", "idle-premise-that-the-truth-table-shows"),
+        "idle-premise-that-is-no-id",
+        lambda r: r["steps"][1].update(idle=["the second premise"]),
+    ),
+    (
+        "check",
         expected("check", "verdicts-of-the-worked-example"),
         "proof-file-with-no-text",
         lambda r: r["prove"][0].pop("source"),

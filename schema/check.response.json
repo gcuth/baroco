@@ -148,6 +148,13 @@
             ],
             "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
           },
+          "idle": {
+            "description": "For a step that the truth table or a proof shows to be valid: the premises that the conclusion does not need, in the order of the step. For such a premise, the other premises of the step entail the conclusion. A step whose conclusion repeats one of its premises has none: the checks do not ask.",
+            "type": "array",
+            "items": {
+              "$ref": "urn:baroco:schema:reading#/$defs/id"
+            }
+          },
           "liberties": {
             "description": "The liberties of the forms of the propositions of the step, in the order of the step, each one time: the simplifications that the verdict rests on.",
             "type": "array",
@@ -171,6 +178,10 @@
           ],
           "liberties": [
             "verdict"
+          ],
+          "idle": [
+            "verdict",
+            "certificate"
           ]
         }
       }

@@ -1,0 +1,55 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "liberties": [
+        "tense-dropped"
+      ]
+    },
+    {
+      "id": "s3",
+      "label": "in",
+      "with_questions": "in",
+      "verdict": "valid",
+      "certificate": "script",
+      "consistency": "consistent",
+      "idle": [],
+      "liberties": [
+        "tense-dropped",
+        "donkey-as-universal",
+        "conditional-as-material"
+      ]
+    }
+  ],
+  "prove": [
+    {
+      "id": "9c10c1738bb8f246948fa0330f0be0da7f2bc19638b54189a1d56ad1599204e6",
+      "source": "import Baroco.Logic.Tactic\n\nopen Baroco.Logic\n\ntheorem step : Entails\n    [(Form.ex (Form.all (Form.imp (Form.atom 2 [Term.var 0]) (Form.atom 1 [Term.var 1, Term.var 0])))),\n     (Form.all (Form.imp (Form.all (Form.imp (Form.atom 2 [Term.var 0]) (Form.atom 1 [Term.var 1, Term.var 0]))) (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) (Form.atom 0 [Term.var 1, Term.var 0])))))]\n    (Form.ex (Form.all (Form.imp (Form.not (Form.eq (Term.var 0) (Term.var 1))) (Form.atom 0 [Term.var 1, Term.var 0])))) := by\n  baroco_fo\n\n#print axioms step\n"
+    }
+  ],
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s3 valid (proof that Lean checked).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.\nFound: 0 findings."
+}

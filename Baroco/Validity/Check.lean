@@ -1,3 +1,4 @@
+import Baroco.Circle
 import Baroco.Counted
 import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
@@ -19,6 +20,9 @@ it for each reading of a version.
 * A finding is at the words of the marker of its step: the connective that
   signals the step. A step with no marker has its findings at the last unit
   that expresses its conclusion (the specification, section 11.6, step 5).
+  A finding of `LOG-CIRCULAR` is about what the conclusion says, so it is at
+  the last unit that expresses the conclusion, and at the marker only if
+  the conclusion has no unit.
 * A finding has the flag for the independence of its readers
   (`Baroco.Read.Flag`).
 
@@ -27,6 +31,13 @@ The checks of this build:
 * `LOG-INCONSISTENT`, an error: the premises of a step are inconsistent. The
   step is valid for a trivial reason, and it gives no support to its
   conclusion.
+* `LOG-IDLE`, a note: the conclusion of a valid step does not need one of
+  its premises. The other premises entail the conclusion.
+* `LOG-CIRCULAR`, a note: the conclusion of a valid step is one of its
+  premises, or it has the form of one of its premises; or valid steps form a
+  circle, in which each step has a premise that another step of the circle
+  concludes. A step with a conclusion that repeats a premise has no finding
+  of `LOG-IDLE`.
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -49,6 +60,12 @@ def repairs : List (String × List String) :=
   [("LOG-INCONSISTENT",
     ["Find the premises that contradict each other, and remove one of them or state it again.",
      "If a form says more than its sentence says, correct the form with reading_put."]),
+   ("LOG-IDLE",
+    ["Remove the premise from the step, or say what the step needs it for.",
+     "If the conclusion needs the premise, correct the forms with reading_put."]),
+   ("LOG-CIRCULAR",
+    ["Give a reason for the conclusion that does not rest on the conclusion.",
+     "If the sentence only says a premise again, do not present it as a conclusion."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -88,19 +105,31 @@ def placeOf (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) : 
     ((doc.blocks.flatMap fun block => reading.units.filter fun unit =>
       unit.place.para == block.id && unit.props.contains step.concl).getLast?).map (·.place)
 
-/-- A finding of a check of tier T4 about a step: it rests on the reading and, if only a
-syntax annotation raises the obligation of the marker of the step, on the reader of this
-annotation. It has the repairs of its check. -/
-private def fault (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step)
-    (check : String) (severity : Severity) (message : String)
+/-- The words of the conclusion of a step: the last unit that expresses the conclusion, in
+the order of the text. A step whose conclusion no unit expresses has the words of its
+marker. -/
+def conclusionPlace (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) :
+    Option Place :=
+  (placeOf doc { found with raised := {} } reading step).orElse fun _ =>
+    placeOf doc found reading step
+
+/-- A finding of a check of tier T4 about a step, at the words `place`: it rests on the
+reading and, if only a syntax annotation raises the obligation of the marker of the step, on
+the reader of this annotation. It has the repairs of its check. -/
+private def faultAt (place : Option Place) (doc : Doc) (found : Asked) (reading : Reading)
+    (step : Arg.Step) (check : String) (severity : Severity) (message : String)
     (evidence : List (String × Datum)) : Finding :=
   let reader := reading.reader.id
   let others := annotators doc found.bySyntax (markerOf found step).toList
-  { check, severity, message
-    place := placeOf doc found reading step
+  { check, severity, message, place
     evidence := ("step", .text step.id) :: evidence
     repairs := repairsOf check
     readers := reader :: sortBy (· < ·) (others.filter (· != reader)) }
+
+/-- A finding of a check of tier T4 about a step, at the words of the step (`placeOf`). -/
+private def fault (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step) :
+    String → Severity → String → List (String × Datum) → Finding :=
+  faultAt (placeOf doc found reading step) doc found reading step
 
 /-- Some propositions as a part of a sentence: `the proposition P1`, or `the propositions P1
 and P2`. -/
@@ -168,10 +197,65 @@ private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
        ("by", .text (match how with | .table => "table" | .script => "script"))]
   | _ => none
 
+/-- The finding of `LOG-IDLE` for a valid step with premises that its conclusion does not
+need. -/
+private def idleFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
+    Option Finding :=
+  let idle := result.idle
+  if idle.isEmpty then none else
+    let reason :=
+      if result.needs.length == 1 then "its conclusion is true in each situation."
+      else if idle.length == 1 then "its other premises entail its conclusion."
+      else "for each of them, the other premises of the step entail its conclusion."
+    some <| fault doc found reading result.step "LOG-IDLE" .note
+      (s!"The step {result.step.id} does not need its premise" ++
+       s!"{if idle.length == 1 then "" else "s"} {joined idle}: {reason}")
+      [("props", .texts idle)]
+
+/-- The finding of `LOG-CIRCULAR` for a valid step with a conclusion that repeats a
+premise. -/
+private def repeatFinding (doc : Doc) (found : Asked) (reading : Reading)
+    (result : StepResult) : Option Finding :=
+  let step := result.step
+  let repeated := result.repeats
+  if repeated.isEmpty then none else
+    let one := repeated.length == 1
+    some <| faultAt (conclusionPlace doc found reading step) doc found reading step
+      "LOG-CIRCULAR" .note
+      ((if repeated.contains step.concl then
+          s!"The conclusion {step.concl} of the step {step.id} is one of its premises."
+        else
+          s!"The conclusion {step.concl} of the step {step.id} says what its premise" ++
+          s!"{if one then "" else "s"} {joined repeated} say{if one then "s" else ""}: the " ++
+          s!"{if one then "two" else "forms"} have one form.") ++
+       " The step is valid, and it gives no new support to its conclusion.")
+      [("props", .texts repeated)]
+
+/-- The findings of `LOG-CIRCULAR` for the valid steps of a reading that form a circle: each
+step of the circle has a premise that another step of the circle concludes. A circle has one
+finding, at the conclusion of its first step. -/
+private def circleFindings (doc : Doc) (found : Asked) (reading : Reading)
+    (results : List StepResult) : List Finding :=
+  let valid := (results.filter fun result =>
+    (result.verdict?.map (·.isValid)).getD false).map (·.step)
+  let uses := valid.map fun step =>
+    (step.id, (valid.filter fun other =>
+      other.id != step.id && step.prems.contains other.concl).map (·.id))
+  (circles uses).filterMap fun circle =>
+    (circle.head?.bind fun first => valid.find? (·.id == first)).map fun step =>
+      faultAt (conclusionPlace doc found reading step) doc found reading step
+        "LOG-CIRCULAR" .note
+        (s!"The steps {joined circle} form a circle: each of them has a premise that " ++
+         "another of them concludes. The steps are valid, and they give no support to " ++
+         "their conclusions.")
+        [("steps", .texts circle)]
+
 /-- The findings of the checks of tier T4 for the result of a step. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : List Finding :=
   (inconsistentFinding doc found reading result).toList ++
+    (idleFinding doc found reading result).toList ++
+    (repeatFinding doc found reading result).toList ++
     (unknownFinding doc found reading limits result).toList
 
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files
@@ -182,7 +266,8 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
   let steps := resultsOf runs reading limits
   { reader := reading.reader.id
     steps
-    findings := (steps.flatMap (findingsOf doc found reading limits)).filter fun finding =>
+    findings := (steps.flatMap (findingsOf doc found reading limits) ++
+        circleFindings doc found reading steps).filter fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 
 /-- What tier T4 knows of a version of a document: the result of each well-formed reading,

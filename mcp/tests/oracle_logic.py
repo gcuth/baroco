@@ -742,6 +742,28 @@ def result_of(
     return Result(consistency, script_of(runs, premises, conclusion, exhausted=exhausted))
 
 
+def need_of(
+    runs: Mapping[str, Json],
+    rest: Sequence[Form],
+    conclusion: Form,
+    max_domain: int = MAX_DOMAIN,
+    budget: int = BUDGET,
+) -> Answer:
+    """Return what the checks know of the need for a premise of a valid step: step 4.
+
+    `rest` has the other premises of the step. The answer is `("idle", how)`
+    if they entail the conclusion, `("needed", model)` if a model makes them
+    true and the conclusion false, or `("unknown", why)`.
+    """
+    if prop_valid(rest, conclusion):
+        return ("idle", "table")
+    outcome, model = countermodel(rest, conclusion, max_domain, budget)
+    if model is not None:
+        return ("needed", model)
+    name, basis = script_of(runs, rest, conclusion, exhausted=outcome == "absent")
+    return ("idle", basis) if name == "valid" else ("unknown", basis)
+
+
 def awaits(
     premises: Sequence[Form], conclusion: Form, result: Result
 ) -> tuple[list[Form], Form] | None:

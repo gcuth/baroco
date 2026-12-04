@@ -121,7 +121,7 @@ private def verdictText (result : StepResult) : String :=
 /-- The lines of the verdicts of tier T4: the verdict of each step that the text presents as
 necessary, and the number of the proof files that the verdicts wait for. -/
 private def verdictLines (results : List StepResult) : List String :=
-  let awaited := (results.filterMap (·.awaits)).eraseDups.length
+  let awaited := (results.flatMap (·.awaited)).eraseDups.length
   [if results.isEmpty then "Verdicts: no step of the map has the mode deductive."
    else s!"Verdicts: {", ".intercalate (results.map verdictText)}."] ++
   (if awaited == 0 then [] else [s!"Proof files with no run: {awaited}."])
@@ -193,7 +193,7 @@ def check : Wire.Handler := fun request => do
         Json.mkObj <|
           [("id", (step : Json)), ("label", label.name), ("with_questions", second.name)] ++
           ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
-    (if logic.isSome then [("prove", Wire.proveJson (results.filterMap (·.awaits)))] else []) ++
+    (if logic.isSome then [("prove", Wire.proveJson (results.flatMap (·.awaited)))] else []) ++
     [("text", (("\n".intercalate lines : String) : Json))] ++
     Wire.findingsFields blocks entries entries
 

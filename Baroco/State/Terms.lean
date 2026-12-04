@@ -1,3 +1,4 @@
+import Baroco.Circle
 import Baroco.Oblig.Gen
 import Baroco.Read.Comparison
 import Baroco.State.Walk
@@ -117,35 +118,18 @@ private def definedTerms (walk : Walk) : List (String × List String) :=
     (term, ((walk.definitions term).flatMap fun unit => termsOf walk.doc unit.place).eraseDups.filter
       fun used => used != term && terms.contains used)
 
-/-- The terms that the terms `found` lead to along the uses of the definitions, with these
-terms. `fuel` is not smaller than the number of the terms. -/
-private def reach (uses : List (String × List String)) : Nat → List String → List String
-  | 0, found => found
-  | fuel + 1, found =>
-    let next := ((found.flatMap fun term => (uses.lookup term).getD []).filter
-      (!found.contains ·)).eraseDups
-    if next.isEmpty then found else reach uses fuel (found ++ next)
-
 /-- The findings of `READ-TERM-CIRC`: one for each set of terms whose definitions lead to
-each other, at the first of these definitions. -/
+each other (`circles`), at the first of these definitions. -/
 def circleFindings (walk : Walk) : List Finding :=
-  let uses := definedTerms walk
-  let reached (term : String) : List String :=
-    reach uses uses.length ((uses.lookup term).getD [])
-  uses.filterMap fun (term, _) =>
-    let circle := (uses.map (·.1)).filter fun other =>
-      (reached term).contains other && (reached other).contains term
-    match (walk.definitions term).head? with
-    | some unit =>
-      if circle.head? != some term then none else
-        let units := circle.flatMap walk.definitions
-        some <| walk.fault "READ-TERM-CIRC" .error (some unit.place)
-          (s!"The definitions of the terms {quoted circle} form a circle: the definition of " ++
-           "each term uses another term of the circle.")
-          [("terms", .texts circle)]
-          (walk.definers circle units ++
-            units.filterMap fun found => walk.doc.readerOf found.place.para).eraseDups
-    | none => none
+  (circles (definedTerms walk)).filterMap fun circle =>
+    (circle.head?.bind fun term => (walk.definitions term).head?).map fun unit =>
+      let units := circle.flatMap walk.definitions
+      walk.fault "READ-TERM-CIRC" .error (some unit.place)
+        (s!"The definitions of the terms {quoted circle} form a circle: the definition of " ++
+         "each term uses another term of the circle.")
+        [("terms", .texts circle)]
+        (walk.definers circle units ++
+          units.filterMap fun found => walk.doc.readerOf found.place.para).eraseDups
 
 /-- The gloss of the definition of a unit: the glosses of the propositions that the unit
 expresses, or the keys of its words if it expresses no proposition of the map. -/

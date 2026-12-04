@@ -767,7 +767,9 @@ def finding_tools(context: Context) -> list[Tool]:
         It reads the forms of the propositions, which `reading_put` takes,
         and it gives each such step a verdict: `valid`, `invalid` with a
         countermodel, or `unknown`. A finding says that the premises of a
-        step are inconsistent, or why a step has no verdict. A step can need
+        step are inconsistent, that the conclusion of a valid step does not
+        need a premise, that it repeats a premise, that valid steps form a
+        circle, or why a step has no verdict. A step can need
         a proof that Lean checks: the server runs Lean on the proof file of
         the step, with a limit of time, and keeps the record of the run with
         the document, so a later check does not run it again.

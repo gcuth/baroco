@@ -184,3 +184,19 @@ def test_the_worked_example_has_the_findings_of_appendix_c_that_the_tier_gives()
     ]
     assert len(listed) == len(found)
     assert RESULTS["worked-example-for-a-specialist"]["findings"] == []
+
+
+@pytest.mark.parametrize(
+    ("document", "case"),
+    [
+        ("README.md", "verdicts-of-the-worked-example"),
+        ("kit/usage.md", "verdicts-with-a-proof-that-used-its-time"),
+    ],
+)
+def test_the_example_of_tier_4_of_a_document_is_the_text_of_a_golden_case(
+    document: str, case: str
+) -> None:
+    """The example of a result of tier T4 in a document is the text of a response."""
+    text = (REPO / document).read_text(encoding="utf-8")
+    start = text.index("```\nChecks of tier T4 on the reading of b1") + len("```\n")
+    assert text[start : text.index("\n```", start)] == RESULTS[case]["text"]

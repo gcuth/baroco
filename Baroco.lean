@@ -3,6 +3,7 @@ import Baroco.Arg.Label
 import Baroco.Arg.Map
 import Baroco.Arg.Scheme
 import Baroco.Arg.Status
+import Baroco.Circle
 import Baroco.Command
 import Baroco.Command.BlindPacket
 import Baroco.Command.Check
@@ -45,6 +46,7 @@ import Baroco.Read.Comparison
 import Baroco.Read.Ctx
 import Baroco.Read.Diff
 import Baroco.Read.Flag
+import Baroco.Read.Forms
 import Baroco.Read.Intent
 import Baroco.Read.Packet
 import Baroco.Read.Place
@@ -108,6 +110,8 @@ import Baroco.Syntax.Row
 import Baroco.Syntax.UD
 import Baroco.Syntax.View
 import Baroco.Syntax.Wf
+import Baroco.Validity.Check
+import Baroco.Validity.Steps
 import Baroco.Version
 import Baroco.Wire.Annotations
 import Baroco.Wire.Blocks
@@ -124,6 +128,7 @@ import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 import Baroco.Wire.Oblig
 import Baroco.Wire.Profile
+import Baroco.Wire.Proofs
 import Baroco.Wire.Reader
 import Baroco.Wire.Reading
 import Baroco.Wire.Report

@@ -17,7 +17,8 @@ open Baroco.Validity
 open BarocoTest.Read.Wf (blocks)
 open BarocoTest.State.Step (obligation)
 open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
-open BarocoTest.Validity.Steps (worked withForms without premise secondRun)
+open BarocoTest.Validity.Steps (worked withForms without premise secondRun runsOf stepped step
+  weaker third thirdGoal second)
 
 /-- The document of the worked example, and a paragraph of three words. -/
 def doc : Doc := Doc.of blocks { classes := [] }
@@ -48,7 +49,7 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
     (finding.evidence, finding.readers)
 
 -- The checks of the tier are those of the table of repairs.
-#guard checks = ["LOG-INCONSISTENT", "LOG-UNKNOWN"]
+#guard checks = ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-UNKNOWN"]
 #guard checks.all fun check => !(repairsOf check).isEmpty
 #guard (repairsOf "LOG-GAP").isEmpty
 
@@ -144,6 +145,85 @@ def absurd : Reading :=
    "true. So the step is valid for a trivial reason, and it gives no support to its " ++
    "conclusion."]
 
+/-! ## A premise that the conclusion does not need -/
+
+-- The truth table shows the second step with its first premise only.
+#guard shown weaker =
+  [("LOG-IDLE", "note", "p01 [27, 28)",
+    "The step s2 does not need its premise P2: its other premises entail its conclusion.")]
+#guard evidence weaker = [([("step", .text "s2"), ("props", .texts ["P2"])], ["b1"])]
+#guard (validityOf doc found noRun weaker).findings.map (·.repairs) = [repairsOf "LOG-IDLE"]
+-- A proof shows the step with a third premise, and a second proof shows it without this
+-- premise. The step has no marker: the finding is at the unit of its conclusion.
+#guard shown (stepped [third]) (runsOf [thirdGoal, second] proved) =
+  [("LOG-IDLE", "note", "p01 [28, 33)",
+    "The step s3 does not need its premise P1: its other premises entail its conclusion.")]
+-- Without the second proof, the checks do not know: the step has no finding.
+#guard shown (stepped [third]) (runsOf [thirdGoal] proved) = []
+-- The conclusion needs each premise of the second step of the worked example.
+#guard shown worked (secondRun proved) = []
+-- Two premises that the conclusion does not need.
+#guard (shown (stepped [step "s3" ["C1", "P2", "P1"] "C2"] weaker)).map (·.2.2.2) =
+  ["The step s3 does not need its premises P2 and P1: for each of them, the other premises " ++
+   "of the step entail its conclusion."]
+
+/-- The reading with a first conclusion that is true in each situation. -/
+def tautology : Reading :=
+  withForms fun form => some <|
+    if form.prop == "C1" then { form with text := some "(all e. Event(e)) | ~(all e. Event(e))" }
+    else form
+
+-- A conclusion that needs no premise.
+#guard (shown tautology (secondRun proved)).take 1 =
+  [("LOG-IDLE", "note", "p01 [6, 7)",
+    "The step s1 does not need its premise P1: its conclusion is true in each situation.")]
+
+/-! ## A conclusion that repeats a premise, and steps in a circle -/
+
+-- With the other form of its premise, the first step is valid, and its conclusion has the
+-- form of the premise. The finding is at the unit of the conclusion.
+#guard (shown (premise "ex c. all e. Event(e) -> Causes(c, e)") (secondRun proved)) =
+  [("LOG-CIRCULAR", "note", "p01 [7, 14)",
+    "The conclusion C1 of the step s1 says what its premise P1 says: the two have one form. " ++
+    "The step is valid, and it gives no new support to its conclusion.")]
+#guard (evidence (premise "ex c. all e. Event(e) -> Causes(c, e)") (secondRun proved)) =
+  [([("step", .text "s1"), ("props", .texts ["P1"])], ["b1"])]
+#guard (validityOf doc found (secondRun proved)
+    (premise "ex c. all e. Event(e) -> Causes(c, e)")).findings.map (·.repairs) =
+  [repairsOf "LOG-CIRCULAR"]
+-- A conclusion that is one of the premises. Such a step has no finding for its other
+-- premises.
+#guard shown (stepped [step "s1" ["P1", "C1"] "C1"]) =
+  [("LOG-CIRCULAR", "note", "p01 [7, 14)",
+    "The conclusion C1 of the step s1 is one of its premises. The step is valid, and it gives " ++
+    "no new support to its conclusion.")]
+-- A step whose conclusion no unit expresses has the finding at its marker.
+#guard (shown { premise "ex c. all e. Event(e) -> Causes(c, e)" with
+    units := worked.units.map fun unit => if unit.id == "u2" then { unit with props := [] } else unit }
+    (secondRun proved)).map (·.2.2.1) = ["p01 [6, 7)"]
+
+/-- The reading with two forms that say one thing in two ways, for the first premise and for
+the first conclusion, and with a step from each of them to the other one. -/
+def circle : Reading :=
+  stepped [step "s1" ["P1"] "C1", step "s5" ["C1"] "P1"] <| withForms fun form => some <|
+    if form.prop == "P1" then
+      { form with text := some "(all e. Event(e)) & (ex c. all e. Causes(c, e))", alts := [] }
+    else if form.prop == "C1" then
+      { form with text := some "(ex c. all e. Causes(c, e)) & (all e. Event(e))" }
+    else form
+
+-- Two valid steps that rest on each other: one finding for the circle, at the unit of the
+-- conclusion of its first step.
+#guard shown circle =
+  [("LOG-CIRCULAR", "note", "p01 [7, 14)",
+    "The steps s1 and s5 form a circle: each of them has a premise that another of them " ++
+    "concludes. The steps are valid, and they give no support to their conclusions.")]
+#guard evidence circle = [([("step", .text "s1"), ("steps", .texts ["s1", "s5"])], ["b1"])]
+-- A step that is not valid is in no circle: the first step of the worked example, and a
+-- step from its conclusion to its premise, which waits for its proof.
+#guard (shown (stepped [step "s1" ["P1"] "C1", step "s5" ["C1"] "P1"])).map (·.1) =
+  ["LOG-UNKNOWN"]
+
 /-! ## The words of a finding -/
 
 /-- The reading with steps that the text does not signal. -/
@@ -201,7 +281,15 @@ def flags (readings : List Reading) : List (String × List (List String)) :=
 
 /-! ## The kernel evaluates the checks -/
 
-example : (shown (premise "false")).map (·.1) = ["LOG-INCONSISTENT", "LOG-UNKNOWN"] := by
+-- The examples read the first step only: the kernel takes much time for the search for a
+-- countermodel of the second step, which reads each domain to its end.
+example : (shown (stepped [step "s1" ["P1"] "C1"] (premise "false"))).map (·.1) =
+    ["LOG-INCONSISTENT"] := by
   decide +kernel
+example : (shown (stepped [step "s1" ["P1"] "C1"] (without ["P1"]))).map (·.1) =
+    ["LOG-UNKNOWN"] := by
+  decide +kernel
+example : (shown weaker).map (·.1) = ["LOG-IDLE"] := by decide +kernel
+example : (shown circle).map (·.1) = ["LOG-CIRCULAR"] := by decide +kernel
 
 end BarocoTest.Validity.Check

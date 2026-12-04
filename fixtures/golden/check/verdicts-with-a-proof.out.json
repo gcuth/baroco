@@ -7,6 +7,8 @@
   ],
   "checks": [
     "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
     "LOG-UNKNOWN"
   ],
   "scope": [
@@ -32,6 +34,7 @@
       "verdict": "valid",
       "certificate": "script",
       "consistency": "consistent",
+      "idle": [],
       "liberties": [
         "tense-dropped",
         "donkey-as-universal",
@@ -43,5 +46,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked).\nChecks: LOG-INCONSISTENT, LOG-UNKNOWN.\nFound: 0 findings."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-UNKNOWN.\nFound: 0 findings."
 }

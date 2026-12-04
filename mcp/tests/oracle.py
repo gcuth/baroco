@@ -6383,10 +6383,15 @@ def validity_layer(
     for source in sound_readings(records, stored):
         closed = {item["para"] for item in rstate.blocked(shape, obligations, source)}
         results = valid.results_of(proofs, source)
-        faults = [
+        of_steps = [
             fault
             for result in results
             for fault in valid.faults_of(shape, obligations, by_syntax, source, result)
+        ]
+        of_circles = valid.circle_faults(shape, obligations, by_syntax, source, results)
+        faults = [
+            fault
+            for fault in [*of_steps, *of_circles]
             if fault.place is None or fault.place[0] not in closed
         ]
         name = source["reader"]["id"]
@@ -10144,7 +10149,84 @@ def validity_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         STARTING,
         mapped | {"reader": B1 | {"id": "b2"}, "forms": WORKED_FORMS},
     )["reading"]
+
+    def with_steps(steps: Sequence[Json], record: Json, remove: Sequence[str] = ()) -> Json:
+        """Return a stored reading with more steps, and without the steps `remove`."""
+        sent: Json = {"reader": B1, "map": {"steps": list(steps)}, "remove": list(remove)}
+        changed: Json = reading_put(WORKED_DRAFT, STARTING, sent, stored=record)["reading"]
+        return changed
+
+    def unmarked_step(name: str, prems: Sequence[str], concl: str) -> Json:
+        return {
+            "id": name,
+            "prems": list(prems),
+            "concl": concl,
+            "mode": "deductive",
+            "marker": None,
+            "ctx": "root",
+        }
+
+    def each_proved(readings: Json) -> Json:
+        """Return the runs of a server that proves each file that the verdicts wait for."""
+        proofs: Json = {}
+        while files := awaited(readings, proofs):
+            proofs |= dict.fromkeys(files, PROVED)
+        return proofs
+
+    implicit: list[Json] = [{"sym": name, "implicit": True} for name in ("Causes", "Event")]
+    # A second conclusion that says less: the truth table shows it from the first premise.
+    weaker = with_forms(
+        {
+            "C2": {
+                "form": "(ex c. all e. Event(e) -> Causes(c, e)) | "
+                "(ex x. all y. y != x -> Before(x, y))",
+                "lex": [*WORKED_FORMS["props"]["C2"]["lex"], *implicit],
+            }
+        }
+    )
+    third = unmarked_step("s3", ["C1", "P2", "P1"], "C2")
+    # A first conclusion that is true in each situation.
+    tautology = with_forms(
+        {
+            "C1": {
+                "form": "(all e. Event(e)) | ~(all e. Event(e))",
+                "lex": WORKED_FORMS["props"]["C1"]["lex"][1:],
+            }
+        }
+    )
+    # Two forms that say one thing in two ways, and a step from each of them to the other.
+    two_ways = with_forms(
+        {
+            "P1": {
+                "form": "(all e. Event(e)) & (ex c. all e. Causes(c, e))",
+                "lex": WORKED_FORMS["props"]["P1"]["lex"],
+            },
+            "C1": {
+                "form": "(ex c. all e. Causes(c, e)) & (all e. Event(e))",
+                "lex": WORKED_FORMS["props"]["C1"]["lex"],
+            },
+        }
+    )
+    circle = with_steps([unmarked_step("s5", ["C1"], "P1")], two_ways, remove=["s2"])
+    with_third: Json = {"b1": with_steps([third], stored)}
+    third_alone: Json = {"b1": with_steps([third], stored, remove=["s2"])}
+    (third_file,) = awaited(third_alone)
+    begged: Json = {"b1": with_steps([unmarked_step("s4", ["P1", "C1"], "C1")], stored)}
     return {
+        ("check", "idle-premise-that-the-truth-table-shows"): asked({"b1": weaker}),
+        ("check", "idle-premise-that-a-proof-shows"): asked(
+            with_third, proofs=each_proved(with_third)
+        ),
+        ("check", "idle-premise-that-waits-for-a-proof"): asked(
+            third_alone, proofs={third_file: PROVED}
+        ),
+        ("check", "idle-premise-with-no-proof"): asked(
+            third_alone, proofs={third_file: PROVED, second: FAILED}
+        ),
+        ("check", "two-idle-premises"): asked({"b1": with_steps([third], weaker)}),
+        ("check", "conclusion-that-needs-no-premise"): asked({"b1": tautology}),
+        ("check", "conclusion-that-is-a-premise"): asked(begged, proofs={second: PROVED}),
+        ("check", "steps-in-a-circle"): asked({"b1": circle}),
         ("check", "verdicts-of-the-worked-example"): asked({"b1": stored}),
         ("check", "verdicts-with-a-proof"): asked({"b1": stored}, proofs={second: PROVED}),
         ("check", "verdicts-with-a-proof-that-lean-did-not-accept"): asked(

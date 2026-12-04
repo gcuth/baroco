@@ -4,7 +4,8 @@ Tier T4 reads the steps of the argument map that the text presents as
 necessary, and the forms of their propositions (the specification, section
 11.6). `results_of` gives what the tier knows of each such step, with the
 verdict procedure of `oracle_logic`. `faults_of` gives the findings of the
-checks `LOG-INCONSISTENT` and `LOG-UNKNOWN`.
+checks about one step, and `circle_faults` gives the findings for the valid
+steps that form a circle.
 """
 
 from collections.abc import Mapping, Sequence
@@ -20,6 +21,14 @@ REPAIRS: dict[str, tuple[str, ...]] = {
     "LOG-INCONSISTENT": (
         "Find the premises that contradict each other, and remove one of them or state it again.",
         "If a form says more than its sentence says, correct the form with reading_put.",
+    ),
+    "LOG-IDLE": (
+        "Remove the premise from the step, or say what the step needs it for.",
+        "If the conclusion needs the premise, correct the forms with reading_put.",
+    ),
+    "LOG-CIRCULAR": (
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion.",
     ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
@@ -68,36 +77,75 @@ class StepResult:
     """The result of the verdict procedure, for a step with a form of each proposition."""
     liberties: tuple[Any, ...]
     """The liberties of the forms of the step, in the order of the step, each one time."""
+    repeats: tuple[str, ...] = ()
+    """For a valid step: the premises that the conclusion repeats. Such a premise is the
+    conclusion, or it has the form of the conclusion."""
+    needs: tuple[tuple[str, tuple[logic.Form, ...], logic.Answer], ...] = ()
+    """For a valid step whose conclusion repeats no premise: each premise, with the forms
+    of the other premises and with what the checks know of the need for it."""
 
 
 def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
-    """Return what tier T4 knows of each deductive step of a reading, in the order of the map."""
+    """Return what tier T4 knows of each deductive step of a reading, in the order of the map.
+
+    A premise that a step names two times is one premise.
+    """
     forms = reading.forms_of(source)["props"]
     found: list[StepResult] = []
     for step in reading.map_of(source)["steps"]:
         if step["mode"] != "deductive":
             continue
-        props = reading.unique([*step["prems"], step["concl"]])
-        liberties = reading.unique(
-            [item for prop in props for item in forms.get(prop, {}).get("liberties", [])]
+        names: list[str] = reading.unique(step["prems"])
+        props = reading.unique([*names, step["concl"]])
+        liberties = tuple(
+            reading.unique(
+                [item for prop in props for item in forms.get(prop, {}).get("liberties", [])]
+            )
         )
-        missing = tuple(prop for prop in props if form_of(source, prop) is None)
-        if missing:
-            found.append(StepResult(step, missing, (), None, None, tuple(liberties)))
+        known = {prop: form_of(source, prop) for prop in props}
+        missing = tuple(prop for prop in props if known[prop] is None)
+        conclusion = known[step["concl"]]
+        if missing or conclusion is None:
+            found.append(StepResult(step, missing, (), None, None, liberties))
             continue
-        premises = [form for prop in step["prems"] if (form := form_of(source, prop))]
-        conclusion = form_of(source, step["concl"])
-        assert conclusion is not None
+        given = {prop: form for prop, form in known.items() if form is not None}
+        premises = tuple(given[prop] for prop in names)
         result = logic.result_of(runs, premises, conclusion)
-        found.append(StepResult(step, (), tuple(premises), conclusion, result, tuple(liberties)))
+        repeats: tuple[str, ...] = ()
+        needs: list[tuple[str, tuple[logic.Form, ...], logic.Answer]] = []
+        if result.verdict[0] == "valid":
+            repeats = tuple(
+                prop for prop in names if prop == step["concl"] or known[prop] == conclusion
+            )
+            for prop in [] if repeats else names:
+                rest = tuple(given[other] for other in names if other != prop)
+                needs.append((prop, rest, logic.need_of(runs, rest, conclusion)))
+        found.append(
+            StepResult(step, (), premises, conclusion, result, liberties, repeats, tuple(needs))
+        )
     return found
 
 
-def awaited(found: StepResult) -> tuple[list[logic.Form], logic.Form] | None:
-    """Return the proof file that the result of a step waits for."""
+def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
+    """Return the proof files that the result of a step waits for.
+
+    They are the file of the verdict, and the files of the answers about the
+    premises, each as the premises and the conclusion of the file.
+    """
     if found.result is None or found.conclusion is None:
-        return None
-    return logic.awaits(found.premises, found.conclusion, found.result)
+        return []
+    own = logic.awaits(found.premises, found.conclusion, found.result)
+    waiting = [
+        (list(rest), found.conclusion)
+        for _, rest, need in found.needs
+        if need[0] == "unknown" and need[1][0] == "pending"
+    ]
+    return [*([own] if own else []), *waiting]
+
+
+def idle_of(found: StepResult) -> list[str]:
+    """Return the premises that the conclusion of a step does not need."""
+    return [prop for prop, _, need in found.needs if need[0] == "idle"]
 
 
 def verdict_of(found: StepResult) -> str:
@@ -131,6 +179,8 @@ def fields_of(found: StepResult) -> Json:
         "consistency": found.result.consistency[0] if found.result else None,
     }
     fields |= {name: value for name, value in named.items() if value is not None}
+    if found.result and found.result.verdict[0] == "valid":
+        fields["idle"] = idle_of(found)
     return fields | {"liberties": list(found.liberties)}
 
 
@@ -158,7 +208,7 @@ def verdict_text(found: StepResult) -> str:
 
 def proof_files(results: Sequence[StepResult]) -> list[str]:
     """Return the texts of the proof files that some results wait for, each one time."""
-    waiting = [goal for found in results if (goal := awaited(found))]
+    waiting = [goal for found in results for goal in awaited(found)]
     return reading.unique([logic.proof_file(*goal) for goal in waiting])
 
 
@@ -198,6 +248,16 @@ def place_of(
         if unit["para"] == para and step["concl"] in unit.get("props", [])
     ]
     return reading.place_of(units[-1]) if units else None
+
+
+def conclusion_place(
+    text: reading.Text, obligations: Sequence[Json], source: Json, step: Json
+) -> reading.Place | None:
+    """Return the words of the conclusion of a step: the last unit that expresses it.
+
+    A step whose conclusion no unit expresses has the words of its marker.
+    """
+    return place_of(text, [], source, step) or place_of(text, obligations, source, step)
 
 
 def and_list(names: Sequence[str]) -> str:
@@ -270,11 +330,14 @@ def faults_of(
     marker = marker_of(obligations, step)
     annotators = (by_syntax[marker["id"]],) if marker and marker["id"] in by_syntax else ()
 
-    def fault(check: str, severity: str, message: str, evidence: Json) -> reading.Fault:
+    def fault(
+        check: str, severity: str, message: str, evidence: Json, *, at_conclusion: bool = False
+    ) -> reading.Fault:
+        place = conclusion_place if at_conclusion else place_of
         return reading.Fault(
             check,
             severity,
-            place_of(text, obligations, source, step),
+            place(text, obligations, source, step),
             message,
             {"step": step["id"]} | evidence,
             REPAIRS[check][0],
@@ -294,9 +357,106 @@ def faults_of(
         )
         evidence = {"props": premises, "by": found.result.consistency[1]}
         faults.append(fault("LOG-INCONSISTENT", "error", message, evidence))
+    idle = idle_of(found)
+    if idle:
+        if len(found.needs) == 1:
+            reason = "its conclusion is true in each situation."
+        elif len(idle) == 1:
+            reason = "its other premises entail its conclusion."
+        else:
+            reason = "for each of them, the other premises of the step entail its conclusion."
+        message = (
+            f"The step {step['id']} does not need its premise{'' if len(idle) == 1 else 's'} "
+            f"{and_list(idle)}: {reason}"
+        )
+        faults.append(fault("LOG-IDLE", "note", message, {"props": idle}))
+    if found.repeats:
+        repeated = list(found.repeats)
+        one = len(repeated) == 1
+        start = (
+            f"The conclusion {step['concl']} of the step {step['id']} is one of its premises."
+            if step["concl"] in repeated
+            else f"The conclusion {step['concl']} of the step {step['id']} says what its "
+            f"premise{'' if one else 's'} {and_list(repeated)} say{'s' if one else ''}: the "
+            f"{'two' if one else 'forms'} have one form."
+        )
+        message = f"{start} The step is valid, and it gives no new support to its conclusion."
+        evidence = {"props": repeated}
+        faults.append(fault("LOG-CIRCULAR", "note", message, evidence, at_conclusion=True))
     unknown = unknown_reason(source, found)
     if unknown:
         reason, evidence = unknown
         message = f"The step {step['id']} has no verdict: {reason}."
         faults.append(fault("LOG-UNKNOWN", "note", message, {"stage": stage_of(found)} | evidence))
+    return faults
+
+
+def circles_of(uses: Mapping[str, Sequence[str]]) -> list[list[str]]:
+    """Return the circles of a relation: each set of names that lead to each other.
+
+    `uses` has, for a name, the names that it leads to in one move. The
+    circles are in the order of the names, and each circle is in the result
+    one time.
+    """
+
+    def reached(name: str) -> set[str]:
+        found: set[str] = set()
+        new = set(uses.get(name, ()))
+        while new:
+            found |= new
+            new = {other for item in new for other in uses.get(item, ())} - found
+        return found
+
+    reach = {name: reached(name) for name in uses}
+    found: list[list[str]] = []
+    for name in uses:
+        circle = [other for other in uses if other in reach[name] and name in reach[other]]
+        if circle and circle[0] == name:
+            found.append(circle)
+    return found
+
+
+def circle_faults(
+    text: reading.Text,
+    obligations: Sequence[Json],
+    by_syntax: Mapping[str, str],
+    source: Json,
+    results: Sequence[StepResult],
+) -> list[reading.Fault]:
+    """Return the findings of `LOG-CIRCULAR` for the valid steps of a reading that form a circle.
+
+    Each step of a circle has a premise that another step of the circle
+    concludes. A circle has one finding, at the conclusion of its first step.
+    """
+    valid = [found.step for found in results if verdict_of(found) == "valid"]
+    uses = {
+        step["id"]: [
+            other["id"]
+            for other in valid
+            if other["id"] != step["id"] and other["concl"] in step["prems"]
+        ]
+        for step in valid
+    }
+    faults: list[reading.Fault] = []
+    for circle in circles_of(uses):
+        step = next(item for item in valid if item["id"] == circle[0])
+        marker = marker_of(obligations, step)
+        annotators = (by_syntax[marker["id"]],) if marker and marker["id"] in by_syntax else ()
+        message = (
+            f"The steps {and_list(circle)} form a circle: each of them has a premise that "
+            "another of them concludes. The steps are valid, and they give no support to their "
+            "conclusions."
+        )
+        faults.append(
+            reading.Fault(
+                "LOG-CIRCULAR",
+                "note",
+                conclusion_place(text, obligations, source, step),
+                message,
+                {"step": step["id"], "steps": circle},
+                REPAIRS["LOG-CIRCULAR"][0],
+                annotators,
+                REPAIRS["LOG-CIRCULAR"],
+            )
+        )
     return faults
