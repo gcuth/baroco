@@ -1,0 +1,15 @@
+{
+  "schema": "baroco/0.1",
+  "id": "9c10c17300000000000000000000000000000000000000000000000000000000",
+  "version": "0.122.0",
+  "budget": 20.0,
+  "seconds": 4.218,
+  "elaborated": true,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "stopped": true,
+  "output": "'step' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+}

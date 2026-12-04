@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from baroco_mcp import server
+from baroco_mcp import prover, server
 from tests import oracle
 
 REPO = Path(__file__).resolve().parents[2]
@@ -111,10 +111,25 @@ def complete_reading(
 
 
 def settings(
-    binary: Path, workspace: Path, lexicon: Path = LEXICON, profiles: Path = PROFILES
+    binary: Path,
+    workspace: Path,
+    lexicon: Path = LEXICON,
+    profiles: Path = PROFILES,
+    lean: tuple[str, ...] = prover.COMMAND,
 ) -> server.Settings:
-    """Return the settings of a server for a test."""
-    return server.Settings(binary=binary, workspace=workspace, lexicon=lexicon, profiles=profiles)
+    """Return the settings of a server for a test.
+
+    `lean` is the command that runs Lean on a proof file: a test gives a
+    stand-in for it.
+    """
+    return server.Settings(
+        binary=binary,
+        workspace=workspace,
+        lexicon=lexicon,
+        profiles=profiles,
+        project=REPO,
+        lean=lean,
+    )
 
 
 def long_draft() -> str:

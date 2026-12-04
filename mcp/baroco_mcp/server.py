@@ -31,7 +31,7 @@ profile takes the profile `specialist` when the caller names none.
 import functools
 import os
 import time
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -44,7 +44,7 @@ from mcp.server.context import CallNext, HandlerResult, ServerMiddleware, Server
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, TextContent
 
-from baroco_mcp import JSON, procs, store
+from baroco_mcp import JSON, procs, prover, store
 
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
@@ -71,9 +71,31 @@ TOOLS = (
 """The tools, in the order of the tool list. The order is fixed."""
 
 STORED = frozenset(
-    {"records", "append", "local", "annotation", "annotations", "reading", "readings", "intent"}
+    {
+        "records",
+        "append",
+        "local",
+        "annotation",
+        "annotations",
+        "reading",
+        "readings",
+        "intent",
+        "prove",
+    }
 )
-"""The fields of a response that are for the workspace and not for the client."""
+"""The fields of a response that are for the workspace or for the server, and not for the
+client."""
+
+VERSION = version("baroco-mcp")
+"""The version of the server. A run of a proof file has the version of the server that made
+it."""
+
+PROOF_ROUNDS = 4
+"""The largest number of times that one check runs the proof files that its verdicts wait
+for. A step waits for two files at most, one after the other."""
+
+MAX_BUDGET = 600.0
+"""The largest number of seconds that a caller can give to the proof of one step."""
 
 CALL_SECONDS = 60.0
 """The time limit for one call of the executable."""
@@ -99,6 +121,10 @@ class Settings:
     """The directory of the base lexicon and the house lexicon."""
     profiles: Path
     """The directory of the profiles of the assumed readers."""
+    project: Path
+    """The directory of the Lean project of the library: Lean runs on a proof file in it."""
+    lean: tuple[str, ...]
+    """The command that runs Lean on a file with the library of the project."""
 
 
 def settings(environ: Mapping[str, str], start: Path) -> Settings:
@@ -108,6 +134,8 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
         workspace=store.workspace_root(environ, start),
         lexicon=REPO / "lexicon",
         profiles=REPO / "profiles",
+        project=REPO,
+        lean=prover.COMMAND,
     )
 
 
@@ -146,12 +174,32 @@ async def ask(binary: Path, subcommand: str, arguments: Mapping[str, JSON]) -> d
     return await procs.call(binary, subcommand, request, timeout=CALL_SECONDS)
 
 
+async def run_proofs(
+    chosen: Settings, doc: str, files: Sequence[Mapping[str, JSON]], budget: float
+) -> bool:
+    """Run Lean on some proof files, one at a time, and keep the record of each run.
+
+    `files` are the proof files that a response of `check` has in its field
+    `prove`, and `budget` is the number of seconds of each run. The result is
+    `False` if Lean cannot start: the server then runs no more files.
+    """
+    for file in files:
+        proof, source = str(file["id"]), str(file["source"])
+        try:
+            run = await prover.prove(chosen.project, source, budget=budget, command=chosen.lean)
+        except OSError:
+            return False
+        record = store.proof_record(proof, run, budget=budget, version=VERSION)
+        store.save_proof(chosen.workspace, doc, record, source)
+    return True
+
+
 def result(response: Mapping[str, JSON]) -> CallToolResult:
     """Return the result of a tool for a response of a subcommand.
 
     The field `text` is the text for the reader. The response without the
-    fields of `STORED`, which are for the workspace, is the structured
-    content.
+    fields of `STORED`, which are for the workspace or for the server, is the
+    structured content.
     """
     text = TextContent(type="text", text=str(response.get("text", "")))
     structured = {name: value for name, value in response.items() if name not in STORED}
@@ -706,7 +754,11 @@ def finding_tools(context: Context) -> list[Tool]:
 
     @tool
     async def check(
-        doc: str, reader: str, tiers: list[str], profile: str | None = None
+        doc: str,
+        reader: str,
+        tiers: list[str],
+        profile: str | None = None,
+        budget: float | None = None,
     ) -> CallToolResult:
         """Run the checks of some tiers on the reading of a reader.
 
@@ -715,9 +767,10 @@ def finding_tools(context: Context) -> list[Tool]:
         It reads the forms of the propositions, which `reading_put` takes,
         and it gives each such step a verdict: `valid`, `invalid` with a
         countermodel, or `unknown`. A finding says that the premises of a
-        step are inconsistent, or why a step has no verdict. In this build,
-        the server does not run Lean on a proof file: a step that needs a
-        proof has the verdict `unknown`.
+        step are inconsistent, or why a step has no verdict. A step can need
+        a proof that Lean checks: the server runs Lean on the proof file of
+        the step, with a limit of time, and keeps the record of the run with
+        the document, so a later check does not run it again.
 
         Tier T3 checks the coherence of the text for a reader with a profile.
         The checks go through the units of the reading as a reader does, and
@@ -762,8 +815,18 @@ def finding_tools(context: Context) -> list[Tool]:
             profile: The name of the profile of the assumed reader: `specialist`,
                 `layperson` or `sceptic`. Without this argument, the profile is
                 `specialist`.
+            budget: For tier T4, the number of seconds that Lean has for the proof of
+                one step: more than 0, and 600 at most. Without this argument, a
+                proof has 20 seconds.
 
         """
+        seconds = prover.BUDGET if budget is None else budget
+        if not 0 < seconds <= MAX_BUDGET:
+            message = (
+                "The argument budget must be a number of seconds: more than 0, and "
+                f"{MAX_BUDGET:g} at most."
+            )
+            raise ToolError(message)
         async with writing:
             request = {
                 **store.load_version(workspace, doc),
@@ -775,7 +838,18 @@ def finding_tools(context: Context) -> list[Tool]:
                 "tiers": cast("JSON", tiers),
                 "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
             }
-            response = await ask(binary, "check", request)
+
+            async def asked() -> dict[str, JSON]:
+                """Ask the executable, with the runs of proof files that the document has."""
+                proofs = store.load_proofs(workspace, doc, version=VERSION, budget=seconds)
+                return await ask(binary, "check", request | {"proofs": proofs})
+
+            response = await asked()
+            for _ in range(PROOF_ROUNDS):
+                files = cast("Sequence[Mapping[str, JSON]]", response.get("prove", []))
+                if not files or not await run_proofs(chosen, doc, files, seconds):
+                    break
+                response = await asked()
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 

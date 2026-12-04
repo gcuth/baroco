@@ -1,0 +1,13 @@
+{
+  "schema": "baroco/0.1",
+  "id": "9c10c17300000000000000000000000000000000000000000000000000000000",
+  "version": "0.122.0",
+  "budget": 20.0,
+  "seconds": 2.5,
+  "elaborated": false,
+  "axioms": [
+    "sorryAx"
+  ],
+  "stopped": false,
+  "output": "step.lean:8:2: error: `grind` failed\n'step' depends on axioms: [sorryAx]\n"
+}

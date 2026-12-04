@@ -193,7 +193,7 @@ To register the server with a client, give the client this command and, if neces
 }
 ```
 
-A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading`, `readings` and `intent` as structured content: these eight fields are for the workspace. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading`, `readings`, `intent` and `prove` as structured content: the first eight fields are for the workspace, and the last one is for the server, which runs Lean on the proof files of `check` (see "Validity checks"). When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Agent kit
 
@@ -1018,7 +1018,15 @@ The verdict procedure is that of the specification, section 11.6, steps 2 and 3 
 
 The search has a budget of 20,000 values of ground atoms, and no limit of time: a run gives the same result on each machine.
 
-The executable starts no process. A response of the tier has the proof files that its verdicts wait for in the field `prove`: for each file, its id (the SHA-256 of its text) and its text. A request has the runs of proof files that the server has in the field `proofs`: for the id of a file, the record of its run, such as `{"elaborated": true, "axioms": ["propext"], "stopped": false}` (`Baroco/Wire/Proofs.lean`). A step that waits for a proof has the verdict `unknown` with the stage `pending`. The procedure asks for one file at a time for a step: first for the proof that the premises are inconsistent, if the search found no model of them, and then for the proof of the step. In this build, the MCP server does not run the proof files.
+The executable starts no process. A response of the tier has the proof files that its verdicts wait for in the field `prove`: for each file, its id (the SHA-256 of its text) and its text. A request has the runs of proof files that the server has in the field `proofs`: for the id of a file, the record of its run, such as `{"elaborated": true, "axioms": ["propext"], "stopped": false}` (`Baroco/Wire/Proofs.lean`). A step that waits for a proof has the verdict `unknown` with the stage `pending`. The procedure asks for one file at a time for a step: first for the proof that the premises are inconsistent, if the search found no model of them, and then for the proof of the step.
+
+The MCP server runs the proof files of a `check` with the tier T4 (`mcp/baroco_mcp/prover.py`). For each file of the field `prove`, it runs `lake env lean` on the file in this repository, one run at a time, and it stops a run that uses its time: 20 seconds, or the number of seconds of the argument `budget` of the tool (600 at most). It keeps the record of the run and the proof file with the document, and it asks the executable again with the runs, until no verdict waits for a file. A step waits for two files at most, so two rounds are enough; the server stops after four. The result of the tool has no field `prove`.
+
+- A later check reads the stored runs: the server runs Lean one time for a proof file. The id of a file is the SHA-256 of its text, so a run is good for each version of the document in which a step has the same forms.
+- A run has the version of the server that made it. The tactic set can change from one version to the next, so a server reads only the runs of its own version.
+- A run that used its time is no run for a check with a larger budget: this check runs the file again.
+- If the command `lake` cannot start, the server runs no proof file. A step that needs a proof then has the verdict `unknown` with the stage `pending`, and each other step has its verdict.
+- Only a check with the tier T4 runs proof files.
 
 | Check | Severity | The finding | Its words |
 |---|---|---|---|
@@ -1038,7 +1046,11 @@ Proof files with no run: 1.
 Checks: LOG-INCONSISTENT, LOG-UNKNOWN.
 Found: 1 finding.
 F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.
+Repairs:
+- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
+
+With the run of the proof file of the second step, this step is valid, and the line is `Verdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked).`
 
 A step that is not valid has no finding in this build: the check `LOG-GAP` and the other checks of the specification, section 11.6, are the next tasks of milestone M5. The labels of the steps do not read the verdicts yet.
 
@@ -1213,6 +1225,8 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
       intent.json              the intent sheet of the author
       findings.jsonl           the findings log: findings and decisions; it only grows
     v002/ ...                  the next version, with the same files
+    proofs/<proof-id>.json     the record of a run of Lean on a proof file of a step
+    proofs/<proof-id>.lean     the proof file
   lexicon/local.json           the local lexicon: the decisions for this workspace
   log/calls.jsonl              one record for each tool call
 ```
@@ -1228,6 +1242,8 @@ A new version gets the annotations of the paragraphs that it keeps, with its oth
 A handle such as `essay-3f9a@v001` names one version of a document. The server accepts only text that has the form of a handle, so no other text reaches the file system.
 
 `log/calls.jsonl` gets one record for each tool call: the time, the tool, the duration, the outcome and, for an error, the text of the error.
+
+`check` with the tier T4 writes the record of each run of Lean on a proof file to `proofs/<proof-id>.json`, with the proof file next to it (see "Validity checks"). The runs are those of the document, and not of one version: the id of a proof file is the SHA-256 of its text. The record has the id, the version of the server, the budget and the duration of the run, what Lean said (`elaborated`, `axioms`, `stopped`), and the start of the output of Lean. A later run of the same file replaces the record.
 
 ## Wire formats
 
@@ -1267,6 +1283,7 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `lexicon` | one lexicon document: word classes |
 | `profile` | one profile: the background terms of a reader, and the sorts of ground that count as support for this reader |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |
+| `proof` | the record of a run of Lean on a proof file, in the workspace |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
 

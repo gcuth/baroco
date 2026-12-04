@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:proof",
+  "title": "The record of a run of a proof file",
+  "description": "The server runs Lean on a proof file that the executable wrote for a step, and keeps the record of the run in the file `proofs/<id>.json` of the document. The text of the proof file is in `proofs/<id>.lean`. A request of a later check has the fields `elaborated`, `axioms` and `stopped` of the record.",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "budget",
+    "seconds",
+    "elaborated",
+    "axioms",
+    "stopped",
+    "output"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "id": {
+      "description": "The id of the proof file: the SHA-256 of its text.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "version": {
+      "description": "The version of the server that made the run. The tactic set can change from one version to the next, so a server reads only the runs of its own version.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "budget": {
+      "description": "The number of seconds that the run had.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "seconds": {
+      "description": "The duration of the run.",
+      "type": "number",
+      "minimum": 0
+    },
+    "elaborated": {
+      "description": "Whether Lean accepted the file: the run ended with no error, and printed the axioms of the theorem.",
+      "type": "boolean"
+    },
+    "axioms": {
+      "description": "The axioms that Lean printed for the theorem.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stopped": {
+      "description": "Whether the run used its time, so that the server stopped it. A later check with a larger budget runs the file again.",
+      "type": "boolean"
+    },
+    "output": {
+      "description": "The start of the output of Lean: the errors of a file that Lean did not accept.",
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stopped": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "elaborated": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

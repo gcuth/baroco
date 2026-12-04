@@ -53,7 +53,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `intent_put` | `doc` (the last version); `thesis`, `claims`, `referents`, `opponents`, `terms` (each optional) | the fact that the intent sheet is accepted or rejected; the findings; the numbers of the parts of the sheet |
 | `diff` | `doc` (a handle); `a` and `b` (the name of a reader, or `intent`); `kinds` (optional) | the comparison of two readings, or of the intent sheet and a reading: the agreement for each kind of item, and a finding for each contested item |
 | `obligations` | `doc` (a handle); `paras` (optional); `kinds` (optional) | the obligations: each question that a reader of the text answers, with its id, its words and the form of its answer; the number of places where a narrow form raised no obligation |
-| `check` | `doc` (a handle); `reader` (the name of a reader with a reading); `tiers` (`["T3"]`, `["T4"]` or the two); `profile` (optional: `specialist`, `layperson` or `sceptic`) | the findings of the checks of the tiers on the reading, for the profile; the paragraphs that an open obligation blocks; the labels of the steps of the argument map; with tier T4, the verdict of each step that the text presents as necessary |
+| `check` | `doc` (a handle); `reader` (the name of a reader with a reading); `tiers` (`["T3"]`, `["T4"]` or the two); `profile` (optional: `specialist`, `layperson` or `sceptic`); `budget` (optional, for tier T4: the number of seconds for the proof of one step) | the findings of the checks of the tiers on the reading, for the profile; the paragraphs that an open obligation blocks; the labels of the steps of the argument map; with tier T4, the verdict of each step that the text presents as necessary |
 | `reader_state` | `doc` (a handle); `reader` (the name of a reader with a reading); `profile` (`specialist`, `layperson` or `sceptic`); `at` (the id of a unit) | the state of a reader after the unit: the defined terms, the chains, the commitments with their grounds, the open suppositions, the open questions, the open promises and the objections with no reply; what the unit added to the state, and what it removed from it |
 
 ## Findings
@@ -598,16 +598,19 @@ The field `steps` of the result has the verdict of each such step, with the cons
 Checks of tier T4 on the reading of b1, for the profile sceptic.
 The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
-Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (proof not run).
-Proof files with no run: 1.
+Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (no proof).
 Checks: LOG-INCONSISTENT, LOG-UNKNOWN.
 Found: 1 finding.
-F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step. Readers: b1.
+F-0001 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
+Repairs:
+- LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
 
 A finding is at the connective that signals its step, or at the last unit that expresses the conclusion of a step with no marker. An obligation with no answer blocks the tier for its paragraph, as for tier T3. For `LOG-INCONSISTENT`, read the premises: if the text says what the forms say, the text is at fault; if not, correct a form with `reading_put`. For `LOG-UNKNOWN` with the stage `unformalised`, give the form of each proposition that the message names.
 
-In this build, the server does not run Lean on the proof files: a step that needs a proof has the verdict `unknown` with the stage `pending`, and the result lists the proof files in the field `prove`. A step that is not valid has no finding yet.
+A step can need a proof that Lean checks. The server runs Lean on the proof of such a step, with 20 seconds for each proof, and it keeps the run: a second check does not run the proof again. The argument `budget` gives another number of seconds for each proof, 600 at most. Give a larger budget if a message says that the run of a proof used its time. If a step has the stage `pending`, the server has no Lean, and it ran no proof.
+
+A step that is not valid has no finding yet.
 
 ## Reader state
 

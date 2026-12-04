@@ -8,7 +8,7 @@ from typing import cast
 
 import pytest
 
-from baroco_mcp import JSON, store
+from baroco_mcp import JSON, prover, store
 from tests.schemas import faults, load_schemas
 
 SCHEMAS = load_schemas(Path(__file__).resolve().parents[2] / "schema")
@@ -930,3 +930,141 @@ def test_save_revision_refuses_a_reading_with_no_safe_name(tmp_path: Path) -> No
     with pytest.raises(store.StoreError, match="is not the name of a reader"):
         store.save_revision(tmp_path, before, response | {"readings": [unsafe]}, text)
     assert not store.version_dir(tmp_path, before).with_name("v002").exists()
+
+
+# ---------------------------------------------------------------- proof runs
+
+PROOF = "9c10c173" + "0" * 56
+"""The id of a proof file of the tests."""
+
+PROVED = prover.Run(
+    elaborated=True,
+    axioms=("propext", "Classical.choice", "Quot.sound"),
+    stopped=False,
+    seconds=4.21849,
+    output="'step' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+)
+STOPPED = prover.Run(elaborated=False, axioms=(), stopped=True, seconds=20.0041, output="")
+
+
+def test_proof_record_has_the_run_and_what_made_it() -> None:
+    """A record has the id of the file, the version of the server, the budget and the run."""
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    assert record == {
+        "schema": "baroco/0.1",
+        "id": PROOF,
+        "version": "0.122.0",
+        "budget": 20.0,
+        "seconds": 4.218,
+        "elaborated": True,
+        "axioms": ["propext", "Classical.choice", "Quot.sound"],
+        "stopped": False,
+        "output": "'step' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    }
+
+
+@pytest.mark.parametrize("run", [PROVED, STOPPED])
+def test_proof_record_has_the_format_of_the_schema(run: prover.Run) -> None:
+    """Each record is valid for the schema `proof`."""
+    record = store.proof_record(PROOF, run, budget=20.0, version="0.122.0")
+    assert faults(SCHEMAS, "proof", record) == []
+
+
+def test_save_proof_writes_the_record_and_the_file_of_the_document(tmp_path: Path) -> None:
+    """A run is the file `proofs/<id>.json` of the document, with the proof file next to it."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=20.0) == {}
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    store.save_proof(tmp_path, handle, record, "theorem step : True := by trivial\n")
+    directory = store.version_dir(tmp_path, handle).parent / "proofs"
+    assert json.loads((directory / f"{PROOF}.json").read_text(encoding="utf-8")) == record
+    assert (directory / f"{PROOF}.lean").read_text(encoding="utf-8") == (
+        "theorem step : True := by trivial\n"
+    )
+    assert sorted(path.name for path in directory.iterdir()) == [f"{PROOF}.json", f"{PROOF}.lean"]
+    # A request has the three fields of the run that the executable reads.
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=20.0) == {
+        PROOF: {
+            "elaborated": True,
+            "axioms": ["propext", "Classical.choice", "Quot.sound"],
+            "stopped": False,
+        }
+    }
+
+
+def test_load_proofs_reads_the_runs_of_each_version_of_the_document(tmp_path: Path) -> None:
+    """The runs are those of the document: a later version has them too."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    store.save_proof(tmp_path, handle, record, "the source\n")
+    (store.version_dir(tmp_path, handle).parent / "v002").mkdir()
+    later = handle.replace("@v001", "@v002")
+    assert list(store.load_proofs(tmp_path, later, version="0.122.0", budget=20.0)) == [PROOF]
+
+
+def test_load_proofs_reads_only_the_runs_of_this_version_of_the_server(tmp_path: Path) -> None:
+    """A run of another version of the server is no run: its tactic set can be another one."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.121.0")
+    store.save_proof(tmp_path, handle, record, "the source\n")
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=20.0) == {}
+    assert list(store.load_proofs(tmp_path, handle, version="0.121.0", budget=20.0)) == [PROOF]
+
+
+def test_load_proofs_leaves_a_run_that_can_have_more_time(tmp_path: Path) -> None:
+    """A run that used its time is no run for a check with a larger budget."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    record = store.proof_record(PROOF, STOPPED, budget=20.0, version="0.122.0")
+    store.save_proof(tmp_path, handle, record, "the source\n")
+    stopped: dict[str, JSON] = {PROOF: {"elaborated": False, "axioms": [], "stopped": True}}
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=20.0) == stopped
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=5.0) == stopped
+    assert store.load_proofs(tmp_path, handle, version="0.122.0", budget=60.0) == {}
+    # A run that ended in its time stays for each budget.
+    done = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    store.save_proof(tmp_path, handle, done, "the source\n")
+    assert list(store.load_proofs(tmp_path, handle, version="0.122.0", budget=60.0)) == [PROOF]
+
+
+def test_load_proofs_reads_only_the_records_of_runs(tmp_path: Path) -> None:
+    """A file that is no record of a run is not read: the server runs its proof file again."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    store.save_proof(tmp_path, handle, record, "the source\n")
+    directory = store.version_dir(tmp_path, handle).parent / "proofs"
+    (directory / "notes.json").write_text("{}", encoding="utf-8")
+    (directory / ("a" * 64 + ".json")).write_text("not JSON", encoding="utf-8")
+    (directory / ("b" * 64 + ".json")).write_text("[1, 2]", encoding="utf-8")
+    (directory / ("c" * 64 + ".json")).write_text(
+        json.dumps({"version": "0.122.0", "stopped": False}), encoding="utf-8"
+    )
+    assert list(store.load_proofs(tmp_path, handle, version="0.122.0", budget=20.0)) == [PROOF]
+
+
+@pytest.mark.parametrize("proof", ["9c10c173", "../" + "a" * 61, "A" * 64, ""])
+def test_save_proof_refuses_an_id_that_is_no_sha_256(tmp_path: Path, proof: str) -> None:
+    """The id of a proof file is the name of its files, so it must be a SHA-256."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    record = store.proof_record(proof, PROVED, budget=20.0, version="0.122.0")
+    with pytest.raises(store.StoreError, match="is not the id of a proof file"):
+        store.save_proof(tmp_path, str(response["doc"]), record, "the source\n")
+
+
+def test_a_proof_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """The runs are those of a document of the workspace."""
+    record = store.proof_record(PROOF, PROVED, budget=20.0, version="0.122.0")
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_proof(tmp_path, "essay-3f9a@v001", record, "the source\n")
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_proofs(tmp_path, "essay-3f9a@v001", version="0.122.0", budget=20.0)

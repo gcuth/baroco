@@ -1083,14 +1083,15 @@ WORKSPACE_FIELDS: dict[str, set[str]] = {
     "reading_put": {"reading", "append"},
     "intent_put": {"intent"},
     "diff": {"append"},
-    "check": {"append"},
+    "check": {"append", "prove"},
 }
-"""For a subcommand: the fields of its response that are for the workspace."""
+"""For a subcommand: the fields of its response that are for the workspace or for the
+server. The server reads the proof files of `check` and runs Lean on them."""
 
 
 @pytest.mark.parametrize(("subcommand", "case"), CASES, ids=[f"{s}/{c}" for s, c in CASES])
 def test_the_server_keeps_only_the_fields_for_the_workspace(subcommand: str, case: str) -> None:
-    """A tool result leaves out a field of a response only if the field is for the workspace.
+    """A tool result leaves out a field of a response only if the field is not for the client.
 
     The server leaves out each field with a name of `STORED`. A field with
     such a name that is data for the client would not reach the client.
@@ -1101,6 +1102,52 @@ def test_the_server_keeps_only_the_fields_for_the_workspace(subcommand: str, cas
         f"the response of {subcommand} has a field for the client with the name of a field "
         "for the workspace"
     )
+
+
+# A stand-in for `baroco` that asks for one more proof file in each response of `check`.
+ASKING = """
+import hashlib, json, sys
+request = json.load(sys.stdin)
+count = len(request["proofs"])
+source = f"proof file {count}\\n"
+prove = [{"id": hashlib.sha256(source.encode()).hexdigest(), "source": source}]
+response = {"schema": "baroco/0.1", "text": f"runs: {count}", "prove": prove, "append": []}
+print(json.dumps(response))
+"""
+
+# A stand-in for Lean that accepts each file.
+ACCEPTING = "print(\"'step' does not depend on any axioms\")\n"
+
+
+async def test_check_runs_the_proof_files_of_four_rounds_at_most(
+    stub: Stub, workspace: Path, tmp_path: Path
+) -> None:
+    """A check ends after four rounds of proof files, also if the executable asks for more.
+
+    The executable asks for a file only if the request has no run of it, and
+    a step waits for two files at most. The limit is for an executable with a
+    fault.
+    """
+    handle = "essay-3f9a@v001"
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    document: dict[str, JSON] = {"schema": "baroco/0.1", "name": "specialist", "accepts": []}
+    (profiles / "specialist.json").write_text(json.dumps(document), encoding="utf-8")
+    async with Client(server.build_server(settings(stub(OPEN), workspace))) as client:
+        await client.call_tool("doc_open", {"text": "A b."})
+    lean = tmp_path / "lean-stub.py"
+    lean.write_text(ACCEPTING, encoding="utf-8")
+    chosen = settings(stub(ASKING), workspace, profiles=profiles, lean=(sys.executable, str(lean)))
+    async with Client(server.build_server(chosen)) as client:
+        result = await client.call_tool("check", {"doc": handle, "reader": "b1", "tiers": ["T4"]})
+    assert text_of(result) == f"runs: {server.PROOF_ROUNDS}"
+    assert "prove" not in result.structured_content
+    records = sorted((workspace / "docs" / "essay-3f9a" / "proofs").glob("*.json"))
+    assert len(records) == server.PROOF_ROUNDS
+    sources = sorted((workspace / "docs" / "essay-3f9a" / "proofs").glob("*.lean"))
+    assert sorted(path.read_text(encoding="utf-8") for path in sources) == [
+        f"proof file {number}\n" for number in range(server.PROOF_ROUNDS)
+    ]
 
 
 async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
@@ -1133,6 +1180,7 @@ async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
         "lexicon",
         "log",
         "profile",
+        "proofs",
         "reader",
         "readings",
         "schema",
@@ -1140,7 +1188,7 @@ async def test_check_sends_the_reading_and_the_profile_and_appends_the_findings(
         "syntax",
         "tiers",
     ]
-    assert (request["reader"], request["tiers"]) == ("b1", ["T3"])
+    assert (request["reader"], request["tiers"], request["proofs"]) == ("b1", ["T3"], {})
     assert request["profile"]["name"] == server.DEFAULT_PROFILE == "specialist"
     assert named.structured_content["request"]["profile"]["name"] == "sceptic"
     assert request["readings"] == {"b1": stored}

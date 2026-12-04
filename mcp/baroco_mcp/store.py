@@ -12,6 +12,8 @@ call log. Each file is plain text.
     docs/<doc-id>/v001/intent.json
     docs/<doc-id>/v001/findings.jsonl
     docs/<doc-id>/v002/...
+    docs/<doc-id>/proofs/<proof-id>.json
+    docs/<doc-id>/proofs/<proof-id>.lean
     lexicon/local.json
     log/calls.jsonl
 
@@ -25,6 +27,10 @@ paragraph, or replaces the one that the same reader gave before. A reader has
 one reading of a version, and a later record of the reading replaces the
 earlier one. A version has one intent sheet of the author, and a later sheet
 replaces the earlier one. The findings log only grows.
+
+A document has the runs of Lean on the proof files of its steps. The id of a
+proof file is the SHA-256 of its text, so a run is good for each version of
+the document in which a step has the same forms.
 """
 
 import json
@@ -35,7 +41,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, TypeAlias, cast
 
-from baroco_mcp import JSON, SCHEMA
+from baroco_mcp import JSON, SCHEMA, prover
 
 HOME_VARIABLE = "BAROCO_HOME"
 """The environment variable that names the workspace directory."""
@@ -655,3 +661,78 @@ def append_log(root: Path, handle: str, records: Sequence[JSON]) -> None:
     if records:
         with (version_dir(root, handle) / "findings.jsonl").open("a", encoding="utf-8") as log:
             log.write(_log_lines(records))
+
+
+PROOF_ID = re.compile(r"[0-9a-f]{64}")
+"""The form of the id of a proof file: a SHA-256 in lower-case hexadecimal."""
+
+
+def proof_record(proof: str, run: prover.Run, *, budget: float, version: str) -> dict[str, JSON]:
+    """Return the record of a run of Lean on a proof file, for the workspace.
+
+    `proof` is the id of the file, `budget` is the number of seconds that the
+    run had, and `version` is the version of the server that made the run.
+    """
+    return {
+        "schema": SCHEMA,
+        "id": proof,
+        "version": version,
+        "budget": budget,
+        "seconds": round(run.seconds, 3),
+        **run.record(),
+        "output": run.output,
+    }
+
+
+def save_proof(root: Path, handle: str, record: Mapping[str, JSON], source: str) -> None:
+    """Write the record of a run of Lean on a proof file of a document, and the file.
+
+    The record becomes the file `proofs/<id>.json` of the document of
+    `handle`, and the text `source` of the proof file becomes
+    `proofs/<id>.lean`. A later run of the same file replaces the record.
+
+    Raises:
+        StoreError: The text is not a handle, the workspace has no such
+            version, or the id of the record is not a SHA-256.
+
+    """
+    directory = version_dir(root, handle).parent / "proofs"
+    proof = record.get("id")
+    if not isinstance(proof, str) or PROOF_ID.fullmatch(proof) is None:
+        message = f'"{proof}" is not the id of a proof file: a SHA-256 of 64 hexadecimal digits.'
+        raise StoreError(message)
+    _write(directory / f"{proof}.lean", source.encode())
+    _write_record(directory / f"{proof}.json", record)
+
+
+def load_proofs(root: Path, handle: str, *, version: str, budget: float) -> dict[str, JSON]:
+    """Return the runs of the proof files of a document, by the ids of the files.
+
+    The result is for the field `proofs` of a request: each run has the
+    fields `elaborated`, `axioms` and `stopped`. Two sorts of runs are not in
+    it, so that the server runs their proof files again: a run of another
+    version of the server than `version`, and a run that used its time with a
+    budget smaller than `budget`. A file that is no record of a run is not
+    read.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    found: dict[str, JSON] = {}
+    for path in sorted((version_dir(root, handle).parent / "proofs").glob("*.json")):
+        try:
+            content = json.loads(path.read_bytes())
+        except ValueError:
+            continue
+        if PROOF_ID.fullmatch(path.stem) is None or not isinstance(content, dict):
+            continue
+        record = cast("dict[str, JSON]", content)
+        run: dict[str, JSON] = {
+            name: record.get(name) for name in ("elaborated", "axioms", "stopped")
+        }
+        had = record.get("budget")
+        late = bool(run["stopped"]) and isinstance(had, (int, float)) and had < budget
+        if record.get("version") == version and None not in run.values() and not late:
+            found[path.stem] = run
+    return found

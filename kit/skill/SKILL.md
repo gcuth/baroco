@@ -15,8 +15,9 @@ baroco is a checker for argumentative prose. Its MCP server keeps a document in 
 | T1 | faults of style in the structure of the sentences | a syntax annotation of each paragraph, from a syntax reader | when the wording of a section is stable |
 | T2 | what the text says to a reader who does not know what the author wants to say | an intent sheet from you, and a reading from a blind reader | before the text goes to a person, for each section whose argument must be clear |
 | T3 | where the text is not coherent for a reader: this build has the checks of the technical terms, of the references, of the promises, of the questions, of the claims, of the inferences, of the suppositions, of the dialectic, of the schemes of the steps, of their support and of the thesis, the labels of the steps under the attacks of the map, and the list of the background terms that the text needs | a reading with an answer to each obligation, and the profile of the reader that the text is for | after tier T2, on the reading of the blind reader |
+| T4 | which steps that the text presents as necessary are valid: a verdict for each such step, with a countermodel for a step that is not valid. This build has the verdicts, and the findings for premises that are inconsistent and for a step with no verdict | a reading with an argument map and with the forms of its propositions | after tier T3, for an argument whose steps must be valid |
 
-The later tiers are not in this build. A tier does not need the tier before it, with one exception: tier T2 runs with no syntax annotation, and tier T3 needs the reading of tier T2.
+Tier T5 and the other checks of tier T4 are not in this build. A tier does not need the tier before it, with two exceptions: tier T2 runs with no syntax annotation, and the tiers T3 and T4 need the reading of tier T2.
 
 ## The order of the calls
 
@@ -30,7 +31,8 @@ The later tiers are not in this build. A tier does not need the tier before it, 
     3. Call `diff` with `intent` and the name of the blind reader, and call `report` for each finding.
     4. Decide about each finding. Then revise the text, and start a new blind reader for the changed paragraphs.
 6. For tier T3, call `check` with the handle, the name of the blind reader and the tiers `["T3"]`. The argument `profile` names the reader that the text is for: `specialist`, `layperson` or `sceptic`. `reader_state` shows what this reader has at a unit of the reading.
-7. `doc_status` says at any time what is done, and which call is next.
+7. For tier T4, give the forms of the propositions of the argument map with `reading_put` (the section "Readings" of the topic `usage`), and call `check` with the tiers `["T4"]`. The server runs Lean on the proof of a step that needs one.
+8. `doc_status` says at any time what is done, and which call is next.
 
 In a client with no subagent files, start a new agent in the same way: give it the handle and the name of its protocol topic, and nothing else.
 
