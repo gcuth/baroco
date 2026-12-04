@@ -780,11 +780,47 @@ private def formsJson (forms : Forms) : Json :=
       [("bridges", Json.mkObj (forms.bridges.map fun (step, texts) =>
         (step, Json.arr (texts.map fun (text : String) => (text : Json)).toArray)))])
 
+/-! ## The reviews -/
+
+/-- The reviews at a cursor: for the name of a reader and the id of a proposition, the form
+in words that the reviewer read, the answer and a note. -/
+private def reviewsOf (cursor : Cursor) : Decoded (List Review) := do
+  let readers ← cursor.readerValues
+  let each ← readers.mapM fun (reader, found) => do
+    let own ← found.anyObject
+    own.fields.toList.mapM fun (prop, _) => do
+      unless isId prop do
+        throw <| badRequest <|
+          s!"The field \"{found.path}\" has the name \"{prop}\", which is not {idRule}."
+      let fields ← (← own.required prop).object ["say", "answer", "note"]
+      let sayCursor ← fields.required "say"
+      let say := (← sayCursor.string).trimAscii.toString
+      if say.isEmpty then
+        throw <| badRequest <|
+          s!"The field \"{sayCursor.path}\" must have the form in words that the reviewer read."
+      pure ({
+        reader, prop, say
+        answer := ← closed ReviewAnswer.parse (ReviewAnswer.all.map (·.name))
+          (← fields.required "answer")
+        note := ← match fields.optional "note" with
+          | some note => do pure (← note.string).trimAscii.toString
+          | none => pure "" } : Review)
+  pure each.flatten
+
+/-- The JSON form of the reviews of a reading: by the reader, and then by the proposition. A
+review with no note has no field for it. -/
+private def reviewsJson (reviews : List Review) : Json :=
+  Json.mkObj <| (reviews.map (·.reader)).eraseDups.map fun reader =>
+    (reader, Json.mkObj ((reviews.filter (·.reader == reader)).map fun review =>
+      (review.prop, Json.mkObj <|
+        [("say", (review.say : Json)), ("answer", (review.answer.name : Json))] ++
+        (if review.note.isEmpty then [] else [("note", (review.note : Json))]))))
+
 /-! ## A reading -/
 
 /-- The fields of a reading: the record of the reader and the sections. -/
 def readingFields : List String :=
-  ["reader", "chains", "units", "answers", "map", "forms", "gist"]
+  ["reader", "chains", "units", "answers", "map", "forms", "gist", "reviews"]
 
 /-- The reading in the fields of an object: the record of the reader, and each section that
 the object has. -/
@@ -806,11 +842,14 @@ def Fields.reading (fields : Fields) : Decoded Reading := do
     forms := ← match fields.optional "forms" with
       | some found => formsOf found
       | none => pure {}
-    gist := ← (fields.optional "gist").mapM gist }
+    gist := ← (fields.optional "gist").mapM gist
+    reviews := ← match fields.optional "reviews" with
+      | some found => reviewsOf found
+      | none => pure [] }
 
 /-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`,
-a reading with an empty map has no field `map`, and a reading with no symbol and no form has
-no field `forms`. -/
+a reading with an empty map has no field `map`, a reading with no symbol and no form has no
+field `forms`, and a reading with no review has no field `reviews`. -/
 def readingJson (reading : Reading) : List (String × Json) :=
   [("reader", readerJson reading.reader),
    ("chains", Json.arr (reading.chains.map chainJson).toArray),
@@ -819,7 +858,8 @@ def readingJson (reading : Reading) : List (String × Json) :=
       (key.toString, answerJson found)))] ++
   (if reading.map.isEmpty then [] else [("map", argMapJson reading.map)]) ++
   (if reading.forms.isEmpty then [] else [("forms", formsJson reading.forms)]) ++
-  (reading.gist.map fun found => ("gist", gistJson found)).toList
+  (reading.gist.map fun found => ("gist", gistJson found)).toList ++
+  (if reading.reviews.isEmpty then [] else [("reviews", reviewsJson reading.reviews)])
 
 /-! ## A stored reading -/
 

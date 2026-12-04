@@ -1,0 +1,58 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "r1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "reader": {
+      "id": "r1",
+      "role": "formaliser",
+      "independence": "shared",
+      "saw": [
+        "text",
+        "readings"
+      ]
+    },
+    "chains": [],
+    "units": [],
+    "answers": {},
+    "reviews": {
+      "b1": {
+        "C1": {
+          "say": "for some thing x: for each thing y: if y is an event, then x caused y",
+          "answer": "same",
+          "note": "The sentence does not say that each event has one cause only."
+        },
+        "P1": {
+          "say": "for each thing x: if x is an event, then (for some thing y: y caused x)",
+          "answer": "more",
+          "note": "The sentence does not say that each event has one cause only."
+        }
+      }
+    }
+  },
+  "stale": [],
+  "scope": [],
+  "counts": {
+    "chains": 0,
+    "units": 0,
+    "answers": 0,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "forms": 0,
+    "bridges": 0,
+    "gist": false,
+    "reviews": 2
+  },
+  "obligations": [],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader r1: 0 chains, 0 units, 0 answers, 2 reviews of the forms of other readers.\nThe reading has no unit and no answer.\nObligations: 0. Open: 0.\nReading: 0 findings."
+}

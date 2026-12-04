@@ -1,0 +1,407 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "profile": "sceptic",
+  "tiers": [
+    "T4"
+  ],
+  "checks": [
+    "LOG-INCONSISTENT",
+    "LOG-IDLE",
+    "LOG-CIRCULAR",
+    "LOG-GAP",
+    "LOG-ALT",
+    "LOG-EQUIVOC",
+    "LOG-DRIFT",
+    "LOG-ROUNDTRIP",
+    "LOG-UNKNOWN"
+  ],
+  "scope": [
+    "p01"
+  ],
+  "blocked": [],
+  "steps": [
+    {
+      "id": "s1",
+      "label": "out",
+      "with_questions": "out",
+      "verdict": "invalid",
+      "certificate": "model",
+      "consistency": "consistent",
+      "alternatives": [
+        {
+          "prop": "P1",
+          "alt": 1,
+          "verdict": "valid",
+          "certificate": "table"
+        }
+      ],
+      "liberties": [
+        "tense-dropped"
+      ]
+    },
+    {
+      "id": "s2",
+      "label": "out",
+      "with_questions": "out",
+      "verdict": "valid",
+      "certificate": "script",
+      "consistency": "consistent",
+      "idle": [],
+      "liberties": [
+        "tense-dropped",
+        "donkey-as-universal",
+        "conditional-as-material"
+      ]
+    }
+  ],
+  "renderings": [
+    {
+      "prop": "P1",
+      "say": "for each thing x: if x is an event, then (for some thing y: y caused x)",
+      "reviews": [
+        {
+          "reader": "r1",
+          "answer": "more"
+        }
+      ],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            5
+          ],
+          "quote": "Every event has a cause"
+        }
+      ]
+    },
+    {
+      "prop": "C1",
+      "say": "for some thing x: for each thing y: if y is an event, then x caused y",
+      "reviews": [
+        {
+          "reader": "r1",
+          "answer": "same"
+        }
+      ],
+      "units": [
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            7,
+            14
+          ],
+          "quote": "there is something that caused every event"
+        }
+      ]
+    },
+    {
+      "prop": "P2",
+      "say": "for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y)",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u3",
+          "para": "p01",
+          "span": [
+            15,
+            26
+          ],
+          "quote": "If something caused every event, it existed before anything else"
+        }
+      ]
+    },
+    {
+      "prop": "C2",
+      "say": "for some thing x: for each thing y: if y is not x, then x existed before y",
+      "reviews": [],
+      "units": [
+        {
+          "id": "u4",
+          "para": "p01",
+          "span": [
+            28,
+            33
+          ],
+          "quote": "something existed before anything else"
+        }
+      ]
+    }
+  ],
+  "stale_reviews": [],
+  "commitments": {
+    "props": [
+      "P1",
+      "C1",
+      "P2",
+      "C2"
+    ],
+    "denied": [],
+    "consistency": "consistent"
+  },
+  "restated": [],
+  "prove": [],
+  "findings": [
+    {
+      "key": "7b67bc27182e5d17",
+      "check": "LOG-ALT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live.",
+      "evidence": {
+        "step": "s1",
+        "prop": "P1",
+        "alt": 1,
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "verdict": "valid"
+      },
+      "repairs": [
+        "Say in the text which of the two things the sentence means.",
+        "If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "240a999f4e76ed9b",
+      "check": "LOG-ROUNDTRIP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The form of P1 \"Each event has some cause.\" says more than its words, for the reader r1. The form in words: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The reader says: \"The sentence does not say that each event has one cause only.\"",
+      "evidence": {
+        "prop": "P1",
+        "answer": "more",
+        "reviewer": "r1",
+        "say": "for each thing x: if x is an event, then (for some thing y: y caused x)"
+      },
+      "repairs": [
+        "Correct the form with reading_put, and review the new form.",
+        "If the form says what the author means, change the words of the text.",
+        "If the form makes a simplification on purpose, name it in the field liberties."
+      ],
+      "readers": [
+        "b1",
+        "r1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "dc395a42e62dfdd7",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "315e443ed41066f3",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "prop": "P1",
+        "alt": 1
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "7b67bc27182e5d17",
+      "check": "LOG-ALT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live.",
+      "evidence": {
+        "step": "s1",
+        "prop": "P1",
+        "alt": 1,
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "verdict": "valid"
+      },
+      "repairs": [
+        "Say in the text which of the two things the sentence means.",
+        "If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "240a999f4e76ed9b",
+      "check": "LOG-ROUNDTRIP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The form of P1 \"Each event has some cause.\" says more than its words, for the reader r1. The form in words: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The reader says: \"The sentence does not say that each event has one cause only.\"",
+      "evidence": {
+        "prop": "P1",
+        "answer": "more",
+        "reviewer": "r1",
+        "say": "for each thing x: if x is an event, then (for some thing y: y caused x)"
+      },
+      "repairs": [
+        "Correct the form with reading_put, and review the new form.",
+        "If the form says what the author means, change the words of the text.",
+        "If the form makes a simplification on purpose, name it in the field liberties."
+      ],
+      "readers": [
+        "b1",
+        "r1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "dc395a42e62dfdd7",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "315e443ed41066f3",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "prop": "P1",
+        "alt": 1
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.\nVerdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 valid (proof that Lean checked).\nCommitments of the author: 4 with a form; consistent (model with 1 thing).\nForms in words: 4.\n- P1, p01 [0, 5) \"Every event has a cause\": for each thing x: if x is an event, then (for some thing y: y caused x). Reviews: r1 more.\n- C1, p01 [7, 14) \"there is something that caused every event\": for some thing x: for each thing y: if y is an event, then x caused y. Reviews: r1 same.\n- P2, p01 [15, 26) \"If something caused every event, it existed before anything else\": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).\n- C2, p01 [28, 33) \"something existed before anything else\": for some thing x: for each thing y: if y is not x, then x existed before y.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-ROUNDTRIP, LOG-UNKNOWN.\nFound: 4 findings.\nF-0001 LOG-ALT warn p01 [0, 5) \"Every event has a cause\": The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live. Readers: b1.\nF-0002 LOG-ROUNDTRIP warn p01 [0, 5) \"Every event has a cause\": The form of P1 \"Each event has some cause.\" says more than its words, for the reader r1. The form in words: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The reader says: \"The sentence does not say that each event has one cause only.\" Readers: b1, r1.\nF-0003 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.\nF-0004 LOG-CIRCULAR note p01 [7, 14) \"there is something that caused every event\": On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion. Readers: b1.\nRepairs:\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.\n- LOG-ALT: Say in the text which of the two things the sentence means. If the sentence cannot have the other form, give the alternative the status remote with reading_put.\n- LOG-ROUNDTRIP: Correct the form with reading_put, and review the new form. If the form says what the author means, change the words of the text. If the form makes a simplification on purpose, name it in the field liberties."
+}

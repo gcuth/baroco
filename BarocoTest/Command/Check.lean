@@ -237,9 +237,9 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
 -- The response has each form in words, with the units of its proposition and their text:
 -- what a reader needs for a review of the forms.
 #guard field (judge "all x. Works(x)" "all x. Device(x)") "renderings" =
-  some ("[{\"prop\":\"P\",\"say\":\"for each thing x: x works\",\"units\":[{\"id\":\"u1\"," ++
+  some ("[{\"prop\":\"P\",\"reviews\":[],\"say\":\"for each thing x: x works\",\"units\":[{\"id\":\"u1\"," ++
         "\"para\":\"p01\",\"quote\":\"The machine works\",\"span\":[0,3]}]}," ++
-        "{\"prop\":\"C\",\"say\":\"for each thing x: x is a device\",\"units\":[{\"id\":" ++
+        "{\"prop\":\"C\",\"reviews\":[],\"say\":\"for each thing x: x is a device\",\"units\":[{\"id\":" ++
         "\"u2\",\"para\":\"p02\",\"quote\":\"It has a device\",\"span\":[0,4]}]}]")
 #guard ((lines (judge "all x. Works(x)" "all x. Device(x)")).drop 5).take 3 =
   ["Forms in words: 2.",

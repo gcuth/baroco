@@ -25,7 +25,8 @@ inductive Role where
   | blind
   /-- The reader is the drafting session, on the side of the author. -/
   | author
-  /-- The reader adds forms to the propositions of a reading. -/
+  /-- The reader works on the forms of the propositions of a reading: the reader writes
+  them, or reviews those of another reader. -/
   | formaliser
   /-- The reader is a statistical parser. -/
   | parser

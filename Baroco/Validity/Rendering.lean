@@ -12,6 +12,11 @@ form in words (the specification, section 11.8, the round-trip review).
 (`Baroco.Logic.say`), with the units that express its proposition. The words
 come from the form and from the templates of the signature only: the gloss
 of the proposition takes no part, so a gloss cannot hide what the form says.
+
+Another reader gives the answers of the review in the section `reviews` of
+its reading (`Baroco.Read.Review`). `reviewsOf` finds the reviews of the
+forms of a reading. A review has the words that its reader read: it is
+current if these are the words of the form that the proposition has now.
 -/
 
 namespace Baroco.Validity
@@ -40,5 +45,26 @@ def renderingsOf (doc : Doc) (reading : Reading) : List Rendering :=
     (formOf? reading prop).map fun form =>
       { prop, say := Logic.say reading.forms.sig form
         units := units.filter (·.props.contains prop) }
+
+/-- A review of a form of a reading, by another reader. -/
+structure Reviewed where
+  /-- The reader who gave the review. -/
+  reviewer : String
+  /-- The review. -/
+  review : Review
+  /-- Is the review for the form that the proposition has: are the words that the reviewer
+  read the words of this form? -/
+  current : Bool
+  deriving DecidableEq, Repr
+
+/-- The reviews of the forms of a reading in the readings `others` of the other readers, in
+the order of these readers. `renderings` has the forms of the reading in words. -/
+def reviewsOf (reading : Reading) (renderings : List Rendering) (others : List Reading) :
+    List Reviewed :=
+  others.flatMap fun other =>
+    (other.reviews.filter (·.reader == reading.reader.id)).map fun review =>
+      { reviewer := other.reader.id, review
+        current := renderings.any fun rendering =>
+          rendering.prop == review.prop && rendering.say == review.say }
 
 end Baroco.Validity

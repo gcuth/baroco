@@ -538,6 +538,18 @@ def bridged (bridges : List (String × List String)) : Reading :=
 #guard found { reader := { reading.reader with independence := .shared,
                                                saw := [.text, .intent, .findings] } } = []
 
+/-! ## The reviews -/
+
+-- A reader does not review its own forms.
+#guard found { reader := reading.reader
+               reviews := [{ reader := "b1", prop := "P1", say := "a form", answer := .more },
+                           { reader := "b2", prop := "P1", say := "a form", answer := .less }] } =
+  [("READ-WF-RESOLVE", none,
+    "The reading of the reader \"b1\" has a review of the form of the proposition \"P1\" of " ++
+    "this reader. A review is about the form of another reader.")]
+#guard found { reader := reading.reader
+               reviews := [{ reader := "b2", prop := "P1", say := "a form", answer := .less }] } = []
+
 /-! ## The kernel evaluates the checks -/
 
 example : (found { reading with units := [unit "u1" 0 5, unit "u2" 30 35], answers := [],

@@ -6554,6 +6554,14 @@ def validity_layer(
             if other["reader"]["id"] != source["reader"]["id"]
         ]
         drifts = valid.drifts_of(proofs, source, others)
+        renderings = valid.renderings_of(
+            source, sorted(source["units"], key=lambda unit: rstate.text_order(shape, unit))
+        )
+        reviews = valid.reviews_of(
+            source,
+            renderings,
+            [other for other in sound if other["reader"]["id"] != source["reader"]["id"]],
+        )
         of_steps = [
             fault
             for result in results
@@ -6562,7 +6570,12 @@ def validity_layer(
         of_circles = valid.circle_faults(shape, obligations, by_syntax, source, results)
         faults = [
             fault
-            for fault in [*of_steps, *of_circles, *valid.drift_faults(source, drifts)]
+            for fault in [
+                *of_steps,
+                *of_circles,
+                *valid.drift_faults(source, drifts),
+                *valid.roundtrip_faults(shape, source, reviews),
+            ]
             if fault.place is None or fault.place[0] not in closed
         ]
         name = source["reader"]["id"]
@@ -6573,9 +6586,8 @@ def validity_layer(
                 "results": results,
                 "commitments": commitments_of(shape, obligations, source, proofs),
                 "drifts": drifts,
-                "renderings": valid.renderings_of(
-                    source, sorted(source["units"], key=lambda unit: rstate.text_order(shape, unit))
-                ),
+                "renderings": renderings,
+                "reviews": reviews,
                 "formal": is_formal(source),
                 "blocked": blocked,
                 "findings": findings,
@@ -6758,7 +6770,11 @@ def check(  # noqa: PLR0913 - the fields of a request
             if logic_layer
             else []
         ),
-        *(rendering_lines(logic_layer["renderings"], places) if logic_layer else []),
+        *(
+            rendering_lines(logic_layer["renderings"], logic_layer["reviews"], places)
+            if logic_layer
+            else []
+        ),
         f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
@@ -6769,6 +6785,11 @@ def check(  # noqa: PLR0913 - the fields of a request
                 {
                     "prop": prop,
                     "say": say,
+                    "reviews": [
+                        {"reader": reviewer, "answer": review["answer"]}
+                        for reviewer, about, review, current in logic_layer["reviews"]
+                        if current and about == prop
+                    ],
                     "units": [
                         {
                             "id": unit["id"],
@@ -6780,6 +6801,11 @@ def check(  # noqa: PLR0913 - the fields of a request
                     ],
                 }
                 for prop, say, units in logic_layer["renderings"]
+            ],
+            "stale_reviews": [
+                {"reader": reviewer, "prop": prop}
+                for reviewer, prop, _, current in logic_layer["reviews"]
+                if not current
             ],
             "commitments": valid.commitments_fields(logic_layer["commitments"]),
             "restated": valid.restated_fields(logic_layer["drifts"]),
@@ -6811,13 +6837,16 @@ def check(  # noqa: PLR0913 - the fields of a request
 
 
 def rendering_lines(
-    renderings: Sequence[tuple[str, str, Sequence[Json]]], places: Mapping[str, tuple[Json, str]]
+    renderings: Sequence[tuple[str, str, Sequence[Json]]],
+    reviews: Sequence[valid.Reviewed],
+    places: Mapping[str, tuple[Json, str]],
 ) -> list[str]:
     """Return the lines of a response of `check` about the forms of a reading in words.
 
     The first line has the number of the forms. Each other line has a
-    proposition, its units with their words, and its form in controlled
-    English. A reading with no form has no such line.
+    proposition, its units with their words, its form in controlled English,
+    and the answers of the current reviews. A last line names the reviews
+    that are for another form. A reading with no form has no such line.
     """
     if not renderings:
         return []
@@ -6828,7 +6857,19 @@ def rendering_lines(
             f'"{short_quote(*places[unit["para"]], *unit["span"])}"'
             for unit in units
         )
-        lines.append(f"- {prop}, {where or 'in no unit'}: {say}.")
+        answers = [
+            f"{reviewer} {review['answer']}"
+            for reviewer, about, review, current in reviews
+            if current and about == prop
+        ]
+        said = f" Reviews: {', '.join(answers)}." if answers else ""
+        lines.append(f"- {prop}, {where or 'in no unit'}: {say}.{said}")
+    stale = [f"{reviewer} of {prop}" for reviewer, prop, _, current in reviews if not current]
+    if stale:
+        lines.append(
+            f"Reviews of another form: {', '.join(stale)}. A review is for the words that its "
+            "reader read: review the new form."
+        )
     return lines
 
 
@@ -7144,7 +7185,11 @@ def size_text(merged: Json) -> str:
         size += f", the forms of {plural(len(merged['forms']['props']), 'proposition')}"
         bridges = sum(len(texts) for texts in merged["forms"].get("bridges", {}).values())
         size += f" and {plural(bridges, 'bridge premise')}" if bridges else ""
-    return size + (", a gist" if "gist" in merged else "")
+    size += ", a gist" if "gist" in merged else ""
+    reviews = sum(len(found) for found in merged.get("reviews", {}).values())
+    return size + (
+        f", {plural(reviews, 'review')} of the forms of other readers" if reviews else ""
+    )
 
 
 def reading_put(  # noqa: PLR0913 - the fields of a request
@@ -7260,6 +7305,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
                 len(texts) for texts in reading.forms_of(merged).get("bridges", {}).values()
             ),
             "gist": "gist" in merged,
+            "reviews": sum(len(found) for found in merged.get("reviews", {}).values()),
         },
         "obligations": numbers,
         "open": still[:FINDING_LIMIT],
@@ -10835,6 +10881,97 @@ def formal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("doc_status", "validity"): status(proofs),
         ("doc_status", "validity-and-coherence"): status(proofs, SCEPTIC),
         ("doc_status", "proof-file-with-no-run"): status({}),
+    }
+
+
+def review_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the round-trip review: the section `reviews`, and `LOG-ROUNDTRIP`.
+
+    A reviewer reads the words of the text and the forms of the reader `b1`
+    in words, and gives an answer for each form in a reading of its own.
+    """
+    stored = worked_stored()
+    (second,) = worked_awaited({"b1": stored})
+    proofs: Json = {second: PROVED}
+    shown: list[Json] = check(
+        WORKED_DRAFT, STARTING, {"b1": stored}, "b1", SCEPTIC, tiers=["T4"], proofs=proofs
+    )["renderings"]
+    words = {item["prop"]: item["say"] for item in shown}
+    reviewer: Json = {
+        "id": "r1",
+        "role": "formaliser",
+        "independence": "shared",
+        "saw": ["text", "readings"],
+    }
+
+    def reviews(answers: Mapping[str, str], note: str = "") -> Json:
+        """Return the section of the reviews of some forms of the reader `b1`."""
+        return {
+            "b1": {
+                prop: {"say": f" {words[prop]} ", "answer": answer}
+                | ({"note": note} if note else {})
+                for prop, answer in answers.items()
+            }
+        }
+
+    def put(
+        section: Json, record: Json | None = None, reader: Json = reviewer
+    ) -> tuple[Json, Json]:
+        sent = {"reader": reader, "reviews": section}
+        return (
+            reading_request(WORKED_DRAFT, STARTING, sent, stored=record),
+            reading_put(WORKED_DRAFT, STARTING, sent, stored=record),
+        )
+
+    def refused(section: object, message: str) -> tuple[Json, Json]:
+        sent = {"reader": reviewer, "reviews": section}
+        return (
+            reading_request(WORKED_DRAFT, STARTING, sent),
+            rejected("bad-request", message),
+        )
+
+    def reviewed(section: Json, name: str = "r1") -> Json:
+        """Return the stored reading of a reviewer with a section of reviews."""
+        record: Json = reading_put(
+            WORKED_DRAFT, STARTING, {"reader": reviewer | {"id": name}, "reviews": section}
+        )["reading"]
+        return record
+
+    def asked(readings: Json) -> tuple[Json, Json]:
+        return worked_asked({"b1": stored} | readings, proofs=proofs)
+
+    note = "The sentence does not say that each event has one cause only."
+    first = reviews({"P1": "more", "C1": "same"}, note)
+    # The reviewer read another form of the second premise than the form that it has now.
+    old_form: Json = {"b1": {"P2": {"say": "each thing has a cause", "answer": "less"}}}
+    return {
+        ("reading_put", "reviews"): put(first),
+        ("reading_put", "review-in-the-place-of-a-stored-review"): put(
+            reviews({"P1": "same", "C2": "different"}), reviewed(first)
+        ),
+        ("reading_put", "review-of-an-own-form"): put(reviews({"P1": "more"}), stored, B1),
+        ("reading_put", "review-with-another-answer"): refused(
+            {"b1": {"P1": {"say": "x", "answer": "equal"}}},
+            'The field "reviews.b1.P1.answer" must be "same", "more", "less" or "different".',
+        ),
+        ("reading_put", "review-with-no-words"): refused(
+            {"b1": {"P1": {"say": "  ", "answer": "same"}}},
+            'The field "reviews.b1.P1.say" must have the form in words that the reviewer read.',
+        ),
+        ("reading_put", "reviews-that-are-a-list"): refused(
+            [], 'The field "reviews" must be an object.'
+        ),
+        ("check", "form-that-says-more-for-a-reviewer"): asked({"r1": reviewed(first)}),
+        ("check", "forms-that-say-what-their-words-say"): asked(
+            {"r1": reviewed(reviews({"P1": "same", "C1": "same", "P2": "same", "C2": "same"}))}
+        ),
+        ("check", "review-of-another-form"): asked({"r1": reviewed(old_form)}),
+        ("check", "reviews-of-two-readers"): asked(
+            {
+                "r1": reviewed(reviews({"P1": "less"})),
+                "r2": reviewed(reviews({"P1": "different", "C2": "same"}), "r2"),
+            }
+        ),
     }
 
 
@@ -15712,6 +15849,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **clash_cases(),
         **drift_cases(),
         **formal_cases(),
+        **review_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

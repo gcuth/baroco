@@ -63,9 +63,9 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
 -- The checks of the tier are those of the table of repairs.
 #guard checks =
   ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-ALT", "LOG-EQUIVOC",
-   "LOG-DRIFT", "LOG-UNKNOWN"]
+   "LOG-DRIFT", "LOG-ROUNDTRIP", "LOG-UNKNOWN"]
 #guard checks.all fun check => !(repairsOf check).isEmpty
-#guard (repairsOf "LOG-ROUNDTRIP").isEmpty
+#guard (repairsOf "LOG-OTHER").isEmpty
 
 /-! ## A step with no verdict -/
 

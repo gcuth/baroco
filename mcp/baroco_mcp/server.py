@@ -795,7 +795,10 @@ def finding_tools(context: Context) -> list[Tool]:
         inconsistent; that the
         conclusion of a valid step does not
         need a premise, that it repeats a premise, that valid steps form a
-        circle, or why a step has no verdict. The tier says too if one
+        circle, or why a step has no verdict. The result has each form in
+        words, for a review by a reader who did not write the forms: the
+        section `reviews` of `reading_put` takes the answers of this reader,
+        and an answer other than `same` is a finding. The tier says too if one
         situation makes each commitment of the author true: if none does,
         tier T3 has a finding of `READ-COMMIT-CLASH`. A step can need
         a proof that Lean checks: the server runs Lean on the proof file of
@@ -1001,6 +1004,7 @@ def reader_tools(context: Context) -> list[Tool]:
         map: dict[str, object] | None = None,  # noqa: A002 - the name in the specification
         forms: dict[str, object] | None = None,
         gist: dict[str, object] | None = None,
+        reviews: dict[str, dict[str, dict[str, object]]] | None = None,
         remove: list[str] | None = None,
     ) -> CallToolResult:
         """Give sections of a reading of the text, and get the result of its validation.
@@ -1008,7 +1012,8 @@ def reader_tools(context: Context) -> list[Tool]:
         A reading says what a reader takes the text to say: chains of the
         things that the text refers to, units of the discourse, an answer to
         each obligation, an argument map, the forms of the propositions of
-        the map, and a gist. Get the obligations
+        the map, a gist, and reviews of the forms of another reader. Get the
+        obligations
         from the tool `obligations`. Send the sections in one call or in more
         calls: the server merges them into the stored reading of the reader
         by id. A chain, a unit, an answer or an item of the map takes the
@@ -1061,6 +1066,12 @@ def reader_tools(context: Context) -> list[Tool]:
                 language of the forms.
             gist: The gist: `thesis` (the id of a unit, or `null`), `supports` and
                 `unargued` (lists of ids of units).
+            reviews: The answers of the round-trip review of the forms of another
+                reader: for the name of this reader and the id of a proposition,
+                `say` (the form in words, as `check` with the tier T4 gave it),
+                `answer` (`same`, `more`, `less` or `different`: what the form says,
+                next to the words of the text) and `note` (optional). For example
+                `{"b1": {"P1": {"say": "for each thing x: x works", "answer": "more"}}}`.
             remove: The ids of stored chains, units and items of the map to remove, and
                 the ids of obligations whose stored answers to remove. The stored form
                 of a proposition goes with the proposition, and the stored bridge
@@ -1088,6 +1099,7 @@ def reader_tools(context: Context) -> list[Tool]:
                 "map": cast("JSON", map),
                 "forms": cast("JSON", forms),
                 "gist": cast("JSON", gist),
+                "reviews": cast("JSON", reviews),
                 "remove": cast("JSON", remove),
             }
             response = await ask(binary, "reading_put", request)

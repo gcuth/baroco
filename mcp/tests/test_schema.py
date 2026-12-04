@@ -898,6 +898,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "form-that-says-more-for-a-reviewer"),
+        "review-with-another-answer",
+        lambda r: r["renderings"][0]["reviews"][0].update(answer="equal"),
+    ),
+    (
+        "check",
+        expected("check", "review-of-another-form"),
+        "stale-review-with-no-proposition",
+        lambda r: r["stale_reviews"][0].pop("prop"),
+    ),
+    (
+        "check",
         expected("check", "verdicts-of-the-worked-example"),
         "rendering-with-no-words",
         lambda r: r["renderings"][0].update(say=""),

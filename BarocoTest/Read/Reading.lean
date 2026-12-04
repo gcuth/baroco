@@ -147,6 +147,25 @@ def mapIds (reading : Reading) : List String × List String × List String × Op
 #guard ((stored.merged { reader, units := [{ unit "u1" 0 5 with props := ["P1", "P2"] }] }).units.map
     (·.props)) = [["P1", "P2"], [], []]
 
+/-! ## The reviews of a reading -/
+
+/-- A review of the form of a proposition of the reader `b1`. -/
+def review (prop : String) (answer : ReviewAnswer) (subject : String := "b1") : Review :=
+  { reader := subject, prop, say := s!"{prop} in words", answer }
+
+-- The reviews of a call are with the stored ones, in the order of the readers and then of
+-- the propositions. A review of the call takes the place of the stored review of its form.
+#guard (stored.merged { reader, reviews := [review "P2" .more, review "P1" .same] }).reviews =
+  [review "P1" .same, review "P2" .more]
+#guard (({ stored with reviews := [review "P1" .same, review "P2" .more] } : Reading).merged
+    { reader, reviews := [review "P1" .less, review "P1" .different "a1"] }).reviews =
+  [review "P1" .different "a1", review "P1" .less, review "P2" .more]
+-- A call with no review keeps the stored reviews.
+#guard (({ stored with reviews := [review "P1" .same] } : Reading).merged
+    { reader, units := [unit "u4" 28 33] }).reviews = [review "P1" .same]
+#guard ReviewAnswer.all.map (·.name) = ["same", "more", "less", "different"]
+#guard ReviewAnswer.all.all fun answer => ReviewAnswer.parse answer.name == some answer
+
 /-! ## The paragraphs that a reading reads -/
 
 /-- A reading with units in two paragraphs and an answer in a third one. -/

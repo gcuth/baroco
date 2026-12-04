@@ -74,6 +74,9 @@
           "type": "null"
         }
       ]
+    },
+    "reviews": {
+      "$ref": "#/$defs/reviews"
     }
   },
   "$defs": {
@@ -2110,6 +2113,50 @@
           }
         }
       ]
+    },
+    "reviewAnswer": {
+      "description": "The answer of a reviewer about a form: the form says what the words of the text say (`same`), it says more (`more`), it says less (`less`), or it says another thing (`different`).",
+      "enum": [
+        "same",
+        "more",
+        "less",
+        "different"
+      ]
+    },
+    "reviews": {
+      "description": "The reviews of the forms of other readers (the round-trip review of the specification, section 11.8): for the name of a reader and the id of a proposition of this reader, the answer of the reviewer about the form of the proposition.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "urn:baroco:schema:common#/$defs/reader"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "#/$defs/id"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "say",
+            "answer"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "say": {
+              "description": "The form in controlled English, as the reviewer read it in a response of `check`. A review is for the form with these words.",
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "answer": {
+              "$ref": "#/$defs/reviewAnswer"
+            },
+            "note": {
+              "description": "What the reviewer says about the answer, in some words.",
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   }
 }

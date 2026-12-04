@@ -143,6 +143,17 @@
           }
         ]
       }
+    },
+    "reviews": {
+      "description": "The reviews of the forms of other readers. A review takes the place of the stored review of the same proposition of the same reader.",
+      "oneOf": [
+        {
+          "$ref": "urn:baroco:schema:reading#/$defs/reviews"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   }
 }

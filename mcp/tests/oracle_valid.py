@@ -60,6 +60,11 @@ REPAIRS: dict[str, tuple[str, ...]] = {
             "form, with reading_put."
         ),
     ),
+    "LOG-ROUNDTRIP": (
+        "Correct the form with reading_put, and review the new form.",
+        "If the form says what the author means, change the words of the text.",
+        "If the form makes a simplification on purpose, name it in the field liberties.",
+    ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
         (
@@ -652,6 +657,77 @@ def renderings_of(source: Json, units: Sequence[Json]) -> list[tuple[str, str, l
             expressing = [unit for unit in units if prop in unit.get("props", [])]
             found.append((prop, logic.say(forms["sig"], form), expressing))
     return found
+
+
+Reviewed = tuple[str, str, Json, bool]
+"""A review of a form of a reading: the reviewer, the proposition, the review, and whether
+the review is for the form that the proposition has."""
+
+
+def reviews_of(
+    source: Json,
+    renderings: Sequence[tuple[str, str, Sequence[Json]]],
+    others: Sequence[Json],
+) -> list[Reviewed]:
+    """Return the reviews of the forms of a reading in the readings of the other readers.
+
+    A review is current if the words that its reader read are the words of
+    the form of its proposition.
+    """
+    name = source["reader"]["id"]
+    words = {prop: say for prop, say, _ in renderings}
+    found: list[Reviewed] = []
+    for other in others:
+        every: dict[str, dict[str, Json]] = other.get("reviews") or {}
+        for prop, review in every.get(name, {}).items():
+            found.append((other["reader"]["id"], prop, review, words.get(prop) == review["say"]))
+    return found
+
+
+ROUNDTRIP = {
+    "more": "says more than its words",
+    "less": "says less than its words",
+    "different": "says another thing than its words",
+}
+"""What an answer of a review other than `same` says of a form, in a message."""
+
+
+def roundtrip_faults(
+    text: reading.Text, source: Json, reviews: Sequence[Reviewed]
+) -> list[reading.Fault]:
+    """Return the findings of `LOG-ROUNDTRIP`: a reviewer says that a form is not its words.
+
+    There is a finding for each current review with an answer other than
+    `same`, at the first unit that expresses the proposition.
+    """
+    faults: list[reading.Fault] = []
+    for reviewer, prop, review, current in reviews:
+        if not current or review["answer"] == "same":
+            continue
+        note = f' The reader says: "{review["note"]}"' if review.get("note") else ""
+        message = (
+            f"The form of {prop_text(source, prop)} {ROUNDTRIP[review['answer']]}, for the "
+            f'reader {reviewer}. The form in words: "{review["say"]}".{note}'
+        )
+        evidence = {
+            "prop": prop,
+            "answer": review["answer"],
+            "reviewer": reviewer,
+            "say": review["say"],
+        }
+        faults.append(
+            reading.Fault(
+                "LOG-ROUNDTRIP",
+                "warn",
+                prop_place(text, source, prop),
+                message,
+                evidence,
+                REPAIRS["LOG-ROUNDTRIP"][0],
+                (reviewer,),
+                REPAIRS["LOG-ROUNDTRIP"],
+            )
+        )
+    return faults
 
 
 @dataclass(frozen=True, slots=True)

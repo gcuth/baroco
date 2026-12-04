@@ -454,6 +454,7 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
         [name for name in remove if name not in sent_props],
         [name for name in remove if name not in sent_steps],
     )
+    reviews = merged_reviews(old.get("reviews") or {}, sent.get("reviews") or {})
     return (
         {
             "reader": sent["reader"],
@@ -464,7 +465,31 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
         | ({"map": own} if own != EMPTY_MAP else {})
         | ({"forms": forms} if forms != EMPTY_FORMS else {})
         | ({"gist": gist} if gist else {})
+        | ({"reviews": reviews} if reviews else {})
     )
+
+
+def merged_reviews(old: Json, sent: Json) -> Json:
+    """Return the stored reviews of a reading with the reviews of a call.
+
+    The reviews are by the reader whose form they are about, and then by the
+    proposition, in the order of the names. A review of the call takes the
+    place of the stored review of the same form. The words that the reviewer
+    read and the note have no space at their ends, and a review with no note
+    has no field for it.
+    """
+    found: Json = {}
+    for reader in sorted({*old, *sent}):
+        ours: Json = old.get(reader) or {}
+        theirs: Json = sent.get(reader) or {}
+        both = ours | {
+            prop: {"say": str(review["say"]).strip(), "answer": review["answer"]}
+            | ({"note": note} if (note := str(review.get("note") or "").strip()) else {})
+            for prop, review in theirs.items()
+        }
+        if both:
+            found[reader] = {prop: both[prop] for prop in sorted(both)}
+    return found
 
 
 # ---------------------------------------------------------------- the form of a reading
@@ -771,6 +796,25 @@ def ctx_faults(text: Text, reading: Json) -> list[Fault]:
             )
         )
     return found
+
+
+def review_faults(reading: Json) -> list[Fault]:
+    """Return the faults of `READ-WF-RESOLVE` for the reviews: a review of an own form."""
+    name = reading["reader"]["id"]
+    every: dict[str, dict[str, Json]] = reading.get("reviews") or {}
+    own = every.get(name, {})
+    return [
+        Fault(
+            "READ-WF-RESOLVE",
+            "error",
+            None,
+            f'The reading of the reader "{name}" has a review of the form of the proposition '
+            f'"{prop}" of this reader. A review is about the form of another reader.',
+            {"prop": prop},
+            "Give the review with the name of the reader who wrote the form.",
+        )
+        for prop in own
+    ]
 
 
 def reader_faults(reading: Json) -> list[Fault]:
@@ -1109,6 +1153,7 @@ def form_faults(text: Text, reading: Json) -> list[Fault]:
         + ctx_faults(text, reading)
         + attack_faults(reading)
         + reader_faults(reading)
+        + review_faults(reading)
         + signature_faults(reading)
         + forms_faults(text, reading)
         + bridge_faults(text, reading)

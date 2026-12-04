@@ -300,6 +300,7 @@
         "required": [
           "prop",
           "say",
+          "reviews",
           "units"
         ],
         "additionalProperties": false,
@@ -341,6 +342,50 @@
                 }
               }
             }
+          },
+          "reviews": {
+            "description": "The current reviews of the form by other readers: a review is current if the words that its reader read are the words of this form.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "reader",
+                "answer"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reader": {
+                  "description": "The reader who gave the review.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "answer": {
+                  "$ref": "urn:baroco:schema:reading#/$defs/reviewAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "stale_reviews": {
+      "description": "In a response with the tier T4: the reviews of the forms of the reading that are for another form than the form of their proposition. They give no finding.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reader",
+          "prop"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "reader": {
+            "description": "The reader who gave the review.",
+            "type": "string",
+            "minLength": 1
+          },
+          "prop": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id"
           }
         }
       }

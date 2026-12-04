@@ -73,7 +73,8 @@
             "thesis",
             "forms",
             "bridges",
-            "gist"
+            "gist",
+            "reviews"
           ],
           "additionalProperties": false,
           "properties": {
@@ -114,6 +115,10 @@
             "gist": {
               "description": "Does the reading have a gist?",
               "type": "boolean"
+            },
+            "reviews": {
+              "$ref": "urn:baroco:schema:common#/$defs/count",
+              "description": "The number of the reviews of the forms of other readers."
             }
           }
         },

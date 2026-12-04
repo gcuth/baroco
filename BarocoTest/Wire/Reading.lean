@@ -626,4 +626,43 @@ def record : String :=
 #guard isSha256 sha && !isSha256 (String.ofList (List.replicate 63 'a')) &&
   !isSha256 (sha.replace "a" "A") && !isSha256 (sha.replace "a" "g")
 
+/-! ## The reviews of the forms of another reader -/
+
+/-- A reading with reviews of two forms of the reader `b1`, as JSON text. -/
+def reviewing : String :=
+  "{\"reader\": " ++ b1 ++ ", \"reviews\": {\"b1\": {" ++
+  "\"P1\": {\"say\": \" each event has a cause \", \"answer\": \"more\", " ++
+  "\"note\": \" The sentence does not say this. \"}, " ++
+  "\"C1\": {\"say\": \"one thing caused each event\", \"answer\": \"same\"}}}}"
+
+-- The section `reviews` has, for a reader and a proposition, the form in words that the
+-- reviewer read, the answer, and a note. The texts have no space at their ends.
+#guard (decode reviewing).toOption.map (·.reviews) =
+  some [{ reader := "b1", prop := "C1", say := "one thing caused each event", answer := .same },
+        { reader := "b1", prop := "P1", say := "each event has a cause", answer := .more
+          note := "The sentence does not say this." }]
+-- The JSON form has the reviews by the reader and by the proposition. A review with no note
+-- has no field for it, and a reading with no review has no section.
+#guard ((decode reviewing).toOption.map encode) = some (compact
+  ("{\"reader\": " ++ b1 ++ ", \"chains\": [], \"units\": [], \"answers\": {}, " ++
+   "\"reviews\": {\"b1\": {" ++
+   "\"P1\": {\"say\": \"each event has a cause\", \"answer\": \"more\", " ++
+   "\"note\": \"The sentence does not say this.\"}, " ++
+   "\"C1\": {\"say\": \"one thing caused each event\", \"answer\": \"same\"}}}}"))
+#guard !((decode worked).toOption.map encode).any fun text => (text.splitOn "reviews").length > 1
+-- An answer of another list, a review with no words, and a name that is no name of a reader
+-- or of a proposition.
+#guard decode ("{\"reader\": " ++ b1 ++ ", \"reviews\": {\"b1\": {\"P1\": " ++
+    "{\"say\": \"x\", \"answer\": \"equal\"}}}}") ==
+  .error ("bad-request: The field \"reviews.b1.P1.answer\" must be \"same\", \"more\", " ++
+          "\"less\" or \"different\".")
+#guard decode ("{\"reader\": " ++ b1 ++ ", \"reviews\": {\"b1\": {\"P1\": " ++
+    "{\"say\": \"  \", \"answer\": \"same\"}}}}") ==
+  .error ("bad-request: The field \"reviews.b1.P1.say\" must have the form in words that " ++
+          "the reviewer read.")
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"reviews\": {\"B 1\": {}}}")).toOption.isNone
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"reviews\": {\"b1\": {\"p 1\": " ++
+    "{\"say\": \"x\", \"answer\": \"same\"}}}}")).toOption.isNone
+#guard (decode ("{\"reader\": " ++ b1 ++ ", \"reviews\": []}")).toOption.isNone
+
 end BarocoTest.Wire.Reading

@@ -342,6 +342,17 @@ private def readerFindings (reading : Reading) : List Finding :=
       [("saw", .texts seen)]
       "Give the independence shared, or correct the field saw."]
 
+/-- The findings of `READ-WF-RESOLVE` for the reviews: a review of a form of the reader of
+the reading. A review is the answer of a reader who did not write the form. -/
+private def reviewFindings (reading : Reading) : List Finding :=
+  (reading.reviews.filter (·.reader == reading.reader.id)).map fun review =>
+    fault reading "READ-WF-RESOLVE" none
+      (s!"The reading of the reader \"{reading.reader.id}\" has a review of the form of the " ++
+       s!"proposition \"{review.prop}\" of this reader. A review is about the form of another " ++
+       "reader.")
+      [("prop", .text review.prop)]
+      "Give the review with the name of the reader who wrote the form."
+
 /-! ## Forms -/
 
 /-- The findings of `READ-WF-SIG`: a symbol that the signature has as a predicate and as a
@@ -481,7 +492,8 @@ def validate (blocks : List Block) (reading : Reading) : List Finding :=
   let sizes := sizesOf blocks
   idFindings sizes reading ++ resolveFindings sizes reading ++ spanFindings sizes reading ++
     ctxFindings blocks sizes reading ++ attackFindings reading ++ readerFindings reading ++
-    signatureFindings reading ++ formFindings sizes reading ++ bridgeFindings sizes reading
+    reviewFindings reading ++ signatureFindings reading ++ formFindings sizes reading ++
+    bridgeFindings sizes reading
 
 /-- The readings that are well-formed. Only such a reading takes part in a comparison, only
 its live alternatives are findings, and a style rule reads only such a reading. -/

@@ -1,0 +1,28 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "409730310174429d",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "message": "The reading of the reader \"b1\" has a review of the form of the proposition \"P1\" of this reader. A review is about the form of another reader.",
+      "evidence": {
+        "prop": "P1"
+      },
+      "repairs": [
+        "Give the review with the name of the reader who wrote the form."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error: The reading of the reader \"b1\" has a review of the form of the proposition \"P1\" of this reader. A review is about the form of another reader."
+}

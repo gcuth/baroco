@@ -108,17 +108,29 @@ def restatedJson (drifts : List Validity.Drift) : Json :=
      ("readers", texts drift.readers)]).toArray
 
 /-- The forms of a reading in words, as JSON: for each proposition with a form, the
-proposition (`prop`), its form in controlled English (`say`), and the units that express it
-(`units`), each with its id, its paragraph, its words and their text. -/
-def renderingsJson (blocks : List Source.Block) (renderings : List Validity.Rendering) : Json :=
+proposition (`prop`), its form in controlled English (`say`), the units that express it
+(`units`), each with its id, its paragraph, its words and their text, and the current reviews
+of the form (`reviews`), each with its reader and its answer. -/
+def renderingsJson (blocks : List Source.Block) (renderings : List Validity.Rendering)
+    (reviews : List Validity.Reviewed) : Json :=
   Json.arr (renderings.map fun rendering => Json.mkObj
     [("prop", (rendering.prop : Json)),
      ("say", (rendering.say : Json)),
+     ("reviews", Json.arr ((reviews.filter fun found =>
+        found.current && found.review.prop == rendering.prop).map fun found =>
+          Json.mkObj [("reader", (found.reviewer : Json)),
+                      ("answer", (found.review.answer.name : Json))]).toArray),
      ("units", Json.arr (rendering.units.map fun unit => Json.mkObj
         [("id", (unit.id : Json)),
          ("para", (unit.place.para.toString : Json)),
          ("span", Json.arr #[unit.place.span.start, unit.place.span.stop]),
          ("quote", (((Report.quote blocks unit.place).getD "" : String) : Json))]).toArray)]).toArray
+
+/-- The reviews that are for another form than the form of their proposition, as JSON: the
+reader and the proposition of each one. -/
+def staleReviewsJson (reviews : List Validity.Reviewed) : Json :=
+  Json.arr ((reviews.filter (!·.current)).map fun found =>
+    Json.mkObj [("reader", (found.reviewer : Json)), ("prop", (found.review.prop : Json))]).toArray
 
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of

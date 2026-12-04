@@ -107,19 +107,29 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted
        (if refuted.isEmpty then "" else s!" A step that is not valid is out: {joined refuted}.")]
 
 /-- The lines of the forms of a reading in words: the number of the forms, and for each
-proposition its units with their words and the form in controlled English. A reading with no
-form has no such line. -/
-private def renderingLines (blocks : List Source.Block) (renderings : List Validity.Rendering) :
-    List String :=
+proposition its units with their words, the form in controlled English, and the answers of
+the current reviews. A last line names the reviews that are for another form. A reading with
+no form has no such line. -/
+private def renderingLines (blocks : List Source.Block) (known : Validity.Known) : List String :=
+  let renderings := known.renderings
+  let stale := (known.reviews.filter (!·.current)).map fun found =>
+    s!"{found.reviewer} of {found.review.prop}"
   if renderings.isEmpty then [] else
     s!"Forms in words: {renderings.length}." ::
-    renderings.map fun rendering =>
+    (renderings.map fun rendering =>
       let places := match rendering.units with
         | [] => "in no unit"
         | units =>
           "; ".intercalate (units.map fun (unit : Read.TextUnit) =>
             Read.placeText blocks unit.place)
-      s!"- {rendering.prop}, {places}: {rendering.say}."
+      let answers := (known.reviews.filter fun found =>
+        found.current && found.review.prop == rendering.prop).map fun found =>
+          s!"{found.reviewer} {found.review.answer.name}"
+      s!"- {rendering.prop}, {places}: {rendering.say}." ++
+      (if answers.isEmpty then "" else s!" Reviews: {", ".intercalate answers}.")) ++
+    (if stale.isEmpty then [] else
+      [s!"Reviews of another form: {", ".intercalate stale}. A review is for the words that " ++
+       "its reader read: review the new form."])
 
 /-- The subcommand `check`. -/
 def check : Wire.Handler := fun request => do
@@ -166,7 +176,7 @@ def check : Wire.Handler := fun request => do
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
     stepsLine own.steps (Validity.provedOf known reading).verdicts.invalid ++
-    ((logic.map fun found => found.lines ++ renderingLines blocks found.renderings).getD []) ++
+    ((logic.map fun found => found.lines ++ renderingLines blocks found).getD []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -190,7 +200,8 @@ def check : Wire.Handler := fun request => do
           [("id", (step : Json)), ("label", label.name), ("with_questions", second.name)] ++
           ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
     ((logic.map fun found =>
-      [("renderings", Wire.renderingsJson blocks found.renderings),
+      [("renderings", Wire.renderingsJson blocks found.renderings found.reviews),
+       ("stale_reviews", Wire.staleReviewsJson found.reviews),
        ("commitments", Wire.commitmentsJson found.commitments),
        ("restated", Wire.restatedJson found.drifts),
        ("prove", Wire.proveJson found.awaited)]).getD []) ++

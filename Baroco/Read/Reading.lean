@@ -1,6 +1,7 @@
 import Baroco.Arg.Map
 import Baroco.Read.Forms
 import Baroco.Read.Reader
+import Baroco.Read.Review
 import Baroco.Sort
 
 /-!
@@ -202,6 +203,8 @@ structure Reading where
   forms : Forms := {}
   /-- The gist, if the reader gave one. -/
   gist : Option Gist := none
+  /-- The reviews of the forms of other readers. -/
+  reviews : List Review := []
   deriving DecidableEq, Repr
 
 namespace Reading
@@ -239,8 +242,9 @@ private def kept {α : Type} (key : α → String) (stored sent : List α) (remo
 /-- The stored reading with the sections of a call: the reading `sent`, and the ids `remove`
 of the chains, of the units, of the answers and of the items of the map that the call
 removes. An item of the call takes the place of the stored item with its id. The gist and the
-thesis of the call take the place of the stored ones, if the call has them. The record of the
-reader is that of the call. -/
+thesis of the call take the place of the stored ones, if the call has them. A review of the
+call takes the place of the stored review of its form. The record of the reader is that of
+the call. -/
 def merged (stored sent : Reading) (remove : List String := []) : Reading :=
   { reader := sent.reader
     chains := sortBy (fun first second => first.id < second.id)
@@ -259,7 +263,8 @@ def merged (stored sent : Reading) (remove : List String := []) : Reading :=
     forms := stored.forms.merged sent.forms
       (remove.filter fun id => !sent.map.props.any (·.id == id))
       (remove.filter fun id => !sent.map.steps.any (·.id == id))
-    gist := sent.gist <|> stored.gist }
+    gist := sent.gist <|> stored.gist
+    reviews := mergedReviews stored.reviews sent.reviews }
 
 /-- The reading after a call: the stored reading, if the reader has one, with the sections
 of the call. -/

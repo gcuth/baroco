@@ -60,6 +60,9 @@ The checks of this build:
 * `LOG-DRIFT`, a warning: two units are held to say one thing, and the
   forms of the reading say that the second unit says more, says less or
   says another thing (`Baroco/Validity/Drift.lean`).
+* `LOG-ROUNDTRIP`, a warning: a reader who did not write a form says that
+  the form says more than its words, less, or another thing
+  (`Baroco/Validity/Rendering.lean`).
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -106,6 +109,10 @@ def repairs : List (String × List String) :=
      "If the text needs the stronger claim, argue for the stronger claim.",
      "If the two places say one thing, give the two units one proposition, or correct a " ++
        "form, with reading_put."]),
+   ("LOG-ROUNDTRIP",
+    ["Correct the form with reading_put, and review the new form.",
+     "If the form says what the author means, change the words of the text.",
+     "If the form makes a simplification on purpose, name it in the field liberties."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -135,6 +142,8 @@ structure Known where
   /-- Each form of the reading in words, with the units of its proposition: what a reader
   needs for a review of the forms. -/
   renderings : List Rendering := []
+  /-- The reviews of the forms of the reading, by the other readers. -/
+  reviews : List Reviewed := []
   /-- Has the reading forms: a symbol, a form or a bridge premise? The tier has nothing to
   check in a reading with none. -/
   formal : Bool := false
@@ -537,6 +546,34 @@ private def driftFindings (reading : Reading) (drifts : List Drift) : List Findi
         repairs := repairsOf "LOG-DRIFT"
         readers := reader :: sortBy (· < ·) ((drift.readers.filter (· != reader)).eraseDups) }
 
+/-- The findings of `LOG-ROUNDTRIP`: a reader who did not write a form says that the form
+does not say what its words say (the specification, section 11.8). There is a finding for
+each current review with an answer other than `same`, at the first unit that expresses the
+proposition. It rests on the reading and on the reading of the reviewer. -/
+private def roundtripFindings (doc : Doc) (reading : Reading) (reviews : List Reviewed) :
+    List Finding :=
+  reviews.filterMap fun found =>
+    let review := found.review
+    let said : Option String :=
+      match review.answer with
+      | .same => none
+      | .more => some "says more than its words"
+      | .less => some "says less than its words"
+      | .different => some "says another thing than its words"
+    if !found.current then none else
+      said.map fun what =>
+        let reader := reading.reader.id
+        { check := "LOG-ROUNDTRIP", severity := .warn
+          place := propPlace doc reading review.prop
+          message :=
+            s!"The form of {reading.map.propText review.prop} {what}, for the reader " ++
+            s!"{found.reviewer}. The form in words: \"{review.say}\"." ++
+            (if review.note.isEmpty then "" else s!" The reader says: \"{review.note}\"")
+          evidence := [("prop", .text review.prop), ("answer", .text review.answer.name),
+                       ("reviewer", .text found.reviewer), ("say", .text review.say)]
+          repairs := repairsOf "LOG-ROUNDTRIP"
+          readers := reader :: (if found.reviewer == reader then [] else [found.reviewer]) }
+
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files
 that the server has. `found` has the obligations of the document, and `others` has the
 readings of the other readers. -/
@@ -545,15 +582,19 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
   let blocked := blockedParas doc found reading
   let steps := resultsOf runs doc reading limits
   let drifts := driftsOf runs limits doc reading others
+  let renderings := renderingsOf doc reading
+  let reviews := reviewsOf reading renderings others
   { reader := reading.reader.id
     steps
     commitments := commitmentsOf runs limits doc found reading
     drifts
-    renderings := renderingsOf doc reading
+    renderings
+    reviews
     formal := !reading.forms.isEmpty
     blocked
     findings := (steps.flatMap (findingsOf doc found reading limits) ++
-        circleFindings doc found reading steps ++ driftFindings reading drifts).filter
+        circleFindings doc found reading steps ++ driftFindings reading drifts ++
+        roundtripFindings doc reading reviews).filter
       fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 

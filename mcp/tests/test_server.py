@@ -572,6 +572,7 @@ async def test_reading_put_sends_the_stored_reading_and_stores_the_record(
                 "chains": [{"id": "e1"}],
                 "answers": {"O:p01:REF:0": {"type": "generic"}},
                 "gist": {"thesis": None},
+                "reviews": {"b2": {"P1": {"say": "it rains", "answer": "same"}}},
                 "remove": ["u9"],
             },
         )
@@ -584,7 +585,8 @@ async def test_reading_put_sends_the_stored_reading_and_stores_the_record(
     assert request["syntax"] == {"s1": {"p01": "x"}}
     assert request["log"] == [{"id": "F-0001", "key": "0123456789abcdef"}]
     # The first call has no stored reading, and no section that the caller did not give.
-    assert all(name not in request for name in ("reading", "chains", "answers", "gist", "remove"))
+    absent = ("reading", "chains", "answers", "gist", "reviews", "remove")
+    assert all(name not in request for name in absent)
     assert "doc" not in request
     # The record is for the workspace, and the result does not have it.
     assert "reading" not in first.structured_content
@@ -598,6 +600,7 @@ async def test_reading_put_sends_the_stored_reading_and_stores_the_record(
         ["u9"],
     )
     assert again["answers"] == {"O:p01:REF:0": {"type": "generic"}}
+    assert again["reviews"] == {"b2": {"P1": {"say": "it rains", "answer": "same"}}}
     assert store.load_reading(workspace, handle, "b1") == {
         "reader": B1,
         "units": [{"id": "u1"}, {"id": "u2"}],
