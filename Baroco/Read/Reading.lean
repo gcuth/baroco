@@ -1,4 +1,5 @@
 import Baroco.Arg.Map
+import Baroco.Read.Forms
 import Baroco.Read.Reader
 import Baroco.Sort
 
@@ -197,6 +198,8 @@ structure Reading where
   answers : List (Key × Answer) := []
   /-- The argument map. A reading with an empty map has no layer L5. -/
   map : Arg.ArgMap := {}
+  /-- The forms of the propositions. A reading with no symbol and no form has no layer L6. -/
+  forms : Forms := {}
   /-- The gist, if the reader gave one. -/
   gist : Option Gist := none
   deriving DecidableEq, Repr
@@ -253,6 +256,8 @@ def merged (stored sent : Reading) (remove : List String := []) : Reading :=
         attacks := sortBy (fun first second => first.id < second.id)
           (kept (·.id) stored.map.attacks sent.map.attacks remove ++ sent.map.attacks)
         thesis := sent.map.thesis <|> stored.map.thesis }
+    forms := stored.forms.merged sent.forms
+      (remove.filter fun id => !sent.map.props.any (·.id == id))
     gist := sent.gist <|> stored.gist }
 
 /-- The reading after a call: the stored reading, if the reader has one, with the sections

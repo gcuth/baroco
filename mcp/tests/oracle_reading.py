@@ -15,7 +15,7 @@ reading for a report (tier T2), which ask for the paragraphs that the reading
 reads only.
 """
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -182,6 +182,8 @@ def normal_unit(unit: Json) -> Json:
 
 
 EMPTY_MAP: Json = {"props": {}, "steps": [], "attacks": []}
+EMPTY_FORMS: Json = {"sig": {"preds": {}, "consts": {}}, "props": {}}
+"""Layer L6 with no symbol and no form: a reading with this layer has no field `forms`."""
 """A map with no item and no thesis: a reading with such a map has no layer L5."""
 
 
@@ -313,6 +315,79 @@ def merged_map(old: Json, sent: Json, remove: Sequence[str]) -> Json:
     return found | ({"thesis": thesis} if thesis else {})
 
 
+def normal_form(form: Json) -> Json:
+    """Return the form of a proposition as a record stores it.
+
+    A text has no space at its two ends. A proposition with no form has its
+    reason. A form with no alternative, no liberty or no entry of its lexical
+    map has no field for it, and an alternative with no reason has no field
+    `why`.
+    """
+    if form["form"] is None:
+        return {"form": None, "reason": str(form["reason"]).strip()}
+    given_alts: list[Json] = form.get("alts") or []
+    given_liberties: list[Json | str] = form.get("liberties") or []
+    given_lex: list[Json] = form.get("lex") or []
+    alts: list[Json] = [
+        {"form": str(alt["form"]).strip(), "status": alt["status"]}
+        | ({"why": alt["why"]} if alt.get("why") else {})
+        for alt in given_alts
+    ]
+    liberties: list[Json | str] = [
+        item if isinstance(item, str) else {"other": str(item["other"]).strip()}
+        for item in given_liberties
+    ]
+    lex: list[Json] = [
+        {"sym": entry["sym"], "implicit": True}
+        if entry.get("implicit")
+        else {"sym": entry["sym"], "para": entry["para"], "span": entry["span"]}
+        for entry in given_lex
+    ]
+    result: Json = {"form": str(form["form"]).strip()}
+    if alts:
+        result["alts"] = alts
+    if liberties:
+        result["liberties"] = liberties
+    if lex:
+        result["lex"] = lex
+    return result
+
+
+def forms_of(reading: Json) -> Json:
+    """Return layer L6 of a reading, with each section: a reading with no layer has none."""
+    forms: Json = reading.get("forms") or EMPTY_FORMS
+    return forms
+
+
+def merged_forms(old: Json, sent: Json, gone: Collection[str]) -> Json:
+    """Return a stored layer L6 with the layer of a call.
+
+    A symbol of the call takes the place of the stored symbol with its name,
+    and a form of the call takes the place of the stored form of its
+    proposition. A stored form goes if its proposition is in `gone`. The
+    symbols and the forms are in the order of their names.
+    """
+    signature: Json = sent.get("sig") or {}
+    sent_preds: Json = signature.get("preds") or {}
+    sent_consts: Json = signature.get("consts") or {}
+    sent_props: Json = sent.get("props") or {}
+    old_props: Json = old["props"]
+    preds: Json = old["sig"]["preds"] | {
+        name: {"arity": pred["arity"], "say": str(pred["say"]).strip()}
+        for name, pred in sent_preds.items()
+    }
+    consts: Json = old["sig"]["consts"] | {
+        name: {"say": str(const["say"]).strip()} for name, const in sent_consts.items()
+    }
+    props: Json = {name: form for name, form in old_props.items() if name not in gone} | {
+        name: normal_form(form) for name, form in sent_props.items()
+    }
+    return {
+        "sig": {"preds": dict(sorted(preds.items())), "consts": dict(sorted(consts.items()))},
+        "props": dict(sorted(props.items())),
+    }
+
+
 def unit_order(unit: Json) -> tuple[int, int, int, str]:
     """Return the key of the order of the units: paragraph, first word, the longer unit, id."""
     return (para_number(unit["para"]), unit["span"][0], -unit["span"][1], unit["id"])
@@ -332,7 +407,9 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
     `remove` name stored items that go. The chains are then in the order of
     their ids, the units in the order of their words, and the answers in the
     order of the obligations. A reading with a map that is not empty has the
-    field `map`.
+    field `map`, and a reading with a symbol or a form of layer L6 has the
+    field `forms`. The stored form of a proposition goes with the proposition:
+    with an id of `remove` that the call does not send as a proposition.
     """
     old: Json = stored or {"chains": [], "units": [], "answers": {}}
     chains: list[Json] = sent.get("chains") or []
@@ -354,6 +431,12 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
     } | answers
     gist = sent.get("gist") or old.get("gist")
     own = merged_map(map_of(old), sent.get("map") or {}, remove)
+    sent_map: Json = sent.get("map") or {}
+    sent_props: Json = sent_map.get("props") or {}
+    sent_forms: Json = sent.get("forms") or {}
+    forms = merged_forms(
+        forms_of(old), sent_forms, [name for name in remove if name not in sent_props]
+    )
     return (
         {
             "reader": sent["reader"],
@@ -362,6 +445,7 @@ def merged(stored: Json | None, sent: Json, remove: Sequence[str] = ()) -> Json:
             "answers": {key: all_answers[key] for key in sorted(all_answers, key=answer_order)},
         }
         | ({"map": own} if own != EMPTY_MAP else {})
+        | ({"forms": forms} if forms != EMPTY_FORMS else {})
         | ({"gist": gist} if gist else {})
     )
 
@@ -1182,7 +1266,8 @@ def named_paras(reading: Json) -> list[str]:
     """Return the paragraphs that a reading names, in the order of their numbers.
 
     These are the paragraphs of its units, of the mentions of its chains, of
-    its answers, and of the words that its answers name.
+    its answers, of the words that its answers name, and of the words of the
+    lexical maps of its forms.
     """
     found = [unit["para"] for unit in reading["units"]]
     found += [item["para"] for chain in reading["chains"] for item in chain["mentions"]]
@@ -1190,7 +1275,29 @@ def named_paras(reading: Json) -> list[str]:
         para, kind, _ = key_parts(key)
         found.append(para)
         found += [place[0] for body in bodies(answer) for place in body_places(kind, body)]
+    found += [
+        entry["para"]
+        for form in forms_of(reading)["props"].values()
+        for entry in form.get("lex", [])
+        if "para" in entry
+    ]
     return sorted(unique(found), key=para_number)
+
+
+def expressed_in(units: Sequence[Json], prop: str, entry: Json) -> bool:
+    """Say whether the words of an entry of a lexical map are in a unit of a proposition.
+
+    The unit expresses the proposition `prop`, and it has each word of the
+    entry.
+    """
+    start, stop = entry["span"]
+    return any(
+        prop in unit.get("props", [])
+        and unit["para"] == entry["para"]
+        and unit["span"][0] <= start
+        and stop <= unit["span"][1]
+        for unit in units
+    )
 
 
 def without(reading: Json, stale: Sequence[str]) -> Json:
@@ -1201,7 +1308,9 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
     chain goes if each of its mentions is removed, and a gist goes if its
     thesis is removed. A step of the map goes if the answer to its marker or
     the unit of its context is removed, and an attack goes with each of its
-    two steps. A proposition stays.
+    two steps. A proposition stays. The form of a proposition goes if words
+    of its lexical map are in a removed paragraph, or if the words were in a
+    unit that expresses the proposition and are in no such unit now.
     """
     chains = [
         chain | {"mentions": [item for item in chain["mentions"] if item["para"] not in stale]}
@@ -1252,6 +1361,28 @@ def without(reading: Json, stale: Sequence[str]) -> Json:
         result = {name: value for name, value in result.items() if name != "map"}
         if left != EMPTY_MAP:
             result["map"] = left
+    if "forms" in reading:
+        before: list[Json] = reading["units"]
+        forms = reading["forms"] | {
+            "props": {
+                name: form
+                for name, form in reading["forms"]["props"].items()
+                if all(
+                    "para" not in entry
+                    or (
+                        entry["para"] not in stale
+                        and (
+                            not expressed_in(before, name, entry)
+                            or expressed_in(units, name, entry)
+                        )
+                    )
+                    for entry in form.get("lex", [])
+                )
+            }
+        }
+        result = {name: value for name, value in result.items() if name != "forms"}
+        if forms != EMPTY_FORMS:
+            result["forms"] = forms
     gist = reading.get("gist")
     if gist and (gist["thesis"] is None or gist["thesis"] in unit_ids):
         result["gist"] = gist | {

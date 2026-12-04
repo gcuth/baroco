@@ -44,6 +44,23 @@ def variableName (level : Nat) : String :=
 def thingName (thing : Nat) : String :=
   (["a", "b", "c", "d", "e", "f", "g", "h"][thing]?).getD s!"a{thing + 1}"
 
+/-- The numbers of the places of a template, in the order of the text: `{0} caused {1}` has
+the places 0 and 1. A place is `{`, the digits of a number and `}`. -/
+def placesOf (template : String) : List Nat :=
+  go none template.toList
+where
+  /-- The places in some characters. The state has the number of the place that started
+  before them, and whether the place has a digit: there is no state if no `{` with digits
+  only is before them. -/
+  go : Option (Nat × Bool) → List Char → List Nat
+    | _, [] => []
+    | _, '{' :: rest => go (some (0, false)) rest
+    | some (number, true), '}' :: rest => number :: go none rest
+    | some (number, _), c :: rest =>
+      if c.isDigit then go (some (number * 10 + (c.toNat - '0'.toNat), true)) rest
+      else go none rest
+    | none, _ :: rest => go none rest
+
 /-- A template with texts in the places of its arguments: `{n}` is the place of the text with
 the number `n`. A place with no text stays. -/
 def fill (template : String) (texts : List String) : String :=

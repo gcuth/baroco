@@ -60,6 +60,11 @@ def badChar (text : String) : Option (Nat × String) :=
 #guard badChar "é" = some (0, "The character \"é\" is no part of a form.")
 #guard badChar "all x. Event(x)" = none
 
+-- A name of the language: a symbol of a signature is such a name.
+#guard isName "Causes" && isName "x_1" && isName "a"
+#guard !isName "" && !isName "1x" && !isName "_x" && !isName "a-b" && !isName "é"
+#guard keywords.all (!isName ·)
+
 /-! ## The forms of the worked example -/
 
 -- `P1`: each event has some cause.

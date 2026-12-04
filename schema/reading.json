@@ -18,7 +18,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
     },
     "paras": {
-      "description": "The stamp of each paragraph that the reading names: the SHA-256 of the text of the paragraph when the executable wrote the record. A reading names a paragraph if it has a unit, a mention or an answer in it, or if an answer names words of it. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
+      "description": "The stamp of each paragraph that the reading names: the SHA-256 of the text of the paragraph when the executable wrote the record. A reading names a paragraph if it has a unit, a mention or an answer in it, if an answer names words of it, or if the lexical map of a form names words of it. A paragraph whose text has another stamp is stale for the reading: its items take no part in a check.",
       "type": "object",
       "propertyNames": {
         "$ref": "urn:baroco:schema:common#/$defs/paraId"
@@ -49,6 +49,16 @@
       "oneOf": [
         {
           "$ref": "#/$defs/map"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "forms": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/forms"
         },
         {
           "type": "null"
@@ -1812,6 +1822,272 @@
             }
           },
           "unevaluatedProperties": false
+        }
+      ]
+    },
+    "symbol": {
+      "description": "A symbol of a signature: a letter of ASCII, and then letters of ASCII, digits and the character `_`. A word of the language of the forms is no symbol.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "not": {
+        "enum": [
+          "all",
+          "ex",
+          "box",
+          "dia",
+          "true",
+          "false"
+        ]
+      }
+    },
+    "formText": {
+      "description": "A form as text in the language of the forms, such as `all e. Event(e) -> ex c. Causes(c, e)`. The checks of the reading read the text for the signature of the reading.",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "forms": {
+      "description": "The forms of the propositions of a reading (layer L6). Each section can be absent.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sig": {
+          "description": "The signature: the predicates and the constants of the forms.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "preds": {
+              "description": "The predicates: for the symbol of a predicate, the number of its arguments and the template that says it in English, such as `{0} caused {1}`.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "$ref": "#/$defs/symbol"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "arity",
+                  "say"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "arity": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "say": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            },
+            "consts": {
+              "description": "The constants: for the symbol of a constant, the words that name its thing.",
+              "type": [
+                "object",
+                "null"
+              ],
+              "propertyNames": {
+                "$ref": "#/$defs/symbol"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "say"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "say": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "props": {
+          "description": "The forms: for the id of a proposition of the map, its form.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/propForm"
+          }
+        }
+      }
+    },
+    "propForm": {
+      "description": "The form of a proposition: a form with its alternatives, its liberties and its lexical map, or no form with a reason.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "form",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "form": {
+              "type": "null"
+            },
+            "reason": {
+              "description": "Why the reader cannot state the proposition in the language of the forms.",
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "form"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "form": {
+              "$ref": "#/$defs/formText"
+            },
+            "alts": {
+              "description": "Other forms that a careful reader could give to the words.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "required": [
+                  "form",
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "form": {
+                    "$ref": "#/$defs/formText"
+                  },
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "liberties": {
+              "description": "The simplifications that the form makes: a name of the closed list, or the liberty `other` with a note.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "tense-dropped",
+                      "domain-restricted",
+                      "generic-as-universal",
+                      "conditional-as-material",
+                      "donkey-as-universal",
+                      "definite-as-unique-existential",
+                      "definite-as-constant",
+                      "plural-as-distributive",
+                      "event-reified",
+                      "attitude-as-atom",
+                      "vague-as-sharp",
+                      "or-as-inclusive",
+                      "or-as-exclusive",
+                      "modal-dropped"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "other"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "other": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "lex": {
+              "description": "The lexical map: for a symbol of the form, the words that express it, or the fact that no words of the text express it.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "sym",
+                      "para",
+                      "span"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "sym": {
+                        "$ref": "#/$defs/symbol"
+                      },
+                      "para": {
+                        "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                      },
+                      "span": {
+                        "$ref": "urn:baroco:schema:common#/$defs/span"
+                      },
+                      "implicit": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "sym",
+                      "implicit"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "sym": {
+                        "$ref": "#/$defs/symbol"
+                      },
+                      "implicit": {
+                        "const": true
+                      },
+                      "para": {
+                        "type": "null"
+                      },
+                      "span": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     }

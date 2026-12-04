@@ -6778,7 +6778,8 @@ def size_text(merged: Json) -> str:
     """Return the numbers of the items of a reading, as text.
 
     A reading with a map has the numbers of its propositions, of its steps and
-    of its attacks too.
+    of its attacks too, and a reading with layer L6 has the number of its
+    forms.
     """
     own = reading.map_of(merged)
     size = (
@@ -6790,6 +6791,8 @@ def size_text(merged: Json) -> str:
             f", a map with {plural(len(own['props']), 'proposition')}, "
             f"{plural(len(own['steps']), 'step')} and {plural(len(own['attacks']), 'attack')}"
         )
+    if "forms" in merged:
+        size += f", the forms of {plural(len(merged['forms']['props']), 'proposition')}"
     return size + (", a gist" if "gist" in merged else "")
 
 
@@ -6901,6 +6904,7 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
             "steps": len(own["steps"]),
             "attacks": len(own["attacks"]),
             "thesis": "thesis" in own,
+            "forms": len(reading.forms_of(merged)["props"]),
             "gist": "gist" in merged,
         },
         "obligations": numbers,
@@ -8645,6 +8649,59 @@ WORKED_MAP_MORE: Json = {
         }
     ],
     "attacks": [{"id": "a1", "src": "s3", "tgt": "s2", "how": "undermine", "on": "P2"}],
+}
+# The forms of the worked example (the specification, appendix C). The first proposition has
+# a second form that is live. The lexical map of each form has its words in the unit that
+# expresses the proposition.
+WORKED_SIGNATURE: Json = {
+    "preds": {
+        "Event": {"arity": 1, "say": "{0} is an event"},
+        "Causes": {"arity": 2, "say": " {0} caused {1} "},
+        "Before": {"arity": 2, "say": "{0} existed before {1}"},
+    },
+    "consts": {},
+}
+WORKED_FORMS: Json = {
+    "sig": WORKED_SIGNATURE,
+    "props": {
+        "P1": {
+            "form": " all e. Event(e) -> ex c. Causes(c, e) ",
+            "alts": [
+                {
+                    "form": "ex c. all e. Event(e) -> Causes(c, e)",
+                    "status": "live",
+                    "why": "the next sentence needs this reading",
+                }
+            ],
+            "liberties": ["tense-dropped"],
+            "lex": [
+                {"sym": "Event", "para": "p01", "span": [1, 2]},
+                {"sym": "Causes", "para": "p01", "span": [2, 5]},
+            ],
+        },
+        "C1": {
+            "form": "ex c. all e. Event(e) -> Causes(c, e)",
+            "liberties": ["tense-dropped"],
+            "lex": [
+                {"sym": "Causes", "para": "p01", "span": [11, 12]},
+                {"sym": "Event", "para": "p01", "span": [13, 14]},
+            ],
+        },
+        "P2": {
+            "form": "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)",
+            "liberties": ["tense-dropped", "donkey-as-universal", "conditional-as-material"],
+            "lex": [
+                {"sym": "Causes", "para": "p01", "span": [17, 18]},
+                {"sym": "Event", "para": "p01", "span": [19, 20]},
+                {"sym": "Before", "para": "p01", "span": [22, 24]},
+            ],
+        },
+        "C2": {
+            "form": "ex x. all y. y != x -> Before(x, y)",
+            "liberties": ["tense-dropped"],
+            "lex": [{"sym": "Before", "para": "p01", "span": [29, 31]}],
+        },
+    },
 }
 WORKED_READING: Json = {
     "reader": B1,
@@ -11192,6 +11249,202 @@ def estimate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+ID_RULE = (
+    'an id: a letter, and then letters, digits, hyphens and underscores, such as "u1". The '
+    'words "root" and "outside" are no ids'
+)
+"""What an id of a reading must be, as a rejection says it."""
+
+
+def one_of(names: Sequence[str]) -> str:
+    """Return the names of a closed list as a rejection gives them: `"a", "b" or "c"`."""
+    quoted = [f'"{name}"' for name in names]
+    return quoted[0] if len(quoted) == 1 else f"{', '.join(quoted[:-1])} or {quoted[-1]}"
+
+
+def form_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the forms of a reading: the section `forms` of `reading_put`."""
+    mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    whole = reading_put(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS})
+    stored: Json = whole["reading"]
+    more: Json = {
+        "reader": B1,
+        "forms": {
+            "sig": {
+                "preds": {"Causes": {"arity": 2, "say": "{0} is a cause of {1}"}},
+                "consts": {"god": {"say": " God "}},
+            },
+            "props": {
+                "C2": {"form": None, "reason": " The sentence is about what was first. "},
+                "P2": {
+                    "form": "all c. Causes(c, god) -> Before(c, god)",
+                    "liberties": [{"other": " the word else is not in the form "}],
+                    "lex": [{"sym": "Causes", "implicit": True}, {"sym": "god", "implicit": True}],
+                },
+            },
+        },
+    }
+    removal: Json = {"reader": B1, "remove": ["C1", "P1"], "map": {"props": WORKED_MAP["props"]}}
+    later: Json = {"reader": B1, "forms": WORKED_FORMS}
+    # The second unit expresses no proposition now, and the two steps go: the proposition
+    # `C1` can go, and its form goes with it.
+    without_one: Json = {
+        "reader": B1,
+        "remove": ["s1", "s2", "C1"],
+        "units": [WORKED_UNITS[1]],
+    }
+
+    def sent(forms: Json) -> Json:
+        return reading_request(WORKED_DRAFT, STARTING, {"reader": B1, "forms": forms})
+
+    def refused(forms: Json, message: str) -> tuple[Json, Json]:
+        return (sent(forms), rejected("bad-request", message))
+
+    def with_form(**fields: object) -> Json:
+        return {"props": {"P1": {"form": "true"} | fields}}
+
+    stale_record: Json = stored | {"paras": stored["paras"] | {"p01": "0" * 64}}
+    return {
+        ("reading_put", "forms"): (
+            reading_request(WORKED_DRAFT, STARTING, mapped | {"forms": WORKED_FORMS}),
+            whole,
+        ),
+        ("reading_put", "forms-in-a-later-call"): (
+            reading_request(
+                WORKED_DRAFT,
+                STARTING,
+                later,
+                stored=reading_put(WORKED_DRAFT, STARTING, mapped)["reading"],
+            ),
+            reading_put(
+                WORKED_DRAFT,
+                STARTING,
+                later,
+                stored=reading_put(WORKED_DRAFT, STARTING, mapped)["reading"],
+            ),
+        ),
+        ("reading_put", "more-forms"): (
+            reading_request(WORKED_DRAFT, STARTING, more, stored=stored),
+            reading_put(WORKED_DRAFT, STARTING, more, stored=stored),
+        ),
+        ("reading_put", "forms-the-same-again"): (
+            reading_request(WORKED_DRAFT, STARTING, later, stored=stored),
+            reading_put(WORKED_DRAFT, STARTING, later, stored=stored),
+        ),
+        ("reading_put", "remove-a-proposition-with-a-form"): (
+            reading_request(WORKED_DRAFT, STARTING, without_one, stored=stored),
+            reading_put(WORKED_DRAFT, STARTING, without_one, stored=stored),
+        ),
+        ("reading_put", "remove-and-send-a-proposition-with-a-form"): (
+            reading_request(WORKED_DRAFT, STARTING, removal, stored=stored),
+            reading_put(WORKED_DRAFT, STARTING, removal, stored=stored),
+        ),
+        ("reading_put", "forms-of-a-stale-paragraph"): (
+            reading_request(WORKED_DRAFT, STARTING, {"reader": B1}, stored=stale_record),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1}, stored=stale_record),
+        ),
+        ("reading_put", "forms-with-absent-sections"): (
+            sent({"sig": None, "props": None}),
+            reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "forms": {}}),
+        ),
+        ("reading_put", "symbol-that-is-a-word-of-the-language"): refused(
+            {"sig": {"preds": {"all": {"arity": 1, "say": "{0} is all"}}}},
+            'The field "forms.sig.preds" has the name "all", which is not a letter of ASCII, and '
+            'then letters of ASCII, digits and the character "_", and no word of the language '
+            "of the forms.",
+        ),
+        ("reading_put", "symbol-that-is-no-name"): refused(
+            {"sig": {"consts": {"the-first": {"say": "the first thing"}}}},
+            'The field "forms.sig.consts" has the name "the-first", which is not a letter of '
+            'ASCII, and then letters of ASCII, digits and the character "_", and no word of the '
+            "language of the forms.",
+        ),
+        ("reading_put", "predicate-with-no-template"): refused(
+            {"sig": {"preds": {"Event": {"arity": 1, "say": "  "}}}},
+            'The field "forms.sig.preds.Event.say" must say the symbol in some words.',
+        ),
+        ("reading_put", "predicate-with-no-arity"): refused(
+            {"sig": {"preds": {"Event": {"say": "{0} is an event"}}}},
+            'The value at "forms.sig.preds.Event" has no field "arity".',
+        ),
+        ("reading_put", "form-of-no-id"): refused(
+            {"props": {"root": {"form": "true"}}},
+            'The field "forms.props" has the name "root", which is not ' + ID_RULE + ".",
+        ),
+        ("reading_put", "no-form-and-no-reason"): refused(
+            {"props": {"P1": {"form": None}}},
+            'The value at "forms.props.P1" has no field "reason".',
+        ),
+        ("reading_put", "no-form-with-a-lexical-map"): refused(
+            {"props": {"P1": {"form": None, "reason": "an attitude", "lex": []}}},
+            'The value at "forms.props.P1" has the unknown field "lex". Its fields are: "form", '
+            '"reason".',
+        ),
+        ("reading_put", "form-with-a-reason"): refused(
+            with_form(reason="no reason"),
+            'The field "forms.props.P1.reason" is for a proposition with no form: a proposition '
+            "with a form has no such field.",
+        ),
+        ("reading_put", "form-of-spaces"): refused(
+            {"props": {"P1": {"form": "  "}}},
+            'The field "forms.props.P1.form" must be the text of a form.',
+        ),
+        ("reading_put", "alternative-form-with-no-status"): refused(
+            with_form(alts=[{"form": "false"}]),
+            'The value at "forms.props.P1.alts[0]" has no field "status".',
+        ),
+        ("reading_put", "liberty-that-is-not-in-the-list"): refused(
+            with_form(liberties=["tense-dropped", "other"]),
+            'The field "forms.props.P1.liberties[1]" must be '
+            + one_of(LIBERTIES)
+            + ', or an object with the field "other" and a note.',
+        ),
+        ("reading_put", "liberty-with-no-note"): refused(
+            with_form(liberties=[{"other": " "}]),
+            'The field "forms.props.P1.liberties[0].other" must say in some words which liberty '
+            "the form takes.",
+        ),
+        ("reading_put", "entry-that-is-not-implicit"): refused(
+            with_form(lex=[{"sym": "Event", "implicit": False}]),
+            'The field "forms.props.P1.lex[0].implicit" must be true: a symbol with words in '
+            'the text has the fields "para" and "span".',
+        ),
+        ("reading_put", "implicit-entry-with-words"): refused(
+            with_form(lex=[{"sym": "Event", "implicit": True, "para": "p01", "span": [1, 2]}]),
+            'The value at "forms.props.P1.lex[0]" is implicit, so it has no words: it must not '
+            'have the fields "para" and "span".',
+        ),
+        ("reading_put", "entry-with-no-words"): refused(
+            with_form(lex=[{"sym": "Event"}]),
+            'The value at "forms.props.P1.lex[0]" has no field "para".',
+        ),
+        ("reading_put", "entry-of-no-symbol"): refused(
+            with_form(lex=[{"sym": "an event", "implicit": True}]),
+            'The field "forms.props.P1.lex[0].sym" must be a letter of ASCII, and then letters '
+            'of ASCII, digits and the character "_", and no word of the language of the forms.',
+        ),
+    }
+
+
+LIBERTIES = (
+    "tense-dropped",
+    "domain-restricted",
+    "generic-as-universal",
+    "conditional-as-material",
+    "donkey-as-universal",
+    "definite-as-unique-existential",
+    "definite-as-constant",
+    "plural-as-distributive",
+    "event-reified",
+    "attitude-as-atom",
+    "vague-as-sharp",
+    "or-as-inclusive",
+    "or-as-exclusive",
+    "modal-dropped",
+)
+"""The liberties with no note, in the order of the specification."""
+
+
 def denial_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     """Return the cases of the rule `STY-S01`, which reads the answers to the kind `NEGC`.
 
@@ -13557,6 +13810,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **denial_cases(),
         **range_cases(),
         **link_cases(),
+        **form_cases(),
         **unit_rule_cases(),
         **estimate_cases(),
         **actor_cases(),

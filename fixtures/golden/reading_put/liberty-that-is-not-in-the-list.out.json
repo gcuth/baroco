@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"forms.props.P1.liberties[1]\" must be \"tense-dropped\", \"domain-restricted\", \"generic-as-universal\", \"conditional-as-material\", \"donkey-as-universal\", \"definite-as-unique-existential\", \"definite-as-constant\", \"plural-as-distributive\", \"event-reified\", \"attitude-as-atom\", \"vague-as-sharp\", \"or-as-inclusive\", \"or-as-exclusive\" or \"modal-dropped\", or an object with the field \"other\" and a note."
+  }
+}

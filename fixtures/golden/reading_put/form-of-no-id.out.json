@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"forms.props\" has the name \"root\", which is not an id: a letter, and then letters, digits, hyphens and underscores, such as \"u1\". The words \"root\" and \"outside\" are no ids."
+  }
+}

@@ -325,6 +325,29 @@ The argument `map` has the argument map of the reading: what the text argues, in
 - In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
 - A proposition, a step or an attack takes the place of the stored item with its id, and the thesis takes the place of the stored thesis. Send the answer of the type `inference` before the step that has its obligation as the marker, or in the same call.
 
+The argument `forms` has the forms of the propositions of the map (layer L6): what each proposition says, in a language of logic.
+
+```json
+"forms": {"sig": {"preds": {"Event": {"arity": 1, "say": "{0} is an event"},
+                            "Causes": {"arity": 2, "say": "{0} caused {1}"}},
+                  "consts": {"socrates": {"say": "Socrates"}}},
+          "props": {"P1": {"form": "all e. Event(e) -> ex c. Causes(c, e)",
+                           "alts": [{"form": "ex c. all e. Event(e) -> Causes(c, e)",
+                                     "status": "live", "why": "the next sentence needs this reading"}],
+                           "liberties": ["tense-dropped"],
+                           "lex": [{"sym": "Event", "para": "p01", "span": [1, 2]},
+                                   {"sym": "Causes", "para": "p01", "span": [2, 5]}]},
+                    "P9": {"form": null, "reason": "The sentence is about what a person believes."}}}
+```
+
+- The signature declares each symbol of the forms. A predicate has the number of its arguments and a template that says it in English: `{0}` is the place of the first argument. A constant has the words that name its thing. A symbol is a letter of ASCII, and then letters of ASCII, digits and `_`. The words `all`, `ex`, `box`, `dia`, `true` and `false` are no symbols.
+- A form is text in ASCII. `~` is "not", `&` is "and", `|` is "or", `->` is "if ..., then ..." and `<->` is "if and only if": each binds less than the one before it. `all x. ...` and `ex x. ...` are the quantifiers, and `all x, y. ...` binds two variables. The part after the full stop goes as far to the right as it can, so put a quantifier in brackets if a connective comes after its part. An atom is a predicate with its terms (`Causes(c, e)`), a predicate with no argument (`Rain`), `a = b`, `a != b`, `true` or `false`. A term is a variable of a quantifier around it, or a constant of the signature.
+- An alternative is another form that a careful reader could give to the words, with the status `live` or `remote`.
+- A liberty is a simplification that the form makes: `tense-dropped`, `domain-restricted`, `generic-as-universal`, `conditional-as-material`, `donkey-as-universal`, `definite-as-unique-existential`, `definite-as-constant`, `plural-as-distributive`, `event-reified`, `attitude-as-atom`, `vague-as-sharp`, `or-as-inclusive`, `or-as-exclusive` or `modal-dropped`. Another liberty is `{"other": "<a note that says which>"}`.
+- The lexical map links a symbol of the form to the words that express it. A symbol with no words in the text is implicit: `{"sym": "Before", "implicit": true}`.
+- A proposition that you cannot state in the language has `"form": null` and a reason, and no other field.
+- A symbol takes the place of the stored symbol with its name, and the form of a proposition takes the place of its stored form. The stored form of a proposition goes with the proposition: with an id of `remove`.
+
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads, and an inference with no step in a reading with a map (`READ-INFER-NOSTEP`). Its section "Readers" has the record of each reader.
 
 An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit, of a chain, of a proposition or of a step that the reading does not have, a marker of a step that is no inference of the reading, a slot of a step for a proposition that is no premise of it, or a critical question that the scheme of a step does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), an attack that does not have the form of its way (`READ-WF-ATTACK`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`), and a sense that the lexicon does not give to the term of its obligation (`OBL-SENSE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.

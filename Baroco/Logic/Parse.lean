@@ -77,6 +77,14 @@ private def isLetter (c : Char) : Bool := ('a' ≤ c && c ≤ 'z') || ('A' ≤ c
 /-- Is the character a part of a name after its first letter? -/
 private def isNameChar (c : Char) : Bool := isLetter c || ('0' ≤ c && c ≤ '9') || c == '_'
 
+/-- Is the text a name of the language of the forms: a letter of ASCII, and then letters of
+ASCII, digits and the character `_`, and no word of the language? A symbol of a signature is
+such a name. -/
+def isName (text : String) : Bool :=
+  match text.toList with
+  | first :: rest => isLetter first && rest.all isNameChar && !keywords.contains text
+  | [] => false
+
 /-- The token of a run of name characters that starts at `place`. -/
 private def nameToken (place : Nat) (run : List Char) : Token :=
   let text := String.ofList run

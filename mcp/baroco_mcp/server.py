@@ -887,6 +887,7 @@ def reader_tools(context: Context) -> list[Tool]:
         units: list[dict[str, object]] | None = None,
         answers: dict[str, dict[str, object]] | None = None,
         map: dict[str, object] | None = None,  # noqa: A002 - the name in the specification
+        forms: dict[str, object] | None = None,
         gist: dict[str, object] | None = None,
         remove: list[str] | None = None,
     ) -> CallToolResult:
@@ -894,7 +895,8 @@ def reader_tools(context: Context) -> list[Tool]:
 
         A reading says what a reader takes the text to say: chains of the
         things that the text refers to, units of the discourse, an answer to
-        each obligation, an argument map, and a gist. Get the obligations
+        each obligation, an argument map, the forms of the propositions of
+        the map, and a gist. Get the obligations
         from the tool `obligations`. Send the sections in one call or in more
         calls: the server merges them into the stored reading of the reader
         by id. A chain, a unit, an answer or an item of the map takes the
@@ -933,10 +935,21 @@ def reader_tools(context: Context) -> list[Tool]:
                 the reading answers with an inference, or `null` for a step that the
                 text does not signal. For example
                 `{"props": {"P1": {"gloss": "Each event has some cause."}}, "thesis": "P1"}`.
+            forms: The forms of the propositions: `sig` (the signature: for the symbol
+                of a predicate in `preds`, its `arity` and the template `say`; for the
+                symbol of a constant in `consts`, its words `say`) and `props` (for
+                the id of a proposition, its `form` as text, and if the reader gives
+                them its `alts`, its `liberties` and its lexical map `lex`; or
+                `"form": null` with a `reason`). For example
+                `{"sig": {"preds": {"Rain": {"arity": 0, "say": "it rains"}}},
+                "props": {"P1": {"form": "Rain", "lex": [{"sym": "Rain", "para": "p01",
+                "span": [1, 2]}]}}}`. The section "Readings" of the usage text has the
+                language of the forms.
             gist: The gist: `thesis` (the id of a unit, or `null`), `supports` and
                 `unargued` (lists of ids of units).
             remove: The ids of stored chains, units and items of the map to remove, and
-                the ids of obligations whose stored answers to remove.
+                the ids of obligations whose stored answers to remove. The stored form
+                of a proposition goes with the proposition.
 
         """
         async with writing:
@@ -958,6 +971,7 @@ def reader_tools(context: Context) -> list[Tool]:
                 "units": cast("JSON", units),
                 "answers": cast("JSON", answers),
                 "map": cast("JSON", map),
+                "forms": cast("JSON", forms),
                 "gist": cast("JSON", gist),
                 "remove": cast("JSON", remove),
             }

@@ -1,0 +1,87 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {},
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [],
+    "answers": {},
+    "map": {
+      "props": {
+        "C1": {
+          "gloss": "One thing caused each event.",
+          "kind": "claim"
+        },
+        "C2": {
+          "gloss": "One thing was before each other thing.",
+          "kind": "claim"
+        },
+        "P1": {
+          "gloss": "Each event has some cause.",
+          "kind": "claim"
+        },
+        "P2": {
+          "gloss": "The thing that caused each event was before each other thing.",
+          "kind": "claim"
+        }
+      },
+      "steps": [],
+      "attacks": [],
+      "thesis": "C2"
+    },
+    "forms": {
+      "sig": {
+        "preds": {
+          "Before": {
+            "arity": 2,
+            "say": "{0} existed before {1}"
+          },
+          "Causes": {
+            "arity": 2,
+            "say": "{0} caused {1}"
+          },
+          "Event": {
+            "arity": 1,
+            "say": "{0} is an event"
+          }
+        },
+        "consts": {}
+      },
+      "props": {}
+    }
+  },
+  "stale": [
+    "p01"
+  ],
+  "scope": [],
+  "counts": {
+    "chains": 0,
+    "units": 0,
+    "answers": 0,
+    "props": 4,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": true,
+    "forms": 0,
+    "gist": false
+  },
+  "obligations": [],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 0 units, 0 answers, a map with 4 propositions, 0 steps and 0 attacks, the forms of 0 propositions.\nRemoved the stored items for p01: the text of this paragraph is another text now.\nThe reading has no unit and no answer.\nObligations: 0. Open: 0.\nReading: 0 findings."
+}

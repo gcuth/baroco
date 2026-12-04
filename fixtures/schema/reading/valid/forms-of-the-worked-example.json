@@ -1,0 +1,383 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {
+    "p01": "b687c34788899e38bd0b75b8aeaa6e39c2ce0312a90db0ffb78d6d6b7cda522d"
+  },
+  "reader": {
+    "id": "b1",
+    "role": "blind",
+    "independence": "fresh",
+    "saw": [
+      "text",
+      "words"
+    ]
+  },
+  "chains": [
+    {
+      "id": "e1",
+      "label": "the first cause",
+      "kind": "abstract",
+      "mentions": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            17
+          ]
+        },
+        {
+          "para": "p01",
+          "span": [
+            21,
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root",
+      "props": [
+        "P1"
+      ]
+    },
+    {
+      "id": "u2",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root",
+      "props": [
+        "C1"
+      ]
+    },
+    {
+      "id": "u3",
+      "para": "p01",
+      "span": [
+        15,
+        26
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root",
+      "props": [
+        "P2"
+      ]
+    },
+    {
+      "id": "u4",
+      "para": "p01",
+      "span": [
+        28,
+        33
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "root",
+      "props": [
+        "C2"
+      ]
+    }
+  ],
+  "answers": {
+    "O:p01:SCOPE:0": {
+      "order": [
+        0,
+        3
+      ],
+      "alts": [
+        {
+          "order": [
+            3,
+            0
+          ],
+          "status": "live",
+          "why": "the next sentence needs this reading"
+        }
+      ]
+    },
+    "O:p01:QUANT:0": {
+      "force": "all",
+      "domain": "events"
+    },
+    "O:p01:CONN:6": {
+      "type": "inference",
+      "from": [
+        "u1"
+      ],
+      "to": "u2",
+      "mode": "deductive"
+    },
+    "O:p01:SCOPE:6": {
+      "order": [
+        9,
+        12
+      ],
+      "alts": [
+        {
+          "order": [
+            12,
+            9
+          ],
+          "status": "remote"
+        }
+      ]
+    },
+    "O:p01:QUANT:12": {
+      "force": "all",
+      "domain": "events"
+    },
+    "O:p01:CONN:15": {
+      "type": "condition",
+      "from": [
+        {
+          "para": "p01",
+          "span": [
+            16,
+            20
+          ]
+        }
+      ],
+      "to": {
+        "para": "p01",
+        "span": [
+          21,
+          26
+        ]
+      }
+    },
+    "O:p01:SCOPE:15": {
+      "order": [
+        15,
+        16,
+        18,
+        24
+      ]
+    },
+    "O:p01:QUANT:18": {
+      "force": "all",
+      "domain": "events"
+    },
+    "O:p01:REF:21": {
+      "type": "bound",
+      "ante": {
+        "para": "p01",
+        "span": [
+          16,
+          17
+        ]
+      }
+    },
+    "O:p01:CONN:27": {
+      "type": "inference",
+      "from": [
+        "u2",
+        "u3"
+      ],
+      "to": "u4",
+      "mode": "deductive"
+    },
+    "O:p01:SCOPE:27": {
+      "order": [
+        28,
+        31
+      ]
+    }
+  },
+  "map": {
+    "props": {
+      "C1": {
+        "gloss": "One thing caused each event.",
+        "kind": "claim"
+      },
+      "C2": {
+        "gloss": "One thing was before each other thing.",
+        "kind": "claim"
+      },
+      "P1": {
+        "gloss": "Each event has some cause.",
+        "kind": "claim"
+      },
+      "P2": {
+        "gloss": "The thing that caused each event was before each other thing.",
+        "kind": "claim"
+      }
+    },
+    "steps": [
+      {
+        "id": "s1",
+        "prems": [
+          "P1"
+        ],
+        "concl": "C1",
+        "mode": "deductive",
+        "marker": "O:p01:CONN:6",
+        "ctx": "root"
+      },
+      {
+        "id": "s2",
+        "prems": [
+          "C1",
+          "P2"
+        ],
+        "concl": "C2",
+        "mode": "deductive",
+        "marker": "O:p01:CONN:27",
+        "ctx": "root"
+      }
+    ],
+    "attacks": [],
+    "thesis": "C2"
+  },
+  "forms": {
+    "sig": {
+      "preds": {
+        "Before": {
+          "arity": 2,
+          "say": "{0} existed before {1}"
+        },
+        "Causes": {
+          "arity": 2,
+          "say": "{0} caused {1}"
+        },
+        "Event": {
+          "arity": 1,
+          "say": "{0} is an event"
+        }
+      },
+      "consts": {}
+    },
+    "props": {
+      "C1": {
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "liberties": [
+          "tense-dropped"
+        ],
+        "lex": [
+          {
+            "sym": "Causes",
+            "para": "p01",
+            "span": [
+              11,
+              12
+            ]
+          },
+          {
+            "sym": "Event",
+            "para": "p01",
+            "span": [
+              13,
+              14
+            ]
+          }
+        ]
+      },
+      "C2": {
+        "form": "ex x. all y. y != x -> Before(x, y)",
+        "liberties": [
+          "tense-dropped"
+        ],
+        "lex": [
+          {
+            "sym": "Before",
+            "para": "p01",
+            "span": [
+              29,
+              31
+            ]
+          }
+        ]
+      },
+      "P1": {
+        "form": "all e. Event(e) -> ex c. Causes(c, e)",
+        "alts": [
+          {
+            "form": "ex c. all e. Event(e) -> Causes(c, e)",
+            "status": "live",
+            "why": "the next sentence needs this reading"
+          }
+        ],
+        "liberties": [
+          "tense-dropped"
+        ],
+        "lex": [
+          {
+            "sym": "Event",
+            "para": "p01",
+            "span": [
+              1,
+              2
+            ]
+          },
+          {
+            "sym": "Causes",
+            "para": "p01",
+            "span": [
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      "P2": {
+        "form": "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)",
+        "liberties": [
+          "tense-dropped",
+          "donkey-as-universal",
+          "conditional-as-material"
+        ],
+        "lex": [
+          {
+            "sym": "Causes",
+            "para": "p01",
+            "span": [
+              17,
+              18
+            ]
+          },
+          {
+            "sym": "Event",
+            "para": "p01",
+            "span": [
+              19,
+              20
+            ]
+          },
+          {
+            "sym": "Before",
+            "para": "p01",
+            "span": [
+              22,
+              24
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "gist": {
+    "thesis": "u4",
+    "supports": [
+      "u1",
+      "u3"
+    ],
+    "unargued": [
+      "u1",
+      "u3"
+    ]
+  }
+}

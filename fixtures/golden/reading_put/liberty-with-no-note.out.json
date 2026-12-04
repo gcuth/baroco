@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"forms.props.P1.liberties[0].other\" must say in some words which liberty the form takes."
+  }
+}

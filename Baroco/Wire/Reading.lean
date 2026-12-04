@@ -1,3 +1,4 @@
+import Baroco.Logic.Parse
 import Baroco.Read.Stored
 import Baroco.Read.Wf
 import Baroco.Wire.Blocks
@@ -590,10 +591,187 @@ private def argMapJson (map : Arg.ArgMap) : Json :=
        (attack.on.map fun id => ("on", (id : Json))).toList).toArray)] ++
     (map.thesis.map fun id => ("thesis", (id : Json))).toList
 
+/-! ## The forms -/
+
+/-- What the symbol of a signature must be, for a message. -/
+def symbolRule : String :=
+  "a letter of ASCII, and then letters of ASCII, digits and the character \"_\", and no " ++
+  "word of the language of the forms"
+
+/-- The symbols in the object at a cursor, each with the fields `known` of its declaration:
+the name of the symbol, and the cursor and the fields of its object. -/
+private def symbols (cursor : Cursor) (known : List String) :
+    Decoded (List (String × Cursor × Fields)) := do
+  let fields ← cursor.anyObject
+  fields.fields.toList.mapM fun (name, _) => do
+    unless Logic.isName name do
+      throw <| badRequest <|
+        s!"The field \"{cursor.path}\" has the name \"{name}\", which is not {symbolRule}."
+    let own ← fields.required name
+    pure (name, own, ← own.object known)
+
+/-- The words in the field `say` of the declaration of a symbol. -/
+private def sayOf (fields : Fields) : Decoded String := do
+  let cursor ← fields.required "say"
+  let say := (← cursor.string).trimAscii.toString
+  if say.isEmpty then
+    throw <| badRequest s!"The field \"{cursor.path}\" must say the symbol in some words."
+  pure say
+
+/-- The signature at a cursor. -/
+private def signature (cursor : Cursor) : Decoded Logic.Signature := do
+  let fields ← cursor.object ["preds", "consts"]
+  let preds ← match fields.optional "preds" with
+    | none => pure []
+    | some found => (← symbols found ["arity", "say"]).mapM fun (name, _, own) => do
+        pure ({ name, arity := ← (← own.required "arity").nat, say := ← sayOf own } : Logic.Pred)
+  let consts ← match fields.optional "consts" with
+    | none => pure []
+    | some found => (← symbols found ["say"]).mapM fun (name, _, own) => do
+        pure ({ name, say := ← sayOf own } : Logic.Const)
+  pure { preds, consts }
+
+/-- The liberty at a cursor: the name of a liberty, or an object with the note of the
+liberty `other`. -/
+private def liberty (cursor : Cursor) : Decoded Liberty := do
+  let names := Liberty.plain.map (·.name)
+  let rule := alternatives names ++ ", or an object with the field \"other\" and a note"
+  match cursor.value with
+  | .str name =>
+    match Liberty.parse name with
+    | some found => pure found
+    | none => cursor.mustBe rule
+  | .obj _ =>
+    let noteCursor ← (← cursor.object [Liberty.otherName]).required Liberty.otherName
+    let note := (← noteCursor.string).trimAscii.toString
+    if note.isEmpty then
+      throw <| badRequest <|
+        s!"The field \"{noteCursor.path}\" must say in some words which liberty the form takes."
+    pure (.other note)
+  | _ => cursor.mustBe rule
+
+/-- The entry of a lexical map at a cursor: a symbol with its words, or a symbol that is
+implicit. -/
+private def lexEntry (cursor : Cursor) : Decoded LexEntry := do
+  let fields ← cursor.object ["sym", "para", "span", "implicit"]
+  let symCursor ← fields.required "sym"
+  let sym ← symCursor.string
+  unless Logic.isName sym do symCursor.mustBe symbolRule
+  match fields.optional "implicit" with
+  | some flag =>
+    unless ← flag.bool do
+      throw <| badRequest <|
+        s!"The field \"{flag.path}\" must be true: a symbol with words in the text has the " ++
+        "fields \"para\" and \"span\"."
+    if (fields.optional "para").isSome || (fields.optional "span").isSome then
+      throw <| badRequest <|
+        s!"The value at \"{cursor.path}\" is implicit, so it has no words: it must not " ++
+        "have the fields \"para\" and \"span\"."
+    pure { sym, place := none }
+  | none =>
+    pure { sym
+           place := some { para := ← (← fields.required "para").paraId
+                           span := ← (← fields.required "span").span } }
+
+/-- The text of a form at a cursor: some characters that are not only spaces. -/
+private def formText (cursor : Cursor) : Decoded String := do
+  let text := (← cursor.string).trimAscii.toString
+  if text.isEmpty then
+    throw <| badRequest s!"The field \"{cursor.path}\" must be the text of a form."
+  pure text
+
+/-- The form of the proposition `prop` at a cursor. A proposition with no form has a reason,
+and no other field. -/
+private def propForm (prop : String) (cursor : Cursor) : Decoded PropForm := do
+  let fields ← cursor.object ["form", "reason", "alts", "liberties", "lex"]
+  let formCursor ← fields.required "form"
+  if formCursor.value == .null then
+    let _ ← cursor.object ["form", "reason"]
+    let reasonCursor ← fields.required "reason"
+    let reason := (← reasonCursor.string).trimAscii.toString
+    if reason.isEmpty then
+      throw <| badRequest <|
+        s!"The field \"{reasonCursor.path}\" must say in some words why the proposition has " ++
+        "no form."
+    pure { prop, text := none, reason }
+  else
+    if let some reason := fields.optional "reason" then
+      throw <| badRequest <|
+        s!"The field \"{reason.path}\" is for a proposition with no form: a proposition " ++
+        "with a form has no such field."
+    let alts ← match fields.optional "alts" with
+      | none => pure []
+      | some list => (← list.array).mapM fun item => do
+          let own ← item.object ["form", "status", "why"]
+          pure ({
+            text := ← formText (← own.required "form")
+            status := ← closed Status.parse (Status.all.map (·.name)) (← own.required "status")
+            why := ← match own.optional "why" with
+              | some why => why.string
+              | none => pure "" } : FormAlt)
+    let liberties ← match fields.optional "liberties" with
+      | none => pure []
+      | some list => (← list.array).mapM liberty
+    let lex ← match fields.optional "lex" with
+      | none => pure []
+      | some list => (← list.array).mapM lexEntry
+    pure { prop, text := some (← formText formCursor), alts, liberties, lex }
+
+/-- Layer L6 at a cursor: the signature, and the forms of the propositions. -/
+private def formsOf (cursor : Cursor) : Decoded Forms := do
+  let fields ← cursor.object ["sig", "props"]
+  let sig ← match fields.optional "sig" with
+    | some found => signature found
+    | none => pure {}
+  let props ← match fields.optional "props" with
+    | none => pure []
+    | some found => do
+      let own ← found.anyObject
+      own.fields.toList.mapM fun (name, _) => do
+        unless isId name do
+          throw <| badRequest <|
+            s!"The field \"{found.path}\" has the name \"{name}\", which is not {idRule}."
+        propForm name (← own.required name)
+  pure { sig, props }
+
+/-- The JSON form of the form of a proposition. A form with no alternative, no liberty or no
+entry of the lexical map has no field for it. -/
+private def propFormJson (form : PropForm) : Json :=
+  match form.text with
+  | none => Json.mkObj [("form", .null), ("reason", form.reason)]
+  | some text =>
+    Json.mkObj <|
+      [("form", (text : Json))] ++
+      (if form.alts.isEmpty then [] else
+        [("alts", Json.arr (form.alts.map fun alt => Json.mkObj <|
+           [("form", (alt.text : Json)), ("status", alt.status.name)] ++
+           (if alt.why.isEmpty then [] else [("why", (alt.why : Json))])).toArray)]) ++
+      (if form.liberties.isEmpty then [] else
+        [("liberties", Json.arr (form.liberties.map fun found => match found with
+           | .other note => Json.mkObj [(Liberty.otherName, (note : Json))]
+           | plain => (plain.name : Json)).toArray)]) ++
+      (if form.lex.isEmpty then [] else
+        [("lex", Json.arr (form.lex.map fun entry => match entry.place with
+           | some place =>
+             Json.mkObj [("sym", (entry.sym : Json)), ("para", place.para.toString),
+                         ("span", spanJson place.span)]
+           | none => Json.mkObj [("sym", (entry.sym : Json)), ("implicit", true)]).toArray)])
+
+/-- The JSON form of layer L6. -/
+private def formsJson (forms : Forms) : Json :=
+  Json.mkObj
+    [("sig", Json.mkObj
+       [("preds", Json.mkObj (forms.sig.preds.map fun pred =>
+          (pred.name, Json.mkObj [("arity", (pred.arity : Json)), ("say", pred.say)]))),
+        ("consts", Json.mkObj (forms.sig.consts.map fun const =>
+          (const.name, Json.mkObj [("say", (const.say : Json))])))]),
+     ("props", Json.mkObj (forms.props.map fun form => (form.prop, propFormJson form)))]
+
 /-! ## A reading -/
 
 /-- The fields of a reading: the record of the reader and the sections. -/
-def readingFields : List String := ["reader", "chains", "units", "answers", "map", "gist"]
+def readingFields : List String :=
+  ["reader", "chains", "units", "answers", "map", "forms", "gist"]
 
 /-- The reading in the fields of an object: the record of the reader, and each section that
 the object has. -/
@@ -612,10 +790,14 @@ def Fields.reading (fields : Fields) : Decoded Reading := do
     map := ← match fields.optional "map" with
       | some found => argMap found
       | none => pure {}
+    forms := ← match fields.optional "forms" with
+      | some found => formsOf found
+      | none => pure {}
     gist := ← (fields.optional "gist").mapM gist }
 
 /-- The fields of the JSON form of a reading. A reading with no gist has no field `gist`,
-and a reading with an empty map has no field `map`. -/
+a reading with an empty map has no field `map`, and a reading with no symbol and no form has
+no field `forms`. -/
 def readingJson (reading : Reading) : List (String × Json) :=
   [("reader", readerJson reading.reader),
    ("chains", Json.arr (reading.chains.map chainJson).toArray),
@@ -623,6 +805,7 @@ def readingJson (reading : Reading) : List (String × Json) :=
    ("answers", Json.mkObj (reading.answers.map fun (key, found) =>
       (key.toString, answerJson found)))] ++
   (if reading.map.isEmpty then [] else [("map", argMapJson reading.map)]) ++
+  (if reading.forms.isEmpty then [] else [("forms", formsJson reading.forms)]) ++
   (reading.gist.map fun found => ("gist", gistJson found)).toList
 
 /-! ## A stored reading -/

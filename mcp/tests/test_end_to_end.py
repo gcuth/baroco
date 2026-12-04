@@ -1301,6 +1301,30 @@ async def test_a_syntax_annotation_adds_obligations(tmp_path: Path) -> None:
     assert [item["trigger"] for item in after.structured_content["silent"]] == ["that"]
 
 
+async def test_reading_put_takes_the_forms_of_the_propositions(tmp_path: Path) -> None:
+    """A reader gives the forms of the worked example, and the workspace keeps them."""
+    sections = oracle.WORKED_READING | {"units": oracle.WORKED_MAP_UNITS, "map": oracle.WORKED_MAP}
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = opened.structured_content["doc"]
+        await client.call_tool("reading_put", {"doc": handle, **sections})
+        put = await client.call_tool(
+            "reading_put", {"doc": handle, "reader": oracle.B1, "forms": oracle.WORKED_FORMS}
+        )
+        stored = store.load_reading(tmp_path, handle, "b1")
+    content = put.structured_content
+    assert content["accepted"]
+    assert content["counts"]["forms"] == len(oracle.WORKED_FORMS["props"])
+    (text,) = put.content
+    assert isinstance(text, TextContent)
+    assert ", the forms of 4 propositions, a gist." in text.text.splitlines()[0]
+    assert stored is not None
+    forms = cast("dict[str, Any]", stored["forms"])
+    assert list(forms["props"]) == ["C1", "C2", "P1", "P2"]
+    assert forms["props"]["P1"]["form"] == "all e. Event(e) -> ex c. Causes(c, e)"
+    assert forms["sig"]["preds"]["Causes"] == {"arity": 2, "say": "{0} caused {1}"}
+
+
 async def test_reading_put_keeps_the_reading_of_a_reader(tmp_path: Path) -> None:
     """A reader sends a reading of the worked example in two calls, and corrects a fault.
 

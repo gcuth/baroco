@@ -70,6 +70,10 @@ def oneIsFirst : Form := .ex (.all (.imp (Form.ne (.var 0) (.var 1)) (.atom 2 [.
 #guard say sig (.atom 9 [.const 3]) = "the predicate 9 is true of the constant 3"
 #guard say sig (.atom 9 []) = "the predicate 9 is true"
 #guard say sig (.atom 0 [.var 0]) = "the free variable 0 is an event"
+-- The places of a template, in the order of the text.
+#guard placesOf "{0} caused {1}" = [0, 1] && placesOf "{1} is after {0}, and {0} is first" = [1, 0, 0]
+#guard placesOf "it rains" = [] && placesOf "{12} and {} and {x} and {3" = [12]
+#guard placesOf "{{2}} and {0}{1}" = [2, 0, 1]
 -- A template with a place for no argument keeps the place.
 #guard fill "{0} gave {1} to {2}" ["a", "b"] = "a gave b to {2}"
 #guard fill "{1} is before {0}, and {0} is after {1}" ["a", "b"] = "b is before a, and a is after b"

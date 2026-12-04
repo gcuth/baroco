@@ -627,7 +627,7 @@ Places where a narrow form raised no obligation: 3 (REF that 1, CONN before 2).
 
 ## Readings
 
-A reading is what one reader says about the text of a version: the chains of the things that the text refers to (layer L3), the units of the discourse and the answers to the obligations (layer L4), the argument map (layer L5), and a gist. `reading_put` takes sections of a reading, merges them into the stored reading of the reader, and validates the result.
+A reading is what one reader says about the text of a version: the chains of the things that the text refers to (layer L3), the units of the discourse and the answers to the obligations (layer L4), the argument map (layer L5), the forms of the propositions (layer L6), and a gist. `reading_put` takes sections of a reading, merges them into the stored reading of the reader, and validates the result.
 
 ```json
 {"reader": {"id": "b1", "role": "blind", "independence": "fresh", "saw": ["text", "words"]},
@@ -684,6 +684,46 @@ The field `map` has the argument map of the reading: what the text argues, in th
 - The thesis is one proposition.
 - In a reading with a map, each inference has a step: an obligation that the reading answers with an inference is the marker of one step at least. If not, the reading has the finding `READ-INFER-NOSTEP`. A reading with no map has no layer L5, and no such finding.
 - The specification gives an attack no id. An attack has one here, so that a call can replace it and remove it as each other item.
+
+The field `forms` has the forms of the propositions of the map (layer L6): what each proposition says, in a language of logic (`Baroco/Read/Forms.lean`, `Baroco/Logic/`).
+
+```json
+"forms": {"sig": {"preds": {"Event": {"arity": 1, "say": "{0} is an event"},
+                            "Causes": {"arity": 2, "say": "{0} caused {1}"}},
+                  "consts": {"socrates": {"say": "Socrates"}}},
+          "props": {"P1": {"form": "all e. Event(e) -> ex c. Causes(c, e)",
+                           "alts": [{"form": "ex c. all e. Event(e) -> Causes(c, e)",
+                                     "status": "live", "why": "the next sentence needs this reading"}],
+                           "liberties": ["tense-dropped"],
+                           "lex": [{"sym": "Event", "para": "p01", "span": [1, 2]},
+                                   {"sym": "Causes", "para": "p01", "span": [2, 5]}]},
+                    "P9": {"form": null, "reason": "The sentence is about what a person believes."}}}
+```
+
+- The signature declares each symbol of the forms. A predicate has the number of its arguments and a template that says it in English, in which `{0}` is the place of the first argument. A constant has the words that name its thing. A symbol is a letter of ASCII, and then letters of ASCII, digits and `_`, and it is no word of the language (`all`, `ex`, `box`, `dia`, `true`, `false`).
+- A form is text in ASCII, with the grammar of the specification, section 11.3 (`Baroco/Logic/Parse.lean`):
+
+  ```
+  form  := imp ( "<->" imp )?
+  imp   := or ( "->" imp )?
+  or    := and ( "|" and )*
+  and   := un ( "&" un )*
+  un    := "~" un | ("all" | "ex") var ("," var)* "." form
+         | ("box" | "dia") ("[" name "]")? un | atom
+  atom  := name "(" term ("," term)* ")" | name | term "=" term | term "!=" term
+         | "(" form ")" | "true" | "false"
+  term  := name
+  ```
+
+  A name in the place of a term is a variable if a quantifier around it binds this name, and a constant of the signature if not. The part of a quantifier after its full stop goes as far to the right as it can. The parser reads the modal operators `box` and `dia`, and no check accepts a form with one of them yet.
+- A reading keeps a form as the text that the reader gave, without the spaces at its two ends. The checks read the form of this text for the signature of the reading.
+- An alternative is another form that a careful reader could give to the words, with the status `live` or `remote`.
+- A liberty is a simplification that the form makes. The list is that of the specification, section 11.4: `tense-dropped`, `domain-restricted`, `generic-as-universal`, `conditional-as-material`, `donkey-as-universal`, `definite-as-unique-existential`, `definite-as-constant`, `plural-as-distributive`, `event-reified`, `attitude-as-atom`, `vague-as-sharp`, `or-as-inclusive`, `or-as-exclusive` and `modal-dropped`. The liberty `other` has a note: `{"other": "<the note>"}`.
+- The lexical map links a symbol of the form to the words that express it. A symbol with no words in the text is implicit: `{"sym": "Before", "implicit": true}`.
+- A proposition that the reader cannot state in the language has `"form": null` and a reason, and no other field.
+- A symbol of a call takes the place of the stored symbol with its name, and the form of a proposition takes the place of its stored form. The stored form of a proposition goes with the proposition: with an id of `remove` that the call does not send as a proposition. A call has no other way to remove a form or a symbol: a symbol that no form uses changes nothing.
+- A reading names the paragraphs of the words of its lexical maps. If such a paragraph is stale, the form goes, and so does a form whose words were in a unit that expresses its proposition and are in no such unit now. The signature stays.
+- The specification gives a constant "a name". The field is `say` here, as for a predicate.
 
 A step can have a scheme: the pattern of reasoning that it follows (`Baroco/Arg/Scheme.lean`). The field `scheme` has its name, and the field `slots` has the slot of the scheme that each premise fills: `"scheme": "expert", "slots": {"E": "expert", "S": "said"}`. The list of the schemes is that of Walton, Reed and Macagno (2008), abridged, with two schemes for the steps that the text presents as necessary. The tables are a port from StoryLangLib, with the critical questions of each scheme.
 

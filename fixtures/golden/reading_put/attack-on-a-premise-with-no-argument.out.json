@@ -284,6 +284,7 @@
     "steps": 4,
     "attacks": 1,
     "thesis": true,
+    "forms": 0,
     "gist": false
   },
   "obligations": [
