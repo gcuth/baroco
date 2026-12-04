@@ -10304,7 +10304,8 @@ def premise_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     circle = with_steps([unmarked_step("s5", ["C1"], "P1")], two_ways, remove=["s2"])
     with_third: Json = {"b1": with_steps([third], stored)}
     third_alone: Json = {"b1": with_steps([third], stored, remove=["s2"])}
-    (third_file,) = worked_awaited(third_alone)
+    # The file of the step is the first one: the files of its alternatives come after it.
+    third_file = worked_awaited(third_alone)[0]
     begged: Json = {"b1": with_steps([unmarked_step("s4", ["P1", "C1"], "C1")], stored)}
 
     return {

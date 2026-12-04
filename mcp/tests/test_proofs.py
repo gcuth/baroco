@@ -106,11 +106,13 @@ def verdicts(result: CallToolResult) -> list[tuple[str, str, str]]:
 def messages(result: CallToolResult) -> list[str]:
     """Return the check and the end of the message of each finding about the second step.
 
-    The first step of the worked example is not valid: each result has its
-    finding of `LOG-GAP`, which needs no proof.
+    The first step of the worked example is not valid, and it is valid with
+    the live alternative of its premise: each result has its findings, which
+    need no proof.
     """
     findings = cast("list[dict[str, Any]]", result.structured_content["findings"])
-    assert [item["check"] for item in findings if item["evidence"]["step"] == "s1"] == ["LOG-GAP"]
+    first = [item["check"] for item in findings if item["evidence"]["step"] == "s1"]
+    assert first == ["LOG-ALT", "LOG-GAP", "LOG-CIRCULAR"]
     return [
         f"{item['check']}: {item['message'].rsplit(', and ', 1)[-1]}"
         for item in findings
@@ -146,9 +148,9 @@ async def test_check_runs_the_proof_of_a_step_and_keeps_the_run(tmp_path: Path) 
     (text,) = first.content
     assert isinstance(text, TextContent)
     assert (
-        "Verdicts: s1 invalid (countermodel with 2 things), s2 valid (proof that Lean checked)."
-        in (text.text.splitlines())
-    )
+        "Verdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), "
+        "s2 valid (proof that Lean checked)."
+    ) in text.text.splitlines()
     assert not any(line.startswith("Proof files") for line in text.text.splitlines())
     assert second.structured_content == first.structured_content
     assert len(runs(tmp_path)) == 1

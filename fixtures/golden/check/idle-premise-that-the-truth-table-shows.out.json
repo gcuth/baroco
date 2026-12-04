@@ -10,6 +10,7 @@
     "LOG-IDLE",
     "LOG-CIRCULAR",
     "LOG-GAP",
+    "LOG-ALT",
     "LOG-UNKNOWN"
   ],
   "scope": [
@@ -24,6 +25,14 @@
       "verdict": "invalid",
       "certificate": "model",
       "consistency": "consistent",
+      "alternatives": [
+        {
+          "prop": "P1",
+          "alt": 1,
+          "verdict": "valid",
+          "certificate": "table"
+        }
+      ],
       "liberties": [
         "tense-dropped"
       ]
@@ -48,6 +57,36 @@
   "prove": [],
   "findings": [
     {
+      "key": "7b67bc27182e5d17",
+      "check": "LOG-ALT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live.",
+      "evidence": {
+        "step": "s1",
+        "prop": "P1",
+        "alt": 1,
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "verdict": "valid"
+      },
+      "repairs": [
+        "Say in the text which of the two things the sentence means.",
+        "If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
       "key": "dc395a42e62dfdd7",
       "check": "LOG-GAP",
       "severity": "error",
@@ -80,7 +119,38 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
+    },
+    {
+      "key": "315e443ed41066f3",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "prop": "P1",
+        "alt": 1
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
     },
     {
       "key": "8c687776f7b02cd1",
@@ -109,12 +179,42 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0004"
     }
   ],
-  "findings_total": 2,
+  "findings_total": 4,
   "append": [
     {
+      "key": "7b67bc27182e5d17",
+      "check": "LOG-ALT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live.",
+      "evidence": {
+        "step": "s1",
+        "prop": "P1",
+        "alt": 1,
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "verdict": "valid"
+      },
+      "repairs": [
+        "Say in the text which of the two things the sentence means.",
+        "If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
       "key": "dc395a42e62dfdd7",
       "check": "LOG-GAP",
       "severity": "error",
@@ -147,7 +247,38 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0001"
+      "id": "F-0002"
+    },
+    {
+      "key": "315e443ed41066f3",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "prop": "P1",
+        "alt": 1
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
     },
     {
       "key": "8c687776f7b02cd1",
@@ -176,8 +307,8 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0004"
     }
   ],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 valid (truth table).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.\nFound: 2 findings.\nF-0001 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.\nF-0002 LOG-IDLE note p01 [27, 28) \"Therefore\": The step s2 does not need its premise P2: its other premises entail its conclusion. Readers: b1.\nRepairs:\n- LOG-IDLE: Remove the premise from the step, or say what the step needs it for. If the conclusion needs the premise, correct the forms with reading_put.\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 valid (truth table).\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-UNKNOWN.\nFound: 4 findings.\nF-0001 LOG-ALT warn p01 [0, 5) \"Every event has a cause\": The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live. Readers: b1.\nF-0002 LOG-GAP error p01 [6, 7) \"So\": The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.\nF-0003 LOG-CIRCULAR note p01 [7, 14) \"there is something that caused every event\": On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion. Readers: b1.\nF-0004 LOG-IDLE note p01 [27, 28) \"Therefore\": The step s2 does not need its premise P2: its other premises entail its conclusion. Readers: b1.\nRepairs:\n- LOG-IDLE: Remove the premise from the step, or say what the step needs it for. If the conclusion needs the premise, correct the forms with reading_put.\n- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.\n- LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.\n- LOG-ALT: Say in the text which of the two things the sentence means. If the sentence cannot have the other form, give the alternative the status remote with reading_put."
 }

@@ -26,7 +26,7 @@ def forms : Forms :=
        { prop := "C2", text := some "ex x. all y. y != x -> Before(x, y)"
          liberties := [.tenseDropped], lex := [entry "Before" 29 31] },
        { prop := "P1", text := some "all e. Event(e) -> ex c. Causes(c, e)"
-         alts := [{ text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live }]
+         alts := [{ text := "ex c. all e. Event(e) -> Causes(c, e)", status := .remote }]
          liberties := [.tenseDropped], lex := [entry "Event" 1 2, entry "Causes" 2 5] },
        { prop := "P2"
          text := some "all c. (all e. Event(e) -> Causes(c, e)) -> all y. y != c -> Before(c, y)"
@@ -301,6 +301,79 @@ def eachHasACause : Form := .all (.imp (.atom 2 [.var 0]) (.ex (.atom 1 [.var 0,
 #guard outcomes noRun (bridged [shared] (premise "ex c. all e. Event(e) -> Causes(c, e)")) = []
 #guard outcomes noRun (bridged [shared] (without ["P1"])) = []
 #guard (resultsOf noRun (bridged [shared])).map (·.bridges.length) = [1, 0]
+
+/-! ## The live alternatives of the forms -/
+
+/-- The reading of the worked example with the alternatives `alts` of the form of the
+proposition `prop`. -/
+def withAlts (prop : String) (alts : List FormAlt) (subject : Reading := worked) : Reading :=
+  { subject with forms := { subject.forms with
+      props := subject.forms.props.map fun form =>
+        if form.prop == prop then { form with alts } else form } }
+
+/-- The other form of the first premise of the worked example, as a live alternative: one
+thing caused each event. -/
+def live : Reading :=
+  withAlts "P1" [{ text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live }]
+
+/-- For each alternative of each result: the proposition, the number of the alternative,
+the verdict of the step with it, and the premises that the conclusion then repeats. -/
+def alternatives (results : List StepResult) : List (List (String × Nat × String × List String)) :=
+  results.map fun result => result.alternatives.map fun alt =>
+    (alt.prop, alt.number, verdictName alt.result.verdict, alt.repeats)
+
+-- With the live alternative of its premise, the first step is valid, and its conclusion
+-- repeats the premise. The second step does not have this proposition.
+#guard alternatives (resultsOf noRun live) = [[("P1", 1, "valid", ["P1"])], []]
+#guard (resultsOf noRun live).map (·.verdictName) = ["invalid", "unknown"]
+-- A remote alternative is not read.
+#guard alternatives (resultsOf noRun worked) = [[], []]
+-- Each live alternative is read alone, with its number among the alternatives of its
+-- proposition.
+#guard alternatives (resultsOf noRun (withAlts "P1"
+    [{ text := "true", status := .remote },
+     { text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live },
+     { text := "ex e. Event(e)", status := .live }])) =
+  [[("P1", 2, "valid", ["P1"]), ("P1", 3, "invalid", [])], []]
+-- An alternative of the conclusion of a step, and of a premise of another step: the first
+-- step is then valid for another reason, and the second step is then not valid.
+#guard alternatives (resultsOf (secondRun proved) (withAlts "C1"
+    [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }])) =
+  [[("C1", 1, "valid", ["P1"])], [("C1", 1, "invalid", [])]]
+-- The answers of step 4 are for an alternative that makes valid a step that is not valid.
+-- With the other form as its first form, the first step is valid: its alternative makes it
+-- not valid, and has no such answer.
+#guard (alternatives (resultsOf noRun (withAlts "P1"
+    [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }]
+    (premise "ex c. all e. Event(e) -> Causes(c, e)")))).take 1 =
+  [[("P1", 1, "invalid", [])]]
+-- A step with a proposition that has no form has no alternative to read.
+#guard alternatives (resultsOf noRun (without ["C1"] |> withAlts "P1"
+    [{ text := "ex c. all e. Event(e) -> Causes(c, e)", status := .live }])) = [[], []]
+/-- An alternative of the first premise that needs a proof: each event has some cause, and
+one thing causes each thing that some thing causes. -/
+def stronger : Reading :=
+  withAlts "P1" [{ text := s!"(all e. Event(e) -> ex c. Causes(c, e)) & ({shared})", status := .live }]
+
+-- An alternative that needs a proof: the result waits for the proof file of the step with
+-- this form.
+#guard ((resultsOf noRun stronger).take 1).map (·.awaited) =
+  [[([.and eachHasACause sharedForm], oneCausedEach)]]
+#guard (alternatives (resultsOf noRun stronger)).take 1 = [[("P1", 1, "unknown", [])]]
+#guard (alternatives (resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] failed)
+    stronger)).take 1 = [[("P1", 1, "unknown", [])]]
+-- With this proof, the alternative makes the step valid, and the conclusion needs the
+-- premise: the tier waits for no file more.
+#guard (alternatives (resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
+    stronger)).take 1 = [[("P1", 1, "valid", [])]]
+#guard ((resultsOf (runsOf [([.and eachHasACause sharedForm], oneCausedEach)] proved)
+    stronger).take 1).map (·.awaited) = [[]]
+-- The conclusion of the step with an alternative needs each premise, or not: the answers
+-- are those of step 4 for the forms of the alternative.
+#guard ((resultsOf noRun (withAlts "P1"
+    [{ text := "(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))", status := .live }])).take 1).map
+    (·.alternatives.map fun alt => alt.needs.map fun item => (item.prop, item.need == .idle .table)) =
+  [[[("P1", false)]]]
 
 /-! ## The kernel evaluates the results -/
 

@@ -18,7 +18,8 @@ open BarocoTest.Read.Wf (blocks)
 open BarocoTest.State.Step (obligation)
 open BarocoTest.Logic.Verdict (noRun proved failed timedOut)
 open BarocoTest.Validity.Steps (worked withForms without premise secondRun runsOf stepped step
-  weaker third thirdGoal second bridged shared sharedForm eachHasACause oneCausedEach)
+  weaker third thirdGoal second bridged shared sharedForm eachHasACause oneCausedEach live
+  withAlts)
 
 /-- The document of the worked example, and a paragraph of three words. -/
 def doc : Doc := Doc.of blocks { classes := [] }
@@ -62,9 +63,10 @@ def evidence (subject : Reading) (runs : Logic.Runs := noRun) :
     (finding.evidence, finding.readers)
 
 -- The checks of the tier are those of the table of repairs.
-#guard checks = ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-UNKNOWN"]
+#guard checks =
+  ["LOG-INCONSISTENT", "LOG-IDLE", "LOG-CIRCULAR", "LOG-GAP", "LOG-ALT", "LOG-UNKNOWN"]
 #guard checks.all fun check => !(repairsOf check).isEmpty
-#guard (repairsOf "LOG-ALT").isEmpty
+#guard (repairsOf "LOG-EQUIVOC").isEmpty
 
 /-! ## A step with no verdict -/
 
@@ -312,6 +314,59 @@ def bridgeText (subject : Reading) (runs : Logic.Runs := noRun) : List String :=
    "is valid."]
 -- The liberty with a note has its note in the evidence.
 #guard libertyText .tenseDropped = "tense-dropped" && libertyText (.other "a note") = "other: a note"
+
+/-! ## A live alternative that changes the verdict -/
+
+/-- The form of the alternative of the first premise of the worked example, in words. -/
+def oneCause : String := "for some thing x: for each thing y: if y is an event, then x caused y"
+
+-- The first step of the worked example is valid with the live alternative of its premise.
+-- The finding is at the first unit that expresses the proposition of the alternative. On
+-- this reading, the conclusion repeats the premise: this finding is at the conclusion.
+#guard (shown live (secondRun proved)) =
+  [("LOG-ALT", "warn", "p01 [0, 5)",
+    "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative " ++
+    s!"1: \"{oneCause}\". The reader gave this alternative as live."),
+   ("LOG-CIRCULAR", "note", "p01 [7, 14)",
+    "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion " ++
+    "C1 says what its premise P1 says: the two have one form. The step is then valid, and " ++
+    "it gives no new support to its conclusion.")]
+#guard (evidence live (secondRun proved)).map (·.1) =
+  [[("step", .text "s1"), ("prop", .text "P1"), ("alt", .count 1),
+    ("form", .text "ex c. all e. Event(e) -> Causes(c, e)"), ("verdict", .text "valid")],
+   [("step", .text "s1"), ("props", .texts ["P1"]), ("prop", .text "P1"), ("alt", .count 1)]]
+#guard (kept live (secondRun proved)).map (·.repairs) =
+  [repairsOf "LOG-ALT", repairsOf "LOG-CIRCULAR"]
+-- The step has its finding of `LOG-GAP` too: the first form of the premise does not make it
+-- valid.
+#guard (gaps live).length = 1
+-- A remote alternative gives no finding.
+#guard shown worked (secondRun proved) = []
+-- An alternative that makes a valid step not valid: with the other form as its first form,
+-- the first step is valid, and its conclusion repeats its premise.
+#guard (shown (withAlts "P1" [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }]
+    (premise "ex c. all e. Event(e) -> Causes(c, e)")) (secondRun proved)).map
+    (fun finding => (finding.1, finding.2.2.1)) =
+  [("LOG-CIRCULAR", "p01 [7, 14)"), ("LOG-ALT", "p01 [0, 5)")]
+#guard ((shown (withAlts "P1" [{ text := "all e. Event(e) -> ex c. Causes(c, e)", status := .live }]
+    (premise "ex c. all e. Event(e) -> Causes(c, e)")) (secondRun proved)).map (·.2.2.2)).drop 1 =
+  ["The step s1 is not valid if P1 \"Each event has some cause.\" is read as its alternative " ++
+   "1: \"for each thing x: if x is an event, then (for some thing y: y caused x)\". The " ++
+   "reader gave this alternative as live."]
+-- An alternative that does not change the verdict gives no finding: the step is not valid
+-- with it.
+#guard shown (withAlts "P1" [{ text := "ex e. Event(e)", status := .live }]) (secondRun proved) = []
+-- An alternative that makes the step valid with a premise that the conclusion does not need:
+-- the first step with a second premise, and the alternative of the first premise.
+#guard ((shown (stepped [step "s1" ["P1", "P2"] "C1"]
+    (withAlts "P1" [{ text := "(ex c. all e. Event(e) -> Causes(c, e)) & (ex e. Event(e))",
+                      status := .live }]))).map (·.2.2.2)).drop 1 =
+  ["On the reading that makes the step s1 valid (the alternative 1 of P1), the step does not " ++
+   "need its premise P2: its other premises entail its conclusion."]
+-- A proposition that no unit expresses: the finding is at the words of the step.
+#guard (shown { live with units := live.units.map fun unit =>
+    if unit.id == "u1" then { unit with props := [] } else unit } (secondRun proved)).map
+    (·.2.2.1) = ["p01 [6, 7)", "p01 [7, 14)"]
 
 /-! ## The words of a finding -/
 

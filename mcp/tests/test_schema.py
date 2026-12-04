@@ -899,6 +899,24 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     (
         "check",
         expected("check", "verdicts-of-the-worked-example"),
+        "alternative-with-no-verdict",
+        lambda r: r["steps"][0]["alternatives"][0].pop("verdict"),
+    ),
+    (
+        "check",
+        expected("check", "verdicts-of-the-worked-example"),
+        "alternative-with-the-number-0",
+        lambda r: r["steps"][0]["alternatives"][0].update(alt=0),
+    ),
+    (
+        "check",
+        expected("check", "verdicts-of-the-worked-example"),
+        "no-alternative-in-the-list",
+        lambda r: r["steps"][0].update(alternatives=[]),
+    ),
+    (
+        "check",
+        expected("check", "verdicts-of-the-worked-example"),
         "proof-file-with-no-text",
         lambda r: r["prove"][0].pop("source"),
     ),

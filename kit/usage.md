@@ -589,7 +589,7 @@ The line `Checks` names the checks of the tier, so a result with no finding says
 - `invalid` has a countermodel (`model`): a finite model with four things at most.
 - `unknown` has a stage: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof of the step has no run (`pending`), or the search found no countermodel and the proof gave no result (`budget`).
 
-The field `steps` of the result has the verdict of each such step, with the consistency of its premises, the premises that its conclusion does not need (`idle`), and the liberties of its forms: the simplifications that the verdict rests on.
+The field `steps` of the result has the verdict of each such step, with the consistency of its premises, the premises that its conclusion does not need (`idle`), the verdict of the step with each live alternative of its forms (`alternatives`), and the liberties of its forms: the simplifications that the verdict rests on.
 
 | Check | Severity | The finding | Its words |
 |---|---|---|---|
@@ -597,23 +597,28 @@ The field `steps` of the result has the verdict of each such step, with the cons
 | `LOG-IDLE` | note | the conclusion of a valid step does not need one of its premises: the other premises of the step entail the conclusion | the marker of the step |
 | `LOG-CIRCULAR` | note | the conclusion of a valid step is one of its premises, or it has the form of one of its premises; or valid steps form a circle, in which each step has a premise that another step of the circle concludes | the last unit that expresses the conclusion of the step, or of the first step of the circle |
 | `LOG-GAP` | error | a step is not valid: in one situation, each premise is true and the conclusion is false. The message has this situation in words: its things, and each atomic fact | the marker of the step |
+| `LOG-ALT` | warn | a live alternative of the form of a proposition changes the verdict of a step: with it, a step that is not valid is valid, or a valid step is not valid | the first unit that expresses the proposition |
 | `LOG-UNKNOWN` | note | a step that the text presents as necessary has no verdict. The message and the field `stage` of the evidence say why: a proposition of the step has no form (`unformalised`), a form has a modal operator (`unsupported`), the proof file of the step has no run (`pending`), or the search found no countermodel and the run gave no proof (`budget`) | the marker of the step |
 
 ```
 Checks of tier T4 on the reading of b1, for the profile sceptic.
 The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.
-Verdicts: s1 invalid (countermodel with 2 things), s2 unknown (no proof).
-Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.
-Found: 2 findings.
-F-0001 LOG-GAP error p01 [6, 7) "So": The conclusion C1 "One thing caused each event." of the step s1 does not follow from its premise P1 "Each event has some cause.": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.
-F-0002 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
+Verdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (no proof).
+Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-UNKNOWN.
+Found: 4 findings.
+F-0001 LOG-ALT warn p01 [0, 5) "Every event has a cause": The step s1 is valid if P1 "Each event has some cause." is read as its alternative 1: "for some thing x: for each thing y: if y is an event, then x caused y". The reader gave this alternative as live. Readers: b1.
+F-0002 LOG-GAP error p01 [6, 7) "So": The conclusion C1 "One thing caused each event." of the step s1 does not follow from its premise P1 "Each event has some cause.": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false. Readers: b1.
+F-0003 LOG-CIRCULAR note p01 [7, 14) "there is something that caused every event": On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion. Readers: b1.
+F-0004 LOG-UNKNOWN note p01 [27, 28) "Therefore": The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and the run of the proof used its time. Readers: b1.
 Repairs:
+- LOG-CIRCULAR: Give a reason for the conclusion that does not rest on the conclusion. If the sentence only says a premise again, do not present it as a conclusion.
 - LOG-GAP: State the premise that the step needs, and give a reason for it. Remove the sign of the inference, and give another reason for the conclusion. If a form does not say what its sentence says, correct the form with reading_put.
+- LOG-ALT: Say in the text which of the two things the sentence means. If the sentence cannot have the other form, give the alternative the status remote with reading_put.
 - LOG-UNKNOWN: If a proposition of the step has no form, give its form with reading_put. If the step is too large for the checks, state the steps between its premises and its conclusion. If the text does not present the conclusion as necessary, give the step the mode defeasible.
 ```
 
-A finding is at the connective that signals its step, or at the last unit that expresses the conclusion of a step with no marker. An obligation with no answer blocks the tier for its paragraph, as for tier T3. For `LOG-INCONSISTENT`, read the premises: if the text says what the forms say, the text is at fault; if not, correct a form with `reading_put`. For `LOG-UNKNOWN` with the stage `unformalised`, give the form of each proposition that the message names. For `LOG-IDLE`, see if the text needs the premise for another reason, or if a form says less than its sentence. For `LOG-CIRCULAR`, the text gives its conclusion as a reason for itself: read the two sentences, and decide if the forms say what they say. A finding of `LOG-CIRCULAR` is at the unit of the conclusion.
+A finding is at the connective that signals its step, or at the last unit that expresses the conclusion of a step with no marker. An obligation with no answer blocks the tier for its paragraph, as for tier T3. For `LOG-INCONSISTENT`, read the premises: if the text says what the forms say, the text is at fault; if not, correct a form with `reading_put`. For `LOG-UNKNOWN` with the stage `unformalised`, give the form of each proposition that the message names. For `LOG-ALT`, a sentence has two readings, and the step is valid with one of them only: the author says in the text which reading is correct. If the sentence cannot have the other reading, give its alternative the status `remote`. For `LOG-IDLE`, see if the text needs the premise for another reason, or if a form says less than its sentence. For `LOG-CIRCULAR`, the text gives its conclusion as a reason for itself: read the two sentences, and decide if the forms say what they say. A finding of `LOG-CIRCULAR` is at the unit of the conclusion.
 
 A step can need a proof that Lean checks. The server runs Lean on the proof of such a step, with 20 seconds for each proof, and it keeps the run: a second check does not run the proof again. The argument `budget` gives another number of seconds for each proof, 600 at most. Give a larger budget if a message says that the run of a proof used its time. If a step has the stage `pending`, the server has no Lean, and it ran no proof.
 

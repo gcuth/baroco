@@ -45,6 +45,11 @@ The checks of this build:
   of the reading does to the gap: the premise closes it, closes it for a
   trivial reason, is inconsistent with the premises of the step, or does not
   close it.
+* `LOG-ALT`, a warning: a live alternative of the form of a proposition
+  changes the verdict of a step. With this alternative and the first form of
+  each other proposition, a step that is not valid is valid, or a valid step
+  is not valid. An alternative that makes the step valid has the findings of
+  `LOG-IDLE` and of `LOG-CIRCULAR` for its forms too.
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -77,6 +82,10 @@ def repairs : List (String × List String) :=
     ["State the premise that the step needs, and give a reason for it.",
      "Remove the sign of the inference, and give another reason for the conclusion.",
      "If a form does not say what its sentence says, correct the form with reading_put."]),
+   ("LOG-ALT",
+    ["Say in the text which of the two things the sentence means.",
+     "If the sentence cannot have the other form, give the alternative the status remote " ++
+       "with reading_put."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -208,39 +217,57 @@ private def inconsistentFinding (doc : Doc) (found : Asked) (reading : Reading)
        ("by", .text (match how with | .table => "table" | .script => "script"))]
   | _ => none
 
+/-- The start of a sentence about a step: `The` for its first forms, and for the forms of an
+alternative, the words that name this reading and then `the`. -/
+private def lead (step : Arg.Step) : Option Alternative → String
+  | none => "The"
+  | some alt =>
+    s!"On the reading that makes the step {step.id} valid (the alternative {alt.number} of " ++
+    s!"{alt.prop}), the"
+
+/-- The evidence that names the alternative of a finding about the forms of an
+alternative. -/
+private def altEvidence : Option Alternative → List (String × Datum)
+  | none => []
+  | some alt => [("prop", .text alt.prop), ("alt", .count alt.number)]
+
 /-- The finding of `LOG-IDLE` for a valid step with premises that its conclusion does not
-need. -/
-private def idleFinding (doc : Doc) (found : Asked) (reading : Reading) (result : StepResult) :
-    Option Finding :=
-  let idle := result.idle
+need: `needs` has the answers of step 4. With `alt`, the answers are those of the step with
+the forms of this alternative. -/
+private def idleFinding (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step)
+    (needs : List PremiseNeed) (alt : Option Alternative := none) : Option Finding :=
+  let idle := needs.filterMap fun item =>
+    match item.need with
+    | .idle _ => some item.prop
+    | _ => none
   if idle.isEmpty then none else
     let reason :=
-      if result.needs.length == 1 then "its conclusion is true in each situation."
+      if needs.length == 1 then "its conclusion is true in each situation."
       else if idle.length == 1 then "its other premises entail its conclusion."
       else "for each of them, the other premises of the step entail its conclusion."
-    some <| fault doc found reading result.step "LOG-IDLE" .note
-      (s!"The step {result.step.id} does not need its premise" ++
-       s!"{if idle.length == 1 then "" else "s"} {joined idle}: {reason}")
-      [("props", .texts idle)]
+    some <| fault doc found reading step "LOG-IDLE" .note
+      (s!"{lead step alt} step {if alt.isSome then "" else s!"{step.id} "}does not need its " ++
+       s!"premise{if idle.length == 1 then "" else "s"} {joined idle}: {reason}")
+      (("props", .texts idle) :: altEvidence alt)
 
-/-- The finding of `LOG-CIRCULAR` for a valid step with a conclusion that repeats a
-premise. -/
-private def repeatFinding (doc : Doc) (found : Asked) (reading : Reading)
-    (result : StepResult) : Option Finding :=
-  let step := result.step
-  let repeated := result.repeats
+/-- The finding of `LOG-CIRCULAR` for a valid step with a conclusion that repeats the
+premises `repeated`. With `alt`, the step is valid with the forms of this alternative. -/
+private def repeatFinding (doc : Doc) (found : Asked) (reading : Reading) (step : Arg.Step)
+    (repeated : List String) (alt : Option Alternative := none) : Option Finding :=
   if repeated.isEmpty then none else
     let one := repeated.length == 1
+    let conclusion :=
+      s!"{lead step alt} conclusion {step.concl}" ++
+      (if alt.isSome then "" else s!" of the step {step.id}")
     some <| faultAt (conclusionPlace doc found reading step) doc found reading step
       "LOG-CIRCULAR" .note
-      ((if repeated.contains step.concl then
-          s!"The conclusion {step.concl} of the step {step.id} is one of its premises."
+      ((if repeated.contains step.concl then s!"{conclusion} is one of its premises."
         else
-          s!"The conclusion {step.concl} of the step {step.id} says what its premise" ++
-          s!"{if one then "" else "s"} {joined repeated} say{if one then "s" else ""}: the " ++
-          s!"{if one then "two" else "forms"} have one form.") ++
-       " The step is valid, and it gives no new support to its conclusion.")
-      [("props", .texts repeated)]
+          s!"{conclusion} says what its premise{if one then "" else "s"} {joined repeated} " ++
+          s!"say{if one then "s" else ""}: the {if one then "two" else "forms"} have one form.") ++
+       s!" The step is {if alt.isSome then "then " else ""}valid, and it gives no new support " ++
+       "to its conclusion.")
+      (("props", .texts repeated) :: altEvidence alt)
 
 /-- The findings of `LOG-CIRCULAR` for the valid steps of a reading that form a circle: each
 step of the circle has a premise that another step of the circle concludes. A circle has one
@@ -317,13 +344,49 @@ private def gapFinding (doc : Doc) (found : Asked) (reading : Reading) (result :
         ("liberties", .texts (result.liberties.map libertyText))] ++
        named "bridges" (texts .closes) ++ named "trivial" (texts .trivial))
 
+/-- The words of a proposition for a finding: the first unit that expresses it, in the order
+of the text. -/
+def propPlace (doc : Doc) (reading : Reading) (prop : String) : Option Place :=
+  ((doc.blocks.flatMap fun block => reading.units.filter fun unit =>
+    unit.place.para == block.id && unit.props.contains prop).head?).map (·.place)
+
+/-- The findings of the live alternatives of the forms of a step (step 6). `LOG-ALT`: an
+alternative makes valid a step that is not valid, or it makes not valid a step that is
+valid. The finding is at the first unit that expresses the proposition of the alternative:
+the reading of this unit decides the matter. An alternative that makes the step valid has
+the findings of step 4 for its forms too. -/
+private def alternativeFindings (doc : Doc) (found : Asked) (reading : Reading)
+    (result : StepResult) : List Finding :=
+  let step := result.step
+  result.alternatives.flatMap fun alt =>
+    let nowValid : Option Bool :=
+      match result.verdict?, alt.result.verdict with
+      | some (.invalid _), .valid _ => some true
+      | some (.valid _), .invalid _ => some false
+      | _, _ => none
+    match nowValid with
+    | none => []
+    | some valid =>
+      let place := (propPlace doc reading alt.prop).orElse fun _ =>
+        placeOf doc found reading step
+      [faultAt place doc found reading step "LOG-ALT" .warn
+        (s!"The step {step.id} is {if valid then "valid" else "not valid"} if " ++
+         s!"{reading.map.propText alt.prop} is read as its alternative {alt.number}: " ++
+         s!"\"{Logic.say reading.forms.sig alt.form}\". The reader gave this alternative as " ++
+         "live.")
+        [("prop", .text alt.prop), ("alt", .count alt.number), ("form", .text alt.text),
+         ("verdict", .text (verdictName alt.result.verdict))]] ++
+      (idleFinding doc found reading step alt.needs (some alt)).toList ++
+      (repeatFinding doc found reading step alt.repeats (some alt)).toList
+
 /-- The findings of the checks of tier T4 for the result of a step. -/
 def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.Search.Limits)
     (result : StepResult) : List Finding :=
   (inconsistentFinding doc found reading result).toList ++
-    (idleFinding doc found reading result).toList ++
-    (repeatFinding doc found reading result).toList ++
+    (idleFinding doc found reading result.step result.needs).toList ++
+    (repeatFinding doc found reading result.step result.repeats).toList ++
     (gapFinding doc found reading result).toList ++
+    alternativeFindings doc found reading result ++
     (unknownFinding doc found reading limits result).toList
 
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files

@@ -768,7 +768,8 @@ def finding_tools(context: Context) -> list[Tool]:
         and it gives each such step a verdict: `valid`, `invalid` with a
         countermodel, or `unknown`. A finding says that a step is not valid,
         with a situation in which its premises are true and its conclusion
-        is false; that the premises of a step are inconsistent; that the
+        is false; that a live alternative of a form changes the verdict of a
+        step; that the premises of a step are inconsistent; that the
         conclusion of a valid step does not
         need a premise, that it repeats a premise, that valid steps form a
         circle, or why a step has no verdict. A step can need

@@ -21,8 +21,8 @@ A record of a run has three fields: `elaborated` (Lean accepted the file),
 run used its time).
 
 The record of a step in a response of tier T4 has its verdict: `verdict`,
-`certificate` or `stage`, `consistency`, `idle` and `liberties`
-(`Baroco.Validity.StepResult`).
+`certificate` or `stage`, `consistency`, `idle`, `alternatives` and
+`liberties` (`Baroco.Validity.StepResult`).
 -/
 
 namespace Baroco.Wire
@@ -72,7 +72,8 @@ def proveJson (awaited : List (List Form × Form)) : Json :=
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of
 its premises, the liberties of its forms and, for a step that the truth table or a proof
-shows, the premises that its conclusion does not need. -/
+shows, the premises that its conclusion does not need. A step with live alternatives of its
+forms has the verdict of the step with each of them. -/
 def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   let named (name : String) (value : Option String) : List (String × Json) :=
     (value.map fun text => (name, (text : Json))).toList
@@ -85,6 +86,12 @@ def verdictFields (result : Validity.StepResult) : List (String × Json) :=
   (match result.verdict? with
    | some (.valid _) => [("idle", texts result.idle)]
    | _ => []) ++
+  (if result.alternatives.isEmpty then [] else
+    [("alternatives", Json.arr (result.alternatives.map fun alt => Json.mkObj <|
+       [("prop", (alt.prop : Json)), ("alt", (alt.number : Json)),
+        ("verdict", (Validity.verdictName alt.result.verdict : Json))] ++
+       named "certificate" (Validity.certificateOf? alt.result.verdict) ++
+       named "stage" (Validity.stageOf? alt.result.verdict)).toArray)]) ++
   [("liberties", Json.arr (result.liberties.map libertyJson).toArray)]
 
 end Baroco.Wire

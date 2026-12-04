@@ -35,6 +35,12 @@ section 11.6, step 4):
   is enough. A step with premises that are inconsistent has none: each
   premise is then idle for a trivial reason.
 
+The result has the live alternatives of the forms of the step (step 6). The
+tier gives the step to the verdict procedure with one proposition in its
+alternative form, and each other proposition in its first form. An
+alternative that makes valid a step that is not valid has the answers of
+step 4 for its forms.
+
 For a step that is not valid, the result says what each bridge premise of the
 reading does to the gap (the specification, section 11.6, step 5). A bridge
 premise is a premise that the text does not state, and that the reader
@@ -142,6 +148,57 @@ def Bridge.outcome (bridge : Bridge) : BridgeOutcome :=
     | .invalid _ => .stays
     | .unknown _ => .unknown
 
+/-- A live alternative of the form of a proposition of a step, with what tier T4 knows of
+the step if the proposition has this form and each other proposition has its first form. -/
+structure Alternative where
+  /-- The proposition. -/
+  prop : String
+  /-- The number of the alternative among the alternatives of the form of the proposition,
+  from 1. -/
+  number : Nat
+  /-- The text of the form, as the reader gave it. -/
+  text : String
+  /-- The form. -/
+  form : Form
+  /-- The forms of the premises of the step with this form of the proposition. -/
+  premises : List Form
+  /-- The form of the conclusion of the step with this form of the proposition. -/
+  conclusion : Form
+  /-- The result of the verdict procedure for these forms. -/
+  result : Result
+  /-- If the alternative makes valid a step that is not valid: the premises that the
+  conclusion then repeats. -/
+  repeats : List String := []
+  /-- If the alternative makes valid a step that is not valid, and the conclusion then
+  repeats no premise: what the tier knows of the need for each premise. -/
+  needs : List PremiseNeed := []
+  deriving DecidableEq, Repr
+
+/-- The name of a verdict: `valid`, `invalid` or `unknown`. -/
+def verdictName : Logic.Verdict → String
+  | .valid _ | .trivial => "valid"
+  | .invalid _ => "invalid"
+  | .unknown _ => "unknown"
+
+/-- The name of the certificate of a verdict: `table` for the truth table, `script` for a
+proof of the tactic set that Lean checked, `trivial` for premises that are inconsistent, and
+`model` for a countermodel. A step with no verdict has no certificate. -/
+def certificateOf? : Logic.Verdict → Option String
+  | .valid .table => some "table"
+  | .valid .script => some "script"
+  | .trivial => some "trivial"
+  | .invalid _ => some "model"
+  | .unknown _ => none
+
+/-- The name of the stage at which the procedure stopped with no verdict: `unsupported` for a
+modal operator, `pending` for a proof file with no run, and `budget` for a search and a run
+that gave no answer. -/
+def stageOf? : Logic.Verdict → Option String
+  | .unknown .modal => some "unsupported"
+  | .unknown (.pending _) => some "pending"
+  | .unknown (.unproved ..) => some "budget"
+  | _ => none
+
 /-- What tier T4 knows of a step that the text presents as necessary. -/
 structure StepResult where
   /-- The step. -/
@@ -160,6 +217,9 @@ structure StepResult where
   /-- For a step that is not valid: the bridge premises that the reader proposes for it, in
   the order of the reading. -/
   bridges : List Bridge := []
+  /-- For a step with a form of each proposition: the live alternatives of these forms, in
+  the order of the step, each with the result of the step with it. -/
+  alternatives : List Alternative := []
   deriving DecidableEq, Repr
 
 namespace StepResult
@@ -172,10 +232,13 @@ def awaited (result : StepResult) : List (List Form × Form) :=
   | .judged premises conclusion found =>
     (found.awaits premises conclusion).toList ++
       (result.needs.filterMap fun item => item.need.awaits item.rest conclusion) ++
-      result.bridges.filterMap fun bridge =>
+      (result.bridges.filterMap fun bridge =>
         match bridge.closing with
         | .judged with_ => with_.awaits (premises ++ [bridge.form]) conclusion
-        | .trivial => none
+        | .trivial => none) ++
+      result.alternatives.flatMap fun alt =>
+        (alt.result.awaits alt.premises alt.conclusion).toList ++
+          alt.needs.filterMap fun item => item.need.awaits item.rest alt.conclusion
   | .unformalised _ => []
 
 /-- The premises that the conclusion of the step does not need: the other premises entail
@@ -198,37 +261,21 @@ def countermodel? (result : StepResult) : Option FinModel :=
   | some (.invalid model) => some model
   | _ => none
 
-/-- The name of the verdict: `valid`, `invalid` or `unknown`. A step with a proposition that
-has no form has the verdict `unknown`. -/
+/-- The name of the verdict of the step: `valid`, `invalid` or `unknown`. A step with a
+proposition that has no form has the verdict `unknown`. -/
 def verdictName (result : StepResult) : String :=
-  match result.verdict? with
-  | some (.valid _) | some .trivial => "valid"
-  | some (.invalid _) => "invalid"
-  | some (.unknown _) | none => "unknown"
+  (result.verdict?.map Validity.verdictName).getD "unknown"
 
-/-- The name of the certificate of a verdict: `table` for the truth table, `script` for a
-proof of the tactic set that Lean checked, `trivial` for premises that are inconsistent, and
-`model` for a countermodel. A step with no verdict has no certificate. -/
+/-- The name of the certificate of the verdict of the step (`certificateOf?`). -/
 def certificate? (result : StepResult) : Option String :=
-  match result.verdict? with
-  | some (.valid .table) => some "table"
-  | some (.valid .script) => some "script"
-  | some .trivial => some "trivial"
-  | some (.invalid _) => some "model"
-  | some (.unknown _) | none => none
+  result.verdict?.bind certificateOf?
 
 /-- The name of the stage at which the procedure stopped with no verdict: `unformalised` for
-a proposition with no form, `unsupported` for a modal operator, `pending` for a proof file
-with no run, and `budget` for a search and a run that gave no answer. -/
+a proposition with no form, or the stage of the verdict (`stageOf?`). -/
 def stage? (result : StepResult) : Option String :=
-  match result.judged with
-  | .unformalised _ => some "unformalised"
-  | .judged _ _ found =>
-    match found.verdict with
-    | .unknown .modal => some "unsupported"
-    | .unknown (.pending _) => some "pending"
-    | .unknown (.unproved ..) => some "budget"
-    | _ => none
+  match result.verdict? with
+  | some verdict => stageOf? verdict
+  | none => some "unformalised"
 
 /-- The name of what the checks know of the consistency of the premises: `consistent`,
 `inconsistent` or `unknown`. A step with a proposition that has no form has none. -/
@@ -242,6 +289,45 @@ def consistency? (result : StepResult) : Option String :=
     | .unknown _ => some "unknown"
 
 end StepResult
+
+/-- Step 4 for a valid step whose propositions have the forms `formOf`: the premises that the
+conclusion repeats and, if it repeats none, what the tier knows of the need for each
+premise. -/
+def stepFour (runs : Runs) (limits : Logic.Search.Limits) (step : Arg.Step)
+    (formOf : String → Option Form) (conclusion : Form) : List String × List PremiseNeed :=
+  let premises := step.prems.eraseDups
+  let repeats := premises.filter fun prop =>
+    prop == step.concl || formOf prop == some conclusion
+  let needs := if !repeats.isEmpty then [] else
+    premises.map fun prop =>
+      let rest := (premises.filter (· != prop)).filterMap formOf
+      { prop, rest, need := Logic.needOf runs rest conclusion limits }
+  (repeats, needs)
+
+/-- The live alternatives of the forms of the propositions of a step, each with the result
+of the step with it (the specification, section 11.6, step 6). One proposition has its
+alternative, and each other proposition has its first form. `deep` says if the step is not
+valid with its first forms: then an alternative that makes it valid has the answers of step
+4 too. -/
+def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Reading)
+    (step : Arg.Step) (deep : Bool) : List Alternative :=
+  let premises := step.prems.eraseDups
+  (premises ++ [step.concl]).eraseDups.flatMap fun prop =>
+    (((reading.forms.of? prop).map (·.alts)).getD []).zipIdx.filterMap fun (alt, index) =>
+      if alt.status != .live then none else
+        (Logic.parse reading.forms.sig alt.text).toOption.bind fun form =>
+          let formOf (other : String) : Option Form :=
+            if other == prop then some form else formOf? reading other
+          match premises.mapM formOf, formOf step.concl with
+          | some forms, some conclusion =>
+            let result := Logic.resultOf runs forms conclusion limits
+            let (repeats, needs) :=
+              match deep, result.verdict with
+              | true, .valid _ => stepFour runs limits step formOf conclusion
+              | _, _ => ([], [])
+            some { prop, number := index + 1, text := alt.text, form, premises := forms
+                   conclusion, result, repeats, needs }
+          | _, _ => none
 
 /-- What tier T4 knows of a step of a reading, with the runs of proof files that the server
 has. -/
@@ -258,13 +344,9 @@ def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
     | _, _ => .unformalised (props.filter fun prop => (formOf? reading prop).isNone)
   match judged with
   | .judged _ conclusion { verdict := .valid _, .. } =>
-    let repeats := premises.filter fun prop =>
-      prop == step.concl || formOf? reading prop == some conclusion
-    let needs := if !repeats.isEmpty then [] else
-      premises.map fun prop =>
-        let rest := (premises.filter (· != prop)).filterMap (formOf? reading)
-        { prop, rest, need := Logic.needOf runs rest conclusion limits }
-    { step, judged, liberties, repeats, needs }
+    let (repeats, needs) := stepFour runs limits step (formOf? reading) conclusion
+    { step, judged, liberties, repeats, needs
+      alternatives := alternativesOf runs limits reading step false }
   | .judged forms conclusion { verdict := .invalid _, .. } =>
     let bridges := (reading.forms.bridgesOf step.id).filterMap fun text =>
       (Logic.parse reading.forms.sig text).toOption.map fun form =>
@@ -272,8 +354,11 @@ def resultOf (runs : Runs) (reading : Reading) (step : Arg.Step)
           closing :=
             if isStepItself forms conclusion form then .trivial
             else .judged (Logic.resultOf runs (forms ++ [form]) conclusion limits) }
-    { step, judged, liberties, bridges }
-  | _ => { step, judged, liberties }
+    { step, judged, liberties, bridges
+      alternatives := alternativesOf runs limits reading step true }
+  | .judged .. =>
+    { step, judged, liberties, alternatives := alternativesOf runs limits reading step false }
+  | .unformalised _ => { step, judged, liberties }
 
 /-- What tier T4 knows of each step that the text presents as necessary, in the order of
 the map. -/

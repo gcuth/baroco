@@ -10,6 +10,7 @@
     "LOG-IDLE",
     "LOG-CIRCULAR",
     "LOG-GAP",
+    "LOG-ALT",
     "LOG-UNKNOWN"
   ],
   "scope": [
@@ -29,6 +30,14 @@
       "verdict": "invalid",
       "certificate": "model",
       "consistency": "consistent",
+      "alternatives": [
+        {
+          "prop": "P1",
+          "alt": 1,
+          "verdict": "valid",
+          "certificate": "table"
+        }
+      ],
       "liberties": [
         "tense-dropped"
       ]
@@ -56,5 +65,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (1 open obligation). Give each answer with reading_put, and call check again.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things), s2 unknown (proof not run).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-UNKNOWN.\nFound: 0 findings."
+  "text": "Checks of tier T4 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (1 open obligation). Give each answer with reading_put, and call check again.\nSteps: 2. Under the attacks of the map: each step is in. With the critical questions that the reader raises: the same labels.\nVerdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (proof not run).\nProof files with no run: 1.\nChecks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-UNKNOWN.\nFound: 0 findings."
 }

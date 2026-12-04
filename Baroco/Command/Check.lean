@@ -102,7 +102,8 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) : List S
        "critical questions that the reader raises: " ++
        s!"{if second == first then "the same labels" else labelText second}."]
 
-/-- The verdict of a step as a part of a line of text, with what the verdict rests on. -/
+/-- The verdict of a step as a part of a line of text, with what the verdict rests on, and
+with each live alternative that changes the verdict. -/
 private def verdictText (result : StepResult) : String :=
   let basis :=
     match result.certificate?, result.stage? with
@@ -116,7 +117,16 @@ private def verdictText (result : StepResult) : String :=
     | none, some "unsupported" => "modal operator"
     | none, some "pending" => "proof not run"
     | none, _ => "no proof"
-  s!"{result.step.id} {result.verdictName} ({basis})"
+  -- The live alternatives that change a verdict from invalid to valid, or from valid to
+  -- invalid.
+  let changes := result.alternatives.filterMap fun alt =>
+    let other := Validity.verdictName alt.result.verdict
+    if other != result.verdictName && other != "unknown" && result.verdictName != "unknown" &&
+        Validity.certificateOf? alt.result.verdict != some "trivial" &&
+        result.certificate? != some "trivial" then
+      some s!"; {other} with the alternative {alt.number} of {alt.prop}"
+    else none
+  s!"{result.step.id} {result.verdictName} ({basis}{"".intercalate changes})"
 
 /-- The lines of the verdicts of tier T4: the verdict of each step that the text presents as
 necessary, and the number of the proof files that the verdicts wait for. -/

@@ -35,6 +35,13 @@ REPAIRS: dict[str, tuple[str, ...]] = {
         "Remove the sign of the inference, and give another reason for the conclusion.",
         "If a form does not say what its sentence says, correct the form with reading_put.",
     ),
+    "LOG-ALT": (
+        "Say in the text which of the two things the sentence means.",
+        (
+            "If the sentence cannot have the other form, give the alternative the status remote "
+            "with reading_put."
+        ),
+    ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
         (
@@ -92,6 +99,89 @@ class StepResult:
     """For a step that is not valid: each bridge premise of the reading, with its text, its
     form, and the result of the step with this premise. A bridge premise that is the step
     itself as a premise has no result."""
+    alternatives: tuple["Alternative", ...] = ()
+    """For a step with a form of each proposition: the live alternatives of these forms, in
+    the order of the step, each with the result of the step with it."""
+
+
+@dataclass(frozen=True, slots=True)
+class Alternative:
+    """A live alternative of the form of a proposition of a step.
+
+    It has what tier T4 knows of the step if the proposition has this form
+    and each other proposition has its first form.
+    """
+
+    prop: str
+    number: int
+    """The number of the alternative among those of its proposition, from 1."""
+    text: str
+    form: logic.Form
+    premises: tuple[logic.Form, ...]
+    conclusion: logic.Form
+    result: logic.Result
+    repeats: tuple[str, ...] = ()
+    needs: tuple[tuple[str, tuple[logic.Form, ...], logic.Answer], ...] = ()
+    """The answers of step 4, if the alternative makes valid a step that is not valid."""
+
+
+def step_four(
+    runs: Mapping[str, Json],
+    step: Json,
+    known: Mapping[str, logic.Form],
+    conclusion: logic.Form,
+) -> tuple[tuple[str, ...], tuple[tuple[str, tuple[logic.Form, ...], logic.Answer], ...]]:
+    """Return the answers of step 4 for a valid step whose propositions have the forms `known`.
+
+    The first result has the premises that the conclusion repeats. If it
+    repeats none, the second result has what the checks know of the need for
+    each premise.
+    """
+    names: list[str] = reading.unique(step["prems"])
+    repeats = tuple(prop for prop in names if prop == step["concl"] or known[prop] == conclusion)
+    needs: list[tuple[str, tuple[logic.Form, ...], logic.Answer]] = []
+    for prop in [] if repeats else names:
+        rest = tuple(known[other] for other in names if other != prop)
+        needs.append((prop, rest, logic.need_of(runs, rest, conclusion)))
+    return repeats, tuple(needs)
+
+
+def alternatives_of(
+    runs: Mapping[str, Json],
+    source: Json,
+    step: Json,
+    known: Mapping[str, logic.Form],
+    *,
+    deep: bool,
+) -> tuple[Alternative, ...]:
+    """Return the live alternatives of the forms of a step, each with its result: step 6.
+
+    One proposition has its alternative, and each other proposition has its
+    first form. `deep` says if the step is not valid with its first forms:
+    then an alternative that makes it valid has the answers of step 4 too.
+    """
+    forms = reading.forms_of(source)
+    names: list[str] = reading.unique(step["prems"])
+    found: list[Alternative] = []
+    for prop in reading.unique([*names, step["concl"]]):
+        alts: list[Json] = forms["props"].get(prop, {}).get("alts", [])
+        for number, alt in enumerate(alts, start=1):
+            if alt["status"] != "live":
+                continue
+            form = logic.indexed(forms["sig"], logic.parse(forms["sig"], alt["form"]))
+            with_alt = {**known, prop: form}
+            premises = tuple(with_alt[name] for name in names)
+            conclusion = with_alt[step["concl"]]
+            result = logic.result_of(runs, premises, conclusion)
+            four = (
+                step_four(runs, step, with_alt, conclusion)
+                if deep and result.verdict[0] == "valid"
+                else ((), ())
+            )
+            found.append(
+                Alternative(prop, number, alt["form"], form, premises, conclusion, result, *four)
+            )
+    return tuple(found)
 
 
 def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
@@ -120,15 +210,11 @@ def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
         given = {prop: form for prop, form in known.items() if form is not None}
         premises = tuple(given[prop] for prop in names)
         result = logic.result_of(runs, premises, conclusion)
-        repeats: tuple[str, ...] = ()
-        needs: list[tuple[str, tuple[logic.Form, ...], logic.Answer]] = []
-        if result.verdict[0] == "valid":
-            repeats = tuple(
-                prop for prop in names if prop == step["concl"] or known[prop] == conclusion
-            )
-            for prop in [] if repeats else names:
-                rest = tuple(given[other] for other in names if other != prop)
-                needs.append((prop, rest, logic.need_of(runs, rest, conclusion)))
+        valid = result.verdict[0] == "valid"
+        repeats, needs = step_four(runs, step, given, conclusion) if valid else ((), ())
+        alternatives = alternatives_of(
+            runs, source, step, given, deep=result.verdict[0] == "invalid"
+        )
         bridges: list[tuple[str, logic.Form, logic.Result | None]] = []
         signature = reading.forms_of(source)["sig"]
         texts: list[str] = reading.forms_of(source).get("bridges", {}).get(step["id"], [])
@@ -149,8 +235,9 @@ def results_of(runs: Mapping[str, Json], source: Json) -> list[StepResult]:
                 result,
                 liberties,
                 repeats,
-                tuple(needs),
+                needs,
                 tuple(bridges),
+                alternatives,
             )
         )
     return found
@@ -216,6 +303,14 @@ def awaited(found: StepResult) -> list[tuple[list[logic.Form], logic.Form]]:
         premises = [*found.premises, bridge]
         goal = with_bridge and logic.awaits(premises, found.conclusion, with_bridge)
         waiting += [goal] if goal else []
+    for alt in found.alternatives:
+        goal = logic.awaits(alt.premises, alt.conclusion, alt.result)
+        waiting += [goal] if goal else []
+        waiting += [
+            (list(rest), alt.conclusion)
+            for _, rest, need in alt.needs
+            if need[0] == "unknown" and need[1][0] == "pending"
+        ]
     return [*([own] if own else []), *waiting]
 
 
@@ -224,26 +319,38 @@ def idle_of(found: StepResult) -> list[str]:
     return [prop for prop, _, need in found.needs if need[0] == "idle"]
 
 
+def verdict_name(verdict: logic.Answer) -> str:
+    """Return the name of a verdict: `valid`, `invalid` or `unknown`."""
+    name: str = verdict[0]
+    return "valid" if name == "trivial" else name
+
+
+def certificate_name(verdict: logic.Answer) -> str | None:
+    """Return the name of the certificate of a verdict, or `None` for no verdict."""
+    return {"valid": verdict[-1], "trivial": "trivial", "invalid": "model"}.get(verdict[0])
+
+
+def stage_name(verdict: logic.Answer) -> str | None:
+    """Return the name of the stage at which the procedure stopped with no verdict."""
+    if verdict[0] != "unknown":
+        return None
+    reason: str = verdict[1][0]
+    return {"modal": "unsupported", "pending": "pending", "unproved": "budget"}[reason]
+
+
 def verdict_of(found: StepResult) -> str:
     """Return the name of the verdict of a step: `valid`, `invalid` or `unknown`."""
-    name = found.result.verdict[0] if found.result else "unknown"
-    return "valid" if name == "trivial" else name
+    return verdict_name(found.result.verdict) if found.result else "unknown"
 
 
 def certificate_of(found: StepResult) -> str | None:
     """Return the name of the certificate of a verdict, if the step has a verdict."""
-    verdict = found.result.verdict if found.result else ("unknown",)
-    return {"valid": verdict[-1], "trivial": "trivial", "invalid": "model"}.get(verdict[0])
+    return certificate_name(found.result.verdict) if found.result else None
 
 
 def stage_of(found: StepResult) -> str | None:
     """Return the name of the stage at which the procedure stopped with no verdict."""
-    if found.result is None:
-        return "unformalised"
-    if found.result.verdict[0] != "unknown":
-        return None
-    reason: str = found.result.verdict[1][0]
-    return {"modal": "unsupported", "pending": "pending", "unproved": "budget"}[reason]
+    return stage_name(found.result.verdict) if found.result else "unformalised"
 
 
 def fields_of(found: StepResult) -> Json:
@@ -257,6 +364,19 @@ def fields_of(found: StepResult) -> Json:
     fields |= {name: value for name, value in named.items() if value is not None}
     if found.result and found.result.verdict[0] == "valid":
         fields["idle"] = idle_of(found)
+    if found.alternatives:
+        fields["alternatives"] = [
+            {"prop": alt.prop, "alt": alt.number, "verdict": verdict_name(alt.result.verdict)}
+            | {
+                name: value
+                for name, value in (
+                    ("certificate", certificate_name(alt.result.verdict)),
+                    ("stage", stage_name(alt.result.verdict)),
+                )
+                if value is not None
+            }
+            for alt in found.alternatives
+        ]
     return fields | {"liberties": list(found.liberties)}
 
 
@@ -279,7 +399,13 @@ def verdict_text(found: StepResult) -> str:
             "pending": "proof not run",
             "budget": "no proof",
         }[stage or ""]
-    return f"{found.step['id']} {verdict_of(found)} ({basis})"
+    was = found.result.verdict[0] if found.result else "unknown"
+    changes = "".join(
+        f"; {alt.result.verdict[0]} with the alternative {alt.number} of {alt.prop}"
+        for alt in found.alternatives
+        if {was, alt.result.verdict[0]} == {"valid", "invalid"}
+    )
+    return f"{found.step['id']} {verdict_of(found)} ({basis}{changes})"
 
 
 def proof_files(results: Sequence[StepResult]) -> list[str]:
@@ -425,6 +551,81 @@ def bridge_sentences(source: Json, found: StepResult) -> list[str]:
     return lines
 
 
+Need = tuple[str, tuple[logic.Form, ...], logic.Answer]
+"""What the checks know of the need for a premise: the premise, the forms of the other
+premises, and the answer."""
+
+
+def lead(step: Json, alt: Alternative | None) -> str:
+    """Return the start of a sentence about a step, for its first forms or for an alternative."""
+    if alt is None:
+        return "The"
+    return (
+        f"On the reading that makes the step {step['id']} valid (the alternative {alt.number} "
+        f"of {alt.prop}), the"
+    )
+
+
+def alt_evidence(alt: Alternative | None) -> Json:
+    """Return the evidence that names the alternative of a finding about its forms."""
+    return {"prop": alt.prop, "alt": alt.number} if alt else {}
+
+
+def idle_parts(
+    step: Json, needs: Sequence[Need], alt: Alternative | None = None
+) -> tuple[str, Json] | None:
+    """Return the message and the evidence of `LOG-IDLE` for the answers of step 4."""
+    idle = [prop for prop, _, need in needs if need[0] == "idle"]
+    if not idle:
+        return None
+    if len(needs) == 1:
+        reason = "its conclusion is true in each situation."
+    elif len(idle) == 1:
+        reason = "its other premises entail its conclusion."
+    else:
+        reason = "for each of them, the other premises of the step entail its conclusion."
+    name = "" if alt else f"{step['id']} "
+    message = (
+        f"{lead(step, alt)} step {name}does not need its premise{'' if len(idle) == 1 else 's'} "
+        f"{and_list(idle)}: {reason}"
+    )
+    return message, {"props": idle} | alt_evidence(alt)
+
+
+def repeat_parts(
+    step: Json, repeats: Sequence[str], alt: Alternative | None = None
+) -> tuple[str, Json] | None:
+    """Return the message and the evidence of `LOG-CIRCULAR` for a conclusion that repeats."""
+    if not repeats:
+        return None
+    repeated = list(repeats)
+    one = len(repeated) == 1
+    conclusion = f"{lead(step, alt)} conclusion {step['concl']}"
+    conclusion += "" if alt else f" of the step {step['id']}"
+    start = (
+        f"{conclusion} is one of its premises."
+        if step["concl"] in repeated
+        else f"{conclusion} says what its premise{'' if one else 's'} {and_list(repeated)} "
+        f"say{'s' if one else ''}: the {'two' if one else 'forms'} have one form."
+    )
+    message = (
+        f"{start} The step is {'then ' if alt else ''}valid, and it gives no new support to its "
+        "conclusion."
+    )
+    return message, {"props": repeated} | alt_evidence(alt)
+
+
+def prop_place(text: reading.Text, source: Json, prop: str) -> reading.Place | None:
+    """Return the words of a proposition: the first unit that expresses it, in text order."""
+    units = [
+        unit
+        for para in text.order
+        for unit in source["units"]
+        if unit["para"] == para and prop in unit.get("props", [])
+    ]
+    return reading.place_of(units[0]) if units else None
+
+
 def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:
     """Return why a step has no verdict, as the end of a sentence, with the evidence for it."""
     if found.result is None:
@@ -468,6 +669,73 @@ def unknown_reason(source: Json, found: StepResult) -> tuple[str, Json] | None:
     return f"the truth table does not show that the step is valid, {search}, and {last}", {}
 
 
+@dataclass(frozen=True, slots=True)
+class Raw:
+    """A finding about a step, before it has its words and its readers."""
+
+    check: str
+    severity: str
+    message: str
+    evidence: Json
+    at: str = "step"
+    """Where the finding is: `step` for the words of the step, `conclusion` for the unit of
+    its conclusion, or the id of a proposition for the first unit that expresses it."""
+
+
+def step_four_raw(
+    step: Json, needs: Sequence[Need], repeats: Sequence[str], alt: Alternative | None = None
+) -> list[Raw]:
+    """Return the findings of step 4 for a valid step, or for a step with an alternative."""
+    idle, repeated = idle_parts(step, needs, alt), repeat_parts(step, repeats, alt)
+    return [
+        *([Raw("LOG-IDLE", "note", *idle)] if idle else []),
+        *([Raw("LOG-CIRCULAR", "note", *repeated, at="conclusion")] if repeated else []),
+    ]
+
+
+def inconsistent_raw(found: StepResult) -> list[Raw]:
+    """Return the finding of `LOG-INCONSISTENT` for a step with inconsistent premises."""
+    if found.result is None or found.result.consistency[0] != "inconsistent":
+        return []
+    step = found.step
+    premises = reading.unique(step["prems"])
+    one = len(premises) == 1
+    message = (
+        f"The premise{'' if one else 's'} {and_list(premises)} of the step {step['id']} "
+        f"{'is' if one else 'are'} inconsistent: no situation makes "
+        f"{'it' if one else 'each of them'} true. So the step is valid for a trivial reason, "
+        "and it gives no support to its conclusion."
+    )
+    evidence = {"props": premises, "by": found.result.consistency[1]}
+    return [Raw("LOG-INCONSISTENT", "error", message, evidence)]
+
+
+def alternative_raw(source: Json, found: StepResult) -> list[Raw]:
+    """Return the findings of the live alternatives of the forms of a step: step 6.
+
+    `LOG-ALT`: an alternative makes valid a step that is not valid, or it
+    makes not valid a step that is valid. An alternative that makes the step
+    valid has the findings of step 4 for its forms too.
+    """
+    step = found.step
+    signature = reading.forms_of(source)["sig"]
+    was = found.result.verdict[0] if found.result else "unknown"
+    raw: list[Raw] = []
+    for alt in found.alternatives:
+        now: str = alt.result.verdict[0]
+        if {was, now} != {"valid", "invalid"}:
+            continue
+        message = (
+            f"The step {step['id']} is {'valid' if now == 'valid' else 'not valid'} if "
+            f"{prop_text(source, alt.prop)} is read as its alternative {alt.number}: "
+            f'"{logic.say(signature, alt.form)}". The reader gave this alternative as live.'
+        )
+        evidence = {"prop": alt.prop, "alt": alt.number, "form": alt.text, "verdict": now}
+        raw.append(Raw("LOG-ALT", "warn", message, evidence, at=alt.prop))
+        raw += step_four_raw(step, alt.needs, alt.repeats, alt)
+    return raw
+
+
 def faults_of(
     text: reading.Text,
     obligations: Sequence[Json],
@@ -484,69 +752,32 @@ def faults_of(
     step = found.step
     marker = marker_of(obligations, step)
     annotators = (by_syntax[marker["id"]],) if marker and marker["id"] in by_syntax else ()
-
-    def fault(
-        check: str, severity: str, message: str, evidence: Json, *, at_conclusion: bool = False
-    ) -> reading.Fault:
-        place = conclusion_place if at_conclusion else place_of
-        return reading.Fault(
-            check,
-            severity,
-            place(text, obligations, source, step),
-            message,
-            {"step": step["id"]} | evidence,
-            REPAIRS[check][0],
-            annotators,
-            REPAIRS[check],
-        )
-
-    faults: list[reading.Fault] = []
-    if found.result and found.result.consistency[0] == "inconsistent":
-        premises = reading.unique(step["prems"])
-        one = len(premises) == 1
-        message = (
-            f"The premise{'' if one else 's'} {and_list(premises)} of the step {step['id']} "
-            f"{'is' if one else 'are'} inconsistent: no situation makes "
-            f"{'it' if one else 'each of them'} true. So the step is valid for a trivial reason, "
-            "and it gives no support to its conclusion."
-        )
-        evidence = {"props": premises, "by": found.result.consistency[1]}
-        faults.append(fault("LOG-INCONSISTENT", "error", message, evidence))
-    idle = idle_of(found)
-    if idle:
-        if len(found.needs) == 1:
-            reason = "its conclusion is true in each situation."
-        elif len(idle) == 1:
-            reason = "its other premises entail its conclusion."
-        else:
-            reason = "for each of them, the other premises of the step entail its conclusion."
-        message = (
-            f"The step {step['id']} does not need its premise{'' if len(idle) == 1 else 's'} "
-            f"{and_list(idle)}: {reason}"
-        )
-        faults.append(fault("LOG-IDLE", "note", message, {"props": idle}))
-    if found.repeats:
-        repeated = list(found.repeats)
-        one = len(repeated) == 1
-        start = (
-            f"The conclusion {step['concl']} of the step {step['id']} is one of its premises."
-            if step["concl"] in repeated
-            else f"The conclusion {step['concl']} of the step {step['id']} says what its "
-            f"premise{'' if one else 's'} {and_list(repeated)} say{'s' if one else ''}: the "
-            f"{'two' if one else 'forms'} have one form."
-        )
-        message = f"{start} The step is valid, and it gives no new support to its conclusion."
-        evidence = {"props": repeated}
-        faults.append(fault("LOG-CIRCULAR", "note", message, evidence, at_conclusion=True))
+    own = place_of(text, obligations, source, step)
     gap = gap_of(source, found)
-    if gap:
-        faults.append(fault("LOG-GAP", "error", *gap))
     unknown = unknown_reason(source, found)
+    raw = [
+        *inconsistent_raw(found),
+        *step_four_raw(step, found.needs, found.repeats),
+        *([Raw("LOG-GAP", "error", *gap)] if gap else []),
+        *alternative_raw(source, found),
+    ]
     if unknown:
-        reason, evidence = unknown
-        message = f"The step {step['id']} has no verdict: {reason}."
-        faults.append(fault("LOG-UNKNOWN", "note", message, {"stage": stage_of(found)} | evidence))
-    return faults
+        message = f"The step {step['id']} has no verdict: {unknown[0]}."
+        raw.append(Raw("LOG-UNKNOWN", "note", message, {"stage": stage_of(found)} | unknown[1]))
+    places = {"step": own, "conclusion": conclusion_place(text, obligations, source, step)}
+    return [
+        reading.Fault(
+            item.check,
+            item.severity,
+            places[item.at] if item.at in places else prop_place(text, source, item.at) or own,
+            item.message,
+            {"step": step["id"]} | item.evidence,
+            REPAIRS[item.check][0],
+            annotators,
+            REPAIRS[item.check],
+        )
+        for item in raw
+    ]
 
 
 def circles_of(uses: Mapping[str, Sequence[str]]) -> list[list[str]]:
