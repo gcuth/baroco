@@ -134,15 +134,16 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
        then .stale
        else .absent))
 
-/-- The tier of a finding. Tier T3 has the findings of the checks of the coherence of a
-text. Tier T2 has the other findings of the readings, those of their comparisons, and those
+/-- The tier of a finding. Tier T4 has the findings of the checks of the validity of the
+steps. Tier T3 has the findings of the checks of the coherence of a text. Tier T2 has the other findings of the readings, those of their comparisons, and those
 of the style rules that need a reading. Tier T1 has the findings of the validation of an
 annotation and the findings of the other rules that need the syntax layer. Each other
 finding of this build is of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needs (layer : Style.Needs) : Bool :=
     (Style.rules.find? (·.id == finding.check)).any (·.needs.contains layer)
-  if State.checks.contains finding.check then "T3"
+  if Validity.checks.contains finding.check then "T4"
+  else if State.checks.contains finding.check then "T3"
   else if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) || needs .reading then "T2"
   else if finding.check.startsWith "SYN-" || needs .syntax then "T1"
   else "T0"
@@ -213,9 +214,11 @@ def docStatus : Wire.Handler := fun request => do
   let read := readingStates readings found document.blocks
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let profile ← fields.profile?
-  -- The labelling of tier T3 reads the verdicts of the logic for each reading.
+  -- What tier T4 knows of each reading, with the runs of proof files of the request. The
+  -- labelling of tier T3 reads the verdicts.
+  let known := Validity.validity doc found (Wire.runsOf proofs) (readings.map (·.1))
+  let formal := known.filter (·.formal)
   let coherent := (profile.map fun own =>
-    let known := Validity.validity doc found (Wire.runsOf proofs) (readings.map (·.1))
     State.findingsOf (State.coherence doc found own (readings.map (·.1))
       (Validity.provedOf known))).getD []
   let run := Wire.StyleRun.withSource {
@@ -223,14 +226,16 @@ def docStatus : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    uptake := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings ++ coherent
+    uptake := (Read.uptake doc found (sheet.map (·.1)) (readings.map (·.1))).findings ++
+      coherent ++ known.flatMap (·.findings)
     readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let states := document.blocks.map fun block => (block.id, wordsState stamps block)
   let entries := run.entries
   let present := ["T0"] ++ (if layer.isEmpty then [] else ["T1"]) ++
     (if readings.isEmpty then [] else ["T2"]) ++
-    (if readings.isEmpty || profile.isNone then [] else ["T3"])
+    (if readings.isEmpty || profile.isNone then [] else ["T3"]) ++
+    (if formal.isEmpty then [] else ["T4"])
   let tiers := present.map fun tier =>
     let found := entries.filter (tierOf ·.finding == tier)
     (tier, found.length, (found.filter (·.status == .open)).length)
@@ -256,6 +261,12 @@ def docStatus : Wire.Handler := fun request => do
        else
          s!"call reading_put with the rest of the reading of {para} by the reader {reader}: " ++
          "an obligation of the paragraph has no answer.")
+    else if let some waiting := formal.find? (!·.awaited.isEmpty) then
+      (some "check",
+       s!"call check with the tier T4 for the reader {waiting.reader}. " ++
+       s!"{counted waiting.awaited.eraseDups.length "proof file"} of the reading " ++
+       s!"{if waiting.awaited.eraseDups.length == 1 then "has" else "have"} no run, and the " ++
+       "server then runs Lean.")
     else if stillOpen > 0 then
       (some "report", "call report to read each finding. Then record each decision with " ++
         "finding_set, or revise the draft and call doc_revise.")

@@ -52,9 +52,10 @@ def report (version : String) : Wire.Handler := fun request => do
   let readings := Wire.currentReadings document.blocks (← fields.readings)
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)
   let uptake := Read.uptake doc asked (sheet.map (·.1)) (readings.map (·.1))
-  -- The labelling of tier T3 reads the verdicts of the logic for each reading.
+  -- What tier T4 knows of each reading, with the runs of proof files of the request. The
+  -- labelling of tier T3 reads the verdicts.
+  let known := Validity.validity doc asked (Wire.runsOf proofs) (readings.map (·.1))
   let coherence := (← fields.profile?).map fun profile =>
-    let known := Validity.validity doc asked (Wire.runsOf proofs) (readings.map (·.1))
     (profile.name,
      State.coherence doc asked profile (readings.map (·.1)) (Validity.provedOf known))
   let run := Wire.StyleRun.withSource {
@@ -62,7 +63,9 @@ def report (version : String) : Wire.Handler := fun request => do
     settings := ← fields.settings (Style.rules.map (·.id))
     doc
     layer
-    uptake := uptake.findings ++ ((coherence.map fun (_, known) => State.findingsOf known).getD [])
+    uptake := uptake.findings ++
+      ((coherence.map fun (_, found) => State.findingsOf found).getD []) ++
+      known.flatMap (·.findings)
     readings := Read.wellFormed document.blocks (readings.map (·.1))
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
@@ -88,6 +91,7 @@ def report (version : String) : Wire.Handler := fun request => do
     sheet
     comparisons := uptake.comparisons
     coherence
+    validity := known
     annotations := stored.map fun (annotation, block, current) =>
       (annotation.reader, block.id, current.isSome) }
   let summary :=

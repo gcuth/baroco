@@ -109,11 +109,12 @@ def findingsOf (known : List Coherence) : List Finding := known.flatMap (·.find
 
 /-- The blocked paragraphs of a version as text: for each reader with one, the paragraphs
 with the numbers of their open obligations, as in `b1 for p02 (1 open obligation); b2 for
-p01 (2 open obligations), p03 (1 open obligation)`. -/
-def blockedText (known : List Coherence) : String :=
-  "; ".intercalate <| (known.filter (!·.blocked.isEmpty)).map fun one =>
-    let paras := one.blocked.map fun (para, count) =>
+p01 (2 open obligations), p03 (1 open obligation)`. `known` has the blocked paragraphs of
+each reader. -/
+def blockedText (known : List (String × List (ParaId × Nat))) : String :=
+  "; ".intercalate <| (known.filter (!·.2.isEmpty)).map fun (reader, blocked) =>
+    let paras := blocked.map fun (para, count) =>
       s!"{para} ({counted count "open obligation"})"
-    s!"{one.reader} for {", ".intercalate paras}"
+    s!"{reader} for {", ".intercalate paras}"
 
 end Baroco.State

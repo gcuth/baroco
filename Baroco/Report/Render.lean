@@ -2,6 +2,7 @@ import Baroco.Counted
 import Baroco.Lexicon.Audit
 import Baroco.Read.Comparison
 import Baroco.State.Check
+import Baroco.Validity.Text
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
 
@@ -70,6 +71,9 @@ structure Content where
   /-- Tier T3: the name of the profile of the request, and what the tier knows of each
   well-formed reading. A request with no profile has no result of the tier. -/
   coherence : Option (String × List State.Coherence) := none
+  /-- Tier T4: what the tier knows of each well-formed reading, with the runs of proof files
+  that the request has. -/
+  validity : List Validity.Known := []
 
 namespace Content
 
@@ -250,8 +254,27 @@ private def coherenceLines (report : Content) : List String :=
     [s!"Tier T3: the profile {profile}; the readings of " ++
        s!"{", ".intercalate (known.map (·.reader))}."] ++
     (if known.all (·.blocked.isEmpty) then [] else
-      [s!"Paragraphs that tier T3 does not read: {State.blockedText known}. An obligation " ++
+      [s!"Paragraphs that tier T3 does not read: " ++
+       s!"{State.blockedText (known.map fun one => (one.reader, one.blocked))}. An obligation " ++
        "with no answer blocks the tier for its paragraph."])
+
+/-- The lines about tier T4: the readers of the readings with forms, what the tier knows of
+each of these readings, the paragraphs that an open obligation blocks, and what to do if an
+answer waits for the run of a proof file. The tier runs no proof file for a report. -/
+private def validityLines (report : Content) : List String :=
+  match report.validity.filter (·.formal) with
+  | [] => ["Tier T4: not run. No well-formed reading has forms."]
+  | known =>
+    [s!"Tier T4: the readings of {", ".intercalate (known.map (·.reader))}."] ++
+    (known.map fun one =>
+      s!"Tier T4, the reading of {one.reader}. {" ".intercalate one.lines}") ++
+    (if known.all (·.blocked.isEmpty) then [] else
+      [s!"Paragraphs that tier T4 does not read: " ++
+       s!"{State.blockedText (known.map fun one => (one.reader, one.blocked))}. An obligation " ++
+       "with no answer blocks the tier for its paragraph."]) ++
+    (if known.all (·.awaited.isEmpty) then [] else
+      ["Tier T4 waits for the run of a proof file. Call check with the tier T4 for the " ++
+       "reader: the server then runs Lean."])
 
 /-- The lines of the section about the readers: the record of each reader with a reading,
 and the name of each reader with a syntax annotation and no reading. -/
@@ -348,8 +371,9 @@ def renderMarkdown (report : Content) : String :=
     ["## Document", ""] ++ document ++
     ["", "## Checks", ""] ++ checks ++
     (report.run.inactiveLines ++ report.syntaxLines ++ readingLines report ++
-      [Read.sheetLine report.sheet] ++ coherenceLines report).map ("- " ++ ·) ++
-    ["- Tiers T4 and T5: not in this build.",
+      [Read.sheetLine report.sheet] ++ coherenceLines report ++
+      validityLines report).map ("- " ++ ·) ++
+    ["- Tier T5: not in this build.",
      "",
      "## Obligations",
      "",

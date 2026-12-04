@@ -652,6 +652,7 @@
     },
     "comparisons": [],
     "coherence": null,
+    "validity": [],
     "registers": [
       {
         "word": "follow",

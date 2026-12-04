@@ -4281,6 +4281,38 @@ def next_reading(states: Mapping[str, Mapping[str, str]]) -> str | None:
     return None
 
 
+def next_call(
+    readers: Mapping[str, Mapping[str, str]],
+    read: Sequence[Json],
+    formal: Sequence[Json],
+    *,
+    still_open: bool,
+) -> tuple[str | None, str]:
+    """Return the tool to call next for a version with a current record of each paragraph.
+
+    The result has the name of the tool, if there is one, and the advice.
+    `readers` has the state of the syntax annotations of each reader, `read`
+    has the layer of each reading, and `formal` has what tier T4 knows of
+    each reading with forms.
+    """
+    annotation = next_annotation(readers)
+    rest = next_reading({layer["reader"]["id"]: layer["states"] for layer in read})
+    if annotation is not None:
+        return "syntax_put", annotation
+    if rest is not None:
+        return "reading_put", rest
+    waiting = [layer for layer in formal if awaited_count(layer)]
+    if waiting:
+        count = awaited_count(waiting[0])
+        return "check", (
+            f"call check with the tier T4 for the reader {waiting[0]['reader']['id']}. "
+            f"{plural(count, 'proof file')} of the reading {'has' if count == 1 else 'have'} "
+            "no run, and the server then runs Lean."
+        )
+    call = "report" if still_open else None
+    return call, NEXT_CALLS[call]
+
+
 def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     handle: str,
     draft: Draft,
@@ -4325,6 +4357,9 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     _, third = coherence_of(
         with_layer, draft.paras, lexicon, readings or {}, profile, proofs=proofs or {}
     )
+    logical = validity_layer(with_layer, draft.paras, lexicon, readings or {}, proofs or {})
+    formal = [layer for layer in logical if layer["formal"]]
+    third = [*third, *(item for layer in logical for item in layer["findings"])]
     second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         with_layer,
@@ -4344,11 +4379,12 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     by_syntax = {rule["id"] for rule in catalogue() if "syntax" in needed_by(rule)} - by_reading
     second_tier = by_syntax | {item["check"] for item in found if item["check"].startswith("SYN-")}
     fourth_tier = set(rstate.CHECKS)
+    fifth_tier = set(valid.CHECKS)
     third_tier = (
         by_reading
         | {item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))}
     ) - fourth_tier
-    later = second_tier | third_tier | fourth_tier
+    later = second_tier | third_tier | fourth_tier | fifth_tier
     of_tiers = (
         ("T0", [item for item in found if item["check"] not in later], True),
         ("T1", [item for item in found if item["check"] in second_tier], has_layer),
@@ -4358,6 +4394,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
             [item for item in found if item["check"] in fourth_tier],
             bool(read) and profile is not None,
         ),
+        ("T4", [item for item in found if item["check"] in fifth_tier], bool(formal)),
     )
     tiers: list[Json] = [
         {
@@ -4372,18 +4409,11 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     sheet_state, sheet_line = intent.state(
         sheet, {record["para"]: str(record["sha"]) for record in records}.get
     )
-    annotation = next_annotation(readers)
-    rest = next_reading({layer["reader"]["id"]: layer["states"] for layer in read})
     call: str | None
     if any(state != "current" for state in states.values()):
         call, advice = "doc_revise", NEXT_CALLS["doc_revise"]
-    elif annotation is not None:
-        call, advice = "syntax_put", annotation
-    elif rest is not None:
-        call, advice = "reading_put", rest
     else:
-        call = "report" if still_open else None
-        advice = NEXT_CALLS[call]
+        call, advice = next_call(readers, read, formal, still_open=bool(still_open))
     lines = [
         f"Status of {handle}: {size_of(version)}.",
         f"Layer words: {gaps(states)}.",
@@ -5275,8 +5305,11 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     comparisons: Sequence[Json],
     sources: Sequence[Json],
     coherent: Json | None = None,
+    logical: Sequence[Json] = (),
 ) -> str:
     """Return the Markdown text of a report that shows every finding.
+
+    `logical` has what tier T4 knows of each well-formed reading.
 
     `waivers` are the waivers of the report: by the tool and in the source.
     `records` are the records of the words, with the syntax layer, `states`
@@ -5340,7 +5373,8 @@ def report_markdown(  # noqa: PLR0913 - the version, its layers and what the rep
     lines += [*reading_check_lines(read, records, sources), f"- {sheet_line}"]
     lines += [
         *(f"- {line}" for line in coherence_lines(coherent)),
-        "- Tiers T4 and T5: not in this build.",
+        *(f"- {line}" for line in validity_lines(logical)),
+        "- Tier T5: not in this build.",
         "",
         "## Obligations",
         "",
@@ -5538,6 +5572,8 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     coherent, third = coherence_of(
         records, draft.paras, lexicon, readings or {}, profile, proofs=proofs or {}
     )
+    logical = validity_layer(records, draft.paras, lexicon, readings or {}, proofs or {})
+    fourth = [item for layer in logical for item in layer["findings"]]
     second = flagged(read, [*(item for layer in read for item in layer["findings"]), *compared])
     every = current_findings(
         records,
@@ -5547,7 +5583,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
         in_source,
         remarks=remarks,
         about_source=about_source,
-        of_readings=[*second, *third],
+        of_readings=[*second, *third, *fourth],
         sources=sources,
     )
     found, new = recorded(every, log)
@@ -5572,6 +5608,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             comparisons=comparisons,
             sources=sources,
             coherent=coherent,
+            logical=logical,
         )
         return {"schema": SCHEMA, "format": "markdown", "text": text, "append": new}
     _, verbs, nouns = audit_lists(records, lexicon, [])
@@ -5638,6 +5675,21 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
             for comparison in comparisons
         ],
         "coherence": coherent,
+        "validity": [
+            {
+                "reader": layer["reader"]["id"],
+                "blocked": layer["blocked"],
+                "steps": [
+                    {"id": result.step["id"]} | valid.fields_of(result)
+                    for result in layer["results"]
+                ],
+                "commitments": valid.commitments_fields(layer["commitments"]),
+                "restated": valid.restated_fields(layer["drifts"]),
+                "awaited": awaited_count(layer),
+            }
+            for layer in logical
+            if layer["formal"]
+        ],
         "registers": registered_words(records, lexicon),
     }
     text = f"Report for {handle}: {plural(len(found), 'finding')}, {still_open} open."
@@ -6386,6 +6438,60 @@ def commitments_of(
     return valid.commitments_of(proofs, source, claims)
 
 
+def is_formal(source: Json) -> bool:
+    """Say whether a reading has forms: a symbol, a form or a bridge premise."""
+    forms = reading.forms_of(source)
+    signature: Json = forms["sig"]
+    return bool(
+        signature.get("preds") or signature.get("consts") or forms["props"] or forms.get("bridges")
+    )
+
+
+def awaited_count(layer: Json) -> int:
+    """Return the number of the proof files that the answers of tier T4 for a reading wait for."""
+    return len(valid.proof_files(layer["results"], layer["commitments"], layer["drifts"]))
+
+
+def blocked_text(layers: Sequence[Json]) -> str:
+    """Return the blocked paragraphs of some readers as text, with their open obligations."""
+    return "; ".join(
+        f"{item['reader']['id']} for "
+        + ", ".join(
+            f"{para['para']} ({plural(para['open'], 'open obligation')})"
+            for para in item["blocked"]
+        )
+        for item in layers
+        if item["blocked"]
+    )
+
+
+def validity_lines(layers: Sequence[Json]) -> list[str]:
+    """Return the lines of a report about tier T4.
+
+    They name the readers of the readings with forms, say what the tier knows
+    of each of these readings, name the paragraphs that an open obligation
+    blocks, and say what to do if an answer waits for the run of a proof file.
+    """
+    formal = [layer for layer in layers if layer["formal"]]
+    if not formal:
+        return ["Tier T4: not run. No well-formed reading has forms."]
+    lines = [f"Tier T4: the readings of {', '.join(layer['reader']['id'] for layer in formal)}."]
+    for layer in formal:
+        known = valid.verdict_lines(layer["results"], layer["commitments"], layer["drifts"])
+        lines.append(f"Tier T4, the reading of {layer['reader']['id']}. {' '.join(known)}")
+    if any(layer["blocked"] for layer in formal):
+        lines.append(
+            f"Paragraphs that tier T4 does not read: {blocked_text(formal)}. An obligation with "
+            "no answer blocks the tier for its paragraph."
+        )
+    if any(awaited_count(layer) for layer in formal):
+        lines.append(
+            "Tier T4 waits for the run of a proof file. Call check with the tier T4 for the "
+            "reader: the server then runs Lean."
+        )
+    return lines
+
+
 OPEN_CLASSES = ("ADJ", "ADV", "INTJ", "NOUN", "PROPN", "VERB")
 """The open classes of Universal Dependencies: the parts of speech of the content words."""
 
@@ -6436,7 +6542,8 @@ def validity_layer(
     found: list[Json] = []
     sound = sound_readings(records, stored)
     for source in sound:
-        closed = {item["para"] for item in rstate.blocked(shape, obligations, source)}
+        blocked = rstate.blocked(shape, obligations, source)
+        closed = {item["para"] for item in blocked}
         results = valid.results_of(proofs, words_of(records), source)
         others = [
             (
@@ -6466,6 +6573,8 @@ def validity_layer(
                 "results": results,
                 "commitments": commitments_of(shape, obligations, source, proofs),
                 "drifts": drifts,
+                "formal": is_formal(source),
+                "blocked": blocked,
                 "findings": findings,
             }
         )
@@ -10641,6 +10750,49 @@ def drift_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("check", "two-sentences-with-one-proposition-for-another-reader"): worked_asked(
             two, proofs=worked_proved(two)
         ),
+    }
+
+
+def formal_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of tier T4 in `report` and in `doc_status`.
+
+    The two tools have the findings of the tier, with the runs of proof files
+    of the request. They run no proof file.
+    """
+    readings: Json = {"b1": worked_stored()}
+    (second,) = worked_awaited(readings)
+    proofs: Json = {second: PROVED}
+    asked = readers_request(WORKED_DRAFT, STARTING, readings, doc=WORKED_HANDLE)
+
+    def reported(form: str, runs: Json) -> tuple[Json, Json]:
+        return (
+            asked | {"format": form, "proofs": runs},
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], form, readings=readings, proofs=runs),
+        )
+
+    def status(runs: Json, profile: Json | None = None) -> tuple[Json, Json]:
+        fields: Json = {"records": WORKED_WORDS, "proofs": runs}
+        fields |= {"profile": profile} if profile else {}
+        return (
+            asked | fields,
+            doc_status(
+                WORKED_HANDLE,
+                WORKED_DRAFT,
+                STARTING,
+                [],
+                readings=readings,
+                profile=profile,
+                proofs=runs,
+            ),
+        )
+
+    return {
+        ("report", "validity"): reported("markdown", proofs),
+        ("report", "validity-json"): reported("json", proofs),
+        ("report", "validity-that-waits-for-a-proof"): reported("markdown", {}),
+        ("doc_status", "validity"): status(proofs),
+        ("doc_status", "validity-and-coherence"): status(proofs, SCEPTIC),
+        ("doc_status", "proof-file-with-no-run"): status({}),
     }
 
 
@@ -15517,6 +15669,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **strict_cases(),
         **clash_cases(),
         **drift_cases(),
+        **formal_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

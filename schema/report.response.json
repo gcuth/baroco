@@ -81,7 +81,8 @@
             "readings",
             "intent_sheet",
             "comparisons",
-            "coherence"
+            "coherence",
+            "validity"
           ],
           "additionalProperties": false,
           "properties": {
@@ -587,6 +588,317 @@
                   }
                 }
               ]
+            },
+            "validity": {
+              "description": "What tier T4 knows of each well-formed reading with forms, with the runs of proof files of the request: the verdict of each step that the text presents as necessary, the consistency of the commitments of the author, and the pairs of units that are held to say one thing. The tier runs no proof file for a report.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "reader",
+                  "blocked",
+                  "steps",
+                  "commitments",
+                  "restated",
+                  "awaited"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "reader": {
+                    "description": "The name of the reader.",
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "blocked": {
+                    "description": "The paragraphs that the tier does not read for this reading, in the order of the text: a paragraph that the reading reads, with an obligation that has no answer.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "para",
+                        "open"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "para": {
+                          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                        },
+                        "open": {
+                          "description": "The number of the obligations of the paragraph with no answer.",
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    }
+                  },
+                  "steps": {
+                    "description": "The steps that the text presents as necessary, in the order of the map.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "verdict"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "$ref": "urn:baroco:schema:reading#/$defs/id"
+                        },
+                        "verdict": {
+                          "enum": [
+                            "valid",
+                            "invalid",
+                            "unknown"
+                          ],
+                          "description": "The verdict of tier T4. `valid`: the premises of the step entail its conclusion. `invalid`: a finite model makes each premise true and the conclusion false. `unknown`: the checks have no verdict."
+                        },
+                        "certificate": {
+                          "enum": [
+                            "table",
+                            "script",
+                            "trivial",
+                            "model"
+                          ],
+                          "description": "What a verdict rests on. For `valid`: `table` (the truth table of propositional reasoning), `script` (a proof of the tactic set that Lean checked) or `trivial` (the premises are inconsistent). For `invalid`: `model` (a countermodel)."
+                        },
+                        "stage": {
+                          "enum": [
+                            "unformalised",
+                            "unsupported",
+                            "pending",
+                            "budget"
+                          ],
+                          "description": "For the verdict `unknown`, the stage at which the procedure stopped. `unformalised`: a proposition of the step has no form. `unsupported`: a form has a modal operator. `pending`: the proof file of the step has no run. `budget`: the search found no countermodel, and the run of the proof file gave no proof."
+                        },
+                        "consistency": {
+                          "enum": [
+                            "consistent",
+                            "inconsistent",
+                            "unknown"
+                          ],
+                          "description": "What the checks know of the premises of a step with a form of each proposition. `consistent`: a finite model makes each premise true. `inconsistent`: the premises entail a contradiction."
+                        },
+                        "idle": {
+                          "description": "For a step that the truth table or a proof shows to be valid: the premises that the conclusion does not need, in the order of the step. For such a premise, the other premises of the step entail the conclusion. A step whose conclusion repeats one of its premises has none: the checks do not ask.",
+                          "type": "array",
+                          "items": {
+                            "$ref": "urn:baroco:schema:reading#/$defs/id"
+                          }
+                        },
+                        "alternatives": {
+                          "description": "For a step with a form of each proposition: the live alternatives of these forms, in the order of the step, each with the verdict of the step if the proposition has this alternative and each other proposition has its first form. A step with no live alternative has no such field.",
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "prop",
+                              "alt",
+                              "verdict"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "prop": {
+                                "$ref": "urn:baroco:schema:reading#/$defs/id",
+                                "description": "The proposition of the alternative."
+                              },
+                              "alt": {
+                                "description": "The number of the alternative among the alternatives of the form of the proposition, from 1.",
+                                "type": "integer",
+                                "minimum": 1
+                              },
+                              "verdict": {
+                                "enum": [
+                                  "valid",
+                                  "invalid",
+                                  "unknown"
+                                ]
+                              },
+                              "certificate": {
+                                "enum": [
+                                  "table",
+                                  "script",
+                                  "trivial",
+                                  "model"
+                                ]
+                              },
+                              "stage": {
+                                "enum": [
+                                  "unsupported",
+                                  "pending",
+                                  "budget"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "identified": {
+                          "description": "For a step that is not valid: each pair of symbols of its forms that the reading gives to one word in two places, in the order of the forms, with the verdict of the step if the two are one symbol. A step with no such pair has no such field.",
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "symbols",
+                              "lemma",
+                              "verdict"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "symbols": {
+                                "description": "The two symbols: the first one stays, and it is in each place of the second one.",
+                                "type": "array",
+                                "minItems": 2,
+                                "maxItems": 2,
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1
+                                }
+                              },
+                              "lemma": {
+                                "description": "The lemma of the word that has the two symbols.",
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "verdict": {
+                                "enum": [
+                                  "valid",
+                                  "invalid",
+                                  "unknown"
+                                ]
+                              },
+                              "certificate": {
+                                "enum": [
+                                  "table",
+                                  "script",
+                                  "trivial",
+                                  "model"
+                                ]
+                              },
+                              "stage": {
+                                "enum": [
+                                  "unsupported",
+                                  "pending",
+                                  "budget"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "liberties": {
+                          "description": "The liberties of the forms of the propositions of the step, in the order of the step, each one time: the simplifications that the verdict rests on.",
+                          "type": "array",
+                          "items": {
+                            "$ref": "urn:baroco:schema:reading#/$defs/liberty"
+                          }
+                        }
+                      },
+                      "description": "A step that the text presents as necessary, with what the tier knows of it."
+                    }
+                  },
+                  "commitments": {
+                    "description": "In a response with the tier T4: what the tier knows of the commitments of the author of the reading. The author is committed to each proposition that the text asserts or denies outside a supposition, and the tier reads the commitments to a proposition with a form.",
+                    "type": "object",
+                    "required": [
+                      "props",
+                      "denied",
+                      "consistency"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "props": {
+                        "description": "The propositions with a form that the author asserts.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "urn:baroco:schema:reading#/$defs/id"
+                        }
+                      },
+                      "denied": {
+                        "description": "The propositions with a form that the author denies.",
+                        "type": "array",
+                        "items": {
+                          "$ref": "urn:baroco:schema:reading#/$defs/id"
+                        }
+                      },
+                      "consistency": {
+                        "description": "What the checks know of the forms of the commitments: one situation makes each of them true (`consistent`), no situation does (`inconsistent`), or the checks do not know (`unknown`).",
+                        "enum": [
+                          "consistent",
+                          "inconsistent",
+                          "unknown"
+                        ]
+                      },
+                      "by": {
+                        "description": "For commitments that are inconsistent: the certificate, which is the truth table or a proof that Lean checked.",
+                        "enum": [
+                          "table",
+                          "script"
+                        ]
+                      },
+                      "stage": {
+                        "description": "For no answer: the stage at which the procedure stopped.",
+                        "enum": [
+                          "unsupported",
+                          "pending",
+                          "budget"
+                        ]
+                      }
+                    }
+                  },
+                  "restated": {
+                    "description": "In a response with the tier T4: the pairs of units of the reading that are held to say one thing, each with what the forms of the reading say of the second unit. The reading marks a pair with the relation `restatement`, or another reader gives one proposition to the two places.",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "units",
+                        "relation",
+                        "marked",
+                        "readers"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "units": {
+                          "description": "The first unit, and the unit that says it again.",
+                          "type": "array",
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "items": {
+                            "$ref": "urn:baroco:schema:reading#/$defs/id"
+                          }
+                        },
+                        "relation": {
+                          "description": "What the forms say of the second unit: it says what the first unit says (`same`), it says more (`stronger`), it says less (`weaker`), no unit entails the other one (`unrelated`), or the checks do not know (`unknown`).",
+                          "enum": [
+                            "same",
+                            "stronger",
+                            "weaker",
+                            "unrelated",
+                            "unknown"
+                          ]
+                        },
+                        "marked": {
+                          "description": "Whether the reading marks the second unit as a restatement of the first one.",
+                          "type": "boolean"
+                        },
+                        "readers": {
+                          "description": "The other readers who give one proposition to the two places.",
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "awaited": {
+                    "$ref": "urn:baroco:schema:common#/$defs/count",
+                    "description": "The number of the proof files that the answers wait for: `check` with the tier T4 runs them."
+                  }
+                }
+              }
             }
           }
         },

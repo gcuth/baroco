@@ -131,6 +131,12 @@ structure Known where
   commitments : Commitments
   /-- What the tier knows of the pairs of units that are held to say one thing. -/
   drifts : List Drift := []
+  /-- Has the reading forms: a symbol, a form or a bridge premise? The tier has nothing to
+  check in a reading with none. -/
+  formal : Bool := false
+  /-- The paragraphs that an open obligation blocks for the reading, each with the number of
+  its obligations with no answer: the findings have no finding at their words. -/
+  blocked : List (ParaId × Nat) := []
   deriving DecidableEq, Repr
 
 /-- The verdicts of the logic for the labelling of the steps (the specification, section
@@ -539,6 +545,8 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
     steps
     commitments := commitmentsOf runs limits doc found reading
     drifts
+    formal := !reading.forms.isEmpty
+    blocked
     findings := (steps.flatMap (findingsOf doc found reading limits) ++
         circleFindings doc found reading steps ++ driftFindings reading drifts).filter
       fun finding =>

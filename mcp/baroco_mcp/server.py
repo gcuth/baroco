@@ -403,10 +403,12 @@ def reading_tools(context: Context) -> list[Tool]:
         record is the record of another text, and it takes no part in a
         check. The layer of syntax has a state for each reader who gave an
         annotation. Tier T3 counts the findings of the checks of the
-        coherence of the text for a profile. The labels of the steps read the
-        verdicts of the logic, with the runs of proof files that a check of
-        tier T4 made: this tool runs no proof file. The call changes nothing
-        in the workspace.
+        coherence of the text for a profile, and tier T4 counts the findings
+        of the checks of the validity of the steps, for each reading with
+        forms. The verdicts rest on the runs of proof files that a check of
+        tier T4 made: this tool runs no proof file, and it names `check` as
+        the next call if a proof file has no run. The call changes nothing in
+        the workspace.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
@@ -692,10 +694,12 @@ def finding_tools(context: Context) -> list[Tool]:
         the lexicon overrides, and the words with a register and who decided
         each one. It has the findings of each tier: those of the style rules,
         of each reading and each comparison, and of the checks of the
-        coherence of the text for a profile, for each reading. The labels of
-        the steps read the verdicts of the logic, with the runs of proof
-        files that a check of tier T4 made: this tool runs no proof file. The
-        other tools list 30 findings at most; the report lists all of them.
+        coherence of the text for a profile, for each reading, and of the
+        checks of the validity of the steps, for each reading with forms. The
+        verdicts rest on the runs of proof files that a check of tier T4
+        made: this tool runs no proof file, and it says so if a verdict waits
+        for one. The other tools list 30 findings at most; the report lists
+        all of them.
 
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.

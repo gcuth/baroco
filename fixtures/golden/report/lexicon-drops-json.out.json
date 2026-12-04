@@ -702,6 +702,7 @@
     },
     "comparisons": [],
     "coherence": null,
+    "validity": [],
     "registers": [
       {
         "word": "café",

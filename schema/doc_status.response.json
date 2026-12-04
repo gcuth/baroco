@@ -116,7 +116,8 @@
               "T0",
               "T1",
               "T2",
-              "T3"
+              "T3",
+              "T4"
             ]
           },
           "findings": {
@@ -130,11 +131,12 @@
       }
     },
     "next": {
-      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `reading_put`: a paragraph is stale or open for the reading of a reader. `report`: a finding is open.",
+      "description": "The tool to call next, if there is one. `doc_revise`: a record of the words is stale or absent, and the next version has a current record for each paragraph. `syntax_put`: an annotation of a reader is stale or absent. `reading_put`: a paragraph is stale or open for the reading of a reader. `check`: an answer of tier T4 waits for the run of a proof file, and `check` with the tier T4 runs it. `report`: a finding is open.",
       "enum": [
         "doc_revise",
         "syntax_put",
         "reading_put",
+        "check",
         "report"
       ]
     },

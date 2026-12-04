@@ -2,6 +2,7 @@ import Baroco.Report.Render
 import Baroco.Wire.Comparison
 import Baroco.Wire.Intent
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Proofs
 import Baroco.Wire.Reading
 
 /-!
@@ -88,6 +89,15 @@ def encodeReport (report : Content) : Json :=
             [("reader", one.reader),
              ("blocked", Json.arr (one.blocked.map fun (para, count) =>
                 Json.mkObj [("para", para.toString), ("open", count)]).toArray)]).toArray)]),
+    ("validity", Json.arr ((report.validity.filter (·.formal)).map fun one => Json.mkObj
+      [("reader", one.reader),
+       ("blocked", Json.arr (one.blocked.map fun (para, count) =>
+          Json.mkObj [("para", para.toString), ("open", count)]).toArray),
+       ("steps", Json.arr (one.steps.map fun result =>
+          Json.mkObj (("id", (result.step.id : Json)) :: verdictFields result)).toArray),
+       ("commitments", commitmentsJson one.commitments),
+       ("restated", restatedJson one.drifts),
+       ("awaited", one.awaited.eraseDups.length)]).toArray),
     ("registers", Json.arr <| List.toArray <| report.registers.map fun (word, register, reader) =>
       Json.mkObj <| [("word", (word : Json)), ("register", register.toString)] ++
         (reader.map fun name => ("reader", (name : Json))).toList)]

@@ -1,0 +1,46 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-bd0d@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 29,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {
+          "b1": "current"
+        }
+      }
+    }
+  ],
+  "open_obligations": [
+    {
+      "reader": "b1",
+      "open": 0
+    }
+  ],
+  "intent_sheet": {
+    "state": "absent"
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 0,
+      "open": 0
+    },
+    {
+      "tier": "T2",
+      "findings": 1,
+      "open": 1
+    },
+    {
+      "tier": "T4",
+      "findings": 4,
+      "open": 4
+    }
+  ],
+  "text": "Status of doc-bd0d@v001: 1 paragraph, 29 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading of the reader b1: current for each paragraph.\nIntent sheet: none.\nTier T0: 0 findings.\nTier T2: 1 finding, 1 open.\nTier T4: 4 findings, 4 open.\nNext: call check with the tier T4 for the reader b1. 1 proof file of the reading has no run, and the server then runs Lean.",
+  "next": "check"
+}
