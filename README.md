@@ -31,7 +31,7 @@ With an argument map in each of the two readings (a proposition for each unit an
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
-| `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, and the parser of the text of a form. The checks of tier T4 are the work of milestone M5, which is in progress |
+| `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, and the meaning of a form: its truth in a model, and entailment. The checks of tier T4 are the work of milestone M5, which is in progress |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
 | `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions; the attacks that have an effect, the labels of the steps, and the status of the propositions |
