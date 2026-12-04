@@ -52,6 +52,14 @@ REPAIRS: dict[str, tuple[str, ...]] = {
             "reading_put."
         ),
     ),
+    "LOG-DRIFT": (
+        "Say one thing in the two places: use the words of one place in the other place.",
+        "If the text needs the stronger claim, argue for the stronger claim.",
+        (
+            "If the two places say one thing, give the two units one proposition, or correct a "
+            "form, with reading_put."
+        ),
+    ),
     "LOG-UNKNOWN": (
         "If a proposition of the step has no form, give its form with reading_put.",
         (
@@ -626,28 +634,249 @@ def commitments_fields(known: Commitments) -> Json:
     } | more
 
 
-def proof_files(results: Sequence[StepResult], commitments: Commitments) -> list[str]:
+@dataclass(frozen=True, slots=True)
+class Drift:
+    """A pair of units of a reading that are held to say one thing.
+
+    It has what tier T4 knows of the two directions: the first unit entails
+    the second one, and the second one entails the first one.
+    """
+
+    first: Json
+    second: Json
+    marked: bool
+    """Whether the reading marks the second unit as a restatement of the first one."""
+    readers: tuple[str, ...]
+    """The other readers who give one proposition to the two places."""
+    sides: tuple[tuple[logic.Form, ...], tuple[logic.Form, ...]]
+    """The forms of the propositions of the first unit, and of the second one."""
+    forward: logic.Result
+    backward: logic.Result
+
+
+def conj_of(forms: Sequence[logic.Form]) -> logic.Form:
+    """Return the forms of a list as one form: their conjunction."""
+    if not forms:
+        return ("not", logic.FALSE)
+    return forms[0] if len(forms) == 1 else ("and", forms[0], conj_of(forms[1:]))
+
+
+def relation_of(drift: Drift) -> str:
+    """Return what the two directions say of the second unit of a pair."""
+    names = (drift.forward.verdict[0], drift.backward.verdict[0])
+    return {
+        ("valid", "valid"): "same",
+        ("invalid", "valid"): "stronger",
+        ("valid", "invalid"): "weaker",
+        ("invalid", "invalid"): "unrelated",
+    }.get(names, "unknown")
+
+
+def drift_pairs(
+    source: Json, others: Sequence[tuple[str, Sequence[Json]]]
+) -> dict[tuple[str, str], list[str | None]]:
+    """Return the pairs of units of a reading that are held to say one thing.
+
+    The result has, for the ids of the two units of a pair, who holds it: the
+    name of another reader, or `None` for the reading itself. A pair that the
+    reading marks comes first.
+    """
+    units = {unit["id"]: unit for unit in source["units"]}
+    places = {reading.place_of(unit): unit for unit in reversed(source["units"])}
+    pairs: dict[tuple[str, str], list[str | None]] = {}
+    for answer in source.get("answers", {}).values():
+        if answer.get("type") != "restatement" or answer.get("to") not in units:
+            continue
+        for item in answer["from"]:
+            if isinstance(item, str) and item in units:
+                pairs.setdefault((item, answer["to"]), []).append(None)
+    for name, theirs in others:
+        seen: list[tuple[str, str]] = []
+        for prop in reading.unique([prop for unit in theirs for prop in unit.get("props", [])]):
+            earliest, *later = [unit for unit in theirs if prop in unit.get("props", [])]
+            for unit in later:
+                one = places.get(reading.place_of(earliest))
+                two = places.get(reading.place_of(unit))
+                if one and two and (one["id"], two["id"]) not in seen:
+                    seen.append((one["id"], two["id"]))
+                    pairs.setdefault((one["id"], two["id"]), []).append(name)
+    return pairs
+
+
+def drifts_of(
+    runs: Mapping[str, Json], source: Json, others: Sequence[tuple[str, Sequence[Json]]]
+) -> list[Drift]:
+    """Return what tier T4 knows of each pair of units that are held to say one thing.
+
+    A pair is two units that the reading joins with the relation
+    `restatement`, or the units at two places to which another reader gives
+    one proposition. `others` has, for each other reader, the name and the
+    units in the order of the text. A pair of units with the same
+    propositions, or with a proposition that has no form, has no test.
+    """
+    units = {unit["id"]: unit for unit in source["units"]}
+    found: list[Drift] = []
+    for (one_id, two_id), sources in drift_pairs(source, others).items():
+        sides = [reading.unique(units[name].get("props", [])) for name in (one_id, two_id)]
+        forms = [[form_of(source, prop) for prop in props] for props in sides]
+        if one_id == two_id or set(sides[0]) == set(sides[1]) or not all(sides):
+            continue
+        if any(form is None for side in forms for form in side):
+            continue
+        left, right = (tuple(form for form in side if form is not None) for side in forms)
+        found.append(
+            Drift(
+                units[one_id],
+                units[two_id],
+                None in sources,
+                tuple(name for name in sources if name is not None),
+                (left, right),
+                logic.result_of(runs, left, conj_of(right)),
+                logic.result_of(runs, right, conj_of(left)),
+            )
+        )
+    return found
+
+
+def drift_awaited(drift: Drift) -> list[tuple[list[logic.Form], logic.Form]]:
+    """Return the proof files that a pair of units waits for."""
+    first, second = drift.sides
+    goals = [
+        logic.awaits(first, conj_of(second), drift.forward),
+        logic.awaits(second, conj_of(first), drift.backward),
+    ]
+    return [goal for goal in goals if goal]
+
+
+def drift_text(drift: Drift) -> str:
+    """Return what the forms say of a pair of units, as a part of a line of text."""
+    first, second = drift.first["id"], drift.second["id"]
+    return {
+        "same": f"{second} says what {first} says",
+        "stronger": f"{second} says more than {first}",
+        "weaker": f"{second} says less than {first}",
+        "unrelated": f"{second} and {first} say two things",
+        "unknown": f"{second} and {first} have no answer",
+    }[relation_of(drift)]
+
+
+def restated_fields(drifts: Sequence[Drift]) -> list[Json]:
+    """Return what tier T4 knows of the pairs of units, for a response."""
+    return [
+        {
+            "units": [drift.first["id"], drift.second["id"]],
+            "relation": relation_of(drift),
+            "marked": drift.marked,
+            "readers": list(drift.readers),
+        }
+        for drift in drifts
+    ]
+
+
+def drift_faults(source: Json, drifts: Sequence[Drift]) -> list[reading.Fault]:
+    """Return the findings of `LOG-DRIFT`: the second unit of a pair says another thing.
+
+    The finding is at the second unit, with a situation for each direction
+    that fails.
+    """
+    signature = reading.forms_of(source)["sig"]
+    faults: list[reading.Fault] = []
+    for drift in drifts:
+        relation = relation_of(drift)
+        if relation in {"same", "unknown"}:
+            continue
+        first, second = drift.first, drift.second
+        names = [and_list(reading.unique(unit["props"])) for unit in (first, second)]
+        texts = [
+            and_list([prop_text(source, prop) for prop in reading.unique(unit["props"])])
+            for unit in (first, second)
+        ]
+        marked = f"The reading gives the unit {second['id']} as a restatement of the unit "
+        why = [marked + first["id"]] if drift.marked else []
+        if drift.readers:
+            who = (
+                f"reader {drift.readers[0]} gives"
+                if len(drift.readers) == 1
+                else f"readers {and_list(drift.readers)} give"
+            )
+            why.append(
+                f"the {who} one proposition to the two units"
+                if drift.marked
+                else f"The {who} one proposition to the units {first['id']} and {second['id']}"
+            )
+        said = {
+            "stronger": (
+                f"the unit {second['id']} says more: {texts[1]} entails {texts[0]}, and "
+                f"{names[0]} does not entail {names[1]}."
+            ),
+            "weaker": (
+                f"the unit {second['id']} says less: {texts[0]} entails {texts[1]}, and "
+                f"{names[1]} does not entail {names[0]}."
+            ),
+            "unrelated": (
+                f"the two units say two things: {texts[0]} does not entail {texts[1]}, and "
+                f"{names[1]} does not entail {names[0]}."
+            ),
+        }[relation]
+        parts = [f"{', '.join(why)}, and with the forms of the reading {said}"]
+        for result, true, false in (
+            (drift.forward, names[0], names[1]),
+            (drift.backward, names[1], names[0]),
+        ):
+            if result.verdict[0] == "invalid":
+                start = "In one situation" if len(parts) == 1 else "In another situation"
+                parts.append(f"{start}, {true} is true and {false} is false.")
+                parts.append(" ".join(logic.say_model(signature, result.verdict[1])))
+        evidence = {
+            "units": [first["id"], second["id"]],
+            "relation": relation,
+            "marked": "yes" if drift.marked else "no",
+            "readers": list(drift.readers),
+        }
+        faults.append(
+            reading.Fault(
+                "LOG-DRIFT",
+                "warn",
+                reading.place_of(second),
+                " ".join(parts),
+                evidence,
+                REPAIRS["LOG-DRIFT"][0],
+                tuple(sorted(set(drift.readers))),
+                REPAIRS["LOG-DRIFT"],
+            )
+        )
+    return faults
+
+
+def proof_files(
+    results: Sequence[StepResult], commitments: Commitments, drifts: Sequence[Drift]
+) -> list[str]:
     """Return the texts of the proof files that some answers wait for, each one time.
 
-    The files are those of the steps, and the file that says that the
-    commitments of the author are inconsistent.
+    The files are those of the steps, the file that says that the commitments
+    of the author are inconsistent, and those of the pairs of units that are
+    held to say one thing.
     """
     waiting = [goal for found in results for goal in awaited(found)]
     name, basis = commitments.consistency
     if name == "unknown" and basis[0] == "pending":
         waiting.append((list(commitments.forms), logic.FALSE))
+    waiting += [goal for drift in drifts for goal in drift_awaited(drift)]
     return reading.unique([logic.proof_file(*goal) for goal in waiting])
 
 
-def verdict_lines(results: Sequence[StepResult], commitments: Commitments) -> list[str]:
+def verdict_lines(
+    results: Sequence[StepResult], commitments: Commitments, drifts: Sequence[Drift]
+) -> list[str]:
     """Return the lines of a response of `check` about what tier T4 knows of a reading."""
-    count = len(proof_files(results, commitments))
+    count = len(proof_files(results, commitments, drifts))
     listed = ", ".join(verdict_text(found) for found in results)
     return [
         f"Verdicts: {listed}."
         if results
         else "Verdicts: no step of the map has the mode deductive.",
         commitments_line(commitments),
+        *([f"Restatements: {'; '.join(drift_text(drift) for drift in drifts)}."] if drifts else []),
         *([f"Proof files with no run: {count}."] if count else []),
     ]
 

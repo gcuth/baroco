@@ -786,7 +786,8 @@ def finding_tools(context: Context) -> list[Tool]:
         with a situation in which its premises are true and its conclusion
         is false; that a live alternative of a form changes the verdict of a
         step; that a step is valid only with one symbol for two symbols that
-        the reading gives to one word; that the premises of a step are
+        the reading gives to one word; that a restatement says more or
+        less than the unit that it restates; that the premises of a step are
         inconsistent; that the
         conclusion of a valid step does not
         need a premise, that it repeats a premise, that valid steps form a

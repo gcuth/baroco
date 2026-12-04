@@ -6,6 +6,7 @@ import Baroco.Oblig.Discharge
 import Baroco.Read.Flag
 import Baroco.Read.Wf
 import Baroco.Validity.Commit
+import Baroco.Validity.Drift
 
 /-!
 # The checks of the validity of the steps: tier T4
@@ -55,6 +56,9 @@ The checks of this build:
   symbol for two symbols that the reading gives to one word in two places.
   The step works only if the word means one thing in the two places, and the
   reading says that it does not.
+* `LOG-DRIFT`, a warning: two units are held to say one thing, and the
+  forms of the reading say that the second unit says more, says less or
+  says another thing (`Baroco/Validity/Drift.lean`).
 * `LOG-UNKNOWN`, a note: a step that the text presents as necessary has no
   verdict. The message says at which stage the procedure stopped: a
   proposition has no form, a form has a modal operator, the proof file of
@@ -96,6 +100,11 @@ def repairs : List (String × List String) :=
        "connects the two things.",
      "If the word means one thing in the two places, give the two places one symbol with " ++
        "reading_put."]),
+   ("LOG-DRIFT",
+    ["Say one thing in the two places: use the words of one place in the other place.",
+     "If the text needs the stronger claim, argue for the stronger claim.",
+     "If the two places say one thing, give the two units one proposition, or correct a " ++
+       "form, with reading_put."]),
    ("LOG-UNKNOWN",
     ["If a proposition of the step has no form, give its form with reading_put.",
      "If the step is too large for the checks, state the steps between its premises and " ++
@@ -120,6 +129,8 @@ structure Known where
   steps : List StepResult
   /-- What the tier knows of the commitments of the author. -/
   commitments : Commitments
+  /-- What the tier knows of the pairs of units that are held to say one thing. -/
+  drifts : List Drift := []
   deriving DecidableEq, Repr
 
 /-- The verdicts of the logic for the labelling of the steps (the specification, section
@@ -136,9 +147,11 @@ def Known.proved (known : Known) : State.Proved :=
   { verdicts := known.verdicts, clash := known.commitments.clash? }
 
 /-- The proof files that the result waits for, each as the premises and the conclusion of
-the file: those of the steps, and the file of the commitments of the author. -/
+the file: those of the steps, the file of the commitments of the author, and those of the
+pairs of units that are held to say one thing. -/
 def Known.awaited (known : Known) : List (List Logic.Form × Logic.Form) :=
-  known.steps.flatMap (·.awaited) ++ known.commitments.awaited.toList
+  known.steps.flatMap (·.awaited) ++ known.commitments.awaited.toList ++
+    known.drifts.flatMap (·.awaited)
 
 /-- What the logic knows of a reading, for the checks of tier T3: the result of its reader
 in `known`. A reading that is not well-formed has no result. -/
@@ -457,24 +470,87 @@ def findingsOf (doc : Doc) (found : Asked) (reading : Reading) (limits : Logic.S
     equivocFindings doc found reading result ++
     (unknownFinding doc found reading limits result).toList
 
+/-- The findings of `LOG-DRIFT`: a pair of units that are held to say one thing, where the
+forms of the reading say that the second unit says more, says less, or says another thing.
+The finding is at the second unit, with a situation for each direction that fails. It rests
+on the reading and on the reading of each other reader who gives the two units one
+proposition. -/
+private def driftFindings (reading : Reading) (drifts : List Drift) : List Finding :=
+  drifts.filterMap fun drift =>
+    let (first, second) := (drift.first, drift.second)
+    let named (unit : TextUnit) : String := joined unit.props.eraseDups
+    let texts (unit : TextUnit) : String :=
+      joined (unit.props.eraseDups.map reading.map.propText)
+    let situation (start : String) (true_ false_ : TextUnit) (result : Logic.Result) :
+        List String :=
+      match result.verdict with
+      | .invalid model =>
+        [s!"{start}, {named true_} is true and {named false_} is false.",
+         " ".intercalate (Logic.sayModel reading.forms.sig model)]
+      | _ => []
+    let why :=
+      (if drift.marked then
+        [s!"The reading gives the unit {second.id} as a restatement of the unit {first.id}"]
+       else []) ++
+      (match drift.readers with
+       | [] => []
+       | [only] => [s!"reader {only} gives one proposition to"]
+       | more => [s!"readers {joined more} give one proposition to"]).map fun said =>
+        if drift.marked then s!"the {said} the two units"
+        else s!"The {said} the units {first.id} and {second.id}"
+    let body : Option String :=
+      match drift.relation with
+      | .stronger =>
+        some (s!"the unit {second.id} says more: {texts second} entails {texts first}, and " ++
+              s!"{named first} does not entail {named second}.")
+      | .weaker =>
+        some (s!"the unit {second.id} says less: {texts first} entails {texts second}, and " ++
+              s!"{named second} does not entail {named first}.")
+      | .unrelated =>
+        some (s!"the two units say two things: {texts first} does not entail {texts second}, " ++
+              s!"and {named second} does not entail {named first}.")
+      | .same | .unknown => none
+    body.map fun said =>
+      let forward := situation "In one situation" first second drift.forward
+      let backward :=
+        situation (if forward.isEmpty then "In one situation" else "In another situation")
+          second first drift.backward
+      let reader := reading.reader.id
+      { check := "LOG-DRIFT", severity := .warn, place := some second.place
+        message := " ".intercalate
+          (s!"{", ".intercalate why}, and with the forms of the reading {said}" ::
+            forward ++ backward)
+        evidence := [("units", .texts [first.id, second.id]),
+                     ("relation", .text drift.relation.name),
+                     ("marked", .text (if drift.marked then "yes" else "no")),
+                     ("readers", .texts drift.readers)]
+        repairs := repairsOf "LOG-DRIFT"
+        readers := reader :: sortBy (· < ·) ((drift.readers.filter (· != reader)).eraseDups) }
+
 /-- What tier T4 knows of a well-formed reading of a document, with the runs of proof files
-that the server has. `found` has the obligations of the document. -/
+that the server has. `found` has the obligations of the document, and `others` has the
+readings of the other readers. -/
 def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Reading)
-    (limits : Logic.Search.Limits := {}) : Known :=
+    (limits : Logic.Search.Limits := {}) (others : List Reading := []) : Known :=
   let blocked := blockedParas doc found reading
   let steps := resultsOf runs doc reading limits
+  let drifts := driftsOf runs limits doc reading others
   { reader := reading.reader.id
     steps
     commitments := commitmentsOf runs limits doc found reading
+    drifts
     findings := (steps.flatMap (findingsOf doc found reading limits) ++
-        circleFindings doc found reading steps).filter fun finding =>
+        circleFindings doc found reading steps ++ driftFindings reading drifts).filter
+      fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 
 /-- What tier T4 knows of a version of a document: the result of each well-formed reading,
 in the order of `readings`. Each finding has the flag for the independence of its readers. -/
 def validity (doc : Doc) (found : Asked) (runs : Logic.Runs) (readings : List Reading)
     (limits : Logic.Search.Limits := {}) : List Known :=
-  let each := (wellFormed doc.blocks readings).map (validityOf doc found runs · limits)
+  let sound := wellFormed doc.blocks readings
+  let each := sound.map fun reading =>
+    validityOf doc found runs reading limits (sound.filter (·.reader.id != reading.reader.id))
   (each.zip (flaggedEach readings (each.map (·.findings)))).map fun (one, findings) =>
     { one with findings }
 

@@ -146,14 +146,28 @@ private def commitmentsLine (known : Validity.Commitments) : String :=
   if known.claims.isEmpty then "Commitments of the author: none with a form."
   else s!"Commitments of the author: {known.claims.length} with a form; {basis}."
 
+/-- What the forms say of a pair of units that are held to say one thing, as a part of a
+line of text. -/
+private def driftText (drift : Validity.Drift) : String :=
+  let (first, second) := (drift.first.id, drift.second.id)
+  match drift.relation with
+  | .same => s!"{second} says what {first} says"
+  | .stronger => s!"{second} says more than {first}"
+  | .weaker => s!"{second} says less than {first}"
+  | .unrelated => s!"{second} and {first} say two things"
+  | .unknown => s!"{second} and {first} have no answer"
+
 /-- The lines of tier T4 about what it knows of a reading: the verdict of each step that the
-text presents as necessary, the consistency of the commitments of the author, and the number
-of the proof files that the answers wait for. -/
+text presents as necessary, the consistency of the commitments of the author, the pairs of
+units that are held to say one thing, and the number of the proof files that the answers
+wait for. A reading with no such pair has no line for them. -/
 private def verdictLines (known : Validity.Known) : List String :=
   let awaited := known.awaited.eraseDups.length
   [if known.steps.isEmpty then "Verdicts: no step of the map has the mode deductive."
    else s!"Verdicts: {", ".intercalate (known.steps.map verdictText)}.",
    commitmentsLine known.commitments] ++
+  (if known.drifts.isEmpty then [] else
+    [s!"Restatements: {"; ".intercalate (known.drifts.map driftText)}."]) ++
   (if awaited == 0 then [] else [s!"Proof files with no run: {awaited}."])
 
 /-- The subcommand `check`. -/
@@ -226,6 +240,7 @@ def check : Wire.Handler := fun request => do
           ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
     ((logic.map fun found =>
       [("commitments", Wire.commitmentsJson found.commitments),
+       ("restated", Wire.restatedJson found.drifts),
        ("prove", Wire.proveJson found.awaited)]).getD []) ++
     [("text", (("\n".intercalate lines : String) : Json))] ++
     Wire.findingsFields blocks entries entries

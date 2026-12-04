@@ -341,6 +341,53 @@
         }
       }
     },
+    "restated": {
+      "description": "In a response with the tier T4: the pairs of units of the reading that are held to say one thing, each with what the forms of the reading say of the second unit. The reading marks a pair with the relation `restatement`, or another reader gives one proposition to the two places.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "units",
+          "relation",
+          "marked",
+          "readers"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "units": {
+            "description": "The first unit, and the unit that says it again.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "urn:baroco:schema:reading#/$defs/id"
+            }
+          },
+          "relation": {
+            "description": "What the forms say of the second unit: it says what the first unit says (`same`), it says more (`stronger`), it says less (`weaker`), no unit entails the other one (`unrelated`), or the checks do not know (`unknown`).",
+            "enum": [
+              "same",
+              "stronger",
+              "weaker",
+              "unrelated",
+              "unknown"
+            ]
+          },
+          "marked": {
+            "description": "Whether the reading marks the second unit as a restatement of the first one.",
+            "type": "boolean"
+          },
+          "readers": {
+            "description": "The other readers who give one proposition to the two places.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "prove": {
       "description": "With tier T4: the proof files that the verdicts wait for, each one time, in the order of the steps. The executable starts no process: the server runs Lean on each file, keeps the record of the run, and gives the runs in the field `proofs` of the next request. The result of the MCP tool has no such field.",
       "type": "array",

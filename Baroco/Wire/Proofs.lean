@@ -1,5 +1,6 @@
 import Baroco.Logic.Proof
 import Baroco.Validity.Commit
+import Baroco.Validity.Drift
 import Baroco.Wire.Reading
 import Baroco.Wire.Sha256
 
@@ -89,6 +90,20 @@ def commitmentsJson (known : Validity.Commitments) : Json :=
     [("props", texts ((known.claims.filter (·.2)).map (·.1))),
      ("denied", texts ((known.claims.filter (!·.2)).map (·.1))),
      ("consistency", (name : Json))] ++ more
+
+/-- What tier T4 knows of the pairs of units that are held to say one thing, as JSON: for
+each pair, the two units (`units`: the first unit, and the unit that says it again), what the
+forms say of the second unit (`relation`: `same`, `stronger`, `weaker`, `unrelated` or
+`unknown`), if the reading marks the second unit as a restatement (`marked`), and the other
+readers who give the two units one proposition (`readers`). -/
+def restatedJson (drifts : List Validity.Drift) : Json :=
+  let texts (items : List String) : Json :=
+    Json.arr (items.map fun (item : String) => (item : Json)).toArray
+  Json.arr (drifts.map fun drift => Json.mkObj
+    [("units", texts [drift.first.id, drift.second.id]),
+     ("relation", (drift.relation.name : Json)),
+     ("marked", (drift.marked : Json)),
+     ("readers", texts drift.readers)]).toArray
 
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of

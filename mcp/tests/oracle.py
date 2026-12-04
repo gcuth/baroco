@@ -6434,9 +6434,19 @@ def validity_layer(
     )
     obligations, by_syntax = asked_of(records, texts, lexicon)
     found: list[Json] = []
-    for source in sound_readings(records, stored):
+    sound = sound_readings(records, stored)
+    for source in sound:
         closed = {item["para"] for item in rstate.blocked(shape, obligations, source)}
         results = valid.results_of(proofs, words_of(records), source)
+        others = [
+            (
+                other["reader"]["id"],
+                sorted(other["units"], key=lambda unit: rstate.text_order(shape, unit)),
+            )
+            for other in sound
+            if other["reader"]["id"] != source["reader"]["id"]
+        ]
+        drifts = valid.drifts_of(proofs, source, others)
         of_steps = [
             fault
             for result in results
@@ -6445,7 +6455,7 @@ def validity_layer(
         of_circles = valid.circle_faults(shape, obligations, by_syntax, source, results)
         faults = [
             fault
-            for fault in [*of_steps, *of_circles]
+            for fault in [*of_steps, *of_circles, *valid.drift_faults(source, drifts)]
             if fault.place is None or fault.place[0] not in closed
         ]
         name = source["reader"]["id"]
@@ -6455,6 +6465,7 @@ def validity_layer(
                 "reader": source["reader"],
                 "results": results,
                 "commitments": commitments_of(shape, obligations, source, proofs),
+                "drifts": drifts,
                 "findings": findings,
             }
         )
@@ -6630,7 +6641,11 @@ def check(  # noqa: PLR0913 - the fields of a request
             else []
         ),
         *steps_line(own["steps"], own["refuted"]),
-        *(valid.verdict_lines(results, logic_layer["commitments"]) if logic_layer else []),
+        *(
+            valid.verdict_lines(results, logic_layer["commitments"], logic_layer["drifts"])
+            if logic_layer
+            else []
+        ),
         f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
@@ -6638,9 +6653,12 @@ def check(  # noqa: PLR0913 - the fields of a request
     prove: Json = (
         {
             "commitments": valid.commitments_fields(logic_layer["commitments"]),
+            "restated": valid.restated_fields(logic_layer["drifts"]),
             "prove": [
                 {"id": logic.proof_id(source), "source": source}
-                for source in valid.proof_files(results, logic_layer["commitments"])
+                for source in valid.proof_files(
+                    results, logic_layer["commitments"], logic_layer["drifts"]
+                )
             ],
         }
         if logic_layer
@@ -10580,6 +10598,48 @@ def clash_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 readings=denial,
                 profile=SCEPTIC,
             ),
+        ),
+    }
+
+
+def drift_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of two units that are held to say one thing (`LOG-DRIFT`)."""
+    stored = worked_stored()
+    forms: Json = WORKED_FORMS["props"]
+
+    def restated(source: str, target: str, record: Json = stored) -> Json:
+        """Return the readings where the answer to `If` gives a unit as a restatement."""
+        answer = {"type": "restatement", "from": [source], "to": target}
+        return {"b1": worked_changed({"answers": {"O:p01:CONN:15": answer}}, record)}
+
+    # The second sentence as a restatement of the first one: it says more, and the tier needs
+    # a proof for the direction from the second sentence to the first one.
+    more = restated("u1", "u2")
+    less = restated("u2", "u1")
+    # The first premise with the form of the first conclusion: the two sentences say one
+    # thing.
+    one_form = worked_changed(
+        {"forms": {"props": {"P1": {"form": forms["C1"]["form"], "lex": forms["P1"]["lex"]}}}},
+        stored,
+    )
+    # Another reader gives one proposition to the first two sentences.
+    units = [unit | ({"props": ["P1"]} if unit["id"] == "u2" else {}) for unit in WORKED_MAP_UNITS]
+    lumped: Json = reading_put(
+        WORKED_DRAFT,
+        STARTING,
+        WORKED_READING | {"reader": B1 | {"id": "b2"}, "units": units, "map": WORKED_MAP},
+    )["reading"]
+    two = {"b1": stored, "b2": lumped}
+    return {
+        ("check", "restatement-that-says-more"): worked_asked(more, proofs=worked_proved(more)),
+        ("check", "restatement-that-waits-for-a-proof"): worked_asked(more),
+        ("check", "restatement-that-says-less"): worked_asked(less, proofs=worked_proved(less)),
+        ("check", "restatement-that-says-another-thing"): worked_asked(restated("u1", "u4")),
+        ("check", "restatement-that-says-the-same"): worked_asked(
+            restated("u1", "u2", one_form), proofs=worked_proved(restated("u1", "u2", one_form))
+        ),
+        ("check", "two-sentences-with-one-proposition-for-another-reader"): worked_asked(
+            two, proofs=worked_proved(two)
         ),
     }
 
@@ -15456,6 +15516,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **sense_cases(),
         **strict_cases(),
         **clash_cases(),
+        **drift_cases(),
         **alternative_cases(),
         **pointer_cases(),
         **claim_cases(),

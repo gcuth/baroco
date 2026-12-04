@@ -898,6 +898,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ),
     (
         "check",
+        expected("check", "restatement-that-says-more"),
+        "restatement-with-another-relation",
+        lambda r: r["restated"][0].update(relation="equal"),
+    ),
+    (
+        "check",
+        expected("check", "restatement-that-says-more"),
+        "restatement-with-one-unit",
+        lambda r: r["restated"][0]["units"].pop(),
+    ),
+    (
+        "check",
         expected("check", "verdicts-of-the-worked-example"),
         "commitments-with-no-consistency",
         lambda r: r["commitments"].pop("consistency"),
