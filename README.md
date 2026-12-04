@@ -31,7 +31,7 @@ With an argument map in each of the two readings (a proposition for each unit an
 | `Baroco/Command/` | one module for each subcommand |
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
-| `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, the meaning of a form (its truth in a model, and entailment), the test of validity by propositional reasoning, with the proof that a step with this test is valid, the finite models, with the proofs that such a model refutes a step or shows that premises are consistent, the search for such a model, the tactic set `baroco_fo` for a proof that Lean checks (`Logic/Tactic.lean`, which no module of the executable imports), the text of the proof file of a step, and the texts of a form and of a finite model in controlled English. The checks of tier T4 are the work of milestone M5, which is in progress |
+| `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, the meaning of a form (its truth in a model, and entailment), the test of validity by propositional reasoning, with the proof that a step with this test is valid, the finite models, with the proofs that such a model refutes a step or shows that premises are consistent, the search for such a model, the tactic set `baroco_fo` for a proof that Lean checks (`Logic/Tactic.lean`, which no module of the executable imports), the text of the proof file of a step, the texts of a form and of a finite model in controlled English, and the verdict procedure for the premises and the conclusion of a step (`Logic/Verdict.lean`): the consistency of the premises, and the verdict valid, invalid or unknown, from the truth table, from the search and from the record of a run of Lean on the proof file. The checks of tier T4 are the work of milestone M5, which is in progress |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
 | `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions; the attacks that have an effect, the labels of the steps, and the status of the propositions |
@@ -84,6 +84,17 @@ These theorems are in the library. `BarocoTest/Audit.lean` checks that each uses
 | `Baroco.Source.tokenize_forms` | The tokens of a text are its pieces that are not whitespace. |
 | `Baroco.Source.tokenize_slice` | Each token is the slice of the text at the byte offsets of the token. |
 | `Baroco.sortBy_perm` | The sort that puts hits and findings in text order only moves items: it does not drop, add or change one. |
+| `Baroco.Logic.propValid_sound` | A step that the truth table shows is valid: its premises entail its conclusion in each model. |
+| `Baroco.Logic.evalFin_iff` | The computed truth value of a form in a finite model is its truth in this model. |
+| `Baroco.Logic.countermodel_refutes` | A finite model in which each premise is true and the conclusion is false refutes a step: the premises do not entail the conclusion. |
+| `Baroco.Logic.model_satisfies` | A finite model in which each premise is true shows that the premises are consistent. |
+| `Baroco.Logic.Search.satisfy_sound`, `countermodel_sound` | The search gives models only: each form is true in a model that it gives, and a countermodel that it gives has true premises and a false conclusion. |
+| `Baroco.Logic.resultOf_invalid` | A step with the verdict `invalid` is not valid. |
+| `Baroco.Logic.resultOf_table` | A step with the verdict `valid` by the truth table is valid. |
+| `Baroco.Logic.resultOf_consistent` | Premises that the verdict procedure finds consistent are consistent. |
+| `Baroco.Logic.resultOf_inconsistent` | A step whose premises the truth table shows to be inconsistent is valid. |
+
+A verdict `valid` from a proof of the tactic set has no theorem in the library: Lean checks the proof file of the step in a run of its own, and the procedure reads the record of this run.
 
 ## Command line
 

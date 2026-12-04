@@ -249,4 +249,54 @@ the search finds one within its limits. -/
 def countermodel (Γ : List Form) (φ : Form) (limits : Limits := {}) : Outcome :=
   satisfy (Γ ++ [.not φ]) limits
 
+/-! ## The search gives models only -/
+
+/-- Each form is true in a model that the search in one domain gives. -/
+theorem searchSize_sound {forms : List Form} {size : Nat} {model : FinModel} :
+    ∀ {ways : List (List Nat)} {budget left : Nat},
+      searchSize forms size ways budget = (some model, left) →
+        forms.all (·.evalFin model []) = true
+  | [], _, _, found => by simp [searchSize] at found
+  | consts :: ways, budget, left, found => by
+    simp only [searchSize] at found
+    split at found
+    · split at found
+      · next isModel =>
+        have same := (Prod.mk.inj found).1
+        rw [Option.some.injEq] at same
+        rw [← same]
+        exact isModel
+      · exact searchSize_sound found
+    · simp at found
+    · exact searchSize_sound found
+
+/-- Each form is true in a model that the search in some domains gives. -/
+theorem searchSizes_sound {forms : List Form} {consts : Nat} {model : FinModel} :
+    ∀ {sizes : List Nat} {budget : Nat},
+      searchSizes forms consts sizes budget = .found model →
+        forms.all (·.evalFin model []) = true
+  | [], _, found => by simp [searchSizes] at found
+  | size :: sizes, budget, found => by
+    simp only [searchSizes] at found
+    split at found
+    · next isFound =>
+      rw [Outcome.found.injEq] at found
+      rw [← found]
+      exact searchSize_sound isFound
+    · simp at found
+    · exact searchSizes_sound found
+
+/-- Each form is true in a model that `satisfy` gives. -/
+theorem satisfy_sound {forms : List Form} {limits : Limits} {model : FinModel}
+    (found : satisfy forms limits = .found model) : forms.all (·.evalFin model []) = true :=
+  searchSizes_sound found
+
+/-- In a model that `countermodel` gives, each premise is true and the conclusion is
+false. -/
+theorem countermodel_sound {Γ : List Form} {φ : Form} {limits : Limits} {model : FinModel}
+    (found : countermodel Γ φ limits = .found model) :
+    (Γ.all (·.evalFin model []) && !φ.evalFin model []) = true := by
+  have each := satisfy_sound found
+  simpa [List.all_append, Form.evalFin] using each
+
 end Baroco.Logic.Search

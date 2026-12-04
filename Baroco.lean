@@ -35,6 +35,7 @@ import Baroco.Logic.Proof
 import Baroco.Logic.Prop
 import Baroco.Logic.Say
 import Baroco.Logic.Search
+import Baroco.Logic.Verdict
 import Baroco.Oblig.Discharge
 import Baroco.Oblig.Gen
 import Baroco.Oblig.Kind

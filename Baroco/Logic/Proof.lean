@@ -13,9 +13,10 @@ The file has no text of a client. A form is data: numbers of predicates, of
 constants and of variables. So the file has only the names of the
 constructors of `Term` and `Form`, numbers and brackets.
 
-The server runs Lean on the file and reads two things: whether Lean accepted
-the file, and the axioms that Lean printed (`Run`). The run proves the step
-if Lean accepted the file and each axiom is one of the three permitted axioms
+The server runs Lean on the file with a limit of time, and reads three
+things: whether Lean accepted the file, the axioms that Lean printed, and
+whether the run used its time (`Run`). The run proves the step if Lean
+accepted the file and each axiom is one of the three permitted axioms
 (`Run.proves`).
 -/
 
@@ -62,6 +63,8 @@ structure Run where
   elaborated : Bool
   /-- The axioms that Lean printed for the theorem. -/
   axioms : List String
+  /-- Did the run use its time, so that the server stopped it? -/
+  stopped : Bool := false
   deriving DecidableEq, Repr
 
 /-- Does the run prove the step: did Lean accept the file, with permitted axioms only? -/

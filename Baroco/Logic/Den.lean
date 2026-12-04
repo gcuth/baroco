@@ -72,6 +72,10 @@ theorem Entails.mono {Γ Δ : List Form} {φ : Form} (isPart : ∀ γ ∈ Γ, γ
     (entails : Entails Γ φ) : Entails Δ φ :=
   fun D _ M holds => entails D M fun γ isPremise => holds γ (isPart γ isPremise)
 
+/-- Premises that entail the form that is never true entail each form. -/
+theorem Entails.of_fls {Γ : List Form} {φ : Form} (absurd : Entails Γ .fls) : Entails Γ φ :=
+  fun D _ M holds => (absurd D M holds).elim
+
 /-- Premises that entail a form and the form itself entail what the premises with this form
 entail: a conclusion can be a premise of the next step. -/
 theorem Entails.cut {Γ : List Form} {φ ψ : Form} (first : Entails Γ φ)
