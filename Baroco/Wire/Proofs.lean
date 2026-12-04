@@ -1,6 +1,8 @@
 import Baroco.Logic.Proof
 import Baroco.Validity.Commit
+import Baroco.Report.Finding
 import Baroco.Validity.Drift
+import Baroco.Validity.Rendering
 import Baroco.Wire.Reading
 import Baroco.Wire.Sha256
 
@@ -104,6 +106,19 @@ def restatedJson (drifts : List Validity.Drift) : Json :=
      ("relation", (drift.relation.name : Json)),
      ("marked", (drift.marked : Json)),
      ("readers", texts drift.readers)]).toArray
+
+/-- The forms of a reading in words, as JSON: for each proposition with a form, the
+proposition (`prop`), its form in controlled English (`say`), and the units that express it
+(`units`), each with its id, its paragraph, its words and their text. -/
+def renderingsJson (blocks : List Source.Block) (renderings : List Validity.Rendering) : Json :=
+  Json.arr (renderings.map fun rendering => Json.mkObj
+    [("prop", (rendering.prop : Json)),
+     ("say", (rendering.say : Json)),
+     ("units", Json.arr (rendering.units.map fun unit => Json.mkObj
+        [("id", (unit.id : Json)),
+         ("para", (unit.place.para.toString : Json)),
+         ("span", Json.arr #[unit.place.span.start, unit.place.span.stop]),
+         ("quote", (((Report.quote blocks unit.place).getD "" : String) : Json))]).toArray)]).toArray
 
 /-- The fields of the record of a step that say what tier T4 knows of it: its verdict, the
 certificate of the verdict or the stage at which the procedure stopped, the consistency of

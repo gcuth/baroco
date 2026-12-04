@@ -211,7 +211,8 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
   (some "[\"T4\"]", some "[]")
 #guard field (judge "all x. Works(x)" "all x. Device(x)") "checks" =
   some (Json.arr (Validity.checks.map fun (name : String) => (name : Json)).toArray).compress
-#guard (lines (judge "all x. Works(x)" "all x. Device(x)")).take 6 =
+#guard ((lines (judge "all x. Works(x)" "all x. Device(x)")).take 5 ++
+    ((lines (judge "all x. Works(x)" "all x. Device(x)")).drop 8).take 1) =
   ["Checks of tier T4 on the reading of b1, for the profile sceptic.",
    "The reading has units or answers for each paragraph.",
    "Steps: 1. Under the attacks of the map: s1 out. With the critical questions that the " ++
@@ -233,6 +234,18 @@ def needsProof : Json := judge "all x. Works(x)" "ex x. Works(x)"
   ("READ-COMMIT-CLASH", "p02")
 #guard !(found (judge "all x. Works(x)" "~(all x. Works(x))")).contains
   ("READ-COMMIT-CLASH", "p02")
+-- The response has each form in words, with the units of its proposition and their text:
+-- what a reader needs for a review of the forms.
+#guard field (judge "all x. Works(x)" "all x. Device(x)") "renderings" =
+  some ("[{\"prop\":\"P\",\"say\":\"for each thing x: x works\",\"units\":[{\"id\":\"u1\"," ++
+        "\"para\":\"p01\",\"quote\":\"The machine works\",\"span\":[0,3]}]}," ++
+        "{\"prop\":\"C\",\"say\":\"for each thing x: x is a device\",\"units\":[{\"id\":" ++
+        "\"u2\",\"para\":\"p02\",\"quote\":\"It has a device\",\"span\":[0,4]}]}]")
+#guard ((lines (judge "all x. Works(x)" "all x. Device(x)")).drop 5).take 3 =
+  ["Forms in words: 2.",
+   "- P, p01 [0, 3) \"The machine works\": for each thing x: x works.",
+   "- C, p02 [0, 4) \"It has a device\": for each thing x: x is a device."]
+#guard (field (judge "all x. Works(x)" "all x. Device(x)" ["T3"]) "renderings").isNone
 -- A response of tier T3 only has no record of the commitments.
 #guard (field (judge "all x. Works(x)" "all x. Device(x)" ["T3"]) "commitments").isNone
 -- A conclusion that repeats its premise: the step is valid, and it has a finding.

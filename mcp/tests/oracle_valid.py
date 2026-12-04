@@ -634,6 +634,26 @@ def commitments_fields(known: Commitments) -> Json:
     } | more
 
 
+def renderings_of(source: Json, units: Sequence[Json]) -> list[tuple[str, str, list[Json]]]:
+    """Return each form of a reading in words, with the units of its proposition.
+
+    `units` has the units of the reading in the order of the text. A
+    rendering has the proposition, its form in controlled English, and the
+    units that express it. The propositions are in the order of their first
+    units, and a proposition that no unit expresses is after the other ones.
+    """
+    forms = reading.forms_of(source)
+    stated = reading.unique([prop for unit in units for prop in unit.get("props", [])])
+    props = [*stated, *(prop for prop in forms["props"] if prop not in stated)]
+    found: list[tuple[str, str, list[Json]]] = []
+    for prop in props:
+        form = form_of(source, prop)
+        if form is not None:
+            expressing = [unit for unit in units if prop in unit.get("props", [])]
+            found.append((prop, logic.say(forms["sig"], form), expressing))
+    return found
+
+
 @dataclass(frozen=True, slots=True)
 class Drift:
     """A pair of units of a reading that are held to say one thing.

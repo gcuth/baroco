@@ -1066,6 +1066,11 @@ Steps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questi
 Verdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (proof not run).
 Commitments of the author: 4 with a form; consistent (model with 1 thing).
 Proof files with no run: 1.
+Forms in words: 4.
+- P1, p01 [0, 5) "Every event has a cause": for each thing x: if x is an event, then (for some thing y: y caused x).
+- C1, p01 [7, 14) "there is something that caused every event": for some thing x: for each thing y: if y is an event, then x caused y.
+- P2, p01 [15, 26) "If something caused every event, it existed before anything else": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).
+- C2, p01 [28, 33) "something existed before anything else": for some thing x: for each thing y: if y is not x, then x existed before y.
 Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-UNKNOWN.
 Found: 4 findings.
 F-0001 LOG-ALT warn p01 [0, 5) "Every event has a cause": The step s1 is valid if P1 "Each event has some cause." is read as its alternative 1: "for some thing x: for each thing y: if y is an event, then x caused y". The reader gave this alternative as live. Readers: b1.
@@ -1101,7 +1106,7 @@ The tier tests the units that are held to say one thing (`LOG-DRIFT`, the specif
 
 The JSON form has the field `validity`: for each such reading, the record of each step, the commitments, the pairs of units that are held to say one thing, the blocked paragraphs, and the number of the proof files with no run (`awaited`). With no reading with forms, the report has the line `Tier T4: not run. No well-formed reading has forms.` `doc_status` counts the findings of the tier (`Tier T4: 3 findings, 3 open.`), and its next call is `check` if a proof file of a reading has no run.
 
-The check `LOG-ROUNDTRIP` of the specification is a next task of milestone M5.
+A response of tier T4 has each form of the reading in words (the lines `Forms in words` and the field `renderings`): the proposition, its form in controlled English, and the units that express it with their text. The words come from the form and from the templates of the signature (`Baroco.Logic.say`), and the gloss of the proposition takes no part: a gloss cannot hide what the form says. This is the first part of the round-trip review of the specification, section 11.8: a reader who did not write the forms compares the words of each unit with the rendering of its proposition. The second part is a next task of milestone M5: the section `reviews` of `reading_put` for the answers of this reader, and the check `LOG-ROUNDTRIP`.
 
 ## Blind packet
 

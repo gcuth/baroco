@@ -114,6 +114,7 @@ import Baroco.Validity.Check
 import Baroco.Validity.Commit
 import Baroco.Validity.Drift
 import Baroco.Validity.LexMap
+import Baroco.Validity.Rendering
 import Baroco.Validity.Steps
 import Baroco.Validity.Text
 import Baroco.Version

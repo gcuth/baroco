@@ -7,6 +7,7 @@ import Baroco.Read.Flag
 import Baroco.Read.Wf
 import Baroco.Validity.Commit
 import Baroco.Validity.Drift
+import Baroco.Validity.Rendering
 
 /-!
 # The checks of the validity of the steps: tier T4
@@ -131,6 +132,9 @@ structure Known where
   commitments : Commitments
   /-- What the tier knows of the pairs of units that are held to say one thing. -/
   drifts : List Drift := []
+  /-- Each form of the reading in words, with the units of its proposition: what a reader
+  needs for a review of the forms. -/
+  renderings : List Rendering := []
   /-- Has the reading forms: a symbol, a form or a bridge premise? The tier has nothing to
   check in a reading with none. -/
   formal : Bool := false
@@ -545,6 +549,7 @@ def validityOf (doc : Doc) (found : Asked) (runs : Logic.Runs) (reading : Readin
     steps
     commitments := commitmentsOf runs limits doc found reading
     drifts
+    renderings := renderingsOf doc reading
     formal := !reading.forms.isEmpty
     blocked
     findings := (steps.flatMap (findingsOf doc found reading limits) ++

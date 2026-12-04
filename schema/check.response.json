@@ -292,6 +292,59 @@
         }
       }
     },
+    "renderings": {
+      "description": "In a response with the tier T4: each form of the reading in controlled English, with the units that express its proposition. The words come from the form and from the templates of the signature. A reader who did not write the forms compares the words of each unit with the rendering: the round-trip review.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "prop",
+          "say",
+          "units"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "prop": {
+            "$ref": "urn:baroco:schema:reading#/$defs/id",
+            "description": "The proposition."
+          },
+          "say": {
+            "description": "The form of the proposition in controlled English.",
+            "type": "string",
+            "minLength": 1
+          },
+          "units": {
+            "description": "The units that express the proposition, in the order of the text.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "para",
+                "span",
+                "quote"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "$ref": "urn:baroco:schema:reading#/$defs/id"
+                },
+                "para": {
+                  "$ref": "urn:baroco:schema:common#/$defs/paraId"
+                },
+                "span": {
+                  "$ref": "urn:baroco:schema:common#/$defs/span"
+                },
+                "quote": {
+                  "description": "The text of the words of the unit.",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "commitments": {
       "description": "In a response with the tier T4: what the tier knows of the commitments of the author of the reading. The author is committed to each proposition that the text asserts or denies outside a supposition, and the tier reads the commitments to a proposition with a form.",
       "type": "object",

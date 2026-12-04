@@ -591,6 +591,8 @@ The line `Checks` names the checks of the tier, so a result with no finding says
 
 The line `Commitments of the author` and the field `commitments` say what the tier knows of the commitments of the author: the propositions with a form that the text asserts (`props`) or denies (`denied`) outside a supposition, and the consistency of their forms. The tier runs step 2 of the verdict procedure on these forms: a model shows that they are `consistent`, and the truth table or a proof that Lean checked shows that they are `inconsistent` (`by`). With no answer, the consistency is `unknown`, with the stage at which the procedure stopped. If the commitments are inconsistent, the check `READ-COMMIT-CLASH` of tier T3 has a finding at the last unit that makes one of them. The tier can ask for one proof file more: the file that says that the commitments are inconsistent. Repair the text, or correct a form that says more than its sentence says.
 
+The lines `Forms in words` and the field `renderings` have each form of the reading in controlled English, with the units that express its proposition and their text. Read each line: if the form says more than the words of its unit, or less, correct the form with `reading_put`. A reader who did not write the forms sees such a difference best.
+
 `report` and `doc_status` have the findings of tier T4 too, for each reading with forms. They run no proof file: if a step waits for a proof, the report says `Tier T4 waits for the run of a proof file`, and the next call of `doc_status` is `check`. Call `check` with the tier T4 for the reader, and then call `report` again.
 
 The line `Restatements` and the field `restated` have each pair of units that are held to say one thing, with what the forms say of the second unit: `same`, `stronger`, `weaker`, `unrelated` or `unknown`. A pair is two units that the reading joins with the relation `restatement`, or the units at two places to which another reader gives one proposition.
@@ -614,6 +616,11 @@ The reading has units or answers for each paragraph.
 Steps: 2. Under the attacks of the map: s1 out, s2 out. With the critical questions that the reader raises: the same labels. A step that is not valid is out: s1.
 Verdicts: s1 invalid (countermodel with 2 things; valid with the alternative 1 of P1), s2 unknown (no proof).
 Commitments of the author: 4 with a form; consistent (model with 1 thing).
+Forms in words: 4.
+- P1, p01 [0, 5) "Every event has a cause": for each thing x: if x is an event, then (for some thing y: y caused x).
+- C1, p01 [7, 14) "there is something that caused every event": for some thing x: for each thing y: if y is an event, then x caused y.
+- P2, p01 [15, 26) "If something caused every event, it existed before anything else": for each thing x: if (for each thing y: if y is an event, then x caused y), then (for each thing y: if y is not x, then x existed before y).
+- C2, p01 [28, 33) "something existed before anything else": for some thing x: for each thing y: if y is not x, then x existed before y.
 Checks: LOG-INCONSISTENT, LOG-IDLE, LOG-CIRCULAR, LOG-GAP, LOG-ALT, LOG-EQUIVOC, LOG-DRIFT, LOG-UNKNOWN.
 Found: 4 findings.
 F-0001 LOG-ALT warn p01 [0, 5) "Every event has a cause": The step s1 is valid if P1 "Each event has some cause." is read as its alternative 1: "for some thing x: for each thing y: if y is an event, then x caused y". The reader gave this alternative as live. Readers: b1.

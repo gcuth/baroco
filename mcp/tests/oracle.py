@@ -6573,6 +6573,9 @@ def validity_layer(
                 "results": results,
                 "commitments": commitments_of(shape, obligations, source, proofs),
                 "drifts": drifts,
+                "renderings": valid.renderings_of(
+                    source, sorted(source["units"], key=lambda unit: rstate.text_order(shape, unit))
+                ),
                 "formal": is_formal(source),
                 "blocked": blocked,
                 "findings": findings,
@@ -6755,12 +6758,29 @@ def check(  # noqa: PLR0913 - the fields of a request
             if logic_layer
             else []
         ),
+        *(rendering_lines(logic_layer["renderings"], places) if logic_layer else []),
         f"Checks: {', '.join(checks)}.",
         f"Found: {plural(len(found), 'finding')}"
         + ("." if undecided == len(found) else f"; {undecided} open."),
     ]
     prove: Json = (
         {
+            "renderings": [
+                {
+                    "prop": prop,
+                    "say": say,
+                    "units": [
+                        {
+                            "id": unit["id"],
+                            "para": unit["para"],
+                            "span": list(unit["span"]),
+                            "quote": quote_of(*places[unit["para"]], *unit["span"]),
+                        }
+                        for unit in units
+                    ],
+                }
+                for prop, say, units in logic_layer["renderings"]
+            ],
             "commitments": valid.commitments_fields(logic_layer["commitments"]),
             "restated": valid.restated_fields(logic_layer["drifts"]),
             "prove": [
@@ -6788,6 +6808,28 @@ def check(  # noqa: PLR0913 - the fields of a request
         "append": new,
         "text": "\n".join(lines + finding_lines(found, places) + repair_lines(found)),
     }
+
+
+def rendering_lines(
+    renderings: Sequence[tuple[str, str, Sequence[Json]]], places: Mapping[str, tuple[Json, str]]
+) -> list[str]:
+    """Return the lines of a response of `check` about the forms of a reading in words.
+
+    The first line has the number of the forms. Each other line has a
+    proposition, its units with their words, and its form in controlled
+    English. A reading with no form has no such line.
+    """
+    if not renderings:
+        return []
+    lines = [f"Forms in words: {len(renderings)}."]
+    for prop, say, units in renderings:
+        where = "; ".join(
+            f"{unit['para']} [{unit['span'][0]}, {unit['span'][1]}) "
+            f'"{short_quote(*places[unit["para"]], *unit["span"])}"'
+            for unit in units
+        )
+        lines.append(f"- {prop}, {where or 'in no unit'}: {say}.")
+    return lines
 
 
 def steps_line(steps: Sequence[Json], refuted: Sequence[str]) -> list[str]:

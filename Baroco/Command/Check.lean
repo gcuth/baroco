@@ -106,6 +106,21 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted
        s!"{if second == first then "the same labels" else labelText second}." ++
        (if refuted.isEmpty then "" else s!" A step that is not valid is out: {joined refuted}.")]
 
+/-- The lines of the forms of a reading in words: the number of the forms, and for each
+proposition its units with their words and the form in controlled English. A reading with no
+form has no such line. -/
+private def renderingLines (blocks : List Source.Block) (renderings : List Validity.Rendering) :
+    List String :=
+  if renderings.isEmpty then [] else
+    s!"Forms in words: {renderings.length}." ::
+    renderings.map fun rendering =>
+      let places := match rendering.units with
+        | [] => "in no unit"
+        | units =>
+          "; ".intercalate (units.map fun (unit : Read.TextUnit) =>
+            Read.placeText blocks unit.place)
+      s!"- {rendering.prop}, {places}: {rendering.say}."
+
 /-- The subcommand `check`. -/
 def check : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
@@ -151,7 +166,7 @@ def check : Wire.Handler := fun request => do
     (if own.blocked.isEmpty then [] else
       [s!"Not checked: {blockedParas}. Give each answer with reading_put, and call check again."]) ++
     stepsLine own.steps (Validity.provedOf known reading).verdicts.invalid ++
-    ((logic.map (·.lines)).getD []) ++
+    ((logic.map fun found => found.lines ++ renderingLines blocks found.renderings).getD []) ++
     [s!"Checks: {", ".intercalate checks}.",
      s!"Found: {counted entries.length "finding"}" ++
        (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
@@ -175,7 +190,8 @@ def check : Wire.Handler := fun request => do
           [("id", (step : Json)), ("label", label.name), ("with_questions", second.name)] ++
           ((results.find? (·.step.id == step)).map Wire.verdictFields).getD []).toArray)] ++
     ((logic.map fun found =>
-      [("commitments", Wire.commitmentsJson found.commitments),
+      [("renderings", Wire.renderingsJson blocks found.renderings),
+       ("commitments", Wire.commitmentsJson found.commitments),
        ("restated", Wire.restatedJson found.drifts),
        ("prove", Wire.proveJson found.awaited)]).getD []) ++
     [("text", (("\n".intercalate lines : String) : Json))] ++
