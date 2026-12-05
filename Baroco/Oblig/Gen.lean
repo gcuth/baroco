@@ -134,6 +134,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
       let named := if before.isEmpty then last
         else s!"{", ".intercalate before.reverse} or {last}"
       s!"In which sense does the text use the term \"{quote}\": {named}?"
+  | .ex => s!"Which general claim does \"{quote}\" give an example of?"
   | .range => s!"Which scale joins the two ends of the range in \"{quote}\"?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/

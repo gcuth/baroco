@@ -1114,6 +1114,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "QUANT": 3,
             "NEGC": 0,
             "TERM": 0,
+            "EX": 0,
             "RANGE": 0,
         },
         "silent": whole.structured_content["silent"],

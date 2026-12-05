@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:EX:8",
+  "kind": "EX",
+  "para": "p01",
+  "span": [
+    8,
+    10
+  ],
+  "question": "Which general claim does \"for example\" give an example of?",
+  "answer_type": "instance",
+  "source": "trigger"
+}

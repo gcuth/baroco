@@ -30,7 +30,7 @@ RULED = ("REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL")
 """The kinds of obligation with a rule of agreement for their answers."""
 ITEM_KINDS = (*RULED, "UNIT", "STEP", "THESIS")
 """The kinds of items with a rate of agreement, in the order of a result."""
-KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", "RANGE")
+KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", "EX", "RANGE")
 """The kinds of items that a request can name."""
 UNCOMMITTED = ("suppose", "question", "quote")
 """The forces of a unit that the author does not assert."""
@@ -171,11 +171,31 @@ def term_summary(body: Json) -> str:
     return f"the sense {body['sense']}" if body["type"] == "sense" else "a background term"
 
 
+def optional_summary(kind: str, body: Json) -> str:
+    """Return the body of an answer as text, for a kind whose answer has one value or `null`.
+
+    These are the kinds `NEGC`, `EX` and `RANGE`.
+    """
+    if kind == "NEGC":
+        claim = body["claim"]
+        who = f"the unit {claim} puts forward" if claim else "nobody puts forward"
+        return f"a denial of a claim that {who}"
+    if kind == "EX":
+        general = body["general"]
+        return (
+            f"an example of the claim of the unit {general}"
+            if general
+            else "an example of no claim of the text"
+        )
+    scale = body["scale"]
+    return f'a range on the scale "{scale}"' if scale else "two ends with no scale"
+
+
 def plain_summary(kind: str, body: Json) -> str | None:
     """Return the body of an answer as text, for a kind whose answer names no words.
 
     These are the kinds `STANCE`, `QUEST`, `PROM`, `MODAL`, `QUANT`, `NEGC`,
-    `TERM` and `RANGE`. The result is `None` for each other kind.
+    `TERM`, `EX` and `RANGE`. The result is `None` for each other kind.
     """
     found: str | None = None
     if kind == "STANCE":
@@ -199,15 +219,10 @@ def plain_summary(kind: str, body: Json) -> str | None:
         found = f"the modality {body['modality']}"
     elif kind == "QUANT":
         found = f'the force {body["force"]}, of the domain "{body["domain"]}"'
-    elif kind == "NEGC":
-        claim = body["claim"]
-        who = f"the unit {claim} puts forward" if claim else "nobody puts forward"
-        found = f"a denial of a claim that {who}"
     elif kind == "TERM":
         found = term_summary(body)
-    elif kind == "RANGE":
-        scale = body["scale"]
-        found = f'a range on the scale "{scale}"' if scale else "two ends with no scale"
+    elif kind in {"NEGC", "EX", "RANGE"}:
+        found = optional_summary(kind, body)
     return found
 
 

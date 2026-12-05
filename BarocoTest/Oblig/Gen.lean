@@ -58,6 +58,8 @@ def lexicon : Lexicon :=
        { kind := .negc, forms := ["instead"], correction := true },
        { kind := .negc, forms := ["—"], correction := true },
        { kind := .negc, forms := [";"], correction := true },
+       { kind := .ex, forms := ["for", "example"] }, { kind := .ex, forms := ["such", "as"] },
+       { kind := .ex, forms := ["consider"], narrow := [.verb] },
        { kind := .range, forms := ["from"] },
        { kind := .range, forms := ["to"], closing := true },
        { kind := .range, forms := ["through"], closing := true, narrow := [.adp] }] }
@@ -135,6 +137,7 @@ def worked : String :=
    "How many does \"so\" say, and of which things?",
    "Was the claim that the text denies with so put forward, and where?",
    "In which sense does the text use the term \"so\"?",
+   "Which general claim does \"so\" give an example of?",
    "Which scale joins the two ends of the range in \"so\"?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
@@ -547,6 +550,21 @@ def ranges (document : Doc) : List (Nat × Nat) :=
     [.pron, .verb, .adp, .num, .adp, .num, .punct]) = [(2, 5)]
 -- An end form raises no obligation of its own, and no silent place.
 #guard ids (doc "We go to the end.") = ["O:p01:UNIT:0"]
+
+/-! ## Examples -/
+
+-- A form that introduces an example raises an obligation at its words: the question asks
+-- for the general claim.
+#guard ofKind .ex (doc "Some birds do not fly. Penguins, for example, swim.") =
+  [(8, 10, "Which general claim does \"for example\" give an example of?")]
+#guard ofKind .ex (doc "Birds such as penguins swim.") =
+  [(1, 3, "Which general claim does \"such as\" give an example of?")]
+-- A narrow form raises the obligation only where the row of its word has one of its parts
+-- of speech. Each other place of it is a silent place.
+#guard ofKind .ex (doc "Consider the penguin.") = [] &&
+  silent (doc "Consider the penguin.") = [("EX", 0, "consider")]
+#guard ofKind .ex (tagged "Consider the penguin." [.verb, .det, .noun, .punct]) =
+  [(0, 1, "Which general claim does \"Consider\" give an example of?")]
 
 /-! ## Technical terms -/
 

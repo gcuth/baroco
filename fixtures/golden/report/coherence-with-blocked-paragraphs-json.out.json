@@ -1,7 +1,7 @@
 {
   "schema": "baroco/0.1",
   "format": "json",
-  "text": "Report for doc-402f@v001: 7 findings, 7 open.",
+  "text": "Report for doc-402f@v001: 8 findings, 8 open.",
   "report": {
     "doc": "doc-402f@v001",
     "version": "{{version}}",
@@ -9,10 +9,10 @@
     "paras": 2,
     "words": 70,
     "counts": {
-      "shown": 7,
+      "shown": 8,
       "hidden": 0,
-      "open": 7,
-      "error": 6,
+      "open": 8,
+      "error": 7,
       "warn": 1,
       "note": 0
     },
@@ -48,6 +48,32 @@
             "id": "F-0001"
           },
           {
+            "key": "94082a68d61ede9d",
+            "check": "OBL-OPEN",
+            "severity": "error",
+            "para": "p01",
+            "span": [
+              5,
+              7
+            ],
+            "quote": "For example",
+            "message": "This obligation of the kind EX has no answer: Which general claim does \"For example\" give an example of?",
+            "evidence": {
+              "obligation": "O:p01:EX:5",
+              "kind": "EX"
+            },
+            "repairs": [
+              "Give an answer with the id of the obligation, or a reason for no answer."
+            ],
+            "readers": [
+              "b1"
+            ],
+            "flags": [],
+            "blame": "open",
+            "status": "open",
+            "id": "F-0002"
+          },
+          {
             "key": "eb646868cb6b0c42",
             "check": "OBL-OPEN",
             "severity": "error",
@@ -71,7 +97,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0002"
+            "id": "F-0003"
           },
           {
             "key": "4ec9088d8c1c3028",
@@ -97,7 +123,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0003"
+            "id": "F-0004"
           }
         ]
       },
@@ -126,7 +152,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0004"
+            "id": "F-0005"
           },
           {
             "key": "a81dd06771571fcc",
@@ -152,7 +178,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0005"
+            "id": "F-0006"
           },
           {
             "key": "f16c42dc5b8af2cc",
@@ -177,7 +203,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0006"
+            "id": "F-0007"
           },
           {
             "key": "86aecc381989a652",
@@ -203,7 +229,7 @@
             "flags": [],
             "blame": "open",
             "status": "open",
-            "id": "F-0007"
+            "id": "F-0008"
           }
         ]
       }
@@ -752,6 +778,7 @@
         "QUANT": 1,
         "NEGC": 0,
         "TERM": 1,
+        "EX": 1,
         "RANGE": 0
       },
       "silent": [
@@ -834,6 +861,12 @@
             "total": 1,
             "na": 0,
             "open": 0
+          },
+          {
+            "kind": "EX",
+            "total": 1,
+            "na": 0,
+            "open": 1
           }
         ]
       }
@@ -850,7 +883,7 @@
           "blocked": [
             {
               "para": "p01",
-              "open": 3
+              "open": 4
             },
             {
               "para": "p02",
@@ -896,6 +929,32 @@
       "id": "F-0001"
     },
     {
+      "key": "94082a68d61ede9d",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        5,
+        7
+      ],
+      "quote": "For example",
+      "message": "This obligation of the kind EX has no answer: Which general claim does \"For example\" give an example of?",
+      "evidence": {
+        "obligation": "O:p01:EX:5",
+        "kind": "EX"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
       "key": "eb646868cb6b0c42",
       "check": "OBL-OPEN",
       "severity": "error",
@@ -919,7 +978,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0002"
+      "id": "F-0003"
     },
     {
       "key": "4ec9088d8c1c3028",
@@ -945,7 +1004,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0003"
+      "id": "F-0004"
     },
     {
       "key": "b628bf52bde44e2f",
@@ -969,7 +1028,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0004"
+      "id": "F-0005"
     },
     {
       "key": "a81dd06771571fcc",
@@ -995,7 +1054,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0005"
+      "id": "F-0006"
     },
     {
       "key": "f16c42dc5b8af2cc",
@@ -1020,7 +1079,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0006"
+      "id": "F-0007"
     },
     {
       "key": "86aecc381989a652",
@@ -1046,7 +1105,7 @@
       "flags": [],
       "blame": "open",
       "status": "open",
-      "id": "F-0007"
+      "id": "F-0008"
     }
   ]
 }

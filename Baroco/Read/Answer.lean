@@ -34,6 +34,8 @@ kind. This module has the forms.
 * `TERM`: the unit that defines the term; or the term is background, which
   means that the text takes it as known; or one of the senses that the
   lexicon gives to the term.
+* `EX`: the unit with the general claim that the example is an instance of,
+  if a unit of the text has this claim.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -299,6 +301,9 @@ inductive Body where
   | background
   /-- `TERM`: one of the senses that the lexicon gives to the term, by its id. -/
   | sense (id : String)
+  /-- `EX`: the unit with the general claim that the example is an instance of. With no unit,
+  no unit of the text has this claim. -/
+  | instanceOf (general : Option String)
   /-- `RANGE`: the scale that joins the two ends of the range, in the words of the reader.
   With no scale, the two ends are two things and no range. -/
   | range (scale : Option String)
@@ -318,6 +323,7 @@ def Body.kind : Body → Kind
   | .quantity .. => .quant
   | .denial _ => .negc
   | .defined _ | .background | .sense _ => .term
+  | .instanceOf _ => .ex
   | .range _ => .range
 
 /-- The units that a side of a relation names. -/
@@ -343,6 +349,7 @@ def units : Body → List String
   | .pointer (some target) => unitOf target
   | .denial claim => claim.toList
   | .defined unit => [unit]
+  | .instanceOf general => general.toList
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
   | .modality _ | .quantity .. | .background | .sense _ | .range _ => []
 
@@ -360,7 +367,7 @@ def places : Body → List Place
   | .pointer (some target) => wordsOf target
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
-  | .defined _ | .background | .sense _ | .range _ => []
+  | .defined _ | .background | .sense _ | .instanceOf _ | .range _ => []
 
 end Body
 

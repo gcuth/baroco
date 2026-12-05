@@ -1,0 +1,69 @@
+{
+  "schema": "baroco/0.1",
+  "paras": {
+    "p01": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "p02": "f123456789abcdeff123456789abcdeff123456789abcdeff123456789abcdef",
+    "p120": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  "reader": {
+    "id": "a1",
+    "role": "author",
+    "independence": "shared",
+    "saw": [
+      "text",
+      "words",
+      "syntax",
+      "intent",
+      "findings"
+    ]
+  },
+  "chains": [],
+  "units": [
+    {
+      "id": "u1",
+      "para": "p01",
+      "span": [
+        0,
+        9
+      ],
+      "force": "report",
+      "holder": "smith:2020.a",
+      "ctx": "root",
+      "endorse": "neutral"
+    },
+    {
+      "id": "u2",
+      "para": "p01",
+      "span": [
+        9,
+        21
+      ],
+      "force": "suppose",
+      "holder": "hypothetical",
+      "ctx": "root"
+    },
+    {
+      "id": "u3",
+      "para": "p01",
+      "span": [
+        21,
+        30
+      ],
+      "force": "assert",
+      "holder": "author",
+      "ctx": "u2"
+    }
+  ],
+  "answers": {
+    "O:p01:EX:8": {
+      "claim": "u1"
+    }
+  },
+  "gist": {
+    "thesis": null,
+    "supports": [],
+    "unargued": [
+      "u3"
+    ]
+  }
+}

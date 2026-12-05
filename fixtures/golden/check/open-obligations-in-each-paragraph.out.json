@@ -41,7 +41,7 @@
   "blocked": [
     {
       "para": "p01",
-      "open": 3
+      "open": 4
     },
     {
       "para": "p02",
@@ -73,5 +73,5 @@
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (3 open obligations), p02 (2 open obligations). Give each answer with reading_put, and call check again.\nSteps: 4. Under the attacks of the map: o1 undecided, s4 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 0 findings."
+  "text": "Checks of tier T3 on the reading of b1, for the profile sceptic.\nThe reading has units or answers for each paragraph.\nNot checked: p01 (4 open obligations), p02 (2 open obligations). Give each answer with reading_put, and call check again.\nSteps: 4. Under the attacks of the map: o1 undecided, s4 undecided; each other step is in. With the critical questions that the reader raises: the same labels.\nChecks: READ-TERM-UNDEF, READ-TERM-LATE, READ-TERM-CIRC, READ-TERM-REDEF, READ-REF-NONE, READ-PROM-UNPAID, READ-BACK-MISSING, READ-QUEST-OPEN, READ-CLAIM-BARE, READ-THESIS-NONE, READ-ORPHAN, READ-INFER-UNMARKED, READ-MARK-NOINFER, READ-PREM-LATE, READ-SUPP-OPEN, READ-SUPP-LEAK, READ-OBJ-OPEN, READ-ATTR-UNCLEAR, READ-COMMIT-CLASH, READ-BACKGROUND, ARG-SHAPE, ARG-SLOT-OPEN, ARG-CQ, ARG-THIN, ARG-BARE, ARG-STRICT-UNPROVED, ARG-THESIS-OUT.\nFound: 0 findings."
 }

@@ -428,6 +428,11 @@ def supportItems (sheet : Intent) (reading : Reading) :
   "a denial of a claim that the unit u1 puts forward"
 #guard (Answer.given (.denial none)).summary blocks first (obligation .negc 4 8) =
   "a denial of a claim that nobody puts forward"
+-- The text of the answer to an example names the unit with the general claim.
+#guard (Answer.given (.instanceOf (some "u1"))).summary blocks first (obligation .ex 4 8) =
+  "an example of the claim of the unit u1"
+#guard (Answer.given (.instanceOf none)).summary blocks first (obligation .ex 4 8) =
+  "an example of no claim of the text"
 -- The text of the answer to a range has its scale.
 #guard (Answer.given (.range (some "time"))).summary blocks first (obligation .range 4 8) =
   "a range on the scale \"time\""

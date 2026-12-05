@@ -83,6 +83,7 @@ def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
         "QUANT": {"force": "some", "domain": "things"},
         "NEGC": {"claim": None},
         "TERM": {"type": "background"},
+        "EX": {"general": None},
         "RANGE": {"scale": "a scale"},
     }
     return answers[obligation["kind"]]

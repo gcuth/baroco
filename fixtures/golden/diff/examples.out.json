@@ -1,0 +1,74 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "9ca893574ae06a1c",
+      "check": "DIFF-EX",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        16
+      ],
+      "quote": "such as",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:EX:14: an example of no claim of the text; or an example of the claim of the unit u1.",
+      "evidence": {
+        "about": "the answer to O:p01:EX:14",
+        "a": "an example of no claim of the text",
+        "alternatives": [
+          "an example of the claim of the unit u1"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "9ca893574ae06a1c",
+      "check": "DIFF-EX",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        16
+      ],
+      "quote": "such as",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:EX:14: an example of no claim of the text; or an example of the claim of the unit u1.",
+      "evidence": {
+        "about": "the answer to O:p01:EX:14",
+        "a": "an example of no claim of the text",
+        "alternatives": [
+          "an example of the claim of the unit u1"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: no item that a rule compares.\nContested: 1 finding.\nF-0001 DIFF-EX warn p01 [14, 16) \"such as\": The reader b1 has a live alternative for the answer to O:p01:EX:14: an example of no claim of the text; or an example of the claim of the unit u1. Readers: b1."
+}

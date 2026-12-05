@@ -1,0 +1,47 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:EX:8",
+      "kind": "EX",
+      "para": "p01",
+      "span": [
+        8,
+        10
+      ],
+      "question": "Which general claim does \"for example\" give an example of?",
+      "answer_type": "instance",
+      "source": "trigger",
+      "trigger": "for example"
+    },
+    {
+      "id": "O:p01:EX:14",
+      "kind": "EX",
+      "para": "p01",
+      "span": [
+        14,
+        16
+      ],
+      "question": "Which general claim does \"such as\" give an example of?",
+      "answer_type": "instance",
+      "source": "trigger",
+      "trigger": "such as"
+    },
+    {
+      "id": "O:p01:EX:19",
+      "kind": "EX",
+      "para": "p01",
+      "span": [
+        19,
+        20
+      ],
+      "question": "Which general claim does \"Consider\" give an example of?",
+      "answer_type": "instance",
+      "source": "trigger",
+      "trigger": "consider"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 3 (EX 3).\nO:p01:EX:8 [8, 10) Which general claim does \"for example\" give an example of?\nO:p01:EX:14 [14, 16) Which general claim does \"such as\" give an example of?\nO:p01:EX:19 [19, 20) Which general claim does \"Consider\" give an example of?"
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "b0275429bcd7dc610187d6a22e08b73c2afee76d7e8453c0bffb69862320951b"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          6
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          6,
+          13
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          13,
+          19
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u4",
+        "para": "p01",
+        "span": [
+          19,
+          26
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:EX:8": {
+        "general": "u1"
+      },
+      "O:p01:EX:14": {
+        "general": null,
+        "alts": [
+          {
+            "general": "u1",
+            "status": "live"
+          }
+        ]
+      },
+      "O:p01:EX:19": {
+        "na": "other-sense"
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 4,
+    "answers": 3,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "forms": 0,
+    "bridges": 0,
+    "gist": false,
+    "reviews": 0
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 4,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "REF",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "CONN",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "SCOPE",
+      "total": 1,
+      "na": 0,
+      "open": 1
+    },
+    {
+      "kind": "EX",
+      "total": 3,
+      "na": 1,
+      "open": 0
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:SCOPE:0",
+      "kind": "SCOPE",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "Which takes scope over which: \"Some\" (0), \"not\" (3)?",
+      "answer_type": "order",
+      "source": "sentence",
+      "items": [
+        [
+          0,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "O:p01:CONN:8",
+      "kind": "CONN",
+      "para": "p01",
+      "span": [
+        8,
+        10
+      ],
+      "question": "Which relation does \"for example\" signal, and between which units?",
+      "answer_type": "relation",
+      "source": "trigger",
+      "trigger": "for example"
+    },
+    {
+      "id": "O:p01:REF:14",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        14,
+        15
+      ],
+      "question": "What does \"such\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "such"
+    }
+  ],
+  "open_total": 3,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 4 units, 3 answers.\nThe reading has units or answers for each paragraph.\nObligations: 10 (UNIT 4, REF 1, CONN 1, SCOPE 1, EX 3). Open: 3 (REF 1, CONN 1, SCOPE 1). Reasons for no answer: 1 (EX 1).\nO:p01:SCOPE:0 [0, 6) Which takes scope over which: \"Some\" (0), \"not\" (3)?\nO:p01:CONN:8 [8, 10) Which relation does \"for example\" signal, and between which units?\nO:p01:REF:14 [14, 15) What does \"such\" refer to?\nReading: 0 findings."
+}

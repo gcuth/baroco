@@ -352,6 +352,9 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .negc => do
     let fields ← cursor.object ("claim" :: more)
     pure (.denial (← optionalId (← fields.required "claim")))
+  | .ex => do
+    let fields ← cursor.object ("general" :: more)
+    pure (.instanceOf (← optionalId (← fields.required "general")))
   | .range => do
     let fields ← cursor.object ("scale" :: more)
     let scale ← fields.required "scale"
@@ -411,6 +414,7 @@ private def bodyFields : Body → List (String × Json)
   | .defined unit => [("type", ("defined" : Json)), ("unit", unit)]
   | .background => [("type", ("background" : Json))]
   | .sense id => [("type", ("sense" : Json)), ("sense", id)]
+  | .instanceOf general => [("general", (general.map Json.str).getD .null)]
   | .range scale => [("scale", (scale.map Json.str).getD .null)]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body

@@ -454,6 +454,11 @@
             "correction": true
           }
         },
+        "EX": {
+          "consider": {},
+          "for example": {},
+          "such as": {}
+        },
         "RANGE": {
           "from": {},
           "to": {
@@ -738,6 +743,9 @@
             "u2"
           ],
           "to": "u1"
+        },
+        "O:p01:EX:5": {
+          "general": "u1"
         },
         "O:p01:CONN:21": {
           "type": "inference",

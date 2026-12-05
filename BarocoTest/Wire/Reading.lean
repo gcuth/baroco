@@ -381,6 +381,8 @@ def forms : List (String × String × Answer) :=
     .given (.quantity .kind "dinosaurs")),
    ("O:p01:NEGC:3", "{\"claim\": \"u2\"}", .given (.denial (some "u2"))),
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
+   ("O:p01:EX:3", "{\"general\": \"u2\"}", .given (.instanceOf (some "u2"))),
+   ("O:p01:EX:3", "{\"general\": null}", .given (.instanceOf none)),
    ("O:p01:RANGE:3", "{\"scale\": \"the size of a firm\"}",
     .given (.range (some "the size of a firm"))),
    ("O:p01:RANGE:3", "{\"scale\": null}", .given (.range none)),
@@ -492,6 +494,14 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": \"nobody else\"}").toOption.isNone
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": 2}").toOption.isNone
 #guard answerTo "O:p01:NEGC:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+-- The answer to an example names the unit with the general claim, or it says with `null`
+-- that no unit of the text has this claim.
+#guard answerTo "O:p01:EX:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:EX:3\" has no field \"general\"."
+#guard (answerTo "O:p01:EX:3" "{\"general\": \"no claim\"}").toOption.isNone
+#guard (answerTo "O:p01:EX:3" "{\"general\": \"u2\", \"claim\": \"u2\"}").toOption.isNone
+#guard answerTo "O:p01:EX:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
 -- The answer to a range names the scale that joins its two ends, in some words, or it says
 -- with `null` that no scale joins them.
 #guard answerTo "O:p01:RANGE:3" "{}" ==

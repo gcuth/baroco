@@ -155,14 +155,15 @@ APPENDIX_B = {
     "MODAL": "must, may, might, can, could, should, ought, have to, has to, necessarily, possibly",
     "QUANT": "every, all, each, any, no, most, many, few, several, a few, almost all",
     "NEGC": "not, n't, never, no, but, rather, instead, \u2014, \u2013, ---, --, ;",
+    "EX": "for example, such as, consider",
     "RANGE": "from, to",
 }
 """The starting triggers of the specification, appendix B, for the kinds of this build. The
 kind `SCOPE` has the word `not` as a clitic too: the tokenizer makes the word `n't` of it.
 The appendix has no forms for the kind `NEGC`: its forms are the negations, and the
 correction forms of the specification, section 8.2 and appendix A (`STY-S01`). It has none
-for the kind `RANGE`: its forms are the two words of the pattern of the rule `STY-S08` of
-appendix A."""
+for the kind `EX`: its forms are those of section 8.2. It has none for the kind `RANGE`:
+its forms are the two words of the pattern of the rule `STY-S08` of appendix A."""
 
 CORRECTIONS = ["but", "rather", "instead", "\u2014", "\u2013", "---", "--", ";"]
 """The correction forms of the kind `NEGC`: each other form of the kind is a negation."""

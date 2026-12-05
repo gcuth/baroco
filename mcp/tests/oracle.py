@@ -154,7 +154,7 @@ LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
     '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
-    '"NEGC", "TERM" or "RANGE"'
+    '"NEGC", "TERM", "EX" or "RANGE"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -10537,6 +10537,7 @@ STATE_COMPLETE: Json = STATE_READING | {
     "answers": STATE_READING["answers"]
     | {
         "O:p01:QUANT:0": {"force": "all", "domain": "machines"},
+        "O:p01:EX:5": {"general": "u1"},
         "O:p01:SCOPE:27": {"order": [28, 32]},
         "O:p01:CONN:28": {
             "type": "condition",
@@ -13204,6 +13205,93 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft with the forms that introduce an example. The reader `b1` finds the general claim
+# of the first example, and no general claim for the second one, with a second reading of
+# it. The third form introduces no example. The reader `b2` finds no general claim for the
+# second example, and has no second reading.
+EXAMPLES = [
+    (
+        "Some birds do not fly. Penguins, for example, swim. Birds such as kiwis walk. Consider "
+        "the offer that we made."
+    )
+]
+EXAMPLES_DRAFT = Draft(EXAMPLES[0] + "\n", EXAMPLES, {})
+EXAMPLES_HANDLE = f"doc-{sha(EXAMPLES_DRAFT.source)[:4]}@v001"
+EXAMPLES_READING: Json = {
+    "reader": B1,
+    "units": [
+        unit_at("u1", 0, 6),
+        unit_at("u2", 6, 13),
+        unit_at("u3", 13, 19),
+        unit_at("u4", 19, 26),
+    ],
+    "answers": {
+        "O:p01:EX:8": {"general": "u1"},
+        "O:p01:EX:14": {"general": None, "alts": [{"general": "u1", "status": "live"}]},
+        "O:p01:EX:19": {"na": "other-sense"},
+    },
+}
+
+
+def example_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the kind `EX`: its obligations, and the answers of two readings."""
+    unknown: Json = EXAMPLES_READING | {"answers": {"O:p01:EX:8": {"general": "u9"}}}
+    other: Json = EXAMPLES_READING | {
+        "reader": B1 | {"id": "b2"},
+        "answers": {"O:p01:EX:8": {"general": "u1"}, "O:p01:EX:14": {"general": None}},
+    }
+    both: Json = {
+        "b1": reading_put(EXAMPLES_DRAFT, STARTING, EXAMPLES_READING)["reading"],
+        "b2": reading_put(EXAMPLES_DRAFT, STARTING, other)["reading"],
+    }
+
+    def answered(answer: Json) -> Json:
+        return reading_request(
+            EXAMPLES_DRAFT, STARTING, {"reader": B1, "answers": {"O:p01:EX:8": answer}}
+        )
+
+    return {
+        ("obligations", "examples"): (
+            obligations_request(EXAMPLES_DRAFT, STARTING),
+            obligations(EXAMPLES_DRAFT, STARTING),
+        ),
+        ("obligations", "examples-only"): (
+            obligations_request(EXAMPLES_DRAFT, STARTING, kinds=["EX"]),
+            obligations(EXAMPLES_DRAFT, STARTING, kinds=["EX"]),
+        ),
+        ("reading_put", "examples"): (
+            reading_request(EXAMPLES_DRAFT, STARTING, EXAMPLES_READING),
+            reading_put(EXAMPLES_DRAFT, STARTING, EXAMPLES_READING),
+        ),
+        ("reading_put", "example-of-the-claim-of-no-unit"): (
+            reading_request(EXAMPLES_DRAFT, STARTING, unknown),
+            reading_put(EXAMPLES_DRAFT, STARTING, unknown),
+        ),
+        ("reading_put", "example-with-no-general-claim"): (
+            answered({}),
+            rejected("bad-request", 'The value at "answers.O:p01:EX:8" has no field "general".'),
+        ),
+        ("reading_put", "example-with-the-answer-of-a-denial"): (
+            answered({"general": "u1", "claim": "u1"}),
+            rejected(
+                "bad-request",
+                'The value at "answers.O:p01:EX:8" has the unknown field "claim". Its fields '
+                'are: "general", "alts".',
+            ),
+        ),
+        ("diff", "examples"): (
+            diff_request(EXAMPLES_DRAFT, STARTING, both, "b1", "b2", kinds=["EX"]),
+            diff(EXAMPLES_DRAFT, STARTING, both, ("b1", "b2"), kinds=["EX"]),
+        ),
+        ("report", "examples"): (
+            obligations_request(
+                EXAMPLES_DRAFT, STARTING, doc=EXAMPLES_HANDLE, format="markdown", readings=both
+            ),
+            report(EXAMPLES_HANDLE, EXAMPLES_DRAFT, STARTING, [], "markdown", readings=both),
+        ),
+    }
+
+
 # A draft for the rules of the sentences of a paragraph. The last sentence of the first
 # paragraph says its first sentence again. In the second paragraph, a connective puts two
 # sentences about two things in contrast, and the last sentence is about a third thing.
@@ -14579,7 +14667,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, RANGE.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, EX, RANGE.",
             ),
         ),
         ("lexicon", "weak-form-of-another-kind"): (
@@ -16265,6 +16353,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **denial_cases(),
         **range_cases(),
+        **example_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),
@@ -16716,8 +16805,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
-                '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM" or '
-                '"RANGE".',
+                '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", '
+                '"EX" or "RANGE".',
             ),
         ),
         ("diff", "no-second-side"): (

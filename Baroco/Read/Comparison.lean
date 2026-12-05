@@ -234,6 +234,9 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .defined unit => s!"the sense that the unit {unit} defines"
   | .background => "a background term"
   | .sense id => s!"the sense {id}"
+  | .instanceOf general =>
+    (general.map fun unit => s!"an example of the claim of the unit {unit}").getD
+      "an example of no claim of the text"
   | .range scale =>
     (scale.map fun gloss => s!"a range on the scale \"{gloss}\"").getD "two ends with no scale"
 

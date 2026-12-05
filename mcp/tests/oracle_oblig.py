@@ -55,6 +55,7 @@ KINDS = (
     "QUANT",
     "NEGC",
     "TERM",
+    "EX",
     "RANGE",
 )
 """The kinds of this build, in the order of the specification. The kind `RANGE` is the last
@@ -71,11 +72,12 @@ LEXICON_KINDS = (
     "MODAL",
     "QUANT",
     "NEGC",
+    "EX",
     "RANGE",
 )
 """The kinds with forms in the lexicon."""
 
-TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT")
+TRIGGER_KINDS = ("REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "MODAL", "QUANT", "EX")
 """The kinds that a trigger of the lexicon raises at each place where it matches."""
 
 SCOPE_KINDS = ("SCOPE", "MODAL", "QUANT")
@@ -95,6 +97,7 @@ ANSWER_TYPES = {
     "QUANT": "quantity",
     "NEGC": "denial",
     "TERM": "sense",
+    "EX": "instance",
     "RANGE": "scale",
 }
 
@@ -115,6 +118,7 @@ TRIGGER_QUESTIONS = {
     "BACK": 'What does "{}" point at?',
     "MODAL": 'Which kind of modality does "{}" have?',
     "QUANT": 'How many does "{}" say, and of which things?',
+    "EX": 'Which general claim does "{}" give an example of?',
 }
 
 SUBJECT_QUESTION = 'How many "{}" does the clause speak of?'

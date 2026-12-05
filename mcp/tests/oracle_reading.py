@@ -99,6 +99,8 @@ def body_units(kind: str, body: Json) -> list[str]:
         named = [body["target"]]
     elif kind == "NEGC":
         named = [body["claim"]]
+    elif kind == "EX":
+        named = [body["general"]]
     elif kind == "TERM" and body["type"] == "defined":
         named = [body["unit"]]
     return [name for name in named if isinstance(name, str)]

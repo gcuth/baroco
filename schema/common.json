@@ -498,7 +498,7 @@
       "description": "A word of a list of the lexicon audit: a word that needs a decision."
     },
     "obligationKind": {
-      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` of milestone M4. It has the kind `RANGE` too, for the rule `STY-S08`: the specification does not list this kind.",
+      "description": "A kind of obligation (the specification, section 8.2). This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC` and `TERM` of milestone M4. Of the kinds of milestone M7, it has the kind `EX`. It has the kind `RANGE` too, for the rule `STY-S08`: the specification does not list this kind.",
       "enum": [
         "UNIT",
         "REF",
@@ -513,6 +513,7 @@
         "QUANT",
         "NEGC",
         "TERM",
+        "EX",
         "RANGE"
       ]
     },

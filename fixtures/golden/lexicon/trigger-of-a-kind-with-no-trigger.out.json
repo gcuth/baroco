@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, RANGE."
+    "message": "The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, EX, RANGE."
   }
 }
