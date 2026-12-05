@@ -129,16 +129,14 @@ def gapsOf (run : StyleRun) : Needs → List ParaId
 of each document, so this layer is present with the words. The syntax layer is present if a
 paragraph has an annotation in force, and the layer of the readings is present if the
 version has a well-formed reading. -/
-def present (run : StyleRun) : List Needs :=
-  [.words] ++ (if run.inForce.isEmpty then [] else [.syntax]) ++
-  (if run.readings.isEmpty then [] else [.reading]) ++ [.markdown]
+def present (run : StyleRun) : List Needs := Style.present run.doc run.readings
 
 /-- The first layer that a rule needs and that is absent. -/
 def missingLayer (run : StyleRun) (rule : Rule) : Option Needs :=
-  rule.needs.find? (!run.present.contains ·)
+  Style.missingLayer run.doc run.readings rule
 
 /-- The rules that ran: the active rules that need no absent layer. -/
-def ran (run : StyleRun) : List Rule := run.active.filter (run.missingLayer · |>.isNone)
+def ran (run : StyleRun) : List Rule := running run.settings run.rules run.doc run.readings
 
 /-- The layers that a rule ran without, of the layers that it needs and that refine it. A
 rule ran without a layer if the layer is absent, or if this build does not read the layer

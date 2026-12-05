@@ -6959,6 +6959,7 @@ LITERALS = (
     "parts",
     "words",
     "lexicon",
+    "settings",
     "annotations",
     "parses",
     "obligations",
@@ -6966,7 +6967,15 @@ LITERALS = (
 )
 """The names of the literals of a certificate file, in the order of the file."""
 
-TIES = ("isSource", "areBlocks", "areWords", "isLexicon", "areAnnotations", "isReading")
+TIES = (
+    "isSource",
+    "areBlocks",
+    "areWords",
+    "isLexicon",
+    "areSettings",
+    "areAnnotations",
+    "isReading",
+)
 """The tests of the `#guard` lines of a certificate file, in the order of the file: each one
 ties a literal to its file of the workspace."""
 
@@ -6982,7 +6991,7 @@ def certificate_theorems(
     `stored` is the record of the reading that the certificate is for. The
     theorems are about the layers that the checks read: the blocks and the
     words, the syntax annotations in force, the obligations, and what the
-    reading does with them.
+    reading does with them. Then they are about the style rules.
     """
     _, bare = layers(draft.source, draft.paras, draft.splits)
     records, _ = parsed(bare, draft.paras, annotations)
@@ -7018,7 +7027,58 @@ def certificate_theorems(
             else "The reading leaves no obligation open."
         ),
     }
+    states |= style_theorems(draft, lexicon, records, current)
     return [{"name": name, "states": text} for name, text in states.items()]
+
+
+def style_theorems(
+    draft: Draft, lexicon: Json, records: Sequence[Json], current: Json
+) -> dict[str, str]:
+    """Return the theorems of a certificate file about the style rules, each with its result.
+
+    `records` are the records of the version with its syntax layer, and
+    `current` is the reading of the certificate. The rules read the document
+    as the reader of this reading reads it. The pack `clarity` has a theorem
+    only if its audit certifies it.
+    """
+    in_source, _ = source_waivers(draft.source, draft.paras)
+    idle = [
+        rule["id"]
+        for rule in configured(lexicon, PACKS, records, [current])
+        if rule["status"] != "run"
+    ]
+    _, verbs, nouns = audit_lists(records, lexicon, [])
+    reasons = uncertified(verbs, nouns, records)
+    states = {
+        "style_idle": (
+            f"{plural(len(idle), 'style rule')} {'does' if len(idle) == 1 else 'do'} not run: "
+            f"{', '.join(idle)}."
+            if idle
+            else "Each style rule runs."
+        ),
+        "audit_clarity": (
+            "The audit does not certify the pack clarity, so the file has no theorem "
+            f"style_clarity: {', and '.join(reasons)}."
+            if reasons
+            else "The audit certifies the pack clarity: each paragraph with a word has a "
+            "syntax annotation in force, and the lists of the audit are empty."
+        ),
+    }
+    for pack in PACKS:
+        if pack == "clarity" and reasons:
+            continue
+        found = style_findings(
+            list(records), draft.paras, lexicon, (pack,), in_source, sources=[current]
+        )
+        hit = {finding["check"] for finding in found}
+        failing = [rule["id"] for rule in catalogue() if rule["pack"] == pack and rule["id"] in hit]
+        states[f"style_{pack}"] = (
+            f"{plural(len(failing), 'rule')} of the pack {pack} "
+            f"{'has' if len(failing) == 1 else 'have'} a finding: {', '.join(failing)}."
+            if failing
+            else f"No rule of the pack {pack} has a finding."
+        )
+    return states
 
 
 def certify(

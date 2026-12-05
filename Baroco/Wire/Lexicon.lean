@@ -371,7 +371,7 @@ private def setting (cursor : Cursor) : Decoded Style.Setting := do
 
 /-- The settings in the field `rules` of the lexicon document at a cursor. `known` are the
 ids of the rules of the executable. -/
-private def documentSettings (known : List String) (cursor : Cursor) : Decoded Style.Settings := do
+def documentSettings (known : List String) (cursor : Cursor) : Decoded Style.Settings := do
   let fields ← cursor.anyObject
   match fields.optional "rules" with
   | none => pure []
@@ -384,12 +384,17 @@ private def documentSettings (known : List String) (cursor : Cursor) : Decoded S
         pure (id, ← setting { path := s!"{rules.path}.{id}", value })
     | _ => rules.mustBe "an object"
 
+/-- The settings of some lexicon documents as one list: a later document replaces the fields
+that it gives. -/
+def mergedSettings (documents : List Style.Settings) : Style.Settings :=
+  documents.foldl Style.mergeSettings []
+
 /-- The settings of the owner for the style rules, from the field `rules` of the lexicon
 documents of a request. A later document replaces the fields that it gives. -/
 def Fields.settings (fields : Fields) (known : List String) : Decoded Style.Settings := do
   let documents ← (← fields.required "lexicon").anyObject
   let each ← lexiconDocuments.filterMapM fun name =>
     (documents.optional name).mapM (documentSettings known)
-  pure (each.foldl Style.mergeSettings [])
+  pure (mergedSettings each)
 
 end Baroco.Wire

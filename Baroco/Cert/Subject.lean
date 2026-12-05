@@ -1,4 +1,5 @@
 import Baroco.Oblig.Gen
+import Baroco.Style.Pack
 import Baroco.Syntax.Wf
 
 /-!
@@ -30,6 +31,8 @@ structure Subject where
   /-- The names of the documents of the lexicon, in the order in which they merge: `base`,
   and each of `triggers`, `house` and `local` that there is. -/
   documents : List String
+  /-- The settings of the owner for the style rules, from the documents of the lexicon. -/
+  settings : Style.Settings
   /-- The syntax annotation in force for each paragraph that has one, in text order. -/
   annotations : List Annotated
   /-- The reading. -/
@@ -63,6 +66,10 @@ def doc (subject : Subject) : Doc := Doc.of subject.blocks subject.lexicon subje
 
 /-- The obligations of the subject. -/
 def asked (subject : Subject) : Oblig.Asked := Oblig.asked subject.doc
+
+/-- The document of the subject as the style rules read it: with the waivers in the
+source. -/
+def styled (subject : Subject) : Doc := Style.waived subject.doc subject.parts
 
 end Subject
 

@@ -60,6 +60,19 @@ def lexicon (names : List String) : Lexicon :=
 #guard !isLexicon [document "hedge", "{}"] (lexicon ["hedge"])
 #guard isLexicon [] Lexicon.empty
 
+/-- A document of a lexicon with a setting of the owner that turns the rule `rule` off. -/
+def ruled (rule : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"cls\": {}, \"rules\": {\"" ++ rule ++ "\": {\"off\": true}}}"
+
+-- The settings of the documents merge in their order to the literal. A document with no
+-- setting adds none, and a setting for a rule that the executable does not have is no
+-- setting.
+#guard areSettings [ruled "STY-P01", document "hedge"] [("STY-P01", { off := some true })]
+#guard areSettings [document "hedge"] []
+#guard !areSettings [ruled "STY-P01"] []
+#guard !areSettings [ruled "STY-X99"] [("STY-X99", { off := some true })]
+#guard !areSettings ["no JSON"] []
+
 /-- The CoNLL-U text of an annotation of the first paragraph. -/
 def conllu : String :=
   "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n" ++

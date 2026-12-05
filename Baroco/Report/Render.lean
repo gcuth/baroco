@@ -2,6 +2,7 @@ import Baroco.Counted
 import Baroco.Lexicon.Audit
 import Baroco.Read.Comparison
 import Baroco.State.Check
+import Baroco.Style.Audit
 import Baroco.Validity.Text
 import Baroco.Wire.Oblig
 import Baroco.Wire.Style
@@ -188,34 +189,21 @@ def annotators (report : Content) : List String :=
     ((report.annotations.map (·.1)).eraseDups).filter fun name =>
       !report.readings.any (·.1.reader.id == name)
 
-/-- The rows of the annotation in force for a paragraph, if the paragraph has one. -/
-private def rowsOf (report : Content) (para : ParaId) : Option (List Syntax.Row) :=
-  (report.run.doc.paras.find? (·.block.id == para)).bind fun found => found.parse.map (·.rows)
-
 /-- The verbs of the document with no decision on the class `animate`. -/
-def verbs (report : Content) : List Undecided :=
-  undecidedVerbs report.run.doc.lexicon report.blocks report.rowsOf
+def verbs (report : Content) : List Undecided := (Style.clarityAudit report.run.doc).verbs
 
 /-- The nouns of the document that look like nominalisations, with no decision on the class
 `nominal`. -/
-def nouns (report : Content) : List Undecided :=
-  undecidedNouns report.run.doc.lexicon report.blocks report.rowsOf
+def nouns (report : Content) : List Undecided := (Style.clarityAudit report.run.doc).nouns
 
 /-- The reasons why the pack `clarity` is not certified for the document: a list of the audit
 is not empty, or a paragraph with a word has no annotation in force. -/
 def uncertified (report : Content) : List String :=
-  let run := report.run
-  let gaps := run.gaps.map (·.toString)
-  (if report.verbs.isEmpty && report.nouns.isEmpty then []
-   else ["the lists of the audit are not empty"]) ++
-  (if run.inForce.isEmpty then ["no paragraph has a syntax annotation in force"]
-   else if gaps.isEmpty then []
-   else [s!"{", ".intercalate gaps} {if gaps.length == 1 then "has" else "have"} no syntax " ++
-         "annotation in force"])
+  (Style.clarityAudit report.run.doc).reasons
 
 /-- The packs that are certified for the document. -/
 def certified (report : Content) : List String :=
-  if report.uncertified.isEmpty then ["clarity"] else []
+  if report.uncertified.isEmpty then [Style.auditedPack] else []
 
 end Content
 

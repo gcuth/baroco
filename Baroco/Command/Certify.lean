@@ -34,6 +34,7 @@ def certify : Wire.Handler := fun request => do
     parts := document.parts
     lexicon
     documents := ← fields.lexiconNames
+    settings := ← fields.settings (Style.rules.map (·.id))
     annotations := document.blocks.filterMap fun block =>
       (layer.find? (·.block.id == block.id)).map fun found =>
         (block.id, found.reader, found.sentences)

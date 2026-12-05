@@ -1,11 +1,12 @@
 {
   "schema": "baroco/0.1",
-  "text": "The certificate file of the reading of b1 has 8 literals and 6 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: The 1 syntax annotation in force is a correct annotation of the words.\n- obligations_are: The document raises 9 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 3 paragraphs: p01, p02, p03.\n- open_obligations: The reading leaves 4 obligations open: O:p02:TERM:1, O:p03:CONN:0, O:p03:ATTR:2, O:p03:QUANT:5.",
+  "text": "The certificate file of the reading of b1 has 9 literals and 12 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: The 1 syntax annotation in force is a correct annotation of the words.\n- obligations_are: The document raises 9 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 3 paragraphs: p01, p02, p03.\n- open_obligations: The reading leaves 4 obligations open: O:p02:TERM:1, O:p03:CONN:0, O:p03:ATTR:2, O:p03:QUANT:5.\n- style_idle: 1 style rule does not run: STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: p01, p03 have no syntax annotation in force.\n- style_tropes: 1 rule of the pack tropes has a finding: STY-P01.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.",
   "literals": [
     "source",
     "parts",
     "words",
     "lexicon",
+    "settings",
     "annotations",
     "parses",
     "obligations",
@@ -35,6 +36,30 @@
     {
       "name": "open_obligations",
       "states": "The reading leaves 4 obligations open: O:p02:TERM:1, O:p03:CONN:0, O:p03:ATTR:2, O:p03:QUANT:5."
+    },
+    {
+      "name": "style_idle",
+      "states": "1 style rule does not run: STY-F05."
+    },
+    {
+      "name": "audit_clarity",
+      "states": "The audit does not certify the pack clarity, so the file has no theorem style_clarity: p01, p03 have no syntax annotation in force."
+    },
+    {
+      "name": "style_tropes",
+      "states": "1 rule of the pack tropes has a finding: STY-P01."
+    },
+    {
+      "name": "style_format",
+      "states": "No rule of the pack format has a finding."
+    },
+    {
+      "name": "style_estimative",
+      "states": "No rule of the pack estimative has a finding."
+    },
+    {
+      "name": "style_scholarly",
+      "states": "No rule of the pack scholarly has a finding."
     }
   ]
 }

@@ -1,6 +1,7 @@
 import Baroco.Cert.Tie
 import Baroco.Oblig.Discharge
 import Baroco.Source.Cover
+import Baroco.Style.Audit
 
 /-!
 # The certificate file of a document
@@ -81,6 +82,10 @@ def literals (subject : Subject) : List Literal :=
      type := "Baroco.Lexicon"
      says := "The lexicon."
      value := repr subject.lexicon },
+   { name := "settings"
+     type := "Baroco.Style.Settings"
+     says := "The settings of the owner for the style rules, from the documents of the lexicon."
+     value := repr subject.settings },
    { name := "annotations"
      type := "List Baroco.Cert.Annotated"
      says := "The syntax annotation in force for each paragraph that has one: the " ++
@@ -118,6 +123,7 @@ def guards (subject : Subject) : List String :=
    s!"#guard {``areBlocks} ({included "../blocks.json"}) source parts",
    s!"#guard {``areWords} {includedAll words} parts words",
    s!"#guard {``isLexicon} {includedAll lexicon} lexicon",
+   s!"#guard {``areSettings} {includedAll lexicon} settings",
    s!"#guard {``areAnnotations} {includedAll rows} annotations",
    s!"#guard {``isReading} ({included s!"../readings/{subject.reading.reader.id}/reading.json"}) " ++
      "parts reading"]
@@ -129,7 +135,9 @@ def blocksText : String := s!"({``textBlocks} parts)"
 literals, and the theorems name it. -/
 def definitions : List String :=
   ["/-- The document, as each check reads it. -/\n" ++
-   s!"def doc : {``Doc} :=\n  {``Doc.of} {blocksText} lexicon parses\n"]
+   s!"def doc : {``Doc} :=\n  {``Doc.of} {blocksText} lexicon parses\n",
+   "/-- The document as the style rules read it: with the waivers in the source. -/\n" ++
+   s!"def styled : {``Doc} :=\n  {``Style.waived} doc parts\n"]
 
 /-- A theorem of a certificate file: the result of one check. -/
 structure Theorem where
@@ -200,8 +208,53 @@ def layerTheorems (subject : Subject) : List Theorem :=
          s!"The reading leaves {counted left.length "obligation"} open: " ++
          s!"{", ".intercalate left}." }]
 
+/-- The theorems about the style rules: the rules that do not run, the audit of the pack
+`clarity`, and the rules of each pack that fail. The rules read the document as the reader
+of the reading reads it. The pack `clarity` has a theorem only if the audit certifies it
+(the specification, section 12.2). -/
+def styleTheorems (subject : Subject) : List Theorem :=
+  let doc := subject.styled
+  let readings := [subject.reading]
+  let idle := Style.idle subject.settings doc readings
+  let audit := Style.clarityAudit doc
+  let packs := Style.packs.filter fun pack =>
+    pack.name != Style.auditedPack || audit.certifies
+  [{ name := "style_idle"
+     says := "The style rules that do not run: a rule that is off, and a rule that needs a " ++
+             "layer that the version does not have."
+     statement := s!"{``Style.idle} settings styled [reading] = {flat (repr idle)}"
+     states :=
+       if idle.isEmpty then "Each style rule runs."
+       else
+         s!"{counted idle.length "style rule"} " ++
+         s!"{if idle.length == 1 then "does" else "do"} not run: {", ".intercalate idle}." },
+   { name := "audit_clarity"
+     says := "The audit of the pack clarity: the verbs and the nouns with no decision, and " ++
+             "the paragraphs with no syntax annotation in force."
+     statement := s!"{``Style.clarityAudit} styled = {flat (repr audit)}"
+     states :=
+       if audit.certifies then
+         "The audit certifies the pack clarity: each paragraph with a word has a syntax " ++
+         "annotation in force, and the lists of the audit are empty."
+       else
+         "The audit does not certify the pack clarity, so the file has no theorem " ++
+         s!"style_clarity: {", and ".intercalate audit.reasons}." }] ++
+  packs.map fun pack =>
+    let failing := Style.failing subject.settings doc readings pack.name
+    { name := s!"style_{pack.name}"
+      says := s!"The rules of the pack {pack.name} that fail: each rule that runs and has a " ++
+              "finding."
+      statement :=
+        s!"{``Style.failing} settings styled [reading] {repr pack.name} = {flat (repr failing)}"
+      states :=
+        if failing.isEmpty then s!"No rule of the pack {pack.name} has a finding."
+        else
+          s!"{counted failing.length "rule"} of the pack {pack.name} " ++
+          s!"{if failing.length == 1 then "has" else "have"} a finding: " ++
+          s!"{", ".intercalate failing}." }
+
 /-- The theorems of a certificate, in the order of the file. -/
-def theorems (subject : Subject) : List Theorem := layerTheorems subject
+def theorems (subject : Subject) : List Theorem := layerTheorems subject ++ styleTheorems subject
 
 /-- The name of the namespace of a certificate file. -/
 def space : String := "Certificate"

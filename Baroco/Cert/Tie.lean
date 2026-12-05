@@ -1,4 +1,5 @@
 import Baroco.Cert.Subject
+import Baroco.Style.Pack
 import Baroco.Wire.Blocks
 import Baroco.Wire.Conllu
 import Baroco.Wire.Lexicon
@@ -50,6 +51,12 @@ def areWords (records : List String) (parts : List Part) (words : List (ParaId �
 /-- Is the literal `lexicon` the documents `documents`, merged in their order? -/
 def isLexicon (documents : List String) (lexicon : Lexicon) : Bool :=
   (documents.mapM (parsed Cursor.lexiconDocument)).any (mergedLexicon · == lexicon)
+
+/-- Is the literal `settings` the settings of the owner for the style rules in the documents
+`documents`, merged in their order? -/
+def areSettings (documents : List String) (settings : Style.Settings) : Bool :=
+  (documents.mapM (parsed (documentSettings (Style.rules.map (·.id))))).any
+    (mergedSettings · == settings)
 
 /-- Is each text of `files` the CoNLL-U text of one annotation of the literal `annotations`,
 in the order of the literal? -/

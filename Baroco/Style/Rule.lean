@@ -443,4 +443,22 @@ def configure (rules : List Rule) (settings : Settings) : List Rule :=
       { graded with budget := setting.budget <|> rule.budget }
     | none => rule
 
+/-- The layers that a version gives to a rule. `readings` are the well-formed readings of
+the version. The segmenter reads the Markdown structure of each document, so this layer is
+present with the words. The syntax layer is present if a paragraph has an annotation in
+force, and the layer of the readings is present if the version has a well-formed reading. -/
+def present (doc : Doc) (readings : List Read.Reading) : List Needs :=
+  [.words] ++ (if doc.paras.all (·.parse.isNone) then [] else [.syntax]) ++
+  (if readings.isEmpty then [] else [.reading]) ++ [.markdown]
+
+/-- The first layer that a rule needs and that the version does not have. -/
+def missingLayer (doc : Doc) (readings : List Read.Reading) (rule : Rule) : Option Needs :=
+  rule.needs.find? (!(present doc readings).contains ·)
+
+/-- The rules among `rules` that run for a version: the rules that are not off, with the
+severity and the budget of their setting, that need no absent layer. -/
+def running (settings : Settings) (rules : List Rule) (doc : Doc)
+    (readings : List Read.Reading) : List Rule :=
+  (configure rules settings).filter fun rule => (missingLayer doc readings rule).isNone
+
 end Baroco.Style

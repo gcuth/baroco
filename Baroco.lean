@@ -93,6 +93,7 @@ import Baroco.State.Step
 import Baroco.State.Suppositions
 import Baroco.State.Terms
 import Baroco.State.Walk
+import Baroco.Style.Audit
 import Baroco.Style.Citation
 import Baroco.Style.Duplicate
 import Baroco.Style.Estimative

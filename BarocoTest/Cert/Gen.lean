@@ -30,6 +30,7 @@ def subject : Subject :=
     lexicon := { classes := [("hedge", [.form "perhaps"])]
                  triggers := [{ kind := .conn, forms := ["so"] }] }
     documents := ["base", "local"]
+    settings := []
     annotations := []
     reading := reading "u1" }
 
@@ -39,7 +40,8 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 
 -- The literals are in a fixed order, and the reading is the last one.
 #guard (literals subject).map (·.name) ==
-  ["source", "parts", "words", "lexicon", "annotations", "parses", "obligations", "reading"]
+  ["source", "parts", "words", "lexicon", "settings", "annotations", "parses", "obligations",
+   "reading"]
 
 -- A literal is a documentation comment and a definition with its type.
 #guard textOf "source" { subject with source := "A b.".toList } == some
@@ -77,6 +79,8 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
    "#guard Baroco.Cert.areWords [include_str \"../p01.words.json\"] parts words",
    "#guard Baroco.Cert.isLexicon [include_str \"lexicon/base.json\", " ++
      "include_str \"lexicon/local.json\"] lexicon",
+   "#guard Baroco.Cert.areSettings [include_str \"lexicon/base.json\", " ++
+     "include_str \"lexicon/local.json\"] settings",
    "#guard Baroco.Cert.areAnnotations [] annotations",
    "#guard Baroco.Cert.isReading (include_str \"../readings/b1/reading.json\") parts reading"]
 #guard (guards subject).all fun line => ((file subject).splitOn s!"\n{line}\n").length == 2
@@ -98,10 +102,12 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 -- The theorems are in a fixed order, after the definition of the document.
 #guard (theorems subject).map (·.name) ==
   ["cover_ok", "syntax_wf", "obligations_are", "reading_wf", "reading_scope",
-   "open_obligations"]
+   "open_obligations", "style_idle", "audit_clarity", "style_tropes", "style_format",
+   "style_estimative", "style_scholarly"]
 #guard (definitions ++ (theorems subject).map (·.text)).all fun text =>
   ((file subject).splitOn s!"\n{text}").length == 2
 #guard ((file subject).splitOn "\ndef doc : Baroco.Doc :=\n").length == 2
+#guard ((file subject).splitOn "\ndef styled : Baroco.Doc :=\n").length == 2
 
 -- A theorem is a documentation comment, a statement and the proof by the kernel.
 #guard (theoremOf "cover_ok").map (·.text) == some (
@@ -129,6 +135,39 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 #guard (theoremOf "open_obligations"
   { subject with reading := { (reading "u1") with units := [] } }).map (·.states) ==
   some "The reading leaves no obligation open."
+
+-- The theorem of a pack states the rules that fail, for the document as the reader of the
+-- reading reads it. The source is one short paragraph: one rule of the pack `tropes` has a
+-- finding, and a setting of the owner can turn the rule off.
+#guard (theoremOf "style_tropes").map (·.statement) == some (
+  "Baroco.Style.failing settings styled [reading] \"tropes\" = [\"STY-P01\"]")
+#guard (theoremOf "style_tropes").map (·.states) ==
+  some "1 rule of the pack tropes has a finding: STY-P01."
+#guard (theoremOf "style_tropes"
+  { subject with settings := [("STY-P01", { off := some true })] }).map (·.states) ==
+  some "No rule of the pack tropes has a finding."
+#guard (theoremOf "style_format").map (·.statement) == some (
+  "Baroco.Style.failing settings styled [reading] \"format\" = []")
+
+-- A setting of the owner is in the literal `settings`, and the rule that it turns off is
+-- idle.
+#guard (textOf "settings" { subject with settings := [("STY-P01", { off := some true })] }).any
+  fun text => (text.splitOn "(\"STY-P01\", { severity := none, budget := none, off := some true })"
+    ).length == 2
+#guard (theoremOf "style_idle"
+  { subject with settings := [("STY-P01", { off := some true })] }).any fun item =>
+    (item.statement.splitOn "\"STY-P01\"").length == 2 &&
+    (item.states.splitOn " style rules do not run: ").length == 2
+
+-- With no syntax annotation, the audit does not certify the pack `clarity`: the file has no
+-- theorem for the pack, and the theorem of the audit says why.
+#guard (theoremOf "style_clarity").isNone
+#guard (theoremOf "audit_clarity").map (·.statement) == some (
+  "Baroco.Style.clarityAudit styled = " ++
+  "{ verbs := [], nouns := [], bare := [{ number := 1 }], parsed := false }")
+#guard (theoremOf "audit_clarity").map (·.states) == some (
+  "The audit does not certify the pack clarity, so the file has no theorem style_clarity: " ++
+  "no paragraph has a syntax annotation in force.")
 
 -- A documentation comment of a theorem is a fixed text: it has no data of the subject.
 #guard (theorems subject).map (·.says) ==

@@ -1,11 +1,12 @@
 {
   "schema": "baroco/0.1",
-  "text": "The certificate file of the reading of b1 has 8 literals and 6 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves 13 obligations open: O:p01:SCOPE:0, O:p01:QUANT:0, O:p01:CONN:6, O:p01:SCOPE:6, O:p01:QUANT:12, O:p01:UNIT:15, O:p01:CONN:15, O:p01:SCOPE:15, O:p01:QUANT:18, O:p01:REF:21, O:p01:UNIT:27, O:p01:CONN:27, O:p01:SCOPE:27.",
+  "text": "The certificate file of the reading of b1 has 9 literals and 12 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves 13 obligations open: O:p01:SCOPE:0, O:p01:QUANT:0, O:p01:CONN:6, O:p01:SCOPE:6, O:p01:QUANT:12, O:p01:UNIT:15, O:p01:CONN:15, O:p01:SCOPE:15, O:p01:QUANT:18, O:p01:REF:21, O:p01:UNIT:27, O:p01:CONN:27, O:p01:SCOPE:27.\n- style_idle: 16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.",
   "literals": [
     "source",
     "parts",
     "words",
     "lexicon",
+    "settings",
     "annotations",
     "parses",
     "obligations",
@@ -35,6 +36,30 @@
     {
       "name": "open_obligations",
       "states": "The reading leaves 13 obligations open: O:p01:SCOPE:0, O:p01:QUANT:0, O:p01:CONN:6, O:p01:SCOPE:6, O:p01:QUANT:12, O:p01:UNIT:15, O:p01:CONN:15, O:p01:SCOPE:15, O:p01:QUANT:18, O:p01:REF:21, O:p01:UNIT:27, O:p01:CONN:27, O:p01:SCOPE:27."
+    },
+    {
+      "name": "style_idle",
+      "states": "16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05."
+    },
+    {
+      "name": "audit_clarity",
+      "states": "The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force."
+    },
+    {
+      "name": "style_tropes",
+      "states": "No rule of the pack tropes has a finding."
+    },
+    {
+      "name": "style_format",
+      "states": "No rule of the pack format has a finding."
+    },
+    {
+      "name": "style_estimative",
+      "states": "No rule of the pack estimative has a finding."
+    },
+    {
+      "name": "style_scholarly",
+      "states": "No rule of the pack scholarly has a finding."
     }
   ]
 }

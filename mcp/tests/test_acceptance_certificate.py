@@ -50,8 +50,16 @@ THEOREMS = (
     "reading_wf",
     "reading_scope",
     "open_obligations",
+    "style_idle",
+    "audit_clarity",
+    "style_tropes",
+    "style_format",
+    "style_estimative",
+    "style_scholarly",
 )
-"""The names of the theorems of a certificate file, in the order of the file."""
+"""The names of the theorems of a certificate file for a version with no syntax annotation
+of each paragraph, in the order of the file. Such a version has no theorem for the pack
+`clarity`."""
 
 MARKS = 'The note said "stop -/ here" and \\ then, naïvely, it ended.\n'
 """A text with the marks that end a comment and a string of Lean."""
@@ -165,6 +173,41 @@ async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
     text = path.read_text(encoding="utf-8")
     assert '[include_str "../syntax/s1/p02.conllu"] annotations' in text
     assert 'include_str "../p03.words.json"] parts words' in text
+    # Two paragraphs have no annotation, so the audit does not certify the pack `clarity`.
+    assert "bare := [{ number := 1 }, { number := 3 }], parsed := true }" in text
+    assert "\ntheorem style_clarity :" not in text
+
+
+async def test_lean_accepts_the_certificate_of_a_version_that_the_audit_certifies(
+    tmp_path: Path,
+) -> None:
+    """With an annotation of each paragraph and a decision for each verb, `clarity` has a theorem.
+
+    The local lexicon has a setting of the owner for a rule: the literal
+    `settings` has it, and its `#guard` line reads the documents of the lexicon.
+    """
+    local: Json = {
+        "schema": oracle.SCHEMA,
+        "cls": {"animate": ["be"]},
+        "rules": {"STY-P01": {"off": True}},
+    }
+    (tmp_path / "lexicon").mkdir()
+    (tmp_path / "lexicon" / "local.json").write_text(json.dumps(local), encoding="utf-8")
+    reading: Json = {"reader": oracle.B1, "units": [oracle.unit_at("u1", 0, 4)]}
+    chosen, handle = await version(
+        tmp_path, oracle.TERMS[1] + "\n", reading, {"p01": oracle.TERMS_ROWS}
+    )
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert result.stdout + result.stderr == ""
+    assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
+    assert "{ verbs := [], nouns := [], bare := [], parsed := true }" in text
+    assert "\ntheorem style_clarity :" in text
+    assert '("STY-P01", { severity := none, budget := none, off := some true })' in text
+    assert 'include_str "lexicon/local.json"] settings' in text
 
 
 async def test_lean_accepts_the_certificate_of_a_text_with_the_marks_of_lean(
@@ -202,6 +245,10 @@ async def test_lean_rejects_the_certificate_after_a_change_of_a_file(tmp_path: P
             path.parent / "lexicon" / "base.json",
             b'{"schema": "baroco/0.1", "cls": {"new": ["word"]}}',
         ),
+        "areSettings": (
+            path.parent / "lexicon" / "house.json",
+            b'{"schema": "baroco/0.1", "cls": {}, "rules": {"STY-P01": {"off": true}}}',
+        ),
         "areAnnotations": (directory / "syntax" / "s1" / "p02.conllu", b"1\tThe\n"),
         "isReading": (directory / "readings" / "b1" / "reading.json", empty),
     }
@@ -229,4 +276,6 @@ async def test_a_text_of_a_client_is_data_of_the_file() -> None:
     assert text.count(literal) == 1
     assert "'\\\\'" in text
     rest = text.replace(literal, "")
-    assert rest.count("/-") == rest.count("-/") == len(oracle.LITERALS) + len(THEOREMS) + 2
+    # Each comment of the file is the comment of the file, of a definition or of a theorem.
+    items = rest.count("\ndef ") + rest.count("\ntheorem ")
+    assert rest.count("/-") == rest.count("-/") == items + 1
