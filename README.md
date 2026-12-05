@@ -161,7 +161,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
 | `check` | `source`, `blocks`, `lexicon`, `reader`, `tiers`, `profile`, and `readings`, `syntax`, `log`, `proofs` and `steps` (optional) | the findings of the checks of the tiers `tiers` on the reading of the reader `reader`, for the profile in `profile`; the paragraphs that an open obligation blocks; the labels of the steps of the argument map; with tier T4, the verdict of each step that the text presents as necessary, and the proof files that the verdicts wait for |
 | `reader_state` | `source`, `blocks`, `lexicon`, `reader`, `profile`, `at`, and `readings` and `syntax` (optional) | the state of a reader after the unit `at` of the reading of the reader `reader`, for the profile in `profile`: the state, what the unit added to it, and what the unit removed from it |
-| `certify` | `source`, `blocks`, `lexicon`, `reader`, and `readings` and `syntax` (optional) | the certificate file of the version for the reading of the reader `reader`: the text of a Lean file in `cert`, and the names of its literals. and each theorem of the file with its result. The server has no tool for this subcommand yet |
+| `certify` | `source`, `blocks`, `lexicon`, `reader`, and `readings`, `syntax` and `proofs` (optional) | the certificate file of the version for the reading of the reader `reader`: the text of a Lean file in `cert`, and the names of its literals. and each theorem of the file with its result. The server has no tool for this subcommand yet |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -1119,7 +1119,7 @@ A response of tier T4 has each form of the reading in words (the lines `Forms in
 
 ## Certificate
 
-A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has the first four steps: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, and the theorems about the style rules.
+A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has the first five steps: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, the theorems about the style rules, and the theorems about the steps of the argument.
 
 A literal is a definition whose value is data of the workspace. The file has nine literals, in this order:
 
@@ -1135,9 +1135,9 @@ A literal is a definition whose value is data of the workspace. The file has nin
 | `obligations` | `Baroco.Oblig.Asked` | the obligations of the document |
 | `reading` | `Baroco.Read.Reading` | the current part of the reading, with its argument map and its forms |
 
-The subcommand `certify` gives the text of the file in the field `cert`, the names of the literals in the field `literals`, and each theorem with the result that it states in the field `theorems`. A reading with a fault of its form has no certificate: the subcommand rejects the request with the code `bad-reading`.
+The subcommand `certify` gives the text of the file in the field `cert`, the names of the literals in the field `literals`, each theorem with the result that it states in the field `theorems`, and the reason for each step with no theorem in the field `omitted`. A request can have the runs of proof files in the field `proofs`, as a request of `check` has them. A reading with a fault of its form has no certificate: the subcommand rejects the request with the code `bad-reading`.
 
-The file imports the library, and its definitions are in the namespace `Certificate`. The value of a literal is the printed form of the data (the instance `Repr` of its type), on one line. A value has no line break, because Lean reads the columns of a structure that has more than one line, and the printed form of a structure in an argument of a constructor does not keep the rule of Lean about these columns.
+The file imports the library and the tactic set of the logic (`Baroco.Logic.Tactic`, which is no module of the executable), and its definitions are in the namespace `Certificate`. The value of a literal is the printed form of the data (the instance `Repr` of its type), on one line. A value has no line break, because Lean reads the columns of a structure that has more than one line, and the printed form of a structure in an argument of a constructor does not keep the rule of Lean about these columns.
 
 A text of a client is in the file only as a string literal or as a character literal of a printed value. The comments of the file are fixed texts. So the file has no Lean code of a client (the specification, section 11.6).
 
@@ -1180,11 +1180,27 @@ The file has a theorem `style_<pack>` for each of the packs `tropes`, `format`, 
 
 A theorem `style_<pack>` with an empty list does not say that each rule of the pack ran. Read it with `style_idle`: a rule that needs the syntax layer does not run for a version with no annotation.
 
+The last theorems are about the steps that the text presents as necessary (tier T4). The verdict of a step is that of `check` for the same runs of proof files. A step with a form of each proposition has two theorems:
+
+| Theorem | Statement | Proof |
+|---|---|---|
+| `step_<id>_forms` | `Baroco.Validity.stepForms reading "<id>" = some ([...], ...)` | `decide +kernel`: the kernel reads the texts of the forms of the reading with the parser of the logic |
+| `step_<id>_valid` | `Baroco.Logic.Entails [...] ...` | `propValid_sound (by decide +kernel)` for a step that is valid by its truth table; `by baroco_fo` for a step that is valid by a proof of the tactic set; `Entails.of_fls` and one of the two for a step with inconsistent premises |
+| `step_<id>_invalid` | `¬ Baroco.Logic.Entails [...] ...` | `countermodel_refutes <model> (by decide +kernel)`: the file names the model, and the kernel evaluates the premises and the conclusion in it |
+
+The forms of a statement are Lean terms, and the theorem `step_<id>_forms` says that they are the forms of the reading. A step that is not valid has a negated statement: the certificate states the failure (the specification, section 16).
+
+Each live alternative of the form of a proposition of the step has the same two theorems for the step with this alternative: `alt_<id>_<n>_forms` (`Baroco.Validity.alternativeForms reading "<id>" "<prop>" <number> = some (...)`) and `alt_<id>_<n>_valid` or `alt_<id>_<n>_invalid`. The number `<n>` counts the live alternatives of the step, from 1. For the worked example of the specification, appendix C, the file has `step_s1_invalid`, `alt_s1_1_valid` and `step_s2_valid`.
+
+A name of a theorem with an id that has a hyphen is in the quotation marks of Lean, such as `«step_s-1_valid»`.
+
+A step with no verdict has no theorem for it, and the field `omitted` of the response has a sentence that says why: a proposition has no form, a form has a modal operator, the proof file of the step has no run, or the checks found no proof and no countermodel. A step that needs a proof has its verdict from a run of `check` with the tier T4. So call `check` before `certify`. The certificate file does not trust the run: it proves the step again with the tactic set.
+
 The documentation comment of a theorem is a fixed text. The result of a theorem as a sentence, such as `The reading leaves 2 obligations open: O:p01:UNIT:3, O:p01:CONN:3.`, is in the response and not in the file.
 
 The documents of the lexicon are not files of a version. `store.save_certificate` writes the certificate file to `cert/Cert.lean`, and each document of the lexicon that the server sent to `cert/lexicon/<name>.json`. So the directory `cert/` holds the lexicon that the certificate is for, and a later change of the lexicon does not change it. After a change of a file that a literal restates, Lean does not accept the certificate: write it again with `certify`.
 
-`mcp/tests/test_acceptance_certificate.py` is the check of the text of the file. It makes a version in a workspace with the tools of the server, writes the certificate file, and runs Lean on it: for the worked example, for a version with a syntax annotation, and for a text with the marks that end a comment and a string of Lean in its source and in its reading. Then it changes each file that a `#guard` line reads, one at a time, and Lean rejects the certificate each time. It also changes the result in the statement of a theorem, and Lean rejects the file. One version has an annotation of each paragraph and a setting of the owner in the local lexicon: its certificate has the theorem `style_clarity`.
+`mcp/tests/test_acceptance_certificate.py` is the check of the text of the file. It makes a version in a workspace with the tools of the server, writes the certificate file, and runs Lean on it: for the worked example, for a version with a syntax annotation, and for a text with the marks that end a comment and a string of Lean in its source and in its reading. Then it changes each file that a `#guard` line reads, one at a time, and Lean rejects the certificate each time. It also changes the result in the statement of a theorem, and Lean rejects the file. One version has an annotation of each paragraph and a setting of the owner in the local lexicon: its certificate has the theorem `style_clarity`. The certificate of the worked example, after the checks of tier T4, has the three theorems of the sketch of appendix C.
 
 ## Blind packet
 

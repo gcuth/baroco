@@ -37,6 +37,12 @@ A theorem states the result of one check for the literals, and the kernel of
 Lean evaluates the check (`decide +kernel`). The statement has the exact
 result: a list that is not empty when the check finds something. So the
 certificate describes the document as it is.
+
+A step that the text presents as necessary has a theorem for its verdict:
+its premises entail its conclusion, or they do not. The proof is the
+soundness theorem of the truth table, the soundness theorem of a countermodel
+that the file names, or the tactic set (the specification, section 11.5 and
+11.6). A step with no verdict has no theorem, and the response says why.
 -/
 
 namespace Baroco.Cert
@@ -150,11 +156,18 @@ structure Theorem where
   statement : String
   /-- The result that the statement has, as a sentence for a person. -/
   states : String
+  /-- The proof, as Lean text. Without another proof, the kernel evaluates the check of the
+  statement. -/
+  proof : String := "by decide +kernel"
 
-/-- The text of a theorem: its documentation comment, its statement, and the proof by the
-kernel. -/
+/-- A name as a Lean identifier. An id of a reading can have a hyphen. -/
+def ident (name : String) : String :=
+  if name.all fun c => c.isAlphanum || c == '_' then name else s!"«{name}»"
+
+/-- The text of a theorem: its documentation comment, its statement and its proof. -/
 def Theorem.text (item : Theorem) : String :=
-  s!"/-- {item.says} -/\ntheorem {item.name} :\n    {item.statement} := by\n  decide +kernel\n"
+  s!"/-- {item.says} -/\ntheorem {ident item.name} :\n    {item.statement} :=\n" ++
+  s!"  {item.proof}\n"
 
 /-- The words `count things`, with the plural form of the noun for a count that is not 1. -/
 private def counted (count : Nat) (noun : String) (plural : String := noun ++ "s") : String :=
@@ -253,15 +266,116 @@ def styleTheorems (subject : Subject) : List Theorem :=
           s!"{if failing.length == 1 then "has" else "have"} a finding: " ++
           s!"{", ".intercalate failing}." }
 
+/-- The Lean text of the statement that some premises entail a conclusion. -/
+def entails (premises : List Logic.Form) (conclusion : Logic.Form) : String :=
+  s!"{``Logic.Entails} {flat (repr premises)} {flat (reprArg conclusion)}"
+
+/-- Why the checks have no verdict, as the end of a sentence. -/
+def whyUnknown : Logic.Unknown → String
+  | .modal => "a form has a modal operator, and this build has no check for it"
+  | .pending _ =>
+    "its proof file has no run. Call check with the tier T4, and call certify again"
+  | .unproved .. => "the checks found no proof and no countermodel"
+
+/-- The theorem of a verdict for some forms, or the reason why the verdict has no theorem.
+`stem` starts the name of the theorem, and `what` names the step in a sentence, such as
+`The step s1`. -/
+def verdictTheorem (stem what : String) (premises : List Logic.Form) (conclusion : Logic.Form)
+    (result : Logic.Result) : Except String Theorem :=
+  let valid (states proof : String) : Theorem :=
+    { name := s!"{stem}_valid"
+      says := "The premises of the step entail its conclusion."
+      statement := entails premises conclusion
+      states := s!"{what} is valid{states}."
+      proof }
+  let table := s!"{``Logic.propValid_sound} (by decide +kernel)"
+  match result.verdict, result.consistency with
+  | .valid .table, _ =>
+    pure <| valid ": its truth table has no row with true premises and a false conclusion" table
+  | .valid .script, _ =>
+    pure <| valid ": Lean checks a proof of the tactic set" "by baroco_fo"
+  | .trivial, .inconsistent how =>
+    pure <| valid " for a trivial reason: its premises are inconsistent" <|
+      s!"{``Logic.Entails.of_fls} " ++
+      (match how with
+       | .table => s!"({table})"
+       | .script => "(by baroco_fo)")
+  | .trivial, _ => throw s!"{what} has no theorem: the checks do not say how it is valid."
+  | .invalid model, _ =>
+    pure
+      { name := s!"{stem}_invalid"
+        says := "The premises of the step do not entail its conclusion: each premise is " ++
+                "true and the conclusion is false in the model of the proof."
+        statement := s!"¬ {entails premises conclusion}"
+        states :=
+          s!"{what} is not valid: its premises are true and its conclusion is false in a " ++
+          s!"model with {counted (model.n + 1) "thing"}."
+        proof := s!"{``Logic.countermodel_refutes} {flat (reprArg model)} (by decide +kernel)" }
+  | .unknown why, _ => throw s!"{what} has no theorem: {whyUnknown why}."
+
+/-- The theorems about the steps that the text presents as necessary, and the reasons why a
+step or an alternative has no theorem. A step with a form of each proposition has a theorem
+for its forms and a theorem for its verdict, and so has each live alternative of these
+forms. -/
+def stepTheorems (subject : Subject) : List Theorem × List String :=
+  let each : List (List Theorem × List String) := subject.steps.map fun found =>
+    let id := found.step.id
+    match found.judged with
+    | .unformalised props =>
+      ([], [s!"The step {id} has no theorem: {", ".intercalate props} " ++
+            s!"{if props.length == 1 then "has" else "have"} no form."])
+    | .judged premises conclusion result =>
+      let forms : Theorem :=
+        { name := s!"step_{id}_forms"
+          says := "The forms of the premises and of the conclusion of the step, from the " ++
+                  "texts of the reading."
+          statement :=
+            s!"{``Validity.stepForms} reading {repr id} = " ++
+            s!"some ({flat (repr premises)}, {flat (repr conclusion)})"
+          states :=
+            s!"The step {id} has the forms of {counted premises.length "premise"} and of " ++
+            "its conclusion." }
+      let alternatives := found.alternatives.zipIdx.map fun (alt, index) =>
+        let what :=
+          s!"With the alternative {alt.number} of the form of {alt.prop}, the step {id}"
+        let stem := s!"alt_{id}_{index + 1}"
+        (({ name := s!"{stem}_forms"
+            says := "The forms of the step with a live alternative of the form of one " ++
+                    "proposition, from the texts of the reading."
+            statement :=
+              s!"{``Validity.alternativeForms} reading {repr id} {repr alt.prop} " ++
+              s!"{alt.number} = some ({flat (repr alt.premises)}, {flat (repr alt.conclusion)})"
+            states := s!"{what} has the forms of the alternative." } : Theorem),
+         verdictTheorem stem what alt.premises alt.conclusion alt.result)
+      let verdicts := verdictTheorem s!"step_{id}" s!"The step {id}" premises conclusion result ::
+        alternatives.map (·.2)
+      let stated := match verdictTheorem s!"step_{id}" s!"The step {id}" premises conclusion
+          result with
+        | .ok item => [forms, item]
+        | .error _ => [forms]
+      (stated ++ alternatives.flatMap fun (tie, verdict) =>
+          match verdict with
+          | .ok item => [tie, item]
+          | .error _ => [],
+       verdicts.filterMap fun
+         | .ok _ => none
+         | .error why => some why)
+  (each.flatMap (·.1), each.flatMap (·.2))
+
 /-- The theorems of a certificate, in the order of the file. -/
-def theorems (subject : Subject) : List Theorem := layerTheorems subject ++ styleTheorems subject
+def theorems (subject : Subject) : List Theorem :=
+  layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1
+
+/-- The reasons why a step or an alternative of a step has no theorem. -/
+def omitted (subject : Subject) : List String := (stepTheorems subject).2
 
 /-- The name of the namespace of a certificate file. -/
 def space : String := "Certificate"
 
-/-- The first lines of a certificate file. -/
+/-- The first lines of a certificate file. The file imports the library, and the tactic set
+of the logic, which is no module of the executable. -/
 def header : String :=
-  "import Baroco\n\n" ++
+  "import Baroco\nimport Baroco.Logic.Tactic\n\n" ++
   "/-!\n# Certificate\n\n" ++
   "The executable `baroco` wrote this file for a version of a document and for the reading\n" ++
   "of one reader. Each literal is data of the workspace, and a `#guard` line ties it to its\n" ++

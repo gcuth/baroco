@@ -6985,13 +6985,18 @@ def certificate_theorems(
     lexicon: Json,
     stored: Json,
     annotations: Mapping[str, Mapping[str, str]],
-) -> list[Json]:
-    """Return the theorems of a certificate file: the name and the result of each one.
+    proofs: Mapping[str, Json],
+) -> tuple[list[Json], list[str]]:
+    """Return the theorems of a certificate file, and the reasons for a step with none.
+
+    A theorem has its name and its result. `proofs` has the runs of proof
+    files that the server has.
 
     `stored` is the record of the reading that the certificate is for. The
     theorems are about the layers that the checks read: the blocks and the
     words, the syntax annotations in force, the obligations, and what the
-    reading does with them. Then they are about the style rules.
+    reading does with them. Then they are about the style rules, and about
+    the steps that the text presents as necessary.
     """
     _, bare = layers(draft.source, draft.paras, draft.splits)
     records, _ = parsed(bare, draft.paras, annotations)
@@ -7028,7 +7033,86 @@ def certificate_theorems(
         ),
     }
     states |= style_theorems(draft, lexicon, records, current)
-    return [{"name": name, "states": text} for name, text in states.items()]
+    of_steps, omitted = step_theorems(valid.results_of(proofs, words_of(records), current))
+    states |= of_steps
+    return [{"name": name, "states": text} for name, text in states.items()], omitted
+
+
+WHY_UNKNOWN = {
+    "modal": "a form has a modal operator, and this build has no check for it",
+    "pending": "its proof file has no run. Call check with the tier T4, and call certify again",
+    "unproved": "the checks found no proof and no countermodel",
+}
+"""Why the checks have no verdict, as the end of a sentence."""
+
+
+def verdict_theorem(stem: str, what: str, result: logic.Result) -> tuple[str, str] | str:
+    """Return the theorem of a verdict, or the reason why the verdict has no theorem.
+
+    A theorem is its name and its result. `stem` starts the name, and `what`
+    names the step in a sentence.
+    """
+    verdict = result.verdict
+    if verdict[0] == "unknown":
+        return f"{what} has no theorem: {WHY_UNKNOWN[verdict[1][0]]}."
+    if verdict[0] == "invalid":
+        things = plural(verdict[1]["n"] + 1, "thing")
+        states = (
+            f"{what} is not valid: its premises are true and its conclusion is false in a "
+            f"model with {things}."
+        )
+        return f"{stem}_invalid", states
+    how = {
+        "table": ": its truth table has no row with true premises and a false conclusion",
+        "script": ": Lean checks a proof of the tactic set",
+        "trivial": " for a trivial reason: its premises are inconsistent",
+    }[valid.certificate_name(verdict) or ""]
+    return f"{stem}_valid", f"{what} is valid{how}."
+
+
+def step_theorems(results: Sequence[valid.StepResult]) -> tuple[dict[str, str], list[str]]:
+    """Return the theorems of a certificate file about the steps, and the reasons for none.
+
+    A step with a form of each proposition has a theorem for its forms and a
+    theorem for its verdict, and so has each live alternative of these forms.
+    A verdict that the checks do not have has no theorem: the second result
+    says why.
+    """
+    states: dict[str, str] = {}
+    omitted: list[str] = []
+    for found in results:
+        name = found.step["id"]
+        if found.result is None:
+            has = "has" if len(found.missing) == 1 else "have"
+            omitted.append(
+                f"The step {name} has no theorem: {', '.join(found.missing)} {has} no form."
+            )
+            continue
+        states[f"step_{name}_forms"] = (
+            f"The step {name} has the forms of {plural(len(found.premises), 'premise')} and of "
+            "its conclusion."
+        )
+        cases: list[tuple[str, str, logic.Result, str | None]] = [
+            (f"step_{name}", f"The step {name}", found.result, None)
+        ]
+        cases += [
+            (
+                f"alt_{name}_{number}",
+                f"With the alternative {alt.number} of the form of {alt.prop}, the step {name}",
+                alt.result,
+                "has the forms of the alternative.",
+            )
+            for number, alt in enumerate(found.alternatives, start=1)
+        ]
+        for stem, what, result, tie in cases:
+            stated = verdict_theorem(stem, what, result)
+            if isinstance(stated, str):
+                omitted.append(stated)
+                continue
+            if tie:
+                states[f"{stem}_forms"] = f"{what} {tie}"
+            states[stated[0]] = stated[1]
+    return states, omitted
 
 
 def style_theorems(
@@ -7081,31 +7165,41 @@ def style_theorems(
     return states
 
 
-def certify(
+def certify(  # noqa: PLR0913 - the fields of a request
     draft: Draft,
     lexicon: Json,
     stored: Mapping[str, Json],
     reader: str,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
+    *,
+    proofs: Mapping[str, Json] | None = None,
 ) -> Json:
     """Return the response of `certify` for the reading of a reader, without the file.
 
     `stored` has the record of the reading of each reader of the first
-    version of the draft. The response of the executable has the text of the
+    version of the draft, and `proofs` has the runs of proof files that the
+    server has. The response of the executable has the text of the
     certificate file too, in the field `cert`. This module does not write the
     file: Lean checks it (`test_acceptance_certificate.py`).
     """
-    theorems = certificate_theorems(draft, lexicon, stored[reader], annotations or {})
+    theorems, omitted = certificate_theorems(
+        draft, lexicon, stored[reader], annotations or {}, proofs or {}
+    )
     first = (
         f"The certificate file of the reading of {reader} has {len(LITERALS)} literals and "
         f"{len(theorems)} theorems. Lean did not check the file yet."
     )
-    lines = [first, *(f"- {item['name']}: {item['states']}" for item in theorems)]
+    lines = [
+        first,
+        *(f"- {item['name']}: {item['states']}" for item in theorems),
+        *(f"- {why}" for why in omitted),
+    ]
     return {
         "schema": SCHEMA,
         "text": "\n".join(lines),
         "literals": list(LITERALS),
         "theorems": theorems,
+        "omitted": omitted,
     }
 
 
@@ -7122,6 +7216,22 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ]
     }
     no_unit: Json = {"b1": reading_put(WORKED_DRAFT, STARTING, {"reader": B1})["reading"]}
+    # The runs of the proof file of the second step, and readings with other forms.
+    (second,) = worked_awaited(readings)
+    proved: Json = {second: PROVED}
+    failed: Json = {second: FAILED}
+    mapped: Json = WORKED_READING | {"units": WORKED_MAP_UNITS, "map": WORKED_MAP}
+    with_map: Json = {"b1": reading_put(WORKED_DRAFT, STARTING, mapped)["reading"]}
+    words: list[Json] = WORKED_FORMS["props"]["P2"]["lex"]
+    denied = {"P2": {"form": "~(ex c. all e. Event(e) -> Causes(c, e))", "lex": words[:2]}}
+    denial: Json = {"b1": worked_changed({"forms": {"props": denied}}, stored)}
+    boxed = {
+        "P1": {
+            "form": "box (all e. Event(e) -> ex c. Causes(c, e))",
+            "lex": WORKED_FORMS["props"]["P1"]["lex"],
+        }
+    }
+    modal: Json = {"b1": worked_changed({"forms": {"props": boxed}}, stored)}
     # A draft and a reading with the marks that end a comment and a string of Lean, and with
     # a character outside ASCII.
     text = ['The note said "stop -/ here" and \\ then, naïvely, it ended.']
@@ -7153,6 +7263,26 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             readers_request(draft, STARTING, marks, reader="b1"),
             certify(draft, STARTING, marks, "b1"),
         ),
+        ("certify", "step-with-a-proof"): (
+            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=proved),
+            certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=proved),
+        ),
+        ("certify", "step-with-a-proof-that-lean-did-not-accept"): (
+            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=failed),
+            certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=failed),
+        ),
+        ("certify", "steps-with-no-forms"): (
+            readers_request(WORKED_DRAFT, STARTING, with_map, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, with_map, "b1"),
+        ),
+        ("certify", "step-with-inconsistent-premises"): (
+            readers_request(WORKED_DRAFT, STARTING, denial, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, denial, "b1"),
+        ),
+        ("certify", "step-with-a-modal-form"): (
+            readers_request(WORKED_DRAFT, STARTING, modal, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, modal, "b1"),
+        ),
         ("certify", "open-obligations"): (
             readers_request(WORKED_DRAFT, STARTING, units_only, reader="b1"),
             certify(WORKED_DRAFT, STARTING, units_only, "b1"),
@@ -7183,7 +7313,7 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("certify", "field-of-another-subcommand"): refused(
             "bad-request",
             'The request has the unknown field "tiers". The fields of this subcommand are: '
-            '"lexicon", "syntax", "readings", "reader", "source", "blocks".',
+            '"lexicon", "syntax", "readings", "reader", "proofs", "source", "blocks".',
             tiers=["T4"],
         ),
     }

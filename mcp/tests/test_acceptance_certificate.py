@@ -61,6 +61,18 @@ THEOREMS = (
 of each paragraph, in the order of the file. Such a version has no theorem for the pack
 `clarity`."""
 
+STEPS = (
+    "step_s1_forms",
+    "step_s1_invalid",
+    "alt_s1_1_forms",
+    "alt_s1_1_valid",
+    "step_s2_forms",
+    "step_s2_valid",
+)
+"""The names of the theorems about the steps of the worked example, after the checks of tier
+T4: the forms and the verdict of each step, and of the first step with the live alternative
+of the form of its premise."""
+
 MARKS = 'The note said "stop -/ here" and \\ then, naïvely, it ended.\n'
 """A text with the marks that end a comment and a string of Lean."""
 
@@ -69,12 +81,19 @@ LABEL = 'the "note" -/ of the café \\'
 
 
 async def version(
-    workspace: Path, text: str, reading: Json, rows: dict[str, str] | None = None
+    workspace: Path,
+    text: str,
+    reading: Json,
+    rows: dict[str, str] | None = None,
+    *,
+    checked: bool = False,
 ) -> tuple[server.Settings, str]:
     """Make a version of a document with a reading, and with the annotations `rows`.
 
-    `rows` has the CoNLL-U text of the reader `s1` for some paragraphs. The
-    result is the settings of the server and the handle of the version.
+    `rows` has the CoNLL-U text of the reader `s1` for some paragraphs. With
+    `checked`, the server runs the checks of tier T4 on the reading, so the
+    workspace has the run of each proof file. The result is the settings of
+    the server and the handle of the version.
     """
     chosen = settings(BINARY, workspace)
     async with Client(server.build_server(chosen)) as client:
@@ -84,6 +103,9 @@ async def version(
             asked = {"doc": handle, "para": para, "reader": "s1", "conllu": conllu}
             assert (await client.call_tool("syntax_put", asked)).structured_content["accepted"]
         put = await client.call_tool("reading_put", {"doc": handle, **reading})
+        if checked:
+            tier: Json = {"doc": handle, "reader": reading["reader"]["id"], "tiers": ["T4"]}
+            await client.call_tool("check", tier)
     assert put.structured_content["accepted"]
     return chosen, handle
 
@@ -98,6 +120,7 @@ async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") 
         "syntax": store.load_annotations(root, handle),
         "readings": store.load_readings(root, handle),
         "reader": reader,
+        "proofs": store.load_proofs(root, handle, version=server.VERSION, budget=prover.BUDGET),
     }
     response = await server.ask(chosen.binary, "certify", request)
     return store.save_certificate(root, handle, str(response[FIELD]), lexicon)
@@ -109,8 +132,13 @@ async def lean(path: Path) -> procs.Result:
 
 
 async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path) -> None:
-    """Lean reads each literal with its type, and each literal is the data of its file."""
-    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED)
+    """Lean reads each literal with its type, and each literal is the data of its file.
+
+    This is the certificate of appendix C of the specification. The server
+    ran the checks of tier T4 before, so the second step has its proof: the
+    file has the three theorems of the sketch of the appendix.
+    """
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED, checked=True)
 
     path = await certificate(chosen, handle)
     result = await lean(path)
@@ -121,9 +149,32 @@ async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path
     for name in oracle.LITERALS:
         assert text.count(f"\ndef {name} : ") == 1
     assert text.count("\n#guard ") == len(oracle.TIES)
-    assert text.count("\ntheorem ") == len(THEOREMS)
-    assert text.count(":= by\n  decide +kernel\n") == len(THEOREMS)
+    assert text.count("\ntheorem ") == len(THEOREMS) + len(STEPS)
+    assert [line.split()[1] for line in text.splitlines() if line.startswith("theorem ")] == [
+        *THEOREMS,
+        *STEPS,
+    ]
     assert "Baroco.Oblig.openIds reading obligations.obligations = [] :=" in text
+    # The first step is not valid: a model refutes it. It is valid with the live alternative
+    # of its premise, by its truth table. The second step is valid by the tactic set.
+    assert "\n  Baroco.Logic.countermodel_refutes { n := 1, " in text
+    assert text.count("\n  Baroco.Logic.propValid_sound (by decide +kernel)\n") == 1
+    assert text.count("\n  by baroco_fo\n") == 1
+
+
+async def test_a_step_with_no_run_of_its_proof_file_has_no_theorem(tmp_path: Path) -> None:
+    """Without the checks of tier T4 before, the second step has no verdict and no theorem."""
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED)
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert result.stdout + result.stderr == ""
+    assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
+    assert "\ntheorem step_s2_forms :" in text
+    assert "\ntheorem step_s2_valid :" not in text
+    assert "baroco_fo" not in text
 
 
 async def test_lean_accepts_a_certificate_that_states_open_obligations(tmp_path: Path) -> None:
@@ -147,7 +198,7 @@ async def test_lean_rejects_a_theorem_with_another_result(tmp_path: Path) -> Non
     path = await certificate(chosen, handle)
     text = path.read_text(encoding="utf-8")
     start = text.index("Baroco.Oblig.openIds reading obligations.obligations = [")
-    stop = text.index("] := by", start)
+    stop = text.index("] :=\n", start)
     path.write_text(text[:start] + text[start:stop].split(" = [")[0] + " = [" + text[stop:])
 
     result = await lean(path)

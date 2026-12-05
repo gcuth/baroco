@@ -75,6 +75,33 @@ def formOf? (reading : Reading) (prop : String) : Option Form :=
   ((reading.forms.of? prop).bind (·.text)).bind fun text =>
     (Logic.parse reading.forms.sig text).toOption
 
+/-- The forms of the premises of a step, each premise one time, and the form of its
+conclusion, if `formOf` gives a form for each of these propositions. -/
+def formsBy (formOf : String → Option Form) (step : Arg.Step) : Option (List Form × Form) := do
+  let premises ← step.prems.eraseDups.mapM formOf
+  let conclusion ← formOf step.concl
+  pure (premises, conclusion)
+
+/-- The forms of the step with the id `id` of a reading: each proposition has its first
+form. -/
+def stepForms (reading : Reading) (id : String) : Option (List Form × Form) :=
+  (reading.map.steps.find? (·.id == id)).bind (formsBy (formOf? reading))
+
+/-- The form of the alternative `number` of the form of a proposition, from 1, if the
+alternative is live. -/
+def alternativeForm? (reading : Reading) (prop : String) (number : Nat) : Option Form := do
+  let alt ← (((reading.forms.of? prop).map (·.alts)).getD [])[number - 1]?
+  if number == 0 || alt.status != .live then none
+  else (Logic.parse reading.forms.sig alt.text).toOption
+
+/-- The forms of the step with the id `id` of a reading, where the proposition `prop` has
+its live alternative `number` and each other proposition has its first form. -/
+def alternativeForms (reading : Reading) (id prop : String) (number : Nat) :
+    Option (List Form × Form) := do
+  let step ← reading.map.steps.find? (·.id == id)
+  let form ← alternativeForm? reading prop number
+  formsBy (fun other => if other == prop then some form else formOf? reading other) step
+
 /-- What tier T4 knows of the forms of a step. -/
 inductive Judged where
   /-- Some propositions of the step have no form, so the step has no verdict: these
@@ -344,20 +371,17 @@ def alternativesOf (runs : Runs) (limits : Logic.Search.Limits) (reading : Readi
   let premises := step.prems.eraseDups
   (premises ++ [step.concl]).eraseDups.flatMap fun prop =>
     (((reading.forms.of? prop).map (·.alts)).getD []).zipIdx.filterMap fun (alt, index) =>
-      if alt.status != .live then none else
-        (Logic.parse reading.forms.sig alt.text).toOption.bind fun form =>
-          let formOf (other : String) : Option Form :=
-            if other == prop then some form else formOf? reading other
-          match premises.mapM formOf, formOf step.concl with
-          | some forms, some conclusion =>
-            let result := Logic.resultOf runs forms conclusion limits
-            let (repeats, needs) :=
-              match deep, result.verdict with
-              | true, .valid _ => stepFour runs limits step formOf conclusion
-              | _, _ => ([], [])
-            some { prop, number := index + 1, text := alt.text, form, premises := forms
-                   conclusion, result, repeats, needs }
-          | _, _ => none
+      (alternativeForm? reading prop (index + 1)).bind fun form =>
+        let formOf (other : String) : Option Form :=
+          if other == prop then some form else formOf? reading other
+        (formsBy formOf step).map fun (forms, conclusion) =>
+          let result := Logic.resultOf runs forms conclusion limits
+          let (repeats, needs) :=
+            match deep, result.verdict with
+            | true, .valid _ => stepFour runs limits step formOf conclusion
+            | _, _ => ([], [])
+          { prop, number := index + 1, text := alt.text, form, premises := forms
+            conclusion, result, repeats, needs }
 
 /-- The pairs of symbols of the forms of a step that the reading gives to one word in two
 places, each with the result of the step if the two are one symbol (the specification,
@@ -396,12 +420,11 @@ def resultOf (runs : Runs) (doc : Doc) (reading : Reading) (step : Arg.Step)
   let props := (step.prems ++ [step.concl]).eraseDups
   let liberties := (props.flatMap fun prop =>
     ((reading.forms.of? prop).map (·.liberties)).getD []).eraseDups
-  let premises := step.prems.eraseDups
   let judged : Judged :=
-    match premises.mapM (formOf? reading), formOf? reading step.concl with
-    | some forms, some conclusion =>
+    match formsBy (formOf? reading) step with
+    | some (forms, conclusion) =>
       .judged forms conclusion (Logic.resultOf runs forms conclusion limits)
-    | _, _ => .unformalised (props.filter fun prop => (formOf? reading prop).isNone)
+    | none => .unformalised (props.filter fun prop => (formOf? reading prop).isNone)
   match judged with
   | .judged _ conclusion { verdict := .valid _, .. } =>
     let (repeats, needs) := stepFour runs limits step (formOf? reading) conclusion

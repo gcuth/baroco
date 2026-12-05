@@ -1132,6 +1132,8 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("certify", CERTIFIED, "no-literal", lambda r: r["literals"].clear()),
     ("certify", CERTIFIED, "literal-twice", lambda r: r["literals"].append("source")),
     ("certify", CERTIFIED, "no-theorem", lambda r: r["theorems"].clear()),
+    ("certify", CERTIFIED, "no-list-of-steps-with-no-theorem", lambda r: r.pop("omitted")),
+    ("certify", CERTIFIED, "reason-with-no-text", lambda r: r["omitted"].append("")),
     (
         "certify",
         CERTIFIED,

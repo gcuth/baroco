@@ -52,6 +52,19 @@
     "reader": {
       "$ref": "urn:baroco:schema:common#/$defs/reader",
       "description": "The name of the reader whose reading the certificate is for."
+    },
+    "proofs": {
+      "description": "The runs of proof files that the server has: for the id of a proof file, the record of the run of Lean on it. The id of a proof file is the SHA-256 of its text. Tier T4 reads the run of the proof file of a step that the truth table and the search for a countermodel do not decide. The MCP server reads the files `proofs/<id>.json` of the document.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "propertyNames": {
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "additionalProperties": {
+        "$ref": "urn:baroco:schema:common#/$defs/proofRun"
+      }
     }
   }
 }

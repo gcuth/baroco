@@ -66,7 +66,7 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 #guard (textOf "obligations").any fun text => (text.splitOn "Baroco.Oblig.Kind.conn").length == 2
 
 -- The file starts with the import of the library, and has each literal in its namespace.
-#guard (file subject).startsWith "import Baroco\n"
+#guard (file subject).startsWith "import Baroco\nimport Baroco.Logic.Tactic\n\n"
 #guard (file subject).endsWith "\nend Certificate\n"
 #guard (literals subject).all fun literal =>
   ((file subject).splitOn s!"\ndef {literal.name} : ").length == 2
@@ -113,8 +113,8 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 #guard (theoremOf "cover_ok").map (·.text) == some (
   "/-- The blocks fit the source: each byte of the source is in one block or is whitespace, " ++
   "and each token and each word of a block is the text at its bytes. -/\n" ++
-  "theorem cover_ok :\n    Baroco.Source.Cover.check source parts = [] := by\n" ++
-  "  decide +kernel\n")
+  "theorem cover_ok :\n    Baroco.Source.Cover.check source parts = [] :=\n" ++
+  "  by decide +kernel\n")
 
 -- The statement has the exact result of the check: the reading reads the paragraph, and it
 -- leaves open the sentence that has no unit and the connective.

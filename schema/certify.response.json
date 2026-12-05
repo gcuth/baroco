@@ -9,6 +9,7 @@
     "text",
     "literals",
     "theorems",
+    "omitted",
     "cert"
   ],
   "additionalProperties": false,
@@ -45,7 +46,7 @@
           "name": {
             "description": "The name of the theorem in the file.",
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$"
+            "pattern": "^[a-z][A-Za-z0-9_-]*$"
           },
           "states": {
             "description": "The result that the theorem states, as a sentence.",
@@ -53,6 +54,14 @@
             "minLength": 1
           }
         }
+      }
+    },
+    "omitted": {
+      "description": "For each step, and for each live alternative of the forms of a step, that has no theorem for its verdict: a sentence that says why. The checks have no verdict for it, or a proposition of the step has no form.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "cert": {
