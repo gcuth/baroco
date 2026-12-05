@@ -35,10 +35,11 @@ structure Subject where
   /-- The reading. -/
   reading : Read.Reading
 
-/-- The typed rows of each annotation that is a correct annotation of the words of its
-block. -/
-def parsesOf (blocks : List Block) (annotations : List Annotated) : List (ParaId × Parse) :=
-  annotations.filterMap fun (para, reader, sentences) => do
+/-- The typed rows of each annotation, if each one is a correct annotation of the words of
+its block. -/
+def typed (blocks : List Block) (annotations : List Annotated) :
+    Option (List (ParaId × Parse)) :=
+  annotations.mapM fun (para, reader, sentences) => do
     let block ← blocks.find? (·.id == para)
     let rows ← (Syntax.validate block reader sentences).rows
     pure (para, { reader, rows })
@@ -52,12 +53,16 @@ namespace Subject
 /-- The blocks of text of the subject. -/
 def blocks (subject : Subject) : List Block := textBlocks subject.parts
 
-/-- The typed rows of the annotations of the subject. -/
+/-- The typed rows of the annotations of the subject. A subject has correct annotations
+only: an annotation with an error is not in force. -/
 def parses (subject : Subject) : List (ParaId × Parse) :=
-  parsesOf subject.blocks subject.annotations
+  (typed subject.blocks subject.annotations).getD []
 
 /-- The document of the subject, as each check reads it. -/
 def doc (subject : Subject) : Doc := Doc.of subject.blocks subject.lexicon subject.parses
+
+/-- The obligations of the subject. -/
+def asked (subject : Subject) : Oblig.Asked := Oblig.asked subject.doc
 
 end Subject
 

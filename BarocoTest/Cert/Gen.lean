@@ -85,8 +85,53 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 #guard (guards { subject with annotations := [(⟨2⟩, "s1", [])] }).contains
   "#guard Baroco.Cert.areAnnotations [include_str \"../syntax/s1/p02.conllu\"] annotations"
 
--- An annotation that is no correct annotation of the words of its block has no typed rows.
-#guard (parsesOf subject.blocks [(⟨1⟩, "p1", [])]).isEmpty
-#guard (parsesOf subject.blocks [(⟨9⟩, "p1", [])]).isEmpty
+-- An annotation that is no correct annotation of the words of its block has no typed rows:
+-- the annotations have typed rows only if each one is correct.
+#guard typed subject.blocks [] == some []
+#guard typed subject.blocks [(⟨1⟩, "p1", [])] == none
+#guard typed subject.blocks [(⟨9⟩, "p1", [])] == none
+
+/-- The theorem with the name `name`. -/
+def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
+  (theorems subject).find? (·.name == name)
+
+-- The theorems are in a fixed order, after the definition of the document.
+#guard (theorems subject).map (·.name) ==
+  ["cover_ok", "syntax_wf", "obligations_are", "reading_wf", "reading_scope",
+   "open_obligations"]
+#guard (definitions ++ (theorems subject).map (·.text)).all fun text =>
+  ((file subject).splitOn s!"\n{text}").length == 2
+#guard ((file subject).splitOn "\ndef doc : Baroco.Doc :=\n").length == 2
+
+-- A theorem is a documentation comment, a statement and the proof by the kernel.
+#guard (theoremOf "cover_ok").map (·.text) == some (
+  "/-- The blocks fit the source: each byte of the source is in one block or is whitespace, " ++
+  "and each token and each word of a block is the text at its bytes. -/\n" ++
+  "theorem cover_ok :\n    Baroco.Source.Cover.check source parts = [] := by\n" ++
+  "  decide +kernel\n")
+
+-- The statement has the exact result of the check: the reading reads the paragraph, and it
+-- leaves open the sentence that has no unit and the connective.
+#guard (theoremOf "reading_scope").map (·.statement) == some (
+  "Baroco.Oblig.readParas (Baroco.Source.textBlocks parts) reading = [{ number := 1 }]")
+#guard (theoremOf "reading_scope").map (·.states) == some "The reading reads 1 paragraph: p01."
+#guard (theoremOf "open_obligations").map (·.statement) == some (
+  "Baroco.Oblig.openIds reading obligations.obligations = [\"O:p01:UNIT:3\", \"O:p01:CONN:3\"]")
+#guard (theoremOf "open_obligations").map (·.states) ==
+  some "The reading leaves 2 obligations open: O:p01:UNIT:3, O:p01:CONN:3."
+#guard (theoremOf "obligations_are").map (·.states) == some "The document raises 3 obligations."
+#guard (theoremOf "syntax_wf").map (·.states) ==
+  some "No paragraph has a syntax annotation in force."
+
+-- A reading with no unit and no answer reads no paragraph, and leaves nothing open.
+#guard (theoremOf "reading_scope" { subject with reading := { (reading "u1") with units := [] } }
+  ).map (·.states) == some "The reading reads no paragraph."
+#guard (theoremOf "open_obligations"
+  { subject with reading := { (reading "u1") with units := [] } }).map (·.states) ==
+  some "The reading leaves no obligation open."
+
+-- A documentation comment of a theorem is a fixed text: it has no data of the subject.
+#guard (theorems subject).map (·.says) ==
+  (theorems { subject with reading := reading "x9", source := [] }).map (·.says)
 
 end BarocoTest.Cert.Gen

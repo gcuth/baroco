@@ -81,15 +81,24 @@ def inScope (reading : Reading) (obligations : List Obligation) : List Obligatio
   let scope := reading.scope
   obligations.filter fun obligation => scope.contains obligation.para
 
+/-- The obligations among `obligations` that a reading leaves open: those of the paragraphs
+that it reads, with no answer. -/
+def unanswered (reading : Reading) (obligations : List Obligation) : List Obligation :=
+  (inScope reading obligations).filter fun obligation =>
+    stateOf reading obligation == .unanswered
+
+/-- The ids of the obligations that a reading leaves open, in the order of `obligations`. -/
+def openIds (reading : Reading) (obligations : List Obligation) : List String :=
+  (unanswered reading obligations).map (·.id)
+
 /-- The paragraphs that a reading reads and that have an obligation with no answer, in the
 order of the text, each with the number of these obligations. `found` has the obligations
 of the document. Such a paragraph is blocked for the tiers T3 and T4 (the specification,
 section 8.3): the reading does not say enough about its words. -/
 def blockedParas (doc : Doc) (found : Asked) (reading : Reading) : List (ParaId × Nat) :=
-  let unanswered := (inScope reading found.obligations).filter fun obligation =>
-    stateOf reading obligation == .unanswered
+  let left := unanswered reading found.obligations
   doc.blocks.filterMap fun block =>
-    let count := (unanswered.filter (·.para == block.id)).length
+    let count := (left.filter (·.para == block.id)).length
     if count == 0 then none else some (block.id, count)
 
 /-- The paragraphs of a document that a reading reads, in the order of the text. -/
@@ -117,8 +126,7 @@ private def fault (check : String) (severity : Severity) (readers : List String)
 in a paragraph that the reading reads, in the order of the text. `found` has the obligations
 of the document. -/
 def openFindings (doc : Doc) (reading : Reading) (found : Asked) : List Finding :=
-  ((inScope reading found.obligations).filter fun obligation =>
-    obligation.kind != .unit && stateOf reading obligation == .unanswered).map fun obligation =>
+  ((unanswered reading found.obligations).filter (·.kind != .unit)).map fun obligation =>
       let rests := if found.bySyntax.contains obligation.id then
           (doc.readerOf obligation.para).toList
         else []

@@ -6971,20 +6971,81 @@ TIES = ("isSource", "areBlocks", "areWords", "isLexicon", "areAnnotations", "isR
 ties a literal to its file of the workspace."""
 
 
-def certify(reader: str) -> Json:
+def certificate_theorems(
+    draft: Draft,
+    lexicon: Json,
+    stored: Json,
+    annotations: Mapping[str, Mapping[str, str]],
+) -> list[Json]:
+    """Return the theorems of a certificate file: the name and the result of each one.
+
+    `stored` is the record of the reading that the certificate is for. The
+    theorems are about the layers that the checks read: the blocks and the
+    words, the syntax annotations in force, the obligations, and what the
+    reading does with them.
+    """
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    records, _ = parsed(bare, draft.paras, annotations)
+    obligations, _ = asked_of(records, draft.paras, lexicon)
+    stamps = {record["para"]: str(record["sha"]) for record in records}
+    current, _ = reading.current(stored, stamps.get)
+    read = reading.scope_of(current)
+    scope = [record["para"] for record in records if record["para"] in read]
+    left = [
+        item["id"]
+        for item in obligations
+        if item["para"] in scope and reading.state_of(current, item) == "open"
+    ]
+    in_force = sum(1 for record in records if "reader" in record)
+    correct = "is a correct annotation" if in_force == 1 else "are correct annotations"
+    states = {
+        "cover_ok": "The blocks, the tokens and the words fit the source.",
+        "syntax_wf": (
+            f"The {plural(in_force, 'syntax annotation')} in force {correct} of the words."
+            if in_force
+            else "No paragraph has a syntax annotation in force."
+        ),
+        "obligations_are": f"The document raises {plural(len(obligations), 'obligation')}.",
+        "reading_wf": "The reading has no fault of its form.",
+        "reading_scope": (
+            f"The reading reads {plural(len(scope), 'paragraph')}: {', '.join(scope)}."
+            if scope
+            else "The reading reads no paragraph."
+        ),
+        "open_obligations": (
+            f"The reading leaves {plural(len(left), 'obligation')} open: {', '.join(left)}."
+            if left
+            else "The reading leaves no obligation open."
+        ),
+    }
+    return [{"name": name, "states": text} for name, text in states.items()]
+
+
+def certify(
+    draft: Draft,
+    lexicon: Json,
+    stored: Mapping[str, Json],
+    reader: str,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
     """Return the response of `certify` for the reading of a reader, without the file.
 
-    The response of the executable has the text of the certificate file too,
-    in the field `cert`. This module does not write the file: Lean checks it
-    (`test_acceptance_certificate.py`).
+    `stored` has the record of the reading of each reader of the first
+    version of the draft. The response of the executable has the text of the
+    certificate file too, in the field `cert`. This module does not write the
+    file: Lean checks it (`test_acceptance_certificate.py`).
     """
+    theorems = certificate_theorems(draft, lexicon, stored[reader], annotations or {})
+    first = (
+        f"The certificate file of the reading of {reader} has {len(LITERALS)} literals and "
+        f"{len(theorems)} theorems. Lean did not check the file yet."
+    )
+    lines = [first, *(f"- {item['name']}: {item['states']}" for item in theorems)]
     return {
         "schema": SCHEMA,
-        "text": (
-            f"The certificate file of the reading of {reader} has {len(LITERALS)} literals: "
-            f"{', '.join(LITERALS)}."
-        ),
+        "text": "\n".join(lines),
         "literals": list(LITERALS),
+        "theorems": theorems,
     }
 
 
@@ -6995,6 +7056,12 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     damaged: Json = {"b1": stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}}
     terms: Json = {"b1": reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING)["reading"]}
     annotations = {"s1": {"p02": TERMS_ROWS}}
+    units_only: Json = {
+        "b1": reading_put(WORKED_DRAFT, STARTING, {"reader": B1, "units": WORKED_UNITS[:2]})[
+            "reading"
+        ]
+    }
+    no_unit: Json = {"b1": reading_put(WORKED_DRAFT, STARTING, {"reader": B1})["reading"]}
     # A draft and a reading with the marks that end a comment and a string of Lean, and with
     # a character outside ASCII.
     text = ['The note said "stop -/ here" and \\ then, naïvely, it ended.']
@@ -7016,15 +7083,23 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     return {
         ("certify", "worked-example"): (
             readers_request(WORKED_DRAFT, STARTING, readings, reader="b1"),
-            certify("b1"),
+            certify(WORKED_DRAFT, STARTING, readings, "b1"),
         ),
         ("certify", "syntax-annotation"): (
             readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, reader="b1", syntax=annotations),
-            certify("b1"),
+            certify(TERMS_DRAFT, TERMS_LEXICON, terms, "b1", annotations),
         ),
         ("certify", "text-with-the-marks-of-lean"): (
             readers_request(draft, STARTING, marks, reader="b1"),
-            certify("b1"),
+            certify(draft, STARTING, marks, "b1"),
+        ),
+        ("certify", "open-obligations"): (
+            readers_request(WORKED_DRAFT, STARTING, units_only, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, units_only, "b1"),
+        ),
+        ("certify", "reading-with-no-unit"): (
+            readers_request(WORKED_DRAFT, STARTING, no_unit, reader="b1"),
+            certify(WORKED_DRAFT, STARTING, no_unit, "b1"),
         ),
         ("certify", "unknown-reader"): refused(
             "unknown-reader",

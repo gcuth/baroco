@@ -9,7 +9,8 @@ run Lean on it in the project of the library.
 A file that Lean accepts has literals that Lean reads with their types, and
 each `#guard` line of the file holds: the literal is the data of its file of
 the workspace. After a change of one of these files, Lean does not accept
-the certificate.
+the certificate. Each theorem of the file is true: the kernel of Lean
+evaluated its check, and the result is the result of the statement.
 
 One text has the marks that end a comment and a string of Lean in the source
 and in the reading. A text of a client is data of the file, not Lean code
@@ -41,6 +42,16 @@ WORKED: Json = oracle.WORKED_READING | {
     "forms": oracle.WORKED_FORMS,
 }
 """The reading of the reader `b1` of the worked example, with its map and its forms."""
+
+THEOREMS = (
+    "cover_ok",
+    "syntax_wf",
+    "obligations_are",
+    "reading_wf",
+    "reading_scope",
+    "open_obligations",
+)
+"""The names of the theorems of a certificate file, in the order of the file."""
 
 MARKS = 'The note said "stop -/ here" and \\ then, naïvely, it ended.\n'
 """A text with the marks that end a comment and a string of Lean."""
@@ -102,6 +113,39 @@ async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path
     for name in oracle.LITERALS:
         assert text.count(f"\ndef {name} : ") == 1
     assert text.count("\n#guard ") == len(oracle.TIES)
+    assert text.count("\ntheorem ") == len(THEOREMS)
+    assert text.count(":= by\n  decide +kernel\n") == len(THEOREMS)
+    assert "Baroco.Oblig.openIds reading obligations.obligations = [] :=" in text
+
+
+async def test_lean_accepts_a_certificate_that_states_open_obligations(tmp_path: Path) -> None:
+    """A theorem states the result of its check as it is: a list of open obligations."""
+    reading: Json = {"reader": oracle.B1, "units": oracle.WORKED_UNITS[:2]}
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", reading)
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert result.stdout + result.stderr == ""
+    assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
+    assert 'Baroco.Oblig.openIds reading obligations.obligations = ["O:p01:' in text
+
+
+async def test_lean_rejects_a_theorem_with_another_result(tmp_path: Path) -> None:
+    """A statement with a result that is not the result of the check is no theorem."""
+    reading: Json = {"reader": oracle.B1, "units": oracle.WORKED_UNITS[:2]}
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", reading)
+    path = await certificate(chosen, handle)
+    text = path.read_text(encoding="utf-8")
+    start = text.index("Baroco.Oblig.openIds reading obligations.obligations = [")
+    stop = text.index("] := by", start)
+    path.write_text(text[:start] + text[start:stop].split(" = [")[0] + " = [" + text[stop:])
+
+    result = await lean(path)
+
+    assert result.returncode == 1
+    assert "is false" in result.stdout
 
 
 async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
@@ -185,4 +229,4 @@ async def test_a_text_of_a_client_is_data_of_the_file() -> None:
     assert text.count(literal) == 1
     assert "'\\\\'" in text
     rest = text.replace(literal, "")
-    assert rest.count("/-") == rest.count("-/") == len(oracle.LITERALS) + 1
+    assert rest.count("/-") == rest.count("-/") == len(oracle.LITERALS) + len(THEOREMS) + 2

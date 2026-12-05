@@ -8,6 +8,7 @@
     "schema",
     "text",
     "literals",
+    "theorems",
     "cert"
   ],
   "additionalProperties": false,
@@ -28,6 +29,31 @@
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "theorems": {
+      "description": "The theorems of the file, in the order of the file. Each theorem states the result of one check, and the kernel of Lean evaluates the check when Lean checks the file.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "states"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name of the theorem in the file.",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "states": {
+            "description": "The result that the theorem states, as a sentence.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     },
     "cert": {
       "description": "The text of the certificate file, which is Lean text. The MCP server writes it to the file `cert/Cert.lean` of the version. It is not for the client.",

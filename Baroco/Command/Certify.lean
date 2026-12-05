@@ -11,9 +11,9 @@ reading of one reader (the specification, section 16). The file is Lean text.
 The executable does not run Lean: the MCP server keeps the file in the
 workspace and runs Lean on it.
 
-The response has the text of the file in the field `cert`, and the names of
-the literals of the file. A reading with a fault of its form has no
-certificate.
+The response has the text of the file in the field `cert`, the names of the
+literals of the file, and each theorem of the file with the result that it
+states. A reading with a fault of its form has no certificate.
 -/
 
 namespace Baroco.Command
@@ -39,11 +39,16 @@ def certify : Wire.Handler := fun request => do
         (block.id, found.reader, found.sentences)
     reading }
   let names := (Cert.literals subject).map (·.name)
+  let theorems := Cert.theorems subject
+  let lines :=
+    (s!"The certificate file of the reading of {reading.reader.id} has {names.length} " ++
+     s!"literals and {theorems.length} theorems. Lean did not check the file yet.") ::
+    theorems.map fun item => s!"- {item.name}: {item.states}"
   pure <| Json.mkObj
-    [("text",
-      s!"The certificate file of the reading of {reading.reader.id} has {names.length} " ++
-      s!"literals: {", ".intercalate names}."),
+    [("text", "\n".intercalate lines),
      ("literals", Json.arr (names.map Json.str).toArray),
+     ("theorems", Json.arr (theorems.map fun item =>
+        Json.mkObj [("name", item.name), ("states", item.states)]).toArray),
      ("cert", Cert.file subject)]
 
 end Baroco.Command

@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "The certificate file of the reading of b1 has 8 literals: source, parts, words, lexicon, annotations, parses, obligations, reading.",
+  "text": "The certificate file of the reading of b1 has 8 literals and 6 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves no obligation open.",
   "literals": [
     "source",
     "parts",
@@ -10,5 +10,31 @@
     "parses",
     "obligations",
     "reading"
+  ],
+  "theorems": [
+    {
+      "name": "cover_ok",
+      "states": "The blocks, the tokens and the words fit the source."
+    },
+    {
+      "name": "syntax_wf",
+      "states": "No paragraph has a syntax annotation in force."
+    },
+    {
+      "name": "obligations_are",
+      "states": "The document raises 15 obligations."
+    },
+    {
+      "name": "reading_wf",
+      "states": "The reading has no fault of its form."
+    },
+    {
+      "name": "reading_scope",
+      "states": "The reading reads 1 paragraph: p01."
+    },
+    {
+      "name": "open_obligations",
+      "states": "The reading leaves no obligation open."
+    }
   ]
 }

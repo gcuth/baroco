@@ -1,12 +1,14 @@
 import Baroco.Cert.Tie
+import Baroco.Oblig.Discharge
+import Baroco.Source.Cover
 
 /-!
 # The certificate file of a document
 
 A certificate is a Lean file that the executable writes for a version of a
 document and for the reading of one reader (the specification, section 16).
-Lean checks the file. This module writes the first parts of the file: the
-literals, and the `#guard` lines that tie each literal to its file.
+Lean checks the file. This module writes the parts of the file: the literals,
+the `#guard` lines that tie each literal to its file, and the theorems.
 
 A literal is a definition whose value is data: the source, its blocks, the
 words, the lexicon, the syntax annotations in force, the obligations and the
@@ -29,6 +31,11 @@ of the certificate file, `cert/` in the directory of the version (the
 specification, section 6.5). The documents of the lexicon are not files of
 the version: the MCP server writes the documents that it sent to the
 directory `cert/lexicon/`.
+
+A theorem states the result of one check for the literals, and the kernel of
+Lean evaluates the check (`decide +kernel`). The statement has the exact
+result: a list that is not empty when the check finds something. So the
+certificate describes the document as it is.
 -/
 
 namespace Baroco.Cert
@@ -86,7 +93,7 @@ def literals (subject : Subject) : List Literal :=
    { name := "obligations"
      type := "Baroco.Oblig.Asked"
      says := "The obligations of the document."
-     value := repr (Oblig.asked subject.doc) },
+     value := repr subject.asked },
    { name := "reading"
      type := "Baroco.Read.Reading"
      says := "The reading, with its argument map and its forms."
@@ -115,6 +122,87 @@ def guards (subject : Subject) : List String :=
    s!"#guard {``isReading} ({included s!"../readings/{subject.reading.reader.id}/reading.json"}) " ++
      "parts reading"]
 
+/-- The Lean text of the blocks of text of the literal `parts`. -/
+def blocksText : String := s!"({``textBlocks} parts)"
+
+/-- The definitions of a certificate file that are no literals: each one is a function of
+literals, and the theorems name it. -/
+def definitions : List String :=
+  ["/-- The document, as each check reads it. -/\n" ++
+   s!"def doc : {``Doc} :=\n  {``Doc.of} {blocksText} lexicon parses\n"]
+
+/-- A theorem of a certificate file: the result of one check. -/
+structure Theorem where
+  /-- The name of the theorem. -/
+  name : String
+  /-- What the theorem is about: the text of its documentation comment. It has no text of
+  a client. -/
+  says : String
+  /-- The statement, as Lean text. -/
+  statement : String
+  /-- The result that the statement has, as a sentence for a person. -/
+  states : String
+
+/-- The text of a theorem: its documentation comment, its statement, and the proof by the
+kernel. -/
+def Theorem.text (item : Theorem) : String :=
+  s!"/-- {item.says} -/\ntheorem {item.name} :\n    {item.statement} := by\n  decide +kernel\n"
+
+/-- The words `count things`, with the plural form of the noun for a count that is not 1. -/
+private def counted (count : Nat) (noun : String) (plural : String := noun ++ "s") : String :=
+  s!"{count} {if count == 1 then noun else plural}"
+
+/-- The theorems about the layers that the checks read: the blocks and the words, the syntax
+annotations, the obligations, and what the reading does with them. -/
+def layerTheorems (subject : Subject) : List Theorem :=
+  let annotations := subject.annotations.length
+  let obligations := subject.asked.obligations
+  let scope := Oblig.readParas subject.blocks subject.reading
+  let left := Oblig.openIds subject.reading obligations
+  [{ name := "cover_ok"
+     says := "The blocks fit the source: each byte of the source is in one block or is " ++
+             "whitespace, and each token and each word of a block is the text at its bytes."
+     statement := s!"{``Source.Cover.check} source parts = []"
+     states := "The blocks, the tokens and the words fit the source." },
+   { name := "syntax_wf"
+     says := "Each syntax annotation in force is a correct annotation of the words of its " ++
+             "paragraph, and the literal `parses` has its typed rows."
+     statement := s!"{``typed} {blocksText} annotations = some parses"
+     states :=
+       if annotations == 0 then "No paragraph has a syntax annotation in force."
+       else
+         s!"The {counted annotations "syntax annotation"} in force " ++
+         s!"{if annotations == 1 then "is a correct annotation" else "are correct annotations"}" ++
+         " of the words." },
+   { name := "obligations_are"
+     says := "The literal `obligations` has the obligations that the document raises."
+     statement := s!"{``Oblig.asked} doc = obligations"
+     states := s!"The document raises {counted obligations.length "obligation"}." },
+   { name := "reading_wf"
+     says := "The reading has no fault of its form."
+     statement := s!"{``Read.validate} {blocksText} reading = []"
+     states := "The reading has no fault of its form." },
+   { name := "reading_scope"
+     says := "The paragraphs that the reading reads: those with a unit or an answer."
+     statement := s!"{``Oblig.readParas} {blocksText} reading = {flat (repr scope)}"
+     states :=
+       if scope.isEmpty then "The reading reads no paragraph."
+       else
+         s!"The reading reads {counted scope.length "paragraph"}: " ++
+         s!"{", ".intercalate (scope.map (·.toString))}." },
+   { name := "open_obligations"
+     says := "The obligations with no answer, in the paragraphs that the reading reads."
+     statement :=
+       s!"{``Oblig.openIds} reading obligations.obligations = {flat (repr left)}"
+     states :=
+       if left.isEmpty then "The reading leaves no obligation open."
+       else
+         s!"The reading leaves {counted left.length "obligation"} open: " ++
+         s!"{", ".intercalate left}." }]
+
+/-- The theorems of a certificate, in the order of the file. -/
+def theorems (subject : Subject) : List Theorem := layerTheorems subject
+
 /-- The name of the namespace of a certificate file. -/
 def space : String := "Certificate"
 
@@ -123,13 +211,15 @@ def header : String :=
   "import Baroco\n\n" ++
   "/-!\n# Certificate\n\n" ++
   "The executable `baroco` wrote this file for a version of a document and for the reading\n" ++
-  "of one reader. Each definition is data of the workspace, and a `#guard` line ties it to\n" ++
-  "its file. Do not change the file: write it again with `certify`.\n-/\n\n" ++
+  "of one reader. Each literal is data of the workspace, and a `#guard` line ties it to its\n" ++
+  "file. Each theorem states the result of one check, and the kernel of Lean evaluates the\n" ++
+  "check. Do not change the file: write it again with `certify`.\n-/\n\n" ++
   s!"namespace {space}\n"
 
 /-- The text of the certificate file of a subject. -/
 def file (subject : Subject) : String :=
   "\n".intercalate (header :: (literals subject).map (·.text)) ++ "\n" ++
-  "\n".intercalate (guards subject) ++ s!"\n\nend {space}\n"
+  "\n".intercalate (guards subject) ++ "\n\n" ++
+  "\n".intercalate (definitions ++ (theorems subject).map (·.text)) ++ s!"\nend {space}\n"
 
 end Baroco.Cert

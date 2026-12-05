@@ -1131,6 +1131,13 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("certify", CERTIFIED, "file-with-no-import", lambda r: r.update(cert="def x := 1\n")),
     ("certify", CERTIFIED, "no-literal", lambda r: r["literals"].clear()),
     ("certify", CERTIFIED, "literal-twice", lambda r: r["literals"].append("source")),
+    ("certify", CERTIFIED, "no-theorem", lambda r: r["theorems"].clear()),
+    (
+        "certify",
+        CERTIFIED,
+        "theorem-with-no-result",
+        lambda r: r["theorems"][0].pop("states"),
+    ),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""
