@@ -34,6 +34,9 @@ kind. This module has the forms.
 * `TERM`: the unit that defines the term; or the term is background, which
   means that the text takes it as known; or one of the senses that the
   lexicon gives to the term.
+* `DEF`: what makes the noun phrase definite: there is exactly one such
+  thing; or an earlier part of the text brings the thing with it, as `a
+  house` brings `the door`; or the reader knows the thing.
 * `CMP`: the standard of the comparison: the words of the text that name
   it, or a gloss of the reader if the text does not name it.
 * `EX`: the unit with the general claim that the example is an instance of,
@@ -50,6 +53,22 @@ namespace Baroco.Read
 
 open Baroco.Source
 open Baroco.Oblig
+
+/-- What makes a noun phrase definite. -/
+inductive Definiteness where
+  /-- The phrase presupposes that there is exactly one such thing. -/
+  | unique
+  /-- Some earlier words of the text bring the thing with them: the anchor. -/
+  | bridging (anchor : Place)
+  /-- The reader knows the thing before the text names it. -/
+  | familiar
+  deriving DecidableEq, Repr
+
+/-- The name on the wire of what makes a noun phrase definite. -/
+def Definiteness.name : Definiteness → String
+  | .unique => "unique"
+  | .bridging _ => "bridging"
+  | .familiar => "familiar"
 
 /-- The standard of a comparison: what the text compares a thing with. -/
 inductive Standard where
@@ -311,6 +330,8 @@ inductive Body where
   | background
   /-- `TERM`: one of the senses that the lexicon gives to the term, by its id. -/
   | sense (id : String)
+  /-- `DEF`: what makes the noun phrase definite. -/
+  | definite (how : Definiteness)
   /-- `CMP`: the standard of the comparison. -/
   | compared (standard : Standard)
   /-- `EX`: the unit with the general claim that the example is an instance of. With no unit,
@@ -335,6 +356,7 @@ def Body.kind : Body → Kind
   | .quantity .. => .quant
   | .denial _ => .negc
   | .defined _ | .background | .sense _ => .term
+  | .definite _ => .definite
   | .compared _ => .cmp
   | .instanceOf _ => .ex
   | .range _ => .range
@@ -364,7 +386,8 @@ def units : Body → List String
   | .defined unit => [unit]
   | .instanceOf general => general.toList
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
-  | .modality _ | .quantity .. | .background | .sense _ | .compared _ | .range _ => []
+  | .modality _ | .quantity .. | .background | .sense _ | .definite _ | .compared _
+  | .range _ => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -378,10 +401,12 @@ def places : Body → List Place
   | .relation _ source target => source.flatMap wordsOf ++ wordsOf target
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
+  | .definite (.bridging anchor) => [anchor]
   | .compared (.words place) => [place]
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
-  | .defined _ | .background | .sense _ | .compared (.gloss _) | .instanceOf _ | .range _ => []
+  | .defined _ | .background | .sense _ | .definite .unique | .definite .familiar
+  | .compared (.gloss _) | .instanceOf _ | .range _ => []
 
 end Body
 

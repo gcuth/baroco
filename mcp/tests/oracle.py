@@ -154,7 +154,7 @@ LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
     '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
-    '"NEGC", "TERM", "CMP", "EX" or "RANGE"'
+    '"NEGC", "TERM", "DEF", "CMP", "EX" or "RANGE"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -5999,11 +5999,14 @@ def obligations_of(
     }
     parts: dict[str, tuple[list[Json], list[tuple[str, str]]]] = {}
     known: list[str] = []
+    heard: set[str] = set()
     senses = senses_of(lexicon)
     for record, text in zip(records, texts, strict=True):
         view = view_of(record, text)
         terms, known = oblig.of_terms(view, technical, known, senses)
-        parts[record["para"]] = oblig.raised(view, triggers, terms)
+        definites = oblig.of_definites(view, heard)
+        heard |= set(view.keys)
+        parts[record["para"]] = oblig.raised(view, triggers, [*terms, *definites])
     chosen = [parts[para] for para in (list(parts) if paras is None else paras)]
     return (
         [item for found, _ in chosen for item in found],
@@ -13205,6 +13208,141 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft with definite noun phrases, and its syntax annotation. No earlier word mentions
+# the door or the roof, and the word `house` of the first sentence mentions the house of the
+# last one. For the reader `b1`, the house brings the door and the roof with it, and the
+# roof has a second reading. For the reader `b2`, the door is a thing that the reader knows.
+DEFINITE = ["We came to a house. The door was open, and the roof was red. The house was old."]
+DEFINITE_DRAFT = Draft(DEFINITE[0] + "\n", DEFINITE, {})
+DEFINITE_HANDLE = f"doc-{sha(DEFINITE_DRAFT.source)[:4]}@v001"
+DEFINITE_ROWS = conllu(
+    [
+        row(1, "We", "PRON", 2, "nsubj"),
+        row(2, "came", "VERB", 0, "root", lemma="come", feats=PAST),
+        row(3, "to", "ADP", 5, "case"),
+        row(4, "a", "DET", 5, "det"),
+        row(5, "house", "NOUN", 2, "obl", feats="Number=Sing"),
+        row(6, ".", "PUNCT", 2, "punct"),
+    ],
+    [
+        row(1, "The", "DET", 2, "det"),
+        row(2, "door", "NOUN", 4, "nsubj", feats="Number=Sing"),
+        row(3, "was", "AUX", 4, "cop", lemma="be", feats=PAST),
+        row(4, "open", "ADJ", 0, "root"),
+        row(5, ",", "PUNCT", 10, "punct"),
+        row(6, "and", "CCONJ", 10, "cc"),
+        row(7, "the", "DET", 8, "det"),
+        row(8, "roof", "NOUN", 10, "nsubj"),
+        row(9, "was", "AUX", 10, "cop", lemma="be", feats=PAST),
+        row(10, "red", "ADJ", 4, "conj"),
+        row(11, ".", "PUNCT", 4, "punct"),
+    ],
+    [
+        row(1, "The", "DET", 2, "det"),
+        row(2, "house", "NOUN", 4, "nsubj", feats="Number=Sing"),
+        row(3, "was", "AUX", 4, "cop", lemma="be", feats=PAST),
+        row(4, "old", "ADJ", 0, "root"),
+        row(5, ".", "PUNCT", 4, "punct"),
+    ],
+)
+DEFINITE_LAYER: Json = {"s1": {"p01": DEFINITE_ROWS}}
+DEFINITE_READING: Json = {
+    "reader": B1,
+    "units": [unit_at("u1", 0, 6), unit_at("u2", 6, 17), unit_at("u3", 17, 22)],
+    "answers": {
+        "O:p01:DEF:6": {"type": "bridging", "anchor": place_at(3, 5)},
+        "O:p01:DEF:12": {
+            "type": "bridging",
+            "anchor": place_at(3, 5),
+            "alts": [{"type": "unique", "status": "live"}],
+        },
+    },
+}
+# The last two sentences of that draft after a paragraph that mentions a door. Only the
+# second paragraph has an annotation.
+MENTIONED = ["We saw a door.", "The door was open, and the roof was red."]
+MENTIONED_DRAFT = Draft("\n\n".join(MENTIONED) + "\n", MENTIONED, {})
+MENTIONED_LAYER: Json = {"s1": {"p02": syntax.conllu_file(DEFINITE_ROWS.split("\n\n")[1] + "\n")}}
+
+
+def definite_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the kind `DEF`: its obligations, and the answers of two readings."""
+    other: Json = DEFINITE_READING | {
+        "reader": B1 | {"id": "b2"},
+        "answers": {
+            "O:p01:DEF:6": {"type": "familiar"},
+            "O:p01:DEF:12": {"type": "bridging", "anchor": place_at(3, 5)},
+        },
+    }
+    both: Json = {
+        "b1": reading_put(DEFINITE_DRAFT, STARTING, DEFINITE_READING, annotations=DEFINITE_LAYER)[
+            "reading"
+        ],
+        "b2": reading_put(DEFINITE_DRAFT, STARTING, other, annotations=DEFINITE_LAYER)["reading"],
+    }
+
+    def answered(answer: Json) -> Json:
+        return reading_request(
+            DEFINITE_DRAFT,
+            STARTING,
+            {"reader": B1, "answers": {"O:p01:DEF:6": answer}},
+            annotations=DEFINITE_LAYER,
+        )
+
+    return {
+        ("obligations", "definite-noun-phrases"): (
+            obligations_request(DEFINITE_DRAFT, STARTING, syntax=DEFINITE_LAYER),
+            obligations(DEFINITE_DRAFT, STARTING, annotations=DEFINITE_LAYER),
+        ),
+        ("obligations", "definite-noun-phrases-only"): (
+            obligations_request(DEFINITE_DRAFT, STARTING, syntax=DEFINITE_LAYER, kinds=["DEF"]),
+            obligations(DEFINITE_DRAFT, STARTING, annotations=DEFINITE_LAYER, kinds=["DEF"]),
+        ),
+        ("obligations", "definite-noun-phrases-with-no-annotation"): (
+            obligations_request(DEFINITE_DRAFT, STARTING, kinds=["DEF"]),
+            obligations(DEFINITE_DRAFT, STARTING, kinds=["DEF"]),
+        ),
+        ("obligations", "definite-noun-phrase-after-a-mention"): (
+            obligations_request(MENTIONED_DRAFT, STARTING, syntax=MENTIONED_LAYER, kinds=["DEF"]),
+            obligations(MENTIONED_DRAFT, STARTING, annotations=MENTIONED_LAYER, kinds=["DEF"]),
+        ),
+        ("reading_put", "definite-noun-phrases"): (
+            reading_request(DEFINITE_DRAFT, STARTING, DEFINITE_READING, annotations=DEFINITE_LAYER),
+            reading_put(DEFINITE_DRAFT, STARTING, DEFINITE_READING, annotations=DEFINITE_LAYER),
+        ),
+        ("reading_put", "definite-noun-phrase-with-no-anchor"): (
+            answered({"type": "bridging"}),
+            rejected("bad-request", 'The value at "answers.O:p01:DEF:6" has no field "anchor".'),
+        ),
+        ("reading_put", "definite-noun-phrase-of-an-unknown-type"): (
+            answered({"type": "known"}),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:DEF:6.type" must be "unique", "bridging" or "familiar".',
+            ),
+        ),
+        ("report", "definite-noun-phrases"): (
+            obligations_request(
+                DEFINITE_DRAFT,
+                STARTING,
+                doc=DEFINITE_HANDLE,
+                format="markdown",
+                syntax=DEFINITE_LAYER,
+                readings=both,
+            ),
+            report(
+                DEFINITE_HANDLE,
+                DEFINITE_DRAFT,
+                STARTING,
+                [],
+                "markdown",
+                annotations=DEFINITE_LAYER,
+                readings=both,
+            ),
+        ),
+    }
+
+
 # A draft with comparatives. The first one is no form of the lexicon: only a syntax
 # annotation marks it. The second one has its standard after the word `than`. The reader
 # `b1` gives a gloss as the standard of the third one, and some words of the text as the
@@ -16480,6 +16618,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **range_cases(),
         **example_cases(),
         **comparison_cases(),
+        **definite_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),
@@ -16927,12 +17066,12 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             diff(MODAL_DRAFT, STARTING, modal_readings, ("b1", "b2"), kinds=["MODAL"]),
         ),
         ("diff", "kind-of-no-list"): (
-            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["DEF"]),
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["QUOTE"]),
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
                 '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", '
-                '"CMP", "EX" or "RANGE".',
+                '"DEF", "CMP", "EX" or "RANGE".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -17067,7 +17206,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             obligations(NO_WORDS_DRAFT, STARTING),
         ),
         ("obligations", "unknown-kind"): (
-            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "DEF"]),
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "QUOTE"]),
             rejected("bad-request", f'The field "kinds[1]" must be {KIND_NAMES}.'),
         ),
         ("obligations", "no-kind"): (

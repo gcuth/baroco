@@ -30,7 +30,19 @@ RULED = ("REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL")
 """The kinds of obligation with a rule of agreement for their answers."""
 ITEM_KINDS = (*RULED, "UNIT", "STEP", "THESIS")
 """The kinds of items with a rate of agreement, in the order of a result."""
-KINDS = (*ITEM_KINDS, "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", "CMP", "EX", "RANGE")
+KINDS = (
+    *ITEM_KINDS,
+    "STANCE",
+    "PROM",
+    "BACK",
+    "QUANT",
+    "NEGC",
+    "TERM",
+    "DEF",
+    "CMP",
+    "EX",
+    "RANGE",
+)
 """The kinds of items that a request can name."""
 UNCOMMITTED = ("suppose", "question", "quote")
 """The forces of a unit that the author does not assert."""
@@ -275,6 +287,13 @@ def body_summary(place_text: PlaceText, source: Json, obligation: Json, body: Js
             return "no relation"
         sources = ", ".join(side_text(place_text, side) for side in body["from"])
         return f"{body['type']} from {sources} to {side_text(place_text, body['to'])}"
+    if kind == "DEF":
+        return {
+            "unique": "definite as the one thing of its kind",
+            "familiar": "definite as a thing that the reader knows",
+        }.get(body["type"]) or (
+            f"definite by a bridge from {place_text(reading.place_of(body['anchor']))}"
+        )
     if kind == "CMP":
         standard = body["standard"]
         named = (

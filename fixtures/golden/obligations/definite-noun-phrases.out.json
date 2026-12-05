@@ -1,0 +1,121 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"came\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:6",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        6,
+        17
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:DEF:6",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        6,
+        8
+      ],
+      "question": "What makes \"The door\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    },
+    {
+      "id": "O:p01:UNIT:9",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        9,
+        10
+      ],
+      "question": "What does the clause with the head \"open\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:DEF:12",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        12,
+        14
+      ],
+      "question": "What makes \"the roof\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    },
+    {
+      "id": "O:p01:UNIT:15",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        15,
+        16
+      ],
+      "question": "What does the clause with the head \"red\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:UNIT:17",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        17,
+        22
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:20",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "question": "What does the clause with the head \"old\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "silent": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 9 (UNIT 7, DEF 2).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"came\" say, with what force, and who says it?\nO:p01:UNIT:6 [6, 17) What does this sentence say, with what force, and who says it?\nO:p01:DEF:6 [6, 8) What makes \"The door\" definite?\nO:p01:UNIT:9 [9, 10) What does the clause with the head \"open\" say, with what force, and who says it?\nO:p01:DEF:12 [12, 14) What makes \"the roof\" definite?\nO:p01:UNIT:15 [15, 16) What does the clause with the head \"red\" say, with what force, and who says it?\nO:p01:UNIT:17 [17, 22) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:20 [20, 21) What does the clause with the head \"old\" say, with what force, and who says it?\nSyntax in force: s1 for p01."
+}

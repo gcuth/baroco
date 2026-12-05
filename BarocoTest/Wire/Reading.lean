@@ -381,6 +381,10 @@ def forms : List (String × String × Answer) :=
     .given (.quantity .kind "dinosaurs")),
    ("O:p01:NEGC:3", "{\"claim\": \"u2\"}", .given (.denial (some "u2"))),
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
+   ("O:p01:DEF:3", "{\"type\": \"unique\"}", .given (.definite .unique)),
+   ("O:p01:DEF:3", s!"\{\"type\": \"bridging\", \"anchor\": {at_ 0 2}}",
+    .given (.definite (.bridging (place 0 2)))),
+   ("O:p01:DEF:3", "{\"type\": \"familiar\"}", .given (.definite .familiar)),
    ("O:p01:CMP:3", s!"\{\"standard\": {at_ 5 8}}", .given (.compared (.words (place 5 8)))),
    ("O:p01:CMP:3", "{\"standard\": \"the old tool\"}",
     .given (.compared (.gloss "the old tool"))),
@@ -497,6 +501,17 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": \"nobody else\"}").toOption.isNone
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": 2}").toOption.isNone
 #guard answerTo "O:p01:NEGC:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+-- The answer to a definite noun phrase has one of three types, and only a bridge has an
+-- anchor.
+#guard answerTo "O:p01:DEF:3" "{\"type\": \"known\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:DEF:3.type\" must be \"unique\", " ++
+          "\"bridging\" or \"familiar\".")
+#guard answerTo "O:p01:DEF:3" "{\"type\": \"bridging\"}" ==
+  .error "bad-request: The value at \"answers.O:p01:DEF:3\" has no field \"anchor\"."
+#guard (answerTo "O:p01:DEF:3" s!"\{\"type\": \"unique\", \"anchor\": {at_ 0 2}}").toOption.isNone
+#guard (answerTo "O:p01:DEF:3" "{}").toOption.isNone
+#guard answerTo "O:p01:DEF:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
 -- The answer to a comparative gives the standard of the comparison: the place of the words
 -- that name it, or some words of the reader.
 #guard answerTo "O:p01:CMP:3" "{}" ==

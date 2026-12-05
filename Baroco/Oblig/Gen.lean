@@ -61,12 +61,20 @@ force, a word with the feature `Degree=Cmp` is a comparative too. A
 comparative raises no obligation if the next form of the kind after it is an
 end form in its sentence: the words after the end form give the standard.
 
+In a paragraph with a syntax annotation in force, a singular noun phrase with
+the determiner `the` raises an obligation of the kind `DEF`, if no earlier
+word of the document mentions its noun: `the door` after no word `door` does
+not say which door. A word mentions the noun if its key is the key of the
+form of the noun, or the key of its lemma. The obligation is at the words
+from the determiner to the noun. As the kind `TERM` does, this kind depends
+on the paragraphs before the paragraph of the obligation.
+
 A word with the register `technical` in the lexicon is a use of a technical
 term. The first use of each term in the document raises an obligation of the
 kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
 annotation in force and the lemma has the register, so two forms of one lemma
-are one term. If not, it is the form of the word. This kind is the one kind
-whose obligations depend on the paragraphs before them. If the lexicon gives
+are one term. If not, it is the form of the word. The obligations of this
+kind depend on the paragraphs before them. If the lexicon gives
 senses to a term, the text uses the term in more than one sense: each use of
 the term then raises an obligation, and its question names the senses.
 
@@ -116,7 +124,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
     match origin with
     | .clause =>
       s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
-    | .sentence | .subject | .comparative | .trigger _ | .term .. =>
+    | .sentence | .subject | .comparative | .phrase | .trigger _ | .term .. =>
       "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
@@ -132,7 +140,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .quant =>
     match origin with
     | .subject => s!"How many \"{quote}\" does the clause speak of?"
-    | .sentence | .clause | .comparative | .trigger _ | .term .. =>
+    | .sentence | .clause | .comparative | .phrase | .trigger _ | .term .. =>
       s!"How many does \"{quote}\" say, and of which things?"
   | .negc => s!"Was the claim that the text denies with {quote} put forward, and where?"
   | .term =>
@@ -142,6 +150,7 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
       let named := if before.isEmpty then last
         else s!"{", ".intercalate before.reverse} or {last}"
       s!"In which sense does the text use the term \"{quote}\": {named}?"
+  | .definite => s!"What makes \"{quote}\" definite?"
   | .cmp => s!"What does \"{quote}\" compare with?"
   | .ex => s!"Which general claim does \"{quote}\" give an example of?"
   | .range => s!"Which scale joins the two ends of the range in \"{quote}\"?"
@@ -296,6 +305,22 @@ private def ofComparatives (triggers : List Trigger) (para : Para) : Raised :=
     silent := quiet.map fun (form, span) =>
       { kind := .cmp, para := para.block.id, span, trigger := form.text } }
 
+/-- The obligations of the kind `DEF` of a paragraph with a syntax annotation in force: each
+singular noun phrase with the determiner `the` whose noun has no earlier mention. `heard` has
+the number of each word of the paragraphs before this one. A word mentions the noun if its
+key is the key of the form of the noun, or the key of its lemma. The obligation has the words
+from the determiner to the noun. -/
+private def ofDefinites (para : Para) (heard : List Nat) : List Obligation :=
+  match para.parse with
+  | none => []
+  | some parse =>
+    (Syntax.definites parse.rows).filterMap fun (determiner, noun) =>
+      let names := [keyCode noun.form, keyCode noun.lemma]
+      let before := heard ++
+        (para.words.filter fun word => word.index < determiner.word).map (·.code)
+      if before.any names.contains then none
+      else some (raise para .definite .phrase ⟨determiner.word, noun.word + 1⟩)
+
 /-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
 row of the word comes first, and then the form of the word. -/
 private def termOf (lexicon : Lexicon) (terms : List Nat) (para : Para) (word : Word) :
@@ -344,7 +369,7 @@ private def ofTriggers (triggers : List Trigger) (kind : Kind) (para : Para) : R
 
 /-- The obligations of a document, and the silent places of its narrow triggers. -/
 def gen (doc : Doc) : Raised :=
-  Prod.fst <| doc.paras.foldl (init := ({}, [])) fun (raised, known) para =>
+  Prod.fst <| doc.paras.foldl (init := ({}, [], [])) fun (raised, known, heard) para =>
     let byTrigger := (Kind.all.filter (·.raisesAtTrigger)).map fun kind =>
       ofTriggers doc.lexicon.triggers kind para
     let scopes := ofScopes doc.lexicon.triggers para
@@ -356,7 +381,7 @@ def gen (doc : Doc) : Raised :=
     let (terms, seen) := ofTerms doc.lexicon para known
     let found := ofSentences para ++ triggered ++ ofSubjects para quantified ++
       scopes.obligations ++ denials.obligations ++ terms ++ ranges.obligations ++
-      comparisons.obligations
+      comparisons.obligations ++ ofDefinites para heard
     let isBefore (start other : Nat) (kind otherKind : Kind) : Bool :=
       start < other || (start == other && kind.rank < otherKind.rank)
     ({ obligations := raised.obligations ++ sortBy
@@ -367,7 +392,7 @@ def gen (doc : Doc) : Raised :=
          (fun first second =>
            isBefore first.span.start second.span.start first.kind second.kind)
          (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent ++
-           ranges.silent ++ comparisons.silent) }, seen)
+           ranges.silent ++ comparisons.silent) }, seen, heard ++ para.words.map (·.code))
 
 /-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where
@@ -383,7 +408,8 @@ def Asked.obligations (found : Asked) : List Obligation := found.raised.obligati
 
 /-- The obligations of a document, and the ids of those that rest on its syntax annotations.
 These are the units of the clauses, the quantities of the bare plural subjects, the
-comparatives that only the annotation marks and the obligations of the narrow triggers. The unit of a
+comparatives that only the annotation marks, the definite noun phrases and the obligations of
+the narrow triggers. The unit of a
 sentence and the question of a sentence are among them too if the annotation moves the start
 of the sentence. A document with no annotation in force has none of them. -/
 def asked (doc : Doc) : Asked :=
@@ -411,7 +437,8 @@ def addedBySyntax (doc : Doc) (para : ParaId) : List Obligation :=
     obligation.para == para && !before.contains obligation.id
 
 /-- The obligations and the silent places of the paragraphs `paras`, in the order of these
-paragraphs. The first use of a technical term is a fact about the document, so a caller
+paragraphs. The first use of a technical term and the first mention of a noun are facts about
+the document, so a caller
 computes the obligations of the document and then takes those of some paragraphs. -/
 def Raised.ofParas (raised : Raised) (paras : List ParaId) : Raised :=
   { obligations := paras.flatMap fun para => raised.obligations.filter (·.para == para)

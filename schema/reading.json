@@ -1744,6 +1744,9 @@
         "^O:p(0[0-9]|[1-9][0-9]+):TERM:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/TERM"
         },
+        "^O:p(0[0-9]|[1-9][0-9]+):DEF:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/DEF"
+        },
         "^O:p(0[0-9]|[1-9][0-9]+):CMP:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/CMP"
         },
@@ -1754,6 +1757,110 @@
           "$ref": "#/$defs/RANGE"
         }
       }
+    },
+    "DEFBody": {
+      "description": "The body of an answer to an obligation of the kind `DEF`: what makes the noun phrase definite.",
+      "type": "object",
+      "oneOf": [
+        {
+          "description": "The phrase presupposes that there is exactly one such thing.",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "unique"
+            },
+            "anchor": false
+          }
+        },
+        {
+          "description": "Some earlier words of the text bring the thing with them, as `a house` brings `the door`.",
+          "required": [
+            "type",
+            "anchor"
+          ],
+          "properties": {
+            "type": {
+              "const": "bridging"
+            },
+            "anchor": {
+              "description": "The words that bring the thing with them.",
+              "$ref": "#/$defs/place"
+            }
+          }
+        },
+        {
+          "description": "The reader knows the thing before the text names it.",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "familiar"
+            },
+            "anchor": false
+          }
+        }
+      ]
+    },
+    "DEF": {
+      "description": "The answer to an obligation of the kind `DEF`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/DEFBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/DEFBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
     },
     "CMPBody": {
       "description": "The body of an answer to an obligation of the kind `CMP`: the standard of the comparison.",

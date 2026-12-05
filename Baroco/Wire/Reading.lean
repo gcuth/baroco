@@ -245,6 +245,9 @@ def referentTypes : List String := ["chain", "bound", "expletive", "discourse", 
 /-- The names on the wire of the ways in which a technical term has its sense. -/
 def senseTypes : List String := ["defined", "background", "sense"]
 
+/-- The names on the wire of what makes a noun phrase definite. -/
+def definiteTypes : List String := ["unique", "bridging", "familiar"]
+
 /-- The name on the wire of a delivery outside the text. -/
 def outsideName : String := "outside"
 
@@ -352,6 +355,15 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .negc => do
     let fields ← cursor.object ("claim" :: more)
     pure (.denial (← optionalId (← fields.required "claim")))
+  | .definite => do
+    let (field, type) ← typeOf cursor
+    match type with
+    | "unique" => do let _ ← cursor.object ("type" :: more); pure (.definite .unique)
+    | "bridging" =>
+      let fields ← cursor.object (["type", "anchor"] ++ more)
+      pure (.definite (.bridging (← (← fields.required "anchor").place)))
+    | "familiar" => do let _ ← cursor.object ("type" :: more); pure (.definite .familiar)
+    | _ => field.mustBe (alternatives definiteTypes)
   | .cmp => do
     let fields ← cursor.object ("standard" :: more)
     let standard ← fields.required "standard"
@@ -426,6 +438,11 @@ private def bodyFields : Body → List (String × Json)
   | .defined unit => [("type", ("defined" : Json)), ("unit", unit)]
   | .background => [("type", ("background" : Json))]
   | .sense id => [("type", ("sense" : Json)), ("sense", id)]
+  | .definite how =>
+    ("type", (how.name : Json)) ::
+      (match how with
+       | .bridging anchor => [("anchor", placeJson anchor)]
+       | .unique | .familiar => [])
   | .compared (.words place) => [("standard", placeJson place)]
   | .compared (.gloss text) => [("standard", text)]
   | .instanceOf general => [("general", (general.map Json.str).getD .null)]

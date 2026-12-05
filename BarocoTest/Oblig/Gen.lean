@@ -140,6 +140,7 @@ def worked : String :=
    "How many does \"so\" say, and of which things?",
    "Was the claim that the text denies with so put forward, and where?",
    "In which sense does the text use the term \"so\"?",
+   "What makes \"so\" definite?",
    "What does \"so\" compare with?",
    "Which general claim does \"so\" give an example of?",
    "Which scale joins the two ends of the range in \"so\"?"]
@@ -554,6 +555,77 @@ def ranges (document : Doc) : List (Nat × Nat) :=
     [.pron, .verb, .adp, .num, .adp, .num, .punct]) = [(2, 5)]
 -- An end form raises no obligation of its own, and no silent place.
 #guard ids (doc "We go to the end.") = ["O:p01:UNIT:0"]
+
+/-! ## Definite noun phrases -/
+
+/-- A row of the tests of the definite noun phrases: the lemma of the word, if it is not its
+form; the part of speech; the features; the head; and the relation. -/
+abbrev PhraseRow := Option String × Upos × Features × Option Nat × Relation
+
+/-- The document of a text where the reader `s1` gave the words of each paragraph the rows
+of `rows`. A paragraph with no row has no annotation. Each paragraph is one sentence. -/
+def annotatedBy (text : String) (rows : List (List PhraseRow)) : Doc :=
+  let blocks := segment text.toList
+  Doc.of blocks lexicon <| (blocks.zip rows).filterMap fun (block, own) =>
+    if own.isEmpty then none
+    else some (block.id, {
+      reader := "s1"
+      rows := (block.words.zip own).map fun (word, lemma, upos, features, head, relation) =>
+        { word := word.index, sentence := 0, form := word.form, lemma := lemma.getD word.form
+          upos, features, head, relation } })
+
+/-- The rows of `The door was open.`, with the features `features` of the noun. -/
+def doorRows (features : Features := []) : List PhraseRow :=
+  [(none, .det, [], some 1, .det), (none, .noun, features, some 3, .nsubj),
+   (none, .aux, [], some 3, .cop), (none, .adj, [], none, .root), (none, .punct, [], some 3, .punct)]
+
+/-- The words of each obligation of the kind `DEF` of a document, with its question. -/
+def definites (document : Doc) : List (Nat × Nat × String) := ofKind .definite document
+
+-- A singular noun phrase with the determiner `the` raises an obligation at its words, if no
+-- earlier word mentions its noun. The obligation rests on the syntax annotation.
+#guard definites (annotatedBy "The door was open." [doorRows]) =
+  [(0, 2, "What makes \"The door\" definite?")]
+#guard ((gen (annotatedBy "The door was open." [doorRows [("Number", "Sing")]])).obligations.filter
+    (·.kind == .definite)).map (fun obligation => (obligation.id, obligation.origin.name)) =
+  [("O:p01:DEF:0", "phrase")]
+#guard (asked (annotatedBy "The door was open." [doorRows])).bySyntax.contains "O:p01:DEF:0"
+-- A paragraph with no annotation has no such obligation.
+#guard definites (doc "The door was open.") = []
+-- A plural noun raises nothing, and a noun with another determiner raises nothing.
+#guard definites (annotatedBy "The doors were open." [doorRows [("Number", "Plur")]]) = []
+#guard definites (annotatedBy "A door was open." [doorRows]) = []
+-- The words of the phrase go from the determiner to the noun.
+#guard definites (annotatedBy "The old door fell."
+    [[(none, .det, [], some 2, .det), (none, .adj, [], some 2, .amod),
+      (none, .noun, [], some 3, .nsubj), (none, .verb, [], none, .root),
+      (none, .punct, [], some 3, .punct)]]) =
+  [(0, 3, "What makes \"The old door\" definite?")]
+-- An earlier word of the paragraph with the form of the noun mentions it.
+#guard definites (annotatedBy "A door fell, and the door broke."
+    [[(none, .det, [], some 1, .det), (none, .noun, [], some 2, .nsubj),
+      (none, .verb, [], none, .root), (none, .punct, [], some 7, .punct),
+      (none, .cconj, [], some 7, .cc), (none, .det, [], some 6, .det),
+      (none, .noun, [], some 7, .nsubj), (none, .verb, [], some 2, .conj),
+      (none, .punct, [], some 2, .punct)]]) = []
+-- A later word mentions nothing: the first of two phrases with one noun raises the question.
+#guard (definites (annotatedBy "The door fell, and the door broke."
+    [[(none, .det, [], some 1, .det), (none, .noun, [], some 2, .nsubj),
+      (none, .verb, [], none, .root), (none, .punct, [], some 7, .punct),
+      (none, .cconj, [], some 7, .cc), (none, .det, [], some 6, .det),
+      (none, .noun, [], some 7, .nsubj), (none, .verb, [], some 2, .conj),
+      (none, .punct, [], some 2, .punct)]])).map (·.1) = [0]
+-- A word of an earlier paragraph mentions the noun too, with an annotation or with none.
+#guard definites (annotatedBy "We saw a door.\n\nThe door was open." [[], doorRows]) = []
+#guard definites (annotatedBy "We saw a house.\n\nThe door was open." [[], doorRows]) =
+  [(0, 2, "What makes \"The door\" definite?")]
+-- A word with the form of the lemma of the noun mentions it.
+#guard definites (annotatedBy "We like color.\n\nThe colour was red."
+    [[], [(none, .det, [], some 1, .det), (some "color", .noun, [], some 3, .nsubj),
+          (none, .aux, [], some 3, .cop), (none, .adj, [], none, .root),
+          (none, .punct, [], some 3, .punct)]]) = []
+-- A plural form of the noun is no mention of it: a reader says that the thing is familiar.
+#guard (definites (annotatedBy "We saw doors.\n\nThe door was open." [[], doorRows])).length = 1
 
 /-! ## Comparatives -/
 

@@ -1042,7 +1042,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
         some = await client.call_tool(
             "obligations", {"doc": handle, "paras": ["p01"], "kinds": ["CONN", "REF"]}
         )
-        unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["DEF"]})
+        unknown = await client.call_tool("obligations", {"doc": handle, "kinds": ["QUOTE"]})
         report = await client.call_tool("report", {"doc": handle})
         as_json = await client.call_tool("report", {"doc": handle, "format": "json"})
     (report_text,) = report.content
@@ -1114,6 +1114,7 @@ async def test_obligations_gives_the_questions_of_the_worked_example(tmp_path: P
             "QUANT": 3,
             "NEGC": 0,
             "TERM": 0,
+            "DEF": 0,
             "CMP": 0,
             "EX": 0,
             "RANGE": 0,

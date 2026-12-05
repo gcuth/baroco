@@ -14,6 +14,18 @@
       "source": "sentence"
     },
     {
+      "id": "O:p01:DEF:0",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        0,
+        3
+      ],
+      "question": "What makes \"The new tool\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    },
+    {
       "id": "O:p01:UNIT:4",
       "kind": "UNIT",
       "para": "p01",
@@ -73,6 +85,18 @@
       "question": "What does the clause with the head \"costs\" say, with what force, and who says it?",
       "answer_type": "units",
       "source": "clause"
+    },
+    {
+      "id": "O:p01:DEF:10",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        10,
+        13
+      ],
+      "question": "What makes \"the old one\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
     }
   ],
   "silent": [
@@ -88,5 +112,5 @@
       "reader": "s1"
     }
   ],
-  "text": "Obligations: 6 (UNIT 4, REF 1, CMP 1).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"faster\" say, with what force, and who says it?\nO:p01:CMP:4 [4, 5) What does \"faster\" compare with?\nO:p01:UNIT:6 [6, 14) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:UNIT:7 [7, 8) What does the clause with the head \"costs\" say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 1 (REF one 1).\nSyntax in force: s1 for p01."
+  "text": "Obligations: 8 (UNIT 4, REF 1, DEF 2, CMP 1).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:DEF:0 [0, 3) What makes \"The new tool\" definite?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"faster\" say, with what force, and who says it?\nO:p01:CMP:4 [4, 5) What does \"faster\" compare with?\nO:p01:UNIT:6 [6, 14) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:UNIT:7 [7, 8) What does the clause with the head \"costs\" say, with what force, and who says it?\nO:p01:DEF:10 [10, 13) What makes \"the old one\" definite?\nPlaces where a narrow form raised no obligation: 1 (REF one 1).\nSyntax in force: s1 for p01."
 }

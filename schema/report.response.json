@@ -399,6 +399,7 @@
                     "QUANT",
                     "NEGC",
                     "TERM",
+                    "DEF",
                     "CMP",
                     "EX",
                     "RANGE"
@@ -442,6 +443,9 @@
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "TERM": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "DEF": {
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "CMP": {

@@ -239,6 +239,31 @@
         }
       ]
     },
+    "O:p01:DEF:5": {
+      "type": "bridging",
+      "anchor": {
+        "para": "p01",
+        "span": [
+          0,
+          3
+        ]
+      },
+      "alts": [
+        {
+          "type": "unique",
+          "status": "live"
+        }
+      ]
+    },
+    "O:p02:DEF:2": {
+      "type": "unique"
+    },
+    "O:p02:DEF:7": {
+      "type": "familiar"
+    },
+    "O:p120:DEF:0": {
+      "na": "other-sense"
+    },
     "O:p01:CMP:4": {
       "standard": {
         "para": "p01",

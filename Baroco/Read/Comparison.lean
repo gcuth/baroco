@@ -234,6 +234,9 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .defined unit => s!"the sense that the unit {unit} defines"
   | .background => "a background term"
   | .sense id => s!"the sense {id}"
+  | .definite .unique => "definite as the one thing of its kind"
+  | .definite (.bridging anchor) => s!"definite by a bridge from {placeText blocks anchor}"
+  | .definite .familiar => "definite as a thing that the reader knows"
   | .compared (.words place) => s!"a comparison with {placeText blocks place}"
   | .compared (.gloss text) => s!"a comparison with \"{text}\""
   | .instanceOf general =>

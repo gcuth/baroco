@@ -55,6 +55,7 @@ KINDS = (
     "QUANT",
     "NEGC",
     "TERM",
+    "DEF",
     "CMP",
     "EX",
     "RANGE",
@@ -99,6 +100,7 @@ ANSWER_TYPES = {
     "QUANT": "quantity",
     "NEGC": "denial",
     "TERM": "sense",
+    "DEF": "definiteness",
     "CMP": "standard",
     "EX": "instance",
     "RANGE": "scale",
@@ -132,6 +134,9 @@ SCOPE_QUESTION = "Which takes scope over which: {}?"
 
 NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and where?"
 """The question of a denial, with the names of its negation and of its correction form."""
+
+DEF_QUESTION = 'What makes "{}" definite?'
+"""The question of a definite noun phrase with no earlier mention, with its words."""
 
 CMP_QUESTION = 'What does "{}" compare with?'
 """The question of a comparative with no end form after it, with its words."""
@@ -480,6 +485,40 @@ def of_comparatives(
     return found, silent
 
 
+def of_definites(para: Para, heard: Collection[str]) -> list[Json]:
+    """Return the obligations of the kind `DEF` of a paragraph with a syntax annotation.
+
+    A common noun that is not plural, with the determiner `the` before it
+    among its dependents, raises an obligation if no earlier word mentions
+    it. `heard` has the keys of the words of the paragraphs before this one.
+    A word mentions the noun if its key is the key of the form of the noun,
+    or the key of its lemma. The obligation has the words from the determiner
+    to the noun.
+    """
+    rows = para.rows or []
+    lemmas = para.lemmas or []
+    found: list[Json] = []
+    for row in rows:
+        if row.upos != "NOUN" or row.feats.get("Number") == "Plur":
+            continue
+        determiners = [
+            other.word
+            for other in syntax.children(rows, row.word)
+            if syntax.base(other.relation) == "det"
+            and other.word < row.word
+            and lemmas[other.word] == "the"
+        ]
+        if not determiners:
+            continue
+        before = {*heard, *para.keys[: determiners[0]]}
+        if para.keys[row.word] in before or lemmas[row.word] in before:
+            continue
+        span = (determiners[0], row.word + 1)
+        question = DEF_QUESTION.format(para.quote(*span))
+        found.append(fields(para, "DEF", span, "phrase", question))
+    return found
+
+
 def of_terms(
     para: Para,
     technical: Collection[str],
@@ -519,9 +558,10 @@ def raised_at(
 ) -> tuple[list[Json], list[tuple[int, str, str]]]:
     """Return the obligations of a paragraph, and its silent places with their first words.
 
-    `terms` are the obligations of the kind `TERM` of the paragraph: the
-    first use of a term is a fact about the document, so the caller gives
-    them (`of_terms`).
+    `terms` are the obligations of the kinds `TERM` and `DEF` of the
+    paragraph: the first use of a term and the first mention of a noun are
+    facts about the document, so the caller gives them (`of_terms`,
+    `of_definites`).
 
     The obligations are in the order of their first words, and at one word in
     the order of the kinds. A silent place is the first word, the kind and the

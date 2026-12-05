@@ -11,7 +11,7 @@ This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`,
 which is not in that section: the rule `STY-S08` of the specification,
 appendix A, reads the answer of a reader about the scale of a range, and a
 reader gives an answer to an obligation. Of the kinds of milestone M7, it
-has the kinds `CMP` and `EX`.
+has the kinds `DEF`, `CMP` and `EX`.
 
 This module holds the closed lists that the obligations, the triggers of the
 lexicon and the answers of a reading share: the kinds, the relations that a
@@ -30,7 +30,9 @@ says that fewer than two of them bear scope there. For the kind `NEGC`, the
 same reason says that the words after the negation do not correct a denial,
 as in `not only ... but also`. For the kind `TERM`, it says that the word is
 not the technical term there. For the kind `RANGE`, it says that the words
-give no range, as in `from here it is easy to see`. For the kind `CMP`, it
+give no range, as in `from here it is easy to see`. For the kind `DEF`, it
+says that the phrase names no one thing, as in `on the other hand`. For the
+kind `CMP`, it
 says that the word makes no comparison, as in `more or less`. For the kind
 `EX`, it says that the form introduces no example, as in `consider the
 offer`.
@@ -72,6 +74,10 @@ inductive Kind where
   /-- Which sense? The first use of a word with the register `technical` raises it, and each
   use of such a word that has senses in the lexicon. -/
   | term
+  /-- What makes it definite? A singular noun phrase with the determiner `the` raises it, if
+  no earlier word of the document mentions its noun. Only a paragraph with a syntax
+  annotation has such obligations. -/
+  | definite
   /-- What does it compare with? A comparative with no end form after it raises it: `the
   new tool is faster`, with no `than`. -/
   | cmp
@@ -88,7 +94,7 @@ namespace Kind
 one: the specification does not have it. -/
 def all : List Kind :=
   [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .scope, .modal, .quant, .negc,
-   .term, .cmp, .ex, .range]
+   .term, .definite, .cmp, .ex, .range]
 
 /-- The name of a kind, as the id of an obligation has it. -/
 def name : Kind → String
@@ -105,6 +111,7 @@ def name : Kind → String
   | .quant => "QUANT"
   | .negc => "NEGC"
   | .term => "TERM"
+  | .definite => "DEF"
   | .cmp => "CMP"
   | .ex => "EX"
   | .range => "RANGE"
@@ -117,9 +124,10 @@ def rank (kind : Kind) : Nat := (all.takeWhile (· != kind)).length
 
 /-- Has the lexicon forms for the kind? A sentence raises the kinds `UNIT` and `QUEST`, so
 these two have no forms. A word with the register `technical` raises the kind `TERM`: the
-registers of the lexicon are no forms of a kind. -/
+registers of the lexicon are no forms of a kind. A noun phrase of a syntax annotation raises
+the kind `DEF`. -/
 def hasTriggers : Kind → Bool
-  | .unit | .quest | .term => false
+  | .unit | .quest | .term | .definite => false
   | _ => true
 
 /-- Does a form of the kind raise an obligation at each place where it matches the words?
@@ -129,7 +137,7 @@ do not: a negation with a correction form after it raises one obligation, and so
 start form of a range with its end form after it. The forms of the kind `CMP` do not: a
 comparative raises an obligation only if no end form follows it. -/
 def raisesAtTrigger : Kind → Bool
-  | .unit | .quest | .scope | .negc | .term | .cmp | .range => false
+  | .unit | .quest | .scope | .negc | .term | .definite | .cmp | .range => false
   | _ => true
 
 /-- The kinds whose forms are scope-bearing (the specification, appendix B): the forms of
@@ -151,6 +159,7 @@ def answerType : Kind → String
   | .quant => "quantity"
   | .negc => "denial"
   | .term => "sense"
+  | .definite => "definiteness"
   | .cmp => "standard"
   | .ex => "instance"
   | .range => "scale"
@@ -184,8 +193,8 @@ end NaReason
 def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
-  | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant | .negc | .term | .cmp
-  | .ex | .range =>
+  | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant | .negc | .term
+  | .definite | .cmp | .ex | .range =>
     [.otherSense, .quoted]
 
 /-- The relation that a connective signals between two units of a text (the specification,
@@ -257,6 +266,8 @@ inductive Origin where
   | subject
   /-- A word that the syntax annotation of the paragraph gives the comparative degree. -/
   | comparative
+  /-- A noun phrase of the syntax annotation of the paragraph. -/
+  | phrase
   /-- A trigger of the lexicon, with its text. -/
   | trigger (text : String)
   /-- A word with the register `technical` in the lexicon, with the key of the term: the
@@ -273,6 +284,7 @@ def name : Origin → String
   | .clause => "clause"
   | .subject => "subject"
   | .comparative => "comparative"
+  | .phrase => "phrase"
   | .trigger _ => "trigger"
   | .term .. => "term"
 

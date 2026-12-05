@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:DEF:6",
+  "kind": "DEF",
+  "para": "p01",
+  "span": [
+    6,
+    8
+  ],
+  "question": "What makes \"The door\" definite?",
+  "answer_type": "denial",
+  "source": "phrase"
+}

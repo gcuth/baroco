@@ -21,6 +21,18 @@
   ],
   "obligations": [
     {
+      "id": "O:p01:DEF:0",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        0,
+        2
+      ],
+      "question": "What makes \"The code\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    },
+    {
       "id": "O:p01:UNIT:4",
       "kind": "UNIT",
       "para": "p01",
@@ -45,5 +57,5 @@
       "source": "clause"
     }
   ],
-  "text": "Accepted the annotation of p01 by the reader s1: 1 sentence, 8 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 2 (UNIT 2).\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"write\" say, with what force, and who says it?\nO:p01:UNIT:6 [6, 7) What does the clause with the head \"fails\" say, with what force, and who says it?"
+  "text": "Accepted the annotation of p01 by the reader s1: 1 sentence, 8 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 3 (UNIT 2, DEF 1).\nO:p01:DEF:0 [0, 2) What makes \"The code\" definite?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"write\" say, with what force, and who says it?\nO:p01:UNIT:6 [6, 7) What does the clause with the head \"fails\" say, with what force, and who says it?"
 }

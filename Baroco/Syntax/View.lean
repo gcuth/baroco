@@ -176,6 +176,17 @@ def barePluralSubjects (rows : List Row) : List Row :=
 def comparatives (rows : List Row) : List Row :=
   rows.filter fun row => row.features.get "Degree" == some "Cmp"
 
+/-- The singular noun phrases with the determiner `the` of a paragraph, in the order of
+their nouns: each common noun that is not plural, with a dependent before it that has the
+relation `det` and the lemma `the`. Each phrase is its determiner and its noun. -/
+def definites (rows : List Row) : List (Row × Row) :=
+  rows.filterMap fun noun =>
+    if noun.upos == .noun && noun.features.get "Number" != some "Plur" then
+      ((children rows noun.word).find? fun child =>
+        child.relation.base == .det && child.word < noun.word &&
+          formKey child.lemma == "the").map (·, noun)
+    else none
+
 /-! ## Noun phrases -/
 
 /-- Is the word a nominal: a noun, a proper noun or a pronoun? -/

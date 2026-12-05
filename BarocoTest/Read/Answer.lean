@@ -46,6 +46,7 @@ def bodies : List Body :=
    .question (some "u4"), .rhetorical "u2", .promise "an argument" .outside,
    .pointer (some (.unit "u1")), .order [0, 3], .modality .deontic, .quantity .typical "events",
    .denial (some "u2"), .denial none, .defined "u3", .background, .sense "given",
+   .definite .unique, .definite (.bridging (place 0 2)), .definite .familiar,
    .compared (.words (place 0 2)), .compared (.gloss "the old tool"),
    .instanceOf (some "u1"), .instanceOf none, .range (some "size"), .range none]
 
@@ -54,7 +55,7 @@ def bodies : List Body :=
 #guard bodies.map (·.kind.name) =
   ["REF", "REF", "REF", "REF", "REF", "CONN", "CONN", "CONN", "ATTR", "STANCE", "QUEST",
    "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", "NEGC", "NEGC",
-   "TERM", "TERM", "TERM", "CMP", "CMP", "EX", "EX", "RANGE", "RANGE"]
+   "TERM", "TERM", "TERM", "DEF", "DEF", "DEF", "CMP", "CMP", "EX", "EX", "RANGE", "RANGE"]
 #guard (Kind.all.filter fun kind => !bodies.any (·.kind == kind)).map (·.name) = ["UNIT"]
 
 -- The name of the way in which a word refers.

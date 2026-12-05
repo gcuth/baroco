@@ -1,0 +1,122 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "69c395427b01610863294c81d40061de0cc7585bcd7ae7f3ed82dbd1bf9f53b5"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          6
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          6,
+          17
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p01",
+        "span": [
+          17,
+          22
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:DEF:6": {
+        "type": "bridging",
+        "anchor": {
+          "para": "p01",
+          "span": [
+            3,
+            5
+          ]
+        }
+      },
+      "O:p01:DEF:12": {
+        "type": "bridging",
+        "anchor": {
+          "para": "p01",
+          "span": [
+            3,
+            5
+          ]
+        },
+        "alts": [
+          {
+            "type": "unique",
+            "status": "live"
+          }
+        ]
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 3,
+    "answers": 2,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "forms": 0,
+    "bridges": 0,
+    "gist": false,
+    "reviews": 0
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 7,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "DEF",
+      "total": 2,
+      "na": 0,
+      "open": 0
+    }
+  ],
+  "open": [],
+  "open_total": 0,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 2 answers.\nThe reading has units or answers for each paragraph.\nObligations: 9 (UNIT 7, DEF 2). Open: 0.\nReading: 0 findings."
+}

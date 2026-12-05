@@ -503,8 +503,9 @@ def reading_tools(context: Context) -> list[Tool]:
         word `from` with the word `to` after it a `RANGE`, a comparative
         with no `than` after it a `CMP`, a form that introduces an example an
         `EX`, and the first use of a technical term a `TERM`. In a paragraph
-        with a
-        syntax annotation, the head of each clause raises a `UNIT` too. Each
+        with a syntax annotation, a singular noun phrase with the determiner
+        `the` and no earlier mention raises a `DEF`, and the head of each
+        clause raises a `UNIT` too. Each
         obligation has its id, its words as a span of word numbers, and its
         question. The result also counts the places where a narrow form, such
         as `that`, raised no obligation. The call changes nothing in the
@@ -796,8 +797,9 @@ def finding_tools(context: Context) -> list[Tool]:
                 `a`, the result has the live alternatives of this one reading.
             kinds: The kinds of items, for example `["REF", "THESIS"]`: `REF`, `CONN`,
                 `ATTR`, `QUEST`, `SCOPE`, `MODAL`, `UNIT`, `STEP`, `THESIS`, and `STANCE`,
-                `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `CMP`, `EX`, `RANGE` for answers
-                with a live alternative. Without this argument, the comparison has each kind.
+                `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `DEF`, `CMP`, `EX`, `RANGE` for
+                answers with a live alternative. Without this argument, the comparison has
+                each kind.
 
         """
         async with writing:

@@ -1,0 +1,25 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p02:DEF:6",
+      "kind": "DEF",
+      "para": "p02",
+      "span": [
+        6,
+        8
+      ],
+      "question": "What makes \"the roof\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    }
+  ],
+  "silent": [],
+  "in_force": [
+    {
+      "para": "p02",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 1 (DEF 1).\nO:p02:DEF:6 [6, 8) What makes \"the roof\" definite?\nSyntax in force: s1 for p02."
+}

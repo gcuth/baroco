@@ -120,6 +120,8 @@ def body_places(kind: str, body: Json) -> list[Place]:
         return [place_of(side) for side in sides(body) if not isinstance(side, str)]
     if kind == "ATTR":
         return [place_of(body["extent"])]
+    if kind == "DEF":
+        return [place_of(body["anchor"])] if body["type"] == "bridging" else []
     if kind == "CMP":
         return [] if isinstance(body["standard"], str) else [place_of(body["standard"])]
     target: Json | str | None = body["target"] if kind == "BACK" else None

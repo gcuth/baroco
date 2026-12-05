@@ -196,11 +196,11 @@ def known (upos : String) : Json :=
 
 /-! ## Rejected requests -/
 
-#guard rejection (ask two [("kinds", texts ["REF", "DEF"])]) =
+#guard rejection (ask two [("kinds", texts ["REF", "QUOTE"])]) =
   some ("bad-request",
         "The field \"kinds[1]\" must be \"UNIT\", \"REF\", \"CONN\", \"ATTR\", \"STANCE\", " ++
         "\"QUEST\", \"PROM\", \"BACK\", \"SCOPE\", \"MODAL\", \"QUANT\", \"NEGC\", " ++
-        "\"TERM\", \"CMP\", \"EX\" or \"RANGE\".")
+        "\"TERM\", \"DEF\", \"CMP\", \"EX\" or \"RANGE\".")
 #guard rejection (ask two [("kinds", texts [])]) =
   some ("bad-request", "The field \"kinds\" must name one kind at least.")
 #guard rejection (ask two [("kinds", texts ["REF", "UNIT", "REF"])]) =

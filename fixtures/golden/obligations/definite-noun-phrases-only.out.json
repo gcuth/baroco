@@ -1,0 +1,37 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:DEF:6",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        6,
+        8
+      ],
+      "question": "What makes \"The door\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    },
+    {
+      "id": "O:p01:DEF:12",
+      "kind": "DEF",
+      "para": "p01",
+      "span": [
+        12,
+        14
+      ],
+      "question": "What makes \"the roof\" definite?",
+      "answer_type": "definiteness",
+      "source": "phrase"
+    }
+  ],
+  "silent": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 2 (DEF 2).\nO:p01:DEF:6 [6, 8) What makes \"The door\" definite?\nO:p01:DEF:12 [12, 14) What makes \"the roof\" definite?\nSyntax in force: s1 for p01."
+}

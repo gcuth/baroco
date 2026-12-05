@@ -139,7 +139,7 @@
           },
           {
             "type": "string",
-            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):(REF|CONN|ATTR|STANCE|QUEST|PROM|BACK|SCOPE|MODAL|QUANT|NEGC|TERM|CMP|EX|RANGE):(0|[1-9][0-9]*)$"
+            "pattern": "^O:p(0[0-9]|[1-9][0-9]+):(REF|CONN|ATTR|STANCE|QUEST|PROM|BACK|SCOPE|MODAL|QUANT|NEGC|TERM|DEF|CMP|EX|RANGE):(0|[1-9][0-9]*)$"
           }
         ]
       }

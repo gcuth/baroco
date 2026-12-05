@@ -50,18 +50,20 @@
         "quantity",
         "denial",
         "sense",
+        "definiteness",
         "standard",
         "instance",
         "scale"
       ]
     },
     "source": {
-      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a word with the comparative degree in this annotation, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
+      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a word with the comparative degree in this annotation, a noun phrase of this annotation, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
       "enum": [
         "sentence",
         "clause",
         "subject",
         "comparative",
+        "phrase",
         "trigger",
         "term"
       ]
@@ -396,6 +398,26 @@
       "required": [
         "term"
       ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "DEF"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:DEF:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "definiteness"
+        },
+        "source": {
+          "const": "phrase"
+        },
+        "items": false,
+        "term": false,
+        "senses": false,
+        "trigger": false
+      }
     },
     {
       "properties": {
