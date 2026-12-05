@@ -29,6 +29,9 @@ The request can hold the document of a profile, in the field `profile`. The
 findings of the checks of the coherence of the text for this profile are then
 findings of the report (tier T3), for each well-formed reading. Without a
 profile, the report says that the tier did not run.
+
+The request can hold the registered source texts in the field `sources`, for
+the rule `STY-Q02` (see `style_check`).
 -/
 
 namespace Baroco.Command
@@ -40,7 +43,7 @@ open Baroco.Report
 def report (version : String) : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "format" :: "min_severity" :: "syntax" :: "readings" ::
-      "intent" :: "profile" :: "proofs" :: Wire.documentFields)
+      "intent" :: "profile" :: "proofs" :: "sources" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -49,7 +52,9 @@ def report (version : String) : Wire.Handler := fun request => do
   let stored := (Wire.annotationsFor document.blocks (← fields.annotations document)).map
     fun (annotation, block) => (annotation, block, annotation.current block)
   let layer := stored.filterMap (·.2.2)
-  let doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+  let doc : Doc :=
+    { Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer) with
+      sources := ← fields.sources }
   let asked := Oblig.asked doc
   let readings := Wire.currentReadings document.blocks (← fields.readings)
   let sheet := Wire.currentIntent document.blocks (← fields.storedIntent)

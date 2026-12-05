@@ -271,15 +271,16 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
     off = [rule["id"] for rule in rules if rule["status"] == "off"]
     absent = {
         layer: [rule["id"] for rule in rules if rule.get("needs") == layer]
-        for layer in ("syntax", "reading")
+        for layer in ("syntax", "reading", "sources")
     }
-    ran = len(rules) - len(off) - len(absent["syntax"]) - len(absent["reading"])
+    ran = len(rules) - len(off) - sum(len(names) for names in absent.values())
     assert block.text.splitlines() == [
         f"Style: 1 finding from {ran} rules.",
         'F-0001 STY-W02 error p01 [1, 2) "delve": Stock vocabulary (class stock).',
         f"Off: {', '.join(off)}.",
         f"Not run, because the layer syntax is absent: {', '.join(absent['syntax'])}.",
         f"Not run, because the layer reading is absent: {', '.join(absent['reading'])}.",
+        f"Not run, because the layer sources is absent: {', '.join(absent['sources'])}.",
         f"Run without the layer syntax: {refined['syntax']}.",
         f"Run without the layer reading: {refined['reading']}.",
         "1 lexicon entry with a part of speech did not apply: it needs the layer syntax.",
@@ -293,6 +294,7 @@ async def test_doc_open_and_style_check_give_the_same_findings(tmp_path: Path) -
         *(f"STY-P0{number}" for number in range(4, 7)),
         "STY-Q01",
     ]
+    assert absent["sources"] == ["STY-Q02"]
     assert "STY-W04" in refined["syntax"]
     assert "STY-T05" in refined["reading"]
 

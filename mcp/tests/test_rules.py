@@ -16,6 +16,9 @@ and the column MISC with its alternatives as a seventh item. The rule then
 runs with these annotations, by the reader `s1`. A hit of such a case names
 the flags of its finding, if the finding has a flag.
 
+A case can hold registered source texts in the field `sources`: for the
+citation key of a source, its text. The rule then runs with these texts.
+
 A case can hold a reading in the field `reading`: the sections of a reading
 of the text, such as `units` and `answers`. The rule then runs with this
 reading, by the blind reader `b1`: `reading_put` must accept it. A hit of
@@ -87,13 +90,13 @@ def conllu_of(sentences: list[list[str]]) -> str:
 async def checked(case: dict[str, Any], lexicon: dict[str, Any]) -> dict[str, Any]:
     """Return the response for the text of a case: of `doc_open`, or of `style_check`.
 
-    A case with a syntax annotation or with a reading goes to `style_check`
-    with them. Each annotation of a case must be in force: a case with an
+    A case with a syntax annotation, with a reading or with source texts goes
+    to `style_check` with them. Each annotation of a case must be in force: a case with an
     annotation that has an error would run with no annotation. The reading of
     a case must be accepted.
     """
     response = await opened(case["text"], lexicon)
-    if "syntax" not in case and "reading" not in case:
+    if not {"syntax", "reading", "sources"} & set(case):
         return response
     request: dict[str, Any] = {
         "source": case["text"],
@@ -103,6 +106,8 @@ async def checked(case: dict[str, Any], lexicon: dict[str, Any]) -> dict[str, An
     if "syntax" in case:
         annotations = {para: conllu_of(rows) for para, rows in case["syntax"].items()}
         request["syntax"] = {"s1": annotations}
+    if "sources" in case:
+        request["sources"] = case["sources"]
     if "reading" in case:
         sent = request | {"reader": READER} | case["reading"]
         put = await procs.call(BINARY, "reading_put", sent, timeout=30)

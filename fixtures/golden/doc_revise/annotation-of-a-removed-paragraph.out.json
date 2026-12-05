@@ -33,7 +33,7 @@
   "readings": [],
   "stale_readings": [],
   "stale_intent": [],
-  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 49 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Revised doc-c88b@v001 to doc-c88b@v002: 1 paragraph, 4 words.\nParagraphs: 1 unchanged, 0 changed, 0 new, 1 removed.\np02: 4 words\nRemoved: p01.\nSyntax: 0 findings.\nStyle: 1 finding from 49 rules.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: parser for p02.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nNot run, because the layer sources is absent: STY-Q02.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -620,6 +620,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "sources"
     },
     {
       "id": "STY-Q03",

@@ -10,6 +10,9 @@ reports each construct of the source that the segmenter does not read. It also
 runs the style rules that need only these layers; the request can name the
 packs that run. The findings log of a new document is empty, so each finding
 is new and its record is in the field `append`.
+
+The request can hold the registered source texts in the field `sources`, for
+the rule `STY-Q02` (see `style_check`).
 -/
 
 namespace Baroco.Command
@@ -19,7 +22,7 @@ open Baroco.Source
 
 /-- The subcommand `doc_open`. -/
 def docOpen : Wire.Handler := fun request => do
-  let fields ← (Wire.Cursor.top request).object ["text", "title", "packs", "lexicon"]
+  let fields ← (Wire.Cursor.top request).object ["text", "title", "packs", "lexicon", "sources"]
   let text ← (← fields.required "text").string
   let title ← (fields.optional "title").mapM (·.string)
   let lexicon ← fields.lexicon
@@ -35,7 +38,7 @@ def docOpen : Wire.Handler := fun request => do
   let run := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Doc.of blocks lexicon
+    doc := { Doc.of blocks lexicon with sources := ← fields.sources }
     log := Wire.Log.empty } source parts
   let (lines, result) := run.response run.current
   let summary :=

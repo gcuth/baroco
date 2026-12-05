@@ -1,0 +1,49 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-5ddf@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 23,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    },
+    {
+      "id": "p02",
+      "kind": "quote",
+      "words": 14,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    },
+    {
+      "id": "p03",
+      "kind": "para",
+      "words": 16,
+      "layers": {
+        "words": "current",
+        "syntax": {},
+        "reading": {}
+      }
+    }
+  ],
+  "open_obligations": [],
+  "intent_sheet": {
+    "state": "absent"
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 4,
+      "open": 4
+    }
+  ],
+  "text": "Status of doc-5ddf@v001: 3 paragraphs, 53 words.\nLayer words: current for each paragraph.\nLayer syntax: no annotation.\nLayer reading: no reading.\nIntent sheet: none.\nTier T0: 4 findings, 4 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "next": "report"
+}

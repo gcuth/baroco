@@ -49,10 +49,12 @@ inductive Needs where
   | reading
   /-- The Markdown structure of layer L0. -/
   | markdown
+  /-- The registered source texts: the texts of sources that the document cites. -/
+  | sources
   deriving DecidableEq, Repr
 
 /-- Each layer that a rule can need, in the order of the layers. -/
-def Needs.all : List Needs := [.words, .syntax, .reading, .markdown]
+def Needs.all : List Needs := [.words, .syntax, .reading, .markdown, .sources]
 
 /-- The reaction to a hit of a rule. -/
 inductive Severity where
@@ -446,10 +448,12 @@ def configure (rules : List Rule) (settings : Settings) : List Rule :=
 /-- The layers that a version gives to a rule. `readings` are the well-formed readings of
 the version. The segmenter reads the Markdown structure of each document, so this layer is
 present with the words. The syntax layer is present if a paragraph has an annotation in
-force, and the layer of the readings is present if the version has a well-formed reading. -/
+force, and the layer of the readings is present if the version has a well-formed reading.
+The layer of the source texts is present if the document has a registered source text. -/
 def present (doc : Doc) (readings : List Read.Reading) : List Needs :=
   [.words] ++ (if doc.paras.all (·.parse.isNone) then [] else [.syntax]) ++
-  (if readings.isEmpty then [] else [.reading]) ++ [.markdown]
+  (if readings.isEmpty then [] else [.reading]) ++ [.markdown] ++
+  (if doc.sources.isEmpty then [] else [.sources])
 
 /-- The first layer that a rule needs and that the version does not have. -/
 def missingLayer (doc : Doc) (readings : List Read.Reading) (rule : Rule) : Option Needs :=

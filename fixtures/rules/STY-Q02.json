@@ -1,0 +1,109 @@
+{
+  "rule": "STY-Q02",
+  "cases": [
+    {
+      "name": "words that are not in the source",
+      "text": "Smith says \"the result is not robust\" [@smith2020].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            8
+          ],
+          "quote": "the result is not robust"
+        }
+      ]
+    },
+    {
+      "name": "a block quotation that changes a word",
+      "text": "> The result is robust. The method is old. [@smith2020]",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            10
+          ],
+          "quote": "The result is robust. The method is old."
+        }
+      ]
+    },
+    {
+      "name": "words after an ellipsis that come first in the source",
+      "text": "Smith says \"the method ... the result\" [@smith2020].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            3,
+            8
+          ],
+          "quote": "the method ... the result"
+        }
+      ]
+    },
+    {
+      "name": "the exact words",
+      "text": "Smith says \"The result is robust, and the method is new\" [@smith2020, p. 4].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "words with an ellipsis and an insertion",
+      "text": "Smith says \"the [first] result ... is new\" [@smith2020, p. 4].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "words from two paragraphs of the source",
+      "text": "Smith says \"two times the result\" [@smith2020, p. 4].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "a source with no registered text",
+      "text": "Jones says \"the result is weak\" [@jones2021, p. 4].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "two cited sources, and one with no registered text",
+      "text": "They say \"the result is weak\" [@jones2021, p. 4] [@smith2020, p. 2].",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "a quotation with no citation",
+      "text": "Smith says \"the result is weak\".",
+      "sources": {
+        "smith2020": "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\".\n"
+      },
+      "hits": []
+    },
+    {
+      "name": "no registered source text",
+      "text": "Smith says \"the result is weak\" [@smith2020, p. 4].",
+      "hits": []
+    }
+  ]
+}

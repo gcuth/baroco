@@ -165,7 +165,8 @@
               "words",
               "syntax",
               "reading",
-              "markdown"
+              "markdown",
+              "sources"
             ]
           },
           "budget": {
@@ -749,6 +750,16 @@
       },
       "additionalProperties": {
         "$ref": "urn:baroco:schema:reading"
+      }
+    },
+    "sources": {
+      "description": "The registered source texts: for the citation key of a source, its text. The rule `STY-Q02` compares the quoted words of a document with the text of the source that a citation of the quotation names.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
+      },
+      "additionalProperties": {
+        "type": "string"
       }
     },
     "proofRun": {

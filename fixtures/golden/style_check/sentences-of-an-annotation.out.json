@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 1 finding.\nStyle: 3 findings from 49 rules.\nF-0004 STY-P01 error p01 [0, 6) \"It follows. So what?\": Short sentence for effect (a paragraph of one sentence with 4 words). Readers: s1.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger. Readers: s1.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer syntax for p02: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 1 finding.\nStyle: 3 findings from 49 rules.\nF-0004 STY-P01 error p01 [0, 6) \"It follows. So what?\": Short sentence for effect (a paragraph of one sentence with 4 words). Readers: s1.\nF-0001 STY-W02 error p01 [1, 2) \"follows\": Stock vocabulary (class stock).\nF-0005 SYN-FEAT warn p01 [1, 2) \"follows\": The row of this verb has no feature VerbForm. The values of this feature are Fin, Inf, Part and Ger. Readers: s1.\nF-0003 STY-P01 error p02 [0, 5) \"It doesn't follow.\": Short sentence for effect (a paragraph of one sentence with 4 words).\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nNot run, because the layer sources is absent: STY-Q02.\nRun without the layer syntax for p02: STY-W04, STY-W06, STY-W09, STY-S02, STY-S03, STY-S04, STY-S05, STY-S07, STY-S09, STY-P01, STY-P02, STY-P03, STY-T06, STY-T07, STY-T08, STY-C07, STY-S10, STY-S11, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "1ecdcf37c4e2f171",
@@ -709,6 +709,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "sources"
     },
     {
       "id": "STY-Q03",

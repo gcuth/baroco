@@ -1,0 +1,1647 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-5ddf@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 23
+    },
+    {
+      "id": "p02",
+      "kind": "quote",
+      "words": 14
+    },
+    {
+      "id": "p03",
+      "kind": "para",
+      "words": 16
+    }
+  ],
+  "other_blocks": {
+    "code": 0,
+    "comment": 0,
+    "unsupported": 0
+  },
+  "text": "Opened doc-5ddf@v001: 3 paragraphs, 53 words.\np01: 23 words\np02 (quote): 14 words\np03: 16 words\nStyle: 4 findings from 36 rules.\nF-0001 STY-Q03 warn p01 [4, 8) \"the result is robust\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0002 STY-Q02 error p02 [0, 16) \"The tool reads each draft with ... its own.\": Quotation not found in its source (the words are not in the registered text of the source @smith2020).\nF-0003 STY-Q03 warn p02 [8, 16) \"It gives no answer of its own.\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0004 STY-Q03 warn p03 [9, 14) \"a view of the past\": Quotation with no locator (the citation @lee2019 has no page or section).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q02, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "records": {
+    "blocks": {
+      "schema": "baroco/0.1",
+      "sha": "5ddf1df72279e4e1eee77ddee9f214f19648ef768c48456387e7f129d0661ba8",
+      "last_id": "p03",
+      "blocks": [
+        {
+          "kind": "para",
+          "id": "p01",
+          "start": 0,
+          "end": 162,
+          "spans": [
+            {
+              "type": "cite",
+              "start": 39,
+              "end": 51
+            },
+            {
+              "type": "cite",
+              "start": 90,
+              "end": 109
+            },
+            {
+              "type": "cite",
+              "start": 115,
+              "end": 123
+            }
+          ]
+        },
+        {
+          "kind": "quote",
+          "id": "p02",
+          "start": 164,
+          "end": 246,
+          "spans": [
+            {
+              "type": "marker",
+              "start": 0,
+              "end": 1
+            },
+            {
+              "type": "cite",
+              "start": 70,
+              "end": 82
+            }
+          ]
+        },
+        {
+          "kind": "para",
+          "id": "p03",
+          "start": 248,
+          "end": 335,
+          "spans": [
+            {
+              "type": "cite",
+              "start": 18,
+              "end": 30
+            },
+            {
+              "type": "cite",
+              "start": 32,
+              "end": 40
+            }
+          ]
+        }
+      ]
+    },
+    "p01.words": {
+      "schema": "baroco/0.1",
+      "para": "p01",
+      "sha": "8191594e44257356e316aa774c093df4832629bbefb6a36b60d0e907e8cf5fb5",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "Smith",
+          "start": 0,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "says",
+          "start": 6,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "that",
+          "start": 11,
+          "end": 15
+        },
+        {
+          "i": 3,
+          "form": "\"",
+          "start": 16,
+          "end": 17
+        },
+        {
+          "i": 4,
+          "form": "the",
+          "start": 17,
+          "end": 20
+        },
+        {
+          "i": 5,
+          "form": "result",
+          "start": 21,
+          "end": 27
+        },
+        {
+          "i": 6,
+          "form": "is",
+          "start": 28,
+          "end": 30
+        },
+        {
+          "i": 7,
+          "form": "robust",
+          "start": 31,
+          "end": 37
+        },
+        {
+          "i": 8,
+          "form": "\"",
+          "start": 37,
+          "end": 38
+        },
+        {
+          "i": 9,
+          "form": ".",
+          "start": 51,
+          "end": 52
+        },
+        {
+          "i": 10,
+          "form": "Jones",
+          "start": 53,
+          "end": 58
+        },
+        {
+          "i": 11,
+          "form": "says",
+          "start": 59,
+          "end": 63
+        },
+        {
+          "i": 12,
+          "form": "that",
+          "start": 64,
+          "end": 68
+        },
+        {
+          "i": 13,
+          "form": "\"",
+          "start": 69,
+          "end": 70
+        },
+        {
+          "i": 14,
+          "form": "the",
+          "start": 70,
+          "end": 73
+        },
+        {
+          "i": 15,
+          "form": "result",
+          "start": 74,
+          "end": 80
+        },
+        {
+          "i": 16,
+          "form": "is",
+          "start": 81,
+          "end": 83
+        },
+        {
+          "i": 17,
+          "form": "weak",
+          "start": 84,
+          "end": 88
+        },
+        {
+          "i": 18,
+          "form": "\"",
+          "start": 88,
+          "end": 89
+        },
+        {
+          "i": 19,
+          "form": ",",
+          "start": 109,
+          "end": 110
+        },
+        {
+          "i": 20,
+          "form": "and",
+          "start": 111,
+          "end": 114
+        },
+        {
+          "i": 21,
+          "form": "[",
+          "start": 124,
+          "end": 125
+        },
+        {
+          "i": 22,
+          "form": "ch",
+          "start": 125,
+          "end": 127
+        },
+        {
+          "i": 23,
+          "form": ".",
+          "start": 127,
+          "end": 128
+        },
+        {
+          "i": 24,
+          "form": "3",
+          "start": 129,
+          "end": 130
+        },
+        {
+          "i": 25,
+          "form": "]",
+          "start": 130,
+          "end": 131
+        },
+        {
+          "i": 26,
+          "form": "says",
+          "start": 132,
+          "end": 136
+        },
+        {
+          "i": 27,
+          "form": "that",
+          "start": 137,
+          "end": 141
+        },
+        {
+          "i": 28,
+          "form": "\"",
+          "start": 142,
+          "end": 143
+        },
+        {
+          "i": 29,
+          "form": "no",
+          "start": 143,
+          "end": 145
+        },
+        {
+          "i": 30,
+          "form": "result",
+          "start": 146,
+          "end": 152
+        },
+        {
+          "i": 31,
+          "form": "is",
+          "start": 153,
+          "end": 155
+        },
+        {
+          "i": 32,
+          "form": "safe",
+          "start": 156,
+          "end": 160
+        },
+        {
+          "i": 33,
+          "form": "\"",
+          "start": 160,
+          "end": 161
+        },
+        {
+          "i": 34,
+          "form": ".",
+          "start": 161,
+          "end": 162
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "Smith"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "says"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "that"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "\""
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "the"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "result"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "is"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "robust"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "\""
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "."
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "Jones"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "says"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "that"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "\""
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "the"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "result"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "is"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "weak"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "\""
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": ","
+        },
+        {
+          "w": 20,
+          "tok": 20,
+          "form": "and"
+        },
+        {
+          "w": 21,
+          "tok": 21,
+          "form": "["
+        },
+        {
+          "w": 22,
+          "tok": 22,
+          "form": "ch"
+        },
+        {
+          "w": 23,
+          "tok": 23,
+          "form": "."
+        },
+        {
+          "w": 24,
+          "tok": 24,
+          "form": "3"
+        },
+        {
+          "w": 25,
+          "tok": 25,
+          "form": "]"
+        },
+        {
+          "w": 26,
+          "tok": 26,
+          "form": "says"
+        },
+        {
+          "w": 27,
+          "tok": 27,
+          "form": "that"
+        },
+        {
+          "w": 28,
+          "tok": 28,
+          "form": "\""
+        },
+        {
+          "w": 29,
+          "tok": 29,
+          "form": "no"
+        },
+        {
+          "w": 30,
+          "tok": 30,
+          "form": "result"
+        },
+        {
+          "w": 31,
+          "tok": 31,
+          "form": "is"
+        },
+        {
+          "w": 32,
+          "tok": 32,
+          "form": "safe"
+        },
+        {
+          "w": 33,
+          "tok": 33,
+          "form": "\""
+        },
+        {
+          "w": 34,
+          "tok": 34,
+          "form": "."
+        }
+      ]
+    },
+    "p02.words": {
+      "schema": "baroco/0.1",
+      "para": "p02",
+      "sha": "0e1308a03ee9aac07ead6955abaad33b5f33ab71274048137334664941bab0d0",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "The",
+          "start": 2,
+          "end": 5
+        },
+        {
+          "i": 1,
+          "form": "tool",
+          "start": 6,
+          "end": 10
+        },
+        {
+          "i": 2,
+          "form": "reads",
+          "start": 11,
+          "end": 16
+        },
+        {
+          "i": 3,
+          "form": "each",
+          "start": 17,
+          "end": 21
+        },
+        {
+          "i": 4,
+          "form": "draft",
+          "start": 22,
+          "end": 27
+        },
+        {
+          "i": 5,
+          "form": "with",
+          "start": 28,
+          "end": 32
+        },
+        {
+          "i": 6,
+          "form": "care",
+          "start": 33,
+          "end": 37
+        },
+        {
+          "i": 7,
+          "form": ".",
+          "start": 37,
+          "end": 38
+        },
+        {
+          "i": 8,
+          "form": "It",
+          "start": 39,
+          "end": 41
+        },
+        {
+          "i": 9,
+          "form": "gives",
+          "start": 42,
+          "end": 47
+        },
+        {
+          "i": 10,
+          "form": "no",
+          "start": 48,
+          "end": 50
+        },
+        {
+          "i": 11,
+          "form": "answer",
+          "start": 51,
+          "end": 57
+        },
+        {
+          "i": 12,
+          "form": "of",
+          "start": 58,
+          "end": 60
+        },
+        {
+          "i": 13,
+          "form": "its",
+          "start": 61,
+          "end": 64
+        },
+        {
+          "i": 14,
+          "form": "own",
+          "start": 65,
+          "end": 68
+        },
+        {
+          "i": 15,
+          "form": ".",
+          "start": 68,
+          "end": 69
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "The"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "tool"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "reads"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "each"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "draft"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "with"
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "care"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "."
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "It"
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "gives"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "no"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "answer"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "of"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "its"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "own"
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "."
+        }
+      ]
+    },
+    "p03.words": {
+      "schema": "baroco/0.1",
+      "para": "p03",
+      "sha": "6ed2929fb23eae3405e5e9eb46dc9f0525526c80e412450deb1f2c4d06c602e6",
+      "tokens": [
+        {
+          "i": 0,
+          "form": "It",
+          "start": 0,
+          "end": 2
+        },
+        {
+          "i": 1,
+          "form": "is",
+          "start": 3,
+          "end": 5
+        },
+        {
+          "i": 2,
+          "form": "an",
+          "start": 6,
+          "end": 8
+        },
+        {
+          "i": 3,
+          "form": "old",
+          "start": 9,
+          "end": 12
+        },
+        {
+          "i": 4,
+          "form": "view",
+          "start": 13,
+          "end": 17
+        },
+        {
+          "i": 5,
+          "form": ".",
+          "start": 30,
+          "end": 31
+        },
+        {
+          "i": 6,
+          "form": "calls",
+          "start": 41,
+          "end": 46
+        },
+        {
+          "i": 7,
+          "form": "it",
+          "start": 47,
+          "end": 49
+        },
+        {
+          "i": 8,
+          "form": "\"",
+          "start": 50,
+          "end": 51
+        },
+        {
+          "i": 9,
+          "form": "a",
+          "start": 51,
+          "end": 52
+        },
+        {
+          "i": 10,
+          "form": "view",
+          "start": 53,
+          "end": 57
+        },
+        {
+          "i": 11,
+          "form": "of",
+          "start": 58,
+          "end": 60
+        },
+        {
+          "i": 12,
+          "form": "the",
+          "start": 61,
+          "end": 64
+        },
+        {
+          "i": 13,
+          "form": "past",
+          "start": 65,
+          "end": 69
+        },
+        {
+          "i": 14,
+          "form": "\"",
+          "start": 69,
+          "end": 70
+        },
+        {
+          "i": 15,
+          "form": "in",
+          "start": 71,
+          "end": 73
+        },
+        {
+          "i": 16,
+          "form": "a",
+          "start": 74,
+          "end": 75
+        },
+        {
+          "i": 17,
+          "form": "late",
+          "start": 76,
+          "end": 80
+        },
+        {
+          "i": 18,
+          "form": "paper",
+          "start": 81,
+          "end": 86
+        },
+        {
+          "i": 19,
+          "form": ".",
+          "start": 86,
+          "end": 87
+        }
+      ],
+      "words": [
+        {
+          "w": 0,
+          "tok": 0,
+          "form": "It"
+        },
+        {
+          "w": 1,
+          "tok": 1,
+          "form": "is"
+        },
+        {
+          "w": 2,
+          "tok": 2,
+          "form": "an"
+        },
+        {
+          "w": 3,
+          "tok": 3,
+          "form": "old"
+        },
+        {
+          "w": 4,
+          "tok": 4,
+          "form": "view"
+        },
+        {
+          "w": 5,
+          "tok": 5,
+          "form": "."
+        },
+        {
+          "w": 6,
+          "tok": 6,
+          "form": "calls"
+        },
+        {
+          "w": 7,
+          "tok": 7,
+          "form": "it"
+        },
+        {
+          "w": 8,
+          "tok": 8,
+          "form": "\""
+        },
+        {
+          "w": 9,
+          "tok": 9,
+          "form": "a"
+        },
+        {
+          "w": 10,
+          "tok": 10,
+          "form": "view"
+        },
+        {
+          "w": 11,
+          "tok": 11,
+          "form": "of"
+        },
+        {
+          "w": 12,
+          "tok": 12,
+          "form": "the"
+        },
+        {
+          "w": 13,
+          "tok": 13,
+          "form": "past"
+        },
+        {
+          "w": 14,
+          "tok": 14,
+          "form": "\""
+        },
+        {
+          "w": 15,
+          "tok": 15,
+          "form": "in"
+        },
+        {
+          "w": 16,
+          "tok": 16,
+          "form": "a"
+        },
+        {
+          "w": 17,
+          "tok": 17,
+          "form": "late"
+        },
+        {
+          "w": 18,
+          "tok": 18,
+          "form": "paper"
+        },
+        {
+          "w": 19,
+          "tok": 19,
+          "form": "."
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "key": "275a53626e59967c",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "quote": "the result is robust",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b568adce4ce73c8f",
+      "check": "STY-Q02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "quote": "The tool reads each draft with care. It gives no answer of its own.",
+      "message": "Quotation not found in its source (the words are not in the registered text of the source @smith2020).",
+      "evidence": {
+        "rule": "Quotation not found in its source",
+        "why": "the words are not in the registered text of the source @smith2020"
+      },
+      "repairs": [
+        "Quote the words of the source exactly. Mark words that you leave out with an ellipsis, and words that you add with square brackets."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e0cae45a2119557",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "quote": "It gives no answer of its own.",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c586b58fccd52b52",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "quote": "a view of the past",
+      "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @lee2019 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "275a53626e59967c",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "quote": "the result is robust",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b568adce4ce73c8f",
+      "check": "STY-Q02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "quote": "The tool reads each draft with care. It gives no answer of its own.",
+      "message": "Quotation not found in its source (the words are not in the registered text of the source @smith2020).",
+      "evidence": {
+        "rule": "Quotation not found in its source",
+        "why": "the words are not in the registered text of the source @smith2020"
+      },
+      "repairs": [
+        "Quote the words of the source exactly. Mark words that you leave out with an ellipsis, and words that you add with square brackets."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e0cae45a2119557",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "quote": "It gives no answer of its own.",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c586b58fccd52b52",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "quote": "a view of the past",
+      "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @lee2019 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "packs": [
+    "tropes",
+    "clarity",
+    "format",
+    "estimative",
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-W01",
+      "pack": "tropes",
+      "title": "Emphasis adverb",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W02",
+      "pack": "tropes",
+      "title": "Stock vocabulary",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W03",
+      "pack": "tropes",
+      "title": "Grand noun",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W04",
+      "pack": "tropes",
+      "title": "Doing work",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W05",
+      "pack": "tropes",
+      "title": "Force word",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W06",
+      "pack": "tropes",
+      "title": "Copula substitute",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-W07",
+      "pack": "tropes",
+      "title": "Sincerity marker",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-W08",
+      "pack": "tropes",
+      "title": "Intensifiers",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 200
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-W09",
+      "pack": "tropes",
+      "title": "Adverb load",
+      "severity": "warn",
+      "budget": {
+        "limit": 2,
+        "per": 100
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S01",
+      "pack": "tropes",
+      "title": "Denial then correction",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-S02",
+      "pack": "tropes",
+      "title": "Countdown of denials",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S03",
+      "pack": "tropes",
+      "title": "Question answered at once",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax",
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-S04",
+      "pack": "tropes",
+      "title": "Repeated openings",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S05",
+      "pack": "tropes",
+      "title": "Triad or semicolon chain",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S06",
+      "pack": "tropes",
+      "title": "Filler transition",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-S07",
+      "pack": "tropes",
+      "title": "Trailing participle",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S08",
+      "pack": "tropes",
+      "title": "Range without a scale",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-S09",
+      "pack": "tropes",
+      "title": "Gerund fragment",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P01",
+      "pack": "tropes",
+      "title": "Short sentence for effect",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 300
+      },
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-P02",
+      "pack": "tropes",
+      "title": "Short abstract claim",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P03",
+      "pack": "tropes",
+      "title": "List written as prose",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T01",
+      "pack": "tropes",
+      "title": "False suspense",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T02",
+      "pack": "tropes",
+      "title": "Classroom frame",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T03",
+      "pack": "tropes",
+      "title": "Analogy frame",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-T04",
+      "pack": "tropes",
+      "title": "Invitation to imagine",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T05",
+      "pack": "tropes",
+      "title": "Asserted obviousness",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-T06",
+      "pack": "tropes",
+      "title": "Inflated stakes",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-T07",
+      "pack": "tropes",
+      "title": "Vague attribution",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T08",
+      "pack": "tropes",
+      "title": "Coined label",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-T09",
+      "pack": "tropes",
+      "title": "Hype or filler",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-T10",
+      "pack": "tropes",
+      "title": "Staged candour",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-C01",
+      "pack": "tropes",
+      "title": "Announced conclusion",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C02",
+      "pack": "tropes",
+      "title": "Duplicated text",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-C03",
+      "pack": "tropes",
+      "title": "Point restated",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C04",
+      "pack": "tropes",
+      "title": "Signposting at every level",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 250
+      },
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C05",
+      "pack": "tropes",
+      "title": "Concession dismissed",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C06",
+      "pack": "tropes",
+      "title": "Stacked analogies",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-C07",
+      "pack": "tropes",
+      "title": "Flat rhythm",
+      "severity": "note",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-S10",
+      "pack": "clarity",
+      "title": "Agentless passive",
+      "severity": "warn",
+      "budget": {
+        "limit": 1,
+        "per": 10,
+        "unit": "clauses"
+      },
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S11",
+      "pack": "clarity",
+      "title": "Action hidden in a noun",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S12",
+      "pack": "clarity",
+      "title": "Inanimate actor",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S13",
+      "pack": "clarity",
+      "title": "Late subject",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S14",
+      "pack": "clarity",
+      "title": "Stacked asides",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S15",
+      "pack": "clarity",
+      "title": "Noun stack",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S16",
+      "pack": "clarity",
+      "title": "Dramatic dash or colon",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S17",
+      "pack": "clarity",
+      "title": "Cleft for emphasis",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-S18",
+      "pack": "clarity",
+      "title": "Bare relative clause",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "syntax"
+    },
+    {
+      "id": "STY-P04",
+      "pack": "clarity",
+      "title": "Closing sentence adds nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P05",
+      "pack": "clarity",
+      "title": "Unconnected neighbours",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-P06",
+      "pack": "clarity",
+      "title": "Contrast with nothing",
+      "severity": "warn",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    },
+    {
+      "id": "STY-E01",
+      "pack": "estimative",
+      "title": "Vague likelihood word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-E02",
+      "pack": "estimative",
+      "title": "Mixed scale terms",
+      "severity": "warn",
+      "status": "run"
+    },
+    {
+      "id": "STY-E03",
+      "pack": "estimative",
+      "title": "Likelihood and confidence together",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-E04",
+      "pack": "estimative",
+      "title": "Certainty word",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "reading"
+      ]
+    },
+    {
+      "id": "STY-Q01",
+      "pack": "scholarly",
+      "title": "Quotation with no source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "in_force": [],
+  "inactive_entries": 0
+}

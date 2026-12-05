@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 3 findings from 49 rules.\nF-0001 STY-S17 warn p01 [0, 4) \"It is clear that\": Cleft for emphasis (\"it\", a copula and a clause with \"that\"). Readers: s1.\nF-0002 STY-S18 warn p01 [10, 13) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial). Readers: s1.\nF-0003 STY-P02 error p01 [15, 19) \"This is crucial.\": Short abstract claim (a sentence of 3 words with a word of the class significance). Readers: s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 3 findings from 49 rules.\nF-0001 STY-S17 warn p01 [0, 4) \"It is clear that\": Cleft for emphasis (\"it\", a copula and a clause with \"that\"). Readers: s1.\nF-0002 STY-S18 warn p01 [10, 13) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial). Readers: s1.\nF-0003 STY-P02 error p01 [15, 19) \"This is crucial.\": Short abstract claim (a sentence of 3 words with a word of the class significance). Readers: s1.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nNot run, because the layer sources is absent: STY-Q02.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f072c7aa83ba1b62",
@@ -646,6 +646,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "sources"
     },
     {
       "id": "STY-Q03",

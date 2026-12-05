@@ -55,6 +55,16 @@ structure Para where
   waived : List String := []
   deriving DecidableEq, Repr
 
+/-- A registered source text: the text of a source that a document cites, as the words that
+a rule compares quoted words with. -/
+structure SourceText where
+  /-- The citation key of the source. -/
+  key : String
+  /-- The number of each word of the text that has a letter or a digit (`Word.code`), in
+  text order. -/
+  words : List Nat
+  deriving DecidableEq, Repr
+
 /-- What a check sees of a document. -/
 structure Doc where
   /-- The paragraphs, in text order. -/
@@ -63,7 +73,16 @@ structure Doc where
   lexicon : Lexicon
   /-- The reading of one reader, if the view is the document as this reader reads it. -/
   reading : Option Read.Reading := none
+  /-- The registered source texts: the texts of some sources that the document cites. -/
+  sources : List SourceText := []
   deriving DecidableEq, Repr
+
+/-- The registered source text for a citation key and the characters of its text. The text
+is cut into words as a document is. -/
+def SourceText.of (key : String) (text : List Char) : SourceText :=
+  { key
+    words := (segment text).flatMap fun block =>
+      (block.words.filter Word.isLexical).map (·.code) }
 
 /-- The name of the class of the lexicon that holds the abbreviations. A full stop after
 one of them does not end a sentence. -/

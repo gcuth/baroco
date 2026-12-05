@@ -47,7 +47,7 @@
       },
       {
         "name": "style_idle",
-        "states": "16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05."
+        "states": "17 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05, STY-Q02."
       },
       {
         "name": "audit_clarity",

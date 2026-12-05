@@ -41,6 +41,9 @@ its record in the field `intent`, and the field `intent` of the response
 holds the record for the new version. A thesis or a claim keeps its gloss and
 loses its place in a stale paragraph, and a referent with a word in a stale
 paragraph goes. The response names the stale paragraphs of the sheet.
+
+The request can hold the registered source texts in the field `sources`, for
+the rule `STY-Q02` (see `style_check`).
 -/
 
 namespace Baroco.Command
@@ -84,7 +87,7 @@ private def staleIntentLines (stale : List ParaId) : List String :=
 /-- The subcommand `doc_revise`. -/
 def docRevise : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    (["doc", "text", "packs", "lexicon", "log", "syntax", "readings", "intent"] ++
+    (["doc", "text", "packs", "lexicon", "log", "syntax", "readings", "intent", "sources"] ++
       Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some old := Wire.Handle.parse (← docCursor.string)
@@ -117,7 +120,7 @@ def docRevise : Wire.Handler := fun request => do
   let checked := Wire.StyleRun.withSource {
     packs := ← fields.packs
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Doc.of blocks lexicon (Wire.parsesOf layer)
+    doc := { Doc.of blocks lexicon (Wire.parsesOf layer) with sources := ← fields.sources }
     layer
     readings := Read.wellFormed blocks (reread.map (·.1.reading))
     log := ← fields.log } source alignment.parts

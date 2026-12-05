@@ -446,6 +446,42 @@ def packNames : String :=
 #guard packsOf "\"packs\": \"format\"" = .error "The field \"packs\" must be a list."
 #guard packsOf "\"packs\": [7]" = .error "The field \"packs[0]\" must be a string."
 
+/-! ## Registered source texts -/
+
+/-- The source texts that a request with the fields `fields` holds: the key and the number
+of words of each one. Or the message of its rejection. -/
+def sourcesOf (fields : String) : Except String (List (String × Nat)) :=
+  let decoded : Decoded (List SourceText) := do
+    (← (Cursor.top ((Json.parse ("{" ++ fields ++ "}")).toOption.getD .null)).object
+      ["sources"]).sources
+  (decoded.map fun texts => texts.map fun text => (text.key, text.words.length)).mapError
+    (·.message)
+
+-- A request with no field `sources` has no source text.
+#guard sourcesOf "" = .ok [] && sourcesOf "\"sources\": null" = .ok [] &&
+  sourcesOf "\"sources\": {}" = .ok []
+-- The field has the text of each source by its citation key, and the texts are in the
+-- order of the keys. A text is cut into words: a punctuation mark is no word of it.
+#guard sourcesOf "\"sources\": {\"smith2020\": \"It is robust.\", \"lee:2019.a\": \"\"}" =
+  .ok [("lee:2019.a", 0), ("smith2020", 3)]
+-- A key is a citation key, and a text is a string.
+#guard sourcesOf "\"sources\": {\"Smith (2020)\": \"It is robust.\"}" =
+  .error ("The field \"sources\" has the key \"Smith (2020)\". A key is the citation key of " ++
+          "a source, such as \"smith2020\".")
+#guard sourcesOf "\"sources\": {\"smith2020\": 7}" =
+  .error "The field \"sources.smith2020\" must be a string."
+#guard sourcesOf "\"sources\": [\"It is robust.\"]" =
+  .error "The field \"sources\" must be an object: for the citation key of a source, its text."
+-- A rule that needs the layer of the source texts does not run without one, and the lines
+-- of a result say so.
+#guard ((chosen [Pack.scholarly]).stateOf Pack.styQ02) = .notRun .sources
+#guard (chosen [Pack.scholarly]).lines.contains
+  "Not run, because the layer sources is absent: STY-Q02."
+#guard ({ chosen [Pack.scholarly] with
+    doc := { (chosen [Pack.scholarly]).doc with
+             sources := [SourceText.of "smith2020" "It is robust.".toList] } }.stateOf
+  Pack.styQ02) = .ran [.syntax]
+
 /-! ## Findings about the source -/
 
 /-- A style check of the text `a x` with a finding about the document and two findings about

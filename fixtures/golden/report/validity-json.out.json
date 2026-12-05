@@ -664,6 +664,14 @@
         "status": "run"
       },
       {
+        "id": "STY-Q02",
+        "pack": "scholarly",
+        "title": "Quotation not found in its source",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "sources"
+      },
+      {
         "id": "STY-Q03",
         "pack": "scholarly",
         "title": "Quotation with no locator",

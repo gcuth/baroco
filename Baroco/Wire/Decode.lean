@@ -134,6 +134,15 @@ def isName (text : String) : Bool :=
   | first :: rest => first.isLower && rest.all fun c => c.isLower || c.isDigit || c == '-'
   | [] => false
 
+/-- Is `text` a citation key: ASCII letters, digits and the characters `_`, `:`, `.` and `-`,
+with a letter or a digit first? The id of a source is its citation key. -/
+def isCitationKey (text : String) : Bool :=
+  match text.toList with
+  | first :: rest =>
+    first.isAlphanum &&
+    rest.all fun c => c.isAlphanum || c == '_' || c == ':' || c == '.' || c == '-'
+  | [] => false
+
 /-- The id of a sense of a term at a cursor. -/
 def Cursor.senseId (cursor : Cursor) : Decoded String := do
   let id ← cursor.string

@@ -30,6 +30,17 @@
     },
     "packs": {
       "$ref": "urn:baroco:schema:common#/$defs/packChoice"
+    },
+    "sources": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/sources"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The registered source texts. Without a source text, the rule `STY-Q02` does not run. The MCP server reads the files `sources/<key>.txt` of the workspace."
     }
   }
 }

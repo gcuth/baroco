@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Style: 3 findings from 1 rule.\nF-0001 STY-Q03 warn p01 [4, 8) \"the result is robust\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0002 STY-Q03 warn p02 [8, 16) \"It gives no answer of its own.\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0003 STY-Q03 warn p03 [9, 14) \"a view of the past\": Quotation with no locator (the citation @lee2019 has no page or section).\nNot run, because the layer reading is absent: STY-Q01.\nRun without the layer syntax: STY-Q03.",
+  "text": "Style: 3 findings from 1 rule.\nF-0001 STY-Q03 warn p01 [4, 8) \"the result is robust\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0002 STY-Q03 warn p02 [8, 16) \"It gives no answer of its own.\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0003 STY-Q03 warn p03 [9, 14) \"a view of the past\": Quotation with no locator (the citation @lee2019 has no page or section).\nNot run, because the layer reading is absent: STY-Q01.\nNot run, because the layer sources is absent: STY-Q02.\nRun without the layer syntax: STY-Q03.",
   "findings": [
     {
       "key": "275a53626e59967c",
@@ -161,6 +161,14 @@
       "severity": "ban",
       "status": "not-run",
       "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "sources"
     },
     {
       "id": "STY-Q03",

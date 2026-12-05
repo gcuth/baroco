@@ -72,6 +72,17 @@
         }
       ],
       "description": "The readings of the version. A rule that a reading refines reads the document as each reader with a well-formed reading reads it. The MCP server reads the files `readings/<reader>/reading.json` of the version."
+    },
+    "sources": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/sources"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The registered source texts. Without a source text, the rule `STY-Q02` does not run. The MCP server reads the files `sources/<key>.txt` of the workspace."
     }
   }
 }

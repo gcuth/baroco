@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 5 findings from 60 rules.\nF-0001 STY-T08 error p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0002 STY-T08 error p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0003 STY-P01 warn p01 [5, 10) \"These complexity traps grow.\": Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0004 STY-P01 error p02 [0, 7) \"We face the paradox of choice.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0005 STY-T08 warn p02 [2, 6) \"the paradox of choice\": Coined label (the label \"paradox of choice\"). Readers: s1.\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.",
+  "text": "Syntax: 0 findings.\nStyle: 5 findings from 60 rules.\nF-0001 STY-T08 error p01 [0, 3) \"The complexity trap\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0002 STY-T08 error p01 [5, 8) \"These complexity traps\": Coined label (the label \"complexity trap\" recurs, and no unit defines it). Readers: b1, s1.\nF-0003 STY-P01 warn p01 [5, 10) \"These complexity traps grow.\": Short sentence for effect (a sentence of 4 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nF-0004 STY-P01 error p02 [0, 7) \"We face the paradox of choice.\": Short sentence for effect (a paragraph of one sentence with 6 words).\nF-0005 STY-T08 warn p02 [2, 6) \"the paradox of choice\": Coined label (the label \"paradox of choice\"). Readers: s1.\nSyntax in force: s1 for p01, p02.\nOff: STY-F05.\nNot run, because the layer sources is absent: STY-Q02.",
   "findings": [
     {
       "key": "bb1827e83772e869",
@@ -719,6 +719,14 @@
       "title": "Quotation with no source",
       "severity": "ban",
       "status": "run"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "sources"
     },
     {
       "id": "STY-Q03",

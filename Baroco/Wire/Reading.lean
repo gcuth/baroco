@@ -72,14 +72,8 @@ private def ids (cursor : Cursor) : Decoded (List String) := do
   (← cursor.array).mapM (·.id)
 
 /-- Is `text` the name of a holder: a word of the closed list, or the id of an opponent or of
-a source? Such an id has ASCII letters, digits and the characters `_`, `:`, `.` and `-` of a
-citation key, with a letter or a digit first. -/
-def isHolder (text : String) : Bool :=
-  match text.toList with
-  | first :: rest =>
-    first.isAlphanum &&
-    rest.all fun c => c.isAlphanum || c == '_' || c == ':' || c == '.' || c == '-'
-  | [] => false
+a source? Such an id has the form of a citation key. -/
+def isHolder (text : String) : Bool := isCitationKey text
 
 /-- The holder at a cursor. -/
 private def holder (cursor : Cursor) : Decoded Holder := do
@@ -384,7 +378,7 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
     let source ← fields.required "source"
     if source.value == .null then pure (.quoted none) else
       let key ← source.string
-      unless isHolder key do
+      unless isCitationKey key do
         source.mustBe "the citation key of a source, such as \"smith2020\", or null"
       pure (.quoted (some key))
   | .cite => do

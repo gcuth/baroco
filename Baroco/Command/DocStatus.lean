@@ -48,6 +48,9 @@ reading refines is in the tier of its rule. Tier T3
 has the findings of the checks of the coherence of the text for a profile;
 the response has this tier if the request has a profile and the version has
 a reading.
+
+The request can hold the registered source texts in the field `sources`, for
+the rule `STY-Q02` (see `style_check`).
 -/
 
 namespace Baroco.Command
@@ -195,7 +198,7 @@ private def syntaxGap (readers : List (String × List (ParaId × LayerState))) :
 def docStatus : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
     ("doc" :: "lexicon" :: "log" :: "records" :: "syntax" :: "readings" :: "intent" ::
-      "profile" :: "proofs" :: Wire.documentFields)
+      "profile" :: "proofs" :: "sources" :: Wire.documentFields)
   let docCursor ← fields.required "doc"
   let some handle := Wire.Handle.parse (← docCursor.string)
     | docCursor.mustBe "a handle such as \"essay-3f9a@v001\""
@@ -207,7 +210,9 @@ def docStatus : Wire.Handler := fun request => do
   let readers := syntaxStates stored layer document.blocks
   let version : NewVersion := {
     handle, source := document.source, parts := document.parts, lastId := document.lastId }
-  let doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+  let doc : Doc :=
+    { Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer) with
+      sources := ← fields.sources }
   let readings := Wire.currentReadings document.blocks (← fields.readings)
   let found : Oblig.Asked := if readings.isEmpty then { raised := {}, bySyntax := [] }
     else Oblig.asked doc

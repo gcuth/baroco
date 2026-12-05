@@ -41,6 +41,7 @@ def needsName : Needs → String
   | .syntax => "syntax"
   | .reading => "reading"
   | .markdown => "markdown"
+  | .sources => "sources"
 
 /-- What a style check did with a rule. -/
 inductive RuleState where
@@ -123,7 +124,7 @@ the layer of the readings. Each paragraph has its words and its Markdown structu
 def gapsOf (run : StyleRun) : Needs → List ParaId
   | .syntax => run.gaps
   | .reading => run.unread
-  | .words | .markdown => []
+  | .words | .markdown | .sources => []
 
 /-- The layers that the document gives to a rule. The segmenter reads the Markdown structure
 of each document, so this layer is present with the words. The syntax layer is present if a
@@ -380,6 +381,23 @@ def StyleRun.lines (run : StyleRun) : List String := (run.response run.current).
 
 /-- The fields of a response that hold the result of the style rules on a document. -/
 def StyleRun.fields (run : StyleRun) : List (String × Json) := (run.response run.current).2
+
+/-- The registered source texts in the field `sources` of a request: for the citation key of
+a source, its text. A request with no field `sources` has none. The texts are in the order of
+their keys. -/
+def Fields.sources (fields : Fields) : Decoded (List SourceText) :=
+  match fields.optional "sources" with
+  | none => pure []
+  | some cursor =>
+    match cursor.value with
+    | .obj entries => entries.toList.mapM fun (key, value) => do
+      unless isCitationKey key do
+        throw <| badRequest <|
+          s!"The field \"{cursor.path}\" has the key \"{key}\". A key is the citation key " ++
+          "of a source, such as \"smith2020\"."
+      let text ← ({ path := s!"{cursor.path}.{key}", value } : Cursor).string
+      pure (SourceText.of key text.toList)
+    | _ => cursor.mustBe "an object: for the citation key of a source, its text"
 
 /-- The packs in the field `packs` of a request, in the order of the catalogue. A request
 with no field `packs` names each pack. -/

@@ -23,6 +23,10 @@ The request can hold the readings of the version, in the field `readings`:
 the record of each reader. A rule that a reading refines then reads the
 document as each reader with a well-formed reading reads it. The response
 does not have the findings of the readings themselves: `report` has them.
+
+The request can hold the registered source texts, in the field `sources`: for
+the citation key of a source, its text. The rule `STY-Q02` then compares the
+quoted words of the document with the text of their source.
 -/
 
 namespace Baroco.Command
@@ -32,7 +36,8 @@ open Lean (Json)
 /-- The subcommand `style_check`. -/
 def styleCheck : Wire.Handler := fun request => do
   let fields ← (Wire.Cursor.top request).object
-    ("lexicon" :: "log" :: "packs" :: "paras" :: "syntax" :: "readings" :: Wire.documentFields)
+    ("lexicon" :: "log" :: "packs" :: "paras" :: "syntax" :: "readings" :: "sources" ::
+      Wire.documentFields)
   let document ← fields.document
   let layer := Wire.currentAnnotations document.blocks (← fields.annotations document)
   let only ← (fields.optional "paras").mapM fun cursor => do
@@ -42,7 +47,8 @@ def styleCheck : Wire.Handler := fun request => do
     packs := ← fields.packs
     only
     settings := ← fields.settings (Style.rules.map (·.id))
-    doc := Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer)
+    doc := { Doc.of document.blocks (← fields.lexicon) (Wire.parsesOf layer) with
+             sources := ← fields.sources }
     layer
     readings := Read.wellFormed document.blocks readings
     log := ← fields.log }

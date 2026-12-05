@@ -149,7 +149,7 @@ VERSION = "{{version}}"
 """In a fixture file, this text stands for the version of the executable."""
 SHOWN = ("id", "pack", "title", "severity", "budget")
 """The fields of a rule of the catalogue that a response has."""
-LAYERS = ("words", "syntax", "reading", "markdown")
+LAYERS = ("words", "syntax", "reading", "markdown", "sources")
 LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
@@ -759,11 +759,17 @@ def configured(
     the rule is off by default and no setting turns it on. A rule that needs
     the syntax layer does not run if no paragraph of `records` has an
     annotation in force, and a rule that needs a reading does not run if the
-    version has none of the well-formed readings `sources`. The field `absent`
-    of such a rule names the first layer that it needs and does not have.
+    version has none of the well-formed readings `sources`. A rule that needs
+    the registered source texts does not run if the records have none
+    (`with_texts`). The field `absent` of such a rule names the first layer
+    that it needs and does not have.
     """
     settings = settings_of(lexicon)
-    present = {"syntax": any("reader" in record for record in records), "reading": bool(sources)}
+    present = {
+        "syntax": any("reader" in record for record in records),
+        "reading": bool(sources),
+        "sources": any("texts" in record for record in records),
+    }
     rules: list[Json] = []
     for rule in [rule for rule in catalogue() if rule["pack"] in packs]:
         change = settings.get(rule["id"], {})
@@ -2075,6 +2081,110 @@ def ranges_with_no_scale(records: list[Json], lexicon: Json) -> list[Hit]:
             answer = answer_of(record, "RANGE", start)
             if "scale" in answer and answer["scale"] is None:
                 hits.append((number, start, stop, "no scale joins the two ends of the range"))
+    return hits
+
+
+Texts = Mapping[str, Sequence[str]]
+"""The registered source texts of a case: for the citation key of a source, the paragraphs
+of its text. The oracle does not read Markdown, so a case gives the paragraphs."""
+
+
+def source_text(paras: Sequence[str]) -> str:
+    """Return the text of a registered source, as a request has it."""
+    return "\n\n".join(paras) + "\n"
+
+
+def with_texts(records: list[Json], texts: Texts | None) -> list[Json]:
+    """Return the records of a version with the registered source texts.
+
+    Each record gets the field `texts`: for the key of each source, the keys
+    of the words of its text that have a letter or a digit, in text order.
+    Without a source text, the records do not change.
+    """
+    if not texts:
+        return records
+    words = {
+        name: [
+            key(word["form"])
+            for record in layers(source_text(paras), list(paras), {})[1]
+            for word in record["words"]
+            if LEXICAL.search(word["form"])
+        ]
+        for name, paras in texts.items()
+    }
+    return [record | {"texts": words} for record in records]
+
+
+ELLIPSIS = re.compile(r"\.{2,}|\u2026")
+"""A word that says that a quotation leaves out words of its source."""
+
+
+def quoted_runs(record: Json, start: int, stop: int) -> list[list[str]]:
+    """Return the runs of the words of a quotation, as keys.
+
+    An ellipsis ends a run. Words in square brackets are words that the
+    quotation adds: they end a run, and they are in no run. A punctuation mark
+    is in no run, and it ends none.
+    """
+    runs: list[list[str]] = [[]]
+    added = False
+    for word in record["words"][start:stop]:
+        form = word["form"]
+        if form == "[":
+            runs.append([])
+            added = True
+        elif form == "]":
+            added = False
+        elif added:
+            continue
+        elif ELLIPSIS.fullmatch(form):
+            runs.append([])
+        elif LEXICAL.search(form):
+            runs[-1].append(key(form))
+    return [run for run in runs if run]
+
+
+def has_runs(runs: Sequence[Sequence[str]], words: Sequence[str]) -> bool:
+    """Say whether some runs of words are in the words of a text, in their order."""
+    place = 0
+    for run in runs:
+        starts = [
+            start
+            for start in range(place, len(words) - len(run) + 1)
+            if list(words[start : start + len(run)]) == list(run)
+        ]
+        if not starts:
+            return False
+        place = starts[0] + len(run)
+    return True
+
+
+def misquoted(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of the quotations whose words are not in the text of their source.
+
+    A citation is for a quotation when it is in a sentence that has a word of
+    the quotation. The rule reads a quotation if it has a citation, and each
+    source that its citations name has a registered text. The quotation is a
+    hit if its runs of words are in the text of none of its sources.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        texts: Mapping[str, Sequence[str]] = record.get("texts", {})
+        spans = sentences_of(record)
+        placed = [(sentence_of(record, cite, spans), cite["key"]) for cite in citations_of(record)]
+        for start, stop in quoted_spans(record):
+            inside = [
+                index
+                for index, (first, after) in enumerate(spans)
+                if max(first, start) < min(after, stop)
+            ]
+            cited = dict.fromkeys(name for place, name in placed if place in inside)
+            known = [name for name in cited if name in texts]
+            runs = quoted_runs(record, start, stop)
+            complete = bool(known) and len(known) == len(cited)
+            if complete and runs and not any(has_runs(runs, texts[name]) for name in known):
+                why = f"the words are not in the registered text of the source @{known[0]}"
+                hits.append((number, start, stop, why))
     return hits
 
 
@@ -3558,6 +3668,19 @@ def rules_of_the_build() -> list[Json]:
             "in_quotations": True,
         },
         {
+            "id": "STY-Q02",
+            "title": "Quotation not found in its source",
+            "severity": "ban",
+            "repair": (
+                "Quote the words of the source exactly. Mark words that you leave out with an "
+                "ellipsis, and words that you add with square brackets."
+            ),
+            "find": misquoted,
+            "needs": "sources",
+            "refines": ["syntax"],
+            "in_quotations": True,
+        },
+        {
             "id": "STY-Q03",
             "title": "Quotation with no locator",
             "severity": "warn",
@@ -4000,6 +4123,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     reopen: bool = False,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
+    texts: Texts | None = None,
 ) -> tuple[Json, list[str]]:
     """Return the fields and the lines of text that hold the result of the style rules.
 
@@ -4016,10 +4140,11 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     `readings` are the records of the readings of the version: a rule that a
     reading refines reads the version as each reader with a well-formed
     reading reads it. The result does not have the findings of the readings
-    themselves.
+    themselves. `texts` are the registered source texts.
     """
     packs = tuple(pack for pack in PACKS if chosen is None or pack in chosen)
     records, remarks = parsed(records, paras, annotations or {})
+    records = with_texts(records, texts)
     sources = sound_readings(records, readings or {})
     every = current_findings(
         records,
@@ -4187,8 +4312,13 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
     splits: Splits | None = None,
     *,
     packs: list[str] | None = None,
+    texts: Texts | None = None,
 ) -> Json:
-    """Return the response of `doc_open`. `packs` names the packs that run."""
+    """Return the response of `doc_open`.
+
+    `packs` names the packs that run, and `texts` are the registered source
+    texts.
+    """
     blocks, records = layers(source, paras, splits or {})
     name = "-".join(re.findall(r"[a-z0-9]+", (title or "").lower())) or "doc"
     handle = f"{name}-{sha(source)[:4]}@v001"
@@ -4201,6 +4331,7 @@ def doc_open(  # noqa: PLR0913 - the fields of a request and the hand-made split
         chosen=packs,
         about_source=source_findings(source) + faults,
         waivers=waivers,
+        texts=texts,
     )
     version, lines = described(source, records, {})
     response: Json = {
@@ -4352,6 +4483,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     sheet: Json | None = None,
     profile: Json | None = None,
     proofs: Mapping[str, Json] | None = None,
+    texts: Texts | None = None,
 ) -> Json:
     """Return the response of `doc_status`.
 
@@ -4378,6 +4510,7 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     readers = syntax_states(annotations or {}, records)
     waivers, faults = source_waivers(draft.source, draft.paras)
     with_layer, remarks = parsed(records, draft.paras, annotations or {})
+    with_layer = with_texts(with_layer, texts)
     about_source = source_findings(draft.source) + faults
     read = reading_layer(with_layer, draft.paras, lexicon, readings or {})
     compared, _ = comparison_layer(with_layer, draft.paras, lexicon, readings or {}, sheet)
@@ -5046,6 +5179,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
     sheet: Json | None = None,
+    texts: Texts | None = None,
 ) -> Json:
     """Return the response of `doc_revise`.
 
@@ -5087,6 +5221,7 @@ def doc_revise(  # noqa: PLR0913 - the version before, the new text and the fiel
         reopen=True,
         annotations=annotations,
         readings={record["reader"]["id"]: record for record in reread},
+        texts=texts,
     )
     document, number = before.handle.split("@v")
     revised = f"{document}@v{int(number) + 1:03d}"
@@ -5133,6 +5268,7 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
     only: list[str] | None = None,
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     readings: Mapping[str, Json] | None = None,
+    texts: Texts | None = None,
 ) -> Json:
     """Return the response of `style_check`.
 
@@ -5152,6 +5288,7 @@ def style_check(  # noqa: PLR0913 - the fields of a request and the hand-made sp
         waivers=waivers,
         annotations=annotations,
         readings=readings,
+        texts=texts,
     )
     return {"schema": SCHEMA, "text": "\n".join(lines), **fields}
 
@@ -5670,6 +5807,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     sheet: Json | None = None,
     profile: Json | None = None,
     proofs: Mapping[str, Json] | None = None,
+    texts: Texts | None = None,
 ) -> Json:
     """Return the response of `report` with the lowest severity `note`.
 
@@ -5683,6 +5821,7 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     blocks, plain = layers(draft.source, draft.paras, draft.splits)
     in_source, faults = source_waivers(draft.source, draft.paras)
     records, remarks = parsed(plain, draft.paras, annotations or {})
+    records = with_texts(records, texts)
     about_source = source_findings(draft.source) + faults
     read = reading_layer(records, draft.paras, lexicon, readings or {})
     compared, comparisons = comparison_layer(records, draft.paras, lexicon, readings or {}, sheet)
@@ -13339,6 +13478,111 @@ def quotation_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# The registered texts of two sources of the draft with quotations and citations. The text
+# of the first source has the words of the first quotation of the draft. It does not have
+# the words of the block quotation: the source has the word `and` between its two parts.
+# The text of the second source has the words of the two quotations that cite it. The third
+# source of the draft has no registered text.
+CITED_TEXTS: Texts = {
+    "smith2020": [
+        "We ran the test two times. The result is robust in each run.",
+        "The tool reads each draft with care, and it gives no answer of its own.",
+    ],
+    "lee2019": ["No result is safe: each view is a view of the past."],
+}
+CITED_SOURCES: Json = {name: source_text(paras) for name, paras in CITED_TEXTS.items()}
+
+
+def source_text_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the registered source texts and of the rule `STY-Q02`."""
+    scholarly = ["scholarly"]
+    words = {
+        f"{record['para']}.words": record
+        for record in layers(CITED_DRAFT.source, CITED_DRAFT.paras, {})[1]
+    }
+    second: Json = {
+        "schema": SCHEMA,
+        "doc": REVISED_HANDLE,
+        "source": REVISED_SOURCE,
+        "blocks": REVISED_RECORD,
+        "log": REVISED_LOG,
+        "text": SECOND_SOURCE,
+        "lexicon": REVISED_LEXICON,
+        "sources": CITED_SOURCES,
+    }
+
+    def checked(sources: object) -> Json:
+        return obligations_request(CITED_DRAFT, STARTING, packs=scholarly, sources=sources)
+
+    return {
+        ("style_check", "quotations-and-source-texts"): (
+            checked(CITED_SOURCES),
+            style_check(CITED_SOURCE, CITED, STARTING, packs=scholarly, texts=CITED_TEXTS),
+        ),
+        ("style_check", "source-text-of-another-source"): (
+            checked({"roe2021": "The result is robust.\n"}),
+            style_check(
+                CITED_SOURCE,
+                CITED,
+                STARTING,
+                packs=scholarly,
+                texts={"roe2021": ["The result is robust."]},
+            ),
+        ),
+        ("style_check", "source-texts-that-are-null"): (
+            checked(None),
+            style_check(CITED_SOURCE, CITED, STARTING, packs=scholarly),
+        ),
+        ("style_check", "source-text-with-a-key-that-is-no-citation-key"): (
+            checked({"Smith (2020)": "The result is robust.\n"}),
+            rejected(
+                "bad-request",
+                'The field "sources" has the key "Smith (2020)". A key is the citation key of a '
+                'source, such as "smith2020".',
+            ),
+        ),
+        ("style_check", "source-text-that-is-no-string"): (
+            checked({"smith2020": ["The result is robust."]}),
+            rejected("bad-request", 'The field "sources.smith2020" must be a string.'),
+        ),
+        ("style_check", "source-texts-in-a-list"): (
+            checked(["The result is robust."]),
+            rejected(
+                "bad-request",
+                'The field "sources" must be an object: for the citation key of a source, its '
+                "text.",
+            ),
+        ),
+        ("doc_open", "citations-and-source-texts"): (
+            {"schema": SCHEMA, "lexicon": NO_CLASS, "text": CITED_SOURCE, "sources": CITED_SOURCES},
+            doc_open(CITED_SOURCE, None, CITED, NO_CLASS, texts=CITED_TEXTS),
+        ),
+        ("doc_revise", "second-version-with-source-texts"): (
+            second,
+            doc_revise(
+                FIRST_VERSION,
+                SECOND_SOURCE,
+                SECOND,
+                REVISED_LEXICON,
+                REVISED_LOG,
+                texts=CITED_TEXTS,
+            ),
+        ),
+        ("doc_status", "quotations-and-source-texts"): (
+            obligations_request(
+                CITED_DRAFT, STARTING, doc=CITED_HANDLE, records=words, sources=CITED_SOURCES
+            ),
+            doc_status(CITED_HANDLE, CITED_DRAFT, STARTING, [], texts=CITED_TEXTS),
+        ),
+        ("report", "quotations-and-source-texts"): (
+            obligations_request(
+                CITED_DRAFT, STARTING, doc=CITED_HANDLE, format="markdown", sources=CITED_SOURCES
+            ),
+            report(CITED_HANDLE, CITED_DRAFT, STARTING, [], "markdown", texts=CITED_TEXTS),
+        ),
+    }
+
+
 # A draft with definite noun phrases, and its syntax annotation. No earlier word mentions
 # the door or the roof, and the word `house` of the first sentence mentions the house of the
 # last one. For the reader `b1`, the house brings the door and the roof with it, and the
@@ -16751,6 +16995,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **comparison_cases(),
         **definite_cases(),
         **quotation_cases(),
+        **source_text_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),

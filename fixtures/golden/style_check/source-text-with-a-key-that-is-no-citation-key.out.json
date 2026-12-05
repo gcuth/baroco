@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"sources\" has the key \"Smith (2020)\". A key is the citation key of a source, such as \"smith2020\"."
+  }
+}

@@ -154,14 +154,15 @@ def offByDefault : Rule := { Pack.styW02 with off := true }
    "STY-C02", "STY-C03", "STY-C04", "STY-C05", "STY-C06", "STY-C07", "STY-S10", "STY-S11",
    "STY-S12", "STY-S13", "STY-S14", "STY-S15", "STY-S16", "STY-S17", "STY-S18", "STY-P04",
    "STY-P05", "STY-P06", "STY-F01", "STY-F02", "STY-F03", "STY-F04", "STY-F05", "STY-E01",
-   "STY-E02", "STY-E03", "STY-E04", "STY-Q01", "STY-Q03"]
+   "STY-E02", "STY-E03", "STY-E04", "STY-Q01", "STY-Q02",
+   "STY-Q03"]
 -- No two rules have one id.
 #guard (Style.rules.map (·.id)).eraseDups.length = Style.rules.length
 
 /-! ## The packs -/
 
 #guard Style.packs.map (·.name) = ["tropes", "clarity", "format", "estimative", "scholarly"]
-#guard Style.packs.map (·.rules.length) = [38, 12, 5, 4, 2]
+#guard Style.packs.map (·.rules.length) = [38, 12, 5, 4, 3]
 #guard Style.rules.map (·.id) = (Style.packs.flatMap (·.rules)).map (·.id)
 -- A rule is in the pack of its letter: the rules of the pack `format` are the rules `STY-F`.
 #guard Pack.format.rules.all (·.id.startsWith "STY-F")

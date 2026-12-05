@@ -1,0 +1,236 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Style: 4 findings from 2 rules.\nF-0001 STY-Q03 warn p01 [4, 8) \"the result is robust\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0002 STY-Q02 error p02 [0, 16) \"The tool reads each draft with ... its own.\": Quotation not found in its source (the words are not in the registered text of the source @smith2020).\nF-0003 STY-Q03 warn p02 [8, 16) \"It gives no answer of its own.\": Quotation with no locator (the citation @smith2020 has no page or section).\nF-0004 STY-Q03 warn p03 [9, 14) \"a view of the past\": Quotation with no locator (the citation @lee2019 has no page or section).\nNot run, because the layer reading is absent: STY-Q01.\nRun without the layer syntax: STY-Q02, STY-Q03.",
+  "findings": [
+    {
+      "key": "275a53626e59967c",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "quote": "the result is robust",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b568adce4ce73c8f",
+      "check": "STY-Q02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "quote": "The tool reads each draft with care. It gives no answer of its own.",
+      "message": "Quotation not found in its source (the words are not in the registered text of the source @smith2020).",
+      "evidence": {
+        "rule": "Quotation not found in its source",
+        "why": "the words are not in the registered text of the source @smith2020"
+      },
+      "repairs": [
+        "Quote the words of the source exactly. Mark words that you leave out with an ellipsis, and words that you add with square brackets."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e0cae45a2119557",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "quote": "It gives no answer of its own.",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c586b58fccd52b52",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "quote": "a view of the past",
+      "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @lee2019 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "findings_total": 4,
+  "append": [
+    {
+      "key": "275a53626e59967c",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "quote": "the result is robust",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "b568adce4ce73c8f",
+      "check": "STY-Q02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "quote": "The tool reads each draft with care. It gives no answer of its own.",
+      "message": "Quotation not found in its source (the words are not in the registered text of the source @smith2020).",
+      "evidence": {
+        "rule": "Quotation not found in its source",
+        "why": "the words are not in the registered text of the source @smith2020"
+      },
+      "repairs": [
+        "Quote the words of the source exactly. Mark words that you leave out with an ellipsis, and words that you add with square brackets."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "3e0cae45a2119557",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "quote": "It gives no answer of its own.",
+      "message": "Quotation with no locator (the citation @smith2020 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @smith2020 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "c586b58fccd52b52",
+      "check": "STY-Q03",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "quote": "a view of the past",
+      "message": "Quotation with no locator (the citation @lee2019 has no page or section).",
+      "evidence": {
+        "rule": "Quotation with no locator",
+        "why": "the citation @lee2019 has no page or section"
+      },
+      "repairs": [
+        "Give the page or the section of the quoted words, as in [@key, p. 12]."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    }
+  ],
+  "packs": [
+    "scholarly"
+  ],
+  "rules": [
+    {
+      "id": "STY-Q01",
+      "pack": "scholarly",
+      "title": "Quotation with no source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "reading"
+    },
+    {
+      "id": "STY-Q02",
+      "pack": "scholarly",
+      "title": "Quotation not found in its source",
+      "severity": "ban",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "STY-Q03",
+      "pack": "scholarly",
+      "title": "Quotation with no locator",
+      "severity": "warn",
+      "status": "run",
+      "without": [
+        "syntax"
+      ]
+    }
+  ],
+  "in_force": [],
+  "inactive_entries": 0
+}

@@ -78,7 +78,7 @@ def hits (text : String) : List (String × Nat × Nat) :=
   ([.markdown], [.syntax], .warn)
 -- The hit is quoted words, so the rule reads quotations.
 #guard Pack.styQ03.inQuotations && !Pack.styQ03.off
-#guard Pack.scholarly.rules.map (·.id) = ["STY-Q01", "STY-Q03"]
+#guard Pack.scholarly.rules.map (·.id) = ["STY-Q01", "STY-Q02", "STY-Q03"]
 #guard (Pack.styQ03.findings (doc "He says \"a b\" [@x].")).map (·.message) =
   ["Quotation with no locator (the citation @x has no page or section)."]
 
@@ -86,5 +86,85 @@ def hits (text : String) : List (String × Nat × Nat) :=
 
 example : (Pack.styQ03.hits (doc "He says \"a b\" [@x].")).map (·.span) = [⟨3, 5⟩] := by
   decide +kernel
+
+/-! ## STY-Q02: a quotation that is not in its source -/
+
+/-- The text of a source of the tests. -/
+def smithText : String :=
+  "We ran the test two times.\n\nThe result is robust, and the method is new. It is \"safe\"."
+
+/-- The document of a text with the registered text of the source `smith2020`. -/
+def sourced (text : String) : Doc :=
+  { doc text with sources := [SourceText.of "smith2020" smithText.toList] }
+
+/-- The numbers of the words of a text with a letter or a digit. -/
+def codes (text : String) : List Nat :=
+  ((doc text).paras.flatMap (·.words)).filter (·.isLexical) |>.map (·.code)
+
+/-- The hits of the rule in a view: the paragraph, the span and the reason. -/
+def misses (view : Doc) : List (String × Nat × Nat × String) :=
+  (Pack.styQ02.hits view).map fun hit =>
+    (hit.para.toString, hit.span.start, hit.span.stop, hit.why)
+
+-- A registered source text is the words of the text with a letter or a digit, of each of
+-- its paragraphs, as the numbers of their keys.
+#guard (SourceText.of "smith2020" smithText.toList).words = codes smithText
+#guard (SourceText.of "a1" "The Result: robust!".toList).words = codes "the result robust"
+
+-- The runs of a quotation: an ellipsis ends a run, words in square brackets are in no run,
+-- and a punctuation mark is in no run.
+#guard quotedRuns ((doc "the result, it is robust").paras.flatMap (·.words)) =
+  [codes "the result it is robust"]
+#guard quotedRuns ((doc "the result ... is robust… and new").paras.flatMap (·.words)) =
+  [codes "the result", codes "is robust", codes "and new"]
+#guard quotedRuns ((doc "the [first] result [...] is [sic] robust").paras.flatMap (·.words)) =
+  [codes "the", codes "result", codes "is", codes "robust"]
+#guard quotedRuns ((doc "... [sic] .").paras.flatMap (·.words)) = []
+
+-- The runs are in a text if each of them is in it, in their order.
+#guard hasRuns [[1, 2], [4]] [0, 1, 2, 3, 4] && hasRuns [] [1] && hasRuns [[1]] [1]
+#guard !hasRuns [[2, 1]] [0, 1, 2] && !hasRuns [[4], [1, 2]] [0, 1, 2, 3, 4]
+#guard !hasRuns [[1, 2], [2, 3]] [1, 2, 3] && !hasRuns [[1]] []
+#guard afterRun [1, 2] [0, 1, 2, 3] = some [3] && afterRun [] [] = some [] &&
+  afterRun [1] [] = none
+
+-- Quoted words that are in the text of the cited source are no hit. The case of a letter
+-- and the punctuation make no difference.
+#guard misses (sourced "Smith says \"the result is robust\" [@smith2020].") = []
+#guard misses (sourced "Smith says \"The result is robust and the method is new\" [@smith2020].") = []
+-- Quoted words that are not in the text are a hit at the quoted words.
+#guard misses (sourced "Smith says \"the result is not robust\" [@smith2020].") =
+  [("p01", 3, 8, "the words are not in the registered text of the source @smith2020")]
+-- An ellipsis leaves words out, and square brackets add words: the other words are in the
+-- text, in their order.
+#guard misses (sourced "Smith says \"the result ... is new\" [@smith2020].") = []
+#guard misses (sourced "Smith says \"the [first] result is robust\" [@smith2020].") = []
+#guard (misses (sourced "Smith says \"the method ... the result\" [@smith2020].")).length = 1
+-- The words of a quotation can go from one paragraph of the source to the next.
+#guard misses (sourced "Smith says \"two times the result\" [@smith2020].") = []
+-- A quotation with no citation in its sentences, and a citation of a source with no
+-- registered text, are not read.
+#guard misses (sourced "Smith says \"the result is weak\".") = []
+#guard misses (sourced "Smith says \"the result is weak\" [@jones2021].") = []
+#guard misses (sourced "It is old [@smith2020]. Smith says \"the result is weak\".") = []
+-- A quotation with a cited source that has no registered text is not read: the words can
+-- be the words of that source.
+#guard misses (sourced "They say \"the result is weak\" [@jones2021] [@smith2020].") = []
+-- Of two cited sources with a registered text, one that has the words is sufficient.
+#guard misses { sourced "They say \"the result is robust\" [@jones2021; @smith2020] [@smith2020]."
+    with sources := [SourceText.of "jones2021" "No word of it.".toList,
+                     SourceText.of "smith2020" smithText.toList] } = []
+-- Each citation of a block quotation is for it.
+#guard misses (sourced "> The result is robust, and the method is new. It is safe. [@smith2020]") =
+  []
+#guard misses (sourced "> The result is robust. The method is old. [@smith2020]") =
+  [("p01", 0, 10, "the words are not in the registered text of the source @smith2020")]
+-- A document with no registered source text does not have the layer of the rule.
+#guard Style.present (doc "One.") [] = [.words, .markdown] &&
+  Style.present (sourced "One.") [] = [.words, .markdown, .sources]
+#guard (Style.missingLayer (doc "One.") [] Pack.styQ02) = some .sources &&
+  (Style.missingLayer (sourced "One.") [] Pack.styQ02) = none
+#guard (Pack.styQ02.needs, Pack.styQ02.refines, Pack.styQ02.severity, Pack.styQ02.inQuotations) =
+  ([.markdown, .sources], [.syntax], .ban, true)
 
 end BarocoTest.Style.Citation
