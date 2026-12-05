@@ -21,11 +21,10 @@ from typing import Any, cast
 import e2
 import pytest
 from mcp import Client
-from mcp.types import CallToolResult, TextContent
 
 from baroco_mcp import server
 from tests import oracle
-from tests.helpers import BINARY, settings
+from tests.helpers import BINARY, settings, text_of
 
 pytestmark = pytest.mark.anyio
 
@@ -62,13 +61,6 @@ LIBERTIES = {
     "s2": ["tense-dropped", "donkey-as-universal", "conditional-as-material"],
 }
 """The liberties that the verdict of each step rests on (appendix C)."""
-
-
-def text_of(result: CallToolResult) -> str:
-    """Return the text of a tool result."""
-    (block,) = result.content
-    assert isinstance(block, TextContent)
-    return block.text
 
 
 def places_of(findings: list[Json], check: str) -> list[tuple[str, tuple[int, int]]]:

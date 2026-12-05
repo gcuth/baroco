@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:source_put.request",
+  "title": "Request of source_put",
+  "description": "Register the text of a source that a document cites.",
+  "type": "object",
+  "required": [
+    "schema",
+    "key",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "key": {
+      "description": "The citation key of the source, such as `smith2020`.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
+    },
+    "text": {
+      "description": "The text of the source: plain text or Markdown.",
+      "type": "string"
+    }
+  }
+}

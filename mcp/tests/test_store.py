@@ -1196,3 +1196,32 @@ def test_a_job_needs_a_version_that_exists(tmp_path: Path) -> None:
         store.save_run(tmp_path, "essay-3f9a@v001", {})
     with pytest.raises(store.StoreError, match="There is no document"):
         store.save_certificate_record(tmp_path, "essay-3f9a@v001", {})
+
+
+def test_a_source_text_is_a_file_with_the_key_of_its_source(tmp_path: Path) -> None:
+    """A registered source text is in `sources/<key>.txt`, and a later text replaces it."""
+    assert store.load_sources(tmp_path) == {}
+    store.save_source(tmp_path, "smith2020", "The result is robust.\n")
+    store.save_source(tmp_path, "lee:2019.a", "Caf\u00e9.\n")
+    store.save_source(tmp_path, "smith2020", "The result is weak.\n")
+    assert (tmp_path / "sources" / "smith2020.txt").read_bytes() == b"The result is weak.\n"
+    assert store.load_sources(tmp_path) == {
+        "lee:2019.a": "Caf\u00e9.\n",
+        "smith2020": "The result is weak.\n",
+    }
+
+
+def test_a_file_with_another_name_is_no_source_text(tmp_path: Path) -> None:
+    """Only a file whose name is a citation key and `.txt` is a registered source text."""
+    store.save_source(tmp_path, "smith2020", "One.\n")
+    (tmp_path / "sources" / "notes of the owner.txt").write_text("Two.\n", encoding="utf-8")
+    (tmp_path / "sources" / "smith2020.bib").write_text("Three.\n", encoding="utf-8")
+    assert store.load_sources(tmp_path) == {"smith2020": "One.\n"}
+
+
+@pytest.mark.parametrize("key", ["", "../x", "a/b", ".hidden", "Smith (2020)"])
+def test_a_text_that_is_no_citation_key_names_no_source_text(tmp_path: Path, key: str) -> None:
+    """The key of a source is the name of a file, so only a citation key is a key."""
+    with pytest.raises(store.StoreError, match="is not the citation key of a source"):
+        store.save_source(tmp_path, key, "One.\n")
+    assert not (tmp_path / "sources").exists()

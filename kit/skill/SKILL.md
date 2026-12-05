@@ -23,6 +23,7 @@ Tier T5 is the certificate of a document: `certify` writes a Lean file that stat
 ## The order of the calls
 
 1. `doc_open` with the text of the draft, or with the path of its file. The result has the handle of the document and the findings of tier T0. Give the handle to each later call.
+    - If the draft quotes sources and you have their texts, call `source_put` with the citation key and the text of each source before `doc_open`. The rule `STY-Q02` then compares each quotation with the text of its source.
 2. Decide about each finding, as the topic `triage` of `guide` says. `finding_set` records a decision.
 3. After a change of the text, `doc_revise` with the handle and the whole revised text, as the topic `revise` says. The result has the handle of the next version. A paragraph with the same words keeps its layers.
 4. For tier T1, start the subagent `baroco-syntax-reader` with the handle and the name of a reader, such as `s1`. Its protocol is the topic `annotate-syntax`. Then call `style_check`.

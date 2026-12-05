@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:source_put.response",
+  "title": "Response of source_put",
+  "description": "The registered text of a source. The MCP server writes the text to the file `sources/<key>.txt` of the workspace.",
+  "type": "object",
+  "required": [
+    "schema",
+    "key",
+    "words",
+    "sha",
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "key": {
+      "description": "The citation key of the source.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
+    },
+    "words": {
+      "description": "The number of the words of the text that have a letter or a digit.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha": {
+      "$ref": "urn:baroco:schema:common#/$defs/sha256",
+      "description": "The SHA-256 of the text."
+    },
+    "text": {
+      "description": "One sentence about the registered text.",
+      "type": "string"
+    }
+  }
+}

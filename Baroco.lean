@@ -27,6 +27,7 @@ import Baroco.Command.Obligations
 import Baroco.Command.ReaderState
 import Baroco.Command.ReadingPut
 import Baroco.Command.Report
+import Baroco.Command.SourcePut
 import Baroco.Command.StyleCheck
 import Baroco.Command.SyntaxPut
 import Baroco.Command.Version

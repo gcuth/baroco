@@ -2094,6 +2094,16 @@ def source_text(paras: Sequence[str]) -> str:
     return "\n\n".join(paras) + "\n"
 
 
+def source_words(paras: Sequence[str]) -> list[str]:
+    """Return the keys of the words of a source text that have a letter or a digit."""
+    return [
+        key(word["form"])
+        for record in layers(source_text(paras), list(paras), {})[1]
+        for word in record["words"]
+        if LEXICAL.search(word["form"])
+    ]
+
+
 def with_texts(records: list[Json], texts: Texts | None) -> list[Json]:
     """Return the records of a version with the registered source texts.
 
@@ -2103,16 +2113,20 @@ def with_texts(records: list[Json], texts: Texts | None) -> list[Json]:
     """
     if not texts:
         return records
-    words = {
-        name: [
-            key(word["form"])
-            for record in layers(source_text(paras), list(paras), {})[1]
-            for word in record["words"]
-            if LEXICAL.search(word["form"])
-        ]
-        for name, paras in texts.items()
-    }
+    words = {name: source_words(paras) for name, paras in texts.items()}
     return [record | {"texts": words} for record in records]
+
+
+def source_put(name: str, paras: Sequence[str]) -> Json:
+    """Return the response of `source_put` for the key and the paragraphs of a source text."""
+    count = len(source_words(paras))
+    return {
+        "schema": SCHEMA,
+        "key": name,
+        "words": count,
+        "sha": sha(source_text(paras)),
+        "text": f"Registered the text of the source {name}: {plural(count, 'word')}.",
+    }
 
 
 ELLIPSIS = re.compile(r"\.{2,}|\u2026")
@@ -13551,6 +13565,33 @@ def source_text_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "bad-request",
                 'The field "sources" must be an object: for the citation key of a source, its '
                 "text.",
+            ),
+        ),
+        ("source_put", "text-of-a-source"): (
+            {"schema": SCHEMA, "key": "smith2020", "text": CITED_SOURCES["smith2020"]},
+            source_put("smith2020", CITED_TEXTS["smith2020"]),
+        ),
+        ("source_put", "key-with-a-colon-and-a-full-stop"): (
+            {"schema": SCHEMA, "key": "lee:2019.a", "text": "One.\n"},
+            source_put("lee:2019.a", ["One."]),
+        ),
+        ("source_put", "key-that-is-no-citation-key"): (
+            {"schema": SCHEMA, "key": "Smith (2020)", "text": "One.\n"},
+            rejected(
+                "bad-request",
+                'The field "key" must be the citation key of a source, such as "smith2020".',
+            ),
+        ),
+        ("source_put", "no-text"): (
+            {"schema": SCHEMA, "key": "smith2020"},
+            rejected("bad-request", 'The request has no field "text".'),
+        ),
+        ("source_put", "text-with-no-word"): (
+            {"schema": SCHEMA, "key": "smith2020", "text": "... !\n"},
+            rejected(
+                "empty-source",
+                "The text of the source has no word. Give the text of the source in the field "
+                '"text".',
             ),
         ),
         ("doc_open", "citations-and-source-texts"): (

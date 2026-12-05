@@ -97,6 +97,7 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "blind_packet",
         "reading_put",
         "intent_put",
+        "source_put",
         "diff",
         "check",
         "reader_state",

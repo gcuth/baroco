@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "empty-source",
+    "message": "The text of the source has no word. Give the text of the source in the field \"text\"."
+  }
+}

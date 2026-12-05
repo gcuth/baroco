@@ -21,7 +21,7 @@ from mcp.types import (
 
 from baroco_mcp import procs, server, store
 from tests import oracle, oracle_state
-from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings
+from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings, text_of
 
 pytestmark = pytest.mark.anyio
 
@@ -203,6 +203,69 @@ async def test_doc_open_makes_the_first_version_of_a_document(tmp_path: Path) ->
     words = store.load_record(tmp_path, "doc-56f3@v001", "p01.words")["words"]
     assert isinstance(words, list)
     assert len(words) == 5  # noqa: PLR2004
+
+
+async def test_source_put_registers_a_text_for_the_rule_of_the_quotations(tmp_path: Path) -> None:
+    """A registered source text is in the workspace, and `STY-Q02` reads it for each document."""
+    draft = 'Smith says "the result is not robust" [@smith2020, p. 4].\n'
+    source = "We ran the test two times. The result is robust in each run.\n"
+    file = tmp_path / "smith.txt"
+    file.write_text(source, encoding="utf-8")
+    workspace = tmp_path / "workspace"
+    async with Client(server.build_server(settings(BINARY, workspace))) as client:
+        before = await client.call_tool("doc_open", {"text": draft, "packs": ["scholarly"]})
+        first = await client.call_tool("doc_status", {"doc": before.structured_content["doc"]})
+        put = await client.call_tool("source_put", {"key": "smith2020", "path": str(file)})
+        other = await client.call_tool("source_put", {"key": "lee2019", "text": "One view.\n"})
+        opened = await client.call_tool("doc_open", {"text": draft, "packs": ["scholarly"]})
+        handle = opened.structured_content["doc"]
+        checked = await client.call_tool("style_check", {"doc": handle, "packs": ["scholarly"]})
+        status = await client.call_tool("doc_status", {"doc": handle})
+        report = await client.call_tool("report", {"doc": handle, "format": "json"})
+        again = {"text": draft.replace("not robust", "robust"), "packs": ["scholarly"]}
+        revised = await client.call_tool("doc_revise", {"doc": handle} | again)
+    # Without a source text, the rule does not run.
+    absent = [rule["id"] for rule in before.structured_content["rules"] if "needs" in rule]
+    assert absent == ["STY-Q01", "STY-Q02"]
+    assert before.structured_content["findings"] == []
+    # The result of the tool has the number of the words, and the workspace has the text.
+    assert put.structured_content == oracle.source_put("smith2020", [source.rstrip("\n")])
+    assert other.structured_content == oracle.source_put("lee2019", ["One view."])
+    assert store.load_sources(workspace) == {"lee2019": "One view.\n", "smith2020": source}
+    # With the text of the cited source, the rule finds the words that are not in it.
+    for result in (opened, checked):
+        (finding,) = result.structured_content["findings"]
+        assert (finding["check"], finding["span"], finding["quote"]) == (
+            "STY-Q02",
+            [3, 8],
+            "the result is not robust",
+        )
+    (earlier,), (tier,) = first.structured_content["tiers"], status.structured_content["tiers"]
+    assert tier["findings"] == earlier["findings"] + 1
+    (para,) = report.structured_content["report"]["paragraphs"]
+    assert "STY-Q02" in [item["check"] for item in para["findings"]]
+    # The next version has the words of the source, and the finding goes.
+    assert revised.structured_content["findings"] == []
+
+
+async def test_source_put_keeps_no_text_that_the_executable_rejects(tmp_path: Path) -> None:
+    """A text with no word, a key that is no citation key and two texts are errors."""
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        empty = await client.call_tool("source_put", {"key": "smith2020", "text": "...\n"})
+        named = await client.call_tool("source_put", {"key": "../x", "text": "One.\n"})
+        both = await client.call_tool(
+            "source_put", {"key": "smith2020", "text": "One.\n", "path": "x.txt"}
+        )
+        neither = await client.call_tool("source_put", {"key": "smith2020"})
+    assert empty.is_error
+    assert text_of(empty).endswith(
+        'The text of the source has no word. Give the text of the source in the field "text".'
+    )
+    assert named.is_error
+    assert "must be the citation key of a source" in text_of(named)
+    assert text_of(both).endswith("Give the text of the source or the path of its file, not both.")
+    assert text_of(neither).endswith("Give the text of the source or the path of its file.")
+    assert store.load_sources(tmp_path) == {}
 
 
 async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None:

@@ -5,6 +5,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from mcp.types import CallToolResult, TextContent
+
 from baroco_mcp import prover, server
 from tests import oracle
 
@@ -15,6 +17,14 @@ PROFILES = REPO / "profiles"
 
 NO_CHECKER = ("no-such-kernel-checker",)
 """A command that cannot start: the server of a test has no kernel checker."""
+
+
+def text_of(result: CallToolResult) -> str:
+    """Return the text of a tool result."""
+    (block,) = result.content
+    assert isinstance(block, TextContent)
+    return block.text
+
 
 PENDING_TOOLS: frozenset[str] = frozenset()
 """The subcommands of the executable that the server does not yet offer as tools."""

@@ -73,6 +73,7 @@ TOOLS = (
     "blind_packet",
     "reading_put",
     "intent_put",
+    "source_put",
     "diff",
     "check",
     "reader_state",
@@ -225,20 +226,22 @@ def result(response: Mapping[str, JSON]) -> CallToolResult:
     return CallToolResult(content=[text], structured_content=structured)
 
 
-async def read_draft(text: str | None, path: str | None) -> str:
-    """Return the text of a draft that a caller gave as text or as the path of a file.
+async def read_draft(text: str | None, path: str | None, what: str = "draft") -> str:
+    """Return a text that a caller gave as text or as the path of a file.
+
+    `what` names the text for a message: a draft, or a source.
 
     Raises:
         ToolError: The caller gave both or neither, or the file is not a readable UTF-8 text.
 
     """
     if text is not None and path is not None:
-        message = "Give the text of the draft or the path of its file, not both."
+        message = f"Give the text of the {what} or the path of its file, not both."
         raise ToolError(message)
     if text is not None:
         return text
     if path is None:
-        message = "Give the text of the draft or the path of its file."
+        message = f"Give the text of the {what} or the path of its file."
         raise ToolError(message)
     try:
         return (await anyio.Path(path).read_bytes()).decode()
@@ -356,7 +359,13 @@ def document_tools(context: Context) -> list[Tool]:
         """
         draft = await read_draft(text, path)
         lexicon = store.load_lexicon(chosen.lexicon, workspace)
-        request = {"text": draft, "title": title, "packs": packs, "lexicon": lexicon}
+        request = {
+            "text": draft,
+            "title": title,
+            "packs": packs,
+            "lexicon": lexicon,
+            "sources": store.load_sources(workspace),
+        }
         async with writing:
             response = await ask(binary, "doc_open", request)
             store.save_document(workspace, response, draft)
@@ -404,12 +413,41 @@ def document_tools(context: Context) -> list[Tool]:
                 "text": draft,
                 "packs": packs,
                 "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "sources": store.load_sources(workspace),
             }
             response = await ask(binary, "doc_revise", request)
             store.save_revision(workspace, doc, response, draft)
         return result(response)
 
-    return [doc_open, doc_revise]
+    @tool
+    async def source_put(
+        key: str, text: str | None = None, path: str | None = None
+    ) -> CallToolResult:
+        """Register the text of a source that a document cites.
+
+        Give the citation key of the source, and its text or the path of a
+        file that holds the text, not both. The style rule `STY-Q02` then
+        compares the words of each quotation with the text of the source that
+        a citation of the quotation names, as in `"the result is robust"
+        [@smith2020, p. 4]`. The rule reads a quotation only if each source
+        that its citations name has a registered text. The documents of the
+        workspace share the source texts, and a later text of a source takes
+        the place of the earlier one. The result says how many words the text
+        has.
+
+        Args:
+            key: The citation key of the source, for example `smith2020`.
+            text: The text of the source: plain text or Markdown.
+            path: The path of a UTF-8 file that holds the text of the source.
+
+        """
+        source = await read_draft(text, path, "source")
+        async with writing:
+            response = await ask(binary, "source_put", {"key": key, "text": source})
+            store.save_source(workspace, key, source)
+        return result(response)
+
+    return [doc_open, doc_revise, source_put]
 
 
 def reading_tools(context: Context) -> list[Tool]:
@@ -468,6 +506,7 @@ def reading_tools(context: Context) -> list[Tool]:
             "intent": store.load_intent(workspace, doc),
             "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
             "proofs": stored_runs(chosen, doc),
+            "sources": store.load_sources(workspace),
         }
         return result(await ask(binary, "doc_status", request))
 
@@ -684,6 +723,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "log": store.load_log(workspace, doc),
                 "syntax": store.load_annotations(workspace, doc),
                 "readings": store.load_readings(workspace, doc),
+                "sources": store.load_sources(workspace),
                 "packs": packs,
                 "paras": paras,
             }
@@ -767,6 +807,7 @@ def finding_tools(context: Context) -> list[Tool]:
                 "intent": store.load_intent(workspace, doc),
                 "profile": store.load_profile(chosen.profiles, profile or DEFAULT_PROFILE),
                 "proofs": stored_runs(chosen, doc),
+                "sources": store.load_sources(workspace),
                 "doc": doc,
                 "format": format,
                 "min_severity": min_severity,

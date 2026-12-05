@@ -1,7 +1,7 @@
 """The workspace on disk.
 
-The workspace holds the documents, their layers, the local lexicon and the
-call log. Each file is plain text.
+The workspace holds the documents, their layers, the local lexicon, the
+registered source texts and the call log. Each file is plain text.
 
     docs/<doc-id>/meta.json
     docs/<doc-id>/v001/source.md
@@ -15,6 +15,7 @@ call log. Each file is plain text.
     docs/<doc-id>/proofs/<proof-id>.json
     docs/<doc-id>/proofs/<proof-id>.lean
     lexicon/local.json
+    sources/<key>.txt
     log/calls.jsonl
 
 The executable makes each record, with its SHA-256 stamp, and the text of
@@ -27,6 +28,11 @@ paragraph, or replaces the one that the same reader gave before. A reader has
 one reading of a version, and a later record of the reading replaces the
 earlier one. A version has one intent sheet of the author, and a later sheet
 replaces the earlier one. The findings log only grows.
+
+A registered source text is the text of a source that a document cites. Its
+file has the citation key of the source as its name. The documents of the
+workspace share the source texts, and a later text of a source replaces the
+earlier one.
 
 A document has the runs of Lean on the proof files of its steps. The id of a
 proof file is the SHA-256 of its text, so a run is good for each version of
@@ -103,6 +109,9 @@ VERSION_NAME = re.compile(r"v[0-9]{3,}")
 
 READER_NAME = re.compile(r"[a-z][a-z0-9-]*")
 """The form of the name of a reader."""
+
+SOURCE_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_:.-]*")
+"""The form of the citation key of a source: the name of the file of its registered text."""
 
 PARA_ID = re.compile(r"p[0-9]{2,}")
 
@@ -636,6 +645,33 @@ def load_profiles(profiles_dir: Path) -> list[JSON]:
 def save_local_lexicon(root: Path, document: JSON) -> None:
     """Write the local lexicon of the workspace `root`: the file `lexicon/local.json`."""
     _write_record(root / "lexicon" / "local.json", document)
+
+
+def save_source(root: Path, key: str, text: str) -> None:
+    """Write the registered text of a source: the file `sources/<key>.txt` of the workspace.
+
+    Raises:
+        StoreError: The key is not safe as the name of a file.
+
+    """
+    if SOURCE_KEY.fullmatch(key) is None:
+        message = f'"{key}" is not the citation key of a source, so it names no source text.'
+        raise StoreError(message)
+    _write(root / "sources" / f"{key}.txt", text.encode())
+
+
+def load_sources(root: Path) -> dict[str, JSON]:
+    """Return the registered source texts of the workspace: for the key of each source, its text.
+
+    A file whose name is no citation key and `.txt` is no source text. The
+    texts are in the order of their keys.
+    """
+    texts: dict[str, JSON] = {}
+    for path in sorted((root / "sources").glob("*.txt")):
+        key = path.name.removesuffix(".txt")
+        if SOURCE_KEY.fullmatch(key) is not None:
+            texts[key] = path.read_bytes().decode()
+    return texts
 
 
 def load_common_words(lexicon_dir: Path) -> list[JSON]:

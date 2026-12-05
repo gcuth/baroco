@@ -14,11 +14,11 @@ import anyio
 import pytest
 from mcp import Client
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import CallToolResult, TextContent
+from mcp.types import CallToolResult
 
 from baroco_mcp import prover, server, store
 from tests import oracle
-from tests.helpers import BINARY, NO_CHECKER, settings
+from tests.helpers import BINARY, NO_CHECKER, settings, text_of
 from tests.schemas import faults, load_schemas
 
 pytestmark = pytest.mark.anyio
@@ -133,13 +133,6 @@ async def started(directory: Path, count: int = 1) -> None:
         if len(runs(directory)) >= count:
             break
         await anyio.sleep(0.02)
-
-
-def text_of(result: CallToolResult) -> str:
-    """Return the text of a tool result."""
-    (block,) = result.content
-    assert isinstance(block, TextContent)
-    return block.text
 
 
 async def opened(client: Client, reading: Json = WORKED) -> str:

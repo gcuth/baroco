@@ -76,6 +76,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "word-records",
         lambda r: r["paras"][0].update(words=[{"w": 0, "form": "It"}]),
     ),
+    (
+        "source_put",
+        expected("source_put", "text-of-a-source"),
+        "no-number-of-words",
+        lambda r: r.pop("words"),
+    ),
+    (
+        "source_put",
+        expected("source_put", "text-of-a-source"),
+        "text-with-no-word",
+        lambda r: r.update(words=0),
+    ),
     ("finding_set", expected("finding_set", "waive"), "no-record", lambda r: r.pop("record")),
     (
         "finding_set",
