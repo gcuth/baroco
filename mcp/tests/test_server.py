@@ -100,6 +100,8 @@ async def test_server_lists_the_tools_in_a_fixed_order(stub: Stub, workspace: Pa
         "diff",
         "check",
         "reader_state",
+        "certify",
+        "job",
     )
     for tool in tools:
         assert tool.description
@@ -1115,6 +1117,7 @@ WORKSPACE_FIELDS: dict[str, set[str]] = {
     "intent_put": {"intent"},
     "diff": {"append"},
     "check": {"append", "prove"},
+    "certify": {"cert", "job_record"},
 }
 """For a subcommand: the fields of its response that are for the workspace or for the
 server. The server reads the proof files of `check` and runs Lean on them."""

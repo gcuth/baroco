@@ -1,4 +1,4 @@
-"""The proof runner: Lean checks a proof file that the executable wrote.
+"""The proof runner: Lean checks a file that the executable wrote.
 
 When the executable has no verdict for a step from a truth table or from a
 countermodel, it writes a Lean file that states the step and proves it with
@@ -12,6 +12,10 @@ step: Lean accepted the file, with permitted axioms only.
 
 The file has no text of a client: the executable writes it from parsed forms,
 which are numbers.
+
+`check_certificate` runs Lean on the certificate file of a version, which
+the executable wrote too (the specification, section 16). It reads if Lean
+accepted the file, and the axioms that Lean printed for each theorem.
 """
 
 import re
@@ -133,4 +137,73 @@ async def prove(
         stopped=False,
         seconds=result.seconds,
         output=output[:OUTPUT_LIMIT],
+    )
+
+
+CERTIFICATE_BUDGET = 600.0
+"""The number of seconds that Lean has for a certificate file (the specification, section
+18)."""
+
+
+@dataclass(frozen=True, slots=True)
+class CertificateRun:
+    """What the runner read of the end of a run of Lean on a certificate file."""
+
+    elaborated: bool
+    """Whether Lean ended with no error."""
+    stopped: bool
+    """Whether the run used its time and was stopped."""
+    axioms: dict[str, tuple[str, ...]]
+    """The axioms that Lean printed, for the name of each theorem with a line of axioms."""
+    seconds: float
+    """The time of the run."""
+    output: str
+    """The start of the output of Lean, without the lines of axioms."""
+
+    def record(self) -> dict[str, JSON]:
+        """Return the run as the executable reads it, and as the workspace keeps it."""
+        return {
+            "elaborated": self.elaborated,
+            "stopped": self.stopped,
+            "axioms": {name: list(axioms) for name, axioms in self.axioms.items()},
+            "seconds": round(self.seconds, 1),
+            "output": self.output,
+        }
+
+
+async def check_certificate(
+    project: Path,
+    path: Path,
+    *,
+    budget: float = CERTIFICATE_BUDGET,
+    command: Sequence[str] = COMMAND,
+) -> CertificateRun:
+    """Run Lean on the certificate file `path` in the project of the library.
+
+    The file stays in its directory, because it reads files of the workspace
+    by their paths from this directory. The run has `budget` seconds: after
+    this time, each process of the run is killed. If Lean cannot start, the
+    result is a run that Lean did not accept, and its output says why.
+    """
+    started = anyio.current_time()
+    result: procs.Result | None = None
+    try:
+        with anyio.move_on_after(budget):
+            result = await procs.run([*command, str(path)], stdin="", cwd=project)
+    except OSError as error:
+        output = f"Lean cannot start ({error})."
+        return CertificateRun(
+            elaborated=False, stopped=False, axioms={}, seconds=0.0, output=output
+        )
+    if result is None:
+        seconds = anyio.current_time() - started
+        return CertificateRun(elaborated=False, stopped=True, axioms={}, seconds=seconds, output="")
+    text = result.stdout + result.stderr
+    rest = NO_AXIOMS.sub("", AXIOMS.sub("", text))
+    return CertificateRun(
+        elaborated=result.returncode == 0,
+        stopped=False,
+        axioms=printed_axioms(result.stdout),
+        seconds=result.seconds,
+        output="\n".join(line for line in rest.splitlines() if line)[:OUTPUT_LIMIT],
     )

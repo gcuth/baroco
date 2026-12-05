@@ -7326,7 +7326,7 @@ def certify(  # noqa: PLR0913 - the fields of a request
         "literals": literals,
         "theorems": theorems,
         "omitted": omitted,
-        "record": {
+        "job_record": {
             "schema": SCHEMA,
             "id": job_id,
             "doc": handle,
@@ -7501,7 +7501,7 @@ def job_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     profiles: list[Json] = [SCEPTIC, SCEPTIC | {"name": "my-reader", "accepts": []}]
     made = certify(
         WORKED_DRAFT, STARTING, readings, "b1", proofs={second: PROVED}, profiles=profiles
-    )["record"]
+    )["job_record"]
     handle = f"{WORKED_HANDLE}#1a2b3c4d"
     record: Json = made | {
         "id": handle,

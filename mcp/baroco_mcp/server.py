@@ -8,19 +8,26 @@ in the field `records`, the new records of the findings log in the field
 paragraph in the field `annotation`, the syntax annotations of a new version
 in the field `annotations`, the record of the reading of a reader in the
 field `reading`, the records of the readings of a new version in the field
-`readings`, and the record of the intent sheet in the field `intent`. The
-result of the tool is the field `text` for the reader, and the response
-without these eight fields as structured content. An error of the tool
+`readings`, the record of the intent sheet in the field `intent`, and the
+certificate file with the record of its job in the fields `cert` and
+`job_record`. The result of the tool is the field `text` for the reader, and the
+response without these fields as structured content. An error of the tool
 carries the text that says how to correct the input.
 
 A tool that reads the workspace and then writes to it holds a lock, so two
 calls cannot give the same id to two findings.
 
-The tools are in five groups: the tools that make a version of a document,
+The tools are in six groups: the tools that make a version of a document,
 the tools that only read, the tool for the lexicon, the tools that give
-findings and record decisions about them, and the tools of a reader: the
-packet of a blind reader, and the tools that take the layers of a reader and
-the intent sheet of the author.
+findings and record decisions about them, the tools of a reader (the packet
+of a blind reader, and the tools that take the layers of a reader and the
+intent sheet of the author), and the tools of the certificate of a document.
+
+Lean runs as a child of the server, for the proof of a step and for the
+certificate file of a version. The server runs one Lean job at a time. The
+run of Lean on a certificate file is a job that outlives the call of the
+tool `certify`: the tool `job` gives its state. When the server stops, it
+stops each job.
 
 A check of the coherence of a text assumes a reader. The server reads the
 profile of this reader from the directory `profiles/` of the repository, by
@@ -28,17 +35,19 @@ its name, and gives the document to the subcommand. A tool with an optional
 profile takes the profile `specialist` when the caller names none.
 """
 
+import contextlib
 import functools
 import os
 import time
-from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import AsyncGenerator, Awaitable, Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any, ParamSpec, cast
 
 import anyio
+from anyio.abc import TaskGroup
 from mcp.server import MCPServer
 from mcp.server.context import CallNext, HandlerResult, ServerMiddleware, ServerRequestContext
 from mcp.server.mcpserver.exceptions import ToolError
@@ -67,6 +76,8 @@ TOOLS = (
     "diff",
     "check",
     "reader_state",
+    "certify",
+    "job",
 )
 """The tools, in the order of the tool list. The order is fixed."""
 
@@ -81,6 +92,8 @@ STORED = frozenset(
         "readings",
         "intent",
         "prove",
+        "cert",
+        "job_record",
     }
 )
 """The fields of a response that are for the workspace or for the server, and not for the
@@ -175,18 +188,21 @@ async def ask(binary: Path, subcommand: str, arguments: Mapping[str, JSON]) -> d
 
 
 async def run_proofs(
-    chosen: Settings, doc: str, files: Sequence[Mapping[str, JSON]], budget: float
+    context: "Context", doc: str, files: Sequence[Mapping[str, JSON]], budget: float
 ) -> bool:
     """Run Lean on some proof files, one at a time, and keep the record of each run.
 
     `files` are the proof files that a response of `check` has in its field
-    `prove`, and `budget` is the number of seconds of each run. The result is
+    `prove`, and `budget` is the number of seconds of each run. A run waits
+    for the end of each other run of Lean of the server. The result is
     `False` if Lean cannot start: the server then runs no more files.
     """
+    chosen = context.settings
     for file in files:
         proof, source = str(file["id"]), str(file["source"])
         try:
-            run = await prover.prove(chosen.project, source, budget=budget, command=chosen.lean)
+            async with context.lean:
+                run = await prover.prove(chosen.project, source, budget=budget, command=chosen.lean)
         except OSError:
             return False
         record = store.proof_record(proof, run, budget=budget, version=VERSION)
@@ -267,6 +283,23 @@ Tool = Callable[..., Awaitable[CallToolResult]]
 """A tool of the server: a function that the server gives to a client."""
 
 
+@dataclass(slots=True)
+class Jobs:
+    """The jobs of one server: its runs of Lean on certificate files."""
+
+    group: TaskGroup | None = None
+    """The task group of the jobs, while the server runs."""
+    scopes: dict[str, tuple[str, anyio.CancelScope]] = field(
+        default_factory=dict[str, tuple[str, anyio.CancelScope]]
+    )
+    """For the handle of a version: the handle of its job that runs, and the scope that
+    stops this job."""
+
+    def is_running(self, job: str) -> bool:
+        """Say whether the server runs Lean for a job now, or will do so."""
+        return any(name == job for name, _ in self.scopes.values())
+
+
 @dataclass(frozen=True, slots=True)
 class Context:
     """What each tool of one server shares."""
@@ -274,6 +307,10 @@ class Context:
     settings: Settings
     writing: anyio.Lock
     """A tool that reads the workspace and then writes to it holds this lock."""
+    lean: anyio.Lock
+    """A run of Lean holds this lock: the server runs one Lean job at a time."""
+    jobs: Jobs
+    """The runs of Lean on certificate files."""
 
 
 def stored_runs(settings: Settings, doc: str) -> dict[str, JSON]:
@@ -886,7 +923,7 @@ def finding_tools(context: Context) -> list[Tool]:
             response = await asked()
             for _ in range(PROOF_ROUNDS):
                 files = cast("Sequence[Mapping[str, JSON]]", response.get("prove", []))
-                if not files or not await run_proofs(chosen, doc, files, seconds):
+                if not files or not await run_proofs(context, doc, files, seconds):
                     break
                 response = await asked()
             store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
@@ -1171,21 +1208,180 @@ def reader_tools(context: Context) -> list[Tool]:
     return [blind_packet, syntax_put, reading_put, intent_put]
 
 
+def certificate_request(chosen: Settings, doc: str, reader: str) -> dict[str, JSON]:
+    """Return the request of `certify` for the reading of a reader of a version.
+
+    The request has the files of the version, the documents of the lexicon,
+    the runs of the proof files of the document, and the documents of each
+    profile of the directory of the profiles.
+
+    Raises:
+        store.StoreError: The workspace has no such version, or a file has a fault.
+
+    """
+    workspace = chosen.workspace
+    return {
+        "doc": doc,
+        **store.load_version(workspace, doc),
+        "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+        "syntax": store.load_annotations(workspace, doc),
+        "readings": store.load_readings(workspace, doc),
+        "reader": reader,
+        "proofs": stored_runs(chosen, doc),
+        "profiles": cast("JSON", store.load_profiles(chosen.profiles)),
+    }
+
+
+def save_certificate(
+    chosen: Settings, request: Mapping[str, JSON], response: Mapping[str, JSON]
+) -> Path:
+    """Write the certificate file of a response of `certify`, and return its path.
+
+    The directory of the certificate gets the file, the record of its job,
+    and the documents of the lexicon and of the profiles of the request.
+    """
+    return store.save_certificate(
+        chosen.workspace,
+        str(request["doc"]),
+        str(response["cert"]),
+        cast("Mapping[str, JSON]", request["lexicon"]),
+        cast("Sequence[JSON]", request["profiles"]),
+        record=response["job_record"],
+    )
+
+
+def certificate_tools(context: Context) -> list[Tool]:
+    """Return the tools of the certificate of a document."""
+    chosen, writing, jobs = context.settings, context.writing, context.jobs
+    binary, workspace = chosen.binary, chosen.workspace
+
+    async def state_of(job: str) -> dict[str, JSON]:
+        """Ask the executable for the state of a job, and keep the certificate if it has one."""
+        doc, record, run = store.load_job(workspace, job)
+        request = {"job": job, "record": record, "run": run, "running": jobs.is_running(job)}
+        response = await ask(binary, "job", request)
+        certificate = response.get("certificate")
+        if doc is not None and certificate is not None:
+            store.save_certificate_record(workspace, doc, certificate)
+        return response
+
+    async def run_job(doc: str, job: str, path: Path, scope: anyio.CancelScope) -> None:
+        """Run Lean on a certificate file, and keep the end of the run and the certificate.
+
+        A later call of `certify` for the version stops the job: its scope is
+        cancelled, and nothing of the job is kept.
+        """
+        with scope:
+            async with context.lean:
+                run = await prover.check_certificate(chosen.project, path, command=chosen.lean)
+            async with writing:
+                del jobs.scopes[doc]
+                store.save_run(workspace, doc, run.record())
+                # A fault of the executable here is a fault of the next call of `job` too,
+                # which reports it to the client.
+                with contextlib.suppress(procs.Failed, procs.Rejected, store.StoreError):
+                    await state_of(job)
+
+    @tool
+    async def certify(doc: str, reader: str) -> CallToolResult:
+        """Write the certificate file of a version for a reading, and start Lean on it.
+
+        A certificate is a Lean file that states the result of each check as
+        a theorem: the blocks fit the source, the obligations and what the
+        reading does with them, the style rules of each pack that fail, the
+        verdict of each step that the text presents as necessary, the labels
+        of the steps, and the findings of the coherence checks for each
+        profile. A theorem states the result as it is, so a certificate is no
+        sign of a text with no fault. Lean checks the file with its kernel,
+        which can take minutes. So this tool returns at once with the handle
+        of a job: call `job` with the handle for the result.
+
+        Call `check` with the tier `T4` before this tool: a step that needs a
+        proof has its verdict from that check, and a step with no verdict has
+        no theorem. The result names each theorem with what it states, and
+        each step with no theorem. A second call for the version replaces its
+        certificate, and stops a job of the version that still runs.
+
+        Args:
+            doc: The handle of a version of a document, for example `essay-3f9a@v001`.
+            reader: The name of the reader whose reading the certificate is for, for
+                example `b1`. The reading must have no fault of its form.
+
+        """
+        async with writing:
+            request = certificate_request(chosen, doc, reader)
+            response = await ask(binary, "certify", request)
+            if jobs.group is None:
+                message = "The server does not run, so it cannot start a job. Start the server."
+                raise ToolError(message)
+            path = save_certificate(chosen, request, response)
+            before = jobs.scopes.get(doc)
+            if before is not None:
+                before[1].cancel()
+            scope = anyio.CancelScope()
+            jobs.scopes[doc] = (str(response["job"]), scope)
+            jobs.group.start_soon(run_job, doc, str(response["job"]), path, scope)
+        return result(response)
+
+    @tool
+    async def job(job: str) -> CallToolResult:
+        """Give the state of a job: the run of Lean on the certificate file of a version.
+
+        The state is `running` while Lean checks the file: call the tool
+        again later. It is `certified` if Lean accepted the file and each
+        theorem is proved with the three permitted axioms only. It is
+        `failed` if Lean did not accept the file or a theorem is not proved:
+        the text names the state of each theorem and the start of the output
+        of Lean. It is `stopped` if the run used its time, and `lost` if the
+        server stopped before the end of the run: call `certify` again.
+
+        When the run ended, the result has the certificate of the document:
+        the versions of the executable and of Lean, the hashes of the source,
+        the reading and the lexicon, each theorem with its state and its
+        axioms, and the time of the run. The server keeps it in the file
+        `cert/certificate.json` of the version, next to the file
+        `cert/Cert.lean`.
+
+        Args:
+            job: The handle of a job, as `certify` gave it, for example
+                `essay-3f9a@v001#1a2b3c4d`.
+
+        """
+        async with writing:
+            return result(await state_of(job))
+
+    return [certify, job]
+
+
 def build_server(chosen: Settings) -> MCPServer:
     """Return the server for some settings."""
+    context = Context(settings=chosen, writing=anyio.Lock(), lean=anyio.Lock(), jobs=Jobs())
+
+    @contextlib.asynccontextmanager
+    async def running(_server: MCPServer) -> AsyncGenerator[None]:
+        """Keep the task group of the jobs while the server runs, and stop each job after."""
+        async with anyio.create_task_group() as group:
+            context.jobs.group = group
+            try:
+                yield
+            finally:
+                context.jobs.group = None
+                group.cancel_scope.cancel()
+
     server = MCPServer(
         name="baroco",
         version=version("baroco-mcp"),
         instructions=INSTRUCTIONS,
         middleware=[call_logger(chosen.workspace)],
+        lifespan=running,
     )
-    context = Context(settings=chosen, writing=anyio.Lock())
     made = [
         *document_tools(context),
         *reading_tools(context),
         *lexicon_tools(context),
         *finding_tools(context),
         *reader_tools(context),
+        *certificate_tools(context),
     ]
     tools = {made_tool.__name__: made_tool for made_tool in made}
     for name in TOOLS:

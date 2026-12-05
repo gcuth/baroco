@@ -109,7 +109,7 @@
     }
   ],
   "omitted": [],
-  "record": {
+  "job_record": {
     "schema": "baroco/0.1",
     "id": "doc-bd0d@v001#{{job}}",
     "doc": "doc-bd0d@v001",

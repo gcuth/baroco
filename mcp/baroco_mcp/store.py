@@ -757,13 +757,28 @@ def load_proofs(root: Path, handle: str, *, version: str, budget: float) -> dict
 CERTIFICATE = "Cert.lean"
 """The name of the certificate file of a version, in the directory `cert/` of the version."""
 
+JOB_RECORD = "job.json"
+"""The name of the file with the record of the job that runs Lean on the certificate file."""
 
-def save_certificate(
+JOB_RUN = "run.json"
+"""The name of the file with the end of the run of Lean on the certificate file."""
+
+JOB_CERTIFICATE = "certificate.json"
+"""The name of the file with the certificate of the document."""
+
+JOB = re.compile(rf"(?P<handle>{HANDLE.pattern})#[0-9a-f]{{8}}")
+"""A job handle: the handle of a version, `#` and the first 8 digits of the SHA-256 of the
+certificate file."""
+
+
+def save_certificate(  # noqa: PLR0913 - the files of a certificate
     root: Path,
     handle: str,
     source: str,
     lexicon: Mapping[str, JSON],
     profiles: Sequence[JSON] = (),
+    *,
+    record: JSON = None,
 ) -> Path:
     """Write the certificate file of a version, and return its path.
 
@@ -773,8 +788,10 @@ def save_certificate(
     that is not `None` becomes the file `cert/lexicon/<name>.json`, and each
     document of `profiles` becomes the file `cert/profiles/<name>.json`, with
     the name of the profile. So the directory holds the lexicon and the
-    profiles that the certificate is for. A certificate that the version had
-    before is removed with each of its files.
+    profiles that the certificate is for. `record` is the record of the job
+    that runs Lean on the file: it becomes the file `cert/job.json`. A
+    certificate that the version had before is removed with each of its
+    files: the end of the run of its job, and the certificate of the document.
 
     Raises:
         StoreError: The text is not a handle, the workspace has no such
@@ -797,6 +814,59 @@ def save_certificate(
             _write_record(directory / "lexicon" / f"{name}.json", document)
     for stem, profile in zip(names, profiles, strict=True):
         _write_record(directory / "profiles" / f"{stem}.json", profile)
+    if record is not None:
+        _write_record(directory / JOB_RECORD, record)
     path = directory / CERTIFICATE
     _write(path, source.encode())
     return path
+
+
+def _optional_object(path: Path) -> dict[str, JSON] | None:
+    """Return the JSON object of a file, or `None` if the file does not exist."""
+    return _load_object(path) if path.is_file() else None
+
+
+def load_job(
+    root: Path, job: str
+) -> tuple[str | None, dict[str, JSON] | None, dict[str, JSON] | None]:
+    """Return what the workspace has for a job handle.
+
+    The result is the handle of the version of the job, the record of the
+    last job of this version (`cert/job.json`), and the end of the run of
+    Lean for this record (`cert/run.json`). A text that is no job handle has
+    none of them, and a version with no certificate file has no record. The
+    executable says what is wrong with such a call.
+
+    Raises:
+        StoreError: The workspace has no such version.
+
+    """
+    found = JOB.fullmatch(job)
+    if found is None:
+        return None, None, None
+    directory = version_dir(root, found["handle"]) / "cert"
+    return (
+        found["handle"],
+        _optional_object(directory / JOB_RECORD),
+        _optional_object(directory / JOB_RUN),
+    )
+
+
+def save_run(root: Path, handle: str, run: JSON) -> None:
+    """Write the end of the run of Lean on the certificate file of a version.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    _write_record(version_dir(root, handle) / "cert" / JOB_RUN, run)
+
+
+def save_certificate_record(root: Path, handle: str, certificate: JSON) -> None:
+    """Write the certificate of a version: the file `cert/certificate.json`.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    _write_record(version_dir(root, handle) / "cert" / JOB_CERTIFICATE, certificate)

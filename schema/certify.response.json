@@ -11,7 +11,7 @@
     "literals",
     "theorems",
     "omitted",
-    "record",
+    "job_record",
     "cert"
   ],
   "additionalProperties": false,
@@ -71,7 +71,7 @@
         "minLength": 1
       }
     },
-    "record": {
+    "job_record": {
       "$ref": "urn:baroco:schema:cert_job",
       "description": "The record of the job. The MCP server writes it to the file `cert/job.json` of the version. It is not for the client."
     },

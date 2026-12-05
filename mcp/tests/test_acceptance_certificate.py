@@ -22,8 +22,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+import anyio
 import pytest
 from mcp import Client
+from mcp.types import TextContent
 
 from baroco_mcp import procs, prover, server, store
 from tests import oracle
@@ -43,6 +45,9 @@ WORKED: Json = oracle.WORKED_READING | {
     "forms": oracle.WORKED_FORMS,
 }
 """The reading of the reader `b1` of the worked example, with its map and its forms."""
+
+ROUNDS = 3000
+"""The largest number of times that a test asks for the state of a job: 10 minutes."""
 
 PERMITTED = {"propext", "Classical.choice", "Quot.sound"}
 """The axioms that a proof of a certificate file can use."""
@@ -131,21 +136,9 @@ async def version(  # noqa: PLR0913 - the layers of a version
 
 async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") -> Path:
     """Write the certificate file of a version for a reader, and return its path."""
-    root = chosen.workspace
-    lexicon = store.load_lexicon(chosen.lexicon, root)
-    profiles = store.load_profiles(chosen.profiles)
-    request = {
-        "doc": handle,
-        **store.load_version(root, handle),
-        "lexicon": lexicon,
-        "syntax": store.load_annotations(root, handle),
-        "readings": store.load_readings(root, handle),
-        "reader": reader,
-        "proofs": store.load_proofs(root, handle, version=server.VERSION, budget=prover.BUDGET),
-        "profiles": profiles,
-    }
+    request = server.certificate_request(chosen, handle, reader)
     response = await server.ask(chosen.binary, "certify", request)
-    return store.save_certificate(root, handle, str(response[FIELD]), lexicon, profiles)
+    return server.save_certificate(chosen, request, response)
 
 
 async def lean(path: Path) -> procs.Result:
@@ -168,6 +161,48 @@ def assert_certified(result: procs.Result, path: Path) -> None:
     assert len(result.stdout.splitlines()) == len(names)
     assert all(set(axioms) <= PERMITTED for axioms in printed.values())
     assert text.count("\n#print axioms ") == len(names)
+
+
+async def test_the_tools_certify_appendix_c_from_the_text_to_the_certificate(
+    tmp_path: Path,
+) -> None:
+    """The acceptance of milestone M6: the certificate of appendix C builds.
+
+    The tools go the whole way with Lean: they open the text, take the
+    reading, run the checks of tier T4, write the certificate file and run
+    Lean on it as a job. The certificate lists permitted axioms only (the
+    specification, section 18).
+    """
+    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+        opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
+        handle = str(opened.structured_content["doc"])
+        await client.call_tool("reading_put", {"doc": handle, **WORKED})
+        await client.call_tool("check", {"doc": handle, "reader": "b1", "tiers": ["T4"]})
+        started = await client.call_tool("certify", {"doc": handle, "reader": "b1"})
+        job = str(started.structured_content["job"])
+        state = await client.call_tool("job", {"job": job})
+        for _ in range(ROUNDS):
+            if state.structured_content["status"] != "running":
+                break
+            await anyio.sleep(0.2)
+            state = await client.call_tool("job", {"job": job})
+
+    assert started.structured_content["omitted"] == []
+    content = state.structured_content
+    assert content["status"] == "certified"
+    certificate = content["certificate"]
+    directory = store.version_dir(tmp_path, handle) / "cert"
+    assert json.loads((directory / "certificate.json").read_text(encoding="utf-8")) == certificate
+    assert set(certificate["axioms"]) <= PERMITTED
+    assert [item["name"] for item in certificate["theorems"]] == [*THEOREMS, *STEPS, *ARGUMENT]
+    assert {item["status"] for item in certificate["theorems"]} == {"proved"}
+    assert all(set(item["axioms"]) <= PERMITTED for item in certificate["theorems"])
+    assert certificate["hashes"]["source"] == oracle.sha(oracle.WORKED_EXAMPLE + "\n")
+    (block,) = state.content
+    assert isinstance(block, TextContent)
+    assert f"For source {certificate['hashes']['source'][:12]}, reading b1@" in block.text
+    assert "- step_s1_invalid: The step s1 is not valid: " in block.text
+    assert "- step_s2_valid: The step s2 is valid: Lean checks a proof" in block.text
 
 
 async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path) -> None:

@@ -1133,9 +1133,9 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("certify", CERTIFIED, "literal-twice", lambda r: r["literals"].append("source")),
     ("certify", CERTIFIED, "no-theorem", lambda r: r["theorems"].clear()),
     ("certify", CERTIFIED, "no-job", lambda r: r.pop("job")),
-    ("certify", CERTIFIED, "job-that-is-no-handle", lambda r: r.update(job=r["record"]["doc"])),
-    ("certify", CERTIFIED, "no-record", lambda r: r.pop("record")),
-    ("certify", CERTIFIED, "record-with-no-hash", lambda r: r["record"]["hashes"].clear()),
+    ("certify", CERTIFIED, "job-that-is-no-handle", lambda r: r.update(job=r["job_record"]["doc"])),
+    ("certify", CERTIFIED, "no-record", lambda r: r.pop("job_record")),
+    ("certify", CERTIFIED, "record-with-no-hash", lambda r: r["job_record"]["hashes"].clear()),
     ("job", expected("job", "running"), "no-status", lambda r: r.pop("status")),
     ("job", expected("job", "running"), "unknown-status", lambda r: r.update(status="done")),
     (

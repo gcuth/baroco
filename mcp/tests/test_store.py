@@ -1152,3 +1152,47 @@ def test_a_certificate_needs_a_version_that_exists(tmp_path: Path) -> None:
     """The certificate is that of a version of the workspace."""
     with pytest.raises(store.StoreError, match="There is no document"):
         store.save_certificate(tmp_path, "essay-3f9a@v001", "the file\n", {})
+
+
+def test_the_files_of_a_job_are_those_of_its_version(tmp_path: Path) -> None:
+    """A job handle names a version: its record, the end of its run and its certificate."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    job = f"{handle}#1a2b3c4d"
+    record: JSON = {"id": job, "doc": handle}
+    run: JSON = {"elaborated": True, "stopped": False}
+    assert store.load_job(tmp_path, job) == (handle, None, None)
+
+    store.save_certificate(tmp_path, handle, "the file\n", {}, record=record)
+    assert store.load_job(tmp_path, job) == (handle, record, None)
+    store.save_run(tmp_path, handle, run)
+    store.save_certificate_record(tmp_path, handle, {"status": "certified"})
+
+    directory = store.version_dir(tmp_path, handle) / "cert"
+    assert store.load_job(tmp_path, job) == (handle, record, run)
+    assert json.loads((directory / "certificate.json").read_text(encoding="utf-8")) == {
+        "status": "certified"
+    }
+    # A new certificate file removes the end of the run and the certificate before.
+    store.save_certificate(tmp_path, handle, "another file\n", {}, record=record)
+    assert sorted(path.name for path in directory.iterdir()) == ["Cert.lean", "job.json"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["essay-3f9a@v001", "essay-3f9a@v001#1A2B3C4D", "essay-3f9a@v001#1a2b3c4", "../x#1a2b3c4d", ""],
+)
+def test_a_text_that_is_no_job_handle_has_no_file(tmp_path: Path, text: str) -> None:
+    """Only the text of a job handle reaches the file system."""
+    assert store.load_job(tmp_path, text) == (None, None, None)
+
+
+def test_a_job_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """The files of a job are those of a version of the workspace."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.load_job(tmp_path, "essay-3f9a@v001#1a2b3c4d")
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_run(tmp_path, "essay-3f9a@v001", {})
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_certificate_record(tmp_path, "essay-3f9a@v001", {})

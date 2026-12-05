@@ -20,7 +20,7 @@ literals of the file, and each theorem of the file with the result that it
 states. A reading with a fault of its form has no certificate.
 
 The run of Lean on the file is a job. The response has the handle of the
-job in the field `job`, and the record of the job in the field `record`: the
+job in the field `job`, and the record of the job in the field `job_record`: the
 server keeps the record, and sends it to the subcommand `job`.
 
 The request can hold the runs of proof files that the server has, in the
@@ -119,7 +119,7 @@ def certify (version : String) : Wire.Handler := fun request => do
      ("theorems", Json.arr (theorems.map fun item =>
         Json.mkObj [("name", item.name), ("states", item.states)]).toArray),
      ("omitted", Json.arr (omitted.map Json.str).toArray),
-     ("record", Wire.jobJson record),
+     ("job_record", Wire.jobJson record),
      ("cert", cert)]
 
 end Baroco.Command
