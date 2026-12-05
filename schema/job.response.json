@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:job.response",
+  "title": "Response of job",
+  "description": "The state of the job of a certificate and, when the run of Lean ended, the certificate of the document.",
+  "type": "object",
+  "required": [
+    "schema",
+    "text",
+    "job",
+    "doc",
+    "reader",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    },
+    "job": {
+      "description": "The handle of a job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file. The executable mints it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version that the certificate is for."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The name of the reader of the reading that the certificate is for."
+    },
+    "status": {
+      "description": "The state of the job. `running`: Lean runs on the file. `lost`: the job has no result and Lean does not run, because the server that started the job stopped. `certified`, `failed` and `stopped`: the run ended.",
+      "enum": [
+        "running",
+        "lost",
+        "certified",
+        "failed",
+        "stopped"
+      ]
+    },
+    "certificate": {
+      "$ref": "urn:baroco:schema:certificate",
+      "description": "The certificate of the document, when the run of Lean ended. The MCP server writes it to the file `cert/certificate.json` of the version."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "certified",
+              "failed",
+              "stopped"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "certificate"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "certificate"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "certified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "certificate": {
+            "properties": {
+              "status": {
+                "const": "certified"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "certificate": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "stopped"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "certificate": {
+            "properties": {
+              "status": {
+                "const": "stopped"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -7222,6 +7222,60 @@ def style_theorems(
     return states
 
 
+LEAN_VERSION = (
+    (GOLDEN.parents[1] / "lean-toolchain").read_text(encoding="utf-8").strip().split(":v")[1]
+)
+"""The version of Lean that builds the executable."""
+
+
+def json_text(value: object) -> str:
+    r"""Return the text of a JSON value with no space, as the executable writes it.
+
+    The fields of an object are in the order of their names. A string has
+    escapes for the quotation mark, the backslash, the line feed and the
+    carriage return, and a `\\u` escape for each other control character. The
+    values of the fixtures have no number with a fraction.
+    """
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        named = {'"': '\\"', "\\": "\\\\", "\n": "\\n", "\r": "\\r"}
+        chars = (
+            named.get(char) or (char if ord(char) >= SPACE else f"\\u{ord(char):04x}")
+            for char in value
+        )
+        return '"' + "".join(chars) + '"'
+    if isinstance(value, Mapping):
+        fields = cast("Mapping[str, object]", value)
+        return (
+            "{"
+            + ",".join(f"{json_text(name)}:{json_text(fields[name])}" for name in sorted(fields))
+            + "}"
+        )
+    if isinstance(value, Sequence):
+        return "[" + ",".join(json_text(item) for item in cast("Sequence[object]", value)) + "]"
+    message = f"{value!r} is no JSON value of the fixtures"
+    raise TypeError(message)
+
+
+SPACE = 0x20
+"""The first character that is no control character."""
+
+
+def json_hash(value: object) -> str:
+    """Return the SHA-256 of a JSON value: of its text with no space and with sorted fields."""
+    return sha(json_text(value))
+
+
+def handle_of(draft: Draft) -> str:
+    """Return the handle of the first version of a draft."""
+    return f"doc-{sha(draft.source)[:4]}@v001"
+
+
 def certify(  # noqa: PLR0913 - the fields of a request
     draft: Draft,
     lexicon: Json,
@@ -7239,28 +7293,297 @@ def certify(  # noqa: PLR0913 - the fields of a request
     server has, and `profiles` has the documents of the profiles. The
     response of the executable has the text of the
     certificate file too, in the field `cert`. This module does not write the
-    file: Lean checks it (`test_acceptance_certificate.py`).
+    file: Lean checks it (`test_acceptance_certificate.py`). The handle of
+    the job and one hash of its record come from the text of the file: the
+    response has the text `{{job}}` for the first 8 digits of the SHA-256 of
+    the file, and `{{cert}}` for the whole SHA-256.
     """
     theorems, omitted = certificate_theorems(
         draft, lexicon, stored[reader], annotations or {}, proofs or {}, profiles
     )
     literals = [*LITERALS, *(f"profile_{profile['name']}" for profile in profiles)]
+    record, _ = layers(draft.source, draft.paras, draft.splits)
+    handle = handle_of(draft)
+    job_id = handle + "#{{job}}"
     first = (
-        f"The certificate file of the reading of {reader} has {len(literals)} literals and "
-        f"{len(theorems)} theorems. Lean did not check the file yet."
+        f"The certificate file of {handle} for the reading of {reader} has {len(literals)} "
+        f"literals and {len(theorems)} theorems."
+    )
+    last = (
+        "Lean did not check the file yet. The MCP server runs Lean on it: call job with the "
+        f"handle {job_id} for the result."
     )
     lines = [
         first,
         *(f"- {item['name']}: {item['states']}" for item in theorems),
         *(f"- {why}" for why in omitted),
+        last,
     ]
     return {
         "schema": SCHEMA,
         "text": "\n".join(lines),
+        "job": job_id,
         "literals": literals,
         "theorems": theorems,
         "omitted": omitted,
+        "record": {
+            "schema": SCHEMA,
+            "id": job_id,
+            "doc": handle,
+            "reader": reader,
+            "baroco": "{{version}}",
+            "lean": LEAN_VERSION,
+            "hashes": {
+                "source": sha(draft.source),
+                "blocks": json_hash(record),
+                "lexicon": json_hash(lexicon),
+                "syntax": json_hash(annotations),
+                "reading": json_hash(stored[reader]),
+                "profiles": json_hash(list(profiles) or None),
+                "cert": "{{cert}}",
+            },
+            "theorems": theorems,
+            "omitted": omitted,
+        },
     }
+
+
+PERMITTED = ("propext", "Classical.choice", "Quot.sound")
+"""The axioms that a proof of a certificate file can use."""
+
+
+def printed_name(name: str) -> str:
+    """Return the name of a theorem of a certificate file as Lean prints it."""
+    plain = all(char.isascii() and (char.isalnum() or char == "_") for char in name)
+    return f"Certificate.{name}" if plain else f"Certificate.«{name}»"
+
+
+def theorem_status(run: Json, name: str) -> tuple[str, list[str]]:
+    """Return the state of a theorem after a run of Lean, and the axioms of the state.
+
+    A theorem is `proved` with its axioms if each one is permitted, and
+    `forbidden` with the axioms that are not permitted. A theorem with no
+    line of axioms is `unchecked`.
+    """
+    axioms: list[str] | None = run["axioms"].get(printed_name(name))
+    if axioms is None:
+        return "unchecked", []
+    outside = [axiom for axiom in axioms if axiom not in PERMITTED]
+    return ("forbidden", outside) if outside else ("proved", axioms)
+
+
+def job_status(record: Json, run: Json | None, *, running: bool) -> str:
+    """Return the state of a job: `running`, `lost`, `certified`, `failed` or `stopped`."""
+    if run is None:
+        return "running" if running else "lost"
+    if run["stopped"]:
+        return "stopped"
+    proved = all(theorem_status(run, item["name"])[0] == "proved" for item in record["theorems"])
+    return "certified" if run["elaborated"] and proved else "failed"
+
+
+def job_lines(record: Json, run: Json | None, *, running: bool) -> list[str]:
+    """Return the lines of the text of `job` for the record of a job and the end of its run."""
+    theorems: list[Json] = record["theorems"]
+    doc, reader = record["doc"], record["reader"]
+    if run is None:
+        only = (
+            f"Lean checks the certificate file of {doc} for the reading of {reader}: "
+            f"{plural(len(theorems), 'theorem')}. Call job again with the handle "
+            f"{record['id']}."
+            if running
+            else f"The job {record['id']} has no result: the server that started it stopped "
+            "before the end of the run of Lean. Call certify again."
+        )
+        return [only]
+    status = job_status(record, run, running=running)
+    tenths = int((2 * Fraction(str(run["seconds"])) * 10 + 1) // 2)
+    time = f"{tenths // 10}.{tenths % 10}"
+    states = [(item, *theorem_status(run, item["name"])) for item in theorems]
+    proved = sum(1 for _, state, _ in states if state == "proved")
+    subject = f"Certificate of {doc} for the reading of {reader}"
+    if status == "certified":
+        first = (
+            f"{subject}: certified. Lean accepted the file in {time} seconds, and each of the "
+            f"{plural(len(theorems), 'theorem')} is proved with permitted axioms only."
+        )
+    elif status == "stopped":
+        first = (
+            f"{subject}: not certified. Lean used its time, and the server stopped it after "
+            f"{time} seconds."
+        )
+    else:
+        accepted = "accepted the file" if run["elaborated"] else "did not accept the file"
+        hint = (
+            ""
+            if run["elaborated"]
+            else " If a file of the workspace changed after the call of certify, call certify "
+            "again."
+        )
+        first = (
+            f"{subject}: not certified. Lean ran for {time} seconds and {accepted}, and "
+            f"{proved} of the {plural(len(theorems), 'theorem')} "
+            f"{'is' if proved == 1 else 'are'} proved with permitted axioms only.{hint}"
+        )
+    hashes = record["hashes"]
+    sentence = (
+        f"For source {hashes['source'][:12]}, reading {reader}@{hashes['reading'][:12]}, "
+        f"lexicon {hashes['lexicon'][:12]} and baroco {record['baroco']} on Lean "
+        f"{record['lean']}: the file states these results."
+    )
+    lines = [first, sentence]
+    for item, state, axioms in states:
+        if state == "proved":
+            lines.append(f"- {item['name']}: {item['states']}")
+        elif state == "forbidden":
+            lines.append(
+                f"- {item['name']}: not proved. Its proof has the "
+                f"axiom{'' if len(axioms) == 1 else 's'} {', '.join(axioms)} outside the "
+                f"permitted axioms. The file states: {item['states']}"
+            )
+        else:
+            lines.append(
+                f"- {item['name']}: not checked. Lean printed no axioms for it. The file "
+                f"states: {item['states']}"
+            )
+    lines += [f"- {why}" for why in record["omitted"]]
+    if status == "certified":
+        lines.append(
+            "The files of the certificate are cert/Cert.lean and cert/certificate.json in the "
+            "directory of the version."
+        )
+    elif run["output"]:
+        lines += ["The output of Lean starts with these lines:", *run["output"].split("\n")]
+    return lines
+
+
+def job(handle: str, record: Json, run: Json | None = None, *, running: bool = False) -> Json:
+    """Return the response of `job` for the record of a job and the end of its run.
+
+    `run` has what the server read of the run of Lean, if the run ended, and
+    `running` says if the server runs Lean for the job now. When the run
+    ended, the response has the certificate of the document.
+    """
+    response: Json = {
+        "schema": SCHEMA,
+        "text": "\n".join(job_lines(record, run, running=running)),
+        "job": handle,
+        "doc": record["doc"],
+        "reader": record["reader"],
+        "status": job_status(record, run, running=running),
+    }
+    if run is None:
+        return response
+    states = [(item, *theorem_status(run, item["name"])) for item in record["theorems"]]
+    used = [axiom for _, state, axioms in states if state == "proved" for axiom in axioms]
+    certificate: Json = {
+        "schema": SCHEMA,
+        "job": record["id"],
+        "doc": record["doc"],
+        "reader": record["reader"],
+        "status": response["status"],
+        "baroco": record["baroco"],
+        "lean": record["lean"],
+        "hashes": record["hashes"],
+        "theorems": [item | {"status": state, "axioms": axioms} for item, state, axioms in states],
+        "omitted": record["omitted"],
+        "axioms": list(dict.fromkeys(used)),
+        "seconds": run["seconds"],
+    }
+    return response | {"certificate": certificate}
+
+
+def job_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of `job`: the state of the job of a certificate."""
+    stored = worked_stored()
+    readings: Json = {"b1": stored}
+    (second,) = worked_awaited(readings)
+    profiles: list[Json] = [SCEPTIC, SCEPTIC | {"name": "my-reader", "accepts": []}]
+    made = certify(
+        WORKED_DRAFT, STARTING, readings, "b1", proofs={second: PROVED}, profiles=profiles
+    )["record"]
+    handle = f"{WORKED_HANDLE}#1a2b3c4d"
+    record: Json = made | {
+        "id": handle,
+        "baroco": "0.143.0",
+        "hashes": made["hashes"] | {"cert": sha("the certificate file")},
+    }
+    names = [item["name"] for item in record["theorems"]]
+    printed: Json = {printed_name(name): list(PERMITTED) for name in names}
+    ended: Json = {
+        "elaborated": True,
+        "stopped": False,
+        "axioms": printed,
+        "seconds": 8.875,
+        "output": "",
+    }
+    faulty: Json = ended | {
+        "elaborated": False,
+        "seconds": 3.04,
+        "axioms": {name: axioms for name, axioms in printed.items() if "cover_ok" not in name}
+        | {"Certificate.labels": ["propext", "sorryAx"]},
+        "output": "Cert.lean:201:2: error: Tactic `decide` proved that the proposition\nis false",
+    }
+    native: Json = ended | {
+        "axioms": printed
+        | {"Certificate.step_s2_valid": ["Lean.ofReduceBool", "Lean.trustCompiler"]}
+    }
+    late: Json = {"elaborated": False, "stopped": True, "axioms": {}, "seconds": 600, "output": ""}
+    no_axioms: Json = ended | {"axioms": {name: [] for name in printed}}
+
+    def asked(run: Json | None = None, **fields: object) -> Json:
+        request: Json = {"schema": SCHEMA, "job": handle, "record": record}
+        return request | ({} if run is None else {"run": run}) | fields
+
+    def refused(code: str, message: str, **fields: object) -> tuple[Json, Json]:
+        changed = {name: value for name, value in (asked() | fields).items() if value is not ...}
+        return changed, rejected(code, message)
+
+    other = f"{WORKED_HANDLE}#99999999"
+    return {
+        ("job", "running"): (asked(running=True), job(handle, record, running=True)),
+        ("job", "lost"): (asked(), job(handle, record)),
+        ("job", "certified"): (asked(ended), job(handle, record, ended)),
+        ("job", "certified-with-no-axiom"): (asked(no_axioms), job(handle, record, no_axioms)),
+        ("job", "failed"): (asked(faulty), job(handle, record, faulty)),
+        ("job", "accepted-with-an-axiom-that-is-not-permitted"): (
+            asked(native),
+            job(handle, record, native),
+        ),
+        ("job", "stopped"): (asked(late), job(handle, record, late)),
+        ("job", "run-that-ended-and-a-server-that-runs"): (
+            asked(ended, running=True),
+            job(handle, record, ended),
+        ),
+        ("job", "version-with-no-job"): refused(
+            "unknown-job",
+            f"The version {WORKED_HANDLE} has no job of a certificate. Call certify for a "
+            "reading of the version.",
+            record=...,
+        ),
+        ("job", "job-that-a-later-job-replaced"): refused(
+            "replaced-job",
+            f"The job {other} is not the last job of the version: a later call of certify made "
+            f"the job {handle}. Call job with this handle.",
+            job=other,
+        ),
+        ("job", "text-that-is-no-handle"): refused(
+            "bad-request",
+            'The field "job" must be the handle of a job, such as "essay-3f9a@v001#1a2b3c4d".',
+            job=WORKED_HANDLE,
+        ),
+        ("job", "no-handle"): refused("bad-request", 'The request has no field "job".', job=...),
+        ("job", "run-with-a-negative-time"): refused(
+            "bad-request",
+            'The field "run.seconds" must be a number of seconds that is not negative.',
+            run=ended | {"seconds": -1},
+        ),
+    }
+
+
+def certify_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
+    """Return a request of `certify` for the first version of a draft."""
+    return readers_request(draft, lexicon, readings, doc=handle_of(draft), **fields)
 
 
 def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
@@ -7308,39 +7631,39 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         The request is that of the worked example, with the fields `fields`.
         A field with the value `...` is no field of the request.
         """
-        request = readers_request(WORKED_DRAFT, STARTING, readings, reader="b1")
+        request = certify_request(WORKED_DRAFT, STARTING, readings, reader="b1")
         changed = {name: value for name, value in (request | fields).items() if value is not ...}
         return changed, rejected(code, message)
 
     return {
         ("certify", "worked-example"): (
-            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, readings, reader="b1"),
             certify(WORKED_DRAFT, STARTING, readings, "b1"),
         ),
         ("certify", "syntax-annotation"): (
-            readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, reader="b1", syntax=annotations),
+            certify_request(TERMS_DRAFT, TERMS_LEXICON, terms, reader="b1", syntax=annotations),
             certify(TERMS_DRAFT, TERMS_LEXICON, terms, "b1", annotations),
         ),
         ("certify", "text-with-the-marks-of-lean"): (
-            readers_request(draft, STARTING, marks, reader="b1"),
+            certify_request(draft, STARTING, marks, reader="b1"),
             certify(draft, STARTING, marks, "b1"),
         ),
         ("certify", "step-with-a-proof"): (
-            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=proved),
+            certify_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=proved),
             certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=proved),
         ),
         ("certify", "step-with-a-proof-that-lean-did-not-accept"): (
-            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=failed),
+            certify_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=failed),
             certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=failed),
         ),
         ("certify", "profiles"): (
-            readers_request(
+            certify_request(
                 WORKED_DRAFT, STARTING, readings, reader="b1", proofs=proved, profiles=profiles
             ),
             certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=proved, profiles=profiles),
         ),
         ("certify", "commitments-that-the-truth-table-refutes"): (
-            readers_request(WORKED_DRAFT, STARTING, denial, reader="b1", profiles=[SCEPTIC]),
+            certify_request(WORKED_DRAFT, STARTING, denial, reader="b1", profiles=[SCEPTIC]),
             certify(WORKED_DRAFT, STARTING, denial, "b1", profiles=[SCEPTIC]),
         ),
         ("certify", "profile-twice"): refused(
@@ -7353,23 +7676,23 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             "bad-request", 'The field "profiles" must be a list.', profiles=SCEPTIC
         ),
         ("certify", "steps-with-no-forms"): (
-            readers_request(WORKED_DRAFT, STARTING, with_map, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, with_map, reader="b1"),
             certify(WORKED_DRAFT, STARTING, with_map, "b1"),
         ),
         ("certify", "step-with-inconsistent-premises"): (
-            readers_request(WORKED_DRAFT, STARTING, denial, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, denial, reader="b1"),
             certify(WORKED_DRAFT, STARTING, denial, "b1"),
         ),
         ("certify", "step-with-a-modal-form"): (
-            readers_request(WORKED_DRAFT, STARTING, modal, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, modal, reader="b1"),
             certify(WORKED_DRAFT, STARTING, modal, "b1"),
         ),
         ("certify", "open-obligations"): (
-            readers_request(WORKED_DRAFT, STARTING, units_only, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, units_only, reader="b1"),
             certify(WORKED_DRAFT, STARTING, units_only, "b1"),
         ),
         ("certify", "reading-with-no-unit"): (
-            readers_request(WORKED_DRAFT, STARTING, no_unit, reader="b1"),
+            certify_request(WORKED_DRAFT, STARTING, no_unit, reader="b1"),
             certify(WORKED_DRAFT, STARTING, no_unit, "b1"),
         ),
         ("certify", "unknown-reader"): refused(
@@ -7394,8 +7717,8 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("certify", "field-of-another-subcommand"): refused(
             "bad-request",
             'The request has the unknown field "tiers". The fields of this subcommand are: '
-            '"lexicon", "syntax", "readings", "reader", "proofs", "profiles", "source", '
-            '"blocks".',
+            '"doc", "lexicon", "syntax", "readings", "reader", "proofs", "profiles", '
+            '"source", "blocks".',
             tiers=["T4"],
         ),
     }
@@ -16369,6 +16692,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         **state_cases(),
         **certificate_cases(),
+        **job_cases(),
         **check_cases(),
         **validity_cases(),
         **premise_cases(),

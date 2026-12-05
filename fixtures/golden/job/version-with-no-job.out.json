@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "unknown-job",
+    "message": "The version doc-bd0d@v001 has no job of a certificate. Call certify for a reading of the version."
+  }
+}

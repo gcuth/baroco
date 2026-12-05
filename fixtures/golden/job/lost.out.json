@@ -1,0 +1,8 @@
+{
+  "schema": "baroco/0.1",
+  "text": "The job doc-bd0d@v001#1a2b3c4d has no result: the server that started it stopped before the end of the run of Lean. Call certify again.",
+  "job": "doc-bd0d@v001#1a2b3c4d",
+  "doc": "doc-bd0d@v001",
+  "reader": "b1",
+  "status": "lost"
+}

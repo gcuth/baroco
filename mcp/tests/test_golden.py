@@ -69,8 +69,10 @@ async def test_golden_case(subcommand: str, case: str) -> None:
     assert result.stdout.count("\n") == 1, "the response is one line"
     given: dict[str, Any] = json.loads(result.stdout)
     made = MADE.get(subcommand) if code is None else None
-    assert {name: value for name, value in given.items() if name != made} == response
-    assert made is None or given[made]
+    if made is not None:
+        assert given[made]
+        response = expected(subcommand, case, given[made])
+    assert given == response
     assert result.returncode == (procs.EXIT_RESULT if code is None else procs.EXIT_REJECTED)
 
     response_schema = f"{subcommand}.response" if code is None else "error"

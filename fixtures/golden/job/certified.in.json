@@ -1,0 +1,230 @@
+{
+  "schema": "baroco/0.1",
+  "job": "doc-bd0d@v001#1a2b3c4d",
+  "record": {
+    "schema": "baroco/0.1",
+    "id": "doc-bd0d@v001#1a2b3c4d",
+    "doc": "doc-bd0d@v001",
+    "reader": "b1",
+    "baroco": "0.143.0",
+    "lean": "4.36.0",
+    "hashes": {
+      "source": "bd0d29d3719a2fc79ca0fe6ba2407e5ee6a064d39871b660fdc0880faebf0555",
+      "blocks": "893c6438b7b77700d288d4c8dad9bcb16b2492990b8738fcfb391f69d1b7faa6",
+      "lexicon": "c092f02238068001de7ab9438bb365fa65a564f631c625ad45f961b8eeedebdb",
+      "syntax": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "reading": "95a79eb6ec9e94955c9b9642213bd45b395a282e545f88b2391f5e66e7cab3b1",
+      "profiles": "38d5d46bca7a7bb07b0aab3c2d3a22d70cf1984aab13e3344336d4cbc41f0545",
+      "cert": "3d81bd395b04d179cd924e9174ac08e215cd55a6e48ee9e1c16f433c3e8ea8e5"
+    },
+    "theorems": [
+      {
+        "name": "cover_ok",
+        "states": "The blocks, the tokens and the words fit the source."
+      },
+      {
+        "name": "syntax_wf",
+        "states": "No paragraph has a syntax annotation in force."
+      },
+      {
+        "name": "obligations_are",
+        "states": "The document raises 15 obligations."
+      },
+      {
+        "name": "reading_wf",
+        "states": "The reading has no fault of its form."
+      },
+      {
+        "name": "reading_scope",
+        "states": "The reading reads 1 paragraph: p01."
+      },
+      {
+        "name": "open_obligations",
+        "states": "The reading leaves no obligation open."
+      },
+      {
+        "name": "style_idle",
+        "states": "16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05."
+      },
+      {
+        "name": "audit_clarity",
+        "states": "The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force."
+      },
+      {
+        "name": "style_tropes",
+        "states": "No rule of the pack tropes has a finding."
+      },
+      {
+        "name": "style_format",
+        "states": "No rule of the pack format has a finding."
+      },
+      {
+        "name": "style_estimative",
+        "states": "No rule of the pack estimative has a finding."
+      },
+      {
+        "name": "style_scholarly",
+        "states": "No rule of the pack scholarly has a finding."
+      },
+      {
+        "name": "step_s1_forms",
+        "states": "The step s1 has the forms of 1 premise and of its conclusion."
+      },
+      {
+        "name": "step_s1_invalid",
+        "states": "The step s1 is not valid: its premises are true and its conclusion is false in a model with 2 things."
+      },
+      {
+        "name": "alt_s1_1_forms",
+        "states": "With the alternative 1 of the form of P1, the step s1 has the forms of the alternative."
+      },
+      {
+        "name": "alt_s1_1_valid",
+        "states": "With the alternative 1 of the form of P1, the step s1 is valid: its truth table has no row with true premises and a false conclusion."
+      },
+      {
+        "name": "step_s2_forms",
+        "states": "The step s2 has the forms of 2 premises and of its conclusion."
+      },
+      {
+        "name": "step_s2_valid",
+        "states": "The step s2 is valid: Lean checks a proof of the tactic set."
+      },
+      {
+        "name": "labels",
+        "states": "Under the attacks of the map: s1 out, s2 out."
+      },
+      {
+        "name": "labels_questions",
+        "states": "With the critical questions that the reader raises: s1 out, s2 out."
+      },
+      {
+        "name": "trace_sceptic",
+        "states": "For the profile sceptic, the checks of the coherence of the text have 3 findings: ARG-THESIS-OUT 1, READ-CLAIM-BARE 2."
+      },
+      {
+        "name": "trace_my-reader",
+        "states": "For the profile my-reader, the checks of the coherence of the text have 3 findings: ARG-THESIS-OUT 1, READ-CLAIM-BARE 2."
+      }
+    ],
+    "omitted": []
+  },
+  "run": {
+    "elaborated": true,
+    "stopped": false,
+    "axioms": {
+      "Certificate.cover_ok": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.syntax_wf": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.obligations_are": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.reading_wf": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.reading_scope": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.open_obligations": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.style_idle": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.audit_clarity": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.style_tropes": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.style_format": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.style_estimative": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.style_scholarly": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.step_s1_forms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.step_s1_invalid": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.alt_s1_1_forms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.alt_s1_1_valid": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.step_s2_forms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.step_s2_valid": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.labels": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.labels_questions": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.trace_sceptic": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "Certificate.«trace_my-reader»": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "seconds": 8.875,
+    "output": ""
+  }
+}

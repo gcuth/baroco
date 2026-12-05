@@ -161,7 +161,8 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `diff` | `source`, `blocks`, `lexicon`, `a`, `b`, and `readings`, `intent`, `syntax`, `log` and `kinds` (optional) | the comparison of two sides of a version: the agreement for each kind of item, and a finding of the check `DIFF-<KIND>` for each contested item |
 | `check` | `source`, `blocks`, `lexicon`, `reader`, `tiers`, `profile`, and `readings`, `syntax`, `log`, `proofs` and `steps` (optional) | the findings of the checks of the tiers `tiers` on the reading of the reader `reader`, for the profile in `profile`; the paragraphs that an open obligation blocks; the labels of the steps of the argument map; with tier T4, the verdict of each step that the text presents as necessary, and the proof files that the verdicts wait for |
 | `reader_state` | `source`, `blocks`, `lexicon`, `reader`, `profile`, `at`, and `readings` and `syntax` (optional) | the state of a reader after the unit `at` of the reading of the reader `reader`, for the profile in `profile`: the state, what the unit added to it, and what the unit removed from it |
-| `certify` | `source`, `blocks`, `lexicon`, `reader`, and `readings`, `syntax`, `proofs` and `profiles` (optional) | the certificate file of the version for the reading of the reader `reader`: the text of a Lean file in `cert`, and the names of its literals. and each theorem of the file with its result. The server has no tool for this subcommand yet |
+| `certify` | `doc`, `source`, `blocks`, `lexicon`, `reader`, and `readings`, `syntax`, `proofs` and `profiles` (optional) | the certificate file of the version for the reading of the reader `reader`: the text of a Lean file in `cert`, the names of its literals, each theorem of the file with its result, and the handle and the record of the job that runs Lean on the file. The server has no tool for this subcommand yet |
+| `job` | `job`, and `record`, `run` and `running` (optional) | the state of the job of a certificate: `running`, `lost`, `certified`, `failed` or `stopped`. When the run of Lean ended, the certificate of the document. The server has no tool for this subcommand yet |
 | `obligations` | `source`, `blocks`, `lexicon`, `syntax`, `paras` and `kinds` (optional) | the obligations of a version: each question that a reader answers, with its id, its words and the form of its answer; the number of places where each narrow trigger raised nothing; the annotation in force for each paragraph |
 
 A subcommand that works on a version of a document reads the source text in the field `source` and the record of layer L0 in the field `blocks`. The MCP server reads both from the workspace; its tool takes a handle in the field `doc`. A record of layer L0 that has the right form and does not describe the source is rejected with the code `bad-blocks`. The record also holds `last_id`, the highest paragraph id that a version of the document used: a paragraph id does not change between versions, and no id is used for two paragraphs.
@@ -1119,7 +1120,7 @@ A response of tier T4 has each form of the reading in words (the lines `Forms in
 
 ## Certificate
 
-A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has each part of the file: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, about the style rules, about the steps of the argument, and about the labels of the steps and the coherence of the text, and the lines that make Lean print the axioms of each proof. The server has no tool that runs Lean on the file yet.
+A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has each part of the file: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, about the style rules, about the steps of the argument, and about the labels of the steps and the coherence of the text, and the lines that make Lean print the axioms of each proof. The run of Lean on the file is a job: the subcommand `job` gives its state and the certificate of the document. The server has no tool that runs Lean on the file yet.
 
 A literal is a definition whose value is data of the workspace. The file has nine literals, in this order, and then one literal for each profile of the request:
 
@@ -1219,6 +1220,26 @@ The file ends with a line `#print axioms <theorem>` for each theorem. Lean then 
 - A theorem is `unchecked` if Lean printed no axioms for it.
 
 A run certifies a file if Lean accepted the whole file and each theorem is proved. A `#guard` line that fails is an error of the file, so the first condition is not a part of the second one.
+
+### The job of a certificate
+
+The run of Lean on a certificate file can take minutes, so it is a job (the specification, section 6.3). `certify` mints the handle of the job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file, such as `essay-3f9a@v001#1a2b3c4d`. A second certificate file for the version has another handle.
+
+`certify` gives the record of the job too, in the field `record` (the schema `cert_job`): the version and the reader, the version of the executable and the version of Lean that built it, each theorem of the file with the result that it states, the reasons for the steps with no theorem, and the hashes of the data that the file restates. The hash of `source` is the SHA-256 of the source text, and the hash of `cert` is that of the certificate file. The hash of each other part (`blocks`, `lexicon`, `syntax`, `reading`, `profiles`) is the SHA-256 of its JSON text with no space, with the fields of each object in the order of their names.
+
+The subcommand `job` takes the handle of a job, the record of the last job of the version, the end of the run of Lean if the run ended (the schema `cert_run`: if Lean accepted the file, if the run used its time, the axioms that Lean printed for each theorem, the time and the start of the output), and whether the server runs Lean for the job now. It gives the state of the job:
+
+| State | Meaning |
+|---|---|
+| `running` | Lean runs on the file |
+| `lost` | the job has no result and Lean does not run: the server that started the job stopped |
+| `certified` | Lean accepted the file, and each theorem is proved with permitted axioms only |
+| `failed` | the run ended, and it does not certify the file. The text has the state of each theorem and the start of the output of Lean |
+| `stopped` | the run used its time, and the server stopped it |
+
+When the run ended, the response has the certificate of the document in the field `certificate` (the schema `certificate`): the record of the job with the state of the job, the state and the axioms of each theorem, the axioms that the proofs use, and the time of the run. The text has the sentence of a certificate (the specification, section 4), such as `For source bd0d29d3719a, reading b1@95a79eb6ec9e, lexicon c092f0223806 and baroco 0.144.0 on Lean 4.36.0: the file states these results.`, and then each theorem with its result.
+
+A version with no record has no job (the rejection `unknown-job`), and a handle that is not the handle of the record names a job that a later call of `certify` replaced (the rejection `replaced-job`).
 
 The documentation comment of a theorem is a fixed text. The result of a theorem as a sentence, such as `The reading leaves 2 obligations open: O:p01:UNIT:3, O:p01:CONN:3.`, is in the response and not in the file.
 
@@ -1373,7 +1394,7 @@ uv run --project mcp python eval/e3.py measure /path/to/workspace
 
 `fixtures/golden/<subcommand>/` holds pairs of files: `<case>.in.json` is a request and `<case>.out.json` is the expected response. A response with the field `error` means that the executable must reject the request. `pytest` sends each request to the built executable and compares the response. The test also checks each request and each response against `schema/`: a request that the executable rejects for its form must also break its schema.
 
-Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable. A result of `certify` has one field that no fixture file has: `cert`, the text of the certificate file. The test compares the other fields, and Lean is the check of this text (see "Certificate").
+Each subcommand must have a case with a result and a case with a rejection. In a fixture file, the text `{{version}}` stands for the version of the executable. A result of `certify` has one field that no fixture file has: `cert`, the text of the certificate file. Lean is the check of this text (see "Certificate"). The handle of the job and one hash of its record come from this text: in the fixture file, the text `{{cert}}` stands for the SHA-256 of the certificate file, and the text `{{job}}` stands for its first 8 digits. The test puts the values of the response of the executable in these places, and then compares the whole response.
 
 `mcp/tests/oracle.py` describes the expected responses of most cases in plain Python, without the executable: a regular expression finds the tokens of a simple text, and the oracle builds the records, the keys of the findings and the texts from them. A test checks that the fixture files are the responses of the oracle. To write the files again after a change of a format, run `uv run python -m tests.oracle` in `mcp/`. `mcp/tests/oracle_syntax.py` is the model of the syntax layer for the oracle: it reads CoNLL-U text and validates an annotation in plain Python. `mcp/tests/oracle_oblig.py` is the model of the obligations: it reads the keys of the words, the sentences and the typed rows of a paragraph, and it gives the obligations and the silent places. `mcp/tests/oracle_reading.py` is the model of a reading: the merge of the sections of a call, the checks of its form, the discharge of the obligations, and the part of a stored reading that is current for a text. `mcp/tests/oracle_logic.py` is the model of the logic of the forms: a parser of its own, written from the grammar of the specification, which gives the form of a text or the fault of the text with its place; the truth table; the search for a finite model, which gives the same model as the library for the same forms; the text of a proof file; and the verdict procedure. `mcp/tests/oracle_valid.py` is the model of tier T4: the verdict of each step of a reading, and the findings of the tier. The tests of these models and the Lean tests of the library state the same cases.
 
@@ -1469,6 +1490,9 @@ Each other format has example files in `fixtures/schema/<format>/valid` and `fix
 | `profile` | one profile: the background terms of a reader, and the sorts of ground that count as support for this reader |
 | `finding` | one finding: its check, its place, its quote, its evidence; a finding of the findings log has an id |
 | `proof` | the record of a run of Lean on a proof file, in the workspace |
+| `cert_job` | the record of the job of a certificate, in the workspace |
+| `cert_run` | the end of a run of Lean on a certificate file, in the workspace |
+| `certificate` | the certificate of a document, in the workspace |
 | `call` | one record of the call log |
 | `meta` | the file `meta.json` of a document |
 

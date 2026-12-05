@@ -1,0 +1,112 @@
+{
+  "elaborated": false,
+  "stopped": false,
+  "axioms": {
+    "Certificate.syntax_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.obligations_are": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.reading_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.reading_scope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.open_obligations": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.style_idle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.audit_clarity": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.style_tropes": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.style_format": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.style_estimative": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.style_scholarly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.step_s1_forms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.step_s1_invalid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.alt_s1_1_forms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.alt_s1_1_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.step_s2_forms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.step_s2_valid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.labels": [
+      "propext",
+      "sorryAx"
+    ],
+    "Certificate.labels_questions": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.trace_sceptic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.«trace_my-reader»": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "seconds": 3.04,
+  "output": "Cert.lean:201:2: error: Tactic `decide` proved that the proposition\nis false"
+}

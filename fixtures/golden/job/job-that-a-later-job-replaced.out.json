@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "replaced-job",
+    "message": "The job doc-bd0d@v001#99999999 is not the last job of the version: a later call of certify made the job doc-bd0d@v001#1a2b3c4d. Call job with this handle."
+  }
+}

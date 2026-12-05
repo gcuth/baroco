@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:cert_run",
+  "title": "The end of a run of Lean on a certificate file",
+  "description": "What the server read of a run of Lean on a certificate file, when the run ended. The server keeps it in the file `cert/run.json` of the version, and sends it to the subcommand `job`.",
+  "type": "object",
+  "required": [
+    "elaborated",
+    "stopped",
+    "axioms",
+    "seconds",
+    "output"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "elaborated": {
+      "description": "Did Lean accept the file: did the run end with no error?",
+      "type": "boolean"
+    },
+    "stopped": {
+      "description": "Did the run use its time, so that the server stopped it?",
+      "type": "boolean"
+    },
+    "axioms": {
+      "description": "The axioms that Lean printed: for the name of a theorem as Lean prints it, such as `Certificate.cover_ok`, the axioms of its proof.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "seconds": {
+      "description": "The duration of the run.",
+      "type": "number",
+      "minimum": 0
+    },
+    "output": {
+      "description": "The start of the output of Lean, without the lines of the axioms: the errors of a file that Lean did not accept.",
+      "type": "string"
+    }
+  },
+  "not": {
+    "required": [
+      "elaborated",
+      "stopped"
+    ],
+    "properties": {
+      "elaborated": {
+        "const": true
+      },
+      "stopped": {
+        "const": true
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@
   "type": "object",
   "required": [
     "schema",
+    "doc",
     "source",
     "blocks",
     "lexicon",
@@ -15,6 +16,10 @@
   "properties": {
     "schema": {
       "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version. The record of the job names it."
     },
     "source": {
       "description": "The source text of the version.",

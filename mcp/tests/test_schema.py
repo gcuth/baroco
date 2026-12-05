@@ -49,7 +49,7 @@ def rule_of(response: Json, rule: str) -> Json:
 TOPIC: Json = {"schema": SCHEMA, "topic": "usage", "text": "# Usage of baroco\n"}
 """The response of `guide` for a topic. The golden cases do not hold the text of a topic."""
 
-CERTIFIED: Json = expected("certify", "worked-example") | {"cert": "import Baroco\n"}
+CERTIFIED: Json = expected("certify", "worked-example", "import Baroco\n")
 """A response of `certify` with a file: the golden file has no text of the file."""
 
 RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
@@ -1132,6 +1132,31 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("certify", CERTIFIED, "no-literal", lambda r: r["literals"].clear()),
     ("certify", CERTIFIED, "literal-twice", lambda r: r["literals"].append("source")),
     ("certify", CERTIFIED, "no-theorem", lambda r: r["theorems"].clear()),
+    ("certify", CERTIFIED, "no-job", lambda r: r.pop("job")),
+    ("certify", CERTIFIED, "job-that-is-no-handle", lambda r: r.update(job=r["record"]["doc"])),
+    ("certify", CERTIFIED, "no-record", lambda r: r.pop("record")),
+    ("certify", CERTIFIED, "record-with-no-hash", lambda r: r["record"]["hashes"].clear()),
+    ("job", expected("job", "running"), "no-status", lambda r: r.pop("status")),
+    ("job", expected("job", "running"), "unknown-status", lambda r: r.update(status="done")),
+    (
+        "job",
+        expected("job", "running"),
+        "certificate-of-a-job-that-runs",
+        lambda r: r.update(certificate=expected("job", "certified")["certificate"]),
+    ),
+    ("job", expected("job", "certified"), "no-certificate", lambda r: r.pop("certificate")),
+    (
+        "job",
+        expected("job", "certified"),
+        "certificate-with-another-status",
+        lambda r: r["certificate"].update(status="failed"),
+    ),
+    (
+        "job",
+        expected("job", "failed"),
+        "theorem-with-no-status",
+        lambda r: r["certificate"]["theorems"][0].pop("status"),
+    ),
     ("certify", CERTIFIED, "no-list-of-steps-with-no-theorem", lambda r: r.pop("omitted")),
     ("certify", CERTIFIED, "reason-with-no-text", lambda r: r["omitted"].append("")),
     (

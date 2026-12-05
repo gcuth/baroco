@@ -7,9 +7,11 @@
   "required": [
     "schema",
     "text",
+    "job",
     "literals",
     "theorems",
     "omitted",
+    "record",
     "cert"
   ],
   "additionalProperties": false,
@@ -20,6 +22,11 @@
     "text": {
       "description": "The same data as text for a reader.",
       "type": "string"
+    },
+    "job": {
+      "description": "The handle of the job: the run of Lean on the certificate file. The tool `job` takes it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
     },
     "literals": {
       "description": "The names of the literals of the file, in the order of the file. A literal is a definition whose value is data of the workspace. The literal of a profile has the name `profile_<name>`.",
@@ -63,6 +70,10 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "record": {
+      "$ref": "urn:baroco:schema:cert_job",
+      "description": "The record of the job. The MCP server writes it to the file `cert/job.json` of the version. It is not for the client."
     },
     "cert": {
       "description": "The text of the certificate file, which is Lean text. The MCP server writes it to the file `cert/Cert.lean` of the version. It is not for the client.",

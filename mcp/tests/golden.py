@@ -5,6 +5,7 @@ holds the request and `<case>.out.json` holds the expected response. A response
 with the field `error` means that the executable must reject the request.
 """
 
+import hashlib
 import json
 from importlib.metadata import version
 
@@ -20,7 +21,8 @@ FORM_CODES = {"bad-json", "bad-request", "bad-schema"}
 
 MADE = {"certify": "cert"}
 """For a subcommand: the field of its result that no golden file has. The field of `certify`
-holds the text of a Lean file, and Lean is the check of this text."""
+holds the text of a Lean file, and Lean is the check of this text. The handle of the job of
+the file comes from this text."""
 
 CASES = sorted(
     (path.parent.name, path.name.removesuffix(".in.json")) for path in GOLDEN.glob("*/*.in.json")
@@ -38,14 +40,23 @@ def request_text(subcommand: str, case: str) -> str:
     return (GOLDEN / subcommand / f"{case}.in.json").read_text(encoding="utf-8")
 
 
-def expected(subcommand: str, case: str) -> dict[str, JSON]:
+def expected(subcommand: str, case: str, made: str | None = None) -> dict[str, JSON]:
     """Return the expected response of a case.
 
-    In a fixture file, the text `{{version}}` stands for the version of the executable.
+    In a fixture file, the text `{{version}}` stands for the version of the
+    executable. `made` is the value of the field of a result that no fixture
+    file has (`MADE`): the response then has this field. In the file of such
+    a result, the text `{{cert}}` stands for the SHA-256 of this value, and
+    the text `{{job}}` stands for the first 8 digits of it.
     """
     text = (GOLDEN / subcommand / f"{case}.out.json").read_text(encoding="utf-8")
-    response: dict[str, JSON] = json.loads(text.replace("{{version}}", version("baroco-mcp")))
-    return response
+    text = text.replace("{{version}}", version("baroco-mcp"))
+    if made is None:
+        response: dict[str, JSON] = json.loads(text)
+        return response
+    digest = hashlib.sha256(made.encode()).hexdigest()
+    response = json.loads(text.replace("{{cert}}", digest).replace("{{job}}", digest[:8]))
+    return response | {MADE[subcommand]: made}
 
 
 def rejection_code(response: dict[str, JSON]) -> str | None:

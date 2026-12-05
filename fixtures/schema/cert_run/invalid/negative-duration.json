@@ -1,0 +1,18 @@
+{
+  "elaborated": true,
+  "stopped": false,
+  "axioms": {
+    "Certificate.cover_ok": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.syntax_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "seconds": -1,
+  "output": ""
+}

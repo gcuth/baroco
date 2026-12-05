@@ -4,6 +4,7 @@ import Baroco.Arg.Map
 import Baroco.Arg.Scheme
 import Baroco.Arg.Status
 import Baroco.Cert.Gen
+import Baroco.Cert.Job
 import Baroco.Cert.Run
 import Baroco.Cert.Subject
 import Baroco.Cert.Tie
@@ -19,6 +20,7 @@ import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.IntentPut
+import Baroco.Command.Job
 import Baroco.Command.Lexicon
 import Baroco.Command.Obligations
 import Baroco.Command.ReaderState
@@ -136,6 +138,7 @@ import Baroco.Wire.Envelope
 import Baroco.Wire.Finding
 import Baroco.Wire.Handle
 import Baroco.Wire.Intent
+import Baroco.Wire.Job
 import Baroco.Wire.Lexicon
 import Baroco.Wire.Log
 import Baroco.Wire.Oblig

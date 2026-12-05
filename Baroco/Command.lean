@@ -8,6 +8,7 @@ import Baroco.Command.DocStatus
 import Baroco.Command.FindingSet
 import Baroco.Command.Guide
 import Baroco.Command.IntentPut
+import Baroco.Command.Job
 import Baroco.Command.Lexicon
 import Baroco.Command.Obligations
 import Baroco.Command.ReaderState
@@ -76,6 +77,7 @@ def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
    ("diff", Command.diff),
    ("check", Command.check),
    ("reader_state", Command.readerState),
-   ("certify", Command.certify)]
+   ("certify", Command.certify version),
+   ("job", Command.job)]
 
 end Baroco

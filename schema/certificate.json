@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:certificate",
+  "title": "The certificate of a document",
+  "description": "The subcommand `job` gives the certificate when the run of Lean on the certificate file ended, and the server keeps it in the file `cert/certificate.json` of the version. It is the record of the job with the state of the job, the state and the axioms of each theorem, the axioms of the file and the time of the run. A certificate with the status `certified` says: for this source, this reading and this lexicon, and for these versions of the executable and of Lean, each theorem of the file `cert/Cert.lean` is proved with permitted axioms only.",
+  "type": "object",
+  "required": [
+    "schema",
+    "job",
+    "doc",
+    "reader",
+    "status",
+    "baroco",
+    "lean",
+    "hashes",
+    "theorems",
+    "omitted",
+    "axioms",
+    "seconds"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "job": {
+      "description": "The handle of a job: the handle of the version, the character `#`, and the first 8 digits of the SHA-256 of the certificate file. The executable mints it.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}@v[0-9]{3,}#[0-9a-f]{8}$"
+    },
+    "doc": {
+      "$ref": "urn:baroco:schema:common#/$defs/handle",
+      "description": "The handle of the version that the certificate is for."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The name of the reader of the reading that the certificate is for."
+    },
+    "status": {
+      "description": "The state of the job: `certified` if Lean accepted the file and each theorem is proved with permitted axioms only, `stopped` if the run used its time, and `failed` in each other case.",
+      "enum": [
+        "certified",
+        "failed",
+        "stopped"
+      ]
+    },
+    "baroco": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+",
+      "description": "The version of the executable that wrote the certificate file."
+    },
+    "lean": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+",
+      "description": "The version of Lean that the executable was built with."
+    },
+    "hashes": {
+      "description": "The SHA-256 of each part of the data that the certificate file restates. The hash of `source` is that of the source text, and the hash of `cert` is that of the certificate file. The hash of each other part is that of its JSON text with no space and with the fields of each object in the order of their names: the record of the blocks, the documents of the lexicon, the syntax annotations, the stored reading of the reader, and the documents of the profiles. A part that the request does not have is the JSON value `null`.",
+      "type": "object",
+      "required": [
+        "source",
+        "blocks",
+        "lexicon",
+        "syntax",
+        "reading",
+        "profiles",
+        "cert"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "blocks": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "lexicon": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "syntax": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "reading": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "profiles": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        },
+        "cert": {
+          "$ref": "urn:baroco:schema:common#/$defs/sha256"
+        }
+      }
+    },
+    "theorems": {
+      "description": "The theorems of the certificate file, in the order of the file, each with its state after the run.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "states",
+          "status",
+          "axioms"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name of the theorem in the file.",
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9_-]*$"
+          },
+          "states": {
+            "description": "The result that the theorem states, as a sentence.",
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "description": "`proved`: Lean printed the axioms of the proof, and each one is permitted. `forbidden`: the proof has an axiom that is not permitted. `unchecked`: Lean printed no axioms for the theorem.",
+            "enum": [
+              "proved",
+              "forbidden",
+              "unchecked"
+            ]
+          },
+          "axioms": {
+            "description": "For a theorem that is proved, the axioms of its proof. For a theorem with the status `forbidden`, the axioms that are not permitted.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "omitted": {
+      "description": "For each step, and for each live alternative of the forms of a step, that has no theorem for its verdict: a sentence that says why.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "axioms": {
+      "description": "The axioms that the proofs of the theorems that are proved use, each one time.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "seconds": {
+      "description": "The duration of the run.",
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

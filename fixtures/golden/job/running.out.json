@@ -1,0 +1,8 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Lean checks the certificate file of doc-bd0d@v001 for the reading of b1: 22 theorems. Call job again with the handle doc-bd0d@v001#1a2b3c4d.",
+  "job": "doc-bd0d@v001#1a2b3c4d",
+  "doc": "doc-bd0d@v001",
+  "reader": "b1",
+  "status": "running"
+}

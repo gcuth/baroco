@@ -13,7 +13,7 @@ BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
 LEXICON = REPO / "lexicon"
 PROFILES = REPO / "profiles"
 
-PENDING_TOOLS: frozenset[str] = frozenset({"certify"})
+PENDING_TOOLS: frozenset[str] = frozenset({"certify", "job"})
 """The subcommands of the executable that the server does not yet offer as tools."""
 
 WORDS = 5000

@@ -135,6 +135,7 @@ async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") 
     lexicon = store.load_lexicon(chosen.lexicon, root)
     profiles = store.load_profiles(chosen.profiles)
     request = {
+        "doc": handle,
         **store.load_version(root, handle),
         "lexicon": lexicon,
         "syntax": store.load_annotations(root, handle),
