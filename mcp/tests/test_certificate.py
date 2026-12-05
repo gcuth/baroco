@@ -18,7 +18,7 @@ from mcp.types import CallToolResult, TextContent
 
 from baroco_mcp import prover, server, store
 from tests import oracle
-from tests.helpers import BINARY, settings
+from tests.helpers import BINARY, NO_CHECKER, settings
 from tests.schemas import faults, load_schemas
 
 pytestmark = pytest.mark.anyio
@@ -31,14 +31,17 @@ STUB = '''"""A stand-in for Lean: it prints the axioms of each theorem of a cert
 
 In the mode `gate`, it first waits for the file `go` next to the script. In
 the mode `error`, the proof of the first theorem has a fault. For a proof
-file of a step, it prints the axioms of the theorem `step`.
+file of a step, it prints the axioms of the theorem `step`. The file is the
+last argument. With the option `-o`, it writes an object file.
 """
 import re
 import sys
 import time
 from pathlib import Path
 
-mode, path = sys.argv[1], Path(sys.argv[2])
+mode, path = sys.argv[1], Path(sys.argv[-1])
+if "-o" in sys.argv:
+    Path(sys.argv[sys.argv.index("-o") + 1]).write_text(sys.argv[sys.argv.index("-R") + 1])
 with (Path(__file__).parent / "runs.txt").open("a", encoding="utf-8") as runs:
     runs.write(f"start {path.name}\\n")
 while mode == "gate" and not (Path(__file__).parent / "go").exists():
@@ -53,6 +56,30 @@ with (Path(__file__).parent / "runs.txt").open("a", encoding="utf-8") as runs:
     runs.write(f"end {path.name}\\n")
 if mode == "error":
     print(f"{path.name}:70:2: error: Tactic `decide` proved that the proposition is false")
+    sys.exit(1)
+'''
+
+CHECKER = '''"""A stand-in for the kernel checker: it looks for the object file of the module.
+
+The first directory of `LEAN_PATH` must have the object file that the
+stand-in for Lean wrote. In the mode `failed`, the checker does not accept
+the replay, and in the mode `slow`, it does not end.
+"""
+import os
+import sys
+import time
+from pathlib import Path
+
+mode, module = sys.argv[1], sys.argv[-1]
+first, library = os.environ["LEAN_PATH"].split(os.pathsep)
+with (Path(__file__).parent / "runs.txt").open("a", encoding="utf-8") as runs:
+    runs.write(f"replay {module} {Path(library).name}\\n")
+if not (Path(first) / f"{module}.olean").is_file():
+    sys.exit(2)
+if mode == "slow":
+    time.sleep(30)
+if mode == "failed":
+    print("uncaught exception: (kernel) declaration type mismatch")
     sys.exit(1)
 '''
 
@@ -83,6 +110,14 @@ def lean(directory: Path, mode: str) -> tuple[str, ...]:
     directory.mkdir(parents=True, exist_ok=True)
     stub = directory / "stub.py"
     stub.write_text(STUB, encoding="utf-8")
+    return (sys.executable, str(stub), mode)
+
+
+def checker(directory: Path, mode: str) -> tuple[str, ...]:
+    """Return the command of the stand-in for the kernel checker in a directory, for a mode."""
+    directory.mkdir(parents=True, exist_ok=True)
+    stub = directory / "checker.py"
+    stub.write_text(CHECKER, encoding="utf-8")
     return (sys.executable, str(stub), mode)
 
 
@@ -394,8 +429,12 @@ async def test_the_run_of_a_certificate_reads_the_axioms_of_each_theorem(tmp_pat
     path.parent.mkdir()
     path.write_text("#print axioms cover_ok\n#print axioms labels\n", encoding="utf-8")
 
-    accepted = await prover.check_certificate(tmp_path, path, command=lean(tmp_path, "certified"))
-    faulty = await prover.check_certificate(tmp_path, path, command=lean(tmp_path, "error"))
+    accepted = await prover.check_certificate(
+        tmp_path, path, command=lean(tmp_path, "certified"), checker=NO_CHECKER
+    )
+    faulty = await prover.check_certificate(
+        tmp_path, path, command=lean(tmp_path, "error"), checker=NO_CHECKER
+    )
 
     permitted = ("propext", "Classical.choice", "Quot.sound")
     assert accepted.elaborated
@@ -408,6 +447,7 @@ async def test_the_run_of_a_certificate_reads_the_axioms_of_each_theorem(tmp_pat
         "axioms": {name: list(permitted) for name in accepted.axioms},
         "seconds": round(accepted.seconds, 1),
         "output": "",
+        "replay": {"status": "absent", "seconds": 0.0, "output": ""},
     }
     assert not faulty.elaborated
     assert faulty.axioms["Certificate.cover_ok"] == ("sorryAx",)
@@ -432,5 +472,106 @@ async def test_the_run_of_a_certificate_has_a_limit_of_time(tmp_path: Path) -> N
     assert slow.seconds < 5  # noqa: PLR2004 - much less than the time that the stub waits
     assert (absent.elaborated, absent.stopped, absent.axioms) == (False, False, {})
     assert absent.output.startswith("Lean cannot start (")
+    assert faults(SCHEMAS, "cert_run", slow.record()) == []
+    assert faults(SCHEMAS, "cert_run", absent.record()) == []
+
+
+async def test_the_kernel_checker_replays_a_file_that_lean_accepted(tmp_path: Path) -> None:
+    """The server replays the certificate file, and the certificate has the result."""
+    workspace = tmp_path / "workspace"
+    chosen = settings(
+        BINARY, workspace, lean=lean(tmp_path, "certified"), checker=checker(tmp_path, "passed")
+    )
+    async with Client(server.build_server(chosen)) as client:
+        handle = await opened(client)
+        job = str((await certified(client, handle)).structured_content["job"])
+        result = await ended(client, job)
+
+    assert result.structured_content["status"] == "certified"
+    assert result.structured_content["certificate"]["replay"] == "passed"
+    assert "The kernel checker replayed the file and each module that it imports in " in text_of(
+        result
+    )
+    directory = cert_dir(workspace, handle)
+    assert loaded(directory / "run.json")["replay"]["status"] == "passed"
+    # The checker reads the object file of the module `Cert` and the library of the project.
+    assert runs(tmp_path) == ["start Cert.lean", "end Cert.lean", "replay Cert lean"]
+    # The object file is no file of the workspace.
+    assert sorted(path.name for path in directory.iterdir()) == [
+        "Cert.lean",
+        "certificate.json",
+        "job.json",
+        "lexicon",
+        "profiles",
+        "run.json",
+    ]
+
+
+async def test_a_replay_that_the_kernel_checker_does_not_accept_is_no_certificate(
+    tmp_path: Path,
+) -> None:
+    """Lean accepted the file and the kernel checker did not: the job failed."""
+    workspace = tmp_path / "workspace"
+    chosen = settings(
+        BINARY, workspace, lean=lean(tmp_path, "certified"), checker=checker(tmp_path, "failed")
+    )
+    async with Client(server.build_server(chosen)) as client:
+        handle = await opened(client)
+        job = str((await certified(client, handle)).structured_content["job"])
+        result = await ended(client, job)
+
+    assert result.structured_content["status"] == "failed"
+    assert result.structured_content["certificate"]["replay"] == "failed"
+    assert text_of(result).endswith(
+        "The output of the kernel checker starts with these lines:\n"
+        "uncaught exception: (kernel) declaration type mismatch"
+    )
+
+
+async def test_a_file_that_lean_did_not_accept_has_no_replay(tmp_path: Path) -> None:
+    """The kernel checker replays only a file that Lean accepted."""
+    path = tmp_path / "cert" / "Cert.lean"
+    path.parent.mkdir()
+    path.write_text("#print axioms cover_ok\n", encoding="utf-8")
+    passed = checker(tmp_path, "passed")
+
+    faulty = await prover.check_certificate(
+        tmp_path, path, command=lean(tmp_path, "error"), checker=passed
+    )
+    accepted = await prover.check_certificate(
+        tmp_path, path, command=lean(tmp_path, "certified"), checker=passed
+    )
+
+    assert faulty.replay is None
+    assert faulty.record()["replay"] is None
+    assert accepted.replay is not None
+    assert accepted.replay.status == "passed"
+    assert accepted.record()["replay"] == {
+        "status": "passed",
+        "seconds": round(accepted.replay.seconds, 1),
+        "output": "",
+    }
+    # The stand-in for Lean got the directory of the file as the root of its module.
+    assert runs(tmp_path)[-1] == "replay Cert lean"
+
+
+async def test_the_replay_has_a_limit_of_time_and_needs_a_checker(tmp_path: Path) -> None:
+    """A checker that does not end is stopped, and a toolchain can have no checker."""
+    path = tmp_path / "Cert.lean"
+    path.write_text("#print axioms cover_ok\n", encoding="utf-8")
+    command = lean(tmp_path, "certified")
+
+    slow = await prover.check_certificate(
+        tmp_path, path, budget=0.5, command=command, checker=checker(tmp_path, "slow")
+    )
+    absent = await prover.check_certificate(
+        tmp_path, path, command=command, checker=(str(tmp_path / "no-such-checker"),)
+    )
+
+    assert slow.elaborated
+    assert slow.replay is not None
+    assert (slow.replay.status, slow.replay.output) == ("stopped", "")
+    assert absent.elaborated
+    assert absent.replay == prover.Replay(status="absent", seconds=0.0, output="")
     assert faults(SCHEMAS, "cert_run", slow.record()) == []
     assert faults(SCHEMAS, "cert_run", absent.record()) == []

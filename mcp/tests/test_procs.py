@@ -102,6 +102,27 @@ async def test_run_passes_arguments_and_directory(stub: Stub, tmp_path: Path) ->
     assert result.stdout.split() == ["guide", str(await anyio.Path(tmp_path).resolve())]
 
 
+async def test_run_gives_the_child_its_environment_with_some_other_variables(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The child has the variables of this process, and those of `env` in the place of its own."""
+    monkeypatch.setenv("BAROCO_TEST_KEPT", "kept")
+    monkeypatch.setenv("BAROCO_TEST_CHANGED", "before")
+    code = (
+        "import os\n"
+        "print(os.environ['BAROCO_TEST_KEPT'], os.environ['BAROCO_TEST_CHANGED'], "
+        "os.environ.get('BAROCO_TEST_NEW'))"
+    )
+    plain = await procs.run([str(stub(code))], stdin="")
+    changed = await procs.run(
+        [str(stub(code))],
+        stdin="",
+        env={"BAROCO_TEST_CHANGED": "after", "BAROCO_TEST_NEW": "new"},
+    )
+    assert plain.stdout == "kept before None\n"
+    assert changed.stdout == "kept after new\n"
+
+
 async def test_run_moves_large_texts_without_deadlock(stub: Stub) -> None:
     """Input and output larger than a pipe buffer pass through."""
     echo = stub(

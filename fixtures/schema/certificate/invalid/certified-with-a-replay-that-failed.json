@@ -1,0 +1,48 @@
+{
+  "schema": "baroco/0.1",
+  "job": "doc-bd0d@v001#1a2b3c4d",
+  "doc": "doc-bd0d@v001",
+  "reader": "b1",
+  "status": "certified",
+  "baroco": "0.143.0",
+  "lean": "4.36.0",
+  "hashes": {
+    "source": "bd0d29d3719a2fc79ca0fe6ba2407e5ee6a064d39871b660fdc0880faebf0555",
+    "blocks": "893c6438b7b77700d288d4c8dad9bcb16b2492990b8738fcfb391f69d1b7faa6",
+    "lexicon": "c092f02238068001de7ab9438bb365fa65a564f631c625ad45f961b8eeedebdb",
+    "syntax": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "reading": "95a79eb6ec9e94955c9b9642213bd45b395a282e545f88b2391f5e66e7cab3b1",
+    "profiles": "38d5d46bca7a7bb07b0aab3c2d3a22d70cf1984aab13e3344336d4cbc41f0545",
+    "cert": "3d81bd395b04d179cd924e9174ac08e215cd55a6e48ee9e1c16f433c3e8ea8e5"
+  },
+  "theorems": [
+    {
+      "name": "cover_ok",
+      "states": "The blocks, the tokens and the words fit the source.",
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "syntax_wf",
+      "states": "No paragraph has a syntax annotation in force.",
+      "status": "proved",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "omitted": [],
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "seconds": 8.875,
+  "replay": "failed"
+}

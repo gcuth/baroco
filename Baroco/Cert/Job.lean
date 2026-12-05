@@ -65,6 +65,37 @@ def State.name : State → String
   | .failed => "failed"
   | .stopped => "stopped"
 
+/-- What the replay of a certificate file by the kernel checker gave. -/
+inductive Replayed where
+  /-- The checker accepted each declaration of the file and of the modules that it
+  imports. -/
+  | passed
+  /-- The checker did not accept the replay. -/
+  | failed
+  /-- The checker used its time, and the server stopped it. -/
+  | stopped
+  /-- The toolchain has no kernel checker. -/
+  | absent
+  deriving DecidableEq, Repr
+
+/-- The name of the result of a replay on the wire. -/
+def Replayed.name : Replayed → String
+  | .passed => "passed"
+  | .failed => "failed"
+  | .stopped => "stopped"
+  | .absent => "absent"
+
+/-- The replay of a certificate file by the kernel checker of the toolchain: a second check
+of the file, after Lean accepted it (the specification, section 16). -/
+structure Replay where
+  /-- What the replay gave. -/
+  result : Replayed
+  /-- The time of the replay, in tenths of a second. -/
+  tenths : Nat
+  /-- The start of the output of the checker. -/
+  output : String
+  deriving DecidableEq, Repr
+
 /-- What the server read of the end of a run of Lean on a certificate file. -/
 structure Ended where
   /-- What Lean said of the file and of its theorems. -/
@@ -73,6 +104,9 @@ structure Ended where
   tenths : Nat
   /-- The start of the output of Lean, without the lines of axioms. -/
   output : String
+  /-- The replay of the file by the kernel checker, if the server started one: it starts
+  none for a file that Lean did not accept. -/
+  replay : Option Replay := none
   deriving DecidableEq, Repr
 
 namespace Job
@@ -87,7 +121,8 @@ def stateOf (job : Job) (ended : Option Ended) (running : Bool) : State :=
   | none => if running then .running else .lost
   | some found =>
     if found.run.stopped then .stopped
-    else if found.run.certifies job.names then .certified
+    else if found.run.certifies job.names && !found.replay.any (·.result == .failed) then
+      .certified
     else .failed
 
 /-- The first digits of the hash of a part of the data, for a sentence. -/
@@ -114,6 +149,19 @@ def theoremLine (run : Run) (name states : String) : String :=
     s!"{", ".intercalate axioms} outside the permitted axioms. The file states: {states}"
   | .unchecked =>
     s!"- {name}: not checked. Lean printed no axioms for it. The file states: {states}"
+
+/-- The line of the text about the replay of the file by the kernel checker. -/
+def replayLine (replay : Replay) : String :=
+  let time := seconds replay.tenths
+  match replay.result with
+  | .passed =>
+    s!"The kernel checker replayed the file and each module that it imports in {time} " ++
+    "seconds."
+  | .failed => "The kernel checker did not accept the replay of the file."
+  | .stopped =>
+    s!"The kernel checker used its time, and the server stopped it after {time} seconds: " ++
+    "the file has no replay."
+  | .absent => "The toolchain has no kernel checker: the file has no replay."
 
 /-- The lines of the text about the job in a state. -/
 def lines (job : Job) (ended : Option Ended) (running : Bool) : List String :=
@@ -147,13 +195,19 @@ def lines (job : Job) (ended : Option Ended) (running : Bool) : List String :=
         (if run.elaborated then ""
          else " If a file of the workspace changed after the call of certify, call certify " ++
               "again.")
+    let shown := match found.replay with
+      | some { result := .failed, output, .. } => output
+      | _ => found.output
     let last :=
       if job.stateOf ended running == .certified then
         ["The files of the certificate are cert/Cert.lean and cert/certificate.json in the " ++
          "directory of the version."]
-      else if found.output.isEmpty then []
-      else "The output of Lean starts with these lines:" :: found.output.splitOn "\n"
-    [first, job.sentence] ++
+      else if shown.isEmpty then []
+      else
+        (if found.replay.any (·.result == .failed) then
+           "The output of the kernel checker starts with these lines:"
+         else "The output of Lean starts with these lines:") :: shown.splitOn "\n"
+    [first] ++ (found.replay.map replayLine).toList ++ [job.sentence] ++
     (job.theorems.map fun (name, states) => theoremLine run name states) ++
     (job.omitted.map fun why => s!"- {why}") ++ last
 

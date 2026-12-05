@@ -13,6 +13,9 @@ BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
 LEXICON = REPO / "lexicon"
 PROFILES = REPO / "profiles"
 
+NO_CHECKER = ("no-such-kernel-checker",)
+"""A command that cannot start: the server of a test has no kernel checker."""
+
 PENDING_TOOLS: frozenset[str] = frozenset()
 """The subcommands of the executable that the server does not yet offer as tools."""
 
@@ -112,17 +115,20 @@ def complete_reading(
     return units, answers
 
 
-def settings(
+def settings(  # noqa: PLR0913 - the fields of the settings
     binary: Path,
     workspace: Path,
     lexicon: Path = LEXICON,
     profiles: Path = PROFILES,
+    *,
     lean: tuple[str, ...] = prover.COMMAND,
+    checker: tuple[str, ...] = NO_CHECKER,
 ) -> server.Settings:
     """Return the settings of a server for a test.
 
     `lean` is the command that runs Lean on a proof file: a test gives a
-    stand-in for it.
+    stand-in for it. `checker` is the command of the kernel checker: without
+    one, the server of a test has none.
     """
     return server.Settings(
         binary=binary,
@@ -131,6 +137,7 @@ def settings(
         profiles=profiles,
         project=REPO,
         lean=lean,
+        checker=checker,
     )
 
 

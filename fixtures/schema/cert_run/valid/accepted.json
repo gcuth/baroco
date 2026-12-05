@@ -114,5 +114,10 @@
     ]
   },
   "seconds": 8.875,
-  "output": ""
+  "output": "",
+  "replay": {
+    "status": "passed",
+    "seconds": 53.74,
+    "output": ""
+  }
 }

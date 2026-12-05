@@ -75,10 +75,17 @@ async def _feed(stream: ByteSendStream, data: bytes) -> None:
         await stream.aclose()
 
 
-async def run(argv: Sequence[str], *, stdin: str, cwd: Path | None = None) -> Result:
+async def run(
+    argv: Sequence[str],
+    *,
+    stdin: str,
+    cwd: Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> Result:
     """Run a program in its own process group and wait for its end.
 
-    The child gets `stdin` as UTF-8 on standard input. If the caller is
+    The child gets `stdin` as UTF-8 on standard input. It has the environment
+    of this process, with the variables of `env` in the place of its own. If the caller is
     cancelled before the child ends, each process of the group is killed. To
     limit the time of a child, call this function in a cancel scope with a
     deadline. Output that is not UTF-8 is kept with replacement characters.
@@ -91,7 +98,13 @@ async def run(argv: Sequence[str], *, stdin: str, cwd: Path | None = None) -> Re
     stdout: list[bytes] = []
     stderr: list[bytes] = []
     async with await anyio.open_process(
-        list(argv), stdin=PIPE, stdout=PIPE, stderr=PIPE, cwd=cwd, start_new_session=True
+        list(argv),
+        stdin=PIPE,
+        stdout=PIPE,
+        stderr=PIPE,
+        cwd=cwd,
+        env={**os.environ, **(env or {})},
+        start_new_session=True,
     ) as process:
         # `open_process` gives each pipe that the call asks for; its type cannot say so.
         child_in = cast("ByteSendStream", process.stdin)

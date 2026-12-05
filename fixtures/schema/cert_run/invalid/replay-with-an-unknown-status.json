@@ -1,0 +1,23 @@
+{
+  "elaborated": true,
+  "stopped": false,
+  "axioms": {
+    "Certificate.cover_ok": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Certificate.syntax_wf": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "seconds": 8.875,
+  "output": "",
+  "replay": {
+    "status": "done",
+    "seconds": 53.74,
+    "output": ""
+  }
+}

@@ -40,6 +40,43 @@
     "output": {
       "description": "The start of the output of Lean, without the lines of the axioms: the errors of a file that Lean did not accept.",
       "type": "string"
+    },
+    "replay": {
+      "description": "The replay of the certificate file by the kernel checker of the toolchain, for a file that Lean accepted. The checker replays each declaration of the file, and of each module that it imports, through the kernel. A run with no replay has `null`.",
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "seconds",
+            "output"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "description": "`passed`: the checker accepted the replay. `failed`: it did not. `stopped`: it used its time. `absent`: the toolchain has no kernel checker.",
+              "enum": [
+                "passed",
+                "failed",
+                "stopped",
+                "absent"
+              ]
+            },
+            "seconds": {
+              "description": "The duration of the replay.",
+              "type": "number",
+              "minimum": 0
+            },
+            "output": {
+              "description": "The start of the output of the checker.",
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   },
   "not": {

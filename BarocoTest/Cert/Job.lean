@@ -56,6 +56,18 @@ def ended (proved : List String) (elaborated : Bool := true) : Ended :=
 #guard job.stateOf (some (ended ["cover_ok"])) false == .failed
 #guard job.stateOf (some (ended ["cover_ok", "labels"] false)) false == .failed
 
+/-- The end of a run that proves each theorem, with a replay by the kernel checker. -/
+def replayed (result : Replayed) (output : String := "") : Ended :=
+  { ended ["cover_ok", "labels"] with replay := some { result, tenths := 537, output } }
+
+-- A replay that the kernel checker did not accept is no certificate. A replay that passed,
+-- a replay that used its time and a toolchain with no checker leave the state of the job.
+#guard job.stateOf (some (replayed .failed)) false == .failed
+#guard [Replayed.passed, .stopped, .absent].all fun result =>
+  job.stateOf (some (replayed result)) false == .certified
+#guard [Replayed.passed, .failed, .stopped, .absent].map (·.name) ==
+  ["passed", "failed", "stopped", "absent"]
+
 -- A run that used its time is stopped.
 #guard job.stateOf (some { ended [] with run := { elaborated := false, stopped := true } })
   false == .stopped
@@ -88,6 +100,22 @@ def ended (proved : List String) (elaborated : Bool := true) : Ended :=
    "- The step s1 has no theorem: C1 has no form.",
    "The files of the certificate are cert/Cert.lean and cert/certificate.json in the " ++
    "directory of the version."]
+
+-- The replay by the kernel checker has a line after the first line.
+#guard ((job.lines (some (replayed .passed)) false).drop 1).head? ==
+  some "The kernel checker replayed the file and each module that it imports in 53.7 seconds."
+#guard Job.replayLine { result := .stopped, tenths := 6000, output := "" } ==
+  "The kernel checker used its time, and the server stopped it after 600.0 seconds: the file " ++
+  "has no replay."
+#guard Job.replayLine { result := .absent, tenths := 0, output := "" } ==
+  "The toolchain has no kernel checker: the file has no replay."
+
+-- A replay that failed gives the output of the checker, and not that of Lean.
+#guard ((job.lines (some (replayed .failed "(kernel) fault")) false).drop 1).head? ==
+  some "The kernel checker did not accept the replay of the file."
+#guard ((job.lines (some (replayed .failed "(kernel) fault")) false).drop 6) ==
+  ["The output of the kernel checker starts with these lines:", "(kernel) fault"]
+#guard (job.lines (some (replayed .failed)) false).length == 6
 
 -- A theorem that is not proved has no result: the line says why, and what the file states.
 #guard Job.theoremLine { elaborated := false, axioms := [(printedName "labels", ["sorryAx"])] }
@@ -137,5 +165,22 @@ def endedOf (text : String) : Option Ended :=
   some (Json.str "failed")
 #guard ((certificateJson job (ended ["cover_ok", "labels"]) Json.null).getObjVal? "axioms"
   ).toOption == some (Json.arr (permitted.map Json.str).toArray)
+
+-- The certificate has the result of the replay, and `null` for a run with no replay.
+#guard ((certificateJson job (replayed .passed) Json.null).getObjVal? "replay").toOption ==
+  some (Json.str "passed")
+#guard ((certificateJson job (ended ["cover_ok"]) Json.null).getObjVal? "replay").toOption ==
+  some Json.null
+
+-- The end of a run can have a replay: its result, its time and its output.
+#guard ((endedOf ("{\"elaborated\": true, \"stopped\": false, \"axioms\": {}, " ++
+  "\"seconds\": 9, \"output\": \"\", \"replay\": {\"status\": \"failed\", " ++
+  "\"seconds\": 53.74, \"output\": \"x\"}}")).map (·.replay)) ==
+  some (some { result := .failed, tenths := 537, output := "x" })
+#guard ((endedOf ("{\"elaborated\": true, \"stopped\": false, \"axioms\": {}, " ++
+  "\"seconds\": 9, \"output\": \"\", \"replay\": null}")).map (·.replay)) == some none
+#guard (endedOf ("{\"elaborated\": true, \"stopped\": false, \"axioms\": {}, " ++
+  "\"seconds\": 9, \"output\": \"\", \"replay\": {\"status\": \"done\", " ++
+  "\"seconds\": 1, \"output\": \"\"}}")).isNone
 
 end BarocoTest.Cert.Job

@@ -12,8 +12,9 @@ for each theorem, the time of the run, and the start of its output.
 
 When the run ended, `job` gives the certificate of the document: the record
 of the job with the state of the job, the state and the axioms of each
-theorem, the axioms of the file and the time of the run. The server writes
-it to the file `cert/certificate.json`.
+theorem, the axioms of the file, the time of the run, and the result of the
+replay of the file by the kernel checker, if the server started one. The
+server writes it to the file `cert/certificate.json`.
 -/
 
 namespace Baroco.Wire
@@ -73,9 +74,23 @@ private def tenths (cursor : Cursor) : Decoded Nat :=
       pure ((2 * number.mantissa.toNat * 10 + unit) / (2 * unit))
   | _ => cursor.mustBe "a number of seconds"
 
+/-- The names of the results of a replay. -/
+private def replayNames : List String := ["passed", "failed", "stopped", "absent"]
+
+/-- The replay of a certificate file by the kernel checker, at a cursor. -/
+private def replay (cursor : Cursor) : Decoded Replay := do
+  let fields ← cursor.object ["status", "seconds", "output"]
+  let result ← closed
+    (fun name => [Replayed.passed, .failed, .stopped, .absent].find? (·.name == name))
+    replayNames (← fields.required "status")
+  pure {
+    result
+    tenths := ← tenths (← fields.required "seconds")
+    output := ← (← fields.required "output").string }
+
 /-- The end of a run of Lean on a certificate file, at a cursor. -/
 def Cursor.ended (cursor : Cursor) : Decoded Ended := do
-  let fields ← cursor.object ["elaborated", "stopped", "axioms", "seconds", "output"]
+  let fields ← cursor.object ["elaborated", "stopped", "axioms", "seconds", "output", "replay"]
   let printed ← (← fields.required "axioms").anyObject
   let axioms ← printed.fields.toList.mapM fun (name, _) => do
     pure (name, ← (← (← printed.required name).array).mapM (·.string))
@@ -85,7 +100,8 @@ def Cursor.ended (cursor : Cursor) : Decoded Ended := do
       stopped := ← (← fields.required "stopped").bool
       axioms }
     tenths := ← tenths (← fields.required "seconds")
-    output := ← (← fields.required "output").string }
+    output := ← (← fields.required "output").string
+    replay := ← (fields.optional "replay").mapM replay }
 
 /-- The certificate of a document: the record of the job `job`, with what the run `ended`
 says of the file. `seconds` is the time of the run, as the server gave it. -/
@@ -112,6 +128,9 @@ def certificateJson (job : Job) (ended : Ended) (seconds : Json) : Json :=
           | .unchecked => []).map Json.str).toArray)]).toArray),
     ("omitted", Json.arr (job.omitted.map Json.str).toArray),
     ("axioms", Json.arr (used.map Json.str).toArray),
-    ("seconds", seconds)]
+    ("seconds", seconds),
+    ("replay", match ended.replay with
+      | some found => (found.result.name : Json)
+      | none => Json.null)]
 
 end Baroco.Wire

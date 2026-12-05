@@ -15,9 +15,12 @@ which are numbers.
 
 `check_certificate` runs Lean on the certificate file of a version, which
 the executable wrote too (the specification, section 16). It reads if Lean
-accepted the file, and the axioms that Lean printed for each theorem.
+accepted the file, and the axioms that Lean printed for each theorem. Then
+the kernel checker of the toolchain replays the file: a second check of each
+declaration by the kernel, which does not read the elaborator of Lean.
 """
 
+import os
 import re
 import shutil
 import tempfile
@@ -145,6 +148,31 @@ CERTIFICATE_BUDGET = 600.0
 18)."""
 
 
+CHECKER = ("leanchecker", "--fresh")
+"""The command of the kernel checker of the toolchain: it replays a module, and each module
+that it imports, through the kernel of Lean."""
+
+MODULE = "Cert"
+"""The name of the module of a certificate file."""
+
+
+@dataclass(frozen=True, slots=True)
+class Replay:
+    """What the runner read of a replay of a certificate file by the kernel checker."""
+
+    status: str
+    """`passed`, `failed`, `stopped` (the checker used its time) or `absent` (the checker
+    cannot start: the toolchain has none)."""
+    seconds: float
+    """The time of the replay."""
+    output: str
+    """The start of the output of the checker."""
+
+    def record(self) -> dict[str, JSON]:
+        """Return the replay as the executable reads it, and as the workspace keeps it."""
+        return {"status": self.status, "seconds": round(self.seconds, 1), "output": self.output}
+
+
 @dataclass(frozen=True, slots=True)
 class CertificateRun:
     """What the runner read of the end of a run of Lean on a certificate file."""
@@ -159,6 +187,8 @@ class CertificateRun:
     """The time of the run."""
     output: str
     """The start of the output of Lean, without the lines of axioms."""
+    replay: Replay | None = None
+    """The replay of the file by the kernel checker, for a file that Lean accepted."""
 
     def record(self) -> dict[str, JSON]:
         """Return the run as the executable reads it, and as the workspace keeps it."""
@@ -168,7 +198,34 @@ class CertificateRun:
             "axioms": {name: list(axioms) for name, axioms in self.axioms.items()},
             "seconds": round(self.seconds, 1),
             "output": self.output,
+            "replay": self.replay.record() if self.replay else None,
         }
+
+
+async def _replay(project: Path, objects: Path, command: Sequence[str], budget: float) -> Replay:
+    """Replay the module of a certificate file through the kernel.
+
+    `objects` is the directory of the object file that Lean wrote for the
+    certificate file. The checker reads it, and the object files of the
+    library in the project.
+    """
+    paths = os.pathsep.join([str(objects), str(project / ".lake" / "build" / "lib" / "lean")])
+    started = anyio.current_time()
+    result: procs.Result | None = None
+    try:
+        with anyio.move_on_after(budget):
+            result = await procs.run(
+                [*command, MODULE], stdin="", cwd=project, env={"LEAN_PATH": paths}
+            )
+    except OSError:
+        return Replay(status="absent", seconds=0.0, output="")
+    if result is None:
+        return Replay(status="stopped", seconds=anyio.current_time() - started, output="")
+    return Replay(
+        status="passed" if result.returncode == 0 else "failed",
+        seconds=result.seconds,
+        output=(result.stdout + result.stderr).strip()[:OUTPUT_LIMIT],
+    )
 
 
 async def check_certificate(
@@ -177,6 +234,7 @@ async def check_certificate(
     *,
     budget: float = CERTIFICATE_BUDGET,
     command: Sequence[str] = COMMAND,
+    checker: Sequence[str] = CHECKER,
 ) -> CertificateRun:
     """Run Lean on the certificate file `path` in the project of the library.
 
@@ -184,26 +242,35 @@ async def check_certificate(
     by their paths from this directory. The run has `budget` seconds: after
     this time, each process of the run is killed. If Lean cannot start, the
     result is a run that Lean did not accept, and its output says why.
+
+    Lean writes the object file of the certificate file to a directory that
+    is removed after the run. If Lean accepted the file, the kernel checker
+    `checker` replays this object file, with `budget` seconds of its own.
     """
+    objects = Path(tempfile.mkdtemp(prefix="baroco-cert-"))
     started = anyio.current_time()
     result: procs.Result | None = None
+    argv = [*command, "-R", str(path.parent), "-o", str(objects / f"{MODULE}.olean"), str(path)]
     try:
-        with anyio.move_on_after(budget):
-            result = await procs.run([*command, str(path)], stdin="", cwd=project)
-    except OSError as error:
-        output = f"Lean cannot start ({error})."
+        try:
+            with anyio.move_on_after(budget):
+                result = await procs.run(argv, stdin="", cwd=project)
+        except OSError as error:
+            output = f"Lean cannot start ({error})."
+            return CertificateRun(False, False, {}, 0.0, output)  # noqa: FBT003
+        if result is None:
+            seconds = anyio.current_time() - started
+            return CertificateRun(False, True, {}, seconds, "")  # noqa: FBT003
+        accepted = result.returncode == 0
+        text = result.stdout + result.stderr
+        rest = NO_AXIOMS.sub("", AXIOMS.sub("", text))
         return CertificateRun(
-            elaborated=False, stopped=False, axioms={}, seconds=0.0, output=output
+            elaborated=accepted,
+            stopped=False,
+            axioms=printed_axioms(result.stdout),
+            seconds=result.seconds,
+            output="\n".join(line for line in rest.splitlines() if line)[:OUTPUT_LIMIT],
+            replay=await _replay(project, objects, checker, budget) if accepted else None,
         )
-    if result is None:
-        seconds = anyio.current_time() - started
-        return CertificateRun(elaborated=False, stopped=True, axioms={}, seconds=seconds, output="")
-    text = result.stdout + result.stderr
-    rest = NO_AXIOMS.sub("", AXIOMS.sub("", text))
-    return CertificateRun(
-        elaborated=result.returncode == 0,
-        stopped=False,
-        axioms=printed_axioms(result.stdout),
-        seconds=result.seconds,
-        output="\n".join(line for line in rest.splitlines() if line)[:OUTPUT_LIMIT],
-    )
+    finally:
+        shutil.rmtree(objects, ignore_errors=True)

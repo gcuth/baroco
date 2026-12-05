@@ -206,7 +206,7 @@ To register the server with a client, give the client this command and, if neces
 
 A tool result has a text for the reader, and the response of the subcommand without `records`, `append`, `local`, `annotation`, `annotations`, `reading`, `readings`, `intent`, `prove`, `cert` and `job_record` as structured content: the first eight fields are for the workspace, `prove` is for the server, which runs Lean on the proof files of `check` (see "Validity checks"), and the last two are the certificate file and the record of its job, which the server writes to the workspace (see "Certificate").
 
-Lean runs as a child of the server, in its own process group and with a limit of time: 20 seconds for the proof file of a step, and 10 minutes for a certificate file. The server runs one Lean job at a time. The run of Lean on a certificate file is a job that outlives the call of the tool `certify`: the tool `job` gives its state. When the server stops, it stops each job. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
+Lean runs as a child of the server, in its own process group and with a limit of time: 20 seconds for the proof file of a step, 10 minutes for a certificate file, and 10 minutes for the replay of a certificate file by the kernel checker. The server runs one Lean job at a time. The run of Lean on a certificate file is a job that outlives the call of the tool `certify`: the tool `job` gives its state. When the server stops, it stops each job. When the input of a tool is not valid, the result is an error, and its text says how to correct the input. The server writes its diagnostics to standard error.
 
 ## Agent kit
 
@@ -1245,9 +1245,21 @@ A version with no record has no job (the rejection `unknown-job`), and a handle 
 
 The tool `certify` of the server sends the files of the version, the documents of the lexicon, the runs of the proof files of the document and each profile of the directory `profiles/`. It writes the certificate file and the record of the job (`cert/job.json`), starts the job, and returns at once with the handle of the job. The job is a task of the server: it runs Lean on the file (`prover.check_certificate`) and writes the end of the run to `cert/run.json`, and then the certificate to `cert/certificate.json`. The tool `job` reads the record and the end of the run, asks the subcommand, and writes the certificate if the response has one. So each call of `job` is a function of the workspace and of one fact of the server: whether it runs Lean for the job now.
 
+After Lean accepted the file, the server replays it with the kernel checker of the toolchain, `leanchecker --fresh` (the specification, section 16, names it `lean4checker`: Lean 4.36 has it in the toolchain under this name). Lean writes the object file of the certificate file to a directory outside the workspace, and the checker replays each declaration of the file, and of each module that it imports, through the kernel. This is a second check, which does not read the elaborator of Lean. The end of the run has the result in the field `replay`, and the certificate has its status:
+
+| Replay | Meaning | State of the job |
+|---|---|---|
+| `passed` | the checker accepted the replay | not changed |
+| `failed` | the checker did not accept the replay. The text has the start of its output | `failed` |
+| `stopped` | the checker used its time, 10 minutes | not changed: the file has no replay |
+| `absent` | the command of the checker cannot start: the toolchain has no kernel checker | not changed: the file has no replay |
+| `null` | the server started no replay: Lean did not accept the file | not changed |
+
+The replay is optional in the specification, so only a replay that failed changes the state of a job. For the worked example, the run of Lean takes about 9 seconds and the replay about 54 seconds: most of this time is the replay of the library and of the modules of Lean that the file imports. The checker does not look at axioms: a proof with `sorryAx` passes the replay, and the check of the axioms rejects it.
+
 A version has one certificate. A second call of `certify` for the version removes the files of the first one and stops its job if it still runs. A job of a server that stopped is `lost`: its record has no end of a run, and no server runs Lean for it.
 
-`mcp/tests/test_certificate.py` runs the two tools with a stand-in for Lean: a job that ends at once, one that waits, and one with an error. It holds the rule of one Lean job at a time: the proof file of a step starts after the end of the run on a certificate file.
+`mcp/tests/test_certificate.py` runs the two tools with a stand-in for Lean: a job that ends at once, one that waits, and one with an error. It holds the rule of one Lean job at a time: the proof file of a step starts after the end of the run on a certificate file. It has a stand-in for the kernel checker too: a replay that passes, one that fails, one that does not end, and a toolchain with no checker. The acceptance test of the milestone runs the kernel checker itself.
 
 The documentation comment of a theorem is a fixed text. The result of a theorem as a sentence, such as `The reading leaves 2 obligations open: O:p01:UNIT:3, O:p01:CONN:3.`, is in the response and not in the file.
 

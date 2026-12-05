@@ -687,7 +687,9 @@ The theorems of a certificate:
 
 A certificate does not say that the reading is right. The reading is the work of a reader, and the certificate is about the text as this reader reads it. It does not say that the lexicon is complete.
 
-The server keeps the certificate file in `cert/Cert.lean` of the version, and the certificate in `cert/certificate.json`: the state, the versions of the checker and of Lean, the hashes of the source, the reading and the lexicon, each theorem with its state and its axioms, and the time of the run. A version has one certificate. A second call of `certify` for the version replaces it, and stops a job of the version that still runs. The server runs one Lean job at a time: while Lean checks a certificate file, a call of `check` that needs a proof waits.
+After Lean accepted the file, the server replays it with the kernel checker of the toolchain: a second check of each declaration of the file and of the modules that it imports. This takes about one minute more, and the job is `running` during it. The text of `job` has a line with the result. A replay that the checker does not accept makes the job `failed`.
+
+The server keeps the certificate file in `cert/Cert.lean` of the version, and the certificate in `cert/certificate.json`: the state, the versions of the checker and of Lean, the hashes of the source, the reading and the lexicon, each theorem with its state and its axioms, the time of the run, and the result of the replay. A version has one certificate. A second call of `certify` for the version replaces it, and stops a job of the version that still runs. The server runs one Lean job at a time: while Lean checks a certificate file, a call of `check` that needs a proof waits.
 
 ## Reader state
 

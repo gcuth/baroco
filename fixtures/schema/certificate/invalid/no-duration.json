@@ -42,5 +42,6 @@
     "propext",
     "Classical.choice",
     "Quot.sound"
-  ]
+  ],
+  "replay": "passed"
 }

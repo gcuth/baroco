@@ -171,9 +171,11 @@ async def test_the_tools_certify_appendix_c_from_the_text_to_the_certificate(
     The tools go the whole way with Lean: they open the text, take the
     reading, run the checks of tier T4, write the certificate file and run
     Lean on it as a job. The certificate lists permitted axioms only (the
-    specification, section 18).
+    specification, section 18). Then the kernel checker of the toolchain
+    replays the file with each module that it imports.
     """
-    async with Client(server.build_server(settings(BINARY, tmp_path))) as client:
+    chosen = settings(BINARY, tmp_path, checker=prover.CHECKER)
+    async with Client(server.build_server(chosen)) as client:
         opened = await client.call_tool("doc_open", {"text": oracle.WORKED_EXAMPLE + "\n"})
         handle = str(opened.structured_content["doc"])
         await client.call_tool("reading_put", {"doc": handle, **WORKED})
@@ -194,6 +196,7 @@ async def test_the_tools_certify_appendix_c_from_the_text_to_the_certificate(
     directory = store.version_dir(tmp_path, handle) / "cert"
     assert json.loads((directory / "certificate.json").read_text(encoding="utf-8")) == certificate
     assert set(certificate["axioms"]) <= PERMITTED
+    assert certificate["replay"] == "passed"
     assert [item["name"] for item in certificate["theorems"]] == [*THEOREMS, *STEPS, *ARGUMENT]
     assert {item["status"] for item in certificate["theorems"]} == {"proved"}
     assert all(set(item["axioms"]) <= PERMITTED for item in certificate["theorems"])

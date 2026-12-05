@@ -138,6 +138,8 @@ class Settings:
     """The directory of the Lean project of the library: Lean runs on a proof file in it."""
     lean: tuple[str, ...]
     """The command that runs Lean on a file with the library of the project."""
+    checker: tuple[str, ...]
+    """The command of the kernel checker that replays a certificate file."""
 
 
 def settings(environ: Mapping[str, str], start: Path) -> Settings:
@@ -149,6 +151,7 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
         profiles=REPO / "profiles",
         project=REPO,
         lean=prover.COMMAND,
+        checker=prover.CHECKER,
     )
 
 
@@ -1273,7 +1276,9 @@ def certificate_tools(context: Context) -> list[Tool]:
         """
         with scope:
             async with context.lean:
-                run = await prover.check_certificate(chosen.project, path, command=chosen.lean)
+                run = await prover.check_certificate(
+                    chosen.project, path, command=chosen.lean, checker=chosen.checker
+                )
             async with writing:
                 del jobs.scopes[doc]
                 store.save_run(workspace, doc, run.record())

@@ -16,7 +16,8 @@
     "theorems",
     "omitted",
     "axioms",
-    "seconds"
+    "seconds",
+    "replay"
   ],
   "additionalProperties": false,
   "properties": {
@@ -158,6 +159,37 @@
       "description": "The duration of the run.",
       "type": "number",
       "minimum": 0
+    },
+    "replay": {
+      "description": "The result of the replay of the certificate file by the kernel checker: `passed`, `failed`, `stopped` (the checker used its time) or `absent` (the toolchain has no kernel checker). A run with no replay has `null`: the server starts none for a file that Lean did not accept. A certificate with the status `certified` has no replay that failed.",
+      "enum": [
+        "passed",
+        "failed",
+        "stopped",
+        "absent",
+        null
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "replay": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "replay"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      }
+    }
+  ]
 }

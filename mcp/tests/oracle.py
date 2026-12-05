@@ -7379,7 +7379,78 @@ def job_status(record: Json, run: Json | None, *, running: bool) -> str:
     if run["stopped"]:
         return "stopped"
     proved = all(theorem_status(run, item["name"])[0] == "proved" for item in record["theorems"])
-    return "certified" if run["elaborated"] and proved else "failed"
+    return (
+        "certified" if run["elaborated"] and proved and replay_status(run) != "failed" else "failed"
+    )
+
+
+def replay_status(run: Json) -> str | None:
+    """Return the result of the replay of a run by the kernel checker, if the run has one."""
+    replay: Json | None = run.get("replay")
+    return None if replay is None else str(replay["status"])
+
+
+def tenths_of(seconds: float) -> str:
+    """Return a number of seconds with one decimal place: a half goes up."""
+    tenths = int((2 * Fraction(str(seconds)) * 10 + 1) // 2)
+    return f"{tenths // 10}.{tenths % 10}"
+
+
+def replay_line(replay: Json) -> str:
+    """Return the line of the text of `job` about the replay by the kernel checker."""
+    time = tenths_of(replay["seconds"])
+    return {
+        "passed": f"The kernel checker replayed the file and each module that it imports in "
+        f"{time} seconds.",
+        "failed": "The kernel checker did not accept the replay of the file.",
+        "stopped": f"The kernel checker used its time, and the server stopped it after {time} "
+        "seconds: the file has no replay.",
+        "absent": "The toolchain has no kernel checker: the file has no replay.",
+    }[replay["status"]]
+
+
+def theorem_line(item: Json, state: str, axioms: Sequence[str]) -> str:
+    """Return the line of a theorem after a run: its result, or why it has none."""
+    if state == "proved":
+        return f"- {item['name']}: {item['states']}"
+    if state == "forbidden":
+        return (
+            f"- {item['name']}: not proved. Its proof has the "
+            f"axiom{'' if len(axioms) == 1 else 's'} {', '.join(axioms)} outside the "
+            f"permitted axioms. The file states: {item['states']}"
+        )
+    return (
+        f"- {item['name']}: not checked. Lean printed no axioms for it. The file states: "
+        f"{item['states']}"
+    )
+
+
+def job_first_line(record: Json, run: Json, status: str, proved: int) -> str:
+    """Return the first line of the text of `job` for a run that ended."""
+    theorems = plural(len(record["theorems"]), "theorem")
+    time = tenths_of(run["seconds"])
+    subject = f"Certificate of {record['doc']} for the reading of {record['reader']}"
+    if status == "certified":
+        return (
+            f"{subject}: certified. Lean accepted the file in {time} seconds, and each of the "
+            f"{theorems} is proved with permitted axioms only."
+        )
+    if status == "stopped":
+        return (
+            f"{subject}: not certified. Lean used its time, and the server stopped it after "
+            f"{time} seconds."
+        )
+    accepted = "accepted the file" if run["elaborated"] else "did not accept the file"
+    hint = (
+        ""
+        if run["elaborated"]
+        else " If a file of the workspace changed after the call of certify, call certify again."
+    )
+    return (
+        f"{subject}: not certified. Lean ran for {time} seconds and {accepted}, and {proved} "
+        f"of the {theorems} {'is' if proved == 1 else 'are'} proved with permitted axioms "
+        f"only.{hint}"
+    )
 
 
 def job_lines(record: Json, run: Json | None, *, running: bool) -> list[str]:
@@ -7397,63 +7468,32 @@ def job_lines(record: Json, run: Json | None, *, running: bool) -> list[str]:
         )
         return [only]
     status = job_status(record, run, running=running)
-    tenths = int((2 * Fraction(str(run["seconds"])) * 10 + 1) // 2)
-    time = f"{tenths // 10}.{tenths % 10}"
+    replay: Json | None = run.get("replay")
     states = [(item, *theorem_status(run, item["name"])) for item in theorems]
     proved = sum(1 for _, state, _ in states if state == "proved")
-    subject = f"Certificate of {doc} for the reading of {reader}"
-    if status == "certified":
-        first = (
-            f"{subject}: certified. Lean accepted the file in {time} seconds, and each of the "
-            f"{plural(len(theorems), 'theorem')} is proved with permitted axioms only."
-        )
-    elif status == "stopped":
-        first = (
-            f"{subject}: not certified. Lean used its time, and the server stopped it after "
-            f"{time} seconds."
-        )
-    else:
-        accepted = "accepted the file" if run["elaborated"] else "did not accept the file"
-        hint = (
-            ""
-            if run["elaborated"]
-            else " If a file of the workspace changed after the call of certify, call certify "
-            "again."
-        )
-        first = (
-            f"{subject}: not certified. Lean ran for {time} seconds and {accepted}, and "
-            f"{proved} of the {plural(len(theorems), 'theorem')} "
-            f"{'is' if proved == 1 else 'are'} proved with permitted axioms only.{hint}"
-        )
     hashes = record["hashes"]
     sentence = (
         f"For source {hashes['source'][:12]}, reading {reader}@{hashes['reading'][:12]}, "
         f"lexicon {hashes['lexicon'][:12]} and baroco {record['baroco']} on Lean "
         f"{record['lean']}: the file states these results."
     )
-    lines = [first, sentence]
-    for item, state, axioms in states:
-        if state == "proved":
-            lines.append(f"- {item['name']}: {item['states']}")
-        elif state == "forbidden":
-            lines.append(
-                f"- {item['name']}: not proved. Its proof has the "
-                f"axiom{'' if len(axioms) == 1 else 's'} {', '.join(axioms)} outside the "
-                f"permitted axioms. The file states: {item['states']}"
-            )
-        else:
-            lines.append(
-                f"- {item['name']}: not checked. Lean printed no axioms for it. The file "
-                f"states: {item['states']}"
-            )
-    lines += [f"- {why}" for why in record["omitted"]]
+    lines = [
+        job_first_line(record, run, status, proved),
+        *([replay_line(replay)] if replay else []),
+        sentence,
+        *(theorem_line(item, state, axioms) for item, state, axioms in states),
+        *(f"- {why}" for why in record["omitted"]),
+    ]
+    rejected_replay = replay is not None and replay["status"] == "failed"
+    output: str = replay["output"] if replay is not None and rejected_replay else run["output"]
     if status == "certified":
         lines.append(
             "The files of the certificate are cert/Cert.lean and cert/certificate.json in the "
             "directory of the version."
         )
-    elif run["output"]:
-        lines += ["The output of Lean starts with these lines:", *run["output"].split("\n")]
+    elif output:
+        checker = "the kernel checker" if rejected_replay else "Lean"
+        lines += [f"The output of {checker} starts with these lines:", *output.split("\n")]
     return lines
 
 
@@ -7489,6 +7529,7 @@ def job(handle: str, record: Json, run: Json | None = None, *, running: bool = F
         "omitted": record["omitted"],
         "axioms": list(dict.fromkeys(used)),
         "seconds": run["seconds"],
+        "replay": replay_status(run),
     }
     return response | {"certificate": certificate}
 
@@ -7531,6 +7572,14 @@ def job_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     late: Json = {"elaborated": False, "stopped": True, "axioms": {}, "seconds": 600, "output": ""}
     no_axioms: Json = ended | {"axioms": {name: [] for name in printed}}
 
+    def replayed(status: str, seconds: float = 0, output: str = "") -> Json:
+        """Return a run that Lean accepted, with a replay by the kernel checker."""
+        return ended | {"replay": {"status": status, "seconds": seconds, "output": output}}
+
+    passed = replayed("passed", 53.74)
+    rejected_replay = replayed("failed", 12.3, "uncaught exception: (kernel) declaration\nmore")
+    silent = replayed("failed", 12.3)
+
     def asked(run: Json | None = None, **fields: object) -> Json:
         request: Json = {"schema": SCHEMA, "job": handle, "record": record}
         return request | ({} if run is None else {"run": run}) | fields
@@ -7543,7 +7592,26 @@ def job_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     return {
         ("job", "running"): (asked(running=True), job(handle, record, running=True)),
         ("job", "lost"): (asked(), job(handle, record)),
-        ("job", "certified"): (asked(ended), job(handle, record, ended)),
+        ("job", "certified"): (asked(passed), job(handle, record, passed)),
+        ("job", "certified-with-no-replay"): (asked(ended), job(handle, record, ended)),
+        ("job", "certified-with-a-replay-that-used-its-time"): (
+            asked(replayed("stopped", 600)),
+            job(handle, record, replayed("stopped", 600)),
+        ),
+        ("job", "certified-with-no-kernel-checker"): (
+            asked(replayed("absent")),
+            job(handle, record, replayed("absent")),
+        ),
+        ("job", "replay-that-the-kernel-checker-did-not-accept"): (
+            asked(rejected_replay),
+            job(handle, record, rejected_replay),
+        ),
+        ("job", "replay-that-failed-with-no-output"): (asked(silent), job(handle, record, silent)),
+        ("job", "replay-with-an-unknown-result"): refused(
+            "bad-request",
+            'The field "run.replay.status" must be "passed", "failed", "stopped" or "absent".',
+            run=replayed("unknown"),
+        ),
         ("job", "certified-with-no-axiom"): (asked(no_axioms), job(handle, record, no_axioms)),
         ("job", "failed"): (asked(faulty), job(handle, record, faulty)),
         ("job", "accepted-with-an-axiom-that-is-not-permitted"): (
