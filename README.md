@@ -43,7 +43,7 @@ A propositional step has its verdict fast: `check` at tier T4 takes about 0.02 s
 | `Baroco/Read/` | the reading of a text by a reader: the record of the reader, chains, units, answers and a gist; the checks of its form; the blind packet; the intent sheet of the author; the comparison of two readings, and of the intent sheet with a reading |
 | `Baroco/Arg/` | the argument map of a reading (layer L5): propositions, steps, attacks and a thesis; the schemes of argument, with their slots and their critical questions; the attacks that have an effect, the labels of the steps, and the status of the propositions |
 | `Baroco/State/` | the profile of a reader that a check assumes, the state of a reader after each unit of a reading, and the checks of the coherence of a text (tier T3), which read these states |
-| `Baroco/Report/` | findings, the report, and the waivers in the source |
+| `Baroco/Report/` | findings, the report, the waivers in the source, and the argument maps in Argdown syntax |
 | `Baroco/Style/` | style rules; `Pack/` holds the rules of each pack |
 | `Baroco/Syntax/` | layer L2: the scheme of Universal Dependencies, the rows of an annotation, the validation of an annotation, and the views of an annotation (clauses, subjects, noun phrases) |
 | `Baroco/Wire/` | the JSON and text formats, the command line, and the SHA-256 stamps |
@@ -153,7 +153,7 @@ jq -n --rawfile text draft.md --slurpfile base lexicon/base.json \
 | `style_check` | `source`, `blocks`, `lexicon`, `log`, `syntax`, `readings`, `packs` and `paras` (optional) | the findings of the style rules, and the rules with the fact that each ran or did not run; with `paras`, the findings in these paragraphs only |
 | `lexicon` | `op`, `lexicon`; for `get`: `cls` (optional); for `audit`: `doc`, `source`, `blocks`, `common` and `syntax` (optional); for `put`: `entries`, `reader` | `get`: the merged lexicon, which is the members of each class, the register of each word that has one, the senses of each term that has them, and the drops; with `cls`, one class. `audit`: the words of a version that nobody classified, and with syntax annotations the verbs and the nouns that need a decision on a class. `put`: the decisions of a reader, and in `local` the new local lexicon document |
 | `finding_set` | `log`, `finding`, `status`, `reason` and `blame` (optional) | the record of the decision |
-| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax`, `readings`, `intent`, `profile`, `proofs` and `min_severity` (optional) | every current finding of the tiers T0 to T4 in text order, as Markdown or as JSON, with what tier T4 knows of each reading with forms, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the numbers of each reading, the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
+| `report` | `doc`, `source`, `blocks`, `lexicon`, `format`, `log`, `syntax`, `readings`, `intent`, `profile`, `proofs` and `min_severity` (optional) | every current finding of the tiers T0 to T4 in text order, as Markdown or as JSON, or the argument maps of the readings as an Argdown document (the format `argdown`), with what tier T4 knows of each reading with forms, with the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow trigger raised none, the numbers of each reading, the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the registers of the words of the document, the lists of the lexicon audit and the packs that are certified |
 | `syntax_put` | `source`, `blocks`, `para`, `reader`, `conllu`, `lexicon`, and `log` and `syntax` (optional) | the result of the validation of the syntax annotation of one paragraph by one reader: `accepted`, the number of sentences and of rows, the findings, and for an accepted annotation the text for the file of the workspace and the obligations that the annotation adds |
 | `reading_put` | `source`, `blocks`, `lexicon`, `reader`, and `chains`, `units`, `answers`, `map`, `forms`, `gist`, `reviews`, `remove`, `reading`, `syntax` and `log` (optional) | the result of the merge of sections of a reading into the stored reading of the reader: `accepted`, the findings, and for an accepted reading its record for the workspace, the numbers of the obligations and the first open obligations |
 | `blind_packet` | `source`, `blocks`, `lexicon`, `level`, and `syntax`, `readers`, `paras` and `reader` (optional) | what a blind reader may see of a version, as text: the record of the reader, the protocol text, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; at the level `syntax` also the rows of the annotations; for a new reader, the record of an empty reading for the workspace |
@@ -875,6 +875,19 @@ The report has a line for the readings in its section "Checks" (`Tier T2: the re
 `doc_revise` takes the readings to the next version. A paragraph with another text, and a paragraph that the next version does not have, is stale for a reading: the record for the next version does not have its items, or an item that names one of them. The response names each reader and paragraph in the field `stale_readings`, and its text has the line `Stale readings: b1 for p02. The items for these paragraphs are removed: send them again with reading_put.` The reading of the version before stays as it is.
 
 `reading_put` takes the last version of a document only. It reads a draft of 5,000 words with a reading of 345 units in less than 0.1 seconds.
+
+### The map in Argdown syntax
+
+`report` with the format `argdown` gives the argument map of each well-formed reading of the version as an Argdown document (argdown.org), for a review in another tool (the specification, section 13). The response has the document in the field `text`, and no finding. `Baroco/Report/Argdown.lean` writes it:
+
+- The document starts with the heading `# Argument maps of <handle>`, and has a section `## Reader <name>` for each reading with a map, in the order of the names of the readers. A version with no map has the comment `// No reading of this version has an argument map.`
+- A proposition is a statement with a title and its gloss: `[b1 P1]: Each event has some cause.` The title has the name of the reader, because a title names one statement in the whole document.
+- The thesis is the statement with the tag `#thesis`.
+- A step is an argument with a premise-conclusion structure: the premises with their numbers, an inference with the mode of the step (`deductive` or `defeasible`), and the conclusion. A step with no premise is an argument that supports its conclusion (`+>`).
+- An attack is a relation below the step that attacks: `->` to the conclusion of a step that it rebuts, `->` to the premise that it undermines, and `_>` to a step that it undercuts.
+- A gloss is on one line, and two slashes that follow each other get a space between them: in Argdown, `//` starts a comment.
+
+The verdicts and the labels of the steps are not in the document: they are findings of the checks, and the document is the map as the reader gave it.
 
 ## Profiles
 

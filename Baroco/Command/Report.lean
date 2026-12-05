@@ -1,4 +1,5 @@
 import Baroco.Read.Check
+import Baroco.Report.Argdown
 import Baroco.Validity.Check
 import Baroco.Wire.Annotations
 import Baroco.Wire.Document
@@ -12,7 +13,8 @@ import Baroco.Wire.Report
 # The subcommand `report`
 
 `report` gives every current finding of a version of a document, as Markdown
-or as JSON. Each pack runs. The other subcommands list 30 findings at most; `report` lists all
+or as JSON. With the format `argdown`, it gives the argument map of each
+well-formed reading of the version as an Argdown document, and no finding. Each pack runs. The other subcommands list 30 findings at most; `report` lists all
 of them. The report also names the syntax annotations of the version with their states, and
 the words that the lexicon audit asks about.
 
@@ -70,8 +72,8 @@ def report (version : String) : Wire.Handler := fun request => do
     log := ← fields.log } document.source document.parts
   let formatCursor ← fields.required "format"
   let format ← formatCursor.string
-  unless ["markdown", "json"].contains format do
-    formatCursor.mustBe "\"markdown\" or \"json\""
+  unless ["markdown", "json", "argdown"].contains format do
+    formatCursor.mustBe "\"markdown\", \"json\" or \"argdown\""
   let floor ← match fields.optional "min_severity" with
     | none => pure Severity.note
     | some cursor => do
@@ -102,6 +104,9 @@ def report (version : String) : Wire.Handler := fun request => do
      ("append", Json.arr ((report.entries.filter (·.isNew)).map
         (Wire.encodeEntry report.blocks)).toArray)] ++
     (if format == "markdown" then [("text", (renderMarkdown report : Json))]
+     else if format == "argdown" then
+       [("text", (renderArgdown report.doc
+          (Read.wellFormed document.blocks (readings.map (·.1))) : Json))]
      else [("text", (summary : Json)), ("report", Wire.encodeReport report)])
 
 end Baroco.Command

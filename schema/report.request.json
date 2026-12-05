@@ -45,8 +45,10 @@
     "format": {
       "enum": [
         "markdown",
-        "json"
-      ]
+        "json",
+        "argdown"
+      ],
+      "description": "The form of the report: `markdown` and `json` give every current finding, and `argdown` gives the argument map of each well-formed reading as an Argdown document (argdown.org)."
     },
     "min_severity": {
       "description": "The lowest severity that the report shows. Without this field: `note`. The report counts the findings that it does not show.",

@@ -744,6 +744,8 @@ def finding_tools(context: Context) -> list[Tool]:
         Args:
             doc: The handle of a version of a document, for example `essay-3f9a@v001`.
             format: `markdown` gives the report as text. `json` gives it as structured content.
+                `argdown` gives no finding: the text is the argument map of each reading in
+                Argdown syntax, for a review in another tool.
             min_severity: The lowest severity that the report shows: `error`, `warn` or
                 `note`. Without this argument, the report shows every finding.
             profile: The name of the profile of the reader that tier T3 assumes:

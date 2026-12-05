@@ -1,0 +1,31 @@
+{
+  "schema": "baroco/0.1",
+  "format": "argdown",
+  "text": "# Argument maps of doc-56f3@v001\n\n// No reading of this version has an argument map.\n",
+  "append": [
+    {
+      "key": "7be380bfbccbcc95",
+      "check": "STY-W02",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Naïve",
+      "message": "Stock vocabulary (class stock).",
+      "evidence": {
+        "rule": "Stock vocabulary",
+        "why": "class stock"
+      },
+      "repairs": [
+        "Use a plain word, or remove the word."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ]
+}

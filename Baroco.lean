@@ -63,6 +63,7 @@ import Baroco.Read.Review
 import Baroco.Read.Stored
 import Baroco.Read.Unit
 import Baroco.Read.Wf
+import Baroco.Report.Argdown
 import Baroco.Report.Finding
 import Baroco.Report.Render
 import Baroco.Report.Source

@@ -1,0 +1,296 @@
+{
+  "schema": "baroco/0.1",
+  "format": "argdown",
+  "text": "# Argument maps of doc-c22a@v001\n\n// No reading of this version has an argument map.\n",
+  "append": [
+    {
+      "key": "d95ca02d53b19e0a",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        0,
+        2
+      ],
+      "quote": "Of course",
+      "message": "This obligation of the kind STANCE has no answer: What in the text supports the claim that \"Of course\" marks?",
+      "evidence": {
+        "obligation": "O:p02:STANCE:0",
+        "kind": "STANCE"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "44385b4dffca5ea7",
+      "check": "DIFF-REF",
+      "severity": "warn",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "The reader a1 has a live alternative for the answer to O:p02:REF:3: the chain v1 \"the view of Smith\"; or the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\".",
+      "evidence": {
+        "about": "the answer to O:p02:REF:3",
+        "a": "the chain v1 \"the view of Smith\"",
+        "alternatives": [
+          "the part of the text p01 [9, 20) \"On Smith's account, it follows that thought is computation\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "a1"
+      ],
+      "flags": [
+        "not-independent"
+      ],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "23753db35251c228",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "quote": "this",
+      "message": "This obligation of the kind REF has no answer: What does \"this\" refer to?",
+      "evidence": {
+        "obligation": "O:p02:REF:3",
+        "kind": "REF"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "79bb3c782c8a0201",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        8,
+        11
+      ],
+      "quote": "I will argue",
+      "message": "This obligation of the kind PROM has no answer: What does \"I will argue\" promise, and where does the text deliver it?",
+      "evidence": {
+        "obligation": "O:p02:PROM:8",
+        "kind": "PROM"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "cef6f2e667de65ac",
+      "check": "READ-COVER",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        8,
+        21
+      ],
+      "quote": "I will argue below that they are right, as noted above.",
+      "message": "No unit has a word of this sentence. Each sentence has one unit at least.",
+      "evidence": {
+        "fault": "sentence"
+      },
+      "repairs": [
+        "Give a unit for the words of the sentence."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    },
+    {
+      "key": "ae5ab99b8d8fb10e",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        11,
+        12
+      ],
+      "quote": "below",
+      "message": "This obligation of the kind PROM has no answer: What does \"below\" promise, and where does the text deliver it?",
+      "evidence": {
+        "obligation": "O:p02:PROM:11",
+        "kind": "PROM"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0006"
+    },
+    {
+      "key": "f9330c6d6d8f0b49",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "quote": "they",
+      "message": "This obligation of the kind REF has no answer: What does \"they\" refer to?",
+      "evidence": {
+        "obligation": "O:p02:REF:13",
+        "kind": "REF"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0007"
+    },
+    {
+      "key": "d979dab3421c5bd2",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        17,
+        19
+      ],
+      "quote": "as noted",
+      "message": "This obligation of the kind BACK has no answer: What does \"as noted\" point at?",
+      "evidence": {
+        "obligation": "O:p02:BACK:17",
+        "kind": "BACK"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0008"
+    },
+    {
+      "key": "207c8802506f6499",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "This obligation of the kind QUEST has no answer: Is this a real question, and where does the text answer it?",
+      "evidence": {
+        "obligation": "O:p02:QUEST:21",
+        "kind": "QUEST"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0009"
+    },
+    {
+      "key": "0c2d8c3b657ce039",
+      "check": "READ-COVER",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        21,
+        25
+      ],
+      "quote": "Is that so?",
+      "message": "No unit has a word of this sentence. Each sentence has one unit at least.",
+      "evidence": {
+        "fault": "sentence"
+      },
+      "repairs": [
+        "Give a unit for the words of the sentence."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0010"
+    },
+    {
+      "key": "cf0e07f139ed9c74",
+      "check": "OBL-OPEN",
+      "severity": "error",
+      "para": "p02",
+      "span": [
+        23,
+        24
+      ],
+      "quote": "so",
+      "message": "This obligation of the kind CONN has no answer: Which relation does \"so\" signal, and between which units?",
+      "evidence": {
+        "obligation": "O:p02:CONN:23",
+        "kind": "CONN"
+      },
+      "repairs": [
+        "Give an answer with the id of the obligation, or a reason for no answer."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0011"
+    }
+  ]
+}

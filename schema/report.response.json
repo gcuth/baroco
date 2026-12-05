@@ -906,6 +906,33 @@
           "$ref": "urn:baroco:schema:common#/$defs/append"
         }
       }
+    },
+    {
+      "title": "Argdown",
+      "type": "object",
+      "required": [
+        "schema",
+        "format",
+        "text",
+        "append"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "format": {
+          "const": "argdown"
+        },
+        "text": {
+          "description": "The argument maps of the version as an Argdown document: a section for each well-formed reading with a map.",
+          "type": "string",
+          "pattern": "^# Argument maps of "
+        },
+        "append": {
+          "$ref": "urn:baroco:schema:common#/$defs/append"
+        }
+      }
     }
   ]
 }

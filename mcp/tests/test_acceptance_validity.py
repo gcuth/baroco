@@ -99,6 +99,12 @@ async def test_appendix_c_gives_its_findings_from_the_text_to_the_report(tmp_pat
             "report", {"doc": handle, "format": "json", "profile": "sceptic"}
         )
         shown = await client.call_tool("report", {"doc": handle, "profile": "sceptic"})
+        drawn = await client.call_tool("report", {"doc": handle, "format": "argdown"})
+
+    # The map of the reading is an Argdown document: the two steps of the appendix.
+    assert text_of(drawn).startswith(f"# Argument maps of {handle}\n\n## Reader b1\n\n[b1 C1]: ")
+    assert "\n\n<b1 s1>\n\n(1) [b1 P1]\n--\ndeductive\n--\n(2) [b1 C1]\n\n" in text_of(drawn)
+    assert drawn.structured_content["format"] == "argdown"
 
     # The reading is accepted, and it leaves no obligation open.
     assert put.structured_content["accepted"]

@@ -1,0 +1,160 @@
+{
+  "schema": "baroco/0.1",
+  "format": "argdown",
+  "text": "# Argument maps of doc-bd0d@v001\n\n## Reader b1\n\n[b1 C1]: One thing caused each event.\n\n[b1 C2]: One thing was before each other thing.\n\n[b1 D1]: An event is a change.\n\n[b1 P1]: Each event has some cause.\n\n[b1 P2]: The thing that caused each event was before each other thing.\n\n[b1 C2] #thesis\n\n<b1 s1>\n\n(1) [b1 P1]\n--\ndeductive\n--\n(2) [b1 C1]\n\n<b1 s2>\n\n(1) [b1 C1]\n(2) [b1 P2]\n--\ndeductive\n--\n(3) [b1 C2]\n\n<b1 s3>\n\n(1) [b1 D1]\n--\ndefeasible\n--\n(2) [b1 P1]\n\n<b1 s3>\n    -> [b1 P2]\n",
+  "append": [
+    {
+      "key": "7b67bc27182e5d17",
+      "check": "LOG-ALT",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        5
+      ],
+      "quote": "Every event has a cause",
+      "message": "The step s1 is valid if P1 \"Each event has some cause.\" is read as its alternative 1: \"for some thing x: for each thing y: if y is an event, then x caused y\". The reader gave this alternative as live.",
+      "evidence": {
+        "step": "s1",
+        "prop": "P1",
+        "alt": 1,
+        "form": "ex c. all e. Event(e) -> Causes(c, e)",
+        "verdict": "valid"
+      },
+      "repairs": [
+        "Say in the text which of the two things the sentence means.",
+        "If the sentence cannot have the other form, give the alternative the status remote with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "ee735ea36957166e",
+      "check": "DIFF-SCOPE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "Every event has a cause.",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:SCOPE:0: the order \"Every\" (0), \"a\" (3); or the order \"a\" (3), \"Every\" (0).",
+      "evidence": {
+        "about": "the answer to O:p01:SCOPE:0",
+        "a": "the order \"Every\" (0), \"a\" (3)",
+        "alternatives": [
+          "the order \"a\" (3), \"Every\" (0)"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    },
+    {
+      "key": "dc395a42e62dfdd7",
+      "check": "LOG-GAP",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "So",
+      "message": "The conclusion C1 \"One thing caused each event.\" of the step s1 does not follow from its premise P1 \"Each event has some cause.\": in one situation, the premise is true and the conclusion is false. The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "verdict": "invalid",
+        "countermodel": "The situation has 2 things: a and b. a caused a. b caused b. a is an event. b is an event. Each other atomic statement is false.",
+        "liberties": [
+          "tense-dropped"
+        ]
+      },
+      "repairs": [
+        "State the premise that the step needs, and give a reason for it.",
+        "Remove the sign of the inference, and give another reason for the conclusion.",
+        "If a form does not say what its sentence says, correct the form with reading_put."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0003"
+    },
+    {
+      "key": "315e443ed41066f3",
+      "check": "LOG-CIRCULAR",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        14
+      ],
+      "quote": "there is something that caused every event",
+      "message": "On the reading that makes the step s1 valid (the alternative 1 of P1), the conclusion C1 says what its premise P1 says: the two have one form. The step is then valid, and it gives no new support to its conclusion.",
+      "evidence": {
+        "step": "s1",
+        "props": [
+          "P1"
+        ],
+        "prop": "P1",
+        "alt": 1
+      },
+      "repairs": [
+        "Give a reason for the conclusion that does not rest on the conclusion.",
+        "If the sentence only says a premise again, do not present it as a conclusion."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0004"
+    },
+    {
+      "key": "22b22d1b85779a23",
+      "check": "LOG-UNKNOWN",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        27,
+        28
+      ],
+      "quote": "Therefore",
+      "message": "The step s2 has no verdict: the truth table does not show that the step is valid, no model with 4 things or less is a countermodel, and Lean did not run the proof of the step.",
+      "evidence": {
+        "step": "s2",
+        "stage": "pending"
+      },
+      "repairs": [
+        "If a proposition of the step has no form, give its form with reading_put.",
+        "If the step is too large for the checks, state the steps between its premises and its conclusion.",
+        "If the text does not present the conclusion as necessary, give the step the mode defeasible."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0005"
+    }
+  ]
+}

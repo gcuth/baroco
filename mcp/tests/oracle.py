@@ -5540,6 +5540,97 @@ def named(words: Sequence[Json]) -> str:
     return ", ".join(word["word"] for word in words)
 
 
+def argdown_text(text: str) -> str:
+    """Return a text of a reader for one line of an Argdown document.
+
+    A space is in the place of each line break and each tab, and two slashes
+    do not follow each other: in Argdown, `//` starts a comment.
+    """
+    flat = re.sub(r"[\n\r\t]", " ", text)
+    while "//" in flat:
+        flat = flat.replace("//", "/ /")
+    return flat
+
+
+def argdown_relation(reader: str, steps: Mapping[str, Json], attack: Json) -> str:
+    """Return the relation line of an attack below the step that attacks.
+
+    An attack that rebuts points at the conclusion of its target, an attack
+    that undermines points at the premise that it denies, and an attack that
+    undercuts points at the step. An attack with no such statement points at
+    the step.
+    """
+    target = steps.get(attack["tgt"])
+    step = f"<{reader} {attack['tgt']}>"
+    if attack["how"] == "undercut":
+        return f"    _> {step}"
+    if attack["how"] == "undermine" and attack.get("on"):
+        return f"    -> [{reader} {attack['on']}]"
+    if attack["how"] == "rebut" and target:
+        return f"    -> [{reader} {target['concl']}]"
+    return f"    -> {step}"
+
+
+def argdown_step(reader: str, step: Json) -> list[str]:
+    """Return the top-level elements of a step: an argument with its premises and conclusion.
+
+    A step with no premise is an argument that supports its conclusion.
+    """
+    title = f"<{reader} {step['id']}>"
+    conclusion = f"[{reader} {step['concl']}]"
+    if not step["prems"]:
+        return [f"{title}\n    +> {conclusion}"]
+    numbered = [
+        f"({number}) [{reader} {prem}]" for number, prem in enumerate(step["prems"], start=1)
+    ]
+    last = f"({len(numbered) + 1}) {conclusion}"
+    return [title, "\n".join([*numbered, "--", step["mode"], "--", last])]
+
+
+def argdown_blocks(source: Json) -> list[str]:
+    """Return the top-level elements of an Argdown document for the map of one reading.
+
+    Each proposition is a statement with its gloss, the thesis has a tag, each
+    step is an argument with its premises, its mode and its conclusion, and
+    the attacks of a step are relations below the step.
+    """
+    reader = source["reader"]["id"]
+    chart: Json = source["map"]
+    steps: list[Json] = chart.get("steps", [])
+    by_id = {step["id"]: step for step in steps}
+    props: Json = chart.get("props", {})
+    blocks = [f"[{reader} {name}]: {argdown_text(props[name]['gloss'])}" for name in sorted(props)]
+    if chart.get("thesis"):
+        blocks.append(f"[{reader} {chart['thesis']}] #thesis")
+    for step in steps:
+        blocks += argdown_step(reader, step)
+    for step in steps:
+        own = [attack for attack in chart.get("attacks", []) if attack["src"] == step["id"]]
+        if own:
+            relations = [argdown_relation(reader, by_id, attack) for attack in own]
+            blocks.append("\n".join([f"<{reader} {step['id']}>", *relations]))
+    return blocks
+
+
+def argdown(handle: str, sources: Sequence[Json]) -> str:
+    """Return the Argdown document for a version with some well-formed readings.
+
+    The document has a section for each reading with a map, in the order of
+    the readings.
+    """
+    mapped = [
+        source
+        for source in sources
+        if any(source.get("map", {}).get(part) for part in ("props", "steps", "attacks", "thesis"))
+    ]
+    body = [
+        block
+        for source in mapped
+        for block in (f"## Reader {source['reader']['id']}", *argdown_blocks(source))
+    ] or ["// No reading of this version has an argument map."]
+    return "\n\n".join([f"# Argument maps of {handle}", *body]) + "\n"
+
+
 def report(  # noqa: PLR0913 - the version, its layers and the form of the report
     handle: str,
     draft: Draft,
@@ -5594,6 +5685,13 @@ def report(  # noqa: PLR0913 - the version, its layers and the form of the repor
     sheet_state, sheet_line = intent.state(
         sheet, {record["para"]: str(record["sha"]) for record in records}.get
     )
+    if form == "argdown":
+        return {
+            "schema": SCHEMA,
+            "format": "argdown",
+            "text": argdown(handle, sources),
+            "append": new,
+        }
     if form == "markdown":
         text = report_markdown(
             handle,
@@ -14071,6 +14169,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         "units": [unit_at("c1", 0, 7, "p02")],
         "answers": {"O:p02:BACK:19": {"target": place_at(0, 8)}},
     }
+    # The worked example with the second part of its map: a step that attacks a premise.
+    attacked: Json = {"b1": worked_changed({"map": WORKED_MAP_MORE}, worked_stored())}
     two_readings: Json = {
         "b1": reading_put(UPTAKE_DRAFT, STARTING, second_only)["reading"],
         "a1": uptake["reading"],
@@ -15300,6 +15400,10 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="markdown"),
             report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "markdown"),
         ),
+        ("report", "argdown-with-no-map"): (
+            version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="argdown"),
+            report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "argdown"),
+        ),
         ("report", "json"): (
             version(LOUDER, log=LOUD_LOG, doc=TWO_HANDLE, format="json", min_severity="note"),
             report(TWO_HANDLE, TWO_DRAFT, LOUDER, LOUD_LOG, "json"),
@@ -15360,7 +15464,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ),
         ("report", "unknown-format"): (
             version(QUIET, doc=TWO_HANDLE, format="html"),
-            rejected("bad-request", 'The field "format" must be "markdown" or "json".'),
+            rejected("bad-request", 'The field "format" must be "markdown", "json" or "argdown".'),
         ),
         ("report", "not-a-handle"): (
             version(QUIET, doc="doc-56f3", format="json"),
@@ -15793,6 +15897,21 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             report(
                 UPTAKE_VERSION.handle, UPTAKE_DRAFT, STARTING, [], "markdown", readings=two_readings
             ),
+        ),
+        ("report", "readings-argdown"): (
+            uptake_request(two_readings, format="argdown"),
+            report(
+                UPTAKE_VERSION.handle,
+                UPTAKE_DRAFT,
+                STARTING,
+                [],
+                "argdown",
+                readings=two_readings,
+            ),
+        ),
+        ("report", "argdown"): (
+            readers_request(WORKED_DRAFT, STARTING, attacked, doc=WORKED_HANDLE, format="argdown"),
+            report(WORKED_HANDLE, WORKED_DRAFT, STARTING, [], "argdown", readings=attacked),
         ),
         ("report", "readings-json"): (
             uptake_request(two_readings, format="json"),

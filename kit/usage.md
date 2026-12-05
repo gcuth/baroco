@@ -48,7 +48,7 @@ A blind reading is the work of a new agent that has only the handle of the docum
 | `style_check` | `doc` (a handle); `packs` (optional); `paras` (optional) | the findings of the style rules; the rules, each with the fact that it ran, with the layer that it needs, or with the layers that it ran without |
 | `lexicon` | `op`: `get`, `audit` or `put`; `cls` (optional, with `get`); `doc` (with `audit`); `entries` and `reader` (with `put`) | `get`: the word classes of the lexicon with their members, the registers and the senses of words, or the members of one class. `audit`: the words of a document that are not common and have no register; with syntax annotations, also the verbs and the nouns that need a decision on a class. `put`: the record of the decisions |
 | `finding_set` | `doc`; `finding` (an id); `status`; `reason` (necessary for a waiver); `blame` (optional) | the record of the decision |
-| `report` | `doc`; `format` (`markdown` or `json`); `min_severity` (optional); `profile` (optional: `specialist`, `layperson` or `sceptic`) | the report: every current finding of the tiers T0 to T4 in text order, what tier T4 knows of each reading with forms, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the numbers of each reading and the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
+| `report` | `doc`; `format` (`markdown`, `json` or `argdown`); `min_severity` (optional); `profile` (optional: `specialist`, `layperson` or `sceptic`) | the report: every current finding of the tiers T0 to T4 in text order, what tier T4 knows of each reading with forms, the checks that ran and that did not run, the syntax annotations and their states, the number of obligations and of places where a narrow form raised none, the numbers of each reading and the record of each reader, the agreement of each comparison, the state of the intent sheet, the waivers, the lexicon overrides, the words with a register and who decided each one, and the words that the lexicon audit asks about |
 | `syntax_put` | `doc` (the last version); `para` (a paragraph id); `reader` (a name); `conllu` (the annotation as CoNLL-U text) | the fact that the annotation is accepted or rejected; the number of its sentences and rows; the findings of the validation; the obligations that an accepted annotation adds |
 | `reading_put` | `doc` (the last version); `reader` (the record of the reader); `chains`, `units`, `answers`, `map`, `forms`, `gist`, `reviews`, `remove` (each optional) | the fact that the reading is accepted or rejected; the findings; the numbers of the obligations, and the first obligations that are still open |
 | `blind_packet` | `doc` (the last version); `paras` (optional); `level` (`words` or `syntax`); `reader` (optional) | the packet of a blind reader, as text: the record of the reader, the protocol, the text of the paragraphs, and the word table and the obligations of each paragraph that the reader reads; the later paragraphs and the call for the next packet |
@@ -357,6 +357,32 @@ The argument `forms` has the forms of the propositions of the map (layer L6): wh
 `doc_status` says where each reading is. Its text has a line for each reader, for example `Layer reading of the reader b1: open for p02; absent for p03.` A paragraph is `open` while an obligation of it has no answer, and `absent` if the reading has no unit and no answer in it, which is no fault. `report` gives the findings of each reading: a sentence or a clause with no unit (`READ-COVER`) and an obligation with no answer (`OBL-OPEN`), in the paragraphs that the reading reads, and an inference with no step in a reading with a map (`READ-INFER-NOSTEP`). Its section "Readers" has the record of each reader.
 
 An error rejects the reading, and the server does not store it: an id that names two things (`READ-WF-ID`), a name of a unit, of a chain, of a proposition or of a step that the reading does not have, a marker of a step that is no inference of the reading, a slot of a step for a proposition that is no premise of it, or a critical question that the scheme of a step does not have (`READ-WF-RESOLVE`), words that the paragraph does not have (`READ-WF-SPAN`), a context that is no earlier supposition (`READ-WF-CTX`), an attack that does not have the form of its way (`READ-WF-ATTACK`), a `fresh` reader that saw more than a blind packet (`READ-WF-READER`), a symbol that is a predicate and a constant, or a template that does not have a place for each argument of its predicate and no other place (`READ-WF-SIG`), a text that is no form of the language for the signature (`READ-WF-FORM`: the finding says what is wrong, and at which character of the text, from 0), a form of a proposition that the map does not have, or an entry of a lexical map for a symbol that the signature does not have (`READ-WF-RESOLVE`), a symbol of a form with no entry in the lexical map, or an entry whose words are in no unit that expresses the proposition (`READ-WF-LEX`), units that overlap (`READ-COVER`), an antecedent after its word in an answer without `"cataphoric": true` (`OBL-ANTE`), an order of scope with a word that is the first word of no item of its obligation (`OBL-ORDER`), and a sense that the lexicon does not give to the term of its obligation (`OBL-SENSE`). An answer to no obligation is a warning (`OBL-UNKNOWN`): correct the id, or remove the answer.
+
+### The map in Argdown syntax
+
+`report` with the format `argdown` gives the argument map of each reading as an Argdown document (argdown.org), and no finding. Use it to look at a map in a tool that draws Argdown. The document has a section for each reader with a map:
+
+```
+# Argument maps of essay-3f9a@v001
+
+## Reader b1
+
+[b1 P1]: Each event has some cause.
+
+[b1 C1]: One thing caused each event.
+
+[b1 C1] #thesis
+
+<b1 s1>
+
+(1) [b1 P1]
+--
+deductive
+--
+(2) [b1 C1]
+```
+
+A proposition is a statement with its gloss, and the title has the name of the reader. The thesis has the tag `#thesis`. A step is an argument with its premises, its mode and its conclusion. An attack is a relation below the step that attacks: `->` to the conclusion of a step that it rebuts, `->` to the premise that it undermines, and `_>` to a step that it undercuts.
 
 ## Schemes
 
