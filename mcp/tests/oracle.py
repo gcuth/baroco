@@ -6966,6 +6966,10 @@ LITERALS = (
 )
 """The names of the literals of a certificate file, in the order of the file."""
 
+TIES = ("isSource", "areBlocks", "areWords", "isLexicon", "areAnnotations", "isReading")
+"""The tests of the `#guard` lines of a certificate file, in the order of the file: each one
+ties a literal to its file of the workspace."""
+
 
 def certify(reader: str) -> Json:
     """Return the response of `certify` for the reading of a reader, without the file.

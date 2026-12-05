@@ -29,6 +29,7 @@ def subject : Subject :=
     parts := layout source
     lexicon := { classes := [("hedge", [.form "perhaps"])]
                  triggers := [{ kind := .conn, forms := ["so"] }] }
+    documents := ["base", "local"]
     annotations := []
     reading := reading "u1" }
 
@@ -67,6 +68,22 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 #guard (file subject).endsWith "\nend Certificate\n"
 #guard (literals subject).all fun literal =>
   ((file subject).splitOn s!"\ndef {literal.name} : ").length == 2
+
+-- The `#guard` lines follow the literals: one for each literal that restates a file. The
+-- file of the words of each block and each document of the lexicon are in a list.
+#guard guards subject ==
+  ["#guard Baroco.Cert.isSource (include_str \"../source.md\") source",
+   "#guard Baroco.Cert.areBlocks (include_str \"../blocks.json\") source parts",
+   "#guard Baroco.Cert.areWords [include_str \"../p01.words.json\"] parts words",
+   "#guard Baroco.Cert.isLexicon [include_str \"lexicon/base.json\", " ++
+     "include_str \"lexicon/local.json\"] lexicon",
+   "#guard Baroco.Cert.areAnnotations [] annotations",
+   "#guard Baroco.Cert.isReading (include_str \"../readings/b1/reading.json\") parts reading"]
+#guard (guards subject).all fun line => ((file subject).splitOn s!"\n{line}\n").length == 2
+
+-- The path of an annotation has the reader and the paragraph.
+#guard (guards { subject with annotations := [(⟨2⟩, "s1", [])] }).contains
+  "#guard Baroco.Cert.areAnnotations [include_str \"../syntax/s1/p02.conllu\"] annotations"
 
 -- An annotation that is no correct annotation of the words of its block has no typed rows.
 #guard (parsesOf subject.blocks [(⟨1⟩, "p1", [])]).isEmpty

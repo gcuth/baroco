@@ -36,7 +36,7 @@ A propositional step has its verdict fast: `check` at tier T4 takes about 0.02 s
 | `Baroco/Source/` | layers L0 and L1: characters, lines, blocks, tokens, words; the alignment of two versions |
 | `Baroco/Lexicon/` | word classes and triggers as data, and the audit of the words of a document |
 | `Baroco/Validity/` | the checks of the validity of the steps (tier T4): the forms and the verdict of each step that the text presents as necessary, with the liberties of its forms, the premises that its conclusion repeats and those that it does not need, the verdict with each live alternative of its forms, the words of the lexical map with their lemmas, the verdict with one symbol for two symbols of one word, the consistency of the commitments of the author, the units that are held to say one thing, and the findings `LOG-INCONSISTENT`, `LOG-IDLE`, `LOG-CIRCULAR`, `LOG-GAP`, `LOG-ALT`, `LOG-EQUIVOC`, `LOG-DRIFT`, `LOG-ROUNDTRIP` and `LOG-UNKNOWN`; the forms of a reading in words, and their reviews |
-| `Baroco/Cert/` | the certificate file of a document (tier T5): the literals of the file |
+| `Baroco/Cert/` | the certificate file of a document (tier T5): the subject of a certificate, the literals of the file, and the tests that tie each literal to its file of the workspace |
 | `Baroco/Circle.lean` | the circles of a relation: the sets of names that lead to each other. The definitions of terms and the steps of a map can form circles |
 | `Baroco/Logic/` | the logic of the forms (layer L6): terms, forms and signatures, the parser of the text of a form, the meaning of a form (its truth in a model, and entailment), the test of validity by propositional reasoning, with the proof that a step with this test is valid, the finite models, with the proofs that such a model refutes a step or shows that premises are consistent, the search for such a model, the tactic set `baroco_fo` for a proof that Lean checks (`Logic/Tactic.lean`, which no module of the executable imports), the text of the proof file of a step, the texts of a form and of a finite model in controlled English, and the verdict procedure for the premises and the conclusion of a step (`Logic/Verdict.lean`): the consistency of the premises, the verdict valid, invalid or unknown, and the need for each premise of a valid step, from the truth table, from the search and from the record of a run of Lean on the proof file. The checks of tier T4 are the work of milestone M5, which is in progress |
 | `Baroco/Oblig/` | obligations: the questions that the server puts to the reader of a text |
@@ -1119,7 +1119,7 @@ A response of tier T4 has each form of the reading in words (the lines `Forms in
 
 ## Certificate
 
-A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has the first step: the literals.
+A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has the first two steps: the literals, and the lines that tie each literal to its file of the workspace.
 
 A literal is a definition whose value is data of the workspace. The file has eight literals, in this order:
 
@@ -1140,7 +1140,22 @@ The file imports the library, and its definitions are in the namespace `Certific
 
 A text of a client is in the file only as a string literal or as a character literal of a printed value. The comments of the file are fixed texts. So the file has no Lean code of a client (the specification, section 11.6).
 
-`mcp/tests/test_acceptance_certificate.py` is the check of the text of the file. It runs Lean on the file of each golden request of `certify` that has a result, and on the file of the worked example with the lexicon of the repository. One request has the marks that end a comment and a string of Lean in its source and in its reading.
+After the literals, the file has six `#guard` lines. Each line reads a file of the workspace with `include_str`, reads its text with the parser of the wire format, and compares the result with a literal. The functions of the tests are in `Baroco/Cert/Tie.lean`:
+
+| Test | Files, from the directory `cert/` of the version | Literal |
+|---|---|---|
+| `isSource` | `../source.md` | `source`: the characters of the file |
+| `areBlocks` | `../blocks.json` | `parts`: the blocks of the record, for the source |
+| `areWords` | `../<para>.words.json`, for each block of text | `words`: each file is the record of the words of its block, and the literal has these words |
+| `isLexicon` | `lexicon/<name>.json`, for each document of the lexicon | `lexicon`: the documents, merged in their order |
+| `areAnnotations` | `../syntax/<reader>/<para>.conllu`, for each annotation in force | `annotations`: the sentences of each file |
+| `isReading` | `../readings/<reader>/reading.json` | `reading`: the current part of the stored reading |
+
+The evaluator of Lean runs these lines: they are tests, and no theorems (the specification, section 4). The literals `parses` and `obligations` have no file. They come from the other literals, and a theorem of the file states each of them (a later step of the milestone).
+
+The documents of the lexicon are not files of a version. `store.save_certificate` writes the certificate file to `cert/Cert.lean`, and each document of the lexicon that the server sent to `cert/lexicon/<name>.json`. So the directory `cert/` holds the lexicon that the certificate is for, and a later change of the lexicon does not change it. After a change of a file that a literal restates, Lean does not accept the certificate: write it again with `certify`.
+
+`mcp/tests/test_acceptance_certificate.py` is the check of the text of the file. It makes a version in a workspace with the tools of the server, writes the certificate file, and runs Lean on it: for the worked example, for a version with a syntax annotation, and for a text with the marks that end a comment and a string of Lean in its source and in its reading. Then it changes each file that a `#guard` line reads, one at a time, and Lean rejects the certificate each time.
 
 ## Blind packet
 
@@ -1321,6 +1336,8 @@ The server keeps its files in the workspace: the directory `.baroco/` under the 
                                layers L3 and L4: the reading of the version by a reader
       intent.json              the intent sheet of the author
       findings.jsonl           the findings log: findings and decisions; it only grows
+      cert/Cert.lean           the certificate file of the version
+      cert/lexicon/<name>.json the documents of the lexicon that the certificate is for
     v002/ ...                  the next version, with the same files
     proofs/<proof-id>.json     the record of a run of Lean on a proof file of a step
     proofs/<proof-id>.lean     the proof file

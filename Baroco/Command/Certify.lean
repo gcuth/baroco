@@ -33,6 +33,7 @@ def certify : Wire.Handler := fun request => do
     source := document.source
     parts := document.parts
     lexicon
+    documents := ← fields.lexiconNames
     annotations := document.blocks.filterMap fun block =>
       (layer.find? (·.block.id == block.id)).map fun found =>
         (block.id, found.reader, found.sentences)

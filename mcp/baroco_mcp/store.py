@@ -736,3 +736,32 @@ def load_proofs(root: Path, handle: str, *, version: str, budget: float) -> dict
         if record.get("version") == version and None not in run.values() and not late:
             found[path.stem] = run
     return found
+
+
+CERTIFICATE = "Cert.lean"
+"""The name of the certificate file of a version, in the directory `cert/` of the version."""
+
+
+def save_certificate(root: Path, handle: str, source: str, lexicon: Mapping[str, JSON]) -> Path:
+    """Write the certificate file of a version, and return its path.
+
+    The text `source` becomes the file `cert/Cert.lean` of the version of
+    `handle`. The file reads the files of the version, and the documents of
+    the lexicon: each document of `lexicon` that is not `None` becomes the
+    file `cert/lexicon/<name>.json`. So the directory holds the lexicon that
+    the certificate is for. A certificate that the version had before is
+    removed with each of its files.
+
+    Raises:
+        StoreError: The text is not a handle, or the workspace has no such version.
+
+    """
+    directory = version_dir(root, handle) / "cert"
+    if directory.exists():
+        shutil.rmtree(directory)
+    for name, document in lexicon.items():
+        if document is not None:
+            _write_record(directory / "lexicon" / f"{name}.json", document)
+    path = directory / CERTIFICATE
+    _write(path, source.encode())
+    return path

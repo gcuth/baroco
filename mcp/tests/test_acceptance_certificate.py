@@ -1,12 +1,17 @@
 """The certificate file of a document: Lean accepts the file that the executable writes.
 
 The golden cases of `certify` do not hold the text of the file, because the
-oracle does not write Lean text. These tests are the check of this text: they
-ask the executable for the file of each golden request with a result, and
-run Lean on it in the project of the library. A file that Lean accepts has
-literals that Lean reads with their types.
+oracle does not write Lean text. These tests are the check of this text. They
+make a version of a document in a workspace with the tools of the server,
+ask the executable for the certificate file, write it to the workspace and
+run Lean on it in the project of the library.
 
-One case has the marks that end a comment and a string of Lean in the source
+A file that Lean accepts has literals that Lean reads with their types, and
+each `#guard` line of the file holds: the literal is the data of its file of
+the workspace. After a change of one of these files, Lean does not accept
+the certificate.
+
+One text has the marks that end a comment and a string of Lean in the source
 and in the reading. A text of a client is data of the file, not Lean code
 (the specification, section 11.6).
 """
@@ -16,11 +21,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from mcp import Client
 
-from baroco_mcp import procs, prover
+from baroco_mcp import procs, prover, server, store
 from tests import oracle
-from tests.golden import MADE, request_text, results
-from tests.helpers import BINARY, LEXICON, REPO
+from tests.golden import MADE, request_text
+from tests.helpers import BINARY, REPO, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -29,52 +35,151 @@ Json = dict[str, Any]
 FIELD = MADE["certify"]
 """The field of a response of `certify` that holds the text of the file."""
 
+WORKED: Json = oracle.WORKED_READING | {
+    "units": oracle.WORKED_MAP_UNITS,
+    "map": oracle.WORKED_MAP,
+    "forms": oracle.WORKED_FORMS,
+}
+"""The reading of the reader `b1` of the worked example, with its map and its forms."""
 
-async def file_of(request: str) -> str:
-    """Return the text of the certificate file that the executable writes for a request."""
-    result = await procs.run([str(BINARY), "certify"], stdin=request)
-    assert result.returncode == procs.EXIT_RESULT, result.stdout
-    text: str = json.loads(result.stdout)[FIELD]
-    return text
+MARKS = 'The note said "stop -/ here" and \\ then, naïvely, it ended.\n'
+"""A text with the marks that end a comment and a string of Lean."""
+
+LABEL = 'the "note" -/ of the café \\'
+"""A text of a reading with the same marks."""
 
 
-async def lean(text: str, directory: Path) -> procs.Result:
+async def version(
+    workspace: Path, text: str, reading: Json, rows: dict[str, str] | None = None
+) -> tuple[server.Settings, str]:
+    """Make a version of a document with a reading, and with the annotations `rows`.
+
+    `rows` has the CoNLL-U text of the reader `s1` for some paragraphs. The
+    result is the settings of the server and the handle of the version.
+    """
+    chosen = settings(BINARY, workspace)
+    async with Client(server.build_server(chosen)) as client:
+        opened = await client.call_tool("doc_open", {"text": text})
+        handle = str(opened.structured_content["doc"])
+        for para, conllu in (rows or {}).items():
+            asked = {"doc": handle, "para": para, "reader": "s1", "conllu": conllu}
+            assert (await client.call_tool("syntax_put", asked)).structured_content["accepted"]
+        put = await client.call_tool("reading_put", {"doc": handle, **reading})
+    assert put.structured_content["accepted"]
+    return chosen, handle
+
+
+async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") -> Path:
+    """Write the certificate file of a version for a reader, and return its path."""
+    root = chosen.workspace
+    lexicon = store.load_lexicon(chosen.lexicon, root)
+    request = {
+        **store.load_version(root, handle),
+        "lexicon": lexicon,
+        "syntax": store.load_annotations(root, handle),
+        "readings": store.load_readings(root, handle),
+        "reader": reader,
+    }
+    response = await server.ask(chosen.binary, "certify", request)
+    return store.save_certificate(root, handle, str(response[FIELD]), lexicon)
+
+
+async def lean(path: Path) -> procs.Result:
     """Run Lean on a certificate file in the project of the library."""
-    path = directory / "Cert.lean"
-    path.write_text(text, encoding="utf-8")
     return await procs.run([*prover.COMMAND, str(path)], stdin="", cwd=REPO)
 
 
-@pytest.mark.parametrize("case", results("certify"))
-async def test_lean_accepts_the_file_of_a_golden_request(case: str, tmp_path: Path) -> None:
-    """Lean reads each literal of the file with its type, and reports nothing."""
-    text = await file_of(request_text("certify", case))
+async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path) -> None:
+    """Lean reads each literal with its type, and each literal is the data of its file."""
+    chosen, handle = await version(tmp_path, oracle.WORKED_EXAMPLE + "\n", WORKED)
 
-    result = await lean(text, tmp_path)
+    path = await certificate(chosen, handle)
+    result = await lean(path)
 
     assert result.stdout + result.stderr == ""
     assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
     for name in oracle.LITERALS:
         assert text.count(f"\ndef {name} : ") == 1
+    assert text.count("\n#guard ") == len(oracle.TIES)
 
 
-async def test_lean_accepts_the_file_with_the_lexicon_of_the_repository(tmp_path: Path) -> None:
-    """The file of the worked example has the whole lexicon of the repository as a literal."""
-    request: Json = json.loads(request_text("certify", "worked-example"))
-    request["lexicon"] = {
-        name: json.loads((LEXICON / f"{name}.json").read_text(encoding="utf-8"))
-        for name in ("base", "triggers", "house")
-    } | {"local": None}
+async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
+    tmp_path: Path,
+) -> None:
+    """The file reads the annotation in force for a paragraph, and the words of each block."""
+    reading: Json = {"reader": oracle.B1, "units": [oracle.unit_at("u1", 0, 4)]}
+    chosen, handle = await version(
+        tmp_path, oracle.TERMS_DRAFT.source, reading, {"p02": oracle.TERMS_ROWS}
+    )
 
-    result = await lean(await file_of(json.dumps(request)), tmp_path)
+    path = await certificate(chosen, handle)
+    result = await lean(path)
 
     assert result.stdout + result.stderr == ""
     assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
+    assert '[include_str "../syntax/s1/p02.conllu"] annotations' in text
+    assert 'include_str "../p03.words.json"] parts words' in text
+
+
+async def test_lean_accepts_the_certificate_of_a_text_with_the_marks_of_lean(
+    tmp_path: Path,
+) -> None:
+    """A source and a reading with the marks of a comment and of a string are data."""
+    chain: Json = {
+        "id": "e1",
+        "label": LABEL,
+        "kind": "abstract",
+        "mentions": [oracle.place_at(0, 2)],
+    }
+    chosen, handle = await version(tmp_path, MARKS, {"reader": oracle.B1, "chains": [chain]})
+
+    result = await lean(await certificate(chosen, handle))
+
+    assert result.stdout + result.stderr == ""
+    assert result.returncode == 0
+
+
+async def test_lean_rejects_the_certificate_after_a_change_of_a_file(tmp_path: Path) -> None:
+    """Each file of the workspace that a literal restates has a `#guard` line that reads it."""
+    reading: Json = {"reader": oracle.B1, "units": [oracle.unit_at("u1", 0, 4)]}
+    chosen, handle = await version(
+        tmp_path, oracle.TERMS_DRAFT.source, reading, {"p02": oracle.TERMS_ROWS}
+    )
+    path = await certificate(chosen, handle)
+    directory = path.parent.parent
+    empty = b"{}\n"
+    changes: dict[str, tuple[Path, bytes]] = {
+        "isSource": (directory / "source.md", b"Another text.\n"),
+        "areBlocks": (directory / "blocks.json", empty),
+        "areWords": (directory / "p02.words.json", empty),
+        "isLexicon": (
+            path.parent / "lexicon" / "base.json",
+            b'{"schema": "baroco/0.1", "cls": {"new": ["word"]}}',
+        ),
+        "areAnnotations": (directory / "syntax" / "s1" / "p02.conllu", b"1\tThe\n"),
+        "isReading": (directory / "readings" / "b1" / "reading.json", empty),
+    }
+    assert sorted(changes) == sorted(oracle.TIES)
+
+    for test, (file, content) in changes.items():
+        before = file.read_bytes()
+        file.write_bytes(content)
+        result = await lean(path)
+        file.write_bytes(before)
+
+        assert result.returncode == 1, test
+        assert result.stdout.count("did not evaluate to `true`") == 1, test
+        assert f"Baroco.Cert.{test}" in result.stdout, test
+    assert (await lean(path)).returncode == 0
 
 
 async def test_a_text_of_a_client_is_data_of_the_file() -> None:
     """The marks of Lean in a text of a client are inside a literal, with their escapes."""
-    text = await file_of(request_text("certify", "text-with-the-marks-of-lean"))
+    request = request_text("certify", "text-with-the-marks-of-lean")
+    result = await procs.run([str(BINARY), "certify"], stdin=request)
+    text: str = json.loads(result.stdout)[FIELD]
 
     literal = 'label := "the \\"note\\" -/ of the café \\\\"'
     assert text.count(literal) == 1

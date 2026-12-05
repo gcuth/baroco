@@ -291,6 +291,10 @@ def Cursor.lexiconDocument (cursor : Cursor) : Decoded Lexicon := do
       | some found => triggers found
       | none => pure [] }
 
+/-- Some documents of a lexicon as one lexicon: they merge in their order. -/
+def mergedLexicon (documents : List Lexicon) : Lexicon :=
+  documents.foldl Lexicon.merge Lexicon.empty
+
 /-- The names of the lexicon documents of a request, in the order in which they merge. -/
 def lexiconDocuments : List String := ["base", "triggers", "house", "local"]
 
@@ -301,7 +305,13 @@ def Fields.lexicon (fields : Fields) : Decoded Lexicon := do
   let base ← (← documents.required "base").lexiconDocument
   let additions ← (lexiconDocuments.drop 1).filterMapM fun name =>
     (documents.optional name).mapM (·.lexiconDocument)
-  pure (additions.foldl Lexicon.merge (Lexicon.empty.merge base))
+  pure (mergedLexicon (base :: additions))
+
+/-- The names of the documents that the field `lexicon` of a request has, in the order in
+which they merge. -/
+def Fields.lexiconNames (fields : Fields) : Decoded (List String) := do
+  let documents ← (← fields.required "lexicon").object lexiconDocuments
+  pure (lexiconDocuments.filter fun name => (documents.optional name).isSome)
 
 /-- The test for a member of the list of words at a cursor: a list of strings. The list of
 common words has many words, so the test reads a hash set. -/

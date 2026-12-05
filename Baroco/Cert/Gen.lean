@@ -1,13 +1,12 @@
-import Baroco.Oblig.Gen
-import Baroco.Syntax.Wf
+import Baroco.Cert.Tie
 
 /-!
 # The certificate file of a document
 
 A certificate is a Lean file that the executable writes for a version of a
 document and for the reading of one reader (the specification, section 16).
-Lean checks the file. This module writes the first part of the file: the
-literals.
+Lean checks the file. This module writes the first parts of the file: the
+literals, and the `#guard` lines that tie each literal to its file.
 
 A literal is a definition whose value is data: the source, its blocks, the
 words, the lexicon, the syntax annotations in force, the obligations and the
@@ -24,56 +23,18 @@ that has more than one line: each field must start at the column of the first
 field or after it. The printed form of a structure in an argument of a
 constructor, such as `some { ... }`, does not keep this rule when it has more
 than one line.
+
+A `#guard` line reads a file of the workspace by its path from the directory
+of the certificate file, `cert/` in the directory of the version (the
+specification, section 6.5). The documents of the lexicon are not files of
+the version: the MCP server writes the documents that it sent to the
+directory `cert/lexicon/`.
 -/
 
 namespace Baroco.Cert
 
 open Baroco.Source
 open Std (Format)
-
-/-- The syntax annotation in force for a paragraph: the paragraph, the name of its reader
-and the sentences of the annotation, as its file has them. -/
-abbrev Annotated : Type := ParaId × String × List Syntax.RawSentence
-
-/-- What a certificate is about: a version of a document as the checks read it, and the
-reading of one reader. -/
-structure Subject where
-  /-- The characters of the source. -/
-  source : List Char
-  /-- The blocks of the source, with their paragraph ids. -/
-  parts : List Part
-  /-- The lexicon. -/
-  lexicon : Lexicon
-  /-- The syntax annotation in force for each paragraph that has one, in text order. -/
-  annotations : List Annotated
-  /-- The reading. -/
-  reading : Read.Reading
-
-/-- The typed rows of each annotation that is a correct annotation of the words of its
-block. -/
-def parsesOf (blocks : List Block) (annotations : List Annotated) : List (ParaId × Parse) :=
-  annotations.filterMap fun (para, reader, sentences) => do
-    let block ← blocks.find? (·.id == para)
-    let rows ← (Syntax.validate block reader sentences).rows
-    pure (para, { reader, rows })
-
-/-- The words of each block of text. -/
-def wordsOf (blocks : List Block) : List (ParaId × List Word) :=
-  blocks.map fun block => (block.id, block.words)
-
-namespace Subject
-
-/-- The blocks of text of the subject. -/
-def blocks (subject : Subject) : List Block := textBlocks subject.parts
-
-/-- The typed rows of the annotations of the subject. -/
-def parses (subject : Subject) : List (ParaId × Parse) :=
-  parsesOf subject.blocks subject.annotations
-
-/-- The document of the subject, as each check reads it. -/
-def doc (subject : Subject) : Doc := Doc.of subject.blocks subject.lexicon subject.parses
-
-end Subject
 
 /-- A literal of a certificate file: a definition whose value is data. -/
 structure Literal where
@@ -131,6 +92,29 @@ def literals (subject : Subject) : List Literal :=
      says := "The reading, with its argument map and its forms."
      value := repr subject.reading }]
 
+/-- The Lean text of the file with the path `path` from the directory of the certificate
+file. -/
+def included (path : String) : String := s!"include_str {repr path}"
+
+/-- The Lean text of a list of files. -/
+def includedAll (paths : List String) : String :=
+  s!"[{", ".intercalate (paths.map included)}]"
+
+/-- The `#guard` lines of a certificate, in the order of the literals that they tie. The
+literals `parses` and `obligations` have no file: they come from the other literals. -/
+def guards (subject : Subject) : List String :=
+  let words := subject.blocks.map fun block => s!"../{block.id}.words.json"
+  let lexicon := subject.documents.map fun name => s!"lexicon/{name}.json"
+  let rows := subject.annotations.map fun (para, reader, _) =>
+    s!"../syntax/{reader}/{para}.conllu"
+  [s!"#guard {``isSource} ({included "../source.md"}) source",
+   s!"#guard {``areBlocks} ({included "../blocks.json"}) source parts",
+   s!"#guard {``areWords} {includedAll words} parts words",
+   s!"#guard {``isLexicon} {includedAll lexicon} lexicon",
+   s!"#guard {``areAnnotations} {includedAll rows} annotations",
+   s!"#guard {``isReading} ({included s!"../readings/{subject.reading.reader.id}/reading.json"}) " ++
+     "parts reading"]
+
 /-- The name of the namespace of a certificate file. -/
 def space : String := "Certificate"
 
@@ -139,12 +123,13 @@ def header : String :=
   "import Baroco\n\n" ++
   "/-!\n# Certificate\n\n" ++
   "The executable `baroco` wrote this file for a version of a document and for the reading\n" ++
-  "of one reader. Each definition is data of the workspace. Do not change the file: write it\n" ++
-  "again with `certify`.\n-/\n\n" ++
+  "of one reader. Each definition is data of the workspace, and a `#guard` line ties it to\n" ++
+  "its file. Do not change the file: write it again with `certify`.\n-/\n\n" ++
   s!"namespace {space}\n"
 
 /-- The text of the certificate file of a subject. -/
 def file (subject : Subject) : String :=
-  "\n".intercalate (header :: (literals subject).map (·.text)) ++ s!"\nend {space}\n"
+  "\n".intercalate (header :: (literals subject).map (·.text)) ++ "\n" ++
+  "\n".intercalate (guards subject) ++ s!"\n\nend {space}\n"
 
 end Baroco.Cert

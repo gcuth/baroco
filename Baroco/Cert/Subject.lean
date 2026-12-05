@@ -1,0 +1,64 @@
+import Baroco.Oblig.Gen
+import Baroco.Syntax.Wf
+
+/-!
+# The subject of a certificate
+
+A certificate is about a version of a document as the checks read it, and
+about the reading of one reader (the specification, section 16). This module
+has the data of this subject, and the data that the checks get from it: the
+words, the typed rows of the syntax annotations, and the document.
+-/
+
+namespace Baroco.Cert
+
+open Baroco.Source
+
+/-- The syntax annotation in force for a paragraph: the paragraph, the name of its reader
+and the sentences of the annotation, as its file has them. -/
+abbrev Annotated : Type := ParaId × String × List Syntax.RawSentence
+
+/-- What a certificate is about: a version of a document as the checks read it, and the
+reading of one reader. -/
+structure Subject where
+  /-- The characters of the source. -/
+  source : List Char
+  /-- The blocks of the source, with their paragraph ids. -/
+  parts : List Part
+  /-- The lexicon: the documents of the lexicon as one. -/
+  lexicon : Lexicon
+  /-- The names of the documents of the lexicon, in the order in which they merge: `base`,
+  and each of `triggers`, `house` and `local` that there is. -/
+  documents : List String
+  /-- The syntax annotation in force for each paragraph that has one, in text order. -/
+  annotations : List Annotated
+  /-- The reading. -/
+  reading : Read.Reading
+
+/-- The typed rows of each annotation that is a correct annotation of the words of its
+block. -/
+def parsesOf (blocks : List Block) (annotations : List Annotated) : List (ParaId × Parse) :=
+  annotations.filterMap fun (para, reader, sentences) => do
+    let block ← blocks.find? (·.id == para)
+    let rows ← (Syntax.validate block reader sentences).rows
+    pure (para, { reader, rows })
+
+/-- The words of each block of text. -/
+def wordsOf (blocks : List Block) : List (ParaId × List Word) :=
+  blocks.map fun block => (block.id, block.words)
+
+namespace Subject
+
+/-- The blocks of text of the subject. -/
+def blocks (subject : Subject) : List Block := textBlocks subject.parts
+
+/-- The typed rows of the annotations of the subject. -/
+def parses (subject : Subject) : List (ParaId × Parse) :=
+  parsesOf subject.blocks subject.annotations
+
+/-- The document of the subject, as each check reads it. -/
+def doc (subject : Subject) : Doc := Doc.of subject.blocks subject.lexicon subject.parses
+
+end Subject
+
+end Baroco.Cert

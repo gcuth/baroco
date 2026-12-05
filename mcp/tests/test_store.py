@@ -1068,3 +1068,45 @@ def test_a_proof_needs_a_version_that_exists(tmp_path: Path) -> None:
         store.save_proof(tmp_path, "essay-3f9a@v001", record, "the source\n")
     with pytest.raises(store.StoreError, match="There is no document"):
         store.load_proofs(tmp_path, "essay-3f9a@v001", version="0.122.0", budget=20.0)
+
+
+def test_save_certificate_writes_the_file_and_the_documents_of_the_lexicon(tmp_path: Path) -> None:
+    """The certificate file is `cert/Cert.lean` of the version, next to the lexicon it reads."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    base: JSON = {"schema": "baroco/0.1", "cls": {"hedge": ["perhaps"]}}
+    house: JSON = {"schema": "baroco/0.1", "cls": {}}
+
+    path = store.save_certificate(
+        tmp_path, handle, "import Baroco\n", {"base": base, "house": house, "local": None}
+    )
+
+    directory = store.version_dir(tmp_path, handle) / "cert"
+    assert path == directory / "Cert.lean"
+    assert path.read_text(encoding="utf-8") == "import Baroco\n"
+    assert sorted(file.name for file in (directory / "lexicon").iterdir()) == [
+        "base.json",
+        "house.json",
+    ]
+    assert json.loads((directory / "lexicon" / "base.json").read_text(encoding="utf-8")) == base
+
+
+def test_save_certificate_removes_the_certificate_before(tmp_path: Path) -> None:
+    """A new certificate has no file of the certificate that the version had before."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    handle = str(response["doc"])
+    base: JSON = {"schema": "baroco/0.1", "cls": {}}
+    store.save_certificate(tmp_path, handle, "the first file\n", {"base": base, "house": base})
+
+    path = store.save_certificate(tmp_path, handle, "the second file\n", {"base": base})
+
+    assert path.read_text(encoding="utf-8") == "the second file\n"
+    assert [file.name for file in (path.parent / "lexicon").iterdir()] == ["base.json"]
+
+
+def test_a_certificate_needs_a_version_that_exists(tmp_path: Path) -> None:
+    """The certificate is that of a version of the workspace."""
+    with pytest.raises(store.StoreError, match="There is no document"):
+        store.save_certificate(tmp_path, "essay-3f9a@v001", "the file\n", {})
