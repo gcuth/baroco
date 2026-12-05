@@ -437,16 +437,57 @@ def places (detect : Doc → List Hit) (view : Doc) : List (String × Nat × Nat
 -- The rule reads a reading with chains.
 #guard emptyContrasts joined = [] && emptyContrasts (joined.readBy { joiner with chains := [] }) = []
 
+/-! ## Quotations with no source -/
+
+/-- A document with two quotations in its first paragraph, at the words 3 to 4 and 11 to
+12, and a block quotation as its second paragraph. -/
+def quoting : Doc :=
+  Doc.of (segment ("Smith says \"it holds\", and others say \"it fails\".\n\n" ++
+    "> The tool reads each draft.").toList) { classes := [] }
+
+/-- The key of the obligation of a quotation. -/
+def quotation (word : Nat) (para : Nat := 1) : Key := ⟨⟨para⟩, .quote, word⟩
+
+/-- A reading of the document of the quotations, with some answers. -/
+def quoter (answers : List (Key × Answer)) : Reading :=
+  { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text, .words] }
+    units := [unit "u1" 0 15], answers }
+
+-- The places of the rule are the obligations of the kind `QUOTE`.
+#guard ((gen quoting).obligations.filter (·.kind == .quote)).map
+    (fun found => (found.para.toString, found.span.start, found.span.stop)) =
+  [("p01", 3, 5), ("p01", 11, 13), ("p02", 0, 6)]
+-- A document with no reading has no hit: the rule needs the answer of a reader.
+#guard sourcelessQuotations quoting = [] &&
+  sourcelessQuotations (quoting.readBy (quoter [])) = []
+-- The reader finds no source for the quoted words: a hit at these words.
+#guard hits sourcelessQuotations (quoting.readBy (quoter
+    [(quotation 3, .given (.quoted (some "smith2020"))), (quotation 11, .given (.quoted none)),
+     (quotation 0 2, .given (.quoted none))])) =
+  [("p01", 11, 13, none, "the text names no source for the quoted words"),
+   ("p02", 0, 6, none, "the text names no source for the quoted words")]
+-- Marks that quote the words of no speaker are no hit, and an alternative of an answer does
+-- not change the hit.
+#guard sourcelessQuotations (quoting.readBy (quoter [(quotation 3, .na .otherSense),
+    (quotation 11, .given (.quoted (some "lee2019")) [{ body := .quoted none, status := .live }])])) =
+  []
+-- The rule of the pack is a ban, it reads quotations, and it needs a reading.
+#guard (Pack.styQ01.severity, Pack.styQ01.inQuotations, Pack.styQ01.needs) =
+  (.ban, true, [.markdown, .reading])
+#guard (Pack.styQ01.hits (quoting.readBy (quoter [(quotation 11, .given (.quoted none))]))).map
+    (fun hit => (hit.span.start, hit.span.stop)) = [(11, 13)]
+
 /-! ## The rules of the build that read a reading -/
 
 #guard (Style.rules.filter (·.readsReading)).map (·.id) =
   ["STY-S01", "STY-S03", "STY-S08", "STY-P02", "STY-T05", "STY-T08", "STY-C03", "STY-C04",
-   "STY-C05", "STY-C06", "STY-S12", "STY-P04", "STY-P05", "STY-P06", "STY-E01", "STY-E04"]
+   "STY-C05", "STY-C06", "STY-S12", "STY-P04", "STY-P05", "STY-P06", "STY-E01", "STY-E04",
+   "STY-Q01"]
 -- A reading refines a rule, or the rule needs one: such a rule does not run in a version
 -- with no reading.
 #guard ((Style.rules.filter (·.readsReading)).filter (·.needs.contains .reading)).map (·.id) =
   ["STY-S01", "STY-S08", "STY-C03", "STY-C04", "STY-C05", "STY-C06", "STY-S12", "STY-P04",
-   "STY-P05", "STY-P06"]
+   "STY-P05", "STY-P06", "STY-Q01"]
 #guard ((Style.rules.filter (·.readsReading)).filter (·.refines.contains .reading)).map (·.id) =
   ["STY-S03", "STY-P02", "STY-T05", "STY-T08", "STY-E01", "STY-E04"]
 #guard Pack.styS03.reads .syntax && Pack.styS03.reads .reading && !Pack.styT05.reads .syntax

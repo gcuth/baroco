@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 1 finding from 49 rules.\nF-0001 STY-P01 warn p01 [13, 17) \"Trust is fragile.\": Short sentence for effect (a sentence of 3 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 1 finding from 49 rules.\nF-0001 STY-P01 warn p01 [13, 17) \"Trust is fragile.\": Short sentence for effect (a sentence of 3 words). This is hit 2 of 2; the budget is 1 for each 300 words.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "5e03447332053b94",
@@ -532,6 +532,14 @@
       "without": [
         "reading"
       ]
+    },
+    {
+      "id": "STY-Q01",
+      "pack": "scholarly",
+      "title": "Quotation with no source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-Q03",

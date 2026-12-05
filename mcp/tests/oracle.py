@@ -2078,6 +2078,24 @@ def ranges_with_no_scale(records: list[Json], lexicon: Json) -> list[Hit]:
     return hits
 
 
+def quotations_with_no_source(records: list[Json], _lexicon: Json) -> list[Hit]:
+    """Return the hits of a quotation with no source, in the view of a reader.
+
+    A place of the rule is an obligation of the kind `QUOTE`: a quotation with
+    a word. It is a hit if the answer of the reader names no source. A place
+    with a source, with no answer, or with a reason for no answer, is no hit.
+    """
+    hits: list[Hit] = []
+    for number, record in enumerate(records):
+        if "answers" not in record:
+            continue
+        for start, stop in quoted_spans(record):
+            answer = answer_of(record, "QUOTE", start)
+            if start < stop and "source" in answer and answer["source"] is None:
+                hits.append((number, start, stop, "the text names no source for the quoted words"))
+    return hits
+
+
 def meets(first: reading.Place, second: reading.Place) -> bool:
     """Say whether two places of one paragraph have a word in common."""
     return first[0] == second[0] and first[1] < second[2] and second[1] < first[2]
@@ -3529,6 +3547,15 @@ def rules_of_the_build() -> list[Json]:
             "find": asserted(certainty_words),
             "refines": ["reading"],
             "built": ["reading"],
+        },
+        {
+            "id": "STY-Q01",
+            "title": "Quotation with no source",
+            "severity": "ban",
+            "repair": "Name the source of the quoted words, with a citation.",
+            "find": quotations_with_no_source,
+            "needs": "reading",
+            "in_quotations": True,
         },
         {
             "id": "STY-Q03",
@@ -13294,6 +13321,14 @@ def quotation_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("diff", "quotations-and-citations"): (
             diff_request(CITED_DRAFT, STARTING, both, "b1", "b2", kinds=["QUOTE", "CITE"]),
             diff(CITED_DRAFT, STARTING, both, ("b1", "b2"), kinds=["QUOTE", "CITE"]),
+        ),
+        ("style_check", "quotations-for-two-readers"): (
+            obligations_request(CITED_DRAFT, STARTING, readings=both),
+            style_check(CITED_DRAFT.source, CITED, STARTING, readings=both),
+        ),
+        ("style_check", "quotations-with-no-reading"): (
+            obligations_request(CITED_DRAFT, STARTING, packs=["scholarly"]),
+            style_check(CITED_DRAFT.source, CITED, STARTING, packs=["scholarly"]),
         ),
         ("report", "quotations-and-citations"): (
             obligations_request(

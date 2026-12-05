@@ -581,6 +581,14 @@
         ]
       },
       {
+        "id": "STY-Q01",
+        "pack": "scholarly",
+        "title": "Quotation with no source",
+        "severity": "ban",
+        "status": "not-run",
+        "needs": "reading"
+      },
+      {
         "id": "STY-Q03",
         "pack": "scholarly",
         "title": "Quotation with no locator",

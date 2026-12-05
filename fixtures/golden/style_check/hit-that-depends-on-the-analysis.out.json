@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "Syntax: 0 findings.\nStyle: 2 findings from 49 rules.\nF-0001 STY-P01 error p01 [0, 8) \"The code that people write daily fails.\": Short sentence for effect (a paragraph of one sentence with 7 words).\nF-0002 STY-S18 warn p01 [2, 5) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial). The hit is not there with the alternative analysis of \"daily\". Readers: s1. Flags: analysis-dependent.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
+  "text": "Syntax: 0 findings.\nStyle: 2 findings from 49 rules.\nF-0001 STY-P01 error p01 [0, 8) \"The code that people write daily fails.\": Short sentence for effect (a paragraph of one sentence with 7 words).\nF-0002 STY-S18 warn p01 [2, 5) \"that people write\": Bare relative clause (a relative clause whose verb has no object, complement or adverbial). The hit is not there with the alternative analysis of \"daily\". Readers: s1. Flags: analysis-dependent.\nSyntax in force: s1 for p01.\nOff: STY-F05.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-S12, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer reading: STY-S03, STY-P02, STY-T05, STY-T08, STY-E01, STY-E04.",
   "findings": [
     {
       "key": "f2a6707373145ad4",
@@ -586,6 +586,14 @@
       "without": [
         "reading"
       ]
+    },
+    {
+      "id": "STY-Q01",
+      "pack": "scholarly",
+      "title": "Quotation with no source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-Q03",

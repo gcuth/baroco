@@ -1,0 +1,188 @@
+{
+  "rule": "STY-Q01",
+  "cases": [
+    {
+      "name": "a quotation with no source",
+      "text": "The critics call it \"a lucky guess\".",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:QUOTE:5": {
+            "source": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            5,
+            8
+          ],
+          "quote": "a lucky guess",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a block quotation with no source",
+      "text": "> The tool reads each draft with care.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:QUOTE:0": {
+            "source": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            0,
+            8
+          ],
+          "quote": "The tool reads each draft with care.",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "the second of two quotations",
+      "text": "Smith says \"it holds\", and others say \"it fails\".",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              15
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:QUOTE:3": {
+            "source": "smith2020"
+          },
+          "O:p01:QUOTE:11": {
+            "source": null
+          }
+        }
+      },
+      "hits": [
+        {
+          "para": "p01",
+          "span": [
+            11,
+            13
+          ],
+          "quote": "it fails",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "a quotation with a source",
+      "text": "Smith says \"it holds\" in a late paper.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:QUOTE:3": {
+            "source": "smith2020"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "marks that quote the words of no speaker",
+      "text": "The word \"robust\" has two senses.",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              8
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ],
+        "answers": {
+          "O:p01:QUOTE:3": {
+            "na": "other-sense"
+          }
+        }
+      },
+      "hits": []
+    },
+    {
+      "name": "a quotation with no answer",
+      "text": "The critics call it \"a lucky guess\".",
+      "reading": {
+        "units": [
+          {
+            "id": "u1",
+            "para": "p01",
+            "span": [
+              0,
+              10
+            ],
+            "force": "assert",
+            "holder": "author",
+            "ctx": "root"
+          }
+        ]
+      },
+      "hits": []
+    },
+    {
+      "name": "a quotation and no reading",
+      "text": "The critics call it \"a lucky guess\".",
+      "hits": []
+    }
+  ]
+}

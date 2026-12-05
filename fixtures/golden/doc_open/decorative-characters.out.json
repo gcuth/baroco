@@ -13,7 +13,7 @@
     "comment": 0,
     "unsupported": 0
   },
-  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 35 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-P04, STY-P05, STY-P06.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
+  "text": "Opened doc-48bb@v001: 1 paragraph, 11 words.\np01: 11 words\nStyle: 5 findings from 35 rules.\nF-0001 STY-F03 error p01 [0, 1) \"“\": Decorative character (class decor).\nF-0002 STY-F03 error p01 [2, 3) \"”\": Decorative character (class decor).\nF-0003 STY-F03 error p01 [3, 4) \"→\": Decorative character (class decor).\nF-0004 STY-F03 error p01 [7, 8) \"n’t\": Decorative character (class decor).\nF-0005 STY-F03 error p01 [8, 9) \"•\": Decorative character (class decor).\nOff: STY-F05.\nNot run, because the layer syntax is absent: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18.\nNot run, because the layer reading is absent: STY-S01, STY-S08, STY-C03, STY-C04, STY-C05, STY-C06, STY-P04, STY-P05, STY-P06, STY-Q01.\nRun without the layer syntax: STY-W04, STY-W06, STY-S02, STY-S03, STY-S04, STY-S05, STY-P01, STY-P03, STY-T06, STY-C07, STY-E03, STY-Q03.\nRun without the layer reading: STY-S03, STY-T05, STY-E01, STY-E04.",
   "records": {
     "blocks": {
       "schema": "baroco/0.1",
@@ -980,6 +980,14 @@
       "without": [
         "reading"
       ]
+    },
+    {
+      "id": "STY-Q01",
+      "pack": "scholarly",
+      "title": "Quotation with no source",
+      "severity": "ban",
+      "status": "not-run",
+      "needs": "reading"
     },
     {
       "id": "STY-Q03",

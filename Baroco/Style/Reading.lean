@@ -102,6 +102,18 @@ def scalelessRanges (doc : Doc) : List Hit :=
       some { para := obligation.para, span := obligation.span, why := rangeWithNoScale }
     | _ => none
 
+/-- The reason of the hit of a quotation with no source. -/
+def quotationWithNoSource : String := "the text names no source for the quoted words"
+
+/-- The hits of a quotation with no source, in the view of a reader: each obligation of the
+kind `QUOTE` whose answer names no source, at the quoted words. -/
+def sourcelessQuotations (doc : Doc) : List Hit :=
+  (answersOf doc .quote).filterMap fun (obligation, body) =>
+    match body with
+    | .quoted none =>
+      some { para := obligation.para, span := obligation.span, why := quotationWithNoSource }
+    | _ => none
+
 /-! ## What joins the sentences of a paragraph -/
 
 /-- Do two places of one paragraph have a word in common? -/

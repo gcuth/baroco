@@ -78,7 +78,7 @@ def hits (text : String) : List (String × Nat × Nat) :=
   ([.markdown], [.syntax], .warn)
 -- The hit is quoted words, so the rule reads quotations.
 #guard Pack.styQ03.inQuotations && !Pack.styQ03.off
-#guard Pack.scholarly.rules.map (·.id) = ["STY-Q03"]
+#guard Pack.scholarly.rules.map (·.id) = ["STY-Q01", "STY-Q03"]
 #guard (Pack.styQ03.findings (doc "He says \"a b\" [@x].")).map (·.message) =
   ["Quotation with no locator (the citation @x has no page or section)."]
 
