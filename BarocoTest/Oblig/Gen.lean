@@ -374,6 +374,28 @@ def annotated : List Doc :=
 #guard (asked conditional).bySyntax = ["O:p01:UNIT:2", "O:p01:UNIT:7"]
 #guard (asked (doc worked)).bySyntax = [] && (asked (doc worked)).obligations.length = 15
 
+/-! ## A view that holds its obligations -/
+
+-- A view can hold the obligations of its document. A function that reads the obligations of
+-- a view reads those that the view holds, and computes them for a view that holds none.
+#guard (doc worked).raised.isNone && raisedOf (doc worked) = gen (doc worked)
+#guard (held (doc worked)).raised = some (gen (doc worked)) &&
+  raisedOf (held (doc worked)) = gen (doc worked)
+-- The obligations are those of the paragraphs of the view. A view with other sentences
+-- holds none: the view of a document without its annotations, or without one of them.
+#guard (held (tagged "That is so." [.pron, .aux, .adv, .punct])).plain.raised.isNone &&
+  ((held (tagged "That is so." [.pron, .aux, .adv, .punct])).plainAt ⟨1⟩).raised.isNone
+#guard raisedOf (held (tagged "That is so." [.pron, .aux, .adv, .punct])).plain =
+  gen (doc "That is so.")
+
+-- The obligations of one kind of a view are those of the document with this kind, for a
+-- view that holds its obligations and for a view that holds none.
+#guard Kind.all.all fun kind =>
+  [doc worked, doc "It is not a bug, but a feature. He said \"no\" from one to ten.",
+   tagged "That is so." [.pron, .aux, .adv, .punct]].all fun view =>
+    obligationsOf view kind = (gen view).obligations.filter (·.kind == kind) &&
+    obligationsOf (held view) kind = (gen view).obligations.filter (·.kind == kind)
+
 /-! ## The kinds of a result -/
 
 -- A result can keep the obligations and the silent places of some kinds only.

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "parser-output",
+    "message": "The output of the parser has 1 sentence, with the numbers of rows 3. The paragraph has 2 sentences, with the numbers of words 3, 3. A parser must keep the sentences and the words that it gets."
+  }
+}

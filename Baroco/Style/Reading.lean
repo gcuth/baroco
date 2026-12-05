@@ -73,7 +73,7 @@ answer. A view with no reading has none, and an obligation with a reason for no 
 not one of them. -/
 def answersOf (doc : Doc) (kind : Kind) : List (Obligation × Read.Body) :=
   if doc.reading.isNone then [] else
-    ((gen doc).obligations.filter (·.kind == kind)).filterMap fun obligation =>
+    (obligationsOf doc kind).filterMap fun obligation =>
       (doc.answerTo obligation.key).map (obligation, ·)
 
 /-- The hits of a denial with a correction, in the view of a reader: each obligation of the
@@ -189,7 +189,7 @@ def emptyClosings (doc : Doc) : List Hit :=
   match doc.reading with
   | none => []
   | some reading =>
-    let gaps := gapsOf (gen doc) reading
+    let gaps := gapsOf (raisedOf doc) reading
     doc.paras.filterMap fun para =>
       (sentencesOf para).getLast?.bind fun last =>
         let says := (reading.units.filter (meets last ·.place)).any (!·.props.isEmpty)
@@ -208,7 +208,7 @@ def unconnected (doc : Doc) : List Hit :=
   | none => []
   | some reading =>
     if reading.chains.isEmpty then [] else
-      let gaps := gapsOf (gen doc) reading
+      let gaps := gapsOf (raisedOf doc) reading
       doc.paras.flatMap fun para =>
         let sentences := sentencesOf para
         (sentences.zip (sentences.drop 1)).filterMap fun (first, second) =>

@@ -1,0 +1,38 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "parser",
+  "source": "It follows. So what?\n\nIt doesn't follow.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c88b44a9cdb9fcdd888148aa95d1c3e6e191ca175dbdc22105251afe2084fcad",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 20,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 22,
+        "end": 40,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follows"
+        ]
+      }
+    }
+  },
+  "parsed": "# text = It doesn't follow.\r\n1\tIt\tit\tPRON\t_\t_\t4\tnsubj\t_\t_\r\n2-3\tdoesn't\t_\t_\t_\t_\t_\t_\t_\t_\r\n2\tdoes\tdo\tAUX\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t4\taux\t_\t_\r\n3\tn't\tnot\tPART\t_\t_\t4\tadvmod\t_\t_\r\n4\tfollow\tfollow\tVERB\t_\tVerbForm=Inf\t0\troot\t_\t_\r\n5\t.\t.\tPUNCT\t_\t_\t4\tpunct\t_\t_\r\n\r\n\r\n"
+}

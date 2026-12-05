@@ -29,6 +29,7 @@ import Baroco.Command.ReadingPut
 import Baroco.Command.Report
 import Baroco.Command.SourcePut
 import Baroco.Command.StyleCheck
+import Baroco.Command.SyntaxParse
 import Baroco.Command.SyntaxPut
 import Baroco.Command.Version
 import Baroco.Command.Words

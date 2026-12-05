@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:syntax_parse.request",
+  "title": "Request of syntax_parse",
+  "description": "Give the words of one paragraph of a version of a document to a parser of Universal Dependencies or, with the output of the parser, validate its rows as the syntax annotation of the paragraph by one reader. The paragraph must have a word.",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "blocks",
+    "para",
+    "reader",
+    "lexicon"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "source": {
+      "description": "The source text of the version.",
+      "type": "string"
+    },
+    "blocks": {
+      "$ref": "urn:baroco:schema:blocks",
+      "description": "The record of layer L0 of the version."
+    },
+    "para": {
+      "$ref": "urn:baroco:schema:common#/$defs/paraId",
+      "description": "The paragraph."
+    },
+    "reader": {
+      "$ref": "urn:baroco:schema:common#/$defs/reader",
+      "description": "The name of the parser as a reader, such as `parser`."
+    },
+    "parsed": {
+      "description": "The output of the parser, as CoNLL-U text: one row for each word of each sentence that the parser got. Without this field, or with `null`, the response has the words of the paragraph for the parser.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "log": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/log"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lexicon": {
+      "$ref": "urn:baroco:schema:common#/$defs/lexiconSet"
+    },
+    "syntax": {
+      "anyOf": [
+        {
+          "$ref": "urn:baroco:schema:common#/$defs/syntax"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The syntax annotations that the workspace has for the version. The annotation in force for a paragraph is that of the first reader in the order of the names, so an annotation of another reader can stay in force after this call."
+    }
+  }
+}

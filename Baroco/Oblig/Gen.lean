@@ -97,26 +97,6 @@ namespace Baroco.Oblig
 
 open Baroco.Source
 
-/-- A place where a narrow trigger matches the words and raises no obligation. -/
-structure Silent where
-  /-- The kind of obligation of the trigger. -/
-  kind : Kind
-  /-- The paragraph. -/
-  para : ParaId
-  /-- The words that the trigger matches. -/
-  span : Span
-  /-- The text of the trigger. -/
-  trigger : String
-  deriving DecidableEq, Repr
-
-/-- The obligations of a document, and the silent places of its narrow triggers. -/
-structure Raised where
-  /-- The obligations, in text order. -/
-  obligations : List Obligation := []
-  /-- The places where a narrow trigger raised no obligation, in text order. -/
-  silent : List Silent := []
-  deriving DecidableEq, Repr
-
 /-- The question of an obligation of a kind, as text for a reader (the specification,
 section 8.2). `quote` is the words of the text that raise the obligation. A sentence raises
 the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a clause
@@ -430,6 +410,27 @@ def gen (doc : Doc) : Raised :=
            isBefore first.span.start second.span.start first.kind second.kind)
          (byTrigger.flatMap (·.silent) ++ scopes.silent ++ denials.silent ++
            ranges.silent ++ comparisons.silent) }, seen, heard ++ para.words.map (·.code))
+
+/-- The obligations of a view: those that the view holds (`Doc.raised`), or those of `gen`
+for a view that holds none. -/
+def raisedOf (doc : Doc) : Raised := doc.raised.getD (gen doc)
+
+/-- The obligations of the kind `kind` of a view, in text order: those of `raisedOf` with
+this kind. The kinds `NEGC`, `RANGE` and `QUOTE` do not depend on the other kinds. For a view
+that holds no obligations, the function computes the obligations of such a kind only: a
+style rule that reads one of these kinds then does not need each obligation of the
+document. -/
+def obligationsOf (doc : Doc) (kind : Kind) : List Obligation :=
+  match doc.raised, kind with
+  | none, .negc | none, .range =>
+    doc.paras.flatMap fun para => (ofPairs kind doc.lexicon.triggers para).obligations
+  | none, .quote => doc.paras.flatMap ofQuotations
+  | _, _ => ((raisedOf doc).obligations.filter (·.kind == kind))
+
+/-- The view of a document that holds the obligations of the document. A function that reads
+the obligations of such a view (`raisedOf`) does not compute them again: a style check reads
+them one time for each rule and each reader. -/
+def held (doc : Doc) : Doc := { doc with raised := some (gen doc) }
 
 /-- The obligations of a document for the checks of its readings and for a report. -/
 structure Asked where

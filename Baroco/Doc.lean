@@ -75,6 +75,9 @@ structure Doc where
   reading : Option Read.Reading := none
   /-- The registered source texts: the texts of some sources that the document cites. -/
   sources : List SourceText := []
+  /-- The obligations of the document, if the view holds them (`Oblig.held`). They are a
+  function of the paragraphs and of the lexicon: a view with other paragraphs holds none. -/
+  raised : Option Oblig.Raised := none
   deriving DecidableEq, Repr
 
 /-- The registered source text for a citation key and the characters of its text. The text
@@ -130,15 +133,20 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × P
     lexicon }
 
 /-- The document without its syntax annotations: each paragraph has no parse, and its
-sentences are the provisional sentences. The view keeps its reading. -/
+sentences are the provisional sentences. The view keeps its reading, and it holds no
+obligations: they are those of other sentences. -/
 def Doc.plain (doc : Doc) : Doc :=
-  { doc with paras := doc.paras.map fun para =>
+  { doc with
+    raised := none
+    paras := doc.paras.map fun para =>
       { para with parse := none, sentences := provisional (doc.lexicon.formCodes abbreviationClass) para.block para.words } }
 
 /-- The document with no syntax annotation of the paragraph `id`: this paragraph has its
-provisional sentences. -/
+provisional sentences. The view holds no obligations. -/
 def Doc.plainAt (doc : Doc) (id : ParaId) : Doc :=
-  { doc with paras := doc.paras.map fun para =>
+  { doc with
+    raised := none
+    paras := doc.paras.map fun para =>
       if para.block.id == id then
         { para with parse := none, sentences := provisional (doc.lexicon.formCodes abbreviationClass) para.block para.words }
       else para }

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:syntax_parse.response",
+  "title": "Response of syntax_parse",
+  "description": "The words of a paragraph for a parser or, for a request with the output of the parser, the result of the validation of its rows.",
+  "oneOf": [
+    {
+      "title": "words",
+      "description": "The words of the paragraph for a parser. The MCP server runs the parser on the text of the field `parse`, and calls the subcommand again with the output.",
+      "type": "object",
+      "required": [
+        "schema",
+        "para",
+        "reader",
+        "parse",
+        "sentences",
+        "rows",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+        },
+        "para": {
+          "$ref": "urn:baroco:schema:common#/$defs/paraId"
+        },
+        "reader": {
+          "$ref": "urn:baroco:schema:common#/$defs/reader"
+        },
+        "parse": {
+          "description": "The words as CoNLL-U text: for each provisional sentence, a row for each word with its id and its form, and `_` in each other column. A blank line is between two sentences.",
+          "type": "string",
+          "minLength": 1
+        },
+        "sentences": {
+          "description": "The number of sentences.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "description": "The number of rows: one for each word.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "description": "One sentence about the words, and what to do with them.",
+          "type": "string"
+        }
+      }
+    },
+    {
+      "title": "annotation",
+      "description": "The result of the validation of the rows of the parser: the response of `syntax_put` for them.",
+      "$ref": "urn:baroco:schema:syntax_put.response"
+    }
+  ]
+}

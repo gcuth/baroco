@@ -1,0 +1,37 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "ud-1",
+  "source": "It follows. So what?\n\nIt doesn't follow.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "c88b44a9cdb9fcdd888148aa95d1c3e6e191ca175dbdc22105251afe2084fcad",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 20,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 22,
+        "end": 40,
+        "spans": []
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follows"
+        ]
+      }
+    }
+  }
+}

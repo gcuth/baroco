@@ -1,0 +1,9 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "parser",
+  "parse": "1\tIt\t_\t_\t_\t_\t_\t_\t_\t_\n2\tfollows\t_\t_\t_\t_\t_\t_\t_\t_\n3\t.\t_\t_\t_\t_\t_\t_\t_\t_\n\n1\tSo\t_\t_\t_\t_\t_\t_\t_\t_\n2\twhat\t_\t_\t_\t_\t_\t_\t_\t_\n3\t?\t_\t_\t_\t_\t_\t_\t_\t_\n",
+  "sentences": 2,
+  "rows": 6,
+  "text": "The words of p01 for a parser: 2 sentences, 6 rows. Run the parser on the text of the field \"parse\", and give its output in the field \"parsed\"."
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-conllu",
+    "message": "The field \"parsed\" is not correct CoNLL-U text. Lines with a fault: 1.\nLine 1: The row has 1 column. A row has 10 columns with a tab between each two of them, and no spaces in their place."
+  }
+}

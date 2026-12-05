@@ -53,7 +53,7 @@ from mcp.server.context import CallNext, HandlerResult, ServerMiddleware, Server
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import CallToolResult, TextContent
 
-from baroco_mcp import JSON, procs, prover, store
+from baroco_mcp import JSON, parser, procs, prover, store
 
 REPO = Path(__file__).resolve().parents[2]
 """The root of the repository. The executable and the Lean library are in it."""
@@ -69,6 +69,7 @@ TOOLS = (
     "finding_set",
     "report",
     "syntax_put",
+    "syntax_parse",
     "obligations",
     "blind_packet",
     "reading_put",
@@ -95,6 +96,7 @@ STORED = frozenset(
         "prove",
         "cert",
         "job_record",
+        "parse",
     }
 )
 """The fields of a response that are for the workspace or for the server, and not for the
@@ -141,6 +143,9 @@ class Settings:
     """The command that runs Lean on a file with the library of the project."""
     checker: tuple[str, ...]
     """The command of the kernel checker that replays a certificate file."""
+    parser: tuple[str, ...]
+    """The command of the parser of Universal Dependencies. It is empty if the server has no
+    parser."""
 
 
 def settings(environ: Mapping[str, str], start: Path) -> Settings:
@@ -153,6 +158,7 @@ def settings(environ: Mapping[str, str], start: Path) -> Settings:
         project=REPO,
         lean=prover.COMMAND,
         checker=prover.CHECKER,
+        parser=parser.command(environ),
     )
 
 
@@ -983,10 +989,118 @@ def finding_tools(context: Context) -> list[Tool]:
     return [style_check, finding_set, report, diff, check]
 
 
+def syntax_tools(context: Context) -> list[Tool]:
+    """Return the tools of the syntax layer: an annotation of a reader, and one of the parser."""
+    chosen, writing = context.settings, context.writing
+    binary, workspace = chosen.binary, chosen.workspace
+
+    @tool
+    async def syntax_put(doc: str, para: str, reader: str, conllu: str) -> CallToolResult:
+        """Give the syntax annotation of one paragraph, and get the result of its validation.
+
+        Annotate the words of the paragraph as a treebank of Universal
+        Dependencies does. Get the words from the tool `words`, and give one
+        row to each word, with its form exactly as it is there. The result
+        says if the annotation is accepted. An annotation with an error is not
+        stored: correct the rows that the findings name, and send the whole
+        annotation again. An accepted annotation replaces the earlier
+        annotation of the paragraph by the same reader. Its warnings and its
+        notes are findings of the document. The result also has the obligations
+        that the annotation adds: a unit for the head of each clause, and the
+        question of a narrow form, such as `that`, to which the annotation
+        gives a listed part of speech.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            para: The id of the paragraph, for example `p01`.
+            reader: The name of the reader who made the annotation, for example `s1`:
+                lower-case letters, digits and hyphens, with a letter first. The word
+                `intent` is no name of a reader.
+            conllu: The annotation as CoNLL-U text. A row has ten columns with a tab
+                between each two of them: ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD,
+                DEPREL, DEPS, MISC. A blank line ends a sentence, and the ids start
+                again at 1 in each sentence. The head 0 is the root. A range line such
+                as `2-3` gives the form of a token of two words. The column MISC can
+                give a second analysis: `Alt=<head>:<relation>:<live|remote>`.
+
+        """
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
+                "para": para,
+                "reader": reader,
+                "conllu": conllu,
+            }
+            response = await ask(binary, "syntax_put", request)
+            if "annotation" in response:
+                store.save_annotation(
+                    workspace, doc, cast("Mapping[str, JSON]", response["annotation"])
+                )
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    @tool
+    async def syntax_parse(doc: str, para: str, reader: str = "parser") -> CallToolResult:
+        """Run the parser of the server on one paragraph, and store its rows as an annotation.
+
+        The parser is a statistical parser of Universal Dependencies. It is
+        an optional part: the server has one only if the environment variable
+        `BAROCO_PARSER` holds its command. The parser gets the words of the
+        paragraph, in its provisional sentences. Its rows are validated as
+        the rows of `syntax_put` are, and the result is the result of
+        `syntax_put` for them. The parser is a reader of the syntax layer
+        with its own name. A word to which the parser and another reader give
+        two heads gets the finding `DIFF-ATTACH` in the results of
+        `style_check`, `report` and `doc_status`.
+
+        Args:
+            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
+            para: The id of the paragraph, for example `p02`.
+            reader: The name of the parser as a reader. Without this argument, the name is
+                `parser`.
+
+        """
+        if not chosen.parser:
+            message = (
+                "The server has no parser. Set the environment variable BAROCO_PARSER to the "
+                "command of a parser of Universal Dependencies that reads CoNLL-U text, and "
+                "start the server again."
+            )
+            raise ToolError(message)
+        async with writing:
+            store.require_last_version(workspace, doc)
+            request = {
+                **store.load_version(workspace, doc),
+                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
+                "log": store.load_log(workspace, doc),
+                "syntax": store.load_annotations(workspace, doc),
+                "para": para,
+                "reader": reader,
+            }
+            words = await ask(binary, "syntax_parse", request)
+            try:
+                output = await parser.parse(chosen.parser, cast("str", words["parse"]))
+            except parser.ParserError as error:
+                raise ToolError(str(error)) from error
+            response = await ask(binary, "syntax_parse", request | {"parsed": output})
+            if "annotation" in response:
+                store.save_annotation(
+                    workspace, doc, cast("Mapping[str, JSON]", response["annotation"])
+                )
+            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
+        return result(response)
+
+    return [syntax_put, syntax_parse]
+
+
 def reader_tools(context: Context) -> list[Tool]:
     """Return the tools of a reader.
 
-    These are the blind packet, the tools that take the layers of a reader,
+    These are the blind packet, the tool that takes the reading of a reader,
     and the tool that takes the intent sheet of the author.
     """
     chosen, writing = context.settings, context.writing
@@ -1036,55 +1150,6 @@ def reader_tools(context: Context) -> list[Tool]:
             response = await ask(binary, "blind_packet", request)
             if "reading" in response:
                 store.save_reading(workspace, doc, cast("Mapping[str, JSON]", response["reading"]))
-        return result(response)
-
-    @tool
-    async def syntax_put(doc: str, para: str, reader: str, conllu: str) -> CallToolResult:
-        """Give the syntax annotation of one paragraph, and get the result of its validation.
-
-        Annotate the words of the paragraph as a treebank of Universal
-        Dependencies does. Get the words from the tool `words`, and give one
-        row to each word, with its form exactly as it is there. The result
-        says if the annotation is accepted. An annotation with an error is not
-        stored: correct the rows that the findings name, and send the whole
-        annotation again. An accepted annotation replaces the earlier
-        annotation of the paragraph by the same reader. Its warnings and its
-        notes are findings of the document. The result also has the obligations
-        that the annotation adds: a unit for the head of each clause, and the
-        question of a narrow form, such as `that`, to which the annotation
-        gives a listed part of speech.
-
-        Args:
-            doc: The handle of the last version of the document, for example `essay-3f9a@v001`.
-            para: The id of the paragraph, for example `p01`.
-            reader: The name of the reader who made the annotation, for example `s1`:
-                lower-case letters, digits and hyphens, with a letter first. The word
-                `intent` is no name of a reader.
-            conllu: The annotation as CoNLL-U text. A row has ten columns with a tab
-                between each two of them: ID, FORM, LEMMA, UPOS, XPOS, FEATS, HEAD,
-                DEPREL, DEPS, MISC. A blank line ends a sentence, and the ids start
-                again at 1 in each sentence. The head 0 is the root. A range line such
-                as `2-3` gives the form of a token of two words. The column MISC can
-                give a second analysis: `Alt=<head>:<relation>:<live|remote>`.
-
-        """
-        async with writing:
-            store.require_last_version(workspace, doc)
-            request = {
-                **store.load_version(workspace, doc),
-                "lexicon": store.load_lexicon(chosen.lexicon, workspace),
-                "log": store.load_log(workspace, doc),
-                "syntax": store.load_annotations(workspace, doc),
-                "para": para,
-                "reader": reader,
-                "conllu": conllu,
-            }
-            response = await ask(binary, "syntax_put", request)
-            if "annotation" in response:
-                store.save_annotation(
-                    workspace, doc, cast("Mapping[str, JSON]", response["annotation"])
-                )
-            store.append_log(workspace, doc, cast("list[JSON]", response["append"]))
         return result(response)
 
     @tool
@@ -1256,7 +1321,7 @@ def reader_tools(context: Context) -> list[Tool]:
                 store.save_intent(workspace, doc, cast("Mapping[str, JSON]", response["intent"]))
         return result(response)
 
-    return [blind_packet, syntax_put, reading_put, intent_put]
+    return [blind_packet, reading_put, intent_put]
 
 
 def certificate_request(chosen: Settings, doc: str, reader: str) -> dict[str, JSON]:
@@ -1433,6 +1498,7 @@ def build_server(chosen: Settings) -> MCPServer:
         *reading_tools(context),
         *lexicon_tools(context),
         *finding_tools(context),
+        *syntax_tools(context),
         *reader_tools(context),
         *certificate_tools(context),
     ]

@@ -16,6 +16,7 @@ import Baroco.Command.ReadingPut
 import Baroco.Command.Report
 import Baroco.Command.SourcePut
 import Baroco.Command.StyleCheck
+import Baroco.Command.SyntaxParse
 import Baroco.Command.SyntaxPut
 import Baroco.Command.Words
 
@@ -71,6 +72,7 @@ def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
    ("finding_set", Command.findingSet),
    ("report", Command.report version),
    ("syntax_put", Command.syntaxPut),
+   ("syntax_parse", Command.syntaxParse),
    ("obligations", Command.obligations),
    ("blind_packet", Command.blindPacket kit.readBlind),
    ("reading_put", Command.readingPut),

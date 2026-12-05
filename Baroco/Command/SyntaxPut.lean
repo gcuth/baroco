@@ -43,7 +43,7 @@ def lineFaultLimit : Nat := 10
 
 /-- The rejection for the text at `path` of a request, which is not correct CoNLL-U text:
 `faults` are its lines with a fault. -/
-private def badConllu (path : String) (faults : List Wire.ConlluFault) : Wire.Rejection :=
+def badConllu (path : String) (faults : List Wire.ConlluFault) : Wire.Rejection :=
   let rest := faults.length - lineFaultLimit
   ⟨"bad-conllu", "\n".intercalate <|
     [s!"The field \"{path}\" is not correct CoNLL-U text. Lines with a fault: {faults.length}."] ++
@@ -65,21 +65,21 @@ private def addedObligations (block : Block) (reader inForce : String)
      s!"Obligations that the annotation adds: {added.length} ({Wire.kindCounts added})." ::
        added.map Wire.obligationLine)
 
-/-- The subcommand `syntax_put`. -/
-def syntaxPut : Wire.Handler := fun request => do
-  let fields ← (Wire.Cursor.top request).object
-    ("para" :: "reader" :: "conllu" :: "log" :: "lexicon" :: "syntax" :: Wire.documentFields)
-  let document ← fields.document
-  let block ← (← fields.required "para").paragraph document
-  if block.words.isEmpty then
-    throw ⟨"no-words",
-      s!"The paragraph \"{block.id}\" has no word, so it has no syntax annotation."⟩
-  let reader ← (← fields.required "reader").reader
-  let conllu ← fields.required "conllu"
-  let annotation ← conllu.string
+/-- The rejection for a paragraph with no word: it has no syntax annotation. -/
+def noWords (block : Block) : Wire.Rejection :=
+  ⟨"no-words", s!"The paragraph \"{block.id}\" has no word, so it has no syntax annotation."⟩
+
+/-- The response for the annotation `annotation` of the block `block` by the reader
+`reader`: the result of its validation and, for an accepted annotation, its text for the
+workspace, its findings and the obligations that it adds. `fields` are the fields of the
+request, with the findings log, the lexicon and the annotations of the workspace. `path` is
+the place of the text in the request, for the rejection of a text that is not CoNLL-U
+text. -/
+def annotationResponse (fields : Wire.Fields) (document : Wire.Document) (block : Block)
+    (reader path annotation : String) : Wire.Decoded Json := do
   let sentences ← match Wire.readConllu annotation with
     | .ok sentences => pure sentences
-    | .error faults => throw (badConllu conllu.path faults)
+    | .error faults => throw (badConllu path faults)
   let log ← fields.log
   let lexicon ← fields.lexicon
   let stored ← fields.annotations document
@@ -119,5 +119,17 @@ def syntaxPut : Wire.Handler := fun request => do
         s!"Syntax: {counted entries.length "finding"}" ++
           (if stillOpen == entries.length then "." else s!"; {stillOpen} open.")] ++
        Wire.findingsLines document.blocks entries ++ obligationLines)
+
+/-- The subcommand `syntax_put`. -/
+def syntaxPut : Wire.Handler := fun request => do
+  let fields ← (Wire.Cursor.top request).object
+    ("para" :: "reader" :: "conllu" :: "log" :: "lexicon" :: "syntax" :: Wire.documentFields)
+  let document ← fields.document
+  let block ← (← fields.required "para").paragraph document
+  if block.words.isEmpty then
+    throw (noWords block)
+  let reader ← (← fields.required "reader").reader
+  let conllu ← fields.required "conllu"
+  annotationResponse fields document block reader conllu.path (← conllu.string)
 
 end Baroco.Command

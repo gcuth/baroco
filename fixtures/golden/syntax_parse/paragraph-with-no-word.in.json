@@ -1,0 +1,43 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "parser",
+  "source": "It follows.\n\n`x`\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "9514e2191130ed82de532667284ec0ed838c023980fcae3eb23cc6b1a5468318",
+    "last_id": "p02",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 11,
+        "spans": []
+      },
+      {
+        "kind": "para",
+        "id": "p02",
+        "start": 13,
+        "end": 16,
+        "spans": [
+          {
+            "type": "code",
+            "start": 0,
+            "end": 3
+          }
+        ]
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {
+        "stock": [
+          "follows"
+        ]
+      }
+    }
+  }
+}

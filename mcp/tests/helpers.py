@@ -138,12 +138,14 @@ def settings(  # noqa: PLR0913 - the fields of the settings
     *,
     lean: tuple[str, ...] = prover.COMMAND,
     checker: tuple[str, ...] = NO_CHECKER,
+    parser: tuple[str, ...] = (),
 ) -> server.Settings:
     """Return the settings of a server for a test.
 
     `lean` is the command that runs Lean on a proof file: a test gives a
     stand-in for it. `checker` is the command of the kernel checker: without
-    one, the server of a test has none.
+    one, the server of a test has none. `parser` is the command of the parser
+    of Universal Dependencies: without one, the server of a test has none.
     """
     return server.Settings(
         binary=binary,
@@ -153,6 +155,7 @@ def settings(  # noqa: PLR0913 - the fields of the settings
         project=REPO,
         lean=lean,
         checker=checker,
+        parser=parser,
     )
 
 

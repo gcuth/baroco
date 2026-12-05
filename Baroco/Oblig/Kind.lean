@@ -400,4 +400,24 @@ def answerType (obligation : Obligation) : String := obligation.kind.answerType
 
 end Obligation
 
+/-- A place where a narrow trigger matches the words and raises no obligation. -/
+structure Silent where
+  /-- The kind of obligation of the trigger. -/
+  kind : Kind
+  /-- The paragraph. -/
+  para : ParaId
+  /-- The words that the trigger matches. -/
+  span : Span
+  /-- The text of the trigger. -/
+  trigger : String
+  deriving DecidableEq, Repr
+
+/-- The obligations of a document, and the silent places of its narrow triggers. -/
+structure Raised where
+  /-- The obligations, in text order. -/
+  obligations : List Obligation := []
+  /-- The places where a narrow trigger raised no obligation, in text order. -/
+  silent : List Silent := []
+  deriving DecidableEq, Repr
+
 end Baroco.Oblig

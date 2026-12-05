@@ -22,6 +22,7 @@ from mcp.types import (
 from baroco_mcp import procs, server, store
 from tests import oracle, oracle_state
 from tests.helpers import PENDING_TOOLS, PROTOCOL_TOOLS, settings, text_of
+from tests.test_parser import stand_in
 
 pytestmark = pytest.mark.anyio
 
@@ -266,6 +267,58 @@ async def test_source_put_keeps_no_text_that_the_executable_rejects(tmp_path: Pa
     assert text_of(both).endswith("Give the text of the source or the path of its file, not both.")
     assert text_of(neither).endswith("Give the text of the source or the path of its file.")
     assert store.load_sources(tmp_path) == {}
+
+
+async def test_syntax_parse_stores_the_rows_of_the_parser(tmp_path: Path) -> None:
+    """The parser gets the words of a paragraph, and its rows are an annotation of a reader."""
+    workspace = tmp_path / "workspace"
+    command = stand_in(tmp_path, "rows")
+    async with Client(server.build_server(settings(BINARY, workspace, parser=command))) as client:
+        opened = await client.call_tool("doc_open", {"text": "It follows. So what?\n"})
+        handle = opened.structured_content["doc"]
+        parsed = await client.call_tool("syntax_parse", {"doc": handle, "para": "p01"})
+        named = await client.call_tool(
+            "syntax_parse", {"doc": handle, "para": "p01", "reader": "ud-1"}
+        )
+        unknown = await client.call_tool("syntax_parse", {"doc": handle, "para": "p09"})
+    # The result is that of `syntax_put` for the rows of the parser, and it has no field
+    # that is for the server.
+    assert parsed.structured_content["accepted"] is True
+    assert (parsed.structured_content["reader"], parsed.structured_content["rows"]) == ("parser", 6)
+    assert "parse" not in parsed.structured_content
+    assert "annotation" not in parsed.structured_content
+    # The rows have the forms of the words, and the labels of the parser.
+    stored = store.load_annotations(workspace, handle)
+    assert set(stored) == {"parser", "ud-1"}
+    rows = cast("dict[str, str]", stored["parser"])["p01"].splitlines()
+    assert rows[0] == "1\tIt\tit\tX\t_\t_\t0\troot\t_\t_"
+    assert rows[3:5] == ["", "1\tSo\tso\tX\t_\t_\t0\troot\t_\t_"]
+    assert named.structured_content["reader"] == "ud-1"
+    # A request that the executable rejects starts no parser.
+    assert unknown.is_error
+
+
+async def test_syntax_parse_needs_a_parser_that_gives_rows(tmp_path: Path) -> None:
+    """A server with no parser, and a parser with an error, give an error and store nothing."""
+    workspace = tmp_path / "workspace"
+    async with Client(server.build_server(settings(BINARY, workspace))) as client:
+        opened = await client.call_tool("doc_open", {"text": "It follows.\n"})
+        handle = opened.structured_content["doc"]
+        absent = await client.call_tool("syntax_parse", {"doc": handle, "para": "p01"})
+    failing = settings(BINARY, workspace, parser=stand_in(tmp_path, "fail"))
+    async with Client(server.build_server(failing)) as client:
+        failed = await client.call_tool("syntax_parse", {"doc": handle, "para": "p01"})
+    wrong = settings(BINARY, workspace, parser=stand_in(tmp_path, "wrong"))
+    async with Client(server.build_server(wrong)) as client:
+        rejected = await client.call_tool("syntax_parse", {"doc": handle, "para": "p01"})
+    assert absent.is_error
+    assert "The server has no parser. Set the environment variable BAROCO_PARSER" in text_of(absent)
+    assert failed.is_error
+    assert text_of(failed).endswith("The parser ended with the exit code 3: no model")
+    # The checks of an annotation reject rows with an error, as they reject those of a reader.
+    assert not rejected.is_error
+    assert rejected.structured_content["accepted"] is False
+    assert store.load_annotations(workspace, handle) == {}
 
 
 async def test_doc_open_rejects_a_text_with_no_paragraph(tmp_path: Path) -> None:

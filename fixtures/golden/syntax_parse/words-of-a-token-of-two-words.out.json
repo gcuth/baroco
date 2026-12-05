@@ -1,0 +1,9 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p02",
+  "reader": "ud-1",
+  "parse": "1\tIt\t_\t_\t_\t_\t_\t_\t_\t_\n2\tdoes\t_\t_\t_\t_\t_\t_\t_\t_\n3\tn't\t_\t_\t_\t_\t_\t_\t_\t_\n4\tfollow\t_\t_\t_\t_\t_\t_\t_\t_\n5\t.\t_\t_\t_\t_\t_\t_\t_\t_\n",
+  "sentences": 1,
+  "rows": 5,
+  "text": "The words of p02 for a parser: 1 sentence, 5 rows. Run the parser on the text of the field \"parse\", and give its output in the field \"parsed\"."
+}

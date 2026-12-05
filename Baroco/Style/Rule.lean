@@ -1,4 +1,4 @@
-import Baroco.Doc
+import Baroco.Oblig.Gen
 import Baroco.Read.Flag
 import Baroco.Report.Finding
 
@@ -390,10 +390,13 @@ def placedInOrder (doc : Doc) (found : List Finding) : List Finding :=
 
 /-- The findings of some rules in a version of a document with the readings `readings`
 (`Rule.findingsWith`). The findings in words are first, in text order. The findings about
-the document as a whole are last, in the order of the rules. -/
+the document as a whole are last, in the order of the rules. With a reading, the rules read
+a view that holds the obligations of the document, so the obligations are computed one
+time. -/
 def findings (rules : List Rule) (doc : Doc) (readings : List Read.Reading := []) :
     List Finding :=
-  let all := rules.flatMap (·.findingsWith doc readings)
+  let view := if readings.isEmpty then doc else Oblig.held doc
+  let all := rules.flatMap (·.findingsWith view readings)
   placedInOrder doc all ++ all.filter (·.place.isNone)
 
 /-- What the owner changes for one rule. A field with no value keeps what the rule has. -/

@@ -88,6 +88,18 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "text-with-no-word",
         lambda r: r.update(words=0),
     ),
+    (
+        "syntax_parse",
+        expected("syntax_parse", "words-for-a-parser"),
+        "no-words-for-the-parser",
+        lambda r: r.pop("parse"),
+    ),
+    (
+        "syntax_parse",
+        expected("syntax_parse", "rows-of-a-parser"),
+        "annotation-with-the-words-for-the-parser",
+        lambda r: r.update(parse="1\tIt\n"),
+    ),
     ("finding_set", expected("finding_set", "waive"), "no-record", lambda r: r.pop("record")),
     (
         "finding_set",

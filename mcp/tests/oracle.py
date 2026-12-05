@@ -6091,6 +6091,108 @@ def syntax_request(  # noqa: PLR0913 - the fields of a request
     return request if log is None else request | {"log": list(log)}
 
 
+def parser_sentences(draft: Draft, para: str) -> list[list[str]]:
+    """Return the forms of the words of each provisional sentence of a paragraph."""
+    _, bare = layers(draft.source, draft.paras, draft.splits)
+    record = next(item for item in bare if item["para"] == para)
+    forms = [word["form"] for word in record["words"]]
+    return [forms[start:stop] for start, stop in sentences_of(record) if start < stop]
+
+
+def parse_request(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    para: str,
+    reader: str,
+    output: str | None = None,
+    *,
+    lexicon: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
+    """Return a request of `syntax_parse` for a paragraph of the first version of a draft.
+
+    `output` is the output of a parser, for the second call.
+    """
+    request = syntax_request(draft, para, reader, "", lexicon=lexicon, annotations=annotations)
+    del request["conllu"]
+    return request if output is None else request | {"parsed": output}
+
+
+def fitted(draft: Draft, para: str, output: str) -> str | None:
+    """Return the output of a parser as an annotation of a paragraph, as CoNLL-U text.
+
+    Each row has the form of its word and the columns that the checks read.
+    There is no annotation if the output has another number of sentences
+    than the paragraph, or if a sentence has another number of rows than it
+    has words.
+    """
+    sentences, _ = syntax.read_conllu(output)
+    words = parser_sentences(draft, para)
+    if [len(sentence) for sentence in sentences] != [len(forms) for forms in words]:
+        return None
+    lines: list[str] = []
+    for sentence, forms in zip(sentences, words, strict=True):
+        for item, form in zip(sentence, forms, strict=True):
+            feats = "|".join(f"{name}={value}" for name, value in item.feats.items()) or "_"
+            columns = [str(item.number), form, item.lemma, item.upos, "_", feats]
+            lines.append("\t".join([*columns, str(item.head), item.deprel, "_", "_"]))
+        lines.append("")
+    return "\n".join(lines[:-1]) + "\n"
+
+
+def syntax_parse(  # noqa: PLR0913 - the fields of a request
+    draft: Draft,
+    para: str,
+    reader: str,
+    output: str | None = None,
+    *,
+    lexicon: Json | None = None,
+    annotations: Mapping[str, Mapping[str, str]] | None = None,
+) -> Json:
+    """Return the response of `syntax_parse`.
+
+    Without the output of a parser, the response has the words of the
+    paragraph for a parser. With an output that keeps the sentences and the
+    words, the response is that of `syntax_put` for the rows of the parser.
+    An output that does not keep them is rejected.
+    """
+    words = parser_sentences(draft, para)
+    if output is None:
+        rows = [
+            f"{number}\t{form}\t_\t_\t_\t_\t_\t_\t_\t_\n"
+            for forms in words
+            for number, form in enumerate(forms, 1)
+        ]
+        count = len(rows)
+        ends = set(itertools.accumulate(len(forms) for forms in words[:-1]))
+        text = "".join(line + ("\n" if index in ends else "") for index, line in enumerate(rows, 1))
+        return {
+            "schema": SCHEMA,
+            "para": para,
+            "reader": reader,
+            "parse": text,
+            "sentences": len(words),
+            "rows": count,
+            "text": (
+                f"The words of {para} for a parser: {plural(len(words), 'sentence')}, "
+                f'{plural(count, "row")}. Run the parser on the text of the field "parse", and '
+                'give its output in the field "parsed".'
+            ),
+        }
+    annotation = fitted(draft, para, output)
+    if annotation is None:
+        given = [len(sentence) for sentence in syntax.read_conllu(output)[0]]
+        needed = [len(forms) for forms in words]
+        return rejected(
+            "parser-output",
+            f"The output of the parser has {plural(len(given), 'sentence')}, with the numbers of "
+            f"rows {', '.join(map(str, given))}. The paragraph has "
+            f"{plural(len(needed), 'sentence')}, with the numbers of words "
+            f"{', '.join(map(str, needed))}. A parser must keep the sentences and the words "
+            "that it gets.",
+        )
+    return syntax_put(draft, para, reader, annotation, lexicon=lexicon, annotations=annotations)
+
+
 def added_obligations(  # noqa: PLR0913 - the document, the annotation and the layers
     draft: Draft,
     para: str,
@@ -8561,10 +8663,10 @@ def reading_put(  # noqa: PLR0913 - the fields of a request
     }
 
 
-def bad_conllu(conllu: str) -> Json:
-    """Return the response of `syntax_put` to a text that is not correct CoNLL-U text."""
+def bad_conllu(conllu: str, field: str = "conllu") -> Json:
+    """Return the response to a text that is not correct CoNLL-U text, in the field `field`."""
     _, faults = syntax.read_conllu(conllu)
-    lines = [f'The field "conllu" is not correct CoNLL-U text. Lines with a fault: {len(faults)}.']
+    lines = [f'The field "{field}" is not correct CoNLL-U text. Lines with a fault: {len(faults)}.']
     lines += [f"Line {line}: {message}" for line, message in faults[:LINE_FAULT_LIMIT]]
     if len(faults) > LINE_FAULT_LIMIT:
         rest = plural(len(faults) - LINE_FAULT_LIMIT, "more line")
@@ -13642,6 +13744,72 @@ def attachment_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+def parser_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of `syntax_parse`: the words for a parser, and the rows of a parser.
+
+    The output of the parser for the first paragraph has forms in lower case,
+    a value in the column XPOS and a value in the column MISC. The output for
+    the second paragraph has a comment and a range line.
+    """
+    output = ANNOTATED.replace("1\tIt\tit\tPRON\t_\t_", "1\tit\tit\tPRON\tPRP\t_").replace(
+        "\t_\t_\n", "\t_\tSpaceAfter=No\n", 1
+    )
+    merged = ANNOTATED.split("\n\n", maxsplit=1)[0] + "\n"
+    stored: Json = {"s1": {"p01": ANNOTATED}}
+    return {
+        ("syntax_parse", "words-for-a-parser"): (
+            parse_request(SYNTAX_DRAFT, "p01", "parser"),
+            syntax_parse(SYNTAX_DRAFT, "p01", "parser"),
+        ),
+        ("syntax_parse", "words-of-a-token-of-two-words"): (
+            parse_request(SYNTAX_DRAFT, "p02", "ud-1"),
+            syntax_parse(SYNTAX_DRAFT, "p02", "ud-1"),
+        ),
+        ("syntax_parse", "rows-of-a-parser"): (
+            parse_request(SYNTAX_DRAFT, "p01", "parser", output),
+            syntax_parse(SYNTAX_DRAFT, "p01", "parser", output),
+        ),
+        ("syntax_parse", "rows-with-a-comment-and-a-range-line"): (
+            parse_request(SYNTAX_DRAFT, "p02", "parser", RANGED),
+            syntax_parse(SYNTAX_DRAFT, "p02", "parser", RANGED),
+        ),
+        ("syntax_parse", "rows-after-the-annotation-of-a-reader"): (
+            parse_request(SYNTAX_DRAFT, "p01", "t1", ANNOTATED, annotations=stored),
+            syntax_parse(SYNTAX_DRAFT, "p01", "t1", ANNOTATED, annotations=stored),
+        ),
+        ("syntax_parse", "output-with-one-sentence-for-two"): (
+            parse_request(SYNTAX_DRAFT, "p01", "parser", merged),
+            syntax_parse(SYNTAX_DRAFT, "p01", "parser", merged),
+        ),
+        ("syntax_parse", "output-that-is-not-conllu"): (
+            parse_request(SYNTAX_DRAFT, "p01", "parser", "It follows.\n"),
+            bad_conllu("It follows.\n", "parsed"),
+        ),
+        ("syntax_parse", "paragraph-with-no-word"): (
+            parse_request(NO_WORDS_DRAFT, "p02", "parser"),
+            rejected(
+                "no-words", 'The paragraph "p02" has no word, so it has no syntax annotation.'
+            ),
+        ),
+        ("syntax_parse", "reader-name"): (
+            parse_request(SYNTAX_DRAFT, "p01", "The Parser"),
+            rejected(
+                "bad-request",
+                'The field "reader" must be the name of a reader: lower-case letters, digits '
+                'and hyphens, with a letter first, such as "b1", and not the word "intent".',
+            ),
+        ),
+        ("syntax_parse", "no-reader"): (
+            {
+                name: value
+                for name, value in parse_request(SYNTAX_DRAFT, "p01", "parser").items()
+                if name != "reader"
+            },
+            rejected("bad-request", 'The request has no field "reader".'),
+        ),
+    }
+
+
 # The registered texts of two sources of the draft with quotations and citations. The text
 # of the first source has the words of the first quotation of the draft. It does not have
 # the words of the block quotation: the source has the word `and` between its two parts.
@@ -17188,6 +17356,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **quotation_cases(),
         **source_text_cases(),
         **attachment_cases(),
+        **parser_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),

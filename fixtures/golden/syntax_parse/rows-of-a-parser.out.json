@@ -1,0 +1,37 @@
+{
+  "schema": "baroco/0.1",
+  "para": "p01",
+  "reader": "parser",
+  "accepted": true,
+  "sentences": 2,
+  "rows": 6,
+  "annotation": {
+    "reader": "parser",
+    "para": "p01",
+    "conllu": "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n2\tfollows\tfollow\tVERB\t_\tMood=Ind|Tense=Pres|VerbForm=Fin\t0\troot\t_\t_\n3\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n1\tSo\tso\tADV\t_\t_\t2\tadvmod\t_\t_\n2\twhat\twhat\tPRON\t_\t_\t0\troot\t_\t_\n3\t?\t?\tPUNCT\t_\t_\t2\tpunct\t_\t_\n"
+  },
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "parser"
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:1",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        1,
+        2
+      ],
+      "question": "What does the clause with the head \"follows\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "text": "Accepted the annotation of p01 by the reader parser: 2 sentences, 6 rows.\nSyntax: 0 findings.\nObligations that the annotation adds: 1 (UNIT 1).\nO:p01:UNIT:1 [1, 2) What does the clause with the head \"follows\" say, with what force, and who says it?"
+}
