@@ -1,4 +1,5 @@
 import Baroco.Command.BlindPacket
+import Baroco.Command.Certify
 import Baroco.Command.Check
 import Baroco.Command.Diff
 import Baroco.Command.DocOpen
@@ -74,6 +75,7 @@ def commands (kit : Kit) (version : String) : List (String × Wire.Handler) :=
    ("intent_put", Command.intentPut),
    ("diff", Command.diff),
    ("check", Command.check),
-   ("reader_state", Command.readerState)]
+   ("reader_state", Command.readerState),
+   ("certify", Command.certify)]
 
 end Baroco

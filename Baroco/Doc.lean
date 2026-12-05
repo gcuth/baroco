@@ -34,6 +34,7 @@ structure Parse where
   reader : String
   /-- The typed rows of the annotation: the row of the word `n` is the item `n`. -/
   rows : List Syntax.Row
+  deriving DecidableEq, Repr
 
 /-- One paragraph, with its words and its sentences. -/
 structure Para where

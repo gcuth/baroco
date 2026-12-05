@@ -1,0 +1,14 @@
+{
+  "schema": "baroco/0.1",
+  "text": "The certificate file of the reading of b1 has 8 literals: source, parts, words, lexicon, annotations, parses, obligations, reading.",
+  "literals": [
+    "source",
+    "parts",
+    "words",
+    "lexicon",
+    "annotations",
+    "parses",
+    "obligations",
+    "reading"
+  ]
+}

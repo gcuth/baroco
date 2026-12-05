@@ -15,6 +15,7 @@ from tests.golden import (
     CASES,
     FORM_CODES,
     GOLDEN,
+    MADE,
     SCHEMAS,
     expected,
     has_request_form,
@@ -66,11 +67,14 @@ async def test_golden_case(subcommand: str, case: str) -> None:
     assert result.stderr == ""
     assert result.stdout.endswith("\n")
     assert result.stdout.count("\n") == 1, "the response is one line"
-    assert json.loads(result.stdout) == response
+    given: dict[str, Any] = json.loads(result.stdout)
+    made = MADE.get(subcommand) if code is None else None
+    assert {name: value for name, value in given.items() if name != made} == response
+    assert made is None or given[made]
     assert result.returncode == (procs.EXIT_RESULT if code is None else procs.EXIT_REJECTED)
 
     response_schema = f"{subcommand}.response" if code is None else "error"
-    assert faults(SCHEMAS, response_schema, response) == []
+    assert faults(SCHEMAS, response_schema, given) == []
     assert has_request_form(subcommand, request) == (code not in FORM_CODES)
 
 

@@ -18,6 +18,10 @@ SCHEMAS = load_schemas(REPO / "schema")
 FORM_CODES = {"bad-json", "bad-request", "bad-schema"}
 """A request with one of these rejection codes does not have the form of its schema."""
 
+MADE = {"certify": "cert"}
+"""For a subcommand: the field of its result that no golden file has. The field of `certify`
+holds the text of a Lean file, and Lean is the check of this text."""
+
 CASES = sorted(
     (path.parent.name, path.name.removesuffix(".in.json")) for path in GOLDEN.glob("*/*.in.json")
 )

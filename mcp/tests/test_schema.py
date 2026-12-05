@@ -49,6 +49,9 @@ def rule_of(response: Json, rule: str) -> Json:
 TOPIC: Json = {"schema": SCHEMA, "topic": "usage", "text": "# Usage of baroco\n"}
 """The response of `guide` for a topic. The golden cases do not hold the text of a topic."""
 
+CERTIFIED: Json = expected("certify", "worked-example") | {"cert": "import Baroco\n"}
+"""A response of `certify` with a file: the golden file has no text of the file."""
+
 RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
     ("guide", expected("guide", "index"), "index-with-topic", lambda r: r.update(topic="usage")),
     ("guide", TOPIC, "topic-without-text", lambda r: r.pop("text")),
@@ -1124,6 +1127,10 @@ RESPONSE_FAULTS: list[tuple[str, Json, str, Change]] = [
         "no-profile",
         lambda r: r.pop("profile"),
     ),
+    ("certify", CERTIFIED, "no-file", lambda r: r.pop("cert")),
+    ("certify", CERTIFIED, "file-with-no-import", lambda r: r.update(cert="def x := 1\n")),
+    ("certify", CERTIFIED, "no-literal", lambda r: r["literals"].clear()),
+    ("certify", CERTIFIED, "literal-twice", lambda r: r["literals"].append("source")),
 ]
 """For a subcommand: a response that its schema accepts, the name of a fault, and the change
 that gives the response this one fault."""

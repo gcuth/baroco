@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:baroco:schema:certify.response",
+  "title": "Response of certify",
+  "description": "The certificate file of a version of a document for the reading of one reader.",
+  "type": "object",
+  "required": [
+    "schema",
+    "text",
+    "literals",
+    "cert"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "$ref": "urn:baroco:schema:common#/$defs/schemaId"
+    },
+    "text": {
+      "description": "The same data as text for a reader.",
+      "type": "string"
+    },
+    "literals": {
+      "description": "The names of the literals of the file, in the order of the file. A literal is a definition whose value is data of the workspace.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "cert": {
+      "description": "The text of the certificate file, which is Lean text. The MCP server writes it to the file `cert/Cert.lean` of the version. It is not for the client.",
+      "type": "string",
+      "pattern": "^import Baroco\\n"
+    }
+  }
+}

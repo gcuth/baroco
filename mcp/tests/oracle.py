@@ -6944,10 +6944,110 @@ def repair_lines(found: Sequence[Json]) -> list[str]:
 
 
 def readers_request(draft: Draft, lexicon: Json, readings: Json, **fields: object) -> Json:
-    """Return a request of `reader_state` or of `check` for the first version of a draft."""
+    """Return a request of a subcommand that reads the reading of one reader.
+
+    The request is for the first version of a draft. The subcommands are
+    `reader_state`, `check` and `certify`.
+    """
     record, _ = layers(draft.source, draft.paras, draft.splits)
     request: Json = {"schema": SCHEMA, "source": draft.source, "blocks": record}
     return request | {"lexicon": lexicon, "readings": readings} | fields
+
+
+LITERALS = (
+    "source",
+    "parts",
+    "words",
+    "lexicon",
+    "annotations",
+    "parses",
+    "obligations",
+    "reading",
+)
+"""The names of the literals of a certificate file, in the order of the file."""
+
+
+def certify(reader: str) -> Json:
+    """Return the response of `certify` for the reading of a reader, without the file.
+
+    The response of the executable has the text of the certificate file too,
+    in the field `cert`. This module does not write the file: Lean checks it
+    (`test_acceptance_certificate.py`).
+    """
+    return {
+        "schema": SCHEMA,
+        "text": (
+            f"The certificate file of the reading of {reader} has {len(LITERALS)} literals: "
+            f"{', '.join(LITERALS)}."
+        ),
+        "literals": list(LITERALS),
+    }
+
+
+def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of `certify`: the certificate file of a reading."""
+    stored = worked_stored()
+    readings: Json = {"b1": stored}
+    damaged: Json = {"b1": stored | {"units": [*stored["units"], unit_at("u99", 0, 99)]}}
+    terms: Json = {"b1": reading_put(TERMS_DRAFT, TERMS_LEXICON, TERMS_READING)["reading"]}
+    annotations = {"s1": {"p02": TERMS_ROWS}}
+    # A draft and a reading with the marks that end a comment and a string of Lean, and with
+    # a character outside ASCII.
+    text = ['The note said "stop -/ here" and \\ then, naïvely, it ended.']
+    draft = Draft(text[0] + "\n", text, {})
+    label = 'the "note" -/ of the café \\'
+    chain: Json = {"id": "e1", "label": label, "kind": "abstract", "mentions": [place_at(0, 2)]}
+    marks: Json = {"b1": reading_put(draft, STARTING, {"reader": B1, "chains": [chain]})["reading"]}
+
+    def refused(code: str, message: str, **fields: object) -> tuple[Json, Json]:
+        """Return the case of a request that the executable rejects.
+
+        The request is that of the worked example, with the fields `fields`.
+        A field with the value `...` is no field of the request.
+        """
+        request = readers_request(WORKED_DRAFT, STARTING, readings, reader="b1")
+        changed = {name: value for name, value in (request | fields).items() if value is not ...}
+        return changed, rejected(code, message)
+
+    return {
+        ("certify", "worked-example"): (
+            readers_request(WORKED_DRAFT, STARTING, readings, reader="b1"),
+            certify("b1"),
+        ),
+        ("certify", "syntax-annotation"): (
+            readers_request(TERMS_DRAFT, TERMS_LEXICON, terms, reader="b1", syntax=annotations),
+            certify("b1"),
+        ),
+        ("certify", "text-with-the-marks-of-lean"): (
+            readers_request(draft, STARTING, marks, reader="b1"),
+            certify("b1"),
+        ),
+        ("certify", "unknown-reader"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b7". The readers with a reading are: b1.',
+            reader="b7",
+        ),
+        ("certify", "version-with-no-reading"): refused(
+            "unknown-reader",
+            'There is no reading of the reader "b1". No reader has a reading.',
+            readings=...,
+        ),
+        ("certify", "reading-with-a-fault-of-its-form"): refused(
+            "bad-reading",
+            'The reading of the reader "b1" has a fault of its form. Call report for its '
+            "findings, and send the reading again with reading_put.",
+            readings=damaged,
+        ),
+        ("certify", "no-reader"): refused(
+            "bad-request", 'The request has no field "reader".', reader=...
+        ),
+        ("certify", "field-of-another-subcommand"): refused(
+            "bad-request",
+            'The request has the unknown field "tiers". The fields of this subcommand are: '
+            '"lexicon", "syntax", "readings", "reader", "source", "blocks".',
+            tiers=["T4"],
+        ),
+    }
 
 
 def reader_state(  # noqa: PLR0913 - the fields of a request
@@ -15917,6 +16017,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             ),
         ),
         **state_cases(),
+        **certificate_cases(),
         **check_cases(),
         **validity_cases(),
         **premise_cases(),
