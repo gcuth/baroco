@@ -1,4 +1,4 @@
-import Baroco.Doc
+import Baroco.Citation
 
 /-!
 # The obligations of a document
@@ -69,6 +69,12 @@ form of the noun, or the key of its lemma. The obligation is at the words
 from the determiner to the noun. As the kind `TERM` does, this kind depends
 on the paragraphs before the paragraph of the obligation.
 
+A quotation raises an obligation of the kind `QUOTE` at its words: the words
+between two double quotation marks, or the words of a block quotation. A
+sentence with one citation or more raises an obligation of the kind `CITE` at
+its words. A citation has no words, and `sentenceOf` gives its sentence. The
+question names each citation of the sentence by its first key.
+
 A word with the register `technical` in the lexicon is a use of a technical
 term. The first use of each term in the document raises an obligation of the
 kind `TERM`. The term of a word is its lemma, if the paragraph has a syntax
@@ -117,14 +123,17 @@ the kinds `UNIT` and `QUEST`, and the question does not quote it. The head of a 
 raises the kind `UNIT` too, and a bare plural subject raises the kind `QUANT`. For the kind
 `SCOPE`, `quote` is the list of the scope-bearing items of the sentence. For the kind `NEGC`,
 `quote` names the negation and the correction form, and for the kind `RANGE` it has the words
-of the obligation. A trigger raises each other obligation. -/
+of the obligation. A quotation raises the kind `QUOTE`, and the question does not quote it.
+For the kind `CITE`, `quote` names the citations of the sentence. A trigger raises each other
+obligation. -/
 def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   match kind with
   | .unit =>
     match origin with
     | .clause =>
       s!"What does the clause with the head \"{quote}\" say, with what force, and who says it?"
-    | .sentence | .subject | .comparative | .phrase | .trigger _ | .term .. =>
+    | .sentence | .subject | .comparative | .phrase | .quotation | .citation | .trigger _
+    | .term .. =>
       "What does this sentence say, with what force, and who says it?"
   | .quest => "Is this a real question, and where does the text answer it?"
   | .ref => s!"What does \"{quote}\" refer to?"
@@ -140,7 +149,8 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .quant =>
     match origin with
     | .subject => s!"How many \"{quote}\" does the clause speak of?"
-    | .sentence | .clause | .comparative | .phrase | .trigger _ | .term .. =>
+    | .sentence | .clause | .comparative | .phrase | .quotation | .citation | .trigger _
+    | .term .. =>
       s!"How many does \"{quote}\" say, and of which things?"
   | .negc => s!"Was the claim that the text denies with {quote} put forward, and where?"
   | .term =>
@@ -153,6 +163,8 @@ def question (kind : Kind) (origin : Origin) (quote : String) : String :=
   | .definite => s!"What makes \"{quote}\" definite?"
   | .cmp => s!"What does \"{quote}\" compare with?"
   | .ex => s!"Which general claim does \"{quote}\" give an example of?"
+  | .quote => "Who is quoted here?"
+  | .cite => s!"Which claim of the text has the support of {quote}?"
   | .range => s!"Which scale joins the two ends of the range in \"{quote}\"?"
 
 /-- The obligation of a kind at some words of a paragraph, with its question. -/
@@ -321,6 +333,30 @@ private def ofDefinites (para : Para) (heard : List Nat) : List Obligation :=
       if before.any names.contains then none
       else some (raise para .definite .phrase ⟨determiner.word, noun.word + 1⟩)
 
+/-- The obligations of the kind `QUOTE` of a paragraph: each quotation with a word. -/
+private def ofQuotations (para : Para) : List Obligation :=
+  (para.quoted.filter fun span => span.start < span.stop).map (raise para .quote .quotation)
+
+/-- Some citations as text for a question: the first key of each one, as in `the citation
+@smith2020` and `the citations @smith2020, @lee2019 and @roe2021`. -/
+def citationNames (keys : List String) : String :=
+  match (keys.map ("@" ++ ·)).reverse with
+  | [] => "no citation"
+  | [only] => s!"the citation {only}"
+  | last :: before => s!"the citations {", ".intercalate before.reverse} and {last}"
+
+/-- The obligations of the kind `CITE` of a paragraph: each sentence with one citation or
+more, at the words of the sentence. -/
+private def ofCitations (para : Para) : List Obligation :=
+  let placed := (citations para.block).filterMap fun cite =>
+    (sentenceOf para cite).map fun index => (index, cite.key)
+  para.sentences.zipIdx.filterMap fun (sentence, index) =>
+    match (placed.filter (·.1 == index)).map (·.2) with
+    | [] => none
+    | keys =>
+      some { kind := .cite, para := para.block.id, span := sentence, origin := .citation
+             question := question .cite .citation (citationNames keys) }
+
 /-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
 row of the word comes first, and then the form of the word. -/
 private def termOf (lexicon : Lexicon) (terms : List Nat) (para : Para) (word : Word) :
@@ -381,7 +417,8 @@ def gen (doc : Doc) : Raised :=
     let (terms, seen) := ofTerms doc.lexicon para known
     let found := ofSentences para ++ triggered ++ ofSubjects para quantified ++
       scopes.obligations ++ denials.obligations ++ terms ++ ranges.obligations ++
-      comparisons.obligations ++ ofDefinites para heard
+      comparisons.obligations ++ ofDefinites para heard ++ ofQuotations para ++
+      ofCitations para
     let isBefore (start other : Nat) (kind otherKind : Kind) : Bool :=
       start < other || (start == other && kind.rank < otherKind.rank)
     ({ obligations := raised.obligations ++ sortBy

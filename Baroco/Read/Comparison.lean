@@ -242,6 +242,11 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .instanceOf general =>
     (general.map fun unit => s!"an example of the claim of the unit {unit}").getD
       "an example of no claim of the text"
+  | .quoted source =>
+    (source.map fun key => s!"a quotation of the source {key}").getD "a quotation with no source"
+  | .cited claim =>
+    (claim.map fun unit => s!"a citation for the claim of the unit {unit}").getD
+      "a citation for no claim of the text"
   | .range scale =>
     (scale.map fun gloss => s!"a range on the scale \"{gloss}\"").getD "two ends with no scale"
 

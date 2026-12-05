@@ -86,6 +86,8 @@ def answer_of(obligation: dict[str, Any]) -> dict[str, Any]:
         "DEF": {"type": "familiar"},
         "CMP": {"standard": "another thing"},
         "EX": {"general": None},
+        "QUOTE": {"source": None},
+        "CITE": {"claim": None},
         "RANGE": {"scale": "a scale"},
     }
     return answers[obligation["kind"]]

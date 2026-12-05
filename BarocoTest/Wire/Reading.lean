@@ -390,6 +390,10 @@ def forms : List (String × String × Answer) :=
     .given (.compared (.gloss "the old tool"))),
    ("O:p01:EX:3", "{\"general\": \"u2\"}", .given (.instanceOf (some "u2"))),
    ("O:p01:EX:3", "{\"general\": null}", .given (.instanceOf none)),
+   ("O:p01:QUOTE:3", "{\"source\": \"smith:2020.a\"}", .given (.quoted (some "smith:2020.a"))),
+   ("O:p01:QUOTE:3", "{\"source\": null}", .given (.quoted none)),
+   ("O:p01:CITE:3", "{\"claim\": \"u2\"}", .given (.cited (some "u2"))),
+   ("O:p01:CITE:3", "{\"claim\": null}", .given (.cited none)),
    ("O:p01:RANGE:3", "{\"scale\": \"the size of a firm\"}",
     .given (.range (some "the size of a firm"))),
    ("O:p01:RANGE:3", "{\"scale\": null}", .given (.range none)),
@@ -532,6 +536,23 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:EX:3" "{\"general\": \"no claim\"}").toOption.isNone
 #guard (answerTo "O:p01:EX:3" "{\"general\": \"u2\", \"claim\": \"u2\"}").toOption.isNone
 #guard answerTo "O:p01:EX:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
+-- The answer to a quotation names the source by its citation key, or it says with `null`
+-- that the text names no source.
+#guard answerTo "O:p01:QUOTE:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:QUOTE:3\" has no field \"source\"."
+#guard answerTo "O:p01:QUOTE:3" "{\"source\": \"Smith (2020)\"}" ==
+  .error ("bad-request: The field \"answers.O:p01:QUOTE:3.source\" must be the citation key " ++
+          "of a source, such as \"smith2020\", or null.")
+#guard (answerTo "O:p01:QUOTE:3" "{\"source\": 2}").toOption.isNone
+#guard answerTo "O:p01:QUOTE:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
+-- The answer to a citation names the unit with the claim that the citation supports, or it
+-- says with `null` that the citation supports no claim of the text.
+#guard answerTo "O:p01:CITE:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:CITE:3\" has no field \"claim\"."
+#guard (answerTo "O:p01:CITE:3" "{\"claim\": \"the first one\"}").toOption.isNone
+#guard answerTo "O:p01:CITE:3" "{\"na\": \"quoted\"}" == .ok (.na .quoted)
 
 -- The answer to a range names the scale that joins its two ends, in some words, or it says
 -- with `null` that no scale joins them.

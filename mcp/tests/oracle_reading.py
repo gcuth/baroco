@@ -82,6 +82,10 @@ def sides(body: Json) -> list[Any]:
     return [*body["from"], body["to"]]
 
 
+ONE_UNIT = {"BACK": "target", "NEGC": "claim", "EX": "general", "CITE": "claim"}
+"""The kinds whose answer names one unit at most, each with the field of the unit."""
+
+
 def body_units(kind: str, body: Json) -> list[str]:
     """Return the ids of the units that a body of an answer to a kind names."""
     named: list[Any] = []
@@ -95,12 +99,8 @@ def body_units(kind: str, body: Json) -> list[str]:
         named = [body["answer"] if body["type"] == "open" else body["asserts"]]
     elif kind == "PROM" and body["delivered"] != "outside":
         named = [body["delivered"]]
-    elif kind == "BACK":
-        named = [body["target"]]
-    elif kind == "NEGC":
-        named = [body["claim"]]
-    elif kind == "EX":
-        named = [body["general"]]
+    elif kind in ONE_UNIT:
+        named = [body[ONE_UNIT[kind]]]
     elif kind == "TERM" and body["type"] == "defined":
         named = [body["unit"]]
     return [name for name in named if isinstance(name, str)]

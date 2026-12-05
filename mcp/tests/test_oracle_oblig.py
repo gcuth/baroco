@@ -245,6 +245,8 @@ def test_the_lines_of_a_result() -> None:
         "DEF": 0,
         "CMP": 0,
         "EX": 0,
+        "QUOTE": 0,
+        "CITE": 0,
         "RANGE": 0,
     }
 

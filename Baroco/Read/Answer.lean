@@ -41,6 +41,10 @@ kind. This module has the forms.
   it, or a gloss of the reader if the text does not name it.
 * `EX`: the unit with the general claim that the example is an instance of,
   if a unit of the text has this claim.
+* `QUOTE`: the source of the quoted words by its citation key, if the text
+  names a source.
+* `CITE`: the unit with the claim that the citation supports, if a unit of
+  the text has this claim.
 
 The kind `UNIT` has no form here: the units of the reading answer it.
 
@@ -337,6 +341,12 @@ inductive Body where
   /-- `EX`: the unit with the general claim that the example is an instance of. With no unit,
   no unit of the text has this claim. -/
   | instanceOf (general : Option String)
+  /-- `QUOTE`: the source of the quoted words, by its citation key. With no key, the text
+  names no source for the words. -/
+  | quoted (source : Option String)
+  /-- `CITE`: the unit with the claim that the citation supports. With no unit, the citation
+  supports no claim of the text. -/
+  | cited (claim : Option String)
   /-- `RANGE`: the scale that joins the two ends of the range, in the words of the reader.
   With no scale, the two ends are two things and no range. -/
   | range (scale : Option String)
@@ -359,6 +369,8 @@ def Body.kind : Body → Kind
   | .definite _ => .definite
   | .compared _ => .cmp
   | .instanceOf _ => .ex
+  | .quoted _ => .quote
+  | .cited _ => .cite
   | .range _ => .range
 
 /-- The units that a side of a relation names. -/
@@ -385,9 +397,10 @@ def units : Body → List String
   | .denial claim => claim.toList
   | .defined unit => [unit]
   | .instanceOf general => general.toList
+  | .cited claim => claim.toList
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
   | .modality _ | .quantity .. | .background | .sense _ | .definite _ | .compared _
-  | .range _ => []
+  | .quoted _ | .range _ => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -406,7 +419,7 @@ def places : Body → List Place
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
   | .defined _ | .background | .sense _ | .definite .unique | .definite .familiar
-  | .compared (.gloss _) | .instanceOf _ | .range _ => []
+  | .compared (.gloss _) | .instanceOf _ | .quoted _ | .cited _ | .range _ => []
 
 end Body
 

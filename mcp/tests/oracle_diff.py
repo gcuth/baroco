@@ -41,6 +41,8 @@ KINDS = (
     "DEF",
     "CMP",
     "EX",
+    "QUOTE",
+    "CITE",
     "RANGE",
 )
 """The kinds of items that a request can name."""
@@ -186,8 +188,18 @@ def term_summary(body: Json) -> str:
 def optional_summary(kind: str, body: Json) -> str:
     """Return the body of an answer as text, for a kind whose answer has one value or `null`.
 
-    These are the kinds `NEGC`, `EX` and `RANGE`.
+    These are the kinds `NEGC`, `EX`, `QUOTE`, `CITE` and `RANGE`.
     """
+    if kind == "QUOTE":
+        source = body["source"]
+        return f"a quotation of the source {source}" if source else "a quotation with no source"
+    if kind == "CITE":
+        cited = body["claim"]
+        return (
+            f"a citation for the claim of the unit {cited}"
+            if cited
+            else "a citation for no claim of the text"
+        )
     if kind == "NEGC":
         claim = body["claim"]
         who = f"the unit {claim} puts forward" if claim else "nobody puts forward"
@@ -207,7 +219,8 @@ def plain_summary(kind: str, body: Json) -> str | None:
     """Return the body of an answer as text, for a kind whose answer names no words.
 
     These are the kinds `STANCE`, `QUEST`, `PROM`, `MODAL`, `QUANT`, `NEGC`,
-    `TERM`, `EX` and `RANGE`. The result is `None` for each other kind.
+    `TERM`, `EX`, `QUOTE`, `CITE` and `RANGE`. The result is `None` for each
+    other kind.
     """
     found: str | None = None
     if kind == "STANCE":
@@ -233,7 +246,7 @@ def plain_summary(kind: str, body: Json) -> str | None:
         found = f'the force {body["force"]}, of the domain "{body["domain"]}"'
     elif kind == "TERM":
         found = term_summary(body)
-    elif kind in {"NEGC", "EX", "RANGE"}:
+    elif kind in {"NEGC", "EX", "QUOTE", "CITE", "RANGE"}:
         found = optional_summary(kind, body)
     return found
 

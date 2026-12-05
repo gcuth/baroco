@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "bad-request",
+    "message": "The field \"answers.O:p01:QUOTE:4.source\" must be the citation key of a source, such as \"smith2020\", or null."
+  }
+}

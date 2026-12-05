@@ -1,0 +1,128 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:CITE:0",
+      "kind": "CITE",
+      "para": "p01",
+      "span": [
+        0,
+        10
+      ],
+      "question": "Which claim of the text has the support of the citation @smith2020?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p01:QUOTE:4",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p01:CITE:10",
+      "kind": "CITE",
+      "para": "p01",
+      "span": [
+        10,
+        24
+      ],
+      "question": "Which claim of the text has the support of the citations @jones2021 and @lee2019?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p01:QUOTE:14",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        14,
+        18
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p01:QUOTE:29",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        29,
+        33
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p02:QUOTE:0",
+      "kind": "QUOTE",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p02:CITE:8",
+      "kind": "CITE",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "question": "Which claim of the text has the support of the citation @smith2020?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:CITE:0",
+      "kind": "CITE",
+      "para": "p03",
+      "span": [
+        0,
+        6
+      ],
+      "question": "Which claim of the text has the support of the citation @jones2021?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:CITE:6",
+      "kind": "CITE",
+      "para": "p03",
+      "span": [
+        6,
+        20
+      ],
+      "question": "Which claim of the text has the support of the citation @lee2019?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:QUOTE:9",
+      "kind": "QUOTE",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 10 (QUOTE 5, CITE 5).\nO:p01:CITE:0 [0, 10) Which claim of the text has the support of the citation @smith2020?\nO:p01:QUOTE:4 [4, 8) Who is quoted here?\nO:p01:CITE:10 [10, 24) Which claim of the text has the support of the citations @jones2021 and @lee2019?\nO:p01:QUOTE:14 [14, 18) Who is quoted here?\nO:p01:QUOTE:29 [29, 33) Who is quoted here?\nO:p02:QUOTE:0 [0, 16) Who is quoted here?\nO:p02:CITE:8 [8, 16) Which claim of the text has the support of the citation @smith2020?\nO:p03:CITE:0 [0, 6) Which claim of the text has the support of the citation @jones2021?\nO:p03:CITE:6 [6, 20) Which claim of the text has the support of the citation @lee2019?\nO:p03:QUOTE:9 [9, 14) Who is quoted here?"
+}

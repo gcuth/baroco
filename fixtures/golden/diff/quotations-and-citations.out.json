@@ -1,0 +1,132 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "1f4b567fe80a0cbf",
+      "check": "DIFF-QUOTE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        18
+      ],
+      "quote": "the result is weak",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:QUOTE:14: a quotation of the source jones2021; or a quotation with no source.",
+      "evidence": {
+        "about": "the answer to O:p01:QUOTE:14",
+        "a": "a quotation of the source jones2021",
+        "alternatives": [
+          "a quotation with no source"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "50a1d975deb940b0",
+      "check": "DIFF-CITE",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "It is an old view [@jones2021].",
+      "message": "The reader b1 has a live alternative for the answer to O:p03:CITE:0: a citation for the claim of the unit u3; or a citation for no claim of the text.",
+      "evidence": {
+        "about": "the answer to O:p03:CITE:0",
+        "a": "a citation for the claim of the unit u3",
+        "alternatives": [
+          "a citation for no claim of the text"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "1f4b567fe80a0cbf",
+      "check": "DIFF-QUOTE",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        14,
+        18
+      ],
+      "quote": "the result is weak",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:QUOTE:14: a quotation of the source jones2021; or a quotation with no source.",
+      "evidence": {
+        "about": "the answer to O:p01:QUOTE:14",
+        "a": "a quotation of the source jones2021",
+        "alternatives": [
+          "a quotation with no source"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "50a1d975deb940b0",
+      "check": "DIFF-CITE",
+      "severity": "warn",
+      "para": "p03",
+      "span": [
+        0,
+        6
+      ],
+      "quote": "It is an old view [@jones2021].",
+      "message": "The reader b1 has a live alternative for the answer to O:p03:CITE:0: a citation for the claim of the unit u3; or a citation for no claim of the text.",
+      "evidence": {
+        "about": "the answer to O:p03:CITE:0",
+        "a": "a citation for the claim of the unit u3",
+        "alternatives": [
+          "a citation for no claim of the text"
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: no item that a rule compares.\nContested: 2 findings.\nF-0001 DIFF-QUOTE warn p01 [14, 18) \"the result is weak\": The reader b1 has a live alternative for the answer to O:p01:QUOTE:14: a quotation of the source jones2021; or a quotation with no source. Readers: b1.\nF-0002 DIFF-CITE warn p03 [0, 6) \"It is an old view [@jones2021].\": The reader b1 has a live alternative for the answer to O:p03:CITE:0: a citation for the claim of the unit u3; or a citation for no claim of the text. Readers: b1."
+}

@@ -48,14 +48,16 @@ def bodies : List Body :=
    .denial (some "u2"), .denial none, .defined "u3", .background, .sense "given",
    .definite .unique, .definite (.bridging (place 0 2)), .definite .familiar,
    .compared (.words (place 0 2)), .compared (.gloss "the old tool"),
-   .instanceOf (some "u1"), .instanceOf none, .range (some "size"), .range none]
+   .instanceOf (some "u1"), .instanceOf none, .quoted (some "smith2020"), .quoted none,
+   .cited (some "u1"), .cited none, .range (some "size"), .range none]
 
 -- Each form of answer is for one kind of obligation. No form is for the kind `UNIT`: the
 -- units of a reading answer it.
 #guard bodies.map (·.kind.name) =
   ["REF", "REF", "REF", "REF", "REF", "CONN", "CONN", "CONN", "ATTR", "STANCE", "QUEST",
    "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", "NEGC", "NEGC",
-   "TERM", "TERM", "TERM", "DEF", "DEF", "DEF", "CMP", "CMP", "EX", "EX", "RANGE", "RANGE"]
+   "TERM", "TERM", "TERM", "DEF", "DEF", "DEF", "CMP", "CMP", "EX", "EX", "QUOTE", "QUOTE",
+   "CITE", "CITE", "RANGE", "RANGE"]
 #guard (Kind.all.filter fun kind => !bodies.any (·.kind == kind)).map (·.name) = ["UNIT"]
 
 -- The name of the way in which a word refers.

@@ -62,6 +62,18 @@
       "source": "sentence"
     },
     {
+      "id": "O:p05:QUOTE:0",
+      "kind": "QUOTE",
+      "para": "p05",
+      "span": [
+        0,
+        9
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
       "id": "O:p06:UNIT:0",
       "kind": "UNIT",
       "para": "p06",
@@ -82,5 +94,5 @@
     }
   ],
   "in_force": [],
-  "text": "Obligations: 6 (UNIT 6).\nO:p01:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:0 [0, 12) What does this sentence say, with what force, and who says it?\nO:p03:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p04:UNIT:0 [0, 7) What does this sentence say, with what force, and who says it?\nO:p05:UNIT:0 [0, 9) What does this sentence say, with what force, and who says it?\nO:p06:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 1 (REF one 1)."
+  "text": "Obligations: 7 (UNIT 6, QUOTE 1).\nO:p01:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p02:UNIT:0 [0, 12) What does this sentence say, with what force, and who says it?\nO:p03:UNIT:0 [0, 2) What does this sentence say, with what force, and who says it?\nO:p04:UNIT:0 [0, 7) What does this sentence say, with what force, and who says it?\nO:p05:UNIT:0 [0, 9) What does this sentence say, with what force, and who says it?\nO:p05:QUOTE:0 [0, 9) Who is quoted here?\nO:p06:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 1 (REF one 1)."
 }

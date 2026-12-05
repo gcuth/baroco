@@ -445,6 +445,16 @@ def supportItems (sheet : Intent) (reading : Reading) :
   "an example of the claim of the unit u1"
 #guard (Answer.given (.instanceOf none)).summary blocks first (obligation .ex 4 8) =
   "an example of no claim of the text"
+-- The text of the answer to a quotation names its source, and that of the answer to a
+-- citation names the unit with the claim.
+#guard (Answer.given (.quoted (some "smith2020"))).summary blocks first (obligation .quote 4 8) =
+  "a quotation of the source smith2020"
+#guard (Answer.given (.quoted none)).summary blocks first (obligation .quote 4 8) =
+  "a quotation with no source"
+#guard (Answer.given (.cited (some "u1"))).summary blocks first (obligation .cite 4 8) =
+  "a citation for the claim of the unit u1"
+#guard (Answer.given (.cited none)).summary blocks first (obligation .cite 4 8) =
+  "a citation for no claim of the text"
 -- The text of the answer to a range has its scale.
 #guard (Answer.given (.range (some "time"))).summary blocks first (obligation .range 4 8) =
   "a range on the scale \"time\""

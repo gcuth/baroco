@@ -143,6 +143,8 @@ def worked : String :=
    "What makes \"so\" definite?",
    "What does \"so\" compare with?",
    "Which general claim does \"so\" give an example of?",
+   "Who is quoted here?",
+   "Which claim of the text has the support of so?",
    "Which scale joins the two ends of the range in \"so\"?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
 #guard [Origin.sentence, .clause].map (question .unit · "caused") =
@@ -693,6 +695,39 @@ def comparisons (document : Doc) : List (Nat × Nat × String) :=
   silent (doc "Consider the penguin.") = [("EX", 0, "consider")]
 #guard ofKind .ex (tagged "Consider the penguin." [.verb, .det, .noun, .punct]) =
   [(0, 1, "Which general claim does \"Consider\" give an example of?")]
+
+/-! ## Quotations and citations -/
+
+-- A quotation raises an obligation at its words: the words between two quotation marks.
+#guard ofKind .quote (doc "Smith says \"the result is robust\" and goes on.") =
+  [(3, 7, "Who is quoted here?")]
+#guard ((gen (doc "She said \"no\" and \"never\".")).obligations.filter (·.kind == .quote)).map
+    (fun obligation => (obligation.id, obligation.origin.name)) =
+  [("O:p01:QUOTE:3", "quotation"), ("O:p01:QUOTE:7", "quotation")]
+-- A block quotation is one quotation, and two marks with no word between them quote nothing.
+#guard ofKind .quote (doc "> The result is robust.") = [(0, 5, "Who is quoted here?")]
+#guard ofKind .quote (doc "He wrote \"\" there.") = []
+-- A mark with no partner quotes nothing.
+#guard ofKind .quote (doc "He said \"no and left.") = []
+
+-- A sentence with a citation raises an obligation at its words, and the question names the
+-- citation by its first key.
+#guard ofKind .cite (doc "The result is robust [@smith2020]. We agree.") =
+  [(0, 5, "Which claim of the text has the support of the citation @smith2020?")]
+#guard ((gen (doc "The result is robust [@smith2020].")).obligations.filter
+    (·.kind == .cite)).map (fun obligation => (obligation.id, obligation.origin.name)) =
+  [("O:p01:CITE:0", "citation")]
+-- The citations of one sentence have one obligation.
+#guard (ofKind .cite (doc "It holds [@a1; @b2] in each case [@c3], as @d4 says.")).map (·.2.2) =
+  ["Which claim of the text has the support of the citations @a1, @c3 and @d4?"]
+-- A citation in brackets after the end of a sentence is of that sentence, and a key with no
+-- brackets between two sentences is of the sentence after it.
+#guard (ofKind .cite (doc "It holds. [@a1] @b2 says no.")).map (fun (start, stop, _) =>
+    (start, stop)) = [(0, 3), (3, 6)]
+-- A sentence with no citation raises nothing.
+#guard ofKind .cite (doc "The result is robust.") = []
+#guard citationNames ["a1"] = "the citation @a1" &&
+  citationNames ["a1", "b2"] = "the citations @a1 and @b2"
 
 /-! ## Technical terms -/
 

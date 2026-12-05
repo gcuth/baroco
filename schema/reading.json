@@ -1753,6 +1753,12 @@
         "^O:p(0[0-9]|[1-9][0-9]+):EX:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/EX"
         },
+        "^O:p(0[0-9]|[1-9][0-9]+):QUOTE:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/QUOTE"
+        },
+        "^O:p(0[0-9]|[1-9][0-9]+):CITE:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/CITE"
+        },
         "^O:p(0[0-9]|[1-9][0-9]+):RANGE:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/RANGE"
         }
@@ -1994,6 +2000,163 @@
               "items": {
                 "type": "object",
                 "$ref": "#/$defs/EXBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "QUOTEBody": {
+      "description": "The body of an answer to an obligation of the kind `QUOTE`: who is quoted.",
+      "type": "object",
+      "required": [
+        "source"
+      ],
+      "properties": {
+        "source": {
+          "description": "The citation key of the source of the quoted words, such as `smith2020`. The value `null` says that the text names no source for the words.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_:.-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "QUOTE": {
+      "description": "The answer to an obligation of the kind `QUOTE`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/QUOTEBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/QUOTEBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "CITEBody": {
+      "description": "The body of an answer to an obligation of the kind `CITE`: the claim that the citations of the sentence support.",
+      "type": "object",
+      "required": [
+        "claim"
+      ],
+      "properties": {
+        "claim": {
+          "description": "The id of the unit with the claim. The value `null` says that the citations support no claim of the text.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "CITE": {
+      "description": "The answer to an obligation of the kind `CITE`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/CITEBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/CITEBody",
                 "required": [
                   "status"
                 ],

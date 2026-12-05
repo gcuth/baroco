@@ -1,0 +1,309 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": true,
+  "changed": true,
+  "reading": {
+    "schema": "baroco/0.1",
+    "paras": {
+      "p01": "8191594e44257356e316aa774c093df4832629bbefb6a36b60d0e907e8cf5fb5",
+      "p02": "0e1308a03ee9aac07ead6955abaad33b5f33ab71274048137334664941bab0d0",
+      "p03": "6ed2929fb23eae3405e5e9eb46dc9f0525526c80e412450deb1f2c4d06c602e6"
+    },
+    "reader": {
+      "id": "b1",
+      "role": "blind",
+      "independence": "fresh",
+      "saw": [
+        "text",
+        "words"
+      ]
+    },
+    "chains": [],
+    "units": [
+      {
+        "id": "u1",
+        "para": "p01",
+        "span": [
+          0,
+          10
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u2",
+        "para": "p01",
+        "span": [
+          10,
+          24
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      },
+      {
+        "id": "u3",
+        "para": "p03",
+        "span": [
+          0,
+          6
+        ],
+        "force": "assert",
+        "holder": "author",
+        "ctx": "root"
+      }
+    ],
+    "answers": {
+      "O:p01:CITE:0": {
+        "claim": "u1"
+      },
+      "O:p01:QUOTE:4": {
+        "source": "smith2020"
+      },
+      "O:p01:CITE:10": {
+        "claim": null
+      },
+      "O:p01:QUOTE:14": {
+        "source": "jones2021",
+        "alts": [
+          {
+            "source": null,
+            "status": "live"
+          }
+        ]
+      },
+      "O:p01:QUOTE:29": {
+        "source": null
+      },
+      "O:p02:QUOTE:0": {
+        "source": "smith2020"
+      },
+      "O:p02:CITE:8": {
+        "na": "quoted"
+      },
+      "O:p03:CITE:0": {
+        "claim": "u3",
+        "alts": [
+          {
+            "claim": null,
+            "status": "live"
+          }
+        ]
+      },
+      "O:p03:QUOTE:9": {
+        "source": null
+      }
+    }
+  },
+  "stale": [],
+  "scope": [
+    "p01",
+    "p02",
+    "p03"
+  ],
+  "counts": {
+    "chains": 0,
+    "units": 3,
+    "answers": 9,
+    "props": 0,
+    "steps": 0,
+    "attacks": 0,
+    "thesis": false,
+    "forms": 0,
+    "bridges": 0,
+    "gist": false,
+    "reviews": 0
+  },
+  "obligations": [
+    {
+      "kind": "UNIT",
+      "total": 7,
+      "na": 0,
+      "open": 4
+    },
+    {
+      "kind": "REF",
+      "total": 4,
+      "na": 0,
+      "open": 4
+    },
+    {
+      "kind": "QUANT",
+      "total": 3,
+      "na": 0,
+      "open": 3
+    },
+    {
+      "kind": "QUOTE",
+      "total": 5,
+      "na": 0,
+      "open": 0
+    },
+    {
+      "kind": "CITE",
+      "total": 5,
+      "na": 1,
+      "open": 1
+    }
+  ],
+  "open": [
+    {
+      "id": "O:p01:UNIT:24",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        24,
+        35
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:29",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "question": "How many does \"no\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "no"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        8
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:QUANT:3",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "How many does \"each\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "each"
+    },
+    {
+      "id": "O:p02:UNIT:8",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:REF:8",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        8,
+        9
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p02:QUANT:10",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        10,
+        11
+      ],
+      "question": "How many does \"no\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "no"
+    },
+    {
+      "id": "O:p02:REF:13",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "question": "What does \"its\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "its"
+    },
+    {
+      "id": "O:p03:REF:0",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p03:UNIT:6",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        6,
+        20
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:CITE:6",
+      "kind": "CITE",
+      "para": "p03",
+      "span": [
+        6,
+        20
+      ],
+      "question": "Which claim of the text has the support of the citation @lee2019?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:REF:7",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        7,
+        8
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "open_total": 12,
+  "findings": [],
+  "findings_total": 0,
+  "append": [],
+  "text": "Accepted the reading of the reader b1: 0 chains, 3 units, 9 answers.\nThe reading has units or answers for each paragraph.\nObligations: 24 (UNIT 7, REF 4, QUANT 3, QUOTE 5, CITE 5). Open: 12 (UNIT 4, REF 4, QUANT 3, CITE 1). Reasons for no answer: 1 (CITE 1).\nO:p01:UNIT:24 [24, 35) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:29 [29, 30) How many does \"no\" say, and of which things?\nO:p02:UNIT:0 [0, 8) What does this sentence say, with what force, and who says it?\nO:p02:QUANT:3 [3, 4) How many does \"each\" say, and of which things?\nO:p02:UNIT:8 [8, 16) What does this sentence say, with what force, and who says it?\nO:p02:REF:8 [8, 9) What does \"It\" refer to?\nO:p02:QUANT:10 [10, 11) How many does \"no\" say, and of which things?\nO:p02:REF:13 [13, 14) What does \"its\" refer to?\nO:p03:REF:0 [0, 1) What does \"It\" refer to?\nO:p03:UNIT:6 [6, 20) What does this sentence say, with what force, and who says it?\nO:p03:CITE:6 [6, 20) Which claim of the text has the support of the citation @lee2019?\nO:p03:REF:7 [7, 8) What does \"it\" refer to?\nReading: 0 findings."
+}

@@ -154,7 +154,7 @@ LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
     '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
-    '"NEGC", "TERM", "DEF", "CMP", "EX" or "RANGE"'
+    '"NEGC", "TERM", "DEF", "CMP", "EX", "QUOTE", "CITE" or "RANGE"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -5979,6 +5979,12 @@ def view_of(record: Json, text: str) -> oblig.Para:
         lambda start, stop: quote_of(record, text, start, stop),
         record.get("rows"),
         [key(row.lemma) for row in record["rows"]] if "rows" in record else None,
+        quoted_spans(record),
+        [
+            (place, cite["key"])
+            for cite in citations_of(record)
+            if (place := sentence_of(record, cite, sentences_of(record))) is not None
+        ],
     )
 
 
@@ -13208,6 +13214,96 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# The draft with quotations and citations, for the kinds `QUOTE` and `CITE`. The reader `b1`
+# names the source of the first two quotations, with a second reading of the second one,
+# and no source for two others. The reader `b2` has no second reading.
+CITED_DRAFT = Draft(CITED_SOURCE, CITED, {})
+CITED_HANDLE = f"doc-{sha(CITED_SOURCE)[:4]}@v001"
+CITED_READING: Json = {
+    "reader": B1,
+    "units": [unit_at("u1", 0, 10), unit_at("u2", 10, 24), unit_at("u3", 0, 6, "p03")],
+    "answers": {
+        "O:p01:CITE:0": {"claim": "u1"},
+        "O:p01:QUOTE:4": {"source": "smith2020"},
+        "O:p01:CITE:10": {"claim": None},
+        "O:p01:QUOTE:14": {
+            "source": "jones2021",
+            "alts": [{"source": None, "status": "live"}],
+        },
+        "O:p01:QUOTE:29": {"source": None},
+        "O:p02:QUOTE:0": {"source": "smith2020"},
+        "O:p02:CITE:8": {"na": "quoted"},
+        "O:p03:CITE:0": {"claim": "u3", "alts": [{"claim": None, "status": "live"}]},
+        "O:p03:QUOTE:9": {"source": None},
+    },
+}
+
+
+def quotation_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the kinds `QUOTE` and `CITE`, with the answers of two readings."""
+    other: Json = CITED_READING | {
+        "reader": B1 | {"id": "b2"},
+        "answers": {
+            "O:p01:CITE:0": {"claim": "u1"},
+            "O:p01:QUOTE:14": {"source": "jones2021"},
+            "O:p03:CITE:0": {"claim": "u3"},
+        },
+    }
+    both: Json = {
+        "b1": reading_put(CITED_DRAFT, STARTING, CITED_READING)["reading"],
+        "b2": reading_put(CITED_DRAFT, STARTING, other)["reading"],
+    }
+    unknown: Json = CITED_READING | {"answers": {"O:p01:CITE:0": {"claim": "u9"}}}
+
+    def answered(key: str, answer: Json) -> Json:
+        return reading_request(CITED_DRAFT, STARTING, {"reader": B1, "answers": {key: answer}})
+
+    return {
+        ("obligations", "quotations-and-citations"): (
+            obligations_request(CITED_DRAFT, STARTING),
+            obligations(CITED_DRAFT, STARTING),
+        ),
+        ("obligations", "quotations-and-citations-only"): (
+            obligations_request(CITED_DRAFT, STARTING, kinds=["QUOTE", "CITE"]),
+            obligations(CITED_DRAFT, STARTING, kinds=["QUOTE", "CITE"]),
+        ),
+        ("reading_put", "quotations-and-citations"): (
+            reading_request(CITED_DRAFT, STARTING, CITED_READING),
+            reading_put(CITED_DRAFT, STARTING, CITED_READING),
+        ),
+        ("reading_put", "quotation-with-no-source-field"): (
+            answered("O:p01:QUOTE:4", {}),
+            rejected("bad-request", 'The value at "answers.O:p01:QUOTE:4" has no field "source".'),
+        ),
+        ("reading_put", "quotation-with-a-source-that-is-no-key"): (
+            answered("O:p01:QUOTE:4", {"source": "Smith (2020)"}),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:QUOTE:4.source" must be the citation key of a source, '
+                'such as "smith2020", or null.',
+            ),
+        ),
+        ("reading_put", "citation-for-the-claim-of-no-unit"): (
+            reading_request(CITED_DRAFT, STARTING, unknown),
+            reading_put(CITED_DRAFT, STARTING, unknown),
+        ),
+        ("reading_put", "citation-with-no-claim-field"): (
+            answered("O:p01:CITE:0", {}),
+            rejected("bad-request", 'The value at "answers.O:p01:CITE:0" has no field "claim".'),
+        ),
+        ("diff", "quotations-and-citations"): (
+            diff_request(CITED_DRAFT, STARTING, both, "b1", "b2", kinds=["QUOTE", "CITE"]),
+            diff(CITED_DRAFT, STARTING, both, ("b1", "b2"), kinds=["QUOTE", "CITE"]),
+        ),
+        ("report", "quotations-and-citations"): (
+            obligations_request(
+                CITED_DRAFT, STARTING, doc=CITED_HANDLE, format="markdown", readings=both
+            ),
+            report(CITED_HANDLE, CITED_DRAFT, STARTING, [], "markdown", readings=both),
+        ),
+    }
+
+
 # A draft with definite noun phrases, and its syntax annotation. No earlier word mentions
 # the door or the roof, and the word `house` of the first sentence mentions the house of the
 # last one. For the reader `b1`, the house brings the door and the roof with it, and the
@@ -16619,6 +16715,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **example_cases(),
         **comparison_cases(),
         **definite_cases(),
+        **quotation_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),
@@ -17066,12 +17163,12 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             diff(MODAL_DRAFT, STARTING, modal_readings, ("b1", "b2"), kinds=["MODAL"]),
         ),
         ("diff", "kind-of-no-list"): (
-            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["QUOTE"]),
+            diff_request(UPTAKE_DRAFT, STARTING, both_readings, "a1", "b1", kinds=["HEDGE"]),
             rejected(
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
                 '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", '
-                '"DEF", "CMP", "EX" or "RANGE".',
+                '"DEF", "CMP", "EX", "QUOTE", "CITE" or "RANGE".',
             ),
         ),
         ("diff", "no-second-side"): (
@@ -17206,7 +17303,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             obligations(NO_WORDS_DRAFT, STARTING),
         ),
         ("obligations", "unknown-kind"): (
-            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "QUOTE"]),
+            obligations_request(UPTAKE_DRAFT, STARTING, kinds=["REF", "HEDGE"]),
             rejected("bad-request", f'The field "kinds[1]" must be {KIND_NAMES}.'),
         ),
         ("obligations", "no-kind"): (

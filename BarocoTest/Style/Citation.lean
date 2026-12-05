@@ -1,7 +1,7 @@
 import Baroco.Style.Pack
 
 /-!
-# Tests for `Baroco.Style.Citation` and for the rule `STY-Q03`
+# Tests for `Baroco.Citation`, and for the rule `STY-Q03` of `Baroco.Style.Citation`
 -/
 
 namespace BarocoTest.Style.Citation

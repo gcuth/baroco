@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"SCOPE\", \"MODAL\", \"UNIT\", \"STEP\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\", \"QUANT\", \"NEGC\", \"TERM\", \"DEF\", \"CMP\", \"EX\" or \"RANGE\"."
+    "message": "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"SCOPE\", \"MODAL\", \"UNIT\", \"STEP\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\", \"QUANT\", \"NEGC\", \"TERM\", \"DEF\", \"CMP\", \"EX\", \"QUOTE\", \"CITE\" or \"RANGE\"."
   }
 }

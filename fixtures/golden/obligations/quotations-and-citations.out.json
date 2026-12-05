@@ -1,0 +1,309 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        10
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:CITE:0",
+      "kind": "CITE",
+      "para": "p01",
+      "span": [
+        0,
+        10
+      ],
+      "question": "Which claim of the text has the support of the citation @smith2020?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p01:QUOTE:4",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        4,
+        8
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p01:UNIT:10",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        10,
+        24
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:CITE:10",
+      "kind": "CITE",
+      "para": "p01",
+      "span": [
+        10,
+        24
+      ],
+      "question": "Which claim of the text has the support of the citations @jones2021 and @lee2019?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p01:QUOTE:14",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        14,
+        18
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p01:UNIT:24",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        24,
+        35
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:QUANT:29",
+      "kind": "QUANT",
+      "para": "p01",
+      "span": [
+        29,
+        30
+      ],
+      "question": "How many does \"no\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "no"
+    },
+    {
+      "id": "O:p01:QUOTE:29",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        29,
+        33
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p02:UNIT:0",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        0,
+        8
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:QUOTE:0",
+      "kind": "QUOTE",
+      "para": "p02",
+      "span": [
+        0,
+        16
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
+      "id": "O:p02:QUANT:3",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        3,
+        4
+      ],
+      "question": "How many does \"each\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "each"
+    },
+    {
+      "id": "O:p02:UNIT:8",
+      "kind": "UNIT",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p02:REF:8",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        8,
+        9
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p02:CITE:8",
+      "kind": "CITE",
+      "para": "p02",
+      "span": [
+        8,
+        16
+      ],
+      "question": "Which claim of the text has the support of the citation @smith2020?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p02:QUANT:10",
+      "kind": "QUANT",
+      "para": "p02",
+      "span": [
+        10,
+        11
+      ],
+      "question": "How many does \"no\" say, and of which things?",
+      "answer_type": "quantity",
+      "source": "trigger",
+      "trigger": "no"
+    },
+    {
+      "id": "O:p02:REF:13",
+      "kind": "REF",
+      "para": "p02",
+      "span": [
+        13,
+        14
+      ],
+      "question": "What does \"its\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "its"
+    },
+    {
+      "id": "O:p03:UNIT:0",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:REF:0",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        0,
+        1
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p03:CITE:0",
+      "kind": "CITE",
+      "para": "p03",
+      "span": [
+        0,
+        6
+      ],
+      "question": "Which claim of the text has the support of the citation @jones2021?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:UNIT:6",
+      "kind": "UNIT",
+      "para": "p03",
+      "span": [
+        6,
+        20
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p03:CITE:6",
+      "kind": "CITE",
+      "para": "p03",
+      "span": [
+        6,
+        20
+      ],
+      "question": "Which claim of the text has the support of the citation @lee2019?",
+      "answer_type": "claim",
+      "source": "citation"
+    },
+    {
+      "id": "O:p03:REF:7",
+      "kind": "REF",
+      "para": "p03",
+      "span": [
+        7,
+        8
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p03:QUOTE:9",
+      "kind": "QUOTE",
+      "para": "p03",
+      "span": [
+        9,
+        14
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "that",
+      "count": 3
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 24 (UNIT 7, REF 4, QUANT 3, QUOTE 5, CITE 5).\nO:p01:UNIT:0 [0, 10) What does this sentence say, with what force, and who says it?\nO:p01:CITE:0 [0, 10) Which claim of the text has the support of the citation @smith2020?\nO:p01:QUOTE:4 [4, 8) Who is quoted here?\nO:p01:UNIT:10 [10, 24) What does this sentence say, with what force, and who says it?\nO:p01:CITE:10 [10, 24) Which claim of the text has the support of the citations @jones2021 and @lee2019?\nO:p01:QUOTE:14 [14, 18) Who is quoted here?\nO:p01:UNIT:24 [24, 35) What does this sentence say, with what force, and who says it?\nO:p01:QUANT:29 [29, 30) How many does \"no\" say, and of which things?\nO:p01:QUOTE:29 [29, 33) Who is quoted here?\nO:p02:UNIT:0 [0, 8) What does this sentence say, with what force, and who says it?\nO:p02:QUOTE:0 [0, 16) Who is quoted here?\nO:p02:QUANT:3 [3, 4) How many does \"each\" say, and of which things?\nO:p02:UNIT:8 [8, 16) What does this sentence say, with what force, and who says it?\nO:p02:REF:8 [8, 9) What does \"It\" refer to?\nO:p02:CITE:8 [8, 16) Which claim of the text has the support of the citation @smith2020?\nO:p02:QUANT:10 [10, 11) How many does \"no\" say, and of which things?\nO:p02:REF:13 [13, 14) What does \"its\" refer to?\nO:p03:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p03:REF:0 [0, 1) What does \"It\" refer to?\nO:p03:CITE:0 [0, 6) Which claim of the text has the support of the citation @jones2021?\nO:p03:UNIT:6 [6, 20) What does this sentence say, with what force, and who says it?\nO:p03:CITE:6 [6, 20) Which claim of the text has the support of the citation @lee2019?\nO:p03:REF:7 [7, 8) What does \"it\" refer to?\nO:p03:QUOTE:9 [9, 14) Who is quoted here?\nPlaces where a narrow form raised no obligation: 3 (REF that 3)."
+}

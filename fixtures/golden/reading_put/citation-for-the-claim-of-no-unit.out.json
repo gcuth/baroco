@@ -1,0 +1,35 @@
+{
+  "schema": "baroco/0.1",
+  "reader": "b1",
+  "accepted": false,
+  "findings": [
+    {
+      "key": "e95edf621503ca5b",
+      "check": "READ-WF-RESOLVE",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        1
+      ],
+      "quote": "Smith",
+      "message": "The answer to O:p01:CITE:0 names the unit \"u9\", and the reading has no such unit.",
+      "evidence": {
+        "obligation": "O:p01:CITE:0",
+        "id": "u9"
+      },
+      "repairs": [
+        "Give the unit in the field units, or correct the id."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open"
+    }
+  ],
+  "findings_total": 1,
+  "append": [],
+  "text": "Rejected the reading of the reader b1: 1 error. Correct the sections and send them again.\nREAD-WF-RESOLVE error p01 [0, 1) \"Smith\": The answer to O:p01:CITE:0 names the unit \"u9\", and the reading has no such unit."
+}

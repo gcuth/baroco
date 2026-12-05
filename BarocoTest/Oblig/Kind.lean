@@ -15,14 +15,14 @@ open Baroco.Source
 -- The kind `RANGE` is the last one: the specification does not have it.
 #guard Kind.all.map (·.name) =
   ["UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT",
-   "NEGC", "TERM", "DEF", "CMP", "EX", "RANGE"]
+   "NEGC", "TERM", "DEF", "CMP", "EX", "QUOTE", "CITE", "RANGE"]
 #guard Kind.all.all fun kind => Kind.parse kind.name == some kind
--- A name is in upper case, and a kind of a later milestone is no kind of this build.
-#guard Kind.parse "CONN" = some .conn && Kind.parse "conn" = none && Kind.parse "QUOTE" = none
-#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+-- A name is in upper case, and a name that is not in the list is no kind.
+#guard Kind.parse "CONN" = some .conn && Kind.parse "conn" = none && Kind.parse "HEDGE" = none
+#guard Kind.all.map (·.rank) = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 -- A sentence raises the kinds `UNIT` and `QUEST`: they have no trigger forms. A register of
 -- the lexicon raises the kind `TERM`, and a noun phrase of a syntax annotation raises the
--- kind `DEF`.
+-- kind `DEF`. A quotation raises the kind `QUOTE`, and a citation raises the kind `CITE`.
 #guard (Kind.all.filter (·.hasTriggers)).map (·.name) =
   ["REF", "CONN", "ATTR", "STANCE", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", "NEGC", "CMP",
    "EX", "RANGE"]
@@ -49,7 +49,7 @@ open Baroco.Source
 #guard Kind.all.map (·.answerType) =
   ["units", "reference", "relation", "attribution", "support", "question", "promise", "pointer",
    "order", "modality", "quantity", "denial", "sense", "definiteness", "standard", "instance",
-   "scale"]
+   "source", "claim", "scale"]
 -- A reader can say that the question of a kind does not apply, with a reason of the closed
 -- list of the kind. Each sentence has a unit, so the kind `UNIT` has no such reason. A
 -- connective with another sense has the relation `none`, which is an answer.
@@ -58,7 +58,8 @@ open Baroco.Source
    ["other-sense", "quoted"], ["quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
    ["other-sense", "quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
    ["other-sense", "quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
-   ["other-sense", "quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"]]
+   ["other-sense", "quoted"], ["other-sense", "quoted"], ["other-sense", "quoted"],
+   ["other-sense", "quoted"], ["other-sense", "quoted"]]
 #guard NaReason.all.all fun reason => NaReason.parse reason.name == some reason
 #guard NaReason.parse "na" = none
 
@@ -78,7 +79,7 @@ def at_ (kind : Kind) (start stop : Nat) (origin : Origin := .sentence) : Obliga
 #guard [at_ .conn 6 7, at_ .unit 0 5, at_ .back 120 122].all fun obligation =>
   Key.parse obligation.id == some obligation.key
 #guard ["", "O:p02:CONN", "O:p02:CONN:6:1", "o:p02:CONN:6", "O:p2:CONN:6", "O:p02:conn:6",
-        "O:p02:QUOTE:6", "O:p02:CONN:06", "O:p02:CONN:", "O:p02:CONN:x", "O:p02:CONN:6 ",
+        "O:p02:HEDGE:6", "O:p02:CONN:06", "O:p02:CONN:", "O:p02:CONN:x", "O:p02:CONN:6 ",
         "F-0001"].all fun text => Key.parse text == none
 -- The keys of a paragraph are in the order of the words, and then of the kinds.
 #guard (Key.mk ⟨1⟩ .conn 6).isBefore ⟨⟨1⟩, .unit, 7⟩ && (Key.mk ⟨1⟩ .unit 6).isBefore ⟨⟨1⟩, .conn, 6⟩
@@ -91,11 +92,12 @@ def at_ (kind : Kind) (start stop : Nat) (origin : Origin := .sentence) : Obliga
 #guard (at_ .unit 0 5).id = "O:p02:UNIT:0"
 #guard (at_ .back 120 122).id = "O:p02:BACK:120"
 -- What raised an obligation: a sentence, a clause of a syntax annotation, the subject of
--- such a clause, a comparative or a noun phrase of the annotation, a trigger, or a technical
--- term.
-#guard [Origin.sentence, .clause, .subject, .comparative, .phrase, .trigger "so",
-        .term "premise"].map (·.name) =
-  ["sentence", "clause", "subject", "comparative", "phrase", "trigger", "term"]
+-- such a clause, a comparative or a noun phrase of the annotation, a quotation, a citation,
+-- a trigger, or a technical term.
+#guard [Origin.sentence, .clause, .subject, .comparative, .phrase, .quotation, .citation,
+        .trigger "so", .term "premise"].map (·.name) =
+  ["sentence", "clause", "subject", "comparative", "phrase", "quotation", "citation",
+   "trigger", "term"]
 #guard (Origin.term "premise").termKey = some "premise" && (Origin.trigger "so").termKey = none
 -- A term has the ids of its senses, if the lexicon gives it senses.
 #guard (Origin.term "premise" ["given", "shown"]).senses = ["given", "shown"] &&

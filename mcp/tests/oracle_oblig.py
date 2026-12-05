@@ -58,6 +58,8 @@ KINDS = (
     "DEF",
     "CMP",
     "EX",
+    "QUOTE",
+    "CITE",
     "RANGE",
 )
 """The kinds of this build, in the order of the specification. The kind `RANGE` is the last
@@ -103,6 +105,8 @@ ANSWER_TYPES = {
     "DEF": "definiteness",
     "CMP": "standard",
     "EX": "instance",
+    "QUOTE": "source",
+    "CITE": "claim",
     "RANGE": "scale",
 }
 
@@ -140,6 +144,12 @@ DEF_QUESTION = 'What makes "{}" definite?'
 
 CMP_QUESTION = 'What does "{}" compare with?'
 """The question of a comparative with no end form after it, with its words."""
+
+QUOTE_QUESTION = "Who is quoted here?"
+"""The question of a quotation."""
+
+CITE_QUESTION = "Which claim of the text has the support of {}?"
+"""The question of a sentence with citations, with the names of its citations."""
 
 RANGE_QUESTION = 'Which scale joins the two ends of the range in "{}"?'
 """The question of a range, with the words from its start form to its end form."""
@@ -185,6 +195,11 @@ class Para:
     """The typed rows of the syntax annotation in force, if the paragraph has one."""
     lemmas: Sequence[str] | None = None
     """The key of the lemma of each word, if the paragraph has rows."""
+    quoted: Sequence[tuple[int, int]] = ()
+    """The words of each quotation of the paragraph."""
+    cited: Sequence[tuple[int, str]] = ()
+    """The citations of the paragraph, in text order: for each one, the number of its
+    sentence and its first key."""
 
 
 def fields(para: Para, kind: str, span: tuple[int, int], source: str, question: str) -> Json:
@@ -485,6 +500,39 @@ def of_comparatives(
     return found, silent
 
 
+def of_quotations(para: Para) -> list[Json]:
+    """Return the obligations of the kind `QUOTE` of a paragraph: each quotation with a word."""
+    return [
+        fields(para, "QUOTE", (start, stop), "quotation", QUOTE_QUESTION)
+        for start, stop in para.quoted
+        if start < stop
+    ]
+
+
+def citation_names(keys: Sequence[str]) -> str:
+    """Return some citations as text for a question: the first key of each one."""
+    names = [f"@{key}" for key in keys]
+    if len(names) == 1:
+        return f"the citation {names[0]}"
+    return f"the citations {', '.join(names[:-1])} and {names[-1]}"
+
+
+def of_citations(para: Para) -> list[Json]:
+    """Return the obligations of the kind `CITE` of a paragraph.
+
+    A sentence with one citation or more raises one obligation at its words,
+    and the question names the citations.
+    """
+    found: list[Json] = []
+    for number, sentence in enumerate(para.sentences):
+        keys = [key for place, key in para.cited if place == number]
+        if keys:
+            question = CITE_QUESTION.format(citation_names(keys))
+            span = (sentence.start, sentence.stop)
+            found.append(fields(para, "CITE", span, "citation", question))
+    return found
+
+
 def of_definites(para: Para, heard: Collection[str]) -> list[Json]:
     """Return the obligations of the kind `DEF` of a paragraph with a syntax annotation.
 
@@ -568,7 +616,7 @@ def raised_at(
     text of a narrow trigger that raised nothing; the places are in the order
     of the words too.
     """
-    found = [*of_sentences(para), *terms]
+    found = [*of_sentences(para), *terms, *of_quotations(para), *of_citations(para)]
     silent: list[tuple[int, str, str]] = []
     for kind in TRIGGER_KINDS:
         for start, stop, (text, properties) in places(para, triggers.get(kind, [])):

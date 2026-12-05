@@ -402,6 +402,8 @@
                     "DEF",
                     "CMP",
                     "EX",
+                    "QUOTE",
+                    "CITE",
                     "RANGE"
                   ],
                   "additionalProperties": false,
@@ -452,6 +454,12 @@
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "EX": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "QUOTE": {
+                      "$ref": "urn:baroco:schema:common#/$defs/count"
+                    },
+                    "CITE": {
                       "$ref": "urn:baroco:schema:common#/$defs/count"
                     },
                     "RANGE": {

@@ -781,6 +781,8 @@
         "DEF": 0,
         "CMP": 0,
         "EX": 1,
+        "QUOTE": 0,
+        "CITE": 0,
         "RANGE": 0
       },
       "silent": [

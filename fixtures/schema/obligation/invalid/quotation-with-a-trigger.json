@@ -1,0 +1,13 @@
+{
+  "id": "O:p01:QUOTE:4",
+  "kind": "QUOTE",
+  "para": "p01",
+  "span": [
+    4,
+    8
+  ],
+  "question": "Who is quoted here?",
+  "answer_type": "source",
+  "source": "quotation",
+  "trigger": "\""
+}

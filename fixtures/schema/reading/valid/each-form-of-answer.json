@@ -300,6 +300,36 @@
     "O:p120:EX:2": {
       "na": "other-sense"
     },
+    "O:p01:QUOTE:4": {
+      "source": "smith:2020.a",
+      "alts": [
+        {
+          "source": null,
+          "status": "live"
+        }
+      ]
+    },
+    "O:p02:QUOTE:1": {
+      "source": null
+    },
+    "O:p120:QUOTE:3": {
+      "na": "other-sense"
+    },
+    "O:p01:CITE:0": {
+      "claim": "u1",
+      "alts": [
+        {
+          "claim": null,
+          "status": "remote"
+        }
+      ]
+    },
+    "O:p02:CITE:0": {
+      "claim": null
+    },
+    "O:p120:CITE:0": {
+      "na": "quoted"
+    },
     "O:p01:RANGE:6": {
       "scale": "the size of a firm",
       "alts": [

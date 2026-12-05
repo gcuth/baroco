@@ -379,6 +379,17 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .ex => do
     let fields ← cursor.object ("general" :: more)
     pure (.instanceOf (← optionalId (← fields.required "general")))
+  | .quote => do
+    let fields ← cursor.object ("source" :: more)
+    let source ← fields.required "source"
+    if source.value == .null then pure (.quoted none) else
+      let key ← source.string
+      unless isHolder key do
+        source.mustBe "the citation key of a source, such as \"smith2020\", or null"
+      pure (.quoted (some key))
+  | .cite => do
+    let fields ← cursor.object ("claim" :: more)
+    pure (.cited (← optionalId (← fields.required "claim")))
   | .range => do
     let fields ← cursor.object ("scale" :: more)
     let scale ← fields.required "scale"
@@ -446,6 +457,8 @@ private def bodyFields : Body → List (String × Json)
   | .compared (.words place) => [("standard", placeJson place)]
   | .compared (.gloss text) => [("standard", text)]
   | .instanceOf general => [("general", (general.map Json.str).getD .null)]
+  | .quoted source => [("source", optionalIdJson source)]
+  | .cited claim => [("claim", optionalIdJson claim)]
   | .range scale => [("scale", (scale.map Json.str).getD .null)]
 
 /-- The answer to an obligation of a kind, at a cursor: a reason for no answer, or a body

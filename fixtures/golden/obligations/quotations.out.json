@@ -14,6 +14,18 @@
       "source": "sentence"
     },
     {
+      "id": "O:p01:QUOTE:5",
+      "kind": "QUOTE",
+      "para": "p01",
+      "span": [
+        5,
+        10
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
       "id": "O:p01:REF:12",
       "kind": "REF",
       "para": "p01",
@@ -50,6 +62,18 @@
       "question": "What does this sentence say, with what force, and who says it?",
       "answer_type": "units",
       "source": "sentence"
+    },
+    {
+      "id": "O:p02:QUOTE:0",
+      "kind": "QUOTE",
+      "para": "p02",
+      "span": [
+        0,
+        4
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
     },
     {
       "id": "O:p03:UNIT:0",
@@ -90,6 +114,18 @@
       "trigger": "it"
     },
     {
+      "id": "O:p03:QUOTE:4",
+      "kind": "QUOTE",
+      "para": "p03",
+      "span": [
+        4,
+        7
+      ],
+      "question": "Who is quoted here?",
+      "answer_type": "source",
+      "source": "quotation"
+    },
+    {
       "id": "O:p03:CMP:15",
       "kind": "CMP",
       "para": "p03",
@@ -111,5 +147,5 @@
     }
   ],
   "in_force": [],
-  "text": "Obligations: 8 (UNIT 3, REF 4, CMP 1).\nO:p01:UNIT:0 [0, 22) What does this sentence say, with what force, and who says it?\nO:p01:REF:12 [12, 13) What does \"his\" refer to?\nO:p01:REF:19 [19, 20) What does \"it\" refer to?\nO:p02:UNIT:0 [0, 4) What does this sentence say, with what force, and who says it?\nO:p03:UNIT:0 [0, 17) What does this sentence say, with what force, and who says it?\nO:p03:REF:0 [0, 1) What does \"He\" refer to?\nO:p03:REF:2 [2, 3) What does \"it\" refer to?\nO:p03:CMP:15 [15, 16) What does \"more\" compare with?\nPlaces where a narrow form raised no obligation: 1 (REF that 1)."
+  "text": "Obligations: 11 (UNIT 3, REF 4, CMP 1, QUOTE 3).\nO:p01:UNIT:0 [0, 22) What does this sentence say, with what force, and who says it?\nO:p01:QUOTE:5 [5, 10) Who is quoted here?\nO:p01:REF:12 [12, 13) What does \"his\" refer to?\nO:p01:REF:19 [19, 20) What does \"it\" refer to?\nO:p02:UNIT:0 [0, 4) What does this sentence say, with what force, and who says it?\nO:p02:QUOTE:0 [0, 4) Who is quoted here?\nO:p03:UNIT:0 [0, 17) What does this sentence say, with what force, and who says it?\nO:p03:REF:0 [0, 1) What does \"He\" refer to?\nO:p03:REF:2 [2, 3) What does \"it\" refer to?\nO:p03:QUOTE:4 [4, 7) Who is quoted here?\nO:p03:CMP:15 [15, 16) What does \"more\" compare with?\nPlaces where a narrow form raised no obligation: 1 (REF that 1)."
 }

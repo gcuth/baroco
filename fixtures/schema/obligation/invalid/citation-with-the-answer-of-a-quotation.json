@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:CITE:0",
+  "kind": "CITE",
+  "para": "p01",
+  "span": [
+    0,
+    10
+  ],
+  "question": "Which claim of the text has the support of the citation @smith2020?",
+  "answer_type": "source",
+  "source": "citation"
+}

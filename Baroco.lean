@@ -9,6 +9,7 @@ import Baroco.Cert.Run
 import Baroco.Cert.Subject
 import Baroco.Cert.Tie
 import Baroco.Circle
+import Baroco.Citation
 import Baroco.Command
 import Baroco.Command.BlindPacket
 import Baroco.Command.Certify

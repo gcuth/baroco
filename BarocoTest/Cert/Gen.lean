@@ -61,9 +61,9 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 #guard (textOf "reading" { subject with reading := reading "-/ \"x" }).any fun text =>
   (text.splitOn "id := \"-/ \\\"x\"").length == 2
 
--- The obligations of the document are a literal: each sentence raises one, and the
--- connective raises one.
-#guard (Oblig.asked subject.doc).obligations.length == 3
+-- The obligations of the document are a literal: each sentence raises one, the connective
+-- raises one, and the quotation raises one.
+#guard (Oblig.asked subject.doc).obligations.length == 4
 #guard (textOf "obligations").any fun text => (text.splitOn "Baroco.Oblig.Kind.conn").length == 2
 
 -- The file starts with the import of the library, and has each literal in its namespace.
@@ -126,15 +126,16 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
   "  by decide +kernel\n")
 
 -- The statement has the exact result of the check: the reading reads the paragraph, and it
--- leaves open the sentence that has no unit and the connective.
+-- leaves open the sentence that has no unit, the connective and the quotation.
 #guard (theoremOf "reading_scope").map (·.statement) == some (
   "Baroco.Oblig.readParas (Baroco.Source.textBlocks parts) reading = [{ number := 1 }]")
 #guard (theoremOf "reading_scope").map (·.states) == some "The reading reads 1 paragraph: p01."
 #guard (theoremOf "open_obligations").map (·.statement) == some (
-  "Baroco.Oblig.openIds reading obligations.obligations = [\"O:p01:UNIT:3\", \"O:p01:CONN:3\"]")
+  "Baroco.Oblig.openIds reading obligations.obligations = " ++
+  "[\"O:p01:UNIT:3\", \"O:p01:CONN:3\", \"O:p01:QUOTE:6\"]")
 #guard (theoremOf "open_obligations").map (·.states) ==
-  some "The reading leaves 2 obligations open: O:p01:UNIT:3, O:p01:CONN:3."
-#guard (theoremOf "obligations_are").map (·.states) == some "The document raises 3 obligations."
+  some "The reading leaves 3 obligations open: O:p01:UNIT:3, O:p01:CONN:3, O:p01:QUOTE:6."
+#guard (theoremOf "obligations_are").map (·.states) == some "The document raises 4 obligations."
 #guard (theoremOf "syntax_wf").map (·.states) ==
   some "No paragraph has a syntax annotation in force."
 

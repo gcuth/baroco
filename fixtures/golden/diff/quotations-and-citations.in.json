@@ -1,0 +1,701 @@
+{
+  "schema": "baroco/0.1",
+  "source": "Smith says that \"the result is robust\" [@smith2020]. Jones says that \"the result is weak\" [@jones2021, p. 12], and @lee2019 [ch. 3] says that \"no result is safe\".\n\n> The tool reads each draft with care. It gives no answer of its own. [@smith2020]\n\nIt is an old view [@jones2021]. @lee2019 calls it \"a view of the past\" in a late paper.\n",
+  "blocks": {
+    "schema": "baroco/0.1",
+    "sha": "5ddf1df72279e4e1eee77ddee9f214f19648ef768c48456387e7f129d0661ba8",
+    "last_id": "p03",
+    "blocks": [
+      {
+        "kind": "para",
+        "id": "p01",
+        "start": 0,
+        "end": 162,
+        "spans": [
+          {
+            "type": "cite",
+            "start": 39,
+            "end": 51
+          },
+          {
+            "type": "cite",
+            "start": 90,
+            "end": 109
+          },
+          {
+            "type": "cite",
+            "start": 115,
+            "end": 123
+          }
+        ]
+      },
+      {
+        "kind": "quote",
+        "id": "p02",
+        "start": 164,
+        "end": 246,
+        "spans": [
+          {
+            "type": "marker",
+            "start": 0,
+            "end": 1
+          },
+          {
+            "type": "cite",
+            "start": 70,
+            "end": 82
+          }
+        ]
+      },
+      {
+        "kind": "para",
+        "id": "p03",
+        "start": 248,
+        "end": 335,
+        "spans": [
+          {
+            "type": "cite",
+            "start": 18,
+            "end": 30
+          },
+          {
+            "type": "cite",
+            "start": 32,
+            "end": 40
+          }
+        ]
+      }
+    ]
+  },
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {}
+    },
+    "triggers": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "REF": {
+          "he": {},
+          "her": {},
+          "hers": {},
+          "herself": {},
+          "him": {},
+          "himself": {},
+          "his": {},
+          "it": {},
+          "its": {},
+          "itself": {},
+          "one": {
+            "narrow": [
+              "PRON"
+            ]
+          },
+          "she": {},
+          "such": {},
+          "that": {
+            "narrow": [
+              "PRON",
+              "DET"
+            ]
+          },
+          "the former": {},
+          "the latter": {},
+          "their": {},
+          "theirs": {},
+          "them": {},
+          "themselves": {},
+          "these": {},
+          "they": {},
+          "this": {},
+          "those": {}
+        },
+        "CONN": {
+          "accordingly": {
+            "types": [
+              "inference"
+            ]
+          },
+          "after": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "also": {
+            "types": [
+              "addition"
+            ]
+          },
+          "although": {
+            "types": [
+              "concession"
+            ]
+          },
+          "as": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "because": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "before": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "but": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "consequently": {
+            "types": [
+              "inference"
+            ]
+          },
+          "even if": {
+            "types": [
+              "concession",
+              "condition"
+            ]
+          },
+          "for": {
+            "types": [
+              "inference",
+              "explanation"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "for example": {
+            "types": [
+              "instance"
+            ]
+          },
+          "furthermore": {
+            "types": [
+              "addition"
+            ]
+          },
+          "given that": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "hence": {
+            "types": [
+              "inference"
+            ]
+          },
+          "however": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "in other words": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "in view of": {
+            "types": [
+              "inference",
+              "explanation"
+            ]
+          },
+          "it follows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "moreover": {
+            "types": [
+              "addition"
+            ]
+          },
+          "nevertheless": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "on the other hand": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "only if": {
+            "types": [
+              "condition"
+            ]
+          },
+          "otherwise": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "provided that": {
+            "types": [
+              "condition"
+            ]
+          },
+          "since": {
+            "types": [
+              "inference",
+              "explanation",
+              "temporal"
+            ]
+          },
+          "so": {
+            "types": [
+              "inference"
+            ]
+          },
+          "still": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "that is": {
+            "types": [
+              "restatement"
+            ]
+          },
+          "then": {
+            "types": [
+              "temporal",
+              "inference",
+              "condition"
+            ]
+          },
+          "therefore": {
+            "types": [
+              "inference"
+            ]
+          },
+          "this means that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "though": {
+            "types": [
+              "concession"
+            ]
+          },
+          "thus": {
+            "types": [
+              "inference"
+            ]
+          },
+          "unless": {
+            "types": [
+              "condition"
+            ]
+          },
+          "until": {
+            "types": [
+              "temporal"
+            ],
+            "narrow": [
+              "SCONJ",
+              "CCONJ"
+            ]
+          },
+          "whereas": {
+            "types": [
+              "contrast",
+              "concession"
+            ]
+          },
+          "whether": {
+            "types": [
+              "condition",
+              "alternative"
+            ]
+          },
+          "which shows that": {
+            "types": [
+              "inference"
+            ]
+          },
+          "while": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          },
+          "yet": {
+            "types": [
+              "contrast",
+              "concession",
+              "temporal"
+            ]
+          }
+        },
+        "ATTR": {
+          "according to": {},
+          "argues": {},
+          "believes": {},
+          "claims": {},
+          "holds": {},
+          "it is often said": {},
+          "maintains": {},
+          "objects": {},
+          "on * 's account": {},
+          "on this view": {},
+          "one might think": {},
+          "replies": {},
+          "suggests": {},
+          "the thought is": {},
+          "thinks": {}
+        },
+        "STANCE": {
+          "apparently": {},
+          "appears": {},
+          "arguably": {},
+          "certainly": {},
+          "clearly": {},
+          "evidently": {},
+          "no doubt": {},
+          "obviously": {},
+          "of course": {},
+          "perhaps": {},
+          "plainly": {},
+          "presumably": {},
+          "seems": {},
+          "surely": {}
+        },
+        "PROM": {
+          "as we shall see": {},
+          "below": {},
+          "i shall argue": {},
+          "i will argue": {},
+          "i will show": {},
+          "in section": {},
+          "in what follows": {},
+          "later": {}
+        },
+        "BACK": {
+          "above": {},
+          "as argued": {},
+          "as noted": {},
+          "as we saw": {},
+          "earlier": {},
+          "recall": {},
+          "to repeat": {}
+        },
+        "SCOPE": {
+          "a": {
+            "weak": true
+          },
+          "an": {
+            "weak": true
+          },
+          "anyone": {},
+          "anything": {},
+          "everyone": {},
+          "everything": {},
+          "if": {},
+          "n't": {},
+          "never": {},
+          "no one": {},
+          "not": {},
+          "nothing": {},
+          "only": {},
+          "some": {
+            "weak": true
+          },
+          "someone": {},
+          "something": {}
+        },
+        "MODAL": {
+          "can": {},
+          "could": {},
+          "has to": {},
+          "have to": {},
+          "may": {},
+          "might": {},
+          "must": {},
+          "necessarily": {},
+          "ought": {},
+          "possibly": {},
+          "should": {}
+        },
+        "QUANT": {
+          "a few": {},
+          "all": {},
+          "almost all": {},
+          "any": {},
+          "each": {},
+          "every": {},
+          "few": {},
+          "many": {},
+          "most": {},
+          "no": {},
+          "several": {}
+        },
+        "NEGC": {
+          "--": {
+            "correction": true
+          },
+          "---": {
+            "correction": true
+          },
+          ";": {
+            "correction": true
+          },
+          "but": {
+            "correction": true
+          },
+          "instead": {
+            "correction": true
+          },
+          "n't": {},
+          "never": {},
+          "no": {},
+          "not": {},
+          "rather": {
+            "correction": true
+          },
+          "–": {
+            "correction": true
+          },
+          "—": {
+            "correction": true
+          }
+        },
+        "CMP": {
+          "better": {},
+          "easier": {},
+          "fewer": {},
+          "greater": {},
+          "harder": {},
+          "higher": {},
+          "larger": {},
+          "less": {},
+          "lower": {},
+          "more": {},
+          "simpler": {},
+          "smaller": {},
+          "stronger": {},
+          "weaker": {},
+          "worse": {},
+          "than": {
+            "end": true
+          }
+        },
+        "EX": {
+          "consider": {},
+          "for example": {},
+          "such as": {}
+        },
+        "RANGE": {
+          "from": {},
+          "to": {
+            "end": true
+          }
+        }
+      }
+    }
+  },
+  "readings": {
+    "b1": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "8191594e44257356e316aa774c093df4832629bbefb6a36b60d0e907e8cf5fb5",
+        "p02": "0e1308a03ee9aac07ead6955abaad33b5f33ab71274048137334664941bab0d0",
+        "p03": "6ed2929fb23eae3405e5e9eb46dc9f0525526c80e412450deb1f2c4d06c602e6"
+      },
+      "reader": {
+        "id": "b1",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            10
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            10,
+            24
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u3",
+          "para": "p03",
+          "span": [
+            0,
+            6
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:CITE:0": {
+          "claim": "u1"
+        },
+        "O:p01:QUOTE:4": {
+          "source": "smith2020"
+        },
+        "O:p01:CITE:10": {
+          "claim": null
+        },
+        "O:p01:QUOTE:14": {
+          "source": "jones2021",
+          "alts": [
+            {
+              "source": null,
+              "status": "live"
+            }
+          ]
+        },
+        "O:p01:QUOTE:29": {
+          "source": null
+        },
+        "O:p02:QUOTE:0": {
+          "source": "smith2020"
+        },
+        "O:p02:CITE:8": {
+          "na": "quoted"
+        },
+        "O:p03:CITE:0": {
+          "claim": "u3",
+          "alts": [
+            {
+              "claim": null,
+              "status": "live"
+            }
+          ]
+        },
+        "O:p03:QUOTE:9": {
+          "source": null
+        }
+      }
+    },
+    "b2": {
+      "schema": "baroco/0.1",
+      "paras": {
+        "p01": "8191594e44257356e316aa774c093df4832629bbefb6a36b60d0e907e8cf5fb5",
+        "p03": "6ed2929fb23eae3405e5e9eb46dc9f0525526c80e412450deb1f2c4d06c602e6"
+      },
+      "reader": {
+        "id": "b2",
+        "role": "blind",
+        "independence": "fresh",
+        "saw": [
+          "text",
+          "words"
+        ]
+      },
+      "chains": [],
+      "units": [
+        {
+          "id": "u1",
+          "para": "p01",
+          "span": [
+            0,
+            10
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u2",
+          "para": "p01",
+          "span": [
+            10,
+            24
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        },
+        {
+          "id": "u3",
+          "para": "p03",
+          "span": [
+            0,
+            6
+          ],
+          "force": "assert",
+          "holder": "author",
+          "ctx": "root"
+        }
+      ],
+      "answers": {
+        "O:p01:CITE:0": {
+          "claim": "u1"
+        },
+        "O:p01:QUOTE:14": {
+          "source": "jones2021"
+        },
+        "O:p03:CITE:0": {
+          "claim": "u3"
+        }
+      }
+    }
+  },
+  "a": "b1",
+  "b": "b2",
+  "kinds": [
+    "QUOTE",
+    "CITE"
+  ]
+}

@@ -11,7 +11,7 @@ This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`,
 which is not in that section: the rule `STY-S08` of the specification,
 appendix A, reads the answer of a reader about the scale of a range, and a
 reader gives an answer to an obligation. Of the kinds of milestone M7, it
-has the kinds `DEF`, `CMP` and `EX`.
+has the kinds `DEF`, `CMP`, `EX`, `QUOTE` and `CITE`.
 
 This module holds the closed lists that the obligations, the triggers of the
 lexicon and the answers of a reading share: the kinds, the relations that a
@@ -35,7 +35,9 @@ says that the phrase names no one thing, as in `on the other hand`. For the
 kind `CMP`, it
 says that the word makes no comparison, as in `more or less`. For the kind
 `EX`, it says that the form introduces no example, as in `consider the
-offer`.
+offer`. For the kind `QUOTE`, it says that the marks quote the words of no
+speaker, as for a word that the text mentions. For the kind `CITE`, it says
+that the mark is no citation of a source.
 -/
 
 namespace Baroco.Oblig
@@ -83,6 +85,10 @@ inductive Kind where
   | cmp
   /-- Which general claim does it give an example of? -/
   | ex
+  /-- Who is quoted? Each quotation raises it. -/
+  | quote
+  /-- Which claim does the citation support? Each sentence with a citation raises it. -/
+  | cite
   /-- Which scale joins the two ends of the range? The start form of a range with its end
   form after it raises it: `from ... to ...`. -/
   | range
@@ -94,7 +100,7 @@ namespace Kind
 one: the specification does not have it. -/
 def all : List Kind :=
   [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .scope, .modal, .quant, .negc,
-   .term, .definite, .cmp, .ex, .range]
+   .term, .definite, .cmp, .ex, .quote, .cite, .range]
 
 /-- The name of a kind, as the id of an obligation has it. -/
 def name : Kind → String
@@ -114,6 +120,8 @@ def name : Kind → String
   | .definite => "DEF"
   | .cmp => "CMP"
   | .ex => "EX"
+  | .quote => "QUOTE"
+  | .cite => "CITE"
   | .range => "RANGE"
 
 /-- The kind with the name `name`. -/
@@ -125,9 +133,9 @@ def rank (kind : Kind) : Nat := (all.takeWhile (· != kind)).length
 /-- Has the lexicon forms for the kind? A sentence raises the kinds `UNIT` and `QUEST`, so
 these two have no forms. A word with the register `technical` raises the kind `TERM`: the
 registers of the lexicon are no forms of a kind. A noun phrase of a syntax annotation raises
-the kind `DEF`. -/
+the kind `DEF`, a quotation raises the kind `QUOTE`, and a citation raises the kind `CITE`. -/
 def hasTriggers : Kind → Bool
-  | .unit | .quest | .term | .definite => false
+  | .unit | .quest | .term | .definite | .quote | .cite => false
   | _ => true
 
 /-- Does a form of the kind raise an obligation at each place where it matches the words?
@@ -137,7 +145,7 @@ do not: a negation with a correction form after it raises one obligation, and so
 start form of a range with its end form after it. The forms of the kind `CMP` do not: a
 comparative raises an obligation only if no end form follows it. -/
 def raisesAtTrigger : Kind → Bool
-  | .unit | .quest | .scope | .negc | .term | .definite | .cmp | .range => false
+  | .unit | .quest | .scope | .negc | .term | .definite | .cmp | .quote | .cite | .range => false
   | _ => true
 
 /-- The kinds whose forms are scope-bearing (the specification, appendix B): the forms of
@@ -162,6 +170,8 @@ def answerType : Kind → String
   | .definite => "definiteness"
   | .cmp => "standard"
   | .ex => "instance"
+  | .quote => "source"
+  | .cite => "claim"
   | .range => "scale"
 
 end Kind
@@ -194,7 +204,7 @@ def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
   | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant | .negc | .term
-  | .definite | .cmp | .ex | .range =>
+  | .definite | .cmp | .ex | .quote | .cite | .range =>
     [.otherSense, .quoted]
 
 /-- The relation that a connective signals between two units of a text (the specification,
@@ -268,6 +278,10 @@ inductive Origin where
   | comparative
   /-- A noun phrase of the syntax annotation of the paragraph. -/
   | phrase
+  /-- A quotation: the words between two quotation marks, or a block quotation. -/
+  | quotation
+  /-- A citation of a source, or the citations of one sentence. -/
+  | citation
   /-- A trigger of the lexicon, with its text. -/
   | trigger (text : String)
   /-- A word with the register `technical` in the lexicon, with the key of the term: the
@@ -285,6 +299,8 @@ def name : Origin → String
   | .subject => "subject"
   | .comparative => "comparative"
   | .phrase => "phrase"
+  | .quotation => "quotation"
+  | .citation => "citation"
   | .trigger _ => "trigger"
   | .term .. => "term"
 
