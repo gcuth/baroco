@@ -137,8 +137,67 @@ def named (subject : Subject) : List String × List String :=
 #guard (named (subject (without ["P2", "C2"]))).2 ==
   ["The step s2 has no theorem: P2, C2 have no form."]
 
--- The theorems of the steps are the last theorems of the file.
-#guard ((theorems subject).map (·.name)).drop ((theorems subject).length - 3) ==
-  ["step_s1_forms", "step_s1_invalid", "step_s2_forms"]
+/-! ## The theorems of the argument -/
+
+-- The definition `proved` has the verdicts of the steps: the first step is not valid, and
+-- with a run that proves it, the second step is valid.
+#guard (subject worked fun _ _ => some proved).proved ==
+  { verdicts := { valid := ["s2"], invalid := ["s1"] } }
+#guard ((provedText subject).splitOn ("def proved : Baroco.State.Proved :=\n  " ++
+  "{ verdicts := { valid := [], invalid := [\"s1\"] }, clash := none }\n")).length == 2
+
+-- Each step with a verdict in the definition has the theorem of its verdict.
+#guard (subject worked fun _ _ => some proved).proved.verdicts.valid.all fun id =>
+  (named (subject worked fun _ _ => some proved)).1.contains s!"step_{id}_valid"
+#guard subject.proved.verdicts.invalid.all fun id => (named subject).1.contains s!"step_{id}_invalid"
+
+-- The theorems of the labels state the label of each step, with the verdicts of the
+-- definition: the logic refutes the first step, so it is out, and the second step with it.
+#guard ((argumentTheorems subject).map fun item => (item.name, item.statement, item.states)) ==
+  [("labels",
+    "Baroco.Arg.ArgMap.labels reading.map proved.verdicts = " ++
+    "[(\"s1\", Baroco.Arg.Label.out), (\"s2\", Baroco.Arg.Label.out)]",
+    "Under the attacks of the map: s1 out, s2 out."),
+   ("labels_questions",
+    "Baroco.Arg.ArgMap.labelsWithQuestions reading.map proved.verdicts = " ++
+    "[(\"s1\", Baroco.Arg.Label.out), (\"s2\", Baroco.Arg.Label.out)]",
+    "With the critical questions that the reader raises: s1 out, s2 out.")]
+
+/-- The reading where the second premise of the second step denies the first one. -/
+def denial : Read.Reading :=
+  withForms fun form =>
+    some (if form.prop == "P2" then
+      { form with text := some "~(ex c. all e. Event(e) -> Causes(c, e))" } else form)
+
+-- If the logic refutes the commitments of the author, two theorems say so: one for the
+-- forms of the commitments, and one for their inconsistency, by the truth table.
+#guard ((argumentTheorems (subject denial)).map (·.name)).take 2 ==
+  ["commitments_forms", "commitments_clash"]
+#guard ((argumentTheorems (subject denial)).filter (·.name == "commitments_clash")).all
+  fun item =>
+    item.statement.startsWith "Baroco.Logic.Entails [" &&
+    item.statement.endsWith "] (Baroco.Logic.Form.fls)" &&
+    item.proof == "Baroco.Logic.propValid_sound (by decide +kernel)"
+#guard ((argumentTheorems (subject denial)).filter (·.name == "commitments_forms")).all
+  fun item =>
+    item.statement.startsWith "Baroco.Validity.commitmentForms doc obligations reading = ["
+
+/-- A profile that does not accept the word of the author. -/
+def sceptic : State.Profile := { name := "sceptic", grounds := ["defined", "argued"] }
+
+-- The theorem of a profile states each finding of tier T3 as its check, its severity and
+-- its place, and its result has the number of the findings of each check.
+#guard ((argumentTheorems { subject with profiles := [sceptic] }).filter
+  (·.name == "trace_sceptic")).map (·.states) ==
+  ["For the profile sceptic, the checks of the coherence of the text have 3 findings: " ++
+   "ARG-THESIS-OUT 1, READ-CLAIM-BARE 2."]
+#guard ((argumentTheorems { subject with profiles := [sceptic] }).filter
+  (·.name == "trace_sceptic")).all fun item =>
+    item.statement.startsWith ("Baroco.State.findings doc obligations profile_sceptic reading " ++
+      "proved = [(\"READ-CLAIM-BARE\", Baroco.Report.Severity.warn, some { para := ")
+
+-- The theorems of the argument are the last theorems of the file, after those of the steps.
+#guard ((theorems subject).map (·.name)).drop ((theorems subject).length - 5) ==
+  ["step_s1_forms", "step_s1_invalid", "step_s2_forms", "labels", "labels_questions"]
 
 end BarocoTest.Cert.Steps

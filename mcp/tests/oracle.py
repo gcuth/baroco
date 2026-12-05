@@ -6980,12 +6980,13 @@ TIES = (
 ties a literal to its file of the workspace."""
 
 
-def certificate_theorems(
+def certificate_theorems(  # noqa: PLR0913, PLR0917 - the layers of a version
     draft: Draft,
     lexicon: Json,
     stored: Json,
     annotations: Mapping[str, Mapping[str, str]],
     proofs: Mapping[str, Json],
+    profiles: Sequence[Json],
 ) -> tuple[list[Json], list[str]]:
     """Return the theorems of a certificate file, and the reasons for a step with none.
 
@@ -7033,9 +7034,65 @@ def certificate_theorems(
         ),
     }
     states |= style_theorems(draft, lexicon, records, current)
-    of_steps, omitted = step_theorems(valid.results_of(proofs, words_of(records), current))
+    results = valid.results_of(proofs, words_of(records), current)
+    of_steps, omitted = step_theorems(results)
     states |= of_steps
+    shape = reading.Text(
+        [record["para"] for record in records],
+        {record["para"]: len(record["words"]) for record in records},
+    )
+    states |= argument_theorems(
+        current, results, commitments_of(shape, obligations, current, proofs)
+    )
+    for profile in profiles:
+        (layer,) = coherence_layer(
+            records, draft.paras, lexicon, {"reader": stored}, profile, proofs=proofs
+        )
+        checks = sorted(finding["check"] for finding in layer["findings"])
+        found = (
+            f"{plural(len(checks), 'finding')}: "
+            + ", ".join(f"{check} {checks.count(check)}" for check in dict.fromkeys(checks))
+            if checks
+            else "no finding"
+        )
+        states[f"trace_{profile['name']}"] = (
+            f"For the profile {profile['name']}, the checks of the coherence of the text have "
+            f"{found}."
+        )
     return [{"name": name, "states": text} for name, text in states.items()], omitted
+
+
+def argument_theorems(
+    current: Json, results: Sequence[valid.StepResult], known: valid.Commitments
+) -> dict[str, str]:
+    """Return the theorems of a certificate file about the argument, each with its result.
+
+    `results` are what tier T4 knows of the steps of the reading `current`,
+    and `known` is what it knows of the commitments of the author. If the
+    logic refutes the commitments, two theorems say so. Two theorems have the
+    labels of the steps of the map.
+    """
+    states: dict[str, str] = {}
+    if valid.clash_of(known):
+        states["commitments_forms"] = (
+            f"The commitments of the author have {plural(len(known.forms), 'form')}."
+        )
+        states["commitments_clash"] = "The commitments of the author are inconsistent."
+    verdicts = {
+        result.step["id"]: valid.verdict_of(result)
+        for result in results
+        if valid.verdict_of(result) != "unknown"
+    }
+    for name, start, questions in (
+        ("labels", "Under the attacks of the map", False),
+        ("labels_questions", "With the critical questions that the reader raises", True),
+    ):
+        labels = rstate.labels_of(current, verdicts, questions=questions)
+        others = [f"{step} {label}" for step, label in labels.items() if label != "in"]
+        rest = "" if len(others) == len(labels) else "; each other step is in"
+        named = ", ".join(others) + rest if others else "each step is in"
+        states[name] = f"{start}: {named}." if labels else "The map has no step."
+    return states
 
 
 WHY_UNKNOWN = {
@@ -7173,20 +7230,23 @@ def certify(  # noqa: PLR0913 - the fields of a request
     annotations: Mapping[str, Mapping[str, str]] | None = None,
     *,
     proofs: Mapping[str, Json] | None = None,
+    profiles: Sequence[Json] = (),
 ) -> Json:
     """Return the response of `certify` for the reading of a reader, without the file.
 
     `stored` has the record of the reading of each reader of the first
-    version of the draft, and `proofs` has the runs of proof files that the
-    server has. The response of the executable has the text of the
+    version of the draft, `proofs` has the runs of proof files that the
+    server has, and `profiles` has the documents of the profiles. The
+    response of the executable has the text of the
     certificate file too, in the field `cert`. This module does not write the
     file: Lean checks it (`test_acceptance_certificate.py`).
     """
     theorems, omitted = certificate_theorems(
-        draft, lexicon, stored[reader], annotations or {}, proofs or {}
+        draft, lexicon, stored[reader], annotations or {}, proofs or {}, profiles
     )
+    literals = [*LITERALS, *(f"profile_{profile['name']}" for profile in profiles)]
     first = (
-        f"The certificate file of the reading of {reader} has {len(LITERALS)} literals and "
+        f"The certificate file of the reading of {reader} has {len(literals)} literals and "
         f"{len(theorems)} theorems. Lean did not check the file yet."
     )
     lines = [
@@ -7197,7 +7257,7 @@ def certify(  # noqa: PLR0913 - the fields of a request
     return {
         "schema": SCHEMA,
         "text": "\n".join(lines),
-        "literals": list(LITERALS),
+        "literals": literals,
         "theorems": theorems,
         "omitted": omitted,
     }
@@ -7232,6 +7292,8 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         }
     }
     modal: Json = {"b1": worked_changed({"forms": {"props": boxed}}, stored)}
+    profiles: list[Json] = [SCEPTIC, SCEPTIC | {"name": "my-reader", "accepts": []}]
+    twice: list[Json] = [SCEPTIC, SCEPTIC | {"accepts": []}]
     # A draft and a reading with the marks that end a comment and a string of Lean, and with
     # a character outside ASCII.
     text = ['The note said "stop -/ here" and \\ then, naïvely, it ended.']
@@ -7270,6 +7332,25 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("certify", "step-with-a-proof-that-lean-did-not-accept"): (
             readers_request(WORKED_DRAFT, STARTING, readings, reader="b1", proofs=failed),
             certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=failed),
+        ),
+        ("certify", "profiles"): (
+            readers_request(
+                WORKED_DRAFT, STARTING, readings, reader="b1", proofs=proved, profiles=profiles
+            ),
+            certify(WORKED_DRAFT, STARTING, readings, "b1", proofs=proved, profiles=profiles),
+        ),
+        ("certify", "commitments-that-the-truth-table-refutes"): (
+            readers_request(WORKED_DRAFT, STARTING, denial, reader="b1", profiles=[SCEPTIC]),
+            certify(WORKED_DRAFT, STARTING, denial, "b1", profiles=[SCEPTIC]),
+        ),
+        ("certify", "profile-twice"): refused(
+            "repeated-profile",
+            'The field "profiles[1]" has a second profile with the name "sceptic". Give each '
+            "profile one time.",
+            profiles=twice,
+        ),
+        ("certify", "profiles-that-are-no-list"): refused(
+            "bad-request", 'The field "profiles" must be a list.', profiles=SCEPTIC
         ),
         ("certify", "steps-with-no-forms"): (
             readers_request(WORKED_DRAFT, STARTING, with_map, reader="b1"),
@@ -7313,7 +7394,8 @@ def certificate_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         ("certify", "field-of-another-subcommand"): refused(
             "bad-request",
             'The request has the unknown field "tiers". The fields of this subcommand are: '
-            '"lexicon", "syntax", "readings", "reader", "proofs", "source", "blocks".',
+            '"lexicon", "syntax", "readings", "reader", "proofs", "profiles", "source", '
+            '"blocks".',
             tiers=["T4"],
         ),
     }

@@ -134,4 +134,13 @@ def labelsWithQuestions (map : ArgMap) (verdicts : Verdicts := {}) : List (Strin
 
 end ArgMap
 
+/-- The labels of some steps as a part of a sentence: each step that is not `in` with its
+label, as in `s2 out, s4 undecided; each other step is in`. -/
+def labelText (labels : List (String × Label)) : String :=
+  let named := (labels.filter (·.2 != .accepted)).map fun (step, label) =>
+    s!"{step} {label.name}"
+  if named.isEmpty then "each step is in"
+  else ", ".intercalate named ++
+    (if named.length == labels.length then "" else "; each other step is in")
+
 end Baroco.Arg

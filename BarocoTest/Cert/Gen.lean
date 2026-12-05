@@ -103,8 +103,8 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 #guard (theorems subject).map (·.name) ==
   ["cover_ok", "syntax_wf", "obligations_are", "reading_wf", "reading_scope",
    "open_obligations", "style_idle", "audit_clarity", "style_tropes", "style_format",
-   "style_estimative", "style_scholarly"]
-#guard (definitions ++ (theorems subject).map (·.text)).all fun text =>
+   "style_estimative", "style_scholarly", "labels", "labels_questions"]
+#guard (definitions ++ provedText subject :: (theorems subject).map (·.text)).all fun text =>
   ((file subject).splitOn s!"\n{text}").length == 2
 #guard ((file subject).splitOn "\ndef doc : Baroco.Doc :=\n").length == 2
 #guard ((file subject).splitOn "\ndef styled : Baroco.Doc :=\n").length == 2
@@ -168,6 +168,36 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 #guard (theoremOf "audit_clarity").map (·.states) == some (
   "The audit does not certify the pack clarity, so the file has no theorem style_clarity: " ++
   "no paragraph has a syntax annotation in force.")
+
+-- A reading with no map has no step: the theorems of the labels say so, and the definition
+-- `proved` has no verdict.
+#guard (theoremOf "labels").map (·.statement) ==
+  some "Baroco.Arg.ArgMap.labels reading.map proved.verdicts = []"
+#guard (theoremOf "labels").map (·.states) == some "The map has no step."
+#guard ((file subject).splitOn ("\ndef proved : Baroco.State.Proved :=\n  " ++
+  "{ verdicts := { valid := [], invalid := [] }, clash := none }\n")).length == 2
+
+/-- A profile with the name `name` that accepts the ground `defined`. -/
+def profile (name : String) : State.Profile := { name, grounds := ["defined"] }
+
+/-- The subject with two profiles. The name of the second one has a hyphen. -/
+def profiled : Subject := { subject with profiles := [profile "sceptic", profile "my-reader"] }
+
+-- A profile is a literal after the reading, with its tie to its file, and it has a theorem
+-- with the findings of tier T3 for its reader. A name with a hyphen is in quotation marks.
+#guard ((literals profiled).map (·.name)).drop 9 == ["profile_sceptic", "profile_my-reader"]
+#guard (textOf "profile_my-reader" profiled).any fun text =>
+  (text.splitOn "\ndef «profile_my-reader» : Baroco.State.Profile :=\n").length == 2
+#guard (guards profiled).drop 7 ==
+  ["#guard Baroco.Cert.isProfile (include_str \"profiles/sceptic.json\") profile_sceptic",
+   "#guard Baroco.Cert.isProfile (include_str \"profiles/my-reader.json\") «profile_my-reader»"]
+#guard ((theorems profiled).map (·.name)).drop 14 == ["trace_sceptic", "trace_my-reader"]
+-- The reading leaves an obligation of its paragraph open, so the tier does not read the
+-- paragraph: the list of the findings is empty.
+#guard (theoremOf "trace_my-reader" profiled).map (·.statement) == some
+  "Baroco.State.findings doc obligations «profile_my-reader» reading proved = []"
+#guard (theoremOf "trace_my-reader" profiled).map (·.states) ==
+  some "For the profile my-reader, the checks of the coherence of the text have no finding."
 
 -- A documentation comment of a theorem is a fixed text: it has no data of the subject.
 #guard (theorems subject).map (·.says) ==

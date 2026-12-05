@@ -1,6 +1,6 @@
 import Baroco.Oblig.Gen
 import Baroco.Style.Pack
-import Baroco.Validity.Steps
+import Baroco.Validity.Check
 import Baroco.Syntax.Wf
 
 /-!
@@ -41,6 +41,8 @@ structure Subject where
   /-- The runs of proof files that the server has. A step that needs a proof has its verdict
   from such a run. -/
   runs : Logic.Runs := fun _ _ => none
+  /-- The profiles of the assumed readers, each with a name of its own. -/
+  profiles : List State.Profile := []
 
 /-- The typed rows of each annotation, if each one is a correct annotation of the words of
 its block. -/
@@ -71,9 +73,16 @@ def doc (subject : Subject) : Doc := Doc.of subject.blocks subject.lexicon subje
 /-- The obligations of the subject. -/
 def asked (subject : Subject) : Oblig.Asked := Oblig.asked subject.doc
 
+/-- What tier T4 knows of the reading of the subject. No other reading is read: the
+verdicts of the steps and the commitments of the author do not read one. -/
+def known (subject : Subject) : Validity.Known :=
+  Validity.validityOf subject.doc subject.asked subject.runs subject.reading
+
 /-- What tier T4 knows of each step that the text presents as necessary. -/
-def steps (subject : Subject) : List Validity.StepResult :=
-  Validity.resultsOf subject.runs subject.doc subject.reading
+def steps (subject : Subject) : List Validity.StepResult := subject.known.steps
+
+/-- What the logic knows of the reading, for the checks of tier T3. -/
+def proved (subject : Subject) : State.Proved := subject.known.proved
 
 /-- The document of the subject as the style rules read it: with the waivers in the
 source. -/

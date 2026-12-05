@@ -1,6 +1,6 @@
 {
   "schema": "baroco/0.1",
-  "text": "The certificate file of the reading of b1 has 9 literals and 18 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves no obligation open.\n- style_idle: 16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.\n- step_s1_forms: The step s1 has the forms of 1 premise and of its conclusion.\n- step_s1_invalid: The step s1 is not valid: its premises are true and its conclusion is false in a model with 2 things.\n- alt_s1_1_forms: With the alternative 1 of the form of P1, the step s1 has the forms of the alternative.\n- alt_s1_1_valid: With the alternative 1 of the form of P1, the step s1 is valid: its truth table has no row with true premises and a false conclusion.\n- step_s2_forms: The step s2 has the forms of 2 premises and of its conclusion.\n- step_s2_valid: The step s2 is valid: Lean checks a proof of the tactic set.",
+  "text": "The certificate file of the reading of b1 has 9 literals and 20 theorems. Lean did not check the file yet.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves no obligation open.\n- style_idle: 16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.\n- step_s1_forms: The step s1 has the forms of 1 premise and of its conclusion.\n- step_s1_invalid: The step s1 is not valid: its premises are true and its conclusion is false in a model with 2 things.\n- alt_s1_1_forms: With the alternative 1 of the form of P1, the step s1 has the forms of the alternative.\n- alt_s1_1_valid: With the alternative 1 of the form of P1, the step s1 is valid: its truth table has no row with true premises and a false conclusion.\n- step_s2_forms: The step s2 has the forms of 2 premises and of its conclusion.\n- step_s2_valid: The step s2 is valid: Lean checks a proof of the tactic set.\n- labels: Under the attacks of the map: s1 out, s2 out.\n- labels_questions: With the critical questions that the reader raises: s1 out, s2 out.",
   "literals": [
     "source",
     "parts",
@@ -84,6 +84,14 @@
     {
       "name": "step_s2_valid",
       "states": "The step s2 is valid: Lean checks a proof of the tactic set."
+    },
+    {
+      "name": "labels",
+      "states": "Under the attacks of the map: s1 out, s2 out."
+    },
+    {
+      "name": "labels_questions",
+      "states": "With the critical questions that the reader raises: s1 out, s2 out."
     }
   ],
   "omitted": []

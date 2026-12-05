@@ -3,6 +3,7 @@ import Baroco.Style.Pack
 import Baroco.Wire.Blocks
 import Baroco.Wire.Conllu
 import Baroco.Wire.Lexicon
+import Baroco.Wire.Profile
 import Baroco.Wire.Reading
 import Baroco.Wire.Words
 
@@ -57,6 +58,10 @@ def isLexicon (documents : List String) (lexicon : Lexicon) : Bool :=
 def areSettings (documents : List String) (settings : Style.Settings) : Bool :=
   (documents.mapM (parsed (documentSettings (Style.rules.map (·.id))))).any
     (mergedSettings · == settings)
+
+/-- Is the literal `profile` the profile of the document `document`? -/
+def isProfile (document : String) (profile : State.Profile) : Bool :=
+  (parsed Cursor.profile document).any (· == profile)
 
 /-- Is each text of `files` the CoNLL-U text of one annotation of the literal `annotations`,
 in the order of the literal? -/

@@ -93,6 +93,14 @@ def coherenceOf (doc : Doc) (found : Asked) (profile : Profile) (reading : Readi
     findings := (walkFindings walk).filter fun finding =>
       !finding.place.any fun place => blocked.any (·.1 == place.para) }
 
+/-- The findings of the checks of tier T3 for a well-formed reading and a profile, in the
+order of the checks: each finding as its check, its severity and its place. A certificate
+states this list (the specification, section 16). -/
+def findings (doc : Doc) (found : Asked) (profile : Profile) (reading : Reading)
+    (proved : Proved := {}) : List (String × Severity × Option Place) :=
+  (coherenceOf doc found profile reading proved).findings.map fun finding =>
+    (finding.check, finding.severity, finding.place)
+
 /-- What tier T3 knows of a version of a document, for a profile: the result of each
 well-formed reading, in the order of `readings`. Each finding has the flag for the
 independence of its readers. `provedOf` gives what the logic knows of a reading. -/

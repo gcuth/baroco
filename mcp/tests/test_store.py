@@ -1092,6 +1092,48 @@ def test_save_certificate_writes_the_file_and_the_documents_of_the_lexicon(tmp_p
     assert json.loads((directory / "lexicon" / "base.json").read_text(encoding="utf-8")) == base
 
 
+def test_save_certificate_writes_the_documents_of_the_profiles(tmp_path: Path) -> None:
+    """A profile is the file `cert/profiles/<name>.json`, with the name of the profile."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    profile: JSON = {"schema": "baroco/0.1", "name": "sceptic", "background": [], "accepts": []}
+
+    path = store.save_certificate(tmp_path, str(response["doc"]), "the file\n", {}, [profile])
+
+    stored = path.parent / "profiles" / "sceptic.json"
+    assert json.loads(stored.read_text(encoding="utf-8")) == profile
+
+
+@pytest.mark.parametrize("profile", [{"name": "../x"}, {"name": 7}, {}, "sceptic"])
+def test_save_certificate_refuses_a_profile_with_no_safe_name(
+    tmp_path: Path, profile: JSON
+) -> None:
+    """The name of a profile is the name of its file, so it must be the name of a profile."""
+    text, response = opened("two-paragraphs")
+    store.save_document(tmp_path, response, text)
+    with pytest.raises(store.StoreError, match="which is no name"):
+        store.save_certificate(tmp_path, str(response["doc"]), "the file\n", {}, [profile])
+    assert not (store.version_dir(tmp_path, str(response["doc"])) / "cert").exists()
+
+
+def test_load_profiles_gives_each_profile_in_the_order_of_the_names(tmp_path: Path) -> None:
+    """The profiles of a directory are its files with the name of a profile."""
+    for name in ("sceptic", "layperson"):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"name": name}), encoding="utf-8")
+    (tmp_path / "Not A Profile.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "notes.txt").write_text("no profile", encoding="utf-8")
+
+    assert store.load_profiles(tmp_path) == [{"name": "layperson"}, {"name": "sceptic"}]
+    assert store.load_profiles(tmp_path / "none") == []
+
+
+def test_load_profiles_refuses_a_file_that_is_no_object(tmp_path: Path) -> None:
+    """A profile is a JSON object."""
+    (tmp_path / "sceptic.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(store.StoreError, match="is not a JSON object"):
+        store.load_profiles(tmp_path)
+
+
 def test_save_certificate_removes_the_certificate_before(tmp_path: Path) -> None:
     """A new certificate has no file of the certificate that the version had before."""
     text, response = opened("two-paragraphs")

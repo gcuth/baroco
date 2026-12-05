@@ -27,7 +27,7 @@ from mcp import Client
 from baroco_mcp import procs, prover, server, store
 from tests import oracle
 from tests.golden import MADE, request_text
-from tests.helpers import BINARY, REPO, settings
+from tests.helpers import BINARY, PROFILES, REPO, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -42,6 +42,9 @@ WORKED: Json = oracle.WORKED_READING | {
     "forms": oracle.WORKED_FORMS,
 }
 """The reading of the reader `b1` of the worked example, with its map and its forms."""
+
+PROFILE_NAMES = ("layperson", "sceptic", "specialist")
+"""The names of the profiles of the repository."""
 
 THEOREMS = (
     "cover_ok",
@@ -73,6 +76,16 @@ STEPS = (
 T4: the forms and the verdict of each step, and of the first step with the live alternative
 of the form of its premise."""
 
+ARGUMENT = (
+    "labels",
+    "labels_questions",
+    "trace_layperson",
+    "trace_sceptic",
+    "trace_specialist",
+)
+"""The names of the theorems about the argument of the worked example: the labels of its
+steps, and the findings of tier T3 for each profile of the repository."""
+
 MARKS = 'The note said "stop -/ here" and \\ then, naïvely, it ended.\n'
 """A text with the marks that end a comment and a string of Lean."""
 
@@ -80,22 +93,24 @@ LABEL = 'the "note" -/ of the café \\'
 """A text of a reading with the same marks."""
 
 
-async def version(
+async def version(  # noqa: PLR0913 - the layers of a version
     workspace: Path,
     text: str,
     reading: Json,
     rows: dict[str, str] | None = None,
     *,
     checked: bool = False,
+    profiles: Path = PROFILES,
 ) -> tuple[server.Settings, str]:
     """Make a version of a document with a reading, and with the annotations `rows`.
 
     `rows` has the CoNLL-U text of the reader `s1` for some paragraphs. With
     `checked`, the server runs the checks of tier T4 on the reading, so the
-    workspace has the run of each proof file. The result is the settings of
-    the server and the handle of the version.
+    workspace has the run of each proof file. `profiles` is the directory of
+    the profiles. The result is the settings of the server and the handle of
+    the version.
     """
-    chosen = settings(BINARY, workspace)
+    chosen = settings(BINARY, workspace, profiles=profiles)
     async with Client(server.build_server(chosen)) as client:
         opened = await client.call_tool("doc_open", {"text": text})
         handle = str(opened.structured_content["doc"])
@@ -114,6 +129,7 @@ async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") 
     """Write the certificate file of a version for a reader, and return its path."""
     root = chosen.workspace
     lexicon = store.load_lexicon(chosen.lexicon, root)
+    profiles = store.load_profiles(chosen.profiles)
     request = {
         **store.load_version(root, handle),
         "lexicon": lexicon,
@@ -121,9 +137,10 @@ async def certificate(chosen: server.Settings, handle: str, reader: str = "b1") 
         "readings": store.load_readings(root, handle),
         "reader": reader,
         "proofs": store.load_proofs(root, handle, version=server.VERSION, budget=prover.BUDGET),
+        "profiles": profiles,
     }
     response = await server.ask(chosen.binary, "certify", request)
-    return store.save_certificate(root, handle, str(response[FIELD]), lexicon)
+    return store.save_certificate(root, handle, str(response[FIELD]), lexicon, profiles)
 
 
 async def lean(path: Path) -> procs.Result:
@@ -148,18 +165,68 @@ async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path
     text = path.read_text(encoding="utf-8")
     for name in oracle.LITERALS:
         assert text.count(f"\ndef {name} : ") == 1
-    assert text.count("\n#guard ") == len(oracle.TIES)
-    assert text.count("\ntheorem ") == len(THEOREMS) + len(STEPS)
+    assert text.count("\n#guard ") == len(oracle.TIES) + len(PROFILE_NAMES)
+    for name in PROFILE_NAMES:
+        assert text.count(f"\ndef profile_{name} : Baroco.State.Profile :=\n") == 1
     assert [line.split()[1] for line in text.splitlines() if line.startswith("theorem ")] == [
         *THEOREMS,
         *STEPS,
+        *ARGUMENT,
     ]
+    # The verdicts of the steps are the data of the last theorems: the logic refutes the
+    # first step, so the two steps are out, and the thesis is not established.
+    assert '{ verdicts := { valid := ["s2"], invalid := ["s1"] }, clash := none }' in text
+    assert text.count("Baroco.Arg.Label.out") == 2 * 2
+    assert 'profile_sceptic reading proved = [("READ-CLAIM-BARE", ' in text
     assert "Baroco.Oblig.openIds reading obligations.obligations = [] :=" in text
     # The first step is not valid: a model refutes it. It is valid with the live alternative
     # of its premise, by its truth table. The second step is valid by the tactic set.
     assert "\n  Baroco.Logic.countermodel_refutes { n := 1, " in text
     assert text.count("\n  Baroco.Logic.propValid_sound (by decide +kernel)\n") == 1
     assert text.count("\n  by baroco_fo\n") == 1
+
+
+async def test_lean_accepts_a_certificate_with_commitments_that_the_logic_refutes(
+    tmp_path: Path,
+) -> None:
+    """The file proves that the commitments of the author are inconsistent, and reads a profile.
+
+    The second premise of the second step denies the first one, so the step
+    is valid for a trivial reason. The directory of the profiles has one
+    profile, and its name has a hyphen: the names with it are in the
+    quotation marks of Lean.
+    """
+    words = oracle.WORKED_FORMS["props"]["P2"]["lex"]
+    denied = {"form": "~(ex c. all e. Event(e) -> Causes(c, e))", "lex": words[:2]}
+    forms: Json = oracle.WORKED_FORMS | {"props": oracle.WORKED_FORMS["props"] | {"P2": denied}}
+    profiles = tmp_path / "profiles"
+    profiles.mkdir()
+    profile = json.loads((PROFILES / "sceptic.json").read_text(encoding="utf-8"))
+    (profiles / "my-reader.json").write_text(
+        json.dumps(profile | {"name": "my-reader"}), encoding="utf-8"
+    )
+    chosen, handle = await version(
+        tmp_path / "workspace",
+        oracle.WORKED_EXAMPLE + "\n",
+        WORKED | {"forms": forms},
+        profiles=profiles,
+    )
+
+    path = await certificate(chosen, handle)
+    result = await lean(path)
+
+    assert result.stdout + result.stderr == ""
+    assert result.returncode == 0
+    text = path.read_text(encoding="utf-8")
+    assert "\ntheorem commitments_forms :\n" in text
+    assert "\ntheorem commitments_clash :\n" in text
+    assert (
+        "\n  Baroco.Logic.Entails.of_fls (Baroco.Logic.propValid_sound (by decide +kernel))" in text
+    )
+    assert 'clash := some { claims := [("P1", true), ' in text
+    assert "\ndef «profile_my-reader» : Baroco.State.Profile :=\n" in text
+    assert "\ntheorem «trace_my-reader» :\n" in text
+    assert '("READ-COMMIT-CLASH", Baroco.Report.Severity.error, ' in text
 
 
 async def test_a_step_with_no_run_of_its_proof_file_has_no_theorem(tmp_path: Path) -> None:
@@ -302,8 +369,9 @@ async def test_lean_rejects_the_certificate_after_a_change_of_a_file(tmp_path: P
         ),
         "areAnnotations": (directory / "syntax" / "s1" / "p02.conllu", b"1\tThe\n"),
         "isReading": (directory / "readings" / "b1" / "reading.json", empty),
+        "isProfile": (path.parent / "profiles" / "sceptic.json", empty),
     }
-    assert sorted(changes) == sorted(oracle.TIES)
+    assert sorted(changes) == sorted([*oracle.TIES, "isProfile"])
 
     for test, (file, content) in changes.items():
         before = file.read_bytes()

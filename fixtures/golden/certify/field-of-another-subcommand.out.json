@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The request has the unknown field \"tiers\". The fields of this subcommand are: \"lexicon\", \"syntax\", \"readings\", \"reader\", \"proofs\", \"source\", \"blocks\"."
+    "message": "The request has the unknown field \"tiers\". The fields of this subcommand are: \"lexicon\", \"syntax\", \"readings\", \"reader\", \"proofs\", \"profiles\", \"source\", \"blocks\"."
   }
 }

@@ -617,6 +617,22 @@ def load_profile(profiles_dir: Path, name: str) -> dict[str, JSON]:
     return cast("dict[str, JSON]", document)
 
 
+def load_profiles(profiles_dir: Path) -> list[JSON]:
+    """Return the document of each profile of `profiles_dir`, in the order of the names.
+
+    The result is for the field `profiles` of a request. A file whose name is
+    not the name of a profile is no profile.
+
+    Raises:
+        StoreError: A file of a profile is not a JSON object.
+
+    """
+    names = sorted(
+        found.stem for found in profiles_dir.glob("*.json") if PROFILE_NAME.fullmatch(found.stem)
+    )
+    return [load_profile(profiles_dir, name) for name in names]
+
+
 def save_local_lexicon(root: Path, document: JSON) -> None:
     """Write the local lexicon of the workspace `root`: the file `lexicon/local.json`."""
     _write_record(root / "lexicon" / "local.json", document)
@@ -742,26 +758,45 @@ CERTIFICATE = "Cert.lean"
 """The name of the certificate file of a version, in the directory `cert/` of the version."""
 
 
-def save_certificate(root: Path, handle: str, source: str, lexicon: Mapping[str, JSON]) -> Path:
+def save_certificate(
+    root: Path,
+    handle: str,
+    source: str,
+    lexicon: Mapping[str, JSON],
+    profiles: Sequence[JSON] = (),
+) -> Path:
     """Write the certificate file of a version, and return its path.
 
     The text `source` becomes the file `cert/Cert.lean` of the version of
-    `handle`. The file reads the files of the version, and the documents of
-    the lexicon: each document of `lexicon` that is not `None` becomes the
-    file `cert/lexicon/<name>.json`. So the directory holds the lexicon that
-    the certificate is for. A certificate that the version had before is
-    removed with each of its files.
+    `handle`. The file reads the files of the version, the documents of the
+    lexicon and the documents of the profiles: each document of `lexicon`
+    that is not `None` becomes the file `cert/lexicon/<name>.json`, and each
+    document of `profiles` becomes the file `cert/profiles/<name>.json`, with
+    the name of the profile. So the directory holds the lexicon and the
+    profiles that the certificate is for. A certificate that the version had
+    before is removed with each of its files.
 
     Raises:
-        StoreError: The text is not a handle, or the workspace has no such version.
+        StoreError: The text is not a handle, the workspace has no such
+            version, or a profile has a name that is not safe as the name of
+            a file.
 
     """
     directory = version_dir(root, handle) / "cert"
+    names = [profile.get("name") if isinstance(profile, Mapping) else None for profile in profiles]
+    unsafe = [
+        name for name in names if not isinstance(name, str) or not PROFILE_NAME.fullmatch(name)
+    ]
+    if unsafe:
+        message = f'The executable gave a profile with the name "{unsafe[0]}", which is no name.'
+        raise StoreError(message)
     if directory.exists():
         shutil.rmtree(directory)
     for name, document in lexicon.items():
         if document is not None:
             _write_record(directory / "lexicon" / f"{name}.json", document)
+    for stem, profile in zip(names, profiles, strict=True):
+        _write_record(directory / "profiles" / f"{stem}.json", profile)
     path = directory / CERTIFICATE
     _write(path, source.encode())
     return path

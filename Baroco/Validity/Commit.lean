@@ -69,13 +69,23 @@ def clash? (known : Commitments) : Option State.Clash :=
 
 end Commitments
 
+/-- The commitments of the author to a proposition with a form, each with the form of the
+commitment: a denial is the denial of the form. -/
+def formalClaims (doc : Doc) (found : Asked) (reading : Reading) :
+    List ((String × Bool) × Form) :=
+  (claimsOf doc found reading).filterMap fun (prop, polarity) =>
+    (formOf? reading prop).map fun form => ((prop, polarity), if polarity then form else .not form)
+
+/-- The forms of the commitments of the author, each one time. -/
+def commitmentForms (doc : Doc) (found : Asked) (reading : Reading) : List Form :=
+  ((formalClaims doc found reading).map (·.2)).eraseDups
+
 /-- What tier T4 knows of the commitments of the author of a reading of a document, with the
 runs of proof files that the server has: step 2 of the verdict procedure for their forms. A
 form with a modal operator has no check in this build. -/
 def commitmentsOf (runs : Runs) (limits : Logic.Search.Limits) (doc : Doc) (found : Asked)
     (reading : Reading) : Commitments :=
-  let formal := (claimsOf doc found reading).filterMap fun (prop, polarity) =>
-    (formOf? reading prop).map fun form => ((prop, polarity), if polarity then form else .not form)
+  let formal := formalClaims doc found reading
   let forms := (formal.map (·.2)).eraseDups
   { claims := formal.map (·.1)
     forms

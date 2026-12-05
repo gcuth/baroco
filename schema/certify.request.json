@@ -65,6 +65,16 @@
       "additionalProperties": {
         "$ref": "urn:baroco:schema:common#/$defs/proofRun"
       }
+    },
+    "profiles": {
+      "description": "The documents of the profiles of the assumed readers, each with a name of its own. The certificate file has the findings of the checks of the coherence of the text for the reader of each profile. The MCP server reads the files of the directory `profiles/`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "urn:baroco:schema:profile"
+      }
     }
   }
 }

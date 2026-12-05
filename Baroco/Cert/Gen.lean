@@ -1,6 +1,7 @@
 import Baroco.Cert.Tie
 import Baroco.Oblig.Discharge
 import Baroco.Source.Cover
+import Baroco.State.Check
 import Baroco.Style.Audit
 
 /-!
@@ -43,6 +44,12 @@ its premises entail its conclusion, or they do not. The proof is the
 soundness theorem of the truth table, the soundness theorem of a countermodel
 that the file names, or the tactic set (the specification, section 11.5 and
 11.6). A step with no verdict has no theorem, and the response says why.
+
+The last theorems are about the argument: the labels of the steps of the map,
+and the findings of the checks of the coherence of the text for each profile.
+They read the verdicts of the steps in the definition `proved`. This
+definition is data of the generator, and no theorem ties it to the theorems
+of the steps: its documentation comment names them.
 -/
 
 namespace Baroco.Cert
@@ -65,10 +72,19 @@ structure Literal where
 puts a space at each place where it can break a line. -/
 def flat (value : Format) : String := (Format.group value).pretty (width := 2 ^ 62)
 
+/-- A name as a Lean identifier. An id of a reading and the name of a profile can have a
+hyphen. -/
+def ident (name : String) : String :=
+  if name.all fun c => c.isAlphanum || c == '_' then name else s!"«{name}»"
+
 /-- The text of a literal: its documentation comment, and its definition with the value on
 one line. -/
 def Literal.text (literal : Literal) : String :=
-  s!"/-- {literal.says} -/\ndef {literal.name} : {literal.type} :=\n  {flat literal.value}\n"
+  s!"/-- {literal.says} -/\ndef {ident literal.name} : {literal.type} :=\n" ++
+  s!"  {flat literal.value}\n"
+
+/-- The name of the literal of the profile with the name `name`. -/
+def profileName (name : String) : String := s!"profile_{name}"
 
 /-- The literals of a certificate, in the order of the file. -/
 def literals (subject : Subject) : List Literal :=
@@ -108,7 +124,12 @@ def literals (subject : Subject) : List Literal :=
    { name := "reading"
      type := "Baroco.Read.Reading"
      says := "The reading, with its argument map and its forms."
-     value := repr subject.reading }]
+     value := repr subject.reading }] ++
+  subject.profiles.map fun profile =>
+    { name := profileName profile.name
+      type := "Baroco.State.Profile"
+      says := "The profile of an assumed reader."
+      value := repr profile }
 
 /-- The Lean text of the file with the path `path` from the directory of the certificate
 file. -/
@@ -119,7 +140,9 @@ def includedAll (paths : List String) : String :=
   s!"[{", ".intercalate (paths.map included)}]"
 
 /-- The `#guard` lines of a certificate, in the order of the literals that they tie. The
-literals `parses` and `obligations` have no file: they come from the other literals. -/
+literals `parses` and `obligations` have no file: they come from the other literals. The
+profiles are no files of the version: the MCP server writes the documents that it sent to
+the directory `cert/profiles/`. -/
 def guards (subject : Subject) : List String :=
   let words := subject.blocks.map fun block => s!"../{block.id}.words.json"
   let lexicon := subject.documents.map fun name => s!"lexicon/{name}.json"
@@ -132,7 +155,10 @@ def guards (subject : Subject) : List String :=
    s!"#guard {``areSettings} {includedAll lexicon} settings",
    s!"#guard {``areAnnotations} {includedAll rows} annotations",
    s!"#guard {``isReading} ({included s!"../readings/{subject.reading.reader.id}/reading.json"}) " ++
-     "parts reading"]
+     "parts reading"] ++
+  subject.profiles.map fun profile =>
+    s!"#guard {``isProfile} ({included s!"profiles/{profile.name}.json"}) " ++
+    ident (profileName profile.name)
 
 /-- The Lean text of the blocks of text of the literal `parts`. -/
 def blocksText : String := s!"({``textBlocks} parts)"
@@ -159,10 +185,6 @@ structure Theorem where
   /-- The proof, as Lean text. Without another proof, the kernel evaluates the check of the
   statement. -/
   proof : String := "by decide +kernel"
-
-/-- A name as a Lean identifier. An id of a reading can have a hyphen. -/
-def ident (name : String) : String :=
-  if name.all fun c => c.isAlphanum || c == '_' then name else s!"«{name}»"
 
 /-- The text of a theorem: its documentation comment, its statement and its proof. -/
 def Theorem.text (item : Theorem) : String :=
@@ -362,9 +384,79 @@ def stepTheorems (subject : Subject) : List Theorem × List String :=
          | .error why => some why)
   (each.flatMap (·.1), each.flatMap (·.2))
 
+/-- The definition of what the logic knows of the reading, for the checks of tier T3. The
+value is data that the theorems of the steps prove. -/
+def provedText (subject : Subject) : String :=
+  "/-- What the logic knows of the reading, for the checks of the coherence of the text: " ++
+  "the verdicts\nof the steps, and the commitments of the author if the logic refutes " ++
+  "them. Each step of\n`valid` has a theorem `step_<id>_valid` of this file, each step of " ++
+  "`invalid` has a theorem\n`step_<id>_invalid`, and a clash has the theorem " ++
+  "`commitments_clash`. -/\n" ++
+  s!"def proved : {``State.Proved} :=\n  {flat (repr subject.proved)}\n"
+
+/-- The numbers of some findings for each check, in the order of the ids of the checks, as
+in `ARG-THESIS-OUT 1, READ-CLAIM-BARE 2`. -/
+private def byCheck (checks : List String) : String :=
+  ", ".intercalate <| (sortBy (· < ·) checks.eraseDups).map fun check =>
+    s!"{check} {(checks.filter (· == check)).length}"
+
+/-- The theorems about the argument and about the coherence of the text: the commitments of
+the author if the logic refutes them, the labels of the steps of the map, and the findings
+of tier T3 for each profile. They read the definition `proved`. -/
+def argumentTheorems (subject : Subject) : List Theorem :=
+  let proved := subject.proved
+  let commitments := subject.known.commitments
+  let clash : List Theorem := match commitments.consistency with
+    | .inconsistent how =>
+      [{ name := "commitments_forms"
+         says := "The forms of the commitments of the author, each one time: a denial is " ++
+                 "the denial of the form."
+         statement :=
+           s!"{``Validity.commitmentForms} doc obligations reading = " ++
+           flat (repr commitments.forms)
+         states :=
+           s!"The commitments of the author have {counted commitments.forms.length "form"}." },
+       { name := "commitments_clash"
+         says := "The commitments of the author are inconsistent: their forms entail the " ++
+                 "form that is never true."
+         statement := entails commitments.forms .fls
+         states := "The commitments of the author are inconsistent."
+         proof := match how with
+           | .table => s!"{``Logic.propValid_sound} (by decide +kernel)"
+           | .script => "by baroco_fo" }]
+    | _ => []
+  let map := subject.reading.map
+  let labelled (name says intro : String) (labels : List (String × Arg.Label))
+      (function : Lean.Name) : Theorem :=
+    { name, says
+      statement := s!"{function} reading.map proved.verdicts = {flat (repr labels)}"
+      states :=
+        if labels.isEmpty then "The map has no step." else s!"{intro}: {Arg.labelText labels}." }
+  clash ++
+  [labelled "labels" "The label of each step under the attacks of the map."
+     "Under the attacks of the map" (map.labels proved.verdicts) ``Arg.ArgMap.labels,
+   labelled "labels_questions"
+     ("The label of each step under the attacks of the map and the critical questions that " ++
+      "the reader raises.")
+     "With the critical questions that the reader raises"
+     (map.labelsWithQuestions proved.verdicts) ``Arg.ArgMap.labelsWithQuestions] ++
+  subject.profiles.map fun profile =>
+    let found := State.findings subject.doc subject.asked profile subject.reading proved
+    { name := s!"trace_{profile.name}"
+      says := "The findings of the checks of the coherence of the text for the reader of " ++
+              "the profile: the check, the severity and the place of each one."
+      statement :=
+        s!"{``State.findings} doc obligations {ident (profileName profile.name)} reading " ++
+        s!"proved = {flat (repr found)}"
+      states :=
+        s!"For the profile {profile.name}, the checks of the coherence of the text have " ++
+        (if found.isEmpty then "no finding."
+         else s!"{counted found.length "finding"}: {byCheck (found.map (·.1))}.") }
+
 /-- The theorems of a certificate, in the order of the file. -/
 def theorems (subject : Subject) : List Theorem :=
-  layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1
+  layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1 ++
+  argumentTheorems subject
 
 /-- The reasons why a step or an alternative of a step has no theorem. -/
 def omitted (subject : Subject) : List String := (stepTheorems subject).2
@@ -385,8 +477,10 @@ def header : String :=
 
 /-- The text of the certificate file of a subject. -/
 def file (subject : Subject) : String :=
+  let first := layerTheorems subject ++ styleTheorems subject ++ (stepTheorems subject).1
   "\n".intercalate (header :: (literals subject).map (·.text)) ++ "\n" ++
   "\n".intercalate (guards subject) ++ "\n\n" ++
-  "\n".intercalate (definitions ++ (theorems subject).map (·.text)) ++ s!"\nend {space}\n"
+  "\n".intercalate (definitions ++ first.map (·.text) ++ [provedText subject] ++
+    (argumentTheorems subject).map (·.text)) ++ s!"\nend {space}\n"
 
 end Baroco.Cert

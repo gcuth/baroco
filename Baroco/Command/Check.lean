@@ -93,15 +93,6 @@ private def stepsOf (fields : Wire.Fields) : Wire.Decoded (Option (List String))
     let ids ← (← cursor.array).mapM (·.id)
     pure (some ids.eraseDups)
 
-/-- The labels of some steps as a part of a sentence: each step that is not `in` with its
-label, as in `s2 out, s4 undecided; each other step is in`. -/
-private def labelText (labels : List (String × Arg.Label)) : String :=
-  let named := (labels.filter (·.2 != .accepted)).map fun (step, label) =>
-    s!"{step} {label.name}"
-  if named.isEmpty then "each step is in"
-  else ", ".intercalate named ++
-    (if named.length == labels.length then "" else "; each other step is in")
-
 /-- The line of the labels of the steps of a map. A map with no step has no such line. The
 line names the steps `refuted` that the logic refutes: such a step is out before the
 labelling starts. -/
@@ -110,9 +101,9 @@ private def stepsLine (steps : List (String × Arg.Label × Arg.Label)) (refuted
   if steps.isEmpty then [] else
     let first := steps.map fun (step, label, _) => (step, label)
     let second := steps.map fun (step, _, label) => (step, label)
-    [s!"Steps: {steps.length}. Under the attacks of the map: {labelText first}. With the " ++
+    [s!"Steps: {steps.length}. Under the attacks of the map: {Arg.labelText first}. With the " ++
        "critical questions that the reader raises: " ++
-       s!"{if second == first then "the same labels" else labelText second}." ++
+       s!"{if second == first then "the same labels" else Arg.labelText second}." ++
        (if refuted.isEmpty then "" else s!" A step that is not valid is out: {joined refuted}.")]
 
 /-- The lines of the forms of a reading in words: the number of the forms, and for each

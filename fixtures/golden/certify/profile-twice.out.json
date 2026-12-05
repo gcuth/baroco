@@ -1,0 +1,7 @@
+{
+  "schema": "baroco/0.1",
+  "error": {
+    "code": "repeated-profile",
+    "message": "The field \"profiles[1]\" has a second profile with the name \"sceptic\". Give each profile one time."
+  }
+}

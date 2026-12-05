@@ -73,6 +73,20 @@ def ruled (rule : String) : String :=
 #guard !areSettings [ruled "STY-X99"] [("STY-X99", { off := some true })]
 #guard !areSettings ["no JSON"] []
 
+/-- The document of a profile with the name `name`. -/
+def profileText (name : String) : String :=
+  "{\"schema\": \"baroco/0.1\", \"name\": \"" ++ name ++ "\", \"background\": [\"proof\"], " ++
+  "\"accepts\": [\"defined\"]}"
+
+-- The document of a profile gives the literal.
+#guard isProfile (profileText "sceptic")
+  { name := "sceptic", background := ["proof"], grounds := ["defined"] }
+#guard !isProfile (profileText "sceptic")
+  { name := "sceptic", background := [], grounds := ["defined"] }
+#guard !isProfile (profileText "layperson")
+  { name := "sceptic", background := ["proof"], grounds := ["defined"] }
+#guard !isProfile "{}" { name := "sceptic", grounds := [] }
+
 /-- The CoNLL-U text of an annotation of the first paragraph. -/
 def conllu : String :=
   "1\tIt\tit\tPRON\t_\t_\t2\tnsubj\t_\t_\n" ++
