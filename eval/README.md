@@ -1,6 +1,6 @@
 # Evaluation
 
-This directory has the evaluation sets of the specification, section 17.2, and their scripts. This build has the sets E2 and E3.
+This directory has the evaluation sets of the specification, section 17.2, and their scripts. This build has the sets E2, E3 and E4.
 
 ## E2: arguments with a known status
 
@@ -119,3 +119,51 @@ The numbers of this example are not results: nobody has measured the set yet.
 - The three proposals are those of the specification, section 17.3: a rate of 0.6 for the reference and attribution defects and 4 uptake findings for each 1,000 words (milestone M3), and a rate of 0.8 for the definition, promise and supposition defects (milestone M4). The owner sets the thresholds.
 - A rate of 30 variants is not exact. The interval is the 95% score interval of Wilson: the rate of a much larger set of such variants is probably in it.
 - The readers of one model have the same habits. So the rates say how the checks do with these readers, and a second model can give other rates.
+
+## E4: the agreement of readers
+
+The set shows how frequently readers agree about a text: two readers of one model, a parser, and a person.
+
+- The set has 40 passages of philosophy prose. The first 30 are the clean passages of the set E3. `corpora/e4/31.md` to `corpora/e4/40.md` are 10 more passages of 150 to 300 words, in two paragraphs each. They have questions, quotations with citations, examples and comparisons, which the passages of the set E3 do not have. The passages were written for this project, and the persons and the sources in them are not real.
+- A person answers a sample of 100 obligations, with the same tool as each other reader (`reading_put`), and with the role `human` in the record of the reader.
+
+Run each command from the root of the repository, after `lake build`.
+
+1. `uv run --project mcp python eval/e4.py check` reads the set and prints its size, or its faults.
+2. `uv run --project mcp python eval/e4.py prepare WORKSPACE` opens each passage as a document of the new workspace directory `WORKSPACE`. It prints the name and the handle of each document, and it writes them to the file `e4.json` of the workspace.
+3. `BAROCO_PARSER="udpipe --tag --parse /path/to/english.udpipe" uv run --project mcp python eval/e4.py parse WORKSPACE` runs the parser on each paragraph. The rows of the parser are the annotation of the reader `parser`. See "The parser reader" in the README of the repository for the command of a parser.
+4. Readers read each document. This step is no part of the script. Start the MCP server with `BAROCO_HOME=WORKSPACE`. For each handle, start two new agents as blind readers, as for the set E3. For the agreement about the syntax, start a syntax reader too: its rows are the annotation of a reader such as `s1`.
+5. `uv run --project mcp python eval/e4.py sample WORKSPACE` chooses 100 obligations of the kinds whose answers `diff` compares with a rule (`REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE`, `MODAL`). It prints the handle of the document, the id and the question of each one, and it writes them to the file `e4-sample.json` of the workspace. The order of the sample is a hash of the name of the passage and of the id of the obligation, so each run gives the same sample.
+6. A person answers the sampled obligations with `reading_put`: one reading for each document, with the reader `{"id": "h1", "role": "human", "independence": "fresh", "saw": ["text", "words"]}`. The person does not read the answers of the other readers before.
+7. `uv run --project mcp python eval/e4.py measure WORKSPACE` prints the measures.
+
+```
+E4: 40 documents. Read by 2 fresh readers, with no open obligation: 40.
+
+Agreement of the two fresh readers, by kind:
+- REF: 212 of 240, rate 0.88 (95% interval 0.84 to 0.92).
+- CONN: 150 of 190, rate 0.79 (95% interval 0.73 to 0.84).
+- ATTR: 61 of 80, rate 0.76 (95% interval 0.66 to 0.84).
+- QUEST: 14 of 16, rate 0.88 (95% interval 0.64 to 0.97).
+- SCOPE: 20 of 30, rate 0.67 (95% interval 0.49 to 0.81).
+- MODAL: 70 of 90, rate 0.78 (95% interval 0.68 to 0.85).
+- UNIT: 610 of 700, rate 0.87 (95% interval 0.84 to 0.89).
+- STEP: 60 of 110, rate 0.55 (95% interval 0.45 to 0.64).
+- THESIS: 31 of 40, rate 0.78 (95% interval 0.63 to 0.88).
+- The answers with a rule of agreement together: 527 of 646, rate 0.82 (95% interval 0.78 to 0.84).
+Chains of the two fresh readers, mean of 40 documents: mentions F1 0.81, coreference links F1 0.66.
+Syntax: the parser and the readers s1, 80 paragraphs. Part of speech: 7300 of 7700, rate 0.95 (95% interval 0.94 to 0.95). Head: 5900 of 6800, rate 0.87 (95% interval 0.86 to 0.88). Head and relation: 5600 of 6800, rate 0.82 (95% interval 0.81 to 0.83).
+Person and the first reader of each pair: 70 of 100, rate 0.70 (95% interval 0.60 to 0.78).
+Person and the second reader of each pair: 68 of 100, rate 0.68 (95% interval 0.58 to 0.76).
+F5: the agreement of the two fresh readers is 0.82, and their mean agreement with the person is 0.69. The difference is 13 points: the condition F5 occurs (10 points or more).
+```
+
+The numbers of this example are not results: nobody has measured the set yet.
+
+- A document is read if two fresh readers gave a complete reading of it, as for the set E3. The pair of a document is its first two such readers in the order of their names.
+- The agreement by kind is that of `diff` for the pair of each document: the answers that the two readers gave and that agree, by the rules of the specification, section 9.4. The kinds `UNIT`, `STEP` and `THESIS` are the units, the steps of the argument maps and the thesis.
+- The two measures of the chains follow the script `eval/analyze.py` of StoryLangLib (the specification, appendix D). The first one is the F1 measure of the two sets of mentions: 1 if the two readers have the same mentions, and 0 if they have none in common. The second one is the F1 measure of the two sets of coreference links: a link is two mentions of one chain. A document with no chain of either reader has the measure 1.
+- The agreement about the syntax is between the rows of the parser and the rows of the first other reader in the order of the names, for each paragraph that the two annotated. The part of speech is for each word. The head, and the head with the relation, are for the words that neither reader takes as a punctuation mark: these are the words that the check `DIFF-ATTACH` reads.
+- The agreement of the person is that of `diff` for the person and each reader of the pair, for the answers with a rule that the two gave.
+- The condition F5 of the specification, section 19, occurs if the agreement of the two fresh readers about the answers with a rule is higher than their mean agreement with the person by 10 points or more. Agreement between readers of one model is then weak evidence that a text is clear, and the parser and the person are more important (the specification, section 9.6).
+- A rate has the 95% score interval of Wilson, as for the set E3.

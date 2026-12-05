@@ -395,21 +395,25 @@ async def prepare(chosen: server.Settings, corpus: Path) -> list[Json]:
     return entries
 
 
-def is_read(entry: Json, report: Json) -> bool:
-    """Say whether enough fresh readers gave a complete reading of a document.
+def complete_readers(entry: Json, report: Json) -> list[str]:
+    """Return the fresh readers with a complete reading of a document, in the order of the names.
 
     A reading is complete if it reads each paragraph with a word and has no
     open obligation. `report` is the report of the document, as JSON.
     """
     fresh = {reader["id"] for reader in report["readers"] if reader["independence"] == "fresh"}
-    complete = [
-        reading
+    return sorted(
+        reading["reader"]
         for reading in report["readings"]
         if reading["reader"] in fresh
         and set(entry["paras"]) <= set(reading["scope"])
         and not any(kind["open"] for kind in reading["obligations"])
-    ]
-    return len(complete) >= FRESH_READERS
+    )
+
+
+def is_read(entry: Json, report: Json) -> bool:
+    """Say whether enough fresh readers gave a complete reading of a document."""
+    return len(complete_readers(entry, report)) >= FRESH_READERS
 
 
 def findings_of(report: Json) -> list[Json]:
