@@ -26,36 +26,39 @@ abbreviation at the end of a sentence hides the end.
 
 namespace Baroco.Source
 
-/-- Is `form` a mark that can end a sentence?
+/-- Are the characters `form` a mark that can end a sentence?
 
-The test reads the characters as a list: the kernel does not evaluate `String.all`. -/
-def isEndMark (form : String) : Bool :=
-  form == "?" || form == "!" || form == "…" ||
-  (!form.isEmpty && form.toList.all (· == '.'))
+Each test of this module reads the characters of a word as a list: the kernel of Lean
+compares characters fast, and it compares strings slowly. -/
+def isEndMark (form : List Char) : Bool :=
+  form == ['?'] || form == ['!'] || form == ['…'] || (!form.isEmpty && form.all (· == '.'))
 
-/-- Is `form` a closing quotation mark or a closing bracket? -/
-def isCloser (form : String) : Bool := ["\"", "'", "”", "’", ")", "]"].contains form
+/-- Are the characters `form` a closing quotation mark or a closing bracket? -/
+def isCloser (form : List Char) : Bool :=
+  match form with
+  | [mark] => ['"', '\'', '”', '’', ')', ']'].contains mark
+  | _ => false
 
 /-- Does the word `form` stay with a sentence that an end mark closed? A closing mark and
 one more end mark do. -/
-def joinsEnd (form : String) : Bool := isCloser form || isEndMark form
+def joinsEnd (form : List Char) : Bool := isCloser form || isEndMark form
 
 /-- Is `form` a single letter that takes a full stop, as in `J.` or in `e.g.`? The word `I`
 is not: it can end a sentence. -/
-private def isInitial (form : String) : Bool :=
-  match form.toList with
+private def isInitial (form : List Char) : Bool :=
+  match form with
   | [c] => c.isAlpha && c != 'I'
   | _ => false
 
 /-- Can a sentence start with the word `form`? A word in lower case, and a comma, a semicolon
 or a colon, continue the sentence before them. -/
-private def canStart (form : String) : Bool :=
-  !([",", ";", ":"].contains form) && !(form.toList.head?.any Char.isLower)
+private def canStart (form : List Char) : Bool :=
+  !([[','], [';'], [':']].contains form) && !(form.head?.any Char.isLower)
 
 /-- What the split reads at one place of a paragraph. -/
 inductive Piece where
-  /-- A word with the form `form`. -/
-  | word (form : String)
+  /-- A word with the characters `form`. -/
+  | word (form : List Char)
   /-- A span with no words that stands for a word. It has no word number. -/
   | standIn
   deriving DecidableEq, Repr
@@ -76,15 +79,17 @@ Does the word `form` end a sentence?
 `before` is the form of the word before it, if a word is directly before it,
 and `after` are the pieces after it. The first piece of `after` that does not
 stay with the sentence decides: a sentence must can start with it.
+`isAbbreviation` gets the number of the key of a word (`keyCode`).
 -/
-def endsSentence (isAbbreviation : String → Bool) (before : Option String) (form : String)
-    (after : List Piece) : Bool :=
+def endsSentence (isAbbreviation : Nat → Bool) (before : Option (List Char))
+    (form : List Char) (after : List Piece) : Bool :=
   isEndMark form &&
-  !(form == "." && before.any fun word => isAbbreviation (formKey word) || isInitial word) &&
+  !(form == ['.'] &&
+    before.any fun word => isAbbreviation (codeOf (keyChars word)) || isInitial word) &&
   ((after.dropWhile Piece.joinsEnd).head?.all Piece.canStart)
 
 /-- The straight quotation mark. It opens a quotation and it closes one. -/
-def straightQuote : String := "\""
+def straightQuote : List Char := ['"']
 
 /--
 The sentences of some pieces from the word number `index` on.
@@ -98,8 +103,8 @@ mark close the sentence. If not, the mark opens the next sentence.
 
 A stand-in has no word number. After an end mark, it starts the next sentence.
 -/
-private def sentencesFrom (isAbbreviation : String → Bool) (start index : Nat)
-    (before : Option String) (ended quoted : Bool) : List Piece → List Span
+private def sentencesFrom (isAbbreviation : Nat → Bool) (start index : Nat)
+    (before : Option (List Char)) (ended quoted : Bool) : List Piece → List Span
   | [] => if start < index then [⟨start, index⟩] else []
   | .standIn :: rest =>
     if ended then
@@ -132,11 +137,11 @@ def standIns (block : Block) (words : List Word) : List Nat :=
     ((words.find? (·.start ≥ mark.stop)).map (·.index)).getD words.length
 
 /-- The provisional sentences of the words of a paragraph: spans that cover the words in
-order. `isAbbreviation` says whether the key of a form is an abbreviation. `standIns` are
-the numbers of the words that follow a stand-in. -/
-def sentences (isAbbreviation : String → Bool) (words : List Word)
+order. `isAbbreviation` says whether the key with a number is an abbreviation (`keyCode`).
+`standIns` are the numbers of the words that follow a stand-in. -/
+def sentences (isAbbreviation : Nat → Bool) (words : List Word)
     (standIns : List Nat := []) : List Span :=
   sentencesFrom isAbbreviation 0 0 none false false <| words.flatMap fun word =>
-    (if standIns.contains word.index then [Piece.standIn] else []) ++ [.word word.form]
+    (if standIns.contains word.index then [Piece.standIn] else []) ++ [.word word.chars]
 
 end Baroco.Source

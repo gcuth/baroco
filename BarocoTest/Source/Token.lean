@@ -172,18 +172,18 @@ def workedExample : String :=
 -- Each word is the slice of the text at its byte offsets.
 #guard ["It doesn't follow.", "Don’t — cannot!", workedExample].all fun text =>
   (words (tokenize text.toList)).all fun word =>
-    slice text.toList word.start word.stop = some word.form.toList
+    slice text.toList word.start word.stop = some word.chars
 
 /-! ## The theorems apply to each text -/
 
 example (text : List Char) : (pieces text).flatten = text := pieces_flatten text
 
 example (text : List Char) :
-    (tokenize text).map (·.form.toList) = (pieces text).filter (!isSpacePiece ·) :=
+    (tokenize text).map (·.chars) = (pieces text).filter (!isSpacePiece ·) :=
   tokenize_forms text
 
 example (text : List Char) (token : Token) (member : token ∈ tokenize text) :
-    slice text token.start token.stop = some token.form.toList :=
+    slice text token.start token.stop = some token.chars :=
   tokenize_slice text token member
 
 /-! ## The kernel evaluates the tokenizer -/
@@ -191,5 +191,41 @@ example (text : List Char) (token : Token) (member : token ∈ tokenize text) :
 example : (tokenize ['S', 'o', ' ', 'i', 't', '.']).map (·.form) = ["So", "it", "."] := by decide
 example : (tokenize ['3', '.', '5', ' ', '-', '-']).map (·.stop) = [3, 6] := by decide
 example : (words (tokenize ['i', 't', '\'', 's'])).map (·.form) = ["it", "'s"] := by decide
+
+/-! ## The number of a key -/
+
+/-- The words of a text. -/
+def wordsOf (text : String) : List Word := words (tokenize text.toList)
+
+-- The form of a word is its characters as a string.
+#guard (wordsOf "It doesn't.").map (·.chars) ==
+  [['I', 't'], ['d', 'o', 'e', 's'], ['n', '\'', 't'], ['.']]
+#guard (wordsOf "It doesn't.").map (·.form) == ["It", "does", "n't", "."]
+
+-- Two lists of characters have one number only if they are one list: the length, the order
+-- and each character count.
+#guard codeOf [] == 0 && codeOf ['a'] != 0
+#guard codeOf ['a', 'b'] != codeOf ['b', 'a'] && codeOf ['a'] != codeOf ['a', 'a']
+#guard codeOf [Char.ofNat 0, 'a'] != codeOf ['a'] && codeOf ['a', Char.ofNat 0] != codeOf ['a']
+#guard codeOf "naïve".toList != codeOf "naive".toList
+#guard ((["a", "b", "ab", "ba", "aa", "é", "", "a b"].map codeOfKey).eraseDups).length == 8
+
+-- The number of the key of a word is the number of its key as a string: capital letters,
+-- apostrophes and hyphens are those of a word list.
+#guard (wordsOf "It DOESN’T work").map (·.code) ==
+  ["it", "does", "n't", "work"].map codeOfKey
+#guard (wordsOf "It DOESN’T work").all fun word => word.code == codeOfKey word.key
+#guard keyCode "Cutting‑Edge" == codeOfKey "cutting-edge"
+#guard keyCode "A" == codeOfKey "a" && keyCode "’" == codeOfKey "’"
+#guard formKey "Cutting‑Edge" == "cutting-edge" && formKey "’" == "’"
+
+-- A mark is a word of one character.
+#guard (wordsOf "So? \"no\".").map (fun word => (word.isMark '?', word.isMark '"', word.isMark '.')) ==
+  [(false, false, false), (true, false, false), (false, true, false), (false, false, false),
+   (false, true, false), (false, false, true)]
+
+-- The kernel evaluates the number of a key, with no string.
+example : (words (tokenize ['I', 't', ' ', 'i', 's'])).map (·.code) =
+    [codeOf ['i', 't'], codeOf ['i', 's']] := by decide +kernel
 
 end BarocoTest.Source.Token

@@ -16,15 +16,20 @@ namespace Baroco.Style
 
 open Baroco.Source
 
-/-- The key of the first word of a sentence. -/
-def _root_.Baroco.Sentence.opening (sentence : Sentence) : Option String :=
-  sentence.lexical.head?.map (·.key)
+/-- The first word of a sentence. -/
+def _root_.Baroco.Sentence.opening (sentence : Sentence) : Option Word :=
+  sentence.lexical.head?
 
-/-- The keys of the first two words of a sentence, if the sentence has two words. -/
-def _root_.Baroco.Sentence.firstTwo (sentence : Sentence) : Option (String × String) :=
+/-- The first two words of a sentence, if the sentence has two words. -/
+def _root_.Baroco.Sentence.firstTwo (sentence : Sentence) : Option (Word × Word) :=
   match sentence.lexical with
-  | first :: second :: _ => some (first.key, second.key)
+  | first :: second :: _ => some (first, second)
   | _ => none
+
+/-- The numbers of the keys of the first two words of a sentence, if the sentence has two
+words: two sentences open with the same words if they have the same numbers. -/
+def _root_.Baroco.Sentence.firstTwoCodes (sentence : Sentence) : Option (Nat × Nat) :=
+  sentence.firstTwo.map fun (first, second) => (first.code, second.code)
 
 /-- The largest number of words of a short sentence. -/
 def _root_.Baroco.Sentence.shortLimit : Nat := 8
@@ -43,9 +48,10 @@ sentence. -/
 private def spanOf (first : Sentence) (rest : List Sentence) : Span :=
   ⟨first.span.start, ((rest.getLast?.getD first).span.stop)⟩
 
-/-- Does the first word of the sentence belong to the class `name` of the lexicon? -/
-private def opensWith (lexicon : Lexicon) (name : String) (sentence : Sentence) : Bool :=
-  sentence.opening.any (lexicon.has name)
+/-- Does the first word of the sentence belong to a class of the lexicon? `forms` are the
+numbers of the members of the class (`Lexicon.formCodes`). -/
+private def opensWith (forms : List Nat) (sentence : Sentence) : Bool :=
+  sentence.opening.any fun word => forms.contains word.code
 
 /-! ## Sentences that open with a denial, then a short sentence -/
 
@@ -54,26 +60,26 @@ def denialRun : Nat := 2
 
 /-- The hits for the run of sentences `previous` and the runs after it. A hit is a run of
 sentences that open with a denial, with the short sentence after it. -/
-private def countdownFrom (lexicon : Lexicon) (para : ParaId) (previous : List Sentence) :
+private def countdownFrom (denials : List Nat) (para : ParaId) (previous : List Sentence) :
     List (List Sentence) → List Hit
   | [] => []
   | run :: rest =>
     let here : List Hit := match previous.head?, run.head? with
       | some first, some next =>
-        if opensWith lexicon "denial" first && previous.length ≥ denialRun && next.isShort then
+        if opensWith denials first && previous.length ≥ denialRun && next.isShort then
           [{ para, span := ⟨first.span.start, next.span.stop⟩
              why := s!"{previous.length} sentences that open with a denial, then a short " ++
                     "sentence" }]
         else []
       | _, _ => []
-    here ++ countdownFrom lexicon para run rest
+    here ++ countdownFrom denials para run rest
 
 /-- The hits of the countdown of denials: two sentences or more in a row that open with a
 word of the class `denial`, then a short sentence that does not. -/
 def countdown (doc : Doc) : List Hit :=
+  let denials := doc.lexicon.formCodes "denial"
   doc.paras.flatMap fun para =>
-    countdownFrom doc.lexicon para.block.id []
-      (runs (opensWith doc.lexicon "denial") para.sentenceWords)
+    countdownFrom denials para.block.id [] (runs (opensWith denials) para.sentenceWords)
 
 /-! ## A question, then a short sentence -/
 
@@ -122,14 +128,14 @@ def repeatRun : Nat := 3
 the same first two words. -/
 def repeatedOpenings (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
-    (runs Sentence.firstTwo para.sentenceWords).filterMap fun run =>
+    (runs Sentence.firstTwoCodes para.sentenceWords).filterMap fun run =>
       match run with
       | first :: rest =>
         match first.firstTwo with
         | some (one, two) =>
           if run.length ≥ repeatRun then
             some { para := para.block.id, span := spanOf first rest
-                   why := s!"{run.length} sentences open with \"{one} {two}\"" }
+                   why := s!"{run.length} sentences open with \"{one.key} {two.key}\"" }
           else none
         | none => none
       | [] => none
@@ -143,7 +149,7 @@ def semicolonRun : Nat := 2
 def semicolonChains (doc : Doc) : List Hit :=
   doc.paras.flatMap fun para =>
     para.sentenceWords.filterMap fun sentence =>
-      let count := (sentence.words.filter (·.form == ";")).length
+      let count := (sentence.words.filter (·.isMark ';')).length
       if count ≥ semicolonRun then
         some { para := para.block.id, span := sentence.span
                why := s!"{count} semicolons in one sentence" }
@@ -214,11 +220,11 @@ def flatRhythm (doc : Doc) : List String :=
 
 /-- The hits in one paragraph: three sentences or more in a row that open with a word of the
 class `ordinal`. -/
-private def ordinalSentences (lexicon : Lexicon) (para : Para) : List Hit :=
-  (runs (opensWith lexicon "ordinal") para.sentenceWords).filterMap fun run =>
+private def ordinalSentences (ordinals : List Nat) (para : Para) : List Hit :=
+  (runs (opensWith ordinals) para.sentenceWords).filterMap fun run =>
     match run with
     | first :: rest =>
-      if opensWith lexicon "ordinal" first && run.length ≥ repeatRun then
+      if opensWith ordinals first && run.length ≥ repeatRun then
         some { para := para.block.id, span := spanOf first rest
                why := s!"{run.length} sentences open with an ordinal" }
       else none
@@ -226,17 +232,17 @@ private def ordinalSentences (lexicon : Lexicon) (para : Para) : List Hit :=
 
 /-- The first word of a paragraph, if it is a word of the class `ordinal` and opens the
 first sentence. A list item is not a paragraph: a list is not a list written as prose. -/
-private def openingOrdinal (lexicon : Lexicon) (para : Para) : Option Word :=
+private def openingOrdinal (ordinals : List Nat) (para : Para) : Option Word :=
   (para.sentenceWords.head?.bind (·.lexical.head?)).filter fun word =>
-    para.block.kind == .para && lexicon.has "ordinal" word.form
+    para.block.kind == .para && ordinals.contains word.code
 
 /-- The hits of paragraphs: three paragraphs or more in a row that open with an ordinal. The
 hit is the ordinal of the first of these paragraphs. -/
-private def ordinalParagraphs (doc : Doc) : List Hit :=
+private def ordinalParagraphs (ordinals : List Nat) (doc : Doc) : List Hit :=
   (doc.paras.splitBy fun first second =>
-    (openingOrdinal doc.lexicon first).isSome == (openingOrdinal doc.lexicon second).isSome
+    (openingOrdinal ordinals first).isSome == (openingOrdinal ordinals second).isSome
   ).filterMap fun run =>
-    match run.head?, run.head?.bind (openingOrdinal doc.lexicon) with
+    match run.head?, run.head?.bind (openingOrdinal ordinals) with
     | some para, some word =>
       if run.length ≥ repeatRun then
         some { para := para.block.id, span := ⟨word.index, word.index + 1⟩
@@ -247,6 +253,7 @@ private def ordinalParagraphs (doc : Doc) : List Hit :=
 /-- The hits of a list that is written as prose: three sentences of one paragraph, or three
 paragraphs, in a row that open with a word of the class `ordinal`. -/
 def ordinalRuns (doc : Doc) : List Hit :=
-  (doc.paras.flatMap (ordinalSentences doc.lexicon)) ++ ordinalParagraphs doc
+  let ordinals := doc.lexicon.formCodes "ordinal"
+  (doc.paras.flatMap (ordinalSentences ordinals)) ++ ordinalParagraphs ordinals doc
 
 end Baroco.Style

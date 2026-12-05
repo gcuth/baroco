@@ -36,13 +36,17 @@ def sentencesOf (text : String) : List Sentence :=
   ((doc text).paras.head?.map (·.sentenceWords)).getD []
 
 #guard (sentencesOf "It is so. \"Why?\" Yes, it is.").map (fun sentence =>
-    (sentence.span, sentence.words.map (·.form), sentence.length, sentence.opening,
-     sentence.isQuestion)) =
+    (sentence.span, sentence.words.map (·.form), sentence.length,
+     sentence.opening.map (·.key), sentence.isQuestion)) =
   [(⟨0, 4⟩, ["It", "is", "so", "."], 3, some "it", false),
    (⟨4, 8⟩, ["\"", "Why", "?", "\""], 1, some "why", true),
    (⟨8, 13⟩, ["Yes", ",", "it", "is", "."], 3, some "yes", false)]
--- The first two words are keys; a sentence of one word has none.
-#guard (sentencesOf "We NEED time. No.").map (·.firstTwo) = [some ("we", "need"), none]
+-- The first two words are compared by their keys; a sentence of one word has none.
+#guard (sentencesOf "We NEED time. No.").map (fun sentence =>
+    sentence.firstTwo.map fun (first, second) => (first.key, second.key)) =
+  [some ("we", "need"), none]
+#guard (sentencesOf "We NEED time. We need Time.").map (·.firstTwoCodes) =
+  [some (codeOfKey "we", codeOfKey "need"), some (codeOfKey "we", codeOfKey "need")]
 -- Each mark of a run of end marks can make a question.
 #guard (sentencesOf "Really?! Yes. No!").map (·.isQuestion) = [true, false, false]
 -- A sentence of 8 words is short, and a sentence of 9 words or of no word is not.

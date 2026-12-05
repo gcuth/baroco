@@ -225,7 +225,7 @@ def cut (source : String) (start stop : Nat) : List Char := (slice source.toList
 #guard sources.all fun source =>
   (segment source.toList).all fun block =>
     block.tokens.all fun token =>
-      slice block.text token.start token.stop = some token.form.toList &&
+      slice block.text token.start token.stop = some token.chars &&
       (hiddenBytes block.marks).all fun (start, stop) => token.stop ≤ start || stop ≤ token.start
 
 -- Only the blocks of text have ids, and the ids count from `p01`.

@@ -6,7 +6,7 @@ A logical checker for argumentative, philosophical, and scholarly prose (with a 
 
 ## Status
 
-Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style), M3 (uptake), M4 (coherence) and M5 (validity) are complete. This build has six tiers of checks, T0 to T5. Tier T4 is the work of milestone M5: `check` gives a verdict to each step that the text presents as necessary, from the forms of its propositions, and the worked example of the specification gives the findings of appendix C (see "Validity checks"). On the evaluation set E2, the tier gives a verdict to 61 of 62 arguments, and no verdict is wrong (see "Evaluation"). Tier T5, the certificate of a document, is the work of milestone M6, which is in progress: `certify` writes a Lean file that states the result of each check as a theorem, the server runs Lean on it as a job, and `job` gives the state of the job and the certificate (see "Certificate"). The replay with the kernel checker and the limits of the cost of the kernel are the tasks of the milestone that are open. Two conditions are open, and only the owner can meet them: the measures of the evaluation set E3 with model readers, for the threshold of M3 and for the threshold of M4 (see "Evaluation"). Milestone M4 gave these parts to the build: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, the style rules that need a reading run, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile. The checks of the logic (tier T4) and the certificates (tier T5) are the work of milestones M5 and M6.
+Milestones M0 (skeleton), M1 (words and lexical style), M2 (syntax and structural style), M3 (uptake), M4 (coherence), M5 (validity) and M6 (certification) are complete. This build has six tiers of checks, T0 to T5. Tier T4 is the work of milestone M5: `check` gives a verdict to each step that the text presents as necessary, from the forms of its propositions, and the worked example of the specification gives the findings of appendix C (see "Validity checks"). On the evaluation set E2, the tier gives a verdict to 61 of 62 arguments, and no verdict is wrong (see "Evaluation"). Tier T5, the certificate of a document, is the work of milestone M6: `certify` writes a Lean file that states the result of each check as a theorem, the server runs Lean on it as a job, replays it with the kernel checker of the toolchain, and `job` gives the state of the job and the certificate (see "Certificate"). The certificate of the worked example of the specification builds with permitted axioms only, and the certificate of a text of 2,000 words builds in about 7 minutes. Two conditions are open, and only the owner can meet them: the measures of the evaluation set E3 with model readers, for the threshold of M3 and for the threshold of M4 (see "Evaluation"). Milestone M4 gave these parts to the build: the obligations have the kinds `SCOPE`, `MODAL`, `QUANT`, `NEGC`, `TERM` and `RANGE`, a bare plural subject raises a `QUANT` in a paragraph with a syntax annotation, a reading has an argument map, the style rules that need a reading run, `reader_state` gives the state of a reader after a unit of a reading, and `check` runs the checks of tier T3 (the coherence of a text) on the reading of a reader: the checks of the technical terms, of the references, of the promises, of the back references, of the questions, of the claims, of the inferences, of the suppositions and of the dialectic, and the background probe. These are the checks of the specification, section 10.2. The tier has the checks of the argument map too (section 11.2): those of the schemes of the steps, of their support and of the thesis. `check` gives the labels of the steps under the attacks of the map. `report` and `doc_status` give the findings of the tier for a profile. The checks of the logic (tier T4) and the certificates (tier T5) are the work of milestones M5 and M6.
 
 Tier T0 needs no annotation by a model. `doc_open` cuts a draft into blocks, tokens and words and stores them in the workspace; `style_check` reports the findings of the style rules that need only the words and the Markdown structure; `finding_set` records a decision about a finding; `report` gives every finding with its decision; `doc_revise` makes the next version of a document from a revised text; `doc_status` says where the work is; and `lexicon` shows the word classes, lists the words that nobody classified, and records decisions about them.
 
@@ -1122,7 +1122,7 @@ A response of tier T4 has each form of the reading in words (the lines `Forms in
 
 ## Certificate
 
-A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has each part of the file: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, about the style rules, about the steps of the argument, and about the labels of the steps and the coherence of the text, and the lines that make Lean print the axioms of each proof. The run of Lean on the file is a job: the subcommand `job` gives its state and the certificate of the document. The tools `certify` and `job` of the server write the file, run Lean on it and keep the certificate.
+A certificate is a Lean file that the executable writes for a version of a document and for the reading of one reader (the specification, section 16). Lean checks the file. Milestone M6 builds the file in steps, and this build has each part of the file: the literals, the lines that tie each literal to its file of the workspace, the theorems about the layers that the checks read, about the style rules, about the steps of the argument, and about the labels of the steps and the coherence of the text, and the lines that make Lean print the axioms of each proof. The run of Lean on the file is a job: the subcommand `job` gives its state and the certificate of the document. The tools `certify` and `job` of the server write the file, run Lean on it and keep the certificate. Milestone M6 is complete.
 
 A literal is a definition whose value is data of the workspace. The file has nine literals, in this order, and then one literal for each profile of the request:
 
@@ -1130,11 +1130,11 @@ A literal is a definition whose value is data of the workspace. The file has nin
 |---|---|---|
 | `source` | `List Char` | the characters of the source |
 | `parts` | `List Baroco.Source.Part` | the blocks of the source, with their paragraph ids |
-| `words` | `List (Baroco.Source.ParaId × List Baroco.Source.Word)` | the words of each block of text |
 | `lexicon` | `Baroco.Lexicon` | the lexicon: the documents `base`, `triggers`, `house` and `local` as one |
 | `settings` | `Baroco.Style.Settings` | the settings of the owner for the style rules, from the field `rules` of the documents of the lexicon |
 | `annotations` | `List Baroco.Cert.Annotated` | the syntax annotation in force for each paragraph that has one: the paragraph, the reader and the sentences of the file |
 | `parses` | `List (Baroco.Source.ParaId × Baroco.Parse)` | the typed rows of each annotation |
+| `paras` | `List Baroco.Para` | the paragraphs of the document, as each check reads them: each block of text with its words, its sentences, its quoted words and its typed rows |
 | `obligations` | `Baroco.Oblig.Asked` | the obligations of the document |
 | `reading` | `Baroco.Read.Reading` | the current part of the reading, with its argument map and its forms |
 | `profile_<name>` | `Baroco.State.Profile` | the profile of an assumed reader, for each document in the field `profiles` of the request |
@@ -1151,27 +1151,28 @@ After the literals, the file has seven `#guard` lines, and one more for each pro
 |---|---|---|
 | `isSource` | `../source.md` | `source`: the characters of the file |
 | `areBlocks` | `../blocks.json` | `parts`: the blocks of the record, for the source |
-| `areWords` | `../<para>.words.json`, for each block of text | `words`: each file is the record of the words of its block, and the literal has these words |
+| `areWords` | `../<para>.words.json`, for each block of text | `parts`: each file is the record of the words of its block. The record is a function of the block, so a file that is not this record is a fault of the workspace |
 | `isLexicon` | `lexicon/<name>.json`, for each document of the lexicon | `lexicon`: the documents, merged in their order |
 | `areSettings` | the same files as `isLexicon` | `settings`: the settings of the documents, merged in their order |
 | `areAnnotations` | `../syntax/<reader>/<para>.conllu`, for each annotation in force | `annotations`: the sentences of each file |
 | `isReading` | `../readings/<reader>/reading.json` | `reading`: the current part of the stored reading |
 | `isProfile` | `profiles/<name>.json` | `profile_<name>`: the profile of the document |
 
-The evaluator of Lean runs these lines: they are tests, and no theorems (the specification, section 4). The literals `parses` and `obligations` have no file. They come from the other literals, and a theorem of the file states each of them.
+The evaluator of Lean runs these lines: they are tests, and no theorems (the specification, section 4). The literals `parses`, `paras` and `obligations` have no file. They come from the other literals, and a theorem of the file states each of them.
 
-After the `#guard` lines, the file defines the document as each check reads it (`doc`, from the blocks of text, the lexicon and the typed rows) and the document as the style rules read it (`styled`: `doc` with the waivers in the source), and it has the theorems. A theorem states the result of one check for the literals, and its proof is `decide +kernel`: the kernel of Lean evaluates the check. The statement has the exact result, which is a list with items when the check finds something. So a certificate describes the document as it is, and a certificate that Lean accepts is no sign of a text with no fault.
+After the `#guard` lines, the file defines the document as each check reads it (`doc`, from the literals `paras` and `lexicon`) and the document as the style rules read it (`styled`: `doc` with the waivers in the source), and it has the theorems. A theorem states the result of one check for the literals, and its proof is `decide +kernel`: the kernel of Lean evaluates the check. The statement has the exact result, which is a list with items when the check finds something. So a certificate describes the document as it is, and a certificate that Lean accepts is no sign of a text with no fault.
 
 | Theorem | Statement | Result |
 |---|---|---|
 | `cover_ok` | `Baroco.Source.Cover.check source parts = []` | the blocks, the tokens and the words fit the source: no byte is left out or read twice |
 | `syntax_wf` | `Baroco.Cert.typed (textBlocks parts) annotations = some parses` | each annotation in force is a correct annotation of the words of its paragraph, and `parses` has its typed rows |
+| `doc_is` | `Baroco.Doc.of (textBlocks parts) lexicon parses = doc` | `paras` has the paragraphs of the document: the words, the sentences and the quoted words of each block of text |
 | `obligations_are` | `Baroco.Oblig.asked doc = obligations` | `obligations` has the obligations that the document raises |
 | `reading_wf` | `Baroco.Read.validate (textBlocks parts) reading = []` | the reading has no fault of its form |
 | `reading_scope` | `Baroco.Oblig.readParas (textBlocks parts) reading = [...]` | the paragraphs that the reading reads |
 | `open_obligations` | `Baroco.Oblig.openIds reading obligations.obligations = [...]` | the ids of the obligations with no answer, in the paragraphs that the reading reads |
 
-The specification names four of these six theorems. The other two, `reading_wf` and `reading_scope`, say what the theorem `open_obligations` is about: a reading with a correct form, and the paragraphs that it reads. A reading that reads one paragraph of three leaves no obligation of the other two open.
+The specification names four of these seven theorems. `doc_is` is there for the cost of the kernel: the kernel cuts the text into words one time, and each later theorem reads the literal `paras` (see "The cost of the kernel"). The other two, `reading_wf` and `reading_scope`, say what the theorem `open_obligations` is about: a reading with a correct form, and the paragraphs that it reads. A reading that reads one paragraph of three leaves no obligation of the other two open.
 
 The next theorems are about the style rules (tiers T0 and T1). The rules read the document as the reader of the reading reads it: the list of readings in a statement has this one reading. `report` and `style_check` read the document as each reader with a well-formed reading reads it, so their findings can be more.
 
@@ -1222,6 +1223,23 @@ The file ends with a line `#print axioms <theorem>` for each theorem. Lean then 
 - A theorem is `unchecked` if Lean printed no axioms for it.
 
 A run certifies a file if Lean accepted the whole file and each theorem is proved. A `#guard` line that fails is an error of the file, so the first condition is not a part of the second one.
+
+### The cost of the kernel
+
+The kernel of Lean evaluates each check of a certificate, and it is slower than compiled code by a large factor. The time of a certificate is the time of the kernel: about 40 seconds for a text of 440 words, and about 7 minutes for a text of 2,000 words, on the machine of the measures. The server gives Lean 10 minutes. A text with more than about 3,000 words, or a slower machine, can make a job `stopped`: certify a document of this size in parts.
+
+The kernel compares numbers fast, and it must encode a string in UTF-8 before it can compare it. A comparison of two strings takes about 0.5 milliseconds in the kernel, and a style rule compares each word of the text with each member of a class of the lexicon. So the checks do not compare strings where they read each word (the specification, section 16):
+
+- A word and a token hold their characters as a list (`Word.chars`). The form of a word as a string, `Word.form`, is a function of this list, for a message and for the wire format.
+- The key of a word has a number, `Word.code`: its characters as the digits of a number (`Source.codeOf`). Two keys have one number only if they are one key. A check that reads each word gets the numbers of the members of a class one time, before it reads the words (`Lexicon.formCodes`, `Lexicon.phraseCodes`, `Lexicon.termCodes`, `Trigger.codes`), and then it compares numbers. The lexical rules, the sentence rules, the triggers of the obligations and the detector of duplicated text do this. The numbers are no field of the lexicon: a field could keep the numbers of other classes after a change of the lexicon. The kernel computes the number of a member one time for each theorem.
+- The tests of the marks of a sentence read the characters of a word (`isEndMark`, `joinsEnd`, `Word.isMark`).
+- The literal `paras` restates the paragraphs of the document, and the theorem `doc_is` states it one time. Without it, each theorem cuts the text into words again.
+
+The compiled code gives the same findings as before: each golden case has the response that it had.
+
+Measured for the first 28 paragraphs of the long draft of the tests, 2,044 words, with a reading that has no step: Lean checks the certificate file in 393 seconds. With strings in the place of the numbers, and with no literal `paras`, the run did not end in 19 minutes. Of this time, the theorem `cover_ok` takes about 60 seconds (it cuts the source into tokens and compares each token with the source), `style_tropes` about 150, `obligations_are` about 25, and Lean reads the literals of the file in about 20. The cost of each part grows with the number of the words. `mcp/tests/test_acceptance_certificate.py` holds the second acceptance condition of milestone M6 with this text: the certificate builds in less than 10 minutes.
+
+What is still slow: a rule that reads a row of a syntax annotation compares the form and the lemma of the row as strings, so a version with an annotation of each paragraph takes more time than these numbers.
 
 ### The job of a certificate
 

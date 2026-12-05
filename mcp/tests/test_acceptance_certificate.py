@@ -30,7 +30,7 @@ from mcp.types import TextContent
 from baroco_mcp import procs, prover, server, store
 from tests import oracle
 from tests.golden import MADE, request_text
-from tests.helpers import BINARY, PROFILES, REPO, settings
+from tests.helpers import BINARY, NO_CHECKER, PROFILES, REPO, long_draft, settings
 
 pytestmark = pytest.mark.anyio
 
@@ -46,6 +46,14 @@ WORKED: Json = oracle.WORKED_READING | {
 }
 """The reading of the reader `b1` of the worked example, with its map and its forms."""
 
+PARAGRAPHS = 28
+"""The number of paragraphs of the long text of the performance test: more than 2,000
+words."""
+
+LIMIT = 600.0
+"""The number of seconds that Lean has for the certificate of a text of 2,000 words (the
+specification, section 18)."""
+
 ROUNDS = 3000
 """The largest number of times that a test asks for the state of a job: 10 minutes."""
 
@@ -58,6 +66,7 @@ PROFILE_NAMES = ("layperson", "sceptic", "specialist")
 THEOREMS = (
     "cover_ok",
     "syntax_wf",
+    "doc_is",
     "obligations_are",
     "reading_wf",
     "reading_scope",
@@ -350,7 +359,7 @@ async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
     assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert '[include_str "../syntax/s1/p02.conllu"] annotations' in text
-    assert 'include_str "../p03.words.json"] parts words' in text
+    assert 'include_str "../p03.words.json"] parts\n' in text
     # Two paragraphs have no annotation, so the audit does not certify the pack `clarity`.
     assert "bare := [{ number := 1 }, { number := 3 }], parsed := true }" in text
     assert "\ntheorem style_clarity :" not in text
@@ -456,3 +465,38 @@ async def test_a_text_of_a_client_is_data_of_the_file() -> None:
     # Each comment of the file is the comment of the file, of a definition or of a theorem.
     items = rest.count("\ndef ") + rest.count("\ntheorem ")
     assert rest.count("/-") == rest.count("-/") == items + 1
+
+
+async def test_the_certificate_of_a_text_of_2000_words_builds_in_ten_minutes(
+    tmp_path: Path,
+) -> None:
+    """The second acceptance condition of milestone M6 (the specification, section 18).
+
+    The text has 28 paragraphs with more than 2,000 words, and the reading
+    has a unit for the first sentence of each paragraph. Lean accepts the
+    certificate file in less than 10 minutes, and each theorem has permitted
+    axioms only. The kernel compares the keys of the words with the members
+    of the classes of the lexicon as numbers: with strings, the file of this
+    text takes more than 19 minutes.
+    """
+    paragraphs = long_draft().split("\n\n")[:PARAGRAPHS]
+    text = "\n\n".join(paragraphs) + "\n"
+    assert len(text.split()) > 2000  # noqa: PLR2004 - the number of words of the condition
+    units = [
+        oracle.unit_at(f"u{number}", 0, 13, f"p{number:02}") for number in range(1, PARAGRAPHS + 1)
+    ]
+    chosen, handle = await version(tmp_path, text, {"reader": oracle.B1, "units": units})
+    path = await certificate(chosen, handle)
+
+    run = await prover.check_certificate(REPO, path, budget=LIMIT, checker=NO_CHECKER)
+
+    assert not run.stopped
+    assert run.elaborated, run.output
+    assert run.seconds < LIMIT
+    names = [
+        line.split()[1]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.startswith("theorem ")
+    ]
+    assert list(run.axioms) == [f"Certificate.{name}" for name in names]
+    assert all(set(axioms) <= PERMITTED for axioms in run.axioms.values())

@@ -11,9 +11,12 @@ open Baroco.Source
 /-- The abbreviations of the tests. -/
 def abbreviations : List String := ["dr", "etc", "cf"]
 
+/-- Is the key with the number `code` one of the abbreviations? -/
+def isAbbreviation (code : Nat) : Bool := (abbreviations.map codeOfKey).contains code
+
 /-- The sentences of a text: for each, its first word and the word after its last word. -/
 def spans (text : String) : List (Nat × Nat) :=
-  (sentences (abbreviations.contains ·) (words (tokenize text.toList))).map fun span =>
+  (sentences isAbbreviation (words (tokenize text.toList))).map fun span =>
     (span.start, span.stop)
 
 /-! ## A sentence ends at a full stop, a question mark or an exclamation mark -/
@@ -68,7 +71,7 @@ def spans (text : String) : List (Nat × Nat) :=
 def blockSpans (text : String) : List (Nat × Nat) :=
   ((segment text.toList).head?.map fun block =>
     let words := block.words
-    (sentences (abbreviations.contains ·) words (standIns block words)).map fun span =>
+    (sentences isAbbreviation words (standIns block words)).map fun span =>
       (span.start, span.stop)).getD []
 
 /-- The numbers of the words of the first block of a text that follow a stand-in. -/

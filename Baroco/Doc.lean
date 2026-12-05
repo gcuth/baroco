@@ -53,6 +53,7 @@ structure Para where
   /-- The ids of the rules that the source waives for the block. Such a rule leaves out its
   hits in the block. -/
   waived : List String := []
+  deriving DecidableEq, Repr
 
 /-- What a check sees of a document. -/
 structure Doc where
@@ -62,6 +63,7 @@ structure Doc where
   lexicon : Lexicon
   /-- The reading of one reader, if the view is the document as this reader reads it. -/
   reading : Option Read.Reading := none
+  deriving DecidableEq, Repr
 
 /-- The name of the class of the lexicon that holds the abbreviations. A full stop after
 one of them does not end a sentence. -/
@@ -81,28 +83,30 @@ private def quotedFrom (opened : Option Nat) : List Word → List Span
   | word :: rest =>
     match opened with
     | none =>
-      quotedFrom (if word.form == "\"" || word.form == "“" then some word.index else none) rest
+      quotedFrom (if word.isMark '"' || word.isMark '“' then some word.index else none) rest
     | some first =>
-      if word.form == "\"" || word.form == "”" then
+      if word.isMark '"' || word.isMark '”' then
         ⟨first + 1, word.index⟩ :: quotedFrom none rest
       else quotedFrom opened rest
 
 /-- The provisional sentences of a block: the split at the end marks, for a paragraph with no
 syntax annotation in force. -/
-private def provisional (lexicon : Lexicon) (block : Block) (words : List Word) : List Span :=
-  sentences (lexicon.has abbreviationClass) words (standIns block words)
+private def provisional (abbreviations : List Nat) (block : Block) (words : List Word) :
+    List Span :=
+  sentences abbreviations.contains words (standIns block words)
 
 /-- The document for some blocks and a lexicon. `parses` holds the syntax annotation in
 force for each block that has one. -/
 def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × Parse) := []) :
     Doc :=
+  let abbreviations := lexicon.formCodes abbreviationClass
   { paras := blocks.map fun block =>
       let words := block.words
       let parse := parses.lookup block.id
       { block, words, parse
         sentences := match parse with
           | some found => Syntax.sentenceSpans found.rows
-          | none => provisional lexicon block words
+          | none => provisional abbreviations block words
         quoted := if block.kind == .quote then [⟨0, words.length⟩] else quotedFrom none words }
     lexicon }
 
@@ -110,14 +114,14 @@ def Doc.of (blocks : List Block) (lexicon : Lexicon) (parses : List (ParaId × P
 sentences are the provisional sentences. The view keeps its reading. -/
 def Doc.plain (doc : Doc) : Doc :=
   { doc with paras := doc.paras.map fun para =>
-      { para with parse := none, sentences := provisional doc.lexicon para.block para.words } }
+      { para with parse := none, sentences := provisional (doc.lexicon.formCodes abbreviationClass) para.block para.words } }
 
 /-- The document with no syntax annotation of the paragraph `id`: this paragraph has its
 provisional sentences. -/
 def Doc.plainAt (doc : Doc) (id : ParaId) : Doc :=
   { doc with paras := doc.paras.map fun para =>
       if para.block.id == id then
-        { para with parse := none, sentences := provisional doc.lexicon para.block para.words }
+        { para with parse := none, sentences := provisional (doc.lexicon.formCodes abbreviationClass) para.block para.words }
       else para }
 
 /-- The document as a reader reads it: the view with the reading `reading`. -/
@@ -227,7 +231,7 @@ def length (sentence : Sentence) : Nat := sentence.lexical.length
 /-- Does the sentence end in a question mark? The marks that end the sentence are read from
 its last word back: closing quotation marks, closing brackets and end marks. -/
 def isQuestion (sentence : Sentence) : Bool :=
-  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any (·.form == "?")
+  (sentence.words.reverse.takeWhile fun word => joinsEnd word.chars).any (·.isMark '?')
 
 /-- Does the sentence ask a question: it has a word, and it ends in a question mark? Such a
 sentence raises an obligation of the kind `QUEST` at its first word. -/
@@ -236,8 +240,8 @@ def asks (sentence : Sentence) : Bool := sentence.length != 0 && sentence.isQues
 /-- Does the sentence end in an end mark? Words with no end mark, such as a title, are not
 a sentence for a rule about short sentences. -/
 def hasEnd (sentence : Sentence) : Bool :=
-  (sentence.words.reverse.takeWhile fun word => joinsEnd word.form).any fun word =>
-    isEndMark word.form
+  (sentence.words.reverse.takeWhile fun word => joinsEnd word.chars).any fun word =>
+    isEndMark word.chars
 
 end Sentence
 

@@ -13,9 +13,15 @@ Lean checks the file. This module writes the parts of the file: the literals,
 the `#guard` lines that tie each literal to its file, and the theorems.
 
 A literal is a definition whose value is data: the source, its blocks, the
-words, the lexicon, the syntax annotations in force, the obligations and the
-reading. The reading has its argument map and its forms. The file states
-each later item about these literals.
+lexicon, the syntax annotations in force, the paragraphs with their words,
+the obligations and the reading. The reading has its argument map and its
+forms. The file states each later item about these literals.
+
+Three literals restate what a function gives for other literals: the typed
+rows of the annotations, the paragraphs of the document and its
+obligations. A theorem states each of them one time. Each later theorem
+reads the literal, so the kernel does not cut the text into words again for
+each check.
 
 The value of a literal is the printed form of the data (the instance `Repr`
 of its type), on one line. A text of a client is in the file only as a string
@@ -100,10 +106,6 @@ def literals (subject : Subject) : List Literal :=
      type := "List Baroco.Source.Part"
      says := "The blocks of the source, with their paragraph ids."
      value := repr subject.parts },
-   { name := "words"
-     type := "List (Baroco.Source.ParaId × List Baroco.Source.Word)"
-     says := "The words of each block of text."
-     value := repr (wordsOf subject.blocks) },
    { name := "lexicon"
      type := "Baroco.Lexicon"
      says := "The lexicon."
@@ -121,6 +123,11 @@ def literals (subject : Subject) : List Literal :=
      type := "List (Baroco.Source.ParaId × Baroco.Parse)"
      says := "The typed rows of each annotation."
      value := repr subject.parses },
+   { name := "paras"
+     type := "List Baroco.Para"
+     says := "The paragraphs of the document, as each check reads them: each block of text " ++
+             "with its words, its sentences, its quoted words and its typed rows."
+     value := repr subject.doc.paras },
    { name := "obligations"
      type := "Baroco.Oblig.Asked"
      says := "The obligations of the document."
@@ -154,7 +161,7 @@ def guards (subject : Subject) : List String :=
     s!"../syntax/{reader}/{para}.conllu"
   [s!"#guard {``isSource} ({included "../source.md"}) source",
    s!"#guard {``areBlocks} ({included "../blocks.json"}) source parts",
-   s!"#guard {``areWords} {includedAll words} parts words",
+   s!"#guard {``areWords} {includedAll words} parts",
    s!"#guard {``isLexicon} {includedAll lexicon} lexicon",
    s!"#guard {``areSettings} {includedAll lexicon} settings",
    s!"#guard {``areAnnotations} {includedAll rows} annotations",
@@ -170,8 +177,9 @@ def blocksText : String := s!"({``textBlocks} parts)"
 /-- The definitions of a certificate file that are no literals: each one is a function of
 literals, and the theorems name it. -/
 def definitions : List String :=
-  ["/-- The document, as each check reads it. -/\n" ++
-   s!"def doc : {``Doc} :=\n  {``Doc.of} {blocksText} lexicon parses\n",
+  ["/-- The document, as each check reads it: the paragraphs and the lexicon. The theorem " ++
+   "`doc_is` says\nthat the paragraphs are those of the blocks. -/\n" ++
+   s!"def doc : {``Doc} :=\n  " ++ "{ paras := paras, lexicon := lexicon }\n",
    "/-- The document as the style rules read it: with the waivers in the source. -/\n" ++
    s!"def styled : {``Doc} :=\n  {``Style.waived} doc parts\n"]
 
@@ -221,6 +229,13 @@ def layerTheorems (subject : Subject) : List Theorem :=
          s!"The {counted annotations "syntax annotation"} in force " ++
          s!"{if annotations == 1 then "is a correct annotation" else "are correct annotations"}" ++
          " of the words." },
+   { name := "doc_is"
+     says := "The literal `paras` has the paragraphs of the document: the words, the " ++
+             "sentences and the quoted words of each block of text, with its typed rows."
+     statement := s!"{``Doc.of} {blocksText} lexicon parses = doc"
+     states :=
+       s!"The document has {counted subject.blocks.length "block"} of text with " ++
+       s!"{counted subject.doc.wordCount "word"}." },
    { name := "obligations_are"
      says := "The literal `obligations` has the obligations that the document raises."
      statement := s!"{``Oblig.asked} doc = obligations"
@@ -482,6 +497,8 @@ def header : String :=
   "of one reader. Each literal is data of the workspace, and a `#guard` line ties it to its\n" ++
   "file. Each theorem states the result of one check, and the kernel of Lean evaluates the\n" ++
   "check. Do not change the file: write it again with `certify`.\n-/\n\n" ++
+  "-- A literal of a long document is a deep term for the elaborator of Lean.\n" ++
+  "set_option maxRecDepth 1000000\n\n" ++
   s!"namespace {space}\n"
 
 /-- The text of the certificate file of a subject. -/

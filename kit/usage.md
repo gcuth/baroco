@@ -657,7 +657,7 @@ A theorem states the result as it is. A certificate of a text with an open oblig
 
 1. Call `check` with the tier `T4` for the reading, if the reading has forms. A step that needs a proof has its verdict from this check, and a step with no verdict has no theorem.
 2. Call `certify` with the handle and the name of the reader. The result has the handle of a job, for example `essay-3f9a@v001#1a2b3c4d`, each theorem with the result that it states, and each step with no theorem with the reason.
-3. Call `job` with the handle of the job. While the state is `running`, call it again later: Lean takes about 10 seconds for a paragraph, and more for a long text.
+3. Call `job` with the handle of the job. While the state is `running`, call it again later: Lean takes about 10 seconds for one paragraph, about 40 seconds for a text of 400 words and about 7 minutes for a text of 2,000 words. The server stops a run after 10 minutes, so certify a longer document in parts.
 4. When the state is `certified`, the result has the certificate.
 
 | State of a job | Meaning | What to do |
@@ -674,6 +674,7 @@ The theorems of a certificate:
 |---|---|
 | `cover_ok` | the blocks, the tokens and the words fit the source: no byte is left out or read twice |
 | `syntax_wf` | each syntax annotation in force is a correct annotation of the words of its paragraph |
+| `doc_is` | the paragraphs of the document: the words, the sentences and the quoted words of each block of text |
 | `obligations_are` | the obligations that the document raises |
 | `reading_wf`, `reading_scope` | the reading has no fault of its form; the paragraphs that it reads |
 | `open_obligations` | the obligations with no answer, in the paragraphs that the reading reads |

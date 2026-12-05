@@ -40,12 +40,13 @@ def isSource (text : String) (source : List Char) : Bool := text.toList == sourc
 def areBlocks (record : String) (source : List Char) (parts : List Part) : Bool :=
   (parsed (decodeBlocks source) record).any (·.1 == parts)
 
-/-- Is the literal `words` the words of the blocks `parts`, and is each text of `records` the
-record of the words of one block of text, in the order of the blocks? -/
-def areWords (records : List String) (parts : List Part) (words : List (ParaId × List Word)) :
-    Bool :=
+/-- Is each text of `records` the record of the words of one block of text of the literal
+`parts`, in the order of the blocks? The record of a block is a function of the block, so
+the files of the words say nothing more than the blocks: a file that is not this record is
+a fault of the workspace. -/
+def areWords (records : List String) (parts : List Part) : Bool :=
   let blocks := textBlocks parts
-  words == wordsOf blocks && records.length == blocks.length &&
+  records.length == blocks.length &&
   (records.zip blocks).all fun (record, block) =>
     (parsed pure record).any (·.value == encodeWords block)
 

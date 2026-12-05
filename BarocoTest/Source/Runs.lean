@@ -23,4 +23,14 @@ example : shared 4 (distinctSorted (grams 2 ["a", "b", "c"]))
     (distinctSorted (grams 2 ["b", "c", "d"])) = 1 := by
   decide +kernel
 
+/-! ## Runs of numbers -/
+
+-- The runs of some items, and the comparison of sorted lists, are the same for numbers.
+#guard runsOf 2 [1, 2, 3] = [[1, 2], [2, 3]] && runsOf 3 [1, 2] = ([] : List (List Nat))
+#guard grams 2 ["a", "b", "c"] = (runsOf 2 ["a", "b", "c"]).map (" ".intercalate ·)
+#guard distinctSorted [3, 1, 3, 2, 1] = [1, 2, 3]
+#guard shared 6 [1, 3, 5] [2, 3, 5] = 2
+
+example : shared 4 (distinctSorted [5, 1, 5]) (distinctSorted [1, 2]) = 1 := by decide +kernel
+
 end BarocoTest.Source.Runs

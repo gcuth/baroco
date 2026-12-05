@@ -14,7 +14,9 @@ Two kinds of text count as duplicated:
   of this kind.
 
 A run of words is a run of the keys of the words with a letter or a digit, so
-punctuation marks and capital letters do not hide a copy.
+punctuation marks and capital letters do not hide a copy. The detector
+compares the number of a run (`codeOf` for the keys of the run with spaces
+between them), and not its text.
 
 The detector sorts the runs of words of a document, so that its time grows as
 `n log n` with the number of words.
@@ -30,17 +32,22 @@ def sharedRun : Nat := 5
 /-- The smallest number of words of a run that is duplicated text where it is repeated. -/
 def repeatedRun : Nat := 12
 
-/-- The keys of the words of a paragraph that have a letter or a digit. -/
-private def keysOf (para : Para) : List String :=
-  (para.words.filter Word.isLexical).map (·.key)
+/-- The characters of the keys of the words of a paragraph that have a letter or a digit. -/
+private def keysOf (para : Para) : List (List Char) :=
+  (para.words.filter Word.isLexical).map fun word => keyChars word.chars
+
+/-- The number of each run of `size` keys that follow each other: the number of the keys
+with a space between each two of them. -/
+private def runCodes (size : Nat) (keys : List (List Char)) : List Nat :=
+  (runsOf size keys).map fun run => codeOf (List.intercalate [' '] run)
 
 /-! ## Paragraphs that share runs of 5 words -/
 
 /-- The hits for some paragraphs, each with its distinct runs of 5 words. `earlier` holds the
 paragraphs before them. A paragraph gives a hit with the first earlier paragraph with which
 it shares half or more of the runs of each of the two. -/
-private def sharingFrom (earlier : List (ParaId × List String)) :
-    List (Para × List String) → List Hit
+private def sharingFrom (earlier : List (ParaId × List Nat)) :
+    List (Para × List Nat) → List Hit
   | [] => []
   | (para, runs) :: rest =>
     let found := earlier.findSome? fun (id, others) =>
@@ -56,8 +63,8 @@ private def sharingFrom (earlier : List (ParaId × List String)) :
 /-- A run of words of a document: its text, the number of its paragraph in the document, and
 the place of its first word among the words of the paragraph that have a letter or a digit. -/
 private structure Run where
-  /-- The keys of the words, with spaces between them. -/
-  text : String
+  /-- The number of the keys of the words, with spaces between them. -/
+  code : Nat
   /-- The number of the paragraph. The first paragraph has the number 0. -/
   para : Nat
   /-- The place of the first word. -/
@@ -69,7 +76,7 @@ text. -/
 private def repeatsFrom (origin : Run) : List Run → List (Run × Run)
   | [] => []
   | run :: rest =>
-    if run.text == origin.text then (run, origin) :: repeatsFrom origin rest
+    if run.code == origin.code then (run, origin) :: repeatsFrom origin rest
     else repeatsFrom run rest
 
 /-- The repeated runs of one paragraph as stretches: runs at places that follow each other
@@ -103,11 +110,11 @@ with an earlier paragraph, and a run of 12 words or more that is in the text for
 time. -/
 def duplicates (doc : Doc) : List Hit :=
   let sharing := sharingFrom [] <| doc.paras.map fun para =>
-    (para, distinctSorted (grams sharedRun (keysOf para)))
+    (para, distinctSorted (runCodes sharedRun (keysOf para)))
   let runs := doc.paras.zipIdx.flatMap fun (para, number) =>
-    (grams repeatedRun (keysOf para)).zipIdx.map fun (text, place) =>
-      ({ text, para := number, place } : Run)
-  let repeats := match sortBy (fun first second => first.text < second.text) runs with
+    (runCodes repeatedRun (keysOf para)).zipIdx.map fun (code, place) =>
+      ({ code, para := number, place } : Run)
+  let repeats := match sortBy (fun first second => first.code < second.code) runs with
     | [] => []
     | first :: rest => repeatsFrom first rest
   let ids := doc.paras.map (·.block.id)

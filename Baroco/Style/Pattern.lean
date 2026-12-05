@@ -26,55 +26,60 @@ A word between has a letter or a digit, and it is not a form of `do` and not a
 form of `not`. In `does not work`, the word `work` is the verb, and in `does
 not do any work`, the second form of `do` starts the pattern.
 -/
-private def workAfter (lexicon : Lexicon) : Nat → List Word → Option Nat
+private def workAfter (does nots : List Nat) : Nat → List Word → Option Nat
   | _, [] => none
   | gap, word :: rest =>
-    if word.key == "work" then some (word.index + 1)
+    if word.code == codeOfKey "work" then some (word.index + 1)
     else match gap with
       | 0 => none
       | gap + 1 =>
-        if word.isLexical && !lexicon.has "do" word.form && !lexicon.has "not" word.form then
-          workAfter lexicon gap rest
+        if word.isLexical && !does.contains word.code && !nots.contains word.code then
+          workAfter does nots gap rest
         else none
 
-/-- The hits of the pattern from the first of `words` on. -/
-private def doingWorkFrom (lexicon : Lexicon) (para : ParaId) : List Word → List Hit
+/-- The hits of the pattern from the first of `words` on. `does` and `nots` are the numbers
+of the members of the classes `do` and `not` of the lexicon. -/
+private def doingWorkFrom (does nots : List Nat) (para : ParaId) : List Word → List Hit
   | [] => []
   | word :: rest =>
     let here : List Hit :=
-      if lexicon.has "do" word.form then
-        ((workAfter lexicon workGap rest).map fun stop =>
+      if does.contains word.code then
+        ((workAfter does nots workGap rest).map fun stop =>
           { para, span := ⟨word.index, stop⟩, why := "a form of \"do\" before \"work\"" }).toList
       else []
-    here ++ doingWorkFrom lexicon para rest
+    here ++ doingWorkFrom does nots para rest
 
 /-- The hits of the pattern "doing work": a form of `do` (the class `do` of the lexicon), then
 at most three words, then the word `work`. A hit starts at the nearest form of `do`. -/
 def doingWork (doc : Doc) : List Hit :=
-  doc.paras.flatMap fun para => doingWorkFrom doc.lexicon para.block.id para.words
+  let does := doc.lexicon.formCodes "do"
+  let nots := doc.lexicon.formCodes "not"
+  doc.paras.flatMap fun para => doingWorkFrom does nots para.block.id para.words
 
 /-! ## A word of one class directly before a word of another class -/
 
 /-- The hits for the word `first` and the words after it: each hit is two words that follow
 each other and match one of `pairs`. Two words that match more than one pair give one hit,
 for the first of these pairs. -/
-private def adjacentFrom (lexicon : Lexicon) (pairs : List (String × String)) (para : ParaId)
-    (first : Word) : List Word → List Hit
+private def adjacentFrom (pairs : List ((String × List Nat) × (String × List Nat)))
+    (para : ParaId) (first : Word) : List Word → List Hit
   | [] => []
   | second :: rest =>
-    let found := pairs.find? fun (modifier, noun) =>
-      lexicon.has modifier first.form && lexicon.has noun second.form
-    let here : List Hit := (found.map fun (modifier, noun) =>
+    let found := pairs.find? fun ((_, modifiers), (_, nouns)) =>
+      modifiers.contains first.code && nouns.contains second.code
+    let here : List Hit := (found.map fun ((modifier, _), (noun, _)) =>
       { para, span := ⟨first.index, second.index + 1⟩
         why := s!"class {modifier} before class {noun}" }).toList
-    here ++ adjacentFrom lexicon pairs para second rest
+    here ++ adjacentFrom pairs para second rest
 
 /-- The hits of pairs of classes: a word of the first class of a pair directly before a word
 of the second class of the pair. -/
 def adjacent (pairs : List (String × String)) (doc : Doc) : List Hit :=
+  let coded := pairs.map fun (modifier, noun) =>
+    ((modifier, doc.lexicon.formCodes modifier), (noun, doc.lexicon.formCodes noun))
   doc.paras.flatMap fun para =>
     match para.words with
     | [] => []
-    | first :: rest => adjacentFrom doc.lexicon pairs para.block.id first rest
+    | first :: rest => adjacentFrom coded para.block.id first rest
 
 end Baroco.Style

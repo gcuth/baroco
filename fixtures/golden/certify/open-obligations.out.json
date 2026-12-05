@@ -1,15 +1,15 @@
 {
   "schema": "baroco/0.1",
-  "text": "The certificate file of doc-bd0d@v001 for the reading of b1 has 9 literals and 14 theorems.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves 13 obligations open: O:p01:SCOPE:0, O:p01:QUANT:0, O:p01:CONN:6, O:p01:SCOPE:6, O:p01:QUANT:12, O:p01:UNIT:15, O:p01:CONN:15, O:p01:SCOPE:15, O:p01:QUANT:18, O:p01:REF:21, O:p01:UNIT:27, O:p01:CONN:27, O:p01:SCOPE:27.\n- style_idle: 16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.\n- labels: The map has no step.\n- labels_questions: The map has no step.\nLean did not check the file yet. The MCP server runs Lean on it: call job with the handle doc-bd0d@v001#{{job}} for the result.",
+  "text": "The certificate file of doc-bd0d@v001 for the reading of b1 has 9 literals and 15 theorems.\n- cover_ok: The blocks, the tokens and the words fit the source.\n- syntax_wf: No paragraph has a syntax annotation in force.\n- doc_is: The document has 1 block of text with 29 words.\n- obligations_are: The document raises 15 obligations.\n- reading_wf: The reading has no fault of its form.\n- reading_scope: The reading reads 1 paragraph: p01.\n- open_obligations: The reading leaves 13 obligations open: O:p01:SCOPE:0, O:p01:QUANT:0, O:p01:CONN:6, O:p01:SCOPE:6, O:p01:QUANT:12, O:p01:UNIT:15, O:p01:CONN:15, O:p01:SCOPE:15, O:p01:QUANT:18, O:p01:REF:21, O:p01:UNIT:27, O:p01:CONN:27, O:p01:SCOPE:27.\n- style_idle: 16 style rules do not run: STY-W09, STY-S07, STY-S09, STY-P02, STY-T07, STY-T08, STY-S10, STY-S11, STY-S12, STY-S13, STY-S14, STY-S15, STY-S16, STY-S17, STY-S18, STY-F05.\n- audit_clarity: The audit does not certify the pack clarity, so the file has no theorem style_clarity: no paragraph has a syntax annotation in force.\n- style_tropes: No rule of the pack tropes has a finding.\n- style_format: No rule of the pack format has a finding.\n- style_estimative: No rule of the pack estimative has a finding.\n- style_scholarly: No rule of the pack scholarly has a finding.\n- labels: The map has no step.\n- labels_questions: The map has no step.\nLean did not check the file yet. The MCP server runs Lean on it: call job with the handle doc-bd0d@v001#{{job}} for the result.",
   "job": "doc-bd0d@v001#{{job}}",
   "literals": [
     "source",
     "parts",
-    "words",
     "lexicon",
     "settings",
     "annotations",
     "parses",
+    "paras",
     "obligations",
     "reading"
   ],
@@ -21,6 +21,10 @@
     {
       "name": "syntax_wf",
       "states": "No paragraph has a syntax annotation in force."
+    },
+    {
+      "name": "doc_is",
+      "states": "The document has 1 block of text with 29 words."
     },
     {
       "name": "obligations_are",
@@ -96,6 +100,10 @@
       {
         "name": "syntax_wf",
         "states": "No paragraph has a syntax annotation in force."
+      },
+      {
+        "name": "doc_is",
+        "states": "The document has 1 block of text with 29 words."
       },
       {
         "name": "obligations_are",

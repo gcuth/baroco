@@ -51,6 +51,22 @@ def keyed : Lexicon :=
 #guard keyed.has "hype" ("Cutting" ++ String.singleton (Char.ofNat 0x2011) ++ "Edge")
 #guard keyed.registerOf "O’Brien" = some .proper && keyed.registerOf "O'BRIEN" = some .proper
 
+-- A check that reads each word compares the number of the key of a word with the numbers
+-- of the members of a class. The answer is that of the comparison of the strings.
+#guard sample.formCodes "stock" = ["delve", "robust"].map Source.codeOfKey
+#guard sample.formCodes "nothing" = [] && sample.phraseCodes "stock" = []
+#guard ({ classes := [("throat", [.phrase ["it", "is"], .form "so"])] } : Lexicon).phraseCodes
+  "throat" = [["it", "is"].map Source.codeOfKey]
+#guard (Source.words (Source.tokenize "They DELVE in robust tapestry".toList)).map
+  (fun word => (sample.formCodes "stock").contains word.code) = [false, true, false, true, false]
+#guard (Source.words (Source.tokenize "They DELVE in robust tapestry".toList)).map
+  (fun word => sample.has "stock" word.form) = [false, true, false, true, false]
+
+-- The numbers of the declared terms are those of the words with the register `technical`.
+#guard keyed.termCodes = []
+#guard ({ classes := [], register := [("monad", .technical), ("o'brien", .proper)] } : Lexicon
+  ).termCodes = [Source.codeOfKey "monad"]
+
 /-! ## Kinds of members -/
 
 /-- A lexicon with the three kinds of members in one class. -/

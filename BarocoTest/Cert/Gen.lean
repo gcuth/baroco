@@ -41,7 +41,7 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 
 -- The literals are in a fixed order, and the reading is the last one.
 #guard (literals subject).map (·.name) ==
-  ["source", "parts", "words", "lexicon", "settings", "annotations", "parses", "obligations",
+  ["source", "parts", "lexicon", "settings", "annotations", "parses", "paras", "obligations",
    "reading"]
 
 -- A literal is a documentation comment and a definition with its type.
@@ -55,7 +55,7 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 -- A text of the source is in the file as character literals: a quotation mark of the source
 -- does not end a string of the file.
 #guard (textOf "source").any (·.contains "'\\\"'")
-#guard (textOf "words").any fun text => (text.splitOn "form := \"\\\"\",").length == 3
+#guard (textOf "paras").any fun text => (text.splitOn "chars := ['\\\"'],").length == 3
 
 -- A text of a client is a string literal: the end of a comment in it is no Lean text.
 #guard (textOf "reading" { subject with reading := reading "-/ \"x" }).any fun text =>
@@ -77,7 +77,7 @@ def textOf (name : String) (subject : Subject := subject) : Option String :=
 #guard guards subject ==
   ["#guard Baroco.Cert.isSource (include_str \"../source.md\") source",
    "#guard Baroco.Cert.areBlocks (include_str \"../blocks.json\") source parts",
-   "#guard Baroco.Cert.areWords [include_str \"../p01.words.json\"] parts words",
+   "#guard Baroco.Cert.areWords [include_str \"../p01.words.json\"] parts",
    "#guard Baroco.Cert.isLexicon [include_str \"lexicon/base.json\", " ++
      "include_str \"lexicon/local.json\"] lexicon",
    "#guard Baroco.Cert.areSettings [include_str \"lexicon/base.json\", " ++
@@ -102,12 +102,20 @@ def theoremOf (name : String) (subject : Subject := subject) : Option Theorem :=
 
 -- The theorems are in a fixed order, after the definition of the document.
 #guard (theorems subject).map (·.name) ==
-  ["cover_ok", "syntax_wf", "obligations_are", "reading_wf", "reading_scope",
+  ["cover_ok", "syntax_wf", "doc_is", "obligations_are", "reading_wf", "reading_scope",
    "open_obligations", "style_idle", "audit_clarity", "style_tropes", "style_format",
    "style_estimative", "style_scholarly", "labels", "labels_questions"]
 #guard (definitions ++ provedText subject :: (theorems subject).map (·.text)).all fun text =>
   ((file subject).splitOn s!"\n{text}").length == 2
-#guard ((file subject).splitOn "\ndef doc : Baroco.Doc :=\n").length == 2
+#guard ((file subject).splitOn
+  "\ndef doc : Baroco.Doc :=\n  { paras := paras, lexicon := lexicon }\n").length == 2
+
+-- The paragraphs of the document are a literal, and one theorem says that they are those of
+-- the blocks: the kernel cuts the text into words one time.
+#guard (theoremOf "doc_is").map (·.statement) ==
+  some "Baroco.Doc.of (Baroco.Source.textBlocks parts) lexicon parses = doc"
+#guard (theoremOf "doc_is").map (·.states) ==
+  some "The document has 1 block of text with 6 words."
 #guard ((file subject).splitOn "\ndef styled : Baroco.Doc :=\n").length == 2
 
 -- A theorem is a documentation comment, a statement and the proof by the kernel.
@@ -192,7 +200,7 @@ def profiled : Subject := { subject with profiles := [profile "sceptic", profile
 #guard (guards profiled).drop 7 ==
   ["#guard Baroco.Cert.isProfile (include_str \"profiles/sceptic.json\") profile_sceptic",
    "#guard Baroco.Cert.isProfile (include_str \"profiles/my-reader.json\") «profile_my-reader»"]
-#guard ((theorems profiled).map (·.name)).drop 14 == ["trace_sceptic", "trace_my-reader"]
+#guard ((theorems profiled).map (·.name)).drop 15 == ["trace_sceptic", "trace_my-reader"]
 -- The reading leaves an obligation of its paragraph open, so the tier does not read the
 -- paragraph: the list of the findings is empty.
 #guard (theoremOf "trace_my-reader" profiled).map (·.statement) == some

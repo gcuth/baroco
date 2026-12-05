@@ -6957,11 +6957,11 @@ def readers_request(draft: Draft, lexicon: Json, readings: Json, **fields: objec
 LITERALS = (
     "source",
     "parts",
-    "words",
     "lexicon",
     "settings",
     "annotations",
     "parses",
+    "paras",
     "obligations",
     "reading",
 )
@@ -7019,6 +7019,10 @@ def certificate_theorems(  # noqa: PLR0913, PLR0917 - the layers of a version
             f"The {plural(in_force, 'syntax annotation')} in force {correct} of the words."
             if in_force
             else "No paragraph has a syntax annotation in force."
+        ),
+        "doc_is": (
+            f"The document has {plural(len(records), 'block')} of text with "
+            f"{plural(word_count(records), 'word')}."
         ),
         "obligations_are": f"The document raises {plural(len(obligations), 'obligation')}.",
         "reading_wf": "The reading has no fault of its form.",

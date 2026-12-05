@@ -75,13 +75,17 @@ def isSpacePiece (piece : List Char) : Bool := piece.head?.any isSpace
 structure Token where
   /-- The number of the token in its text. The first token has the number 0. -/
   index : Nat
-  /-- The characters of the token. -/
-  form : String
+  /-- The characters of the token. A check reads them as a list: the kernel of Lean reads a
+  list of characters faster than a string. -/
+  chars : List Char
   /-- The byte offset of the first byte of the token. -/
   start : Nat
   /-- The byte offset after the last byte of the token. -/
   stop : Nat
   deriving DecidableEq, Repr
+
+/-- The characters of a token as a string, for a text. -/
+def Token.form (token : Token) : String := String.ofList token.chars
 
 /-- The tokens of `pieces`, where the first piece starts at the byte offset `offset`
 and the first token gets the number `index`. -/
@@ -90,8 +94,7 @@ def tokensFrom (index offset : Nat) : List (List Char) → List Token
   | piece :: rest =>
     let stop := offset + byteLength piece
     if isSpacePiece piece then tokensFrom index stop rest
-    else { index, form := String.ofList piece, start := offset, stop } ::
-      tokensFrom (index + 1) stop rest
+    else { index, chars := piece, start := offset, stop } :: tokensFrom (index + 1) stop rest
 
 /-- The tokens of a text, with byte offsets from the start of the text. -/
 def tokenize (text : List Char) : List Token := tokensFrom 0 0 (pieces text)
@@ -125,11 +128,34 @@ A form of one character keeps its character: a right single quotation mark or
 a hyphen that stands alone is a mark of its own. The tokenizer joins an
 apostrophe or a hyphen to a word only between two word characters, so each
 longer form with one of them is a word or a clitic.
+
+`keyChars` gives the characters of the key for the characters of a form.
 -/
-def formKey (form : String) : String :=
-  match form.toList with
-  | [c] => String.singleton c.toLower
-  | chars => String.ofList (chars.map foldChar)
+def keyChars : List Char → List Char
+  | [c] => [c.toLower]
+  | chars => chars.map foldChar
+
+/-- The key of a form, as a string (`keyChars`). -/
+def formKey (form : String) : String := String.ofList (keyChars form.toList)
+
+/--
+The number of some characters: the characters as the digits of a number. Two
+lists of characters have one number only if they are one list.
+
+A check compares two keys by their numbers, and not as strings. The compiled
+code gives the same answer for both. The kernel of Lean, which evaluates the
+checks of a certificate, compares two numbers fast, and it must encode a
+string in UTF-8 before it can compare it (the specification, section 16).
+-/
+def codeOf (chars : List Char) : Nat :=
+  chars.foldl (fun code c => code * 0x110001 + (c.toNat + 1)) 0
+
+/-- The number of a key that is given as a string, such as a member of a class of the
+lexicon. -/
+def codeOfKey (key : String) : Nat := codeOf key.toList
+
+/-- The number of the key of a form. -/
+def keyCode (form : String) : Nat := codeOf (keyChars form.toList)
 
 /--
 The number of characters at the end of a token that are a word of their own, or 0 if the
@@ -150,41 +176,49 @@ structure Word where
   index : Nat
   /-- The number of the token that holds the word. -/
   token : Nat
-  /-- The characters of the word. -/
-  form : String
+  /-- The characters of the word. A check reads them as a list: the kernel of Lean reads a
+  list of characters faster than a string. -/
+  chars : List Char
   /-- The byte offset of the first byte of the word. -/
   start : Nat
   /-- The byte offset after the last byte of the word. -/
   stop : Nat
   deriving DecidableEq, Repr
 
+/-- The characters of a word as a string, for a text. -/
+def Word.form (word : Word) : String := String.ofList word.chars
+
 /-- The key of the form of a word. -/
-def Word.key (word : Word) : String := formKey word.form
+def Word.key (word : Word) : String := String.ofList (keyChars word.chars)
+
+/-- The number of the key of a word (`codeOf`). -/
+def Word.code (word : Word) : Nat := codeOf (keyChars word.chars)
+
+/-- Is the word the mark `mark`, such as a full stop: has it this one character? -/
+def Word.isMark (word : Word) (mark : Char) : Bool := word.chars == [mark]
 
 /-- The words of `tokens`, where the first word gets the number `index`. -/
 def wordsFrom (index : Nat) : List Token → List Word
   | [] => []
   | token :: rest =>
-    let chars := token.form.toList
+    let chars := token.chars
     let tail := cliticLength chars
     if tail = 0 then
-      { index, token := token.index, form := token.form, start := token.start, stop := token.stop } ::
+      { index, token := token.index, chars, start := token.start, stop := token.stop } ::
         wordsFrom (index + 1) rest
     else
       let stem := chars.take (chars.length - tail)
       let cut := token.start + byteLength stem
-      { index, token := token.index, form := String.ofList stem, start := token.start,
-        stop := cut } ::
-      { index := index + 1, token := token.index,
-        form := String.ofList (chars.drop (chars.length - tail)), start := cut,
-        stop := token.stop } ::
+      { index, token := token.index, chars := stem, start := token.start, stop := cut } ::
+      { index := index + 1, token := token.index, chars := chars.drop (chars.length - tail)
+        start := cut, stop := token.stop } ::
         wordsFrom (index + 2) rest
 
 /-- The words of the tokens of a text, in order. -/
 def words (tokens : List Token) : List Word := wordsFrom 0 tokens
 
 /-- Does the word have a letter or a digit? A punctuation mark does not. -/
-def Word.isLexical (word : Word) : Bool := word.form.toList.any isWordChar
+def Word.isLexical (word : Word) : Bool := word.chars.any isWordChar
 
 /-- The number of words that have a letter or a digit. This is the word count of a text. -/
 def wordCount (words : List Word) : Nat := (words.filter Word.isLexical).length
@@ -218,7 +252,7 @@ theorem pieces_flatten (text : List Char) : (pieces text).flatten = text := by
 
 /-- The forms of the tokens of some pieces are the pieces that are not whitespace. -/
 theorem tokensFrom_forms (index offset : Nat) (ps : List (List Char)) :
-    (tokensFrom index offset ps).map (·.form.toList) = ps.filter (!isSpacePiece ·) := by
+    (tokensFrom index offset ps).map (·.chars) = ps.filter (!isSpacePiece ·) := by
   induction ps generalizing index offset with
   | nil => rfl
   | cons piece rest ih =>
@@ -227,14 +261,14 @@ theorem tokensFrom_forms (index offset : Nat) (ps : List (List Char)) :
 
 /-- **Tokens.** The forms of the tokens of a text are its pieces that are not whitespace. -/
 theorem tokenize_forms (text : List Char) :
-    (tokenize text).map (·.form.toList) = (pieces text).filter (!isSpacePiece ·) :=
+    (tokenize text).map (·.chars) = (pieces text).filter (!isSpacePiece ·) :=
   tokensFrom_forms 0 0 (pieces text)
 
 /-- Each token of the pieces `ps` that follow the text `pre` is at its byte offsets in the
 whole text. -/
 theorem tokensFrom_slice (index : Nat) (pre : List Char) (ps : List (List Char)) :
     ∀ token ∈ tokensFrom index (byteLength pre) ps,
-      slice (pre ++ ps.flatten) token.start token.stop = some token.form.toList := by
+      slice (pre ++ ps.flatten) token.start token.stop = some token.chars := by
   induction ps generalizing index pre with
   | nil => simp [tokensFrom]
   | cons piece rest ih =>
@@ -254,7 +288,7 @@ theorem tokensFrom_slice (index : Nat) (pre : List Char) (ps : List (List Char))
 /-- **Offsets.** Each token of a text is the slice of the text at the byte offsets of the
 token. -/
 theorem tokenize_slice (text : List Char) :
-    ∀ token ∈ tokenize text, slice text token.start token.stop = some token.form.toList := by
+    ∀ token ∈ tokenize text, slice text token.start token.stop = some token.chars := by
   intro token member
   simpa [pieces_flatten] using tokensFrom_slice 0 [] (pieces text) token member
 

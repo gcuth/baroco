@@ -65,8 +65,8 @@ def throatSpans (text : String) : List (Nat × Nat) :=
 -- A multiword member does not cross a paragraph.
 #guard throatSpans "It is worth\n\nnoting." = []
 
-#guard startsWith ["it", "is"] ((throat "It IS so").paras.flatMap (·.words))
-#guard !startsWith ["it", "is"] ((throat "It").paras.flatMap (·.words))
+#guard startsWith (["it", "is"].map codeOfKey) ((throat "It IS so").paras.flatMap (·.words))
+#guard !startsWith (["it", "is"].map codeOfKey) ((throat "It").paras.flatMap (·.words))
 #guard startsWith [] []
 
 /-! ## Members by the lemma, with a syntax annotation -/

@@ -38,13 +38,12 @@ def wordsTexts : List String := (textBlocks parts).map fun block => (encodeWords
 #guard !areBlocks "{}" source parts
 #guard !areBlocks "no JSON" source parts
 
--- The records of the words are those of the blocks, in their order, and the literal has the
--- words of each block.
-#guard areWords wordsTexts parts (wordsOf (textBlocks parts))
-#guard !areWords wordsTexts.reverse parts (wordsOf (textBlocks parts))
-#guard !areWords (wordsTexts.take 1) parts (wordsOf (textBlocks parts))
-#guard !areWords wordsTexts parts ((wordsOf (textBlocks parts)).take 1)
-#guard !areWords ["{}", "{}"] parts (wordsOf (textBlocks parts))
+-- The records of the words are those of the blocks, in their order.
+#guard areWords wordsTexts parts
+#guard !areWords wordsTexts.reverse parts
+#guard !areWords (wordsTexts.take 1) parts
+#guard !areWords wordsTexts (parts.take 1)
+#guard !areWords ["{}", "{}"] parts
 
 /-- A document of a lexicon with the class `name`, which has one word. -/
 def document (name : String) : String :=

@@ -53,10 +53,21 @@ def bearing : List Trigger :=
    { kind := .quant, forms := ["a", "few"] }, { kind := .quant, forms := ["no"] },
    { kind := .modal, forms := ["must"] }, { kind := .scope, forms := ["must"], weak := true }]
 
+/-- The triggers `bearing`, each with the numbers of its forms. -/
+def coded : List (Trigger × List Nat) := bearing.map fun trigger => (trigger, trigger.codes)
+
+-- The number of a form is the number of its key, and the form `*` has the number of no key.
+#guard ({ kind := .conn, forms := ["only", "if"] } : Trigger).codes =
+  ["only", "if"].map codeOfKey
+#guard ({ kind := .negc, forms := ["not", "*", "but"] } : Trigger).codes =
+  [codeOfKey "not", Trigger.anyCode, codeOfKey "but"]
+#guard Trigger.startsAt [codeOfKey "not", Trigger.anyCode] (words "Not it.")
+#guard !Trigger.startsAt [codeOfKey "not", Trigger.anyCode] (words "Not .")
+
 /-- The kind and the forms of each trigger of the scope-bearing kinds at the start of the
 words of a text. -/
 def borne (text : String) : List (String × List String) :=
-  (triggersAt bearing Oblig.Kind.scopeBearing (words text)).map fun trigger =>
+  (triggersAt coded Oblig.Kind.scopeBearing (words text)).map fun trigger =>
     (trigger.kind.name, trigger.forms)
 
 -- The triggers of the kinds match as one list: the triggers with the most forms win.
@@ -64,8 +75,8 @@ def borne (text : String) : List (String × List String) :=
 #guard borne "no one came" = [("SCOPE", ["no", "one"])] && borne "no dog" = [("QUANT", ["no"])]
 -- Two triggers with the same number of forms are in the order of the list.
 #guard borne "must go" = [("MODAL", ["must"]), ("SCOPE", ["must"])]
-#guard (triggersAt bearing [.scope] (words "must go")).map (·.weak) = [true]
-#guard triggersAt bearing [] (words "a few dogs") = [] && borne "dogs" = []
+#guard (triggersAt coded [.scope] (words "must go")).map (·.weak) = [true]
+#guard triggersAt coded [] (words "a few dogs") = [] && borne "dogs" = []
 
 /-! ## Narrow triggers -/
 
@@ -101,8 +112,8 @@ def named (form : String) : Option Trigger := triggers.find? (·.forms.head? == 
 /-! ## The kernel evaluates the match -/
 
 example : (triggerAt triggers .conn
-    [{ index := 0, token := 0, form := "Only", start := 0, stop := 4 },
-     { index := 1, token := 1, form := "if", start := 5, stop := 7 }]).map (·.forms) =
+    [{ index := 0, token := 0, chars := "Only".toList, start := 0, stop := 4 },
+     { index := 1, token := 1, chars := "if".toList, start := 5, stop := 7 }]).map (·.forms) =
     some ["only", "if"] := by
   decide +kernel
 

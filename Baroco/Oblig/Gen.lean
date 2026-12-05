@@ -177,17 +177,20 @@ paragraph. At a word, the key of the word is computed one time, and only a trigg
 start there is compared with the words: its first form is this key or the form `*`. -/
 private def occurrences (triggers : List Trigger) (kinds : List Kind) (words : List Word) :
     List (Trigger × List Trigger × Span) :=
-  scan (triggers.filter fun trigger => kinds.contains trigger.kind) 0 words
+  scan ((triggers.filter fun trigger => kinds.contains trigger.kind).map fun trigger =>
+    (trigger, trigger.codes)) 0 words
 where
-  /-- The matches of the triggers `own` in some words. `skip` is the number of words at the
-  start that are inside the match before them. -/
-  scan (own : List Trigger) : Nat → List Word → List (Trigger × List Trigger × Span)
+  /-- The matches of the triggers `own` in some words, each trigger with the numbers of its
+  forms. `skip` is the number of words at the start that are inside the match before
+  them. -/
+  scan (own : List (Trigger × List Nat)) :
+      Nat → List Word → List (Trigger × List Trigger × Span)
     | _, [] => []
     | skip + 1, _ :: rest => scan own skip rest
     | 0, word :: rest =>
-      let key := word.key
-      let starting := own.filter fun trigger =>
-        trigger.forms.head?.all fun form => form == Trigger.anyWord || form == key
+      let code := word.code
+      let starting := own.filter fun (_, codes) =>
+        codes.head?.all fun first => first == Trigger.anyCode || first == code
       match triggersAt starting kinds (word :: rest) with
       | first :: others =>
         (first, others, ⟨word.index, word.index + first.forms.length⟩) ::
@@ -259,10 +262,11 @@ private def ofPairs (kind : Kind) (triggers : List Trigger) (para : Para) : Rais
 
 /-- The key of the technical term that a word of a paragraph is a use of. The lemma of the
 row of the word comes first, and then the form of the word. -/
-private def termOf (lexicon : Lexicon) (para : Para) (word : Word) : Option String :=
+private def termOf (lexicon : Lexicon) (terms : List Nat) (para : Para) (word : Word) :
+    Option String :=
   match ((para.rowOf word.index).map (·.lemma)).filter lexicon.isTerm with
   | some lemma => some (formKey lemma)
-  | none => if lexicon.isTerm word.form then some word.key else none
+  | none => if terms.contains word.code then some word.key else none
 
 /-- The keys of the technical terms that the words of a place use, in the order of the
 words. A term that the words use two times is in the list two times. -/
@@ -271,7 +275,7 @@ def termsOf (doc : Doc) (place : Place) : List String :=
   | some para =>
     (para.words.filter fun word =>
       place.span.start ≤ word.index && word.index < place.span.stop).filterMap
-      (termOf doc.lexicon para)
+      (termOf doc.lexicon doc.lexicon.termCodes para)
   | none => []
 
 /-- The obligations of the kind `TERM` of a paragraph: the first use of each technical term
@@ -280,8 +284,9 @@ of a term that has senses in the lexicon. The result has the terms that the docu
 the end of this paragraph. -/
 private def ofTerms (lexicon : Lexicon) (para : Para) (known : List String) :
     List Obligation × List String :=
+  let terms := lexicon.termCodes
   para.words.foldl (init := ([], known)) fun (found, seen) word =>
-    match termOf lexicon para word with
+    match termOf lexicon terms para word with
     | some key =>
       let senses := lexicon.sensesOf key
       if seen.contains key && senses.isEmpty then (found, seen)

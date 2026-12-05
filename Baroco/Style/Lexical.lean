@@ -18,12 +18,13 @@ namespace Baroco.Style
 
 open Baroco.Source
 
-/-- Do the words start with the forms `forms`? Each word is compared by its key. -/
-def startsWith (forms : List String) (words : List Word) : Bool :=
+/-- Do the words start with the forms with the numbers `forms`? Each word is compared by the
+number of its key. -/
+def startsWith (forms : List Nat) (words : List Word) : Bool :=
   match forms, words with
   | [], _ => true
   | _ :: _, [] => false
-  | form :: more, word :: rest => word.key == form && startsWith more rest
+  | form :: more, word :: rest => word.code == form && startsWith more rest
 
 /-- Is the lemma of a row a member of the class `name`, or are the lemma and the part of
 speech of the row a member with a part of speech? -/
@@ -36,43 +37,66 @@ lemma and its part of speech? -/
 def rowInClass (lexicon : Lexicon) (name : String) (row : Syntax.Row) : Bool :=
   lexicon.has name row.form || lemmaInClass lexicon name row
 
-/-- Is the word a member of the class `name`? The form of the word is a member, or the row
-`row` of the word in a syntax annotation is a member by its lemma (`lemmaInClass`). -/
-private def isMember (lexicon : Lexicon) (name : String) (word : Word)
-    (row : Option Syntax.Row) : Bool :=
-  lexicon.has name word.form || row.any (lemmaInClass lexicon name)
+/-- A class of the lexicon for a check that reads each word of a text: the numbers of its
+members, which the check computes one time (`Lexicon.formCodes`). -/
+private structure Scan where
+  /-- The lexicon. -/
+  lexicon : Lexicon
+  /-- The name of the class. -/
+  name : String
+  /-- The numbers of the members that are single forms. -/
+  forms : List Nat
+  /-- The numbers of the forms of each multiword member. -/
+  phrases : List (List Nat)
+  /-- The numbers of the declared terms, for a check that leaves them out. A check that
+  reads them has none. -/
+  terms : Option (List Nat)
+
+/-- The class `name` of a lexicon for a check that reads each word. With `exemptTechnical`,
+the check leaves out the declared terms. -/
+private def Scan.of (lexicon : Lexicon) (name : String) (exemptTechnical : Bool) : Scan :=
+  { lexicon, name
+    forms := lexicon.formCodes name
+    phrases := lexicon.phraseCodes name
+    terms := if exemptTechnical then some lexicon.termCodes else none }
 
 /-- The hits of a class from the first of `words` on, in the paragraph `para`. A word gives a
-hit if it is a member of the class (`isMember`), and for each multiword member that starts
-at the word. With `exemptTechnical`, a word gives no hit if its form, or the lemma of its
-row, has the register `technical`. -/
-private def lexicalFrom (lexicon : Lexicon) (name : String) (exemptTechnical : Bool)
-    (para : Para) : List Word → List Hit
+hit if it is a member of the class: its form is a member, or the row of the word in a syntax
+annotation is a member by its lemma (`lemmaInClass`). A run of words gives a hit for each
+multiword member that starts at its first word. A check that leaves out the declared terms
+gives no hit for a word if its form, or the lemma of its row, has the register
+`technical`. -/
+private def lexicalFrom (scan : Scan) (para : Para) : List Word → List Hit
   | [] => []
   | word :: rest =>
-    let why := s!"class {name}"
+    let why := s!"class {scan.name}"
     let row := para.rowOf word.index
-    let isTerm := lexicon.isTerm word.form || row.any fun found => lexicon.isTerm found.lemma
+    let isMember := scan.forms.contains word.code ||
+      row.any (lemmaInClass scan.lexicon scan.name)
+    let isTerm := scan.terms.any fun terms =>
+      terms.contains word.code || row.any fun found => scan.lexicon.isTerm found.lemma
     let single : List Hit :=
-      if isMember lexicon name word row && !(exemptTechnical && isTerm) then
+      if isMember && !isTerm then
         [{ para := para.block.id, span := ⟨word.index, word.index + 1⟩, why }]
       else []
-    let multiword : List Hit := (lexicon.phrases name).filterMap fun forms =>
+    let multiword : List Hit := scan.phrases.filterMap fun forms =>
       if startsWith forms (word :: rest) then
         some { para := para.block.id, span := ⟨word.index, word.index + forms.length⟩, why }
       else none
-    single ++ multiword ++ lexicalFrom lexicon name exemptTechnical para rest
+    single ++ multiword ++ lexicalFrom scan para rest
 
 /-- The hits of the class `name` of the lexicon: each word of the document that is a member
 of the class, and each run of words that is a multiword member. -/
 def lexical (name : String) (doc : Doc) : List Hit :=
-  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name false para para.words
+  let scan := Scan.of doc.lexicon name false
+  doc.paras.flatMap fun para => lexicalFrom scan para para.words
 
 /-- The hits of the class `name`, without the words that the lexicon registers as
 `technical`: the owner or a reader decided that such a word is a term of the field in this
 workspace. -/
 def lexicalNonTechnical (name : String) (doc : Doc) : List Hit :=
-  doc.paras.flatMap fun para => lexicalFrom doc.lexicon name true para para.words
+  let scan := Scan.of doc.lexicon name true
+  doc.paras.flatMap fun para => lexicalFrom scan para para.words
 
 /-- The reason of a hit of the class `name` at a claim that nothing in the text supports. -/
 def unsupportedReason (name : String) : String :=
@@ -103,9 +127,10 @@ def characters (name : String) (doc : Doc) : List Hit :=
     match member.toList with
     | [mark] => some mark
     | _ => none
+  let forms := doc.lexicon.formCodes name
   doc.paras.flatMap fun para =>
     para.words.filterMap fun word =>
-      if doc.lexicon.has name word.form || word.form.toList.any marks.contains then
+      if forms.contains word.code || word.chars.any marks.contains then
         some { para := para.block.id, span := ⟨word.index, word.index + 1⟩
                why := s!"class {name}" }
       else none

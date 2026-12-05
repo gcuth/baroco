@@ -134,6 +134,26 @@ def tagged (lexicon : Lexicon) (name : String) : List (String × String) :=
 def has (lexicon : Lexicon) (name form : String) : Bool :=
   (lexicon.members name).contains (Source.formKey form)
 
+/--
+The numbers of the members of the class `name` that are single forms
+(`Source.codeOfKey`).
+
+A check that reads each word of a text compares the number of the key of the
+word (`Word.code`) with these numbers, and not the strings: the kernel of
+Lean compares numbers fast. Such a check gets the numbers one time, before it
+reads the words.
+-/
+def formCodes (lexicon : Lexicon) (name : String) : List Nat :=
+  (lexicon.members name).map Source.codeOfKey
+
+/-- The numbers of the forms of each multiword member of the class `name`. -/
+def phraseCodes (lexicon : Lexicon) (name : String) : List (List Nat) :=
+  (lexicon.phrases name).map (·.map Source.codeOfKey)
+
+/-- The numbers of the words with the register `technical`: the declared terms. -/
+def termCodes (lexicon : Lexicon) : List Nat :=
+  (lexicon.register.filter (·.2 == .technical)).map fun (key, _) => Source.codeOfKey key
+
 /-- The number of entries with a part of speech. Without a syntax annotation, these entries
 do not apply. -/
 def taggedCount (lexicon : Lexicon) : Nat :=

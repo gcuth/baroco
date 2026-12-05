@@ -121,7 +121,7 @@ private def wordFaults (text : List Char) : List Token → List Word → List St
   | token :: tokens, words =>
     let own := words.takeWhile (·.token == token.index)
     let stretches : List Stretch := own.map fun word =>
-      { start := word.start, stop := word.stop, form := some word.form.toList }
+      { start := word.start, stop := word.stop, form := some word.chars }
     let fits :=
       !own.isEmpty && own.head?.any (·.start == token.start) &&
       own.getLast?.any (·.stop == token.stop) &&
@@ -155,13 +155,13 @@ def blockFaults (block : Block) (tokens : List Token) (words : List Word) : List
         s!"{other.stop} cross"
   let hidden : List Stretch := (hiddenBytes block.marks).map fun (start, stop) => { start, stop }
   let read : List Stretch := tokens.map fun token =>
-    { start := token.start, stop := token.stop, form := some token.form.toList }
+    { start := token.start, stop := token.stop, form := some token.chars }
   let stretches := sortBy (fun first second => first.start < second.start) (hidden ++ read)
   let partition :=
     if tiles 0 block.text stretches then []
     else ["a byte is in no token, in no markup and is no whitespace, or it is in two of them"]
   let spaces :=
-    if tokens.all fun token => token.form.toList.all (!isSpace ·) then []
+    if tokens.all fun token => token.chars.all (!isSpace ·) then []
     else ["a token has whitespace"]
   shapes ++ crossing ++ partition ++ spaces ++ wordFaults block.text tokens words
 

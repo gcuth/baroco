@@ -61,19 +61,28 @@ namespace Trigger
 /-- The form of a trigger that is any one word. -/
 def anyWord : String := "*"
 
+/-- The number that stands for the form that is any one word. No key has this number. -/
+def anyCode : Nat := 0
+
+/-- The number of each form of a trigger (`Source.codeOfKey`), and `anyCode` for the form
+that is any one word. A check compares a word with a form by their numbers. -/
+def codes (trigger : Trigger) : List Nat :=
+  trigger.forms.map fun form => if form == anyWord then anyCode else codeOfKey form
+
 /-- The trigger as text for a reader: its forms with a space between each two of them. -/
 def text (trigger : Trigger) : String := " ".intercalate trigger.forms
 
 /-- Is the trigger narrow? -/
 def isNarrow (trigger : Trigger) : Bool := !trigger.narrow.isEmpty
 
-/-- Do the words start with the forms of a trigger? A word is compared by its key. The form
-`*` is a word with a letter or a digit. -/
-def startsAt : List String → List Word → Bool
+/-- Do the words start with the forms of a trigger, which are given by their numbers
+(`codes`)? A word is compared by the number of its key. The form `*` is a word with a letter
+or a digit. -/
+def startsAt : List Nat → List Word → Bool
   | [], _ => true
   | _ :: _, [] => false
-  | form :: more, word :: rest =>
-    (if form == anyWord then word.isLexical else word.key == form) && startsAt more rest
+  | code :: more, word :: rest =>
+    (if code == anyCode then word.isLexical else word.code == code) && startsAt more rest
 
 /-- Does the trigger raise an obligation at a word with the row `row`? A trigger that is not
 narrow does. A narrow trigger does if the word has a row with one of its parts of speech. -/
@@ -83,17 +92,18 @@ def raises (trigger : Trigger) (row : Option Syntax.Row) : Bool :=
 end Trigger
 
 /-- The triggers of the kinds `kinds` at the start of the words: the triggers with the most
-forms among those that match, in the order of the list. -/
-def triggersAt (triggers : List Trigger) (kinds : List Oblig.Kind) (words : List Word) :
-    List Trigger :=
-  let found := triggers.filter fun trigger =>
-    kinds.contains trigger.kind && Trigger.startsAt trigger.forms words
+forms among those that match, in the order of the list. Each trigger has the numbers of its
+forms (`Trigger.codes`): a caller that reads many words computes them one time. -/
+def triggersAt (triggers : List (Trigger × List Nat)) (kinds : List Oblig.Kind)
+    (words : List Word) : List Trigger :=
+  let found := (triggers.filter fun (trigger, codes) =>
+    kinds.contains trigger.kind && Trigger.startsAt codes words).map (·.1)
   found.filter fun trigger => found.all (·.forms.length ≤ trigger.forms.length)
 
 /-- The trigger of the kind `kind` at the start of the words: the trigger with the most
 forms among those that match. Of two such triggers, the first one in the list wins. -/
 def triggerAt (triggers : List Trigger) (kind : Oblig.Kind) (words : List Word) :
     Option Trigger :=
-  (triggersAt triggers [kind] words).head?
+  (triggersAt (triggers.map fun trigger => (trigger, trigger.codes)) [kind] words).head?
 
 end Baroco

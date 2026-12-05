@@ -27,6 +27,10 @@
         "states": "No paragraph has a syntax annotation in force."
       },
       {
+        "name": "doc_is",
+        "states": "The document has 1 block of text with 29 words."
+      },
+      {
         "name": "obligations_are",
         "states": "The document raises 15 obligations."
       },

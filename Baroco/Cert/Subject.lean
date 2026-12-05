@@ -53,10 +53,6 @@ def typed (blocks : List Block) (annotations : List Annotated) :
     let rows ← (Syntax.validate block reader sentences).rows
     pure (para, { reader, rows })
 
-/-- The words of each block of text. -/
-def wordsOf (blocks : List Block) : List (ParaId × List Word) :=
-  blocks.map fun block => (block.id, block.words)
-
 namespace Subject
 
 /-- The blocks of text of the subject. -/

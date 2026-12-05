@@ -154,12 +154,18 @@ private def collect (blocks : List Block) (rowsOf : ParaId → Option (List Synt
       let entry := (row.bind lemmaKey).getD key
       if needed key row entry then note found block.id index entry else found
 
+/-- The blocks that have rows: only a word of such a block can be in a list that needs the
+part of speech of the word. -/
+private def withRows (blocks : List Block) (rowsOf : ParaId → Option (List Syntax.Row)) :
+    List Block :=
+  blocks.filter fun block => (rowsOf block.id).isSome
+
 /-- The verbs of some blocks with no decision on the class `animate`: each word with the part
 of speech `VERB` in a paragraph with rows whose form and lemma have no entry in the
 lexicon. -/
 def undecidedVerbs (lexicon : Lexicon) (blocks : List Block)
     (rowsOf : ParaId → Option (List Syntax.Row)) : List Undecided :=
-  collect blocks rowsOf fun key row _ =>
+  collect (withRows blocks rowsOf) rowsOf fun key row _ =>
     row.any fun found => found.upos == .verb && !isClassified lexicon key found
 
 /-- The nouns of some blocks that look like nominalisations, with no decision on the class
@@ -167,7 +173,7 @@ def undecidedVerbs (lexicon : Lexicon) (blocks : List Block)
 a nominalisation, and whose form and lemma have no entry in the lexicon. -/
 def undecidedNouns (lexicon : Lexicon) (blocks : List Block)
     (rowsOf : ParaId → Option (List Syntax.Row)) : List Undecided :=
-  collect blocks rowsOf fun key row entry =>
+  collect (withRows blocks rowsOf) rowsOf fun key row entry =>
     row.any fun found =>
       found.upos == .noun && looksNominal entry && !isClassified lexicon key found
 

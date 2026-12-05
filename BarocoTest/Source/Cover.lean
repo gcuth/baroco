@@ -83,13 +83,13 @@ def blockFaultsOf (source : String) (block : Block → Block := id)
   | none => ["the source has no block of text"]
 
 /-- A token with a space in it, for the text `A b`. -/
-def wide : Token := { index := 0, form := "A b", start := 0, stop := 3 }
+def wide : Token := { index := 0, chars := "A b".toList, start := 0, stop := 3 }
 
 /-- The word of the token `wide`. -/
-def wideWord : Word := { index := 0, token := 0, form := "A b", start := 0, stop := 3 }
+def wideWord : Word := { index := 0, token := 0, chars := "A b".toList, start := 0, stop := 3 }
 
 /-- A word of a token that a block does not have. -/
-def stray : Word := { index := 9, token := 9, form := "x", start := 0, stop := 1 }
+def stray : Word := { index := 9, token := 9, chars := ['x'], start := 0, stop := 1 }
 
 /-- The fault of bytes that are not in one token, one stretch of markup or whitespace. -/
 def unread : String :=
@@ -101,10 +101,11 @@ def unread : String :=
 -- the markup; a token has whitespace.
 #guard blockFaultsOf "A b c." (tokens := (·.drop 1)) (words := (·.drop 1)) = [unread]
 #guard (blockFaultsOf "A b c." (tokens := fun tokens => tokens.take 1 ++ tokens)).head? = some unread
-#guard (blockFaultsOf "A b c." (tokens := (·.map fun token => { token with form := "x" }))).head? =
+#guard (blockFaultsOf "A b c." (tokens := (·.map fun token => { token with chars := ['x'] }))).head? =
   some unread
 #guard (blockFaultsOf "A *b* c." (tokens := (·.map fun token =>
-    if token.form == "b" then { token with start := 2, form := "*b" } else token))).head? = some unread
+    if token.form == "b" then { token with start := 2, chars := ['*', 'b'] } else token))).head? =
+  some unread
 #guard blockFaultsOf "A b" (tokens := fun _ => [wide]) (words := fun _ => [wideWord]) =
   ["a token has whitespace"]
 
@@ -112,7 +113,7 @@ def unread : String :=
 #guard blockFaultsOf "It doesn't." (words := (·.filter (·.form != "n't"))) =
   ["the words of the token 1 do not make up the token"]
 #guard blockFaultsOf "It doesn't." (words := (·.map fun word =>
-    if word.form == "does" then { word with form := "do" } else word)) =
+    if word.form == "does" then { word with chars := ['d', 'o'] } else word)) =
   ["the words of the token 1 do not make up the token"]
 #guard blockFaultsOf "A b." (words := (· ++ [stray])) = ["the word 9 is in no token"]
 
