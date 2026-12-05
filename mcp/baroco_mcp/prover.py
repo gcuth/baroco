@@ -66,17 +66,28 @@ class Run:
         return {"elaborated": self.elaborated, "axioms": list(self.axioms), "stopped": self.stopped}
 
 
+def printed_axioms(output: str) -> dict[str, tuple[str, ...]]:
+    """Return the axioms that Lean printed for each theorem with a line of axioms.
+
+    The name of a theorem is the name that Lean printed, with its namespace.
+    A theorem with no axiom has the empty tuple. Lean puts a long list of
+    axioms on more than one line.
+    """
+    printed: dict[str, tuple[str, ...]] = {
+        found["name"]: () for found in NO_AXIOMS.finditer(output)
+    }
+    for found in AXIOMS.finditer(output):
+        names = (name.strip() for name in found["axioms"].split(","))
+        printed[found["name"]] = tuple(name for name in names if name)
+    return printed
+
+
 def axioms_of(output: str, theorem: str = THEOREM) -> tuple[str, ...] | None:
     """Return the axioms that Lean printed for a theorem, or `None` if it printed none.
 
     A theorem with no axiom has the empty tuple.
     """
-    for found in AXIOMS.finditer(output):
-        if found["name"] == theorem:
-            return tuple(name.strip() for name in found["axioms"].split(",") if name.strip())
-    if any(found["name"] == theorem for found in NO_AXIOMS.finditer(output)):
-        return ()
-    return None
+    return printed_axioms(output).get(theorem)
 
 
 def _file_with(source: str) -> Path:

@@ -20,7 +20,8 @@ def source : List Char := "It works. So it \"is\" good.".toList
 /-- A reading of the source with one unit. `id` is the id of the unit. -/
 def reading (id : String) : Read.Reading :=
   { reader := { id := "b1", role := .blind, independence := .fresh, saw := [.text] }
-    units := [{ id, place := ⟨⟨1⟩, ⟨0, 2⟩⟩, force := .assert, holder := .author, ctx := .root }] }
+    units := [{ id, place := ⟨⟨1⟩, ⟨0, 2⟩⟩, force := .assert, holder := .author
+                ctx := .root }] }
 
 /-- The subject of the tests: the source with its layout, a lexicon with one trigger and no
 annotation. -/
@@ -198,6 +199,11 @@ def profiled : Subject := { subject with profiles := [profile "sceptic", profile
   "Baroco.State.findings doc obligations «profile_my-reader» reading proved = []"
 #guard (theoremOf "trace_my-reader" profiled).map (·.states) ==
   some "For the profile my-reader, the checks of the coherence of the text have no finding."
+
+-- The file ends with a line for the axioms of each theorem, in the order of the theorems.
+#guard axiomLines subject == (theorems subject).map fun item => s!"#print axioms {item.name}"
+#guard (axiomLines profiled).getLast? == some "#print axioms «trace_my-reader»"
+#guard (file subject).endsWith "\n#print axioms labels_questions\n\nend Certificate\n"
 
 -- A documentation comment of a theorem is a fixed text: it has no data of the subject.
 #guard (theorems subject).map (·.says) ==

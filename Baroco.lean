@@ -4,6 +4,7 @@ import Baroco.Arg.Map
 import Baroco.Arg.Scheme
 import Baroco.Arg.Status
 import Baroco.Cert.Gen
+import Baroco.Cert.Run
 import Baroco.Cert.Subject
 import Baroco.Cert.Tie
 import Baroco.Circle

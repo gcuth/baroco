@@ -50,6 +50,10 @@ and the findings of the checks of the coherence of the text for each profile.
 They read the verdicts of the steps in the definition `proved`. This
 definition is data of the generator, and no theorem ties it to the theorems
 of the steps: its documentation comment names them.
+
+The file ends with a line `#print axioms` for each theorem. Lean prints the
+axioms of each proof, and `Baroco.Cert.Run` reads them: a proof can use
+`propext`, `Classical.choice` and `Quot.sound` only.
 -/
 
 namespace Baroco.Cert
@@ -154,8 +158,8 @@ def guards (subject : Subject) : List String :=
    s!"#guard {``isLexicon} {includedAll lexicon} lexicon",
    s!"#guard {``areSettings} {includedAll lexicon} settings",
    s!"#guard {``areAnnotations} {includedAll rows} annotations",
-   s!"#guard {``isReading} ({included s!"../readings/{subject.reading.reader.id}/reading.json"}) " ++
-     "parts reading"] ++
+   s!"#guard {``isReading} " ++
+     s!"({included s!"../readings/{subject.reading.reader.id}/reading.json"}) parts reading"] ++
   subject.profiles.map fun profile =>
     s!"#guard {``isProfile} ({included s!"profiles/{profile.name}.json"}) " ++
     ident (profileName profile.name)
@@ -461,6 +465,11 @@ def theorems (subject : Subject) : List Theorem :=
 /-- The reasons why a step or an alternative of a step has no theorem. -/
 def omitted (subject : Subject) : List String := (stepTheorems subject).2
 
+/-- The last lines of a certificate file: for each theorem, the line that makes Lean print
+the axioms of its proof. The server reads what Lean prints. -/
+def axiomLines (subject : Subject) : List String :=
+  (theorems subject).map fun item => s!"#print axioms {ident item.name}"
+
 /-- The name of the namespace of a certificate file. -/
 def space : String := "Certificate"
 
@@ -481,6 +490,7 @@ def file (subject : Subject) : String :=
   "\n".intercalate (header :: (literals subject).map (·.text)) ++ "\n" ++
   "\n".intercalate (guards subject) ++ "\n\n" ++
   "\n".intercalate (definitions ++ first.map (·.text) ++ [provedText subject] ++
-    (argumentTheorems subject).map (·.text)) ++ s!"\nend {space}\n"
+    (argumentTheorems subject).map (·.text)) ++ "\n" ++
+  "\n".intercalate (axiomLines subject) ++ s!"\n\nend {space}\n"
 
 end Baroco.Cert

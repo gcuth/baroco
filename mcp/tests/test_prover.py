@@ -111,6 +111,26 @@ def test_the_axioms_of_a_theorem_are_read_from_its_line() -> None:
     assert prover.axioms_of("") is None
 
 
+def test_the_axioms_of_each_theorem_are_read_from_the_output() -> None:
+    """Each line of axioms gives a theorem, by the name that Lean printed.
+
+    Lean puts the axioms of a theorem with a long name on more than one line.
+    """
+    output = (
+        "Cert.lean:4:2: error: Tactic `decide` proved that the proposition\n  1 = 2\nis false\n"
+        "'Certificate.«step_s-1_valid»' depends on axioms: [propext,\n Classical.choice,\n"
+        " Quot.sound]\n"
+        "'Certificate.labels' does not depend on any axioms\n"
+        "'Certificate.cover_ok' depends on axioms: [sorryAx]\n"
+    )
+    assert prover.printed_axioms(output) == {
+        "Certificate.«step_s-1_valid»": ("propext", "Classical.choice", "Quot.sound"),
+        "Certificate.labels": (),
+        "Certificate.cover_ok": ("sorryAx",),
+    }
+    assert prover.printed_axioms("") == {}
+
+
 async def test_lean_proves_the_second_step_of_the_worked_example() -> None:
     """Lean accepts the proof file of a valid step, with the three permitted axioms."""
     source = (PROOFS / "second-step.lean").read_text(encoding="utf-8")

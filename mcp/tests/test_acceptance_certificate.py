@@ -10,7 +10,8 @@ A file that Lean accepts has literals that Lean reads with their types, and
 each `#guard` line of the file holds: the literal is the data of its file of
 the workspace. After a change of one of these files, Lean does not accept
 the certificate. Each theorem of the file is true: the kernel of Lean
-evaluated its check, and the result is the result of the statement.
+evaluated its check, and the result is the result of the statement. Lean
+prints the axioms of each proof, and they are permitted axioms.
 
 One text has the marks that end a comment and a string of Lean in the source
 and in the reading. A text of a client is data of the file, not Lean code
@@ -42,6 +43,9 @@ WORKED: Json = oracle.WORKED_READING | {
     "forms": oracle.WORKED_FORMS,
 }
 """The reading of the reader `b1` of the worked example, with its map and its forms."""
+
+PERMITTED = {"propext", "Classical.choice", "Quot.sound"}
+"""The axioms that a proof of a certificate file can use."""
 
 PROFILE_NAMES = ("layperson", "sceptic", "specialist")
 """The names of the profiles of the repository."""
@@ -148,6 +152,23 @@ async def lean(path: Path) -> procs.Result:
     return await procs.run([*prover.COMMAND, str(path)], stdin="", cwd=REPO)
 
 
+def assert_certified(result: procs.Result, path: Path) -> None:
+    """Check that Lean accepted a certificate file, and each proof has permitted axioms only.
+
+    Lean prints one line for each theorem of the file, in the order of the
+    file, and no other line: the axioms of the proof of the theorem.
+    """
+    text = path.read_text(encoding="utf-8")
+    names = [line.split()[1] for line in text.splitlines() if line.startswith("theorem ")]
+    printed = prover.printed_axioms(result.stdout)
+    assert result.stderr == ""
+    assert result.returncode == 0
+    assert list(printed) == [f"Certificate.{name}" for name in names]
+    assert len(result.stdout.splitlines()) == len(names)
+    assert all(set(axioms) <= PERMITTED for axioms in printed.values())
+    assert text.count("\n#print axioms ") == len(names)
+
+
 async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path) -> None:
     """Lean reads each literal with its type, and each literal is the data of its file.
 
@@ -160,8 +181,7 @@ async def test_lean_accepts_the_certificate_of_the_worked_example(tmp_path: Path
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     for name in oracle.LITERALS:
         assert text.count(f"\ndef {name} : ") == 1
@@ -215,8 +235,7 @@ async def test_lean_accepts_a_certificate_with_commitments_that_the_logic_refute
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert "\ntheorem commitments_forms :\n" in text
     assert "\ntheorem commitments_clash :\n" in text
@@ -236,8 +255,7 @@ async def test_a_step_with_no_run_of_its_proof_file_has_no_theorem(tmp_path: Pat
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert "\ntheorem step_s2_forms :" in text
     assert "\ntheorem step_s2_valid :" not in text
@@ -252,8 +270,7 @@ async def test_lean_accepts_a_certificate_that_states_open_obligations(tmp_path:
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert 'Baroco.Oblig.openIds reading obligations.obligations = ["O:p01:' in text
 
@@ -270,8 +287,13 @@ async def test_lean_rejects_a_theorem_with_another_result(tmp_path: Path) -> Non
 
     result = await lean(path)
 
+    # Lean does not accept the proof: the theorem has the axiom of a proof with a fault, and
+    # each other theorem has its axioms.
     assert result.returncode == 1
     assert "is false" in result.stdout
+    printed = prover.printed_axioms(result.stdout)
+    assert "sorryAx" in printed["Certificate.open_obligations"]
+    assert set(printed["Certificate.cover_ok"]) <= PERMITTED
 
 
 async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
@@ -286,8 +308,7 @@ async def test_lean_accepts_the_certificate_of_a_version_with_an_annotation(
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert '[include_str "../syntax/s1/p02.conllu"] annotations' in text
     assert 'include_str "../p03.words.json"] parts words' in text
@@ -319,8 +340,7 @@ async def test_lean_accepts_the_certificate_of_a_version_that_the_audit_certifie
     path = await certificate(chosen, handle)
     result = await lean(path)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(result, path)
     text = path.read_text(encoding="utf-8")
     assert "{ verbs := [], nouns := [], bare := [], parsed := true }" in text
     assert "\ntheorem style_clarity :" in text
@@ -340,10 +360,9 @@ async def test_lean_accepts_the_certificate_of_a_text_with_the_marks_of_lean(
     }
     chosen, handle = await version(tmp_path, MARKS, {"reader": oracle.B1, "chains": [chain]})
 
-    result = await lean(await certificate(chosen, handle))
+    path = await certificate(chosen, handle)
 
-    assert result.stdout + result.stderr == ""
-    assert result.returncode == 0
+    assert_certified(await lean(path), path)
 
 
 async def test_lean_rejects_the_certificate_after_a_change_of_a_file(tmp_path: Path) -> None:

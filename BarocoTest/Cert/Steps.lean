@@ -149,7 +149,8 @@ def named (subject : Subject) : List String × List String :=
 -- Each step with a verdict in the definition has the theorem of its verdict.
 #guard (subject worked fun _ _ => some proved).proved.verdicts.valid.all fun id =>
   (named (subject worked fun _ _ => some proved)).1.contains s!"step_{id}_valid"
-#guard subject.proved.verdicts.invalid.all fun id => (named subject).1.contains s!"step_{id}_invalid"
+#guard subject.proved.verdicts.invalid.all fun id =>
+  (named subject).1.contains s!"step_{id}_invalid"
 
 -- The theorems of the labels state the label of each step, with the verdicts of the
 -- definition: the logic refutes the first step, so it is out, and the second step with it.
