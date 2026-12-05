@@ -1,0 +1,60 @@
+{
+  "schema": "baroco/0.1",
+  "format": "markdown",
+  "text": "# Report for doc-29d6@v001\n\nbaroco {{version}}. Source SHA-256 29d6cf512f7b6cfbc776ba77adea5c1aa44cd4a9e547d5589021570405e962c2. 1 paragraph, 7 words.\n\nFindings: 2 (1 error, 0 warn, 1 note). Open: 2.\n\n## p01\n\n- F-0001 STY-P01 error, words [0, 8) \"We saw the man with the telescope.\". Short sentence for effect (a paragraph of one sentence with 7 words). Repair: Join the sentence to the sentence before it or after it.\n- F-0002 DIFF-ATTACH note, words [6, 7) \"telescope\". The readers parser and s1 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous. Readers: parser, s1. Repair: Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put.\n\n## Document\n\nNo finding is about the document as a whole.\n\n## Checks\n\n- STY-W01 (Emphasis adverb): run.\n- STY-W02 (Stock vocabulary): run.\n- STY-W03 (Grand noun): run.\n- STY-W04 (Doing work): run.\n- STY-W05 (Force word): run.\n- STY-W06 (Copula substitute): run.\n- STY-W07 (Sincerity marker): run.\n- STY-W08 (Intensifiers): run.\n- STY-W09 (Adverb load): run.\n- STY-S01 (Denial then correction): not run. It needs the layer reading.\n- STY-S02 (Countdown of denials): run.\n- STY-S03 (Question answered at once): run without the layer reading.\n- STY-S04 (Repeated openings): run.\n- STY-S05 (Triad or semicolon chain): run.\n- STY-S06 (Filler transition): run.\n- STY-S07 (Trailing participle): run.\n- STY-S08 (Range without a scale): not run. It needs the layer reading.\n- STY-S09 (Gerund fragment): run.\n- STY-P01 (Short sentence for effect): run.\n- STY-P02 (Short abstract claim): run without the layer reading.\n- STY-P03 (List written as prose): run.\n- STY-T01 (False suspense): run.\n- STY-T02 (Classroom frame): run.\n- STY-T03 (Analogy frame): run.\n- STY-T04 (Invitation to imagine): run.\n- STY-T05 (Asserted obviousness): run without the layer reading.\n- STY-T06 (Inflated stakes): run.\n- STY-T07 (Vague attribution): run.\n- STY-T08 (Coined label): run without the layer reading.\n- STY-T09 (Hype or filler): run.\n- STY-T10 (Staged candour): run.\n- STY-C01 (Announced conclusion): run.\n- STY-C02 (Duplicated text): run.\n- STY-C03 (Point restated): not run. It needs the layer reading.\n- STY-C04 (Signposting at every level): not run. It needs the layer reading.\n- STY-C05 (Concession dismissed): not run. It needs the layer reading.\n- STY-C06 (Stacked analogies): not run. It needs the layer reading.\n- STY-C07 (Flat rhythm): run.\n- STY-S10 (Agentless passive): run.\n- STY-S11 (Action hidden in a noun): run.\n- STY-S12 (Inanimate actor): not run. It needs the layer reading.\n- STY-S13 (Late subject): run.\n- STY-S14 (Stacked asides): run.\n- STY-S15 (Noun stack): run.\n- STY-S16 (Dramatic dash or colon): run.\n- STY-S17 (Cleft for emphasis): run.\n- STY-S18 (Bare relative clause): run.\n- STY-P04 (Closing sentence adds nothing): not run. It needs the layer reading.\n- STY-P05 (Unconnected neighbours): not run. It needs the layer reading.\n- STY-P06 (Contrast with nothing): not run. It needs the layer reading.\n- STY-F01 (Em dashes): run.\n- STY-F02 (Bold opening of a list item): run.\n- STY-F03 (Decorative character): run.\n- STY-F04 (Emphasis as structure): run.\n- STY-F05 (Heading): off.\n- STY-E01 (Vague likelihood word): run without the layer reading.\n- STY-E02 (Mixed scale terms): run.\n- STY-E03 (Likelihood and confidence together): run.\n- STY-E04 (Certainty word): run without the layer reading.\n- STY-Q01 (Quotation with no source): not run. It needs the layer reading.\n- STY-Q02 (Quotation not found in its source): not run. It needs the layer sources.\n- STY-Q03 (Quotation with no locator): run.\n- Syntax in force: parser for p01.\n- Current syntax annotations that are not in force: s1 for p01.\n- Tier T2: no reading.\n- Intent sheet: none.\n- Tier T3: not run. The request has no profile.\n- Tier T4: not run. No well-formed reading has forms.\n- Tier T5: not in this build.\n\n## Obligations\n\n- Obligations: 4 (UNIT 2, DEF 2).\n- Places where a narrow form raised no obligation: 0.\n\n## Readers\n\n- parser: syntax annotations; the reader has no record.\n- s1: syntax annotations; the reader has no record.\n\n## Comparisons\n\nNone.\n\n## Waivers\n\nNone.\n\n## Lexicon overrides\n\nNone.\n\n## Registers\n\nNone.\n\n## Lexicon audit\n\n- Verbs with no decision on the class animate: see.\n- Each noun that looks like a nominalisation has a decision on the class nominal.\n- The pack clarity is not certified for this document: the lists of the audit are not empty.\n",
+  "append": [
+    {
+      "key": "f5847c1d3255253c",
+      "check": "STY-P01",
+      "severity": "error",
+      "para": "p01",
+      "span": [
+        0,
+        8
+      ],
+      "quote": "We saw the man with the telescope.",
+      "message": "Short sentence for effect (a paragraph of one sentence with 7 words).",
+      "evidence": {
+        "rule": "Short sentence for effect",
+        "why": "a paragraph of one sentence with 7 words"
+      },
+      "repairs": [
+        "Join the sentence to the sentence before it or after it."
+      ],
+      "readers": [],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "eecf6a41891d293f",
+      "check": "DIFF-ATTACH",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "telescope",
+      "message": "The readers parser and s1 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous.",
+      "evidence": {
+        "heads": [
+          "\"man\" (3)",
+          "\"saw\" (1)"
+        ]
+      },
+      "repairs": [
+        "Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put."
+      ],
+      "readers": [
+        "parser",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ]
+}

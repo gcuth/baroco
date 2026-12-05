@@ -4183,7 +4183,7 @@ def style(  # noqa: PLR0913 - the layers of a document and the choices of a requ
     named = [record["para"] for record in records if only is not None and record["para"] in only]
     where = "" if only is None else f" in {', '.join(named)}"
     about = sum(1 for item in found if item["check"].startswith("SRC-"))
-    of_layer = sum(1 for item in found if item["check"].startswith("SYN-"))
+    of_layer = sum(1 for item in found if item["check"].startswith(("SYN-", "DIFF-ATTACH")))
     of_rules = len(found) - about - of_layer
     counted = f"Style: {plural(of_rules, 'finding')}{where} from {plural(ran, 'rule')}"
     lines = [f"Source: {plural(about, 'finding')}."] if about_source else []
@@ -4551,13 +4551,23 @@ def doc_status(  # noqa: PLR0913 - the version and the layers of the workspace
     has_layer = any("reader" in record for record in with_layer)
     by_reading = {rule["id"] for rule in catalogue() if "reading" in needed_by(rule)}
     by_syntax = {rule["id"] for rule in catalogue() if "syntax" in needed_by(rule)} - by_reading
-    second_tier = by_syntax | {item["check"] for item in found if item["check"].startswith("SYN-")}
+    second_tier = by_syntax | {
+        item["check"] for item in found if item["check"].startswith(("SYN-", "DIFF-ATTACH"))
+    }
     fourth_tier = set(rstate.CHECKS)
     fifth_tier = set(valid.CHECKS)
     third_tier = (
-        by_reading
-        | {item["check"] for item in found if item["check"].startswith(("READ-", "OBL-", "DIFF-"))}
-    ) - fourth_tier
+        (
+            by_reading
+            | {
+                item["check"]
+                for item in found
+                if item["check"].startswith(("READ-", "OBL-", "DIFF-"))
+            }
+        )
+        - fourth_tier
+        - second_tier
+    )
     later = second_tier | third_tier | fourth_tier | fifth_tier
     of_tiers = (
         ("T0", [item for item in found if item["check"] not in later], True),
@@ -5066,6 +5076,66 @@ def annotation_findings(
     return items
 
 
+ATTACH_REPAIR = (
+    "Read the sentence in the two ways. If a reader can take it in the two ways, change the "
+    "sentence so that it has one structure. If one annotation is wrong, send it again with "
+    "syntax_put."
+)
+"""The repair of a finding of `DIFF-ATTACH`."""
+
+
+def head_text(rows: Sequence[syntax.Word], row: syntax.Word) -> str:
+    """Return the head of a row as text: its form and its number, or the fact that it is a root."""
+    if row.head is None:
+        return "no head (the root of its sentence)"
+    return f'"{rows[row.head].form}" ({row.head})'
+
+
+Rows = tuple[str, Sequence[syntax.Word]]
+"""The typed rows of an annotation of a paragraph, with the name of its reader."""
+
+
+def attach_findings(record: Json, text: str, first: Rows, second: Rows) -> list[Json]:
+    """Return the findings of `DIFF-ATTACH` for two annotations of one paragraph.
+
+    A word to which the two annotations give two heads has a finding: a note
+    that rests on the two readers. A word that one of them takes as a
+    punctuation mark has none.
+    """
+    (reader, rows), (other, other_rows) = first, second
+    items: list[Json] = []
+    for one, two in zip(rows, other_rows, strict=True):
+        if one.head == two.head or "PUNCT" in {one.upos, two.upos}:
+            continue
+        heads = [head_text(rows, one), head_text(other_rows, two)]
+        place = {
+            "para": record["para"],
+            "span": [one.word, one.word + 1],
+            "quote": quote_of(record, text, one.word, one.word + 1),
+        }
+        evidence = {"heads": heads}
+        message = (
+            f'The readers {reader} and {other} give the word "{one.form}" two heads: '
+            f"{' and '.join(heads)}. The structure of the sentence is possibly ambiguous."
+        )
+        items.append(
+            {
+                "key": finding_key("DIFF-ATTACH", place, evidence, [reader, other]),
+                "check": "DIFF-ATTACH",
+                "severity": "note",
+                **place,
+                "message": message,
+                "evidence": evidence,
+                "repairs": [ATTACH_REPAIR],
+                "readers": [reader, other],
+                "flags": [],
+                "blame": "open",
+                "status": "open",
+            }
+        )
+    return items
+
+
 def is_current(annotation: str, record: Json) -> bool:
     """Say whether a stored annotation is a correct annotation of the words of a paragraph."""
     sentences, faults = syntax.read_conllu(annotation)
@@ -5085,10 +5155,13 @@ def parsed(
     the field `reader`, the sentences of the annotation in the field
     `sentences`, and the rows of the annotation, each with its place in the
     paragraph, in the field `rows`. The findings are the warnings and the notes of each current
-    annotation, in the order of the readers and then of the paragraphs.
+    annotation, in the order of the readers and then of the paragraphs. After them come the
+    findings of `DIFF-ATTACH`: the words to which the annotation in force of a paragraph and
+    another current annotation of it give two heads.
     """
     with_layer = [dict(record) for record in records]
     remarks: list[Json] = []
+    current: dict[str, list[Rows]] = {}
     for reader in sorted(annotations):
         for record, text in zip(with_layer, paras, strict=True):
             annotation = annotations[reader].get(record["para"])
@@ -5096,12 +5169,21 @@ def parsed(
                 continue
             sentences, _ = syntax.read_conllu(annotation)
             remarks += annotation_findings(validated(record, sentences)[0], record, text, reader)
+            current.setdefault(record["para"], []).append((reader, syntax.typed(sentences)))
             if "reader" not in record:
                 ends = list(itertools.accumulate(len(sentence) for sentence in sentences))
                 record["reader"] = reader
                 record["sentences"] = list(zip([0, *ends], ends, strict=False))
                 record["rows"] = syntax.typed(sentences)
-    return with_layer, remarks
+    apart = [
+        item
+        for reader in sorted(annotations)
+        for record, text in zip(with_layer, paras, strict=True)
+        for name, rows in current.get(record["para"], [])[1:]
+        if name == reader
+        for item in attach_findings(record, text, current[record["para"]][0], (name, rows))
+    ]
+    return with_layer, remarks + apart
 
 
 def without_layer(records: Sequence[Json]) -> list[Json]:
@@ -13492,6 +13574,74 @@ def quotation_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A sentence with a phrase that a reader can attach in two ways: to the verb, or to the
+# noun before it.
+ATTACHED = ["We saw the man with the telescope."]
+ATTACHED_DRAFT = Draft(ATTACHED[0] + "\n", ATTACHED, {})
+ATTACHED_HANDLE = f"doc-{sha(ATTACHED_DRAFT.source)[:4]}@v001"
+
+
+def attached_rows(head: int, mark: int = 2) -> str:
+    """Return an annotation of that sentence.
+
+    `head` is the id of the head of the word `telescope`: 2 for the verb, and
+    4 for the noun. `mark` is the id of the head of the full stop.
+    """
+    return conllu(
+        [
+            row(1, "We", "PRON", 2, "nsubj"),
+            row(2, "saw", "VERB", 0, "root", lemma="see", feats=PAST),
+            row(3, "the", "DET", 4, "det"),
+            row(4, "man", "NOUN", 2, "obj"),
+            row(5, "with", "ADP", 7, "case"),
+            row(6, "the", "DET", 7, "det"),
+            row(7, "telescope", "NOUN", head, "obl" if head == 2 else "nmod"),  # noqa: PLR2004
+            row(8, ".", "PUNCT", mark, "punct"),
+        ]
+    )
+
+
+def attachment_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of `DIFF-ATTACH`: two annotations of one paragraph.
+
+    The reader `s1` attaches the phrase to the verb. The parser attaches it to
+    the noun, and a second model reader attaches it as `s1` does.
+    """
+    apart: Json = {"s1": {"p01": attached_rows(2)}, "parser": {"p01": attached_rows(4)}}
+    same: Json = {"s1": {"p01": attached_rows(2)}, "parser": {"p01": attached_rows(2, 4)}}
+    three: Json = apart | {"s2": {"p01": attached_rows(2)}}
+    words = {
+        f"{record['para']}.words": record
+        for record in layers(ATTACHED_DRAFT.source, ATTACHED, {})[1]
+    }
+
+    def checked(layer: Json) -> tuple[Json, Json]:
+        return (
+            obligations_request(ATTACHED_DRAFT, STARTING, syntax=layer, packs=["format"]),
+            style_check(
+                ATTACHED_DRAFT.source, ATTACHED, STARTING, packs=["format"], annotations=layer
+            ),
+        )
+
+    return {
+        ("style_check", "two-annotations-with-two-heads"): checked(apart),
+        ("style_check", "two-annotations-with-the-same-heads"): checked(same),
+        ("style_check", "three-annotations-and-one-with-another-head"): checked(three),
+        ("doc_status", "two-annotations-with-two-heads"): (
+            obligations_request(
+                ATTACHED_DRAFT, STARTING, doc=ATTACHED_HANDLE, records=words, syntax=apart
+            ),
+            doc_status(ATTACHED_HANDLE, ATTACHED_DRAFT, STARTING, [], annotations=apart),
+        ),
+        ("report", "two-annotations-with-two-heads"): (
+            obligations_request(
+                ATTACHED_DRAFT, STARTING, doc=ATTACHED_HANDLE, format="markdown", syntax=apart
+            ),
+            report(ATTACHED_HANDLE, ATTACHED_DRAFT, STARTING, [], "markdown", annotations=apart),
+        ),
+    }
+
+
 # The registered texts of two sources of the draft with quotations and citations. The text
 # of the first source has the words of the first quotation of the draft. It does not have
 # the words of the block quotation: the source has the word `and` between its two parts.
@@ -17037,6 +17187,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **definite_cases(),
         **quotation_cases(),
         **source_text_cases(),
+        **attachment_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),

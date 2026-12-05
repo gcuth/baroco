@@ -1,0 +1,109 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Syntax: 1 finding.\nStyle: 0 findings from 4 rules.\nF-0001 SYN-NONPROJ note p01 [7, 8) \".\": The word \"with\" is between this word and its head, but it is not below that head in the tree. Such a crossing arc is rare in English. Readers: parser.\nSyntax in force: parser for p01.\nOff: STY-F05.",
+  "findings": [
+    {
+      "key": "731eec47b49cc5b3",
+      "check": "SYN-NONPROJ",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": ".",
+      "message": "The word \"with\" is between this word and its head, but it is not below that head in the tree. Such a crossing arc is rare in English.",
+      "evidence": {
+        "between": "with"
+      },
+      "repairs": [
+        "Make sure that the head of this word is correct."
+      ],
+      "readers": [
+        "parser"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "731eec47b49cc5b3",
+      "check": "SYN-NONPROJ",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "quote": ".",
+      "message": "The word \"with\" is between this word and its head, but it is not below that head in the tree. Such a crossing arc is rare in English.",
+      "evidence": {
+        "between": "with"
+      },
+      "repairs": [
+        "Make sure that the head of this word is correct."
+      ],
+      "readers": [
+        "parser"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "packs": [
+    "format"
+  ],
+  "rules": [
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "parser"
+    }
+  ],
+  "inactive_entries": 0
+}

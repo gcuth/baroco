@@ -1,0 +1,175 @@
+{
+  "schema": "baroco/0.1",
+  "text": "Syntax: 2 findings.\nStyle: 0 findings from 4 rules.\nF-0001 DIFF-ATTACH note p01 [6, 7) \"telescope\": The readers parser and s1 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous. Readers: parser, s1.\nF-0002 DIFF-ATTACH note p01 [6, 7) \"telescope\": The readers parser and s2 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous. Readers: parser, s2.\nSyntax in force: parser for p01.\nOff: STY-F05.",
+  "findings": [
+    {
+      "key": "eecf6a41891d293f",
+      "check": "DIFF-ATTACH",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "telescope",
+      "message": "The readers parser and s1 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous.",
+      "evidence": {
+        "heads": [
+          "\"man\" (3)",
+          "\"saw\" (1)"
+        ]
+      },
+      "repairs": [
+        "Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put."
+      ],
+      "readers": [
+        "parser",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "d77f1fa70f50d435",
+      "check": "DIFF-ATTACH",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "telescope",
+      "message": "The readers parser and s2 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous.",
+      "evidence": {
+        "heads": [
+          "\"man\" (3)",
+          "\"saw\" (1)"
+        ]
+      },
+      "repairs": [
+        "Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put."
+      ],
+      "readers": [
+        "parser",
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "findings_total": 2,
+  "append": [
+    {
+      "key": "eecf6a41891d293f",
+      "check": "DIFF-ATTACH",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "telescope",
+      "message": "The readers parser and s1 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous.",
+      "evidence": {
+        "heads": [
+          "\"man\" (3)",
+          "\"saw\" (1)"
+        ]
+      },
+      "repairs": [
+        "Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put."
+      ],
+      "readers": [
+        "parser",
+        "s1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    },
+    {
+      "key": "d77f1fa70f50d435",
+      "check": "DIFF-ATTACH",
+      "severity": "note",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "quote": "telescope",
+      "message": "The readers parser and s2 give the word \"telescope\" two heads: \"man\" (3) and \"saw\" (1). The structure of the sentence is possibly ambiguous.",
+      "evidence": {
+        "heads": [
+          "\"man\" (3)",
+          "\"saw\" (1)"
+        ]
+      },
+      "repairs": [
+        "Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with syntax_put."
+      ],
+      "readers": [
+        "parser",
+        "s2"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0002"
+    }
+  ],
+  "packs": [
+    "format"
+  ],
+  "rules": [
+    {
+      "id": "STY-F01",
+      "pack": "format",
+      "title": "Em dashes",
+      "severity": "ban",
+      "budget": {
+        "limit": 2
+      },
+      "status": "run"
+    },
+    {
+      "id": "STY-F02",
+      "pack": "format",
+      "title": "Bold opening of a list item",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F03",
+      "pack": "format",
+      "title": "Decorative character",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F04",
+      "pack": "format",
+      "title": "Emphasis as structure",
+      "severity": "ban",
+      "status": "run"
+    },
+    {
+      "id": "STY-F05",
+      "pack": "format",
+      "title": "Heading",
+      "severity": "warn",
+      "status": "off"
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "parser"
+    }
+  ],
+  "inactive_entries": 0
+}

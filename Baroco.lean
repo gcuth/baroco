@@ -117,6 +117,7 @@ import Baroco.Style.Rule
 import Baroco.Style.Sentences
 import Baroco.Style.Structural
 import Baroco.Style.Units
+import Baroco.Syntax.Attach
 import Baroco.Syntax.Edit
 import Baroco.Syntax.Row
 import Baroco.Syntax.UD

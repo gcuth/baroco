@@ -1,4 +1,5 @@
 import Baroco.Doc
+import Baroco.Syntax.Attach
 import Baroco.Syntax.Wf
 import Baroco.Wire.Conllu
 import Baroco.Wire.Document
@@ -91,6 +92,18 @@ of the names of their readers, so the first parse of a paragraph is the annotati
 for it. -/
 def parsesOf (layer : List Current) : List (ParaId × Parse) :=
   layer.map fun current => (current.block.id, { reader := current.reader, rows := current.rows })
+
+/-- The findings of `DIFF-ATTACH` of the current annotations `layer`: for each block with
+two current annotations or more, the words to which the annotation in force and one of the
+other annotations give two heads. The findings are in the order of the other readers, and
+then of the blocks. -/
+def attachments (layer : List Current) : List Report.Finding :=
+  layer.flatMap fun other =>
+    match layer.find? (·.block.id == other.block.id) with
+    | some first =>
+      if first.reader == other.reader then []
+      else Syntax.attachFindings first.block first.reader first.rows other.reader other.rows
+    | none => []
 
 /-- The annotation in force for each block that has a current annotation: the block and the
 name of the reader, in text order. The current annotations `layer` are in the order of the

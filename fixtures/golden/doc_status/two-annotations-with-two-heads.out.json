@@ -1,0 +1,37 @@
+{
+  "schema": "baroco/0.1",
+  "doc": "doc-29d6@v001",
+  "paras": [
+    {
+      "id": "p01",
+      "kind": "para",
+      "words": 7,
+      "layers": {
+        "words": "current",
+        "syntax": {
+          "parser": "current",
+          "s1": "current"
+        },
+        "reading": {}
+      }
+    }
+  ],
+  "open_obligations": [],
+  "intent_sheet": {
+    "state": "absent"
+  },
+  "tiers": [
+    {
+      "tier": "T0",
+      "findings": 1,
+      "open": 1
+    },
+    {
+      "tier": "T1",
+      "findings": 1,
+      "open": 1
+    }
+  ],
+  "text": "Status of doc-29d6@v001: 1 paragraph, 7 words.\nLayer words: current for each paragraph.\nLayer syntax of the reader parser: current for each paragraph.\nLayer syntax of the reader s1: current for each paragraph.\nLayer reading: no reading.\nIntent sheet: none.\nTier T0: 1 finding, 1 open.\nTier T1: 1 finding, 1 open.\nNext: call report to read each finding. Then record each decision with finding_set, or revise the draft and call doc_revise.",
+  "next": "report"
+}

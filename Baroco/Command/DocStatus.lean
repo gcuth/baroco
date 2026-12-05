@@ -140,13 +140,15 @@ private def syntaxStates (stored : List Wire.Annotation) (layer : List Wire.Curr
 /-- The tier of a finding. Tier T4 has the findings of the checks of the validity of the
 steps. Tier T3 has the findings of the checks of the coherence of a text. Tier T2 has the other findings of the readings, those of their comparisons, and those
 of the style rules that need a reading. Tier T1 has the findings of the validation of an
-annotation and the findings of the other rules that need the syntax layer. Each other
-finding of this build is of tier T0. -/
+annotation, the words to which two annotations give two heads (`DIFF-ATTACH`), and the
+findings of the other rules that need the syntax layer. Each other finding of this build is
+of tier T0. -/
 private def tierOf (finding : Report.Finding) : String :=
   let needs (layer : Style.Needs) : Bool :=
     (Style.rules.find? (·.id == finding.check)).any (·.needs.contains layer)
   if Validity.checks.contains finding.check then "T4"
   else if State.checks.contains finding.check then "T3"
+  else if finding.check == "DIFF-ATTACH" then "T1"
   else if ["READ-", "OBL-", "DIFF-"].any (finding.check.startsWith ·) || needs .reading then "T2"
   else if finding.check.startsWith "SYN-" || needs .syntax then "T1"
   else "T0"

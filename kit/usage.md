@@ -224,6 +224,8 @@ An accepted annotation can have warnings and notes. They are findings of the doc
 | `SYN-NONPROJ` | note | a word between a word and its head is not below that head: an arc crosses a different arc |
 | `SYN-LONG` | note | a sentence has more than 60 words: its annotation is less reliable |
 
+A paragraph can have the annotations of two readers or more. `style_check`, `report` and `doc_status` then compare the annotation in force with each other annotation of the paragraph. A word to which two readers give two heads has the finding `DIFF-ATTACH`, a note: `The readers parser and s1 give the word "telescope" two heads: "man" (3) and "saw" (1).` Read the sentence in the two ways. If a reader can take it in the two ways, change the sentence so that it has one structure. If one annotation is wrong, send it again with `syntax_put`.
+
 The result for an accepted annotation lists the obligations that the annotation adds: a `UNIT` for the head of each clause, and the question of each narrow form to which the annotation gives a listed part of speech. If another reader, whose name is first in the order of the names, has a correct annotation of the paragraph, that annotation stays in force, and the result says so.
 
 An accepted annotation replaces the earlier annotation of the paragraph by the same reader. `syntax_put` takes the handle of the last version only. A paragraph with no word, such as a paragraph that is one code span, has no annotation.

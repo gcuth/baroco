@@ -148,9 +148,11 @@ def without (run : StyleRun) (rule : Rule) : List Needs :=
     (rule.needs.contains layer || rule.refines.contains layer) &&
     !(run.present.contains layer && rule.reads layer && (run.gapsOf layer).isEmpty)
 
-/-- The warnings and the notes of the current annotations: findings of the validation that
-do not reject an annotation. -/
-def remarks (run : StyleRun) : List Finding := run.layer.flatMap (·.remarks)
+/-- The findings of the syntax layer: the warnings and the notes of the current annotations,
+which are findings of the validation that do not reject an annotation, and the words to
+which two current annotations of one paragraph give two heads (`DIFF-ATTACH`). -/
+def remarks (run : StyleRun) : List Finding :=
+  run.layer.flatMap (·.remarks) ++ attachments run.layer
 
 /-- The current findings: the findings in words in text order, then the findings about the
 source, then the findings about the document as a whole of the style rules and of the
