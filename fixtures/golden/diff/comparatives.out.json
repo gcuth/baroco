@@ -1,0 +1,74 @@
+{
+  "schema": "baroco/0.1",
+  "a": "b1",
+  "b": "b2",
+  "rates": [],
+  "unaligned": {
+    "a": 0,
+    "b": 0
+  },
+  "findings": [
+    {
+      "key": "c772ac687cc648a6",
+      "check": "DIFF-CMP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "more",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:CMP:20: a comparison with p01 [16, 18) \"better data\"; or a comparison with \"the data that we have\".",
+      "evidence": {
+        "about": "the answer to O:p01:CMP:20",
+        "a": "a comparison with p01 [16, 18) \"better data\"",
+        "alternatives": [
+          "a comparison with \"the data that we have\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "findings_total": 1,
+  "append": [
+    {
+      "key": "c772ac687cc648a6",
+      "check": "DIFF-CMP",
+      "severity": "warn",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "quote": "more",
+      "message": "The reader b1 has a live alternative for the answer to O:p01:CMP:20: a comparison with p01 [16, 18) \"better data\"; or a comparison with \"the data that we have\".",
+      "evidence": {
+        "about": "the answer to O:p01:CMP:20",
+        "a": "a comparison with p01 [16, 18) \"better data\"",
+        "alternatives": [
+          "a comparison with \"the data that we have\""
+        ]
+      },
+      "repairs": [
+        "Read the words again. If a reading is wrong, correct the reading, or set the status reading-error. If the words can say the two things, revise the text."
+      ],
+      "readers": [
+        "b1"
+      ],
+      "flags": [],
+      "blame": "open",
+      "status": "open",
+      "id": "F-0001"
+    }
+  ],
+  "text": "Comparison of the readings of b1 and b2.\nAgreement: no item that a rule compares.\nContested: 1 finding.\nF-0001 DIFF-CMP warn p01 [20, 21) \"more\": The reader b1 has a live alternative for the answer to O:p01:CMP:20: a comparison with p01 [16, 18) \"better data\"; or a comparison with \"the data that we have\". Readers: b1."
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:4",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "What does the clause with the head \"faster\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    },
+    {
+      "id": "O:p01:CMP:4",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        4,
+        5
+      ],
+      "question": "What does \"faster\" compare with?",
+      "answer_type": "standard",
+      "source": "comparative"
+    },
+    {
+      "id": "O:p01:UNIT:6",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        6,
+        14
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:6",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:7",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        7,
+        8
+      ],
+      "question": "What does the clause with the head \"costs\" say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "clause"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "one",
+      "count": 1
+    }
+  ],
+  "in_force": [
+    {
+      "para": "p01",
+      "reader": "s1"
+    }
+  ],
+  "text": "Obligations: 6 (UNIT 4, REF 1, CMP 1).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:4 [4, 5) What does the clause with the head \"faster\" say, with what force, and who says it?\nO:p01:CMP:4 [4, 5) What does \"faster\" compare with?\nO:p01:UNIT:6 [6, 14) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:UNIT:7 [7, 8) What does the clause with the head \"costs\" say, with what force, and who says it?\nPlaces where a narrow form raised no obligation: 1 (REF one 1).\nSyntax in force: s1 for p01."
+}

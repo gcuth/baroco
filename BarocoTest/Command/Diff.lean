@@ -198,7 +198,7 @@ def damaged : Json :=
   some ("bad-request",
         "The field \"kinds[0]\" must be \"REF\", \"CONN\", \"ATTR\", \"QUEST\", \"SCOPE\", " ++
         "\"MODAL\", \"UNIT\", \"STEP\", \"THESIS\", \"STANCE\", \"PROM\", \"BACK\", " ++
-        "\"QUANT\", \"NEGC\", \"TERM\", \"EX\" or \"RANGE\".")
+        "\"QUANT\", \"NEGC\", \"TERM\", \"CMP\", \"EX\" or \"RANGE\".")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #[])]) =
   some ("bad-request", "The field \"kinds\" must name one kind at least.")
 #guard rejection (ask "b1" "b2" [("kinds", Json.arr #["REF", "REF"])]) =

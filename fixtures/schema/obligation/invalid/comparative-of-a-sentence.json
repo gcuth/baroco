@@ -1,0 +1,12 @@
+{
+  "id": "O:p01:CMP:8",
+  "kind": "CMP",
+  "para": "p01",
+  "span": [
+    8,
+    9
+  ],
+  "question": "What does \"faster\" compare with?",
+  "answer_type": "standard",
+  "source": "sentence"
+}

@@ -438,6 +438,26 @@
         "correction": true
       }
     },
+    "CMP": {
+      "better": {},
+      "easier": {},
+      "fewer": {},
+      "greater": {},
+      "harder": {},
+      "higher": {},
+      "larger": {},
+      "less": {},
+      "lower": {},
+      "more": {},
+      "simpler": {},
+      "smaller": {},
+      "stronger": {},
+      "weaker": {},
+      "worse": {},
+      "than": {
+        "end": true
+      }
+    },
     "EX": {
       "consider": {},
       "for example": {},
@@ -450,5 +470,5 @@
       }
     }
   },
-  "text": "The lexicon has 0 classes, 3 registers and 0 drops.\nRegisters: premise (technical), smith (proper), supervenience (technical).\nSenses: supervenience (strong, weak).\nTriggers: REF 24, CONN 42, ATTR 15, STANCE 14, PROM 8, BACK 7, SCOPE 16, MODAL 11, QUANT 11, NEGC 12, EX 3, RANGE 2."
+  "text": "The lexicon has 0 classes, 3 registers and 0 drops.\nRegisters: premise (technical), smith (proper), supervenience (technical).\nSenses: supervenience (strong, weak).\nTriggers: REF 24, CONN 42, ATTR 15, STANCE 14, PROM 8, BACK 7, SCOPE 16, MODAL 11, QUANT 11, NEGC 12, CMP 16, EX 3, RANGE 2."
 }

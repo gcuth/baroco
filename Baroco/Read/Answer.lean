@@ -34,6 +34,8 @@ kind. This module has the forms.
 * `TERM`: the unit that defines the term; or the term is background, which
   means that the text takes it as known; or one of the senses that the
   lexicon gives to the term.
+* `CMP`: the standard of the comparison: the words of the text that name
+  it, or a gloss of the reader if the text does not name it.
 * `EX`: the unit with the general claim that the example is an instance of,
   if a unit of the text has this claim.
 
@@ -48,6 +50,14 @@ namespace Baroco.Read
 
 open Baroco.Source
 open Baroco.Oblig
+
+/-- The standard of a comparison: what the text compares a thing with. -/
+inductive Standard where
+  /-- Some words of the text name the standard. -/
+  | words (place : Place)
+  /-- No words of the text name the standard: the reader gives it in some words. -/
+  | gloss (text : String)
+  deriving DecidableEq, Repr
 
 /-- The status of an alternative. -/
 inductive Status where
@@ -301,6 +311,8 @@ inductive Body where
   | background
   /-- `TERM`: one of the senses that the lexicon gives to the term, by its id. -/
   | sense (id : String)
+  /-- `CMP`: the standard of the comparison. -/
+  | compared (standard : Standard)
   /-- `EX`: the unit with the general claim that the example is an instance of. With no unit,
   no unit of the text has this claim. -/
   | instanceOf (general : Option String)
@@ -323,6 +335,7 @@ def Body.kind : Body → Kind
   | .quantity .. => .quant
   | .denial _ => .negc
   | .defined _ | .background | .sense _ => .term
+  | .compared _ => .cmp
   | .instanceOf _ => .ex
   | .range _ => .range
 
@@ -351,7 +364,7 @@ def units : Body → List String
   | .defined unit => [unit]
   | .instanceOf general => general.toList
   | .reference .. | .unrelated | .attribution .. | .promise .. | .pointer none | .order _
-  | .modality _ | .quantity .. | .background | .sense _ | .range _ => []
+  | .modality _ | .quantity .. | .background | .sense _ | .compared _ | .range _ => []
 
 /-- The ids of the chains that a body names. -/
 def chains : Body → List String
@@ -365,9 +378,10 @@ def places : Body → List Place
   | .relation _ source target => source.flatMap wordsOf ++ wordsOf target
   | .attribution _ extent _ => [extent]
   | .pointer (some target) => wordsOf target
+  | .compared (.words place) => [place]
   | .reference .. | .inference .. | .unrelated | .support _ | .question _ | .rhetorical _
   | .promise .. | .pointer none | .order _ | .modality _ | .quantity .. | .denial _
-  | .defined _ | .background | .sense _ | .instanceOf _ | .range _ => []
+  | .defined _ | .background | .sense _ | .compared (.gloss _) | .instanceOf _ | .range _ => []
 
 end Body
 

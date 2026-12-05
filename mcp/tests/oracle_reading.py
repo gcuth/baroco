@@ -120,6 +120,8 @@ def body_places(kind: str, body: Json) -> list[Place]:
         return [place_of(side) for side in sides(body) if not isinstance(side, str)]
     if kind == "ATTR":
         return [place_of(body["extent"])]
+    if kind == "CMP":
+        return [] if isinstance(body["standard"], str) else [place_of(body["standard"])]
     target: Json | str | None = body["target"] if kind == "BACK" else None
     return [] if target is None or isinstance(target, str) else [place_of(target)]
 
@@ -145,8 +147,9 @@ def normal_body(body: Json, *, alternative: bool) -> Json:
     """Return the body of an answer as the executable writes it.
 
     The flag `cataphoric` is there only if it is true. An alternative has its
-    reason only if the reason has text. The domain of a quantifier and the
-    scale of a range have no space at their two ends.
+    reason only if the reason has text. The domain of a quantifier, the scale
+    of a range and the gloss of the standard of a comparison have no space at
+    their two ends.
     """
     kept = {
         name: value for name, value in body.items() if name not in {"alts", "cataphoric", "why"}
@@ -155,8 +158,9 @@ def normal_body(body: Json, *, alternative: bool) -> Json:
         kept["cataphoric"] = True
     if "domain" in kept:
         kept["domain"] = str(kept["domain"]).strip(" ")
-    if isinstance(kept.get("scale"), str):
-        kept["scale"] = kept["scale"].strip(" ")
+    for name in ("scale", "standard"):
+        if isinstance(kept.get(name), str):
+            kept[name] = kept[name].strip(" ")
     if alternative and body.get("why"):
         kept["why"] = body["why"]
     return kept

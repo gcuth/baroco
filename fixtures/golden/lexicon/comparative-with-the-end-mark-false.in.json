@@ -1,0 +1,20 @@
+{
+  "schema": "baroco/0.1",
+  "op": "get",
+  "lexicon": {
+    "base": {
+      "schema": "baroco/0.1",
+      "cls": {},
+      "trigger": {
+        "CMP": {
+          "more": {
+            "end": false
+          },
+          "than": {
+            "end": true
+          }
+        }
+      }
+    }
+  }
+}

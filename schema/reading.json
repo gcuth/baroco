@@ -1744,6 +1744,9 @@
         "^O:p(0[0-9]|[1-9][0-9]+):TERM:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/TERM"
         },
+        "^O:p(0[0-9]|[1-9][0-9]+):CMP:(0|[1-9][0-9]*)$": {
+          "$ref": "#/$defs/CMP"
+        },
         "^O:p(0[0-9]|[1-9][0-9]+):EX:(0|[1-9][0-9]*)$": {
           "$ref": "#/$defs/EX"
         },
@@ -1751,6 +1754,85 @@
           "$ref": "#/$defs/RANGE"
         }
       }
+    },
+    "CMPBody": {
+      "description": "The body of an answer to an obligation of the kind `CMP`: the standard of the comparison.",
+      "type": "object",
+      "required": [
+        "standard"
+      ],
+      "properties": {
+        "standard": {
+          "description": "What the text compares a thing with: the place of the words that name it, or some words of the reader if no words of the text name it.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/place"
+            },
+            {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          ]
+        }
+      }
+    },
+    "CMP": {
+      "description": "The answer to an obligation of the kind `CMP`.",
+      "oneOf": [
+        {
+          "title": "no answer",
+          "type": "object",
+          "required": [
+            "na"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "na": {
+              "enum": [
+                "other-sense",
+                "quoted"
+              ]
+            }
+          }
+        },
+        {
+          "title": "answer",
+          "type": "object",
+          "$ref": "#/$defs/CMPBody",
+          "properties": {
+            "alts": {
+              "description": "The other answers that a careful reader could give.",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "$ref": "#/$defs/CMPBody",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "live",
+                      "remote"
+                    ]
+                  },
+                  "why": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "unevaluatedProperties": false
+              }
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
     },
     "EXBody": {
       "description": "The body of an answer to an obligation of the kind `EX`: the general claim that the example is an instance of.",

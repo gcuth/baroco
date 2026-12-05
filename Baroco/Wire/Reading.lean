@@ -352,6 +352,18 @@ private def body (kind : Kind) (cursor : Cursor) (more : List String) : Decoded 
   | .negc => do
     let fields ← cursor.object ("claim" :: more)
     pure (.denial (← optionalId (← fields.required "claim")))
+  | .cmp => do
+    let fields ← cursor.object ("standard" :: more)
+    let standard ← fields.required "standard"
+    match standard.value with
+    | .str text =>
+      let gloss := text.trimAscii.toString
+      if gloss.isEmpty then
+        throw <| badRequest <|
+          s!"The field \"{standard.path}\" must say in some words what the comparison is " ++
+          "with, or it must be the place of the words that say it."
+      pure (.compared (.gloss gloss))
+    | _ => pure (.compared (.words (← standard.place)))
   | .ex => do
     let fields ← cursor.object ("general" :: more)
     pure (.instanceOf (← optionalId (← fields.required "general")))
@@ -414,6 +426,8 @@ private def bodyFields : Body → List (String × Json)
   | .defined unit => [("type", ("defined" : Json)), ("unit", unit)]
   | .background => [("type", ("background" : Json))]
   | .sense id => [("type", ("sense" : Json)), ("sense", id)]
+  | .compared (.words place) => [("standard", placeJson place)]
+  | .compared (.gloss text) => [("standard", text)]
   | .instanceOf general => [("general", (general.map Json.str).getD .null)]
   | .range scale => [("scale", (scale.map Json.str).getD .null)]
 

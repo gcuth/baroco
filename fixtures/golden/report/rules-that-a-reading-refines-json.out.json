@@ -1086,6 +1086,7 @@
         "QUANT": 0,
         "NEGC": 0,
         "TERM": 0,
+        "CMP": 0,
         "EX": 0,
         "RANGE": 0
       },

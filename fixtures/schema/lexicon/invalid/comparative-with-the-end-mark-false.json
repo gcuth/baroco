@@ -1,0 +1,14 @@
+{
+  "schema": "baroco/0.1",
+  "cls": {},
+  "trigger": {
+    "CMP": {
+      "more": {
+        "end": false
+      },
+      "than": {
+        "end": true
+      }
+    }
+  }
+}

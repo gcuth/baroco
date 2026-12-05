@@ -58,6 +58,9 @@ def lexicon : Lexicon :=
        { kind := .negc, forms := ["instead"], correction := true },
        { kind := .negc, forms := ["—"], correction := true },
        { kind := .negc, forms := [";"], correction := true },
+       { kind := .cmp, forms := ["more"] }, { kind := .cmp, forms := ["better"] },
+       { kind := .cmp, forms := ["further"], narrow := [.adj, .adv] },
+       { kind := .cmp, forms := ["than"], closing := true },
        { kind := .ex, forms := ["for", "example"] }, { kind := .ex, forms := ["such", "as"] },
        { kind := .ex, forms := ["consider"], narrow := [.verb] },
        { kind := .range, forms := ["from"] },
@@ -137,6 +140,7 @@ def worked : String :=
    "How many does \"so\" say, and of which things?",
    "Was the claim that the text denies with so put forward, and where?",
    "In which sense does the text use the term \"so\"?",
+   "What does \"so\" compare with?",
    "Which general claim does \"so\" give an example of?",
    "Which scale joins the two ends of the range in \"so\"?"]
 -- The question of a unit is for a sentence, or for a clause with the head that it quotes.
@@ -154,7 +158,7 @@ def worked : String :=
   [(0, 3, "Is this a real question, and where does the text answer it?")]
 -- The id of an obligation has its paragraph, so another paragraph does not change it.
 #guard ids (doc "We ask.\n\nIt follows.") = ["O:p01:UNIT:0", "O:p02:UNIT:0", "O:p02:REF:0"]
-#guard ids (doc "One more.\n\nWe ask.\n\nIt follows.") =
+#guard ids (doc "One went.\n\nWe ask.\n\nIt follows.") =
   ["O:p01:UNIT:0", "O:p02:UNIT:0", "O:p03:UNIT:0", "O:p03:REF:0"]
 -- Words with no letter and no digit say nothing: they raise no unit and no question.
 #guard ids (doc "?!") = [] && ids (doc "") = []
@@ -550,6 +554,58 @@ def ranges (document : Doc) : List (Nat × Nat) :=
     [.pron, .verb, .adp, .num, .adp, .num, .punct]) = [(2, 5)]
 -- An end form raises no obligation of its own, and no silent place.
 #guard ids (doc "We go to the end.") = ["O:p01:UNIT:0"]
+
+/-! ## Comparatives -/
+
+/-- The words of each obligation of the kind `CMP` of a document, with what raised it. -/
+def comparisons (document : Doc) : List (Nat × Nat × String) :=
+  ((gen document).obligations.filter (·.kind == .cmp)).map fun obligation =>
+    (obligation.span.start, obligation.span.stop, obligation.origin.name)
+
+-- A comparative with no end form after it raises an obligation at its words: the question
+-- asks for the standard of the comparison.
+#guard ofKind .cmp (doc "The new tool is better.") =
+  [(4, 5, "What does \"better\" compare with?")]
+#guard ((gen (doc "We need more time.")).obligations.filter (·.kind == .cmp)).map
+    (fun obligation => (obligation.id, obligation.origin.name, obligation.origin.triggerText)) =
+  [("O:p01:CMP:2", "trigger", some "more")]
+-- A comparative with an end form after it in its sentence raises nothing: the words after
+-- the end form give the standard.
+#guard comparisons (doc "The new tool is better than the old one.") = []
+#guard comparisons (doc "It costs more, by a lot, than the old one.") = []
+-- An end form in the next sentence, or in the next paragraph, gives no standard.
+#guard comparisons (doc "The tool is better. Than what?") = [(3, 4, "trigger")]
+#guard comparisons (doc "The tool is better.\n\nThan what?") = [(3, 4, "trigger")]
+-- Of two comparatives before an end form, the second one has the standard. The first one
+-- raises the question, and a reader gives the words of the standard.
+#guard comparisons (doc "It is better and more simple than the old one.") = [(2, 3, "trigger")]
+-- An end form raises no obligation of its own, and no silent place.
+#guard ids (doc "Other than that, we agree.") = ["O:p01:UNIT:0"]
+-- A narrow comparative raises the obligation only where the row of its word has one of its
+-- parts of speech. Each other place of it is a silent place.
+#guard comparisons (doc "We go further.") = [] &&
+  silent (doc "We go further.") = [("CMP", 2, "further")]
+#guard comparisons (tagged "We go further." [.pron, .verb, .adv, .punct]) = [(2, 3, "trigger")]
+-- In a paragraph with a syntax annotation, a word with the comparative degree is a
+-- comparative too. The obligation rests on the annotation.
+#guard comparisons (featured "The tool is faster."
+    [(.det, [], some 1, .det), (.noun, [], some 3, .nsubj), (.aux, [], some 3, .cop),
+     (.adj, [("Degree", "Cmp")], none, .root), (.punct, [], some 3, .punct)]) =
+  [(3, 4, "comparative")]
+#guard (asked (featured "The tool is faster."
+    [(.det, [], some 1, .det), (.noun, [], some 3, .nsubj), (.aux, [], some 3, .cop),
+     (.adj, [("Degree", "Cmp")], none, .root), (.punct, [], some 3, .punct)])).bySyntax.contains
+  "O:p01:CMP:3"
+#guard comparisons (featured "It is faster than that."
+    [(.pron, [], some 2, .nsubj), (.aux, [], some 2, .cop),
+     (.adj, [("Degree", "Cmp")], none, .root), (.adp, [], some 4, .case),
+     (.pron, [], some 2, .obl), (.punct, [], some 2, .punct)]) = []
+-- A word with the comparative degree that is a form of the lexicon too has one obligation:
+-- that of the form.
+#guard comparisons (featured "We need more."
+    [(.pron, [], some 1, .nsubj), (.verb, [], none, .root),
+     (.adj, [("Degree", "Cmp")], some 1, .obj), (.punct, [], some 1, .punct)]) =
+  [(2, 3, "trigger")]
 
 /-! ## Examples -/
 

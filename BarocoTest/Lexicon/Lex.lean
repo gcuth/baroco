@@ -425,7 +425,7 @@ def triggersOf (text : String) :
 #guard triggersOf (request (withTriggers "{\"UNIT\": {\"it\": {}}}") "null" "null") =
   .error ("The field \"lexicon.base.trigger\" has the kind \"UNIT\". The kinds with " ++
           "triggers are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, " ++
-          "EX, RANGE.")
+          "CMP, EX, RANGE.")
 #guard (triggersOf (request (withTriggers "{\"DEF\": {}}") "null" "null")).isOk = false
 -- A form of a trigger is a key, and the form `*` is not the first form.
 #guard triggersOf (request (withTriggers "{\"REF\": {\"It\": {}}}") "null" "null") =
@@ -490,8 +490,16 @@ def triggersOf (text : String) :
       (lexicon.triggers.filter (·.closing)).map (·.text)) = .ok ["to"]
 #guard triggersOf (request (withTriggers "{\"NEGC\": {\"but\": {\"end\": true}}}")
     "null" "null") =
-  .error ("The field \"lexicon.base.trigger.NEGC.but.end\" is for a form of the kind RANGE " ++
-          "only.")
+  .error ("The field \"lexicon.base.trigger.NEGC.but.end\" is for a form of the kinds CMP " ++
+          "and RANGE only.")
+-- A form of the kind `CMP` is a comparative, or it is an end form.
+#guard (decode (request (withTriggers "{\"CMP\": {\"more\": {}, \"than\": {\"end\": true}}}")
+    "null" "null")).map (fun lexicon =>
+      (lexicon.triggers.filter (·.closing)).map (·.text)) = .ok ["than"]
+#guard triggersOf (request (withTriggers "{\"CMP\": {\"more\": {\"end\": false}}}")
+    "null" "null") =
+  .error ("The field \"lexicon.base.trigger.CMP.more.end\" must be true: a comparative has " ++
+          "no such field.")
 #guard triggersOf (request (withTriggers "{\"RANGE\": {\"from\": {\"end\": false}}}")
     "null" "null") =
   .error ("The field \"lexicon.base.trigger.RANGE.from.end\" must be true: a start form " ++

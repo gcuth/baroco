@@ -169,8 +169,8 @@ private def triggerForms (text : String) : Option (List String) :=
 connective, the relations that it can signal in the field `types`; for a narrow trigger, its
 parts of speech in the field `narrow`; for a weak form of the kind `SCOPE`, the field `weak`
 with the value `true`; for a correction form of the kind `NEGC`, the field `correction` with
-the value `true`; for an end form of the kind `RANGE`, the field `end` with the value
-`true`. -/
+the value `true`; for an end form of the kinds `CMP` and `RANGE`, the field `end` with the
+value `true`. -/
 private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
     (cursor : Cursor) : Decoded Trigger := do
   let fields ← cursor.object ["types", "narrow", "weak", "correction", "end"]
@@ -194,19 +194,21 @@ private def trigger (kind : Oblig.Kind) (text : String) (forms : List String)
         let some upos := Syntax.Upos.parse (← item.string)
           | item.mustBe "a part of speech of Universal Dependencies, such as \"PRON\""
         pure upos
-  let mark (name : String) (only : Oblig.Kind) (other : String) : Decoded Bool :=
+  let mark (name : String) (only : List Oblig.Kind) (other : String) : Decoded Bool :=
     match fields.optional name with
     | none => pure false
     | some found => do
-      unless kind == only do
-        throw <| badRequest <|
-          s!"The field \"{found.path}\" is for a form of the kind {only.name} only."
+      unless only.contains kind do
+        let kinds := match only with
+          | [one] => s!"kind {one.name}"
+          | _ => s!"kinds {" and ".intercalate (only.map Oblig.Kind.name)}"
+        throw <| badRequest s!"The field \"{found.path}\" is for a form of the {kinds} only."
       unless (← found.bool) do
         found.mustBe s!"true: {other} has no such field"
       pure true
-  let weak ← mark "weak" .scope "a form that is not weak"
-  let correction ← mark "correction" .negc "a negation"
-  let closing ← mark "end" .range "a start form"
+  let weak ← mark "weak" [.scope] "a form that is not weak"
+  let correction ← mark "correction" [.negc] "a negation"
+  let closing ← mark "end" [.cmp, .range] (if kind == .cmp then "a comparative" else "a start form")
   pure { kind, forms, types, narrow, weak, correction, closing }
 
 /-- The triggers in the object at a cursor: for each kind, for each trigger, its

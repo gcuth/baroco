@@ -55,6 +55,7 @@ KINDS = (
     "QUANT",
     "NEGC",
     "TERM",
+    "CMP",
     "EX",
     "RANGE",
 )
@@ -72,6 +73,7 @@ LEXICON_KINDS = (
     "MODAL",
     "QUANT",
     "NEGC",
+    "CMP",
     "EX",
     "RANGE",
 )
@@ -97,6 +99,7 @@ ANSWER_TYPES = {
     "QUANT": "quantity",
     "NEGC": "denial",
     "TERM": "sense",
+    "CMP": "standard",
     "EX": "instance",
     "RANGE": "scale",
 }
@@ -129,6 +132,9 @@ SCOPE_QUESTION = "Which takes scope over which: {}?"
 
 NEGC_QUESTION = "Was the claim that the text denies with {} put forward, and where?"
 """The question of a denial, with the names of its negation and of its correction form."""
+
+CMP_QUESTION = 'What does "{}" compare with?'
+"""The question of a comparative with no end form after it, with its words."""
 
 RANGE_QUESTION = 'Which scale joins the two ends of the range in "{}"?'
 """The question of a range, with the words from its start form to its end form."""
@@ -426,6 +432,54 @@ def of_ranges(
     return found, silent
 
 
+def of_comparatives(
+    para: Para, triggers: Mapping[str, Sequence[Trigger]]
+) -> tuple[list[Json], list[tuple[int, str, str]]]:
+    """Return the obligations of the kind `CMP` of a paragraph, and their silent places.
+
+    The forms of the kind are comparatives and end forms. A word with the
+    feature `Degree=Cmp` in the syntax annotation is a comparative too, if no
+    form of the kind matches its word. A comparative raises an obligation
+    unless the next of these places in the text is an end form in its
+    sentence.
+    """
+    forms: list[tuple[int, int, str | None, bool]] = []
+    silent: list[tuple[int, str, str]] = []
+    for start, stop, (text, properties) in places(para, triggers.get("CMP", [])):
+        if raises(para, start, properties):
+            forms.append((start, stop, text, properties.get("end") is True))
+        else:
+            silent.append((start, "CMP", text))
+    matched = {word for start, stop, _, _ in forms for word in range(start, stop)}
+    forms += [
+        (row.word, row.word + 1, None, False)
+        for row in para.rows or []
+        if row.feats.get("Degree") == "Cmp" and row.word not in matched
+    ]
+    forms.sort(key=lambda form: form[0])
+    found: list[Json] = []
+    for index, (first, last, trigger, ends) in enumerate(forms):
+        following = forms[index + 1] if index + 1 < len(forms) else None
+        has_standard = (
+            following is not None
+            and following[3]
+            and any(
+                sentence.start <= first and following[0] < sentence.stop
+                for sentence in para.sentences
+            )
+        )
+        if ends or has_standard:
+            continue
+        question = CMP_QUESTION.format(para.quote(first, last))
+        if trigger is None:
+            found.append(fields(para, "CMP", (first, last), "comparative", question))
+        else:
+            found.append(
+                fields(para, "CMP", (first, last), "trigger", question) | {"trigger": trigger}
+            )
+    return found, silent
+
+
 def of_terms(
     para: Para,
     technical: Collection[str],
@@ -483,7 +537,12 @@ def raised_at(
             else:
                 silent.append((start, kind, text))
     found += of_subjects(para, [item["span"][0] for item in found if item["kind"] == "QUANT"])
-    pairs = (of_scopes(para, triggers), of_denials(para, triggers), of_ranges(para, triggers))
+    pairs = (
+        of_scopes(para, triggers),
+        of_denials(para, triggers),
+        of_ranges(para, triggers),
+        of_comparatives(para, triggers),
+    )
     for more, quiet in pairs:
         found += more
         silent += quiet

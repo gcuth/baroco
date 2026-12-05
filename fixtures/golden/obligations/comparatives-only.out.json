@@ -1,0 +1,60 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:CMP:16",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "question": "What does \"better\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "better"
+    },
+    {
+      "id": "O:p01:CMP:20",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "question": "What does \"more\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "more"
+    },
+    {
+      "id": "O:p01:CMP:24",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "question": "What does \"More\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "more"
+    },
+    {
+      "id": "O:p01:CMP:26",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "question": "What does \"less\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "less"
+    }
+  ],
+  "silent": [],
+  "in_force": [],
+  "text": "Obligations: 4 (CMP 4).\nO:p01:CMP:16 [16, 17) What does \"better\" compare with?\nO:p01:CMP:20 [20, 21) What does \"more\" compare with?\nO:p01:CMP:24 [24, 25) What does \"More\" compare with?\nO:p01:CMP:26 [26, 27) What does \"less\" compare with?"
+}

@@ -2,6 +2,6 @@
   "schema": "baroco/0.1",
   "error": {
     "code": "bad-request",
-    "message": "The field \"lexicon.base.trigger.NEGC.but.end\" is for a form of the kind RANGE only."
+    "message": "The field \"lexicon.base.trigger.NEGC.but.end\" is for a form of the kinds CMP and RANGE only."
   }
 }

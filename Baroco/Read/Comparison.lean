@@ -234,6 +234,8 @@ def Body.summary (blocks : List Block) (reading : Reading) (obligation : Obligat
   | .defined unit => s!"the sense that the unit {unit} defines"
   | .background => "a background term"
   | .sense id => s!"the sense {id}"
+  | .compared (.words place) => s!"a comparison with {placeText blocks place}"
+  | .compared (.gloss text) => s!"a comparison with \"{text}\""
   | .instanceOf general =>
     (general.map fun unit => s!"an example of the claim of the unit {unit}").getD
       "an example of no claim of the text"

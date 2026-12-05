@@ -508,6 +508,26 @@
             "correction": true
           }
         },
+        "CMP": {
+          "better": {},
+          "easier": {},
+          "fewer": {},
+          "greater": {},
+          "harder": {},
+          "higher": {},
+          "larger": {},
+          "less": {},
+          "lower": {},
+          "more": {},
+          "simpler": {},
+          "smaller": {},
+          "stronger": {},
+          "weaker": {},
+          "worse": {},
+          "than": {
+            "end": true
+          }
+        },
         "EX": {
           "consider": {},
           "for example": {},

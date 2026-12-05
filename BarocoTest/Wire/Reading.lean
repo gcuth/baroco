@@ -381,6 +381,9 @@ def forms : List (String × String × Answer) :=
     .given (.quantity .kind "dinosaurs")),
    ("O:p01:NEGC:3", "{\"claim\": \"u2\"}", .given (.denial (some "u2"))),
    ("O:p01:NEGC:3", "{\"claim\": null}", .given (.denial none)),
+   ("O:p01:CMP:3", s!"\{\"standard\": {at_ 5 8}}", .given (.compared (.words (place 5 8)))),
+   ("O:p01:CMP:3", "{\"standard\": \"the old tool\"}",
+    .given (.compared (.gloss "the old tool"))),
    ("O:p01:EX:3", "{\"general\": \"u2\"}", .given (.instanceOf (some "u2"))),
    ("O:p01:EX:3", "{\"general\": null}", .given (.instanceOf none)),
    ("O:p01:RANGE:3", "{\"scale\": \"the size of a firm\"}",
@@ -494,6 +497,19 @@ def forms : List (String × String × Answer) :=
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": \"nobody else\"}").toOption.isNone
 #guard (answerTo "O:p01:NEGC:3" "{\"claim\": 2}").toOption.isNone
 #guard answerTo "O:p01:NEGC:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+-- The answer to a comparative gives the standard of the comparison: the place of the words
+-- that name it, or some words of the reader.
+#guard answerTo "O:p01:CMP:3" "{}" ==
+  .error "bad-request: The value at \"answers.O:p01:CMP:3\" has no field \"standard\"."
+#guard answerTo "O:p01:CMP:3" "{\"standard\": \"  \"}" ==
+  .error ("bad-request: The field \"answers.O:p01:CMP:3.standard\" must say in some words " ++
+          "what the comparison is with, or it must be the place of the words that say it.")
+#guard answerTo "O:p01:CMP:3" "{\"standard\": \" the old tool \"}" ==
+  .ok (.given (.compared (.gloss "the old tool")))
+#guard (answerTo "O:p01:CMP:3" "{\"standard\": null}").toOption.isNone
+#guard (answerTo "O:p01:CMP:3" "{\"standard\": 2}").toOption.isNone
+#guard answerTo "O:p01:CMP:3" "{\"na\": \"other-sense\"}" == .ok (.na .otherSense)
+
 -- The answer to an example names the unit with the general claim, or it says with `null`
 -- that no unit of the text has this claim.
 #guard answerTo "O:p01:EX:3" "{}" ==

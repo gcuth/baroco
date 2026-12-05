@@ -50,22 +50,24 @@
         "quantity",
         "denial",
         "sense",
+        "standard",
         "instance",
         "scale"
       ]
     },
     "source": {
-      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
+      "description": "What raised the obligation: a sentence, the head of a clause of the syntax annotation in force, a bare plural subject of a clause of this annotation, a word with the comparative degree in this annotation, a trigger of the lexicon, or a word with the register `technical` in the lexicon.",
       "enum": [
         "sentence",
         "clause",
         "subject",
+        "comparative",
         "trigger",
         "term"
       ]
     },
     "trigger": {
-      "description": "The text of the trigger of the lexicon that raised the obligation. For the kind `NEGC`, it is the text of the negation. For the kind `RANGE`, it is the text of the start form.",
+      "description": "The text of the trigger of the lexicon that raised the obligation. For the kind `NEGC`, it is the text of the negation. For the kind `RANGE`, it is the text of the start form. For the kind `CMP`, it is the text of the comparative.",
       "type": "string",
       "minLength": 1
     },
@@ -394,6 +396,45 @@
       "required": [
         "term"
       ]
+    },
+    {
+      "properties": {
+        "kind": {
+          "const": "CMP"
+        },
+        "id": {
+          "pattern": "^O:p[0-9]{2,}:CMP:(0|[1-9][0-9]*)$"
+        },
+        "answer_type": {
+          "const": "standard"
+        },
+        "source": {
+          "enum": [
+            "trigger",
+            "comparative"
+          ]
+        },
+        "items": false,
+        "term": false,
+        "senses": false
+      },
+      "if": {
+        "properties": {
+          "source": {
+            "const": "trigger"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "trigger"
+        ]
+      },
+      "else": {
+        "properties": {
+          "trigger": false
+        }
+      }
     },
     {
       "properties": {

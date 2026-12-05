@@ -1,0 +1,13 @@
+{
+  "id": "O:p01:CMP:8",
+  "kind": "CMP",
+  "para": "p01",
+  "span": [
+    8,
+    9
+  ],
+  "question": "What does \"more\" compare with?",
+  "answer_type": "standard",
+  "source": "trigger",
+  "trigger": "more"
+}

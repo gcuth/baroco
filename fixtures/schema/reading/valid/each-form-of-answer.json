@@ -239,6 +239,27 @@
         }
       ]
     },
+    "O:p01:CMP:4": {
+      "standard": {
+        "para": "p01",
+        "span": [
+          0,
+          3
+        ]
+      },
+      "alts": [
+        {
+          "standard": "the old tool",
+          "status": "live"
+        }
+      ]
+    },
+    "O:p02:CMP:5": {
+      "standard": "the old tool"
+    },
+    "O:p120:CMP:1": {
+      "na": "other-sense"
+    },
     "O:p01:EX:8": {
       "general": "u1",
       "alts": [

@@ -419,6 +419,12 @@
       "total": 2,
       "na": 0,
       "open": 2
+    },
+    {
+      "kind": "CMP",
+      "total": 1,
+      "na": 0,
+      "open": 1
     }
   ],
   "open": [
@@ -532,6 +538,19 @@
       "trigger": "so"
     },
     {
+      "id": "O:p03:CMP:18",
+      "kind": "CMP",
+      "para": "p03",
+      "span": [
+        18,
+        19
+      ],
+      "question": "What does \"more\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "more"
+    },
+    {
       "id": "O:p04:CONN:21",
       "kind": "CONN",
       "para": "p04",
@@ -584,9 +603,9 @@
       "trigger": "so"
     }
   ],
-  "open_total": 11,
+  "open_total": 12,
   "findings": [],
   "findings_total": 0,
   "append": [],
-  "text": "Accepted the reading of the reader b1: 0 chains, 19 units, 0 answers, a map with 10 propositions, 3 steps and 0 attacks.\nThe reading has units or answers for each paragraph.\nObligations: 29 (UNIT 18, REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2). Open: 11 (REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2).\nO:p01:REF:0 [0, 1) What does \"This\" refer to?\nO:p02:SCOPE:4 [4, 11) Which takes scope over which: \"Few\" (4), \"a\" (8)?\nO:p02:QUANT:4 [4, 5) How many does \"Few\" say, and of which things?\nO:p02:SCOPE:28 [28, 39) Which takes scope over which: \"No\" (28), \"a\" (36)?\nO:p02:QUANT:28 [28, 29) How many does \"No\" say, and of which things?\nO:p03:CONN:6 [6, 7) Which relation does \"But\" signal, and between which units?\nO:p03:CONN:15 [15, 16) Which relation does \"so\" signal, and between which units?\nO:p04:CONN:21 [21, 22) Which relation does \"So\" signal, and between which units?\nO:p05:REF:0 [0, 1) What does \"This\" refer to?\nO:p05:BACK:15 [15, 16) What does \"above\" point at?\nO:p06:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nReading: 0 findings."
+  "text": "Accepted the reading of the reader b1: 0 chains, 19 units, 0 answers, a map with 10 propositions, 3 steps and 0 attacks.\nThe reading has units or answers for each paragraph.\nObligations: 30 (UNIT 18, REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2, CMP 1). Open: 12 (REF 2, CONN 4, BACK 1, SCOPE 2, QUANT 2, CMP 1).\nO:p01:REF:0 [0, 1) What does \"This\" refer to?\nO:p02:SCOPE:4 [4, 11) Which takes scope over which: \"Few\" (4), \"a\" (8)?\nO:p02:QUANT:4 [4, 5) How many does \"Few\" say, and of which things?\nO:p02:SCOPE:28 [28, 39) Which takes scope over which: \"No\" (28), \"a\" (36)?\nO:p02:QUANT:28 [28, 29) How many does \"No\" say, and of which things?\nO:p03:CONN:6 [6, 7) Which relation does \"But\" signal, and between which units?\nO:p03:CONN:15 [15, 16) Which relation does \"so\" signal, and between which units?\nO:p03:CMP:18 [18, 19) What does \"more\" compare with?\nO:p04:CONN:21 [21, 22) Which relation does \"So\" signal, and between which units?\nO:p05:REF:0 [0, 1) What does \"This\" refer to?\nO:p05:BACK:15 [15, 16) What does \"above\" point at?\nO:p06:CONN:0 [0, 1) Which relation does \"So\" signal, and between which units?\nReading: 0 findings."
 }

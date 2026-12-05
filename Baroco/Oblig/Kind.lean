@@ -11,7 +11,7 @@ This build has the kinds of milestone M3, and the kinds `SCOPE`, `MODAL`,
 which is not in that section: the rule `STY-S08` of the specification,
 appendix A, reads the answer of a reader about the scale of a range, and a
 reader gives an answer to an obligation. Of the kinds of milestone M7, it
-has the kind `EX`.
+has the kinds `CMP` and `EX`.
 
 This module holds the closed lists that the obligations, the triggers of the
 lexicon and the answers of a reading share: the kinds, the relations that a
@@ -30,8 +30,10 @@ says that fewer than two of them bear scope there. For the kind `NEGC`, the
 same reason says that the words after the negation do not correct a denial,
 as in `not only ... but also`. For the kind `TERM`, it says that the word is
 not the technical term there. For the kind `RANGE`, it says that the words
-give no range, as in `from here it is easy to see`. For the kind `EX`, it
-says that the form introduces no example, as in `consider the offer`.
+give no range, as in `from here it is easy to see`. For the kind `CMP`, it
+says that the word makes no comparison, as in `more or less`. For the kind
+`EX`, it says that the form introduces no example, as in `consider the
+offer`.
 -/
 
 namespace Baroco.Oblig
@@ -70,6 +72,9 @@ inductive Kind where
   /-- Which sense? The first use of a word with the register `technical` raises it, and each
   use of such a word that has senses in the lexicon. -/
   | term
+  /-- What does it compare with? A comparative with no end form after it raises it: `the
+  new tool is faster`, with no `than`. -/
+  | cmp
   /-- Which general claim does it give an example of? -/
   | ex
   /-- Which scale joins the two ends of the range? The start form of a range with its end
@@ -83,7 +88,7 @@ namespace Kind
 one: the specification does not have it. -/
 def all : List Kind :=
   [.unit, .ref, .conn, .attr, .stance, .quest, .prom, .back, .scope, .modal, .quant, .negc,
-   .term, .ex, .range]
+   .term, .cmp, .ex, .range]
 
 /-- The name of a kind, as the id of an obligation has it. -/
 def name : Kind → String
@@ -100,6 +105,7 @@ def name : Kind → String
   | .quant => "QUANT"
   | .negc => "NEGC"
   | .term => "TERM"
+  | .cmp => "CMP"
   | .ex => "EX"
   | .range => "RANGE"
 
@@ -120,9 +126,10 @@ def hasTriggers : Kind → Bool
 The forms of the kind `SCOPE` do not: they are scope-bearing forms, and a sentence with two
 scope-bearing items or more raises one obligation. The forms of the kinds `NEGC` and `RANGE`
 do not: a negation with a correction form after it raises one obligation, and so does the
-start form of a range with its end form after it. -/
+start form of a range with its end form after it. The forms of the kind `CMP` do not: a
+comparative raises an obligation only if no end form follows it. -/
 def raisesAtTrigger : Kind → Bool
-  | .unit | .quest | .scope | .negc | .term | .range => false
+  | .unit | .quest | .scope | .negc | .term | .cmp | .range => false
   | _ => true
 
 /-- The kinds whose forms are scope-bearing (the specification, appendix B): the forms of
@@ -144,6 +151,7 @@ def answerType : Kind → String
   | .quant => "quantity"
   | .negc => "denial"
   | .term => "sense"
+  | .cmp => "standard"
   | .ex => "instance"
   | .range => "scale"
 
@@ -176,8 +184,8 @@ end NaReason
 def Kind.naReasons : Kind → List NaReason
   | .unit => []
   | .conn | .quest => [.quoted]
-  | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant | .negc | .term | .ex
-  | .range =>
+  | .ref | .attr | .stance | .prom | .back | .scope | .modal | .quant | .negc | .term | .cmp
+  | .ex | .range =>
     [.otherSense, .quoted]
 
 /-- The relation that a connective signals between two units of a text (the specification,
@@ -247,6 +255,8 @@ inductive Origin where
   | clause
   /-- The subject of a clause of the syntax annotation of the paragraph. -/
   | subject
+  /-- A word that the syntax annotation of the paragraph gives the comparative degree. -/
+  | comparative
   /-- A trigger of the lexicon, with its text. -/
   | trigger (text : String)
   /-- A word with the register `technical` in the lexicon, with the key of the term: the
@@ -262,6 +272,7 @@ def name : Origin → String
   | .sentence => "sentence"
   | .clause => "clause"
   | .subject => "subject"
+  | .comparative => "comparative"
   | .trigger _ => "trigger"
   | .term .. => "term"
 

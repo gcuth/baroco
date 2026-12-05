@@ -171,6 +171,11 @@ def barePluralSubjects (rows : List Row) : List Row :=
     row.relation.base == .nsubj && isBarePlural rows row &&
     (headOf rows row).any (isPresent rows)
 
+/-- The comparatives of a paragraph, in the order of the words: each word with the feature
+`Degree=Cmp`, such as `larger` and `more`. -/
+def comparatives (rows : List Row) : List Row :=
+  rows.filter fun row => row.features.get "Degree" == some "Cmp"
+
 /-! ## Noun phrases -/
 
 /-- Is the word a nominal: a noun, a proper noun or a pronoun? -/

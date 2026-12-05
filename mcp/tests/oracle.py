@@ -154,7 +154,7 @@ LEXICON_DOCUMENTS = ("base", "triggers", "house", "local")
 """The lexicon documents of a request, in the order in which they merge."""
 KIND_NAMES = (
     '"UNIT", "REF", "CONN", "ATTR", "STANCE", "QUEST", "PROM", "BACK", "SCOPE", "MODAL", "QUANT", '
-    '"NEGC", "TERM", "EX" or "RANGE"'
+    '"NEGC", "TERM", "CMP", "EX" or "RANGE"'
 )
 PACKET_WORDS = 500
 """The number of words of the blind packet for a request that names no paragraph."""
@@ -13205,6 +13205,122 @@ def range_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
     }
 
 
+# A draft with comparatives. The first one is no form of the lexicon: only a syntax
+# annotation marks it. The second one has its standard after the word `than`. The reader
+# `b1` gives a gloss as the standard of the third one, and some words of the text as the
+# standard of the fourth one, with a second reading of it. The last two make no comparison.
+# The reader `b2` gives the same words for the fourth one, and has no second reading.
+COMPARED = [
+    (
+        "The new tool is faster. It costs more than the old one. We need better data, and "
+        "more of it. More or less, it works."
+    )
+]
+COMPARED_DRAFT = Draft(COMPARED[0] + "\n", COMPARED, {})
+COMPARED_HANDLE = f"doc-{sha(COMPARED_DRAFT.source)[:4]}@v001"
+COMPARED_READING: Json = {
+    "reader": B1,
+    "units": [
+        unit_at("u1", 0, 6),
+        unit_at("u2", 6, 14),
+        unit_at("u3", 14, 24),
+        unit_at("u4", 24, 31),
+    ],
+    "answers": {
+        "O:p01:CMP:16": {"standard": " the data that we have "},
+        "O:p01:CMP:20": {
+            "standard": place_at(16, 18),
+            "alts": [{"standard": "the data that we have", "status": "live"}],
+        },
+        "O:p01:CMP:24": {"na": "other-sense"},
+        "O:p01:CMP:26": {"na": "other-sense"},
+    },
+}
+# The syntax annotation of the first two sentences of that draft, as a draft of its own.
+FASTER = ["The new tool is faster. It costs more than the old one."]
+FASTER_DRAFT = Draft(FASTER[0] + "\n", FASTER, {})
+COMPARATIVE = "Degree=Cmp"
+FASTER_ROWS = conllu(
+    [
+        row(1, "The", "DET", 3, "det"),
+        row(2, "new", "ADJ", 3, "amod"),
+        row(3, "tool", "NOUN", 5, "nsubj"),
+        row(4, "is", "AUX", 5, "cop", lemma="be", feats=FINITE),
+        row(5, "faster", "ADJ", 0, "root", lemma="fast", feats=COMPARATIVE),
+        row(6, ".", "PUNCT", 5, "punct"),
+    ],
+    [
+        row(1, "It", "PRON", 2, "nsubj"),
+        row(2, "costs", "VERB", 0, "root", lemma="cost", feats=FINITE),
+        row(3, "more", "ADJ", 2, "obj", lemma="much", feats=COMPARATIVE),
+        row(4, "than", "ADP", 7, "case"),
+        row(5, "the", "DET", 7, "det"),
+        row(6, "old", "ADJ", 7, "amod"),
+        row(7, "one", "NOUN", 3, "obl"),
+        row(8, ".", "PUNCT", 2, "punct"),
+    ],
+)
+
+
+def comparison_cases() -> dict[tuple[str, str], tuple[Json, Json]]:
+    """Return the cases of the kind `CMP`: its obligations, and the answers of two readings."""
+    other: Json = COMPARED_READING | {
+        "reader": B1 | {"id": "b2"},
+        "answers": {"O:p01:CMP:20": {"standard": place_at(16, 18)}},
+    }
+    both: Json = {
+        "b1": reading_put(COMPARED_DRAFT, STARTING, COMPARED_READING)["reading"],
+        "b2": reading_put(COMPARED_DRAFT, STARTING, other)["reading"],
+    }
+    annotated: Json = {"s1": {"p01": FASTER_ROWS}}
+
+    def answered(answer: Json) -> Json:
+        return reading_request(
+            COMPARED_DRAFT, STARTING, {"reader": B1, "answers": {"O:p01:CMP:16": answer}}
+        )
+
+    return {
+        ("obligations", "comparatives"): (
+            obligations_request(COMPARED_DRAFT, STARTING),
+            obligations(COMPARED_DRAFT, STARTING),
+        ),
+        ("obligations", "comparatives-only"): (
+            obligations_request(COMPARED_DRAFT, STARTING, kinds=["CMP"]),
+            obligations(COMPARED_DRAFT, STARTING, kinds=["CMP"]),
+        ),
+        ("obligations", "comparative-of-an-annotation"): (
+            obligations_request(FASTER_DRAFT, STARTING, syntax=annotated),
+            obligations(FASTER_DRAFT, STARTING, annotations=annotated),
+        ),
+        ("reading_put", "comparatives"): (
+            reading_request(COMPARED_DRAFT, STARTING, COMPARED_READING),
+            reading_put(COMPARED_DRAFT, STARTING, COMPARED_READING),
+        ),
+        ("reading_put", "comparative-with-no-standard"): (
+            answered({}),
+            rejected("bad-request", 'The value at "answers.O:p01:CMP:16" has no field "standard".'),
+        ),
+        ("reading_put", "comparative-with-a-standard-of-spaces"): (
+            answered({"standard": "  "}),
+            rejected(
+                "bad-request",
+                'The field "answers.O:p01:CMP:16.standard" must say in some words what the '
+                "comparison is with, or it must be the place of the words that say it.",
+            ),
+        ),
+        ("diff", "comparatives"): (
+            diff_request(COMPARED_DRAFT, STARTING, both, "b1", "b2", kinds=["CMP"]),
+            diff(COMPARED_DRAFT, STARTING, both, ("b1", "b2"), kinds=["CMP"]),
+        ),
+        ("report", "comparatives"): (
+            obligations_request(
+                COMPARED_DRAFT, STARTING, doc=COMPARED_HANDLE, format="markdown", readings=both
+            ),
+            report(COMPARED_HANDLE, COMPARED_DRAFT, STARTING, [], "markdown", readings=both),
+        ),
+    }
+
+
 # A draft with the forms that introduce an example. The reader `b1` finds the general claim
 # of the first example, and no general claim for the second one, with a second reading of
 # it. The third form introduces no example. The reader `b2` finds no general claim for the
@@ -14667,7 +14783,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger" has the kind "UNIT". The kinds with triggers '
-                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, EX, RANGE.",
+                "are: REF, CONN, ATTR, STANCE, PROM, BACK, SCOPE, MODAL, QUANT, NEGC, CMP, EX, "
+                "RANGE.",
             ),
         ),
         ("lexicon", "weak-form-of-another-kind"): (
@@ -14698,8 +14815,8 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             with_trigger({"NEGC": {"but": {"correction": True, "end": True}}}),
             rejected(
                 "bad-request",
-                'The field "lexicon.base.trigger.NEGC.but.end" is for a form of the kind RANGE '
-                "only.",
+                'The field "lexicon.base.trigger.NEGC.but.end" is for a form of the kinds CMP and '
+                "RANGE only.",
             ),
         ),
         ("lexicon", "end-form-with-the-value-false"): (
@@ -14707,6 +14824,14 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
             rejected(
                 "bad-request",
                 'The field "lexicon.base.trigger.RANGE.from.end" must be true: a start form has '
+                "no such field.",
+            ),
+        ),
+        ("lexicon", "comparative-with-the-end-mark-false"): (
+            with_trigger({"CMP": {"more": {"end": False}, "than": {"end": True}}}),
+            rejected(
+                "bad-request",
+                'The field "lexicon.base.trigger.CMP.more.end" must be true: a comparative has '
                 "no such field.",
             ),
         ),
@@ -16354,6 +16479,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
         **denial_cases(),
         **range_cases(),
         **example_cases(),
+        **comparison_cases(),
         **link_cases(),
         **form_cases(),
         **form_fault_cases(),
@@ -16806,7 +16932,7 @@ def cases() -> dict[tuple[str, str], tuple[Json, Json]]:
                 "bad-request",
                 'The field "kinds[0]" must be "REF", "CONN", "ATTR", "QUEST", "SCOPE", "MODAL", '
                 '"UNIT", "STEP", "THESIS", "STANCE", "PROM", "BACK", "QUANT", "NEGC", "TERM", '
-                '"EX" or "RANGE".',
+                '"CMP", "EX" or "RANGE".',
             ),
         ),
         ("diff", "no-second-side"): (

@@ -1,0 +1,153 @@
+{
+  "schema": "baroco/0.1",
+  "obligations": [
+    {
+      "id": "O:p01:UNIT:0",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        0,
+        6
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:UNIT:6",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        6,
+        14
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:REF:6",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        6,
+        7
+      ],
+      "question": "What does \"It\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:14",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        14,
+        24
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:CMP:16",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        16,
+        17
+      ],
+      "question": "What does \"better\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "better"
+    },
+    {
+      "id": "O:p01:CMP:20",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        20,
+        21
+      ],
+      "question": "What does \"more\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "more"
+    },
+    {
+      "id": "O:p01:REF:22",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        22,
+        23
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    },
+    {
+      "id": "O:p01:UNIT:24",
+      "kind": "UNIT",
+      "para": "p01",
+      "span": [
+        24,
+        31
+      ],
+      "question": "What does this sentence say, with what force, and who says it?",
+      "answer_type": "units",
+      "source": "sentence"
+    },
+    {
+      "id": "O:p01:CMP:24",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        24,
+        25
+      ],
+      "question": "What does \"More\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "more"
+    },
+    {
+      "id": "O:p01:CMP:26",
+      "kind": "CMP",
+      "para": "p01",
+      "span": [
+        26,
+        27
+      ],
+      "question": "What does \"less\" compare with?",
+      "answer_type": "standard",
+      "source": "trigger",
+      "trigger": "less"
+    },
+    {
+      "id": "O:p01:REF:28",
+      "kind": "REF",
+      "para": "p01",
+      "span": [
+        28,
+        29
+      ],
+      "question": "What does \"it\" refer to?",
+      "answer_type": "reference",
+      "source": "trigger",
+      "trigger": "it"
+    }
+  ],
+  "silent": [
+    {
+      "kind": "REF",
+      "trigger": "one",
+      "count": 1
+    }
+  ],
+  "in_force": [],
+  "text": "Obligations: 11 (UNIT 4, REF 3, CMP 4).\nO:p01:UNIT:0 [0, 6) What does this sentence say, with what force, and who says it?\nO:p01:UNIT:6 [6, 14) What does this sentence say, with what force, and who says it?\nO:p01:REF:6 [6, 7) What does \"It\" refer to?\nO:p01:UNIT:14 [14, 24) What does this sentence say, with what force, and who says it?\nO:p01:CMP:16 [16, 17) What does \"better\" compare with?\nO:p01:CMP:20 [20, 21) What does \"more\" compare with?\nO:p01:REF:22 [22, 23) What does \"it\" refer to?\nO:p01:UNIT:24 [24, 31) What does this sentence say, with what force, and who says it?\nO:p01:CMP:24 [24, 25) What does \"More\" compare with?\nO:p01:CMP:26 [26, 27) What does \"less\" compare with?\nO:p01:REF:28 [28, 29) What does \"it\" refer to?\nPlaces where a narrow form raised no obligation: 1 (REF one 1)."
+}

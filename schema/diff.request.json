@@ -92,7 +92,7 @@
       "$ref": "urn:baroco:schema:common#/$defs/side"
     },
     "kinds": {
-      "description": "The kinds of items of the comparison: one kind or more, each named once. `REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE` and `MODAL` are the answers with a rule of agreement, `UNIT` is the units, `STEP` is the steps of the argument maps, and `THESIS` is the thesis. `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `EX` and `RANGE` have no rule: an item of these kinds is an answer with a live alternative. Without this field, or with `null`, the comparison has each kind.",
+      "description": "The kinds of items of the comparison: one kind or more, each named once. `REF`, `CONN`, `ATTR`, `QUEST`, `SCOPE` and `MODAL` are the answers with a rule of agreement, `UNIT` is the units, `STEP` is the steps of the argument maps, and `THESIS` is the thesis. `STANCE`, `PROM`, `BACK`, `QUANT`, `NEGC`, `TERM`, `CMP`, `EX` and `RANGE` have no rule: an item of these kinds is an answer with a live alternative. Without this field, or with `null`, the comparison has each kind.",
       "type": [
         "array",
         "null"
@@ -116,6 +116,7 @@
           "QUANT",
           "NEGC",
           "TERM",
+          "CMP",
           "EX",
           "RANGE"
         ]

@@ -428,6 +428,11 @@ def supportItems (sheet : Intent) (reading : Reading) :
   "a denial of a claim that the unit u1 puts forward"
 #guard (Answer.given (.denial none)).summary blocks first (obligation .negc 4 8) =
   "a denial of a claim that nobody puts forward"
+-- The text of the answer to a comparative has the standard of the comparison.
+#guard (Answer.given (.compared (.words (place 3 5)))).summary blocks first
+    (obligation .cmp 4 8) = "a comparison with " ++ placeText blocks (place 3 5)
+#guard (Answer.given (.compared (.gloss "the old view"))).summary blocks first
+    (obligation .cmp 4 8) = "a comparison with \"the old view\""
 -- The text of the answer to an example names the unit with the general claim.
 #guard (Answer.given (.instanceOf (some "u1"))).summary blocks first (obligation .ex 4 8) =
   "an example of the claim of the unit u1"
