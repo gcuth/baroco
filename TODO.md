@@ -20,13 +20,13 @@ Setup for every task below: `lake build`, `cd mcp && uv sync`, the MCP server re
     2. Look at the `READ-TERM-UNDEF` and `READ-TERM-LATE` findings. For each term, ask whether a specialist in your field knows it. If so, add it to `background` in `profiles/specialist.json`, as a lower-case key (`"supervenience"`).
     3. Give `layperson.json` the much shorter list that an educated general reader knows. Give `sceptic.json` whatever your sceptical reader knows; the specialist's list is a reasonable start.
     4. Run `check` again: the findings for known terms are gone, and `READ-BACKGROUND` now lists the background terms each text relies on.
-    5. Run `cd mcp && uv run pytest tests/test_profile_files.py --no-cov`. The server reads the files on every call, so nothing needs rebuilding.
+    5. Run `cd mcp && uv run pytest tests/test_profile_files.py --no-cov` to validate the files. The server reads them on every call, so nothing needs rebuilding, and the rest of the test suite does not depend on them.
 
 - [ ] Set the house style in `lexicon/house.json`. It starts empty. [docs/style.md](docs/style.md) and [docs/lexicon.md](docs/lexicon.md) describe everything it can hold.
     1. Go through the catalogue in `docs/style.md`. For each rule you want to soften, tighten or switch off, add an entry under `rules`.
     2. Add your own banned words and phrases to the classes under `cls`, and remove base members you disagree with under `drop`.
     3. Add the attitude verbs your texts use to the `SCOPE` triggers, one entry per inflected form: `{"trigger": {"SCOPE": {"believes": {}, "believe": {}, "knows": {}, "know": {}}}}`.
-    4. Run `scripts/ci.sh`. The server tests use this repository's lexicon, so a house setting that changes a default can change an expected result. If one does, keep that setting in a workspace's `.baroco/lexicon/local.json` instead, which takes the same fields.
+    4. Run `cd mcp && uv run pytest tests/test_lexicon_files.py --no-cov` to validate the file. The server reads it on every call, and the rest of the test suite does not depend on it. Settings for one workspace only go in that workspace's `.baroco/lexicon/local.json`, which takes the same fields.
 
 ## Measurements
 

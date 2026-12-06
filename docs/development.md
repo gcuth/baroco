@@ -119,6 +119,9 @@ The `guide` cases are not generated: they record the kit texts, and are updated 
 | `fixtures/proofs/` | proof files for two steps of the worked example, as the executable writes them |
 | `fixtures/forbidden/` | sources that `forbidden.sh` must accept or reject |
 | `fixtures/draft/words.txt` | the fixed word list from which the acceptance tests build their 5,000-word draft |
+| `fixtures/lexicon/`, `fixtures/profiles/` | the lexicon and the profiles that the server tests use: the repository's base lexicon, triggers and common words (as links), an empty house lexicon, and the three profiles with empty backgrounds |
+
+The owner edits `lexicon/house.json` and the background lists in `profiles/`. The tests therefore never read those two: they run the server against the frozen copies in `fixtures/`, so the suite gives the same result whatever the house style is. The evaluation scripts in `eval/` do use the owner's files, as a real measurement should.
 
 ### Acceptance tests
 

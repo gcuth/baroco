@@ -12,8 +12,14 @@ from tests import oracle
 
 REPO = Path(__file__).resolve().parents[2]
 BINARY = REPO / ".lake" / "build" / "bin" / "baroco"
-LEXICON = REPO / "lexicon"
-PROFILES = REPO / "profiles"
+LEXICON = REPO / "fixtures" / "lexicon"
+"""The lexicon directory of the tests: the repository's base lexicon, triggers and common
+words (as links), with an empty house lexicon. The owner edits `lexicon/house.json`; the
+tests must not depend on it."""
+
+PROFILES = REPO / "fixtures" / "profiles"
+"""The profiles of the tests: the three profiles with empty background lists. The owner
+edits the lists in `profiles/`; the tests must not depend on them."""
 
 NO_CHECKER = ("no-such-kernel-checker",)
 """A command that cannot start: the server of a test has no kernel checker."""
